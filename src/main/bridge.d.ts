@@ -37,6 +37,7 @@ export interface DriveBridge {
   toolboxWrite(id:string,data:ArrayBuffer|ArrayBufferView):Promise<number>;
   storageDiagnostics(): Promise<StorageDiagnostics>;
   startPacking(options?: {path?: string; partSizeBytes?: number}): Promise<{operationId: string}>;
+  repairInheritedHistory(): Promise<{repaired: boolean; archive?: string}>;
   setFileHistory(enabled: boolean): Promise<unknown>;
   previewUnfinishedCopies(): Promise<{token: string; files: number; bytes: number}>;
   clearUnfinishedCopies(token: string): Promise<{files: number; bytes: number; kept: number}>;

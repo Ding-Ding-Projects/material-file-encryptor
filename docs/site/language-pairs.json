@@ -583,8 +583,8 @@
     {
       "source": "docs/features/storage/docker-hub-drive.md",
       "translation": "docs/features/storage/docker-hub-drive.zh-HK.md",
-      "sourceSha256": "a138b819cee0311b13a03da3d9b11a4210c780b3d384636123d61391ef2209df",
-      "translationSha256": "54726dff2b7809437a082e4a155535fd7ed2ae36cdd88b44e72ac3c63a7581d1"
+      "sourceSha256": "46d8ed2ef5f39d1e43a7e17b5e3b648394e7c0006e3eaf5b52c0e6bed6e3c70b",
+      "translationSha256": "4d30aa0eb0b39d7f0551d910a9aee2748741682c0742c990a1270fbb11427792"
     },
     {
       "source": "docs/features/storage/file-history-activity.md",
@@ -595,8 +595,8 @@
     {
       "source": "docs/features/storage/git-transport.md",
       "translation": "docs/features/storage/git-transport.zh-HK.md",
-      "sourceSha256": "abf6a5367114232c9d2720b4d2dbf2ed1ce5a5c9676865f98825c0e9cad3b0ff",
-      "translationSha256": "e16a3d8e60c87dff2b8813b1212949aa2b515023f35ccdfea1dfd98776529083"
+      "sourceSha256": "af6acc201516071072669b0ee092bdc35ea70da8eb2c78a3ea283cfc66e71987",
+      "translationSha256": "b8121197042947c7b36e789f3da79a5323eacc5bb0b8822fbff532f7ac43375a"
     },
     {
       "source": "docs/features/storage/history-and-recycle-bin.md",

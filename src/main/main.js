@@ -519,9 +519,9 @@ async function dispatchRequest(method, params, context) {
     if (!helper) throw new Error('Unlock a Windows vault to browse its history.');
     return helper.request(method, params);
   }
-  if (['storageDiagnostics', 'startPacking', 'previewUnfinishedCopies', 'clearUnfinishedCopies', 'setFileHistory'].includes(method)) {
+  if (['storageDiagnostics', 'startPacking', 'previewUnfinishedCopies', 'clearUnfinishedCopies', 'setFileHistory', 'repairInheritedHistory'].includes(method)) {
     if (!helper || state.locked) throw new Error('Unlock the drive before maintaining storage.');
-    if (['startPacking', 'clearUnfinishedCopies'].includes(method) && (quitPending || shuttingDown)) throw new Error('The application is waiting to quit.');
+    if (['startPacking', 'clearUnfinishedCopies', 'repairInheritedHistory'].includes(method) && (quitPending || shuttingDown)) throw new Error('The application is waiting to quit.');
     return helper.request(method, params);
   }
   if (method === 'forceLock') return forceLockDrive(params.language);

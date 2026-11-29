@@ -78,3 +78,17 @@ test('file history reads its state from the drive and flips it',async()=>{
  panel.history.listeners.click();await new Promise(resolve=>setImmediate(resolve));await new Promise(resolve=>setImmediate(resolve));
  assert.deepEqual(calls,[true]);assert.equal(panel.history.textContent,'Turn off file history');
 });
+test('the explicit inherited-history repair reports the preserved folder and leaves matching history alone', async () => {
+ const panel=new StorageMaintenance();
+ let calls=0;
+ panel.services={storageDiagnostics:async()=>diagnostics,operations:async()=>[],
+  repairInheritedHistory:async()=>++calls===1?{repaired:true,archive:'history.orphaned-test'}:{repaired:false}};
+ await panel.refresh();
+ assert.equal(calls,0);
+ assert.equal(panel.repair.disabled,false);
+ await panel.repairHistory();
+ assert.match(panel.message.textContent,/history\.orphaned-test/);
+ await panel.repairHistory();
+ assert.equal(calls,2);
+ assert.equal(panel.message.textContent,'No inherited drive history was found.');
+});
