@@ -605,6 +605,12 @@
       "translationSha256": "dd6ea7c838000857f973a20035df3029f39b8631a15030650f631f45dc10db0c"
     },
     {
+      "source": "docs/features/storage/hosted-registry.md",
+      "translation": "docs/features/storage/hosted-registry.zh-HK.md",
+      "sourceSha256": "2159ba9b0a1b228b54a973189452fa3fe2c02294b4a06146e2a8ac78c83f524c",
+      "translationSha256": "0b2293c780f9e9273fe0c2c787a1177ffe95ae2b95609568bb0dbe73ee2dd78a"
+    },
+    {
       "source": "docs/features/storage/native-vault.md",
       "translation": "docs/features/storage/native-vault.zh-HK.md",
       "sourceSha256": "e8e959b7e37036be253e7f8e7c80e5529dbfe63d975fb1a72f9a2eacb8d1add8",
@@ -631,8 +637,8 @@
     {
       "source": "docs/features/storage/README.md",
       "translation": "docs/features/storage/README.zh-HK.md",
-      "sourceSha256": "bf3a3ea312e407212f1ff47c9748145133a3562422b021acbe79d7da6982a010",
-      "translationSha256": "15a8e6c2f6c12ab981322fcc2b09fe57d5a450ed57f25e5b0802ddfd51b1cded"
+      "sourceSha256": "6bc6cd0e632a71135bf2db3a5f82296fe895f8de739e6a0e9db0547dd233da23",
+      "translationSha256": "0c51bd5a82b3243f7aa4ecc499ab390a77a354c10a3e877f1fd83dbe430a87c3"
     },
     {
       "source": "docs/features/storage/transfer-lifecycle.md",

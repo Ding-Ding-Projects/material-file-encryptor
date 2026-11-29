@@ -33,3 +33,5 @@ This category has no public HTTP API. A Postman collection is not applicable.
 - [經 Docker Hub 分享檔案](share-via-docker-hub.zh-HK.md)
 - [File hosting: web links for shared files](file-hosting.md)
 - [檔案寄存：分享檔案嘅網頁連結](file-hosting.zh-HK.md)
+- [Host a private image registry](hosted-registry.md)
+- [託管私人映像登錄服務](hosted-registry.zh-HK.md)

@@ -23,7 +23,13 @@ export interface BackupAllStatus { phase:'idle'|'running'|'finished'|'cancelled'
 export interface AutoBackupSettings { enabled:boolean;idleDelaySeconds:number;intervalMinutes:number;onLock:boolean;whileClosed:boolean;repositoryLayout:'shared'|'per-drive';retention:{keepLatest:number;keepDaily:number;keepWeekly:number};noticeAcknowledged:boolean }
 export interface AutoBackupDrive { sessionId:string;name:string;enabled:boolean;phase:'idle'|'waiting-idle'|'backing-up'|'paused'|'waiting-connection'|'needs-attention'|'off'|'unavailable';dirty:boolean;dueAt:number|null;retryAt:number|null;failures:number;lastError:string|null;lastBackup:string|null;repository:string|null;visibility:'public'|'private'|null;deviceId:string|null;progress:object|null;syncState:string|null;snapshots:number|null;tagCount:number|null;lastPrune:{state:string;at:string;pruned:number;failed:number;kept:number|null}|null }
 export interface AutoBackupStatus { settings:AutoBackupSettings;signedIn:boolean;account:string|null;online:boolean;noticeRequired:boolean;running:string|null;drives:AutoBackupDrive[] }
+export interface RegistryHostInstance { id:string; target:'local'|'ssh'|'ecr'; url:string; startedAt:string; caFingerprint:string|null }
+export type RegistryHostStart = { port:number; password:string } & ({ target:'local' } | { target:'ssh'; sshHost:string; sshUser:string } | { target:'ecr'; profile:string; region:string; repository:string });
 export interface DriveBridge {
+  registryHostList():Promise<RegistryHostInstance[]>;
+  registryHostStart(settings:RegistryHostStart):Promise<RegistryHostInstance & { registry:string|null; verifiedAt:string }>;
+  registryHostStop(id:string):Promise<{ stopped:true }>;
+  registryHostShowCertificate(id:string):Promise<{ shown:true }>;
   autoBackupStatus():Promise<AutoBackupStatus>;autoBackupUpdate(patch:Partial<AutoBackupSettings>):Promise<AutoBackupStatus>;autoBackupSetDrive(sessionId:string,enabled:boolean):Promise<AutoBackupStatus>;
   autoBackupNow(sessionId:string):Promise<AutoBackupStatus>;autoBackupPrune(sessionId:string):Promise<{state:string;pruned:number;failed:number;kept:number|null}>;autoBackupMove(sessionId:string):Promise<AutoBackupStatus>;autoBackupListOwn(sessionId:string):Promise<{repository:string;snapshots:{tag:string;digest:string;createdAt:string|null}[]}>;autoBackupRemove(sessionId:string,tags:string[]):Promise<{removed:number;failed:number}>;
   registryLoginStatus():Promise<RegistryLoginStatus>;recheckRegistryLogin():Promise<RegistryLoginStatus>;startRegistryLogin():Promise<RegistryLoginStatus>;

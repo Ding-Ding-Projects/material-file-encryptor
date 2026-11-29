@@ -1921,3 +1921,11 @@ Open: the first hosted image run and GHCR package visibility, a real Docker Hub 
 Issue #41. Backup progress advances when the registry accepts bytes. New drives use automatic backup without an extra hourly schedule. Restored drives direct the user to Backup settings. The repair action checks the recorded identity of an idle, unmounted folder drive and preserves mismatched history in a separate sibling directory.
 
 A local Distribution 3.1.2 instance accepted an 8,388,608-byte PATCH and a 37-byte closing PUT from the production registry client. A second snapshot reused the layer, and the restored bytes matched. The native history fixture preserved the old revision, started current history, and verified idempotent retry. The changed renderer controls passed focused source tests. Current packaged backup screenshots and the device-code screen remain open. No external registry or real user drive was written for acceptance.
+
+## Private image registry hosting, 2026-11-29
+
+Open File hosting, then Registry hosting. The setup accepts a password and provisions a separate authenticated HTTPS dashboard. Local and SSH targets include Distribution. Amazon ECR uses the selected AWS CLI identity to create or verify a private repository and hosts the dashboard on the local computer. The dashboard password is separate from AWS authentication.
+
+Verification is limited to target validation, launcher fixtures, Compose configuration, and staging the documentation catalogue. Live Docker Compose on this host, SSH deployment, an authorized AWS account, and built desktop interaction remain pending. The independent Distribution loopback proof in issue #41 covers the existing backup client.
+
+A native Caddy 2.10.2 loopback fixture exercised the generated gateway configuration. It returned HTTP 401 for anonymous and wrong-password requests, served the authenticated dashboard, forwarded authenticated OCI traffic without forwarding the password, and accepted only the verified certificate authority. The fixture adapted the bind address and upstream for isolation. It did not exercise Docker deployment or a LAN client. The focused desktop and maintenance suite passed 26 checks after integrating the latest source.

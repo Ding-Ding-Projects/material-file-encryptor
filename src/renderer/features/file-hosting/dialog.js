@@ -1,6 +1,7 @@
 import { SurfaceElement, element, localized, register } from '../../../shared/surface/registry.js';
 import { withKeyIcon } from '../../icons.js';
 import { HOSTING_COPY } from './copy.js';
+import { registryLabel, renderRegistryPanel } from './registry-panel.js';
 import { confirmDestructiveAction } from '../../../shared/surface/workflow-confirm.js';
 import { linkQrSvg, linkQrPng } from './qr.js';
 import { fill, formatBytes, formatClock, formatUptime, expiryFrom, linkStateKey, defaultSettings, settingsFromDraft, EXPIRY_CHOICES, LIMIT_CHOICES } from './model.js';
@@ -36,6 +37,7 @@ h2,h3,p{margin:0;overflow-wrap:anywhere}
 .actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:6px}
 .actions>*,.row>md-outlined-button,.row>md-filled-button{min-height:44px}
 .table{overflow-x:auto}
+.registry-form{display:grid;gap:12px;max-width:34rem}.registry-form md-outlined-select{min-height:48px}
 table{width:100%;border-collapse:collapse;min-width:720px}
 th{text-align:left;font-size:13px;color:var(--md-sys-color-on-surface-variant,#454652);padding:8px 10px}
 td{padding:10px;border-top:1px solid var(--md-sys-color-outline-variant,#ecedf3);vertical-align:middle}
@@ -147,10 +149,10 @@ export class FileHostingDialog extends SurfaceElement {
 
   render() {
     if (this.disposed) return;
-    const title = this.t(this.mode === 'setup' ? 'setupTitle' : this.mode === 'link' ? 'linkTitle' : 'title');
+    const title = this.mode === 'registry' ? registryLabel(this, 'title') : this.t(this.mode === 'setup' ? 'setupTitle' : this.mode === 'link' ? 'linkTitle' : 'title');
     const close = element('md-icon-button', { 'aria-label': this.t('close'), text: '×' }); close.addEventListener('click', () => this.close());
     const head = element('div', { class: 'head' }, [element('h2', { id: 'hosting-title', text: title }), close]);
-    const body = this.mode === 'setup' ? this.renderSetup() : this.mode === 'link' ? this.renderLink() : this.renderManage();
+    const body = this.mode === 'registry' ? renderRegistryPanel(this) : this.mode === 'setup' ? this.renderSetup() : this.mode === 'link' ? this.renderLink() : this.renderManage();
     this.dialog.replaceChildren(element('div', { class: 'frame' }, [head, ...body]));
   }
 
@@ -240,6 +242,7 @@ export class FileHostingDialog extends SurfaceElement {
   /* -------------------------------------------------------------- manage */
   renderManage() {
     const out = [];
+    if (typeof this.api.registryHostStart === 'function') out.push(this.button(registryLabel(this, 'title'), () => { this.mode = 'registry'; this.render(); }));
     if (this.instances === null) { out.push(element('p', { class: 'muted', text: this.t('checking') })); return out; }
     if (!this.instances.length) {
       out.push(element('p', { class: 'note', text: this.t('empty') }), ...this.messages(), this.actions([this.button(this.t('done'), () => this.close()), this.button(this.t('setup'), () => this.openSetup(), { filled: true, id: 'hosting-setup' })]));

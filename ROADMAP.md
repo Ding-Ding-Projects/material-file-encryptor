@@ -1049,3 +1049,11 @@ Initial acquisition also writes its actual tuple directories and original PNGs u
 - [x] Build exact source 015bfac7 through the root entrypoint with unchanged source and verified native fixtures; package privacy reported 6,276 entries and zero rejected entries. Evidence: `docs/evidence/registry-build-015bfac7.json`.
 - [x] Correct the registry verification driver's direct navigation and narrow drawer path; 24 focused checks passed with independent source review and an old-route causal negative. Runtime matrix acceptance remains separate.
 - [ ] Apply the verified v1.851.1 download after normal application exit and prove actual installed version, storage controls and scheduled execution. No forced exit or installation replacement has occurred.
+
+## Private image registry hosting, 2026-11-29
+
+- [ ] Verify the implemented desktop deployment routes and separate HTTPS dashboard in a built application.
+- [x] Run focused configuration, launcher, input validation and password handling tests without external transfers.
+- [ ] Verify packaged desktop interaction, Compose startup, registry authentication and the dashboard from a separate LAN client.
+- [ ] Verify a real SSH deployment and an authorized ECR repository in the selected account.
+- [ ] Publish a source-bound hosting image and finish the standalone setup and appliance delivery.

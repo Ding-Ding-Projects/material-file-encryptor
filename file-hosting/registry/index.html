@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registry management · Material File Encryptor</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script type="module" src="dashboard.js"></script>
+</head>
+<body>
+  <main>
+    <header><h1>Registry management</h1><p>Material File Encryptor</p></header>
+    <section aria-labelledby="connection"><h2 id="connection">Connection</h2><p id="endpoint"></p><p id="authentication"></p></section>
+    <section aria-labelledby="repository-title"><h2 id="repository-title">Repositories</h2>
+      <label for="search">Find a repository</label><input id="search" type="search" maxlength="128">
+      <button id="refresh" type="button">Refresh</button><p id="status" role="status"></p><ul id="repositories"></ul>
+    </section>
+  </main>
+</body>
+</html>
