@@ -496,14 +496,23 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
             await shareAppearance(row, client, ownVaultId, signal);
             row.state = 'verified'; return row.lastResult = { ...unchanged, prune: summary(row.lastPrune) };
           }
-          step(row, 'uploading', { phase: 'preparing-upload', totalFiles: plan.upload.length, totalBytes: plan.uploadBytes });
+          let uploadedFiles = plan.upload.length, uploadedBytes = plan.uploadBytes;
+          step(row, 'uploading', { phase: 'preparing-upload', totalFiles: uploadedFiles, totalBytes: uploadedBytes });
           const result = await client.publish({ vaultId: plan.manifest.vaultId, deviceId: row.deviceId, driveName: current.driveName,
             parents: [...new Set(revisions.map(item => item.digest))], files: plan.manifest.files,
             known: new Set(plan.manifest.files.filter(file => plan.reused.has(file.path)).map(file => `sha256:${file.sha256}`)),
             onVerifying: () => step(row, 'verifying', { totalFiles: null }),
-            // Each new object counts once it is read; a large one the registry already had is then not sent again.
-            readFile: async name => { const bytes = await plan.read(name, signal); row.progress.completedFiles++; row.progress.completedBytes += bytes.length; return bytes; } }, signal);
-          const published = { ...result, fingerprint, downloaded, replayDeferred, published: true, uploadedFiles: plan.upload.length, uploadedBytes: plan.uploadBytes, verifiedAt: new Date(now()).toISOString() };
+            onBytes: count => { row.progress.completedBytes += count; },
+            onUploaded: () => { row.progress.completedFiles++; },
+            onSkipped: file => {
+              if (!plan.reused.has(file.path)) {
+                row.progress.totalFiles = --uploadedFiles;
+                uploadedBytes -= file.bytes;
+                row.progress.totalBytes = uploadedBytes;
+              }
+            },
+            readFile: name => plan.read(name, signal) }, signal);
+          const published = { ...result, fingerprint, downloaded, replayDeferred, published: true, uploadedFiles, uploadedBytes, verifiedAt: new Date(now()).toISOString() };
           // The verified snapshot is recorded before pruning, so an interrupted prune never loses it.
           row.lastResult = published; row.snapshotCount++; if (Number.isSafeInteger(row.tagCount)) row.tagCount++;
           if (typeof result?.tag === 'string' && typeof result?.digest === 'string')
