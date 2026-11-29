@@ -69,3 +69,13 @@ test('a changed object is refused at upload, and a wrong content address is refu
   await assert.rejects(planRegistrySnapshot({ stagedRoot: bad.source, stagedIsTemporary: false, workRoot: bad.work }), /invalid hash/);
   assert.deepEqual(await fs.readdir(bad.work).catch(() => []), [], 'a refused plan leaves no work folder behind');
 });
+
+test('activity records stay on this computer, so a copy of many files does not become thousands of layers', async t => {
+  const s = await storage(t);
+  await fs.mkdir(path.join(s.source, 'activity'), { recursive: true });
+  for (let i = 0; i < 40; i++) await fs.writeFile(path.join(s.source, 'activity', `${i.toString(16).padStart(32, '0')}.mfe`), record(200, i));
+  const plan = await planRegistrySnapshot({ stagedRoot: s.source, stagedIsTemporary: false, workRoot: s.work });
+  t.after(() => plan.dispose());
+  assert.deepEqual(plan.manifest.files.map(file => file.path).sort(), [...s.parts.map(part => part.name), 'vault.json'].sort());
+  assert.equal(plan.upload.length, 4);
+});

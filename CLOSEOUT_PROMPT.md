@@ -1,20 +1,18 @@
-# Closeout: clearing unfinished copies and backup progress, 2026-11-28
+# Closeout: Docker Hub backup fix and file history, 2026-11-29
 
 Copy the block below to continue this work.
 
 ```text
 Repository: Ding-Ding-Projects/material-file-encryptor, branch main.
-Landed with this closeout: Clear unfinished copies; a failed packing attempt waits for the Pack action or the next
-unlock; one edit activity record per written file; running backup progress above and below the Docker Hub list.
-Earlier the same day: pull request #51 made a written file fill full-size parts (release v1.969.1).
+Landed with this closeout: Docker Hub backups leave activity records out, manifest publication allows ten minutes,
+refused requests name their HTTP status, and new Docker Hub drives start with file history off.
+Earlier: full-size parts during a copy (#51), Clear unfinished copies and backup progress.
 
-Verified: native core checks 79/79, controller and retained handle checks, related desktop tests.
-Not verified: any of it in an installed build, and the release workflow result for this push.
+Verified: native core checks 80/80, controller and retained handle checks, related desktop tests.
+Not verified: a completed live backup on an installed build; the release workflow result for this push.
 
-Known failures from before this work: publication language workflow, two native lifecycle checks, registry
-synchronization tests whose fake host has no packing request, and symbolic link tests on this host.
-
-Next: turn file history off by default for new Docker Hub drives once its meaning is decided (saved versions,
-activity records, or both); the recycle bin should keep working. Delete nothing in a drive folder without an
-explicit confirmation.
+Next: after the release installs, run Back up now on the affected drive and read the result. If it fails, the message
+now names the HTTP status. Known failures from before this work: publication language workflow, two native lifecycle
+checks, registry synchronization tests whose fake host has no packing request, symbolic link tests.
+Delete nothing in a drive folder without explicit confirmation.
 ```

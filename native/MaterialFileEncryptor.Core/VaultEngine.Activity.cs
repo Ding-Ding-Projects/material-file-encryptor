@@ -108,6 +108,8 @@ public sealed partial class VaultEngine
             }
             if (detail?.Length > 512 || detail?.Any(char.IsControl) == true) throw new ArgumentException("Invalid activity detail.", nameof(detail));
             var item = new VaultActivity(Guid.NewGuid().ToString("N"), entryId, action, DateTimeOffset.UtcNow, path, versionId, detail);
+            // A drive without file history stores nothing but the labels a person writes.
+            if (fileHistoryOff && action != "label") return item;
             var folder = Path.Combine(cache, "activity"); VaultCrypto.ValidatePhysicalPath(folder); Directory.CreateDirectory(folder);
             WriteMetadata(ObjectPath(cache, "activity", item.Id), item, "activity", item.Id);
             HistoryChanged?.Invoke();

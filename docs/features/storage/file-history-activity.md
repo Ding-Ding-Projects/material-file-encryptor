@@ -25,3 +25,9 @@ Version expressions run exclusively in a disposable worker with a 1000 ms deadli
 ## Verification and remaining integration
 
 `test/file-details.test.js` checks date boundaries, regex errors, stable selection, empty results, safe text comparison, catastrophic-expression termination, stale-query cancellation, and input bounds. `ActivityTests.Run()` checks encrypted persistence, filtering, paging, identity after rename, complete snapshot inventory, cross-key upgrade preservation and tamper refusal; the owning test entrypoint must invoke it. The backend mutation and synchronization hooks, controller routing, renderer mount, localized copy, and real built-interface verification are integration responsibilities and are not claimed by the standalone component.
+
+## Turning file history off
+
+A drive created for Docker Hub backup starts with file history off: no automatic saved versions, no versions kept by repacking and no activity records. The Recycle Bin, versions saved on request and version labels still work. Storage maintenance turns it on or off; turning it off deletes nothing. The choice is kept in this computer’s journal, so a drive restored on another computer starts with it on.
+
+Docker Hub backups leave activity records and version labels out. They stay in the drive’s own folders.

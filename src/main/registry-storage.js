@@ -121,10 +121,11 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
     if (parsed.origin !== target.endpoint || !parsed.pathname.startsWith(`/v2/${target.repository}/`)) throw fail();
     signal?.throwIfAborted();
     const headers = await authorization(signal);
-    const { allowNotFound, ...fetchOptions } = options;
+    // The registry checks every layer a manifest names, so publishing one can take far longer than other requests.
+    const { allowNotFound, timeoutMs = 120000, ...fetchOptions } = options;
     const result = await fetcher(parsed, { ...fetchOptions, headers: { ...headers, ...options.headers },
-      redirect: 'error', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(120000)]) : AbortSignal.timeout(120000) });
-    if (!result.ok && !(allowNotFound && result.status === 404)) { await result.body?.cancel(); throw fail(); }
+      redirect: 'error', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs) });
+    if (!result.ok && !(allowNotFound && result.status === 404)) { await result.body?.cancel(); throw Object.assign(fail(), { httpStatus: result.status }); }
     return result;
   }
   async function json(url, options, signal) {
@@ -307,7 +308,7 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
         annotations: { [CREATED_ANNOTATION]: new Date(createdAt).toISOString(), ...(cleanDriveNameLabel(driveName) ? { [DRIVE_NAME_ANNOTATION]: cleanDriveNameLabel(driveName) } : {}) } }));
       const digest = sha(manifest), tag = `mfe-${frozen.deviceId}-${randomUUID().replaceAll('-', '')}`;
       await authorization(signal, true);
-      const result = await request(`${base}/manifests/${tag}`, { method: 'PUT', body: manifest, headers: { 'Content-Type': OCI } }, signal);
+      const result = await request(`${base}/manifests/${tag}`, { method: 'PUT', body: manifest, headers: { 'Content-Type': OCI }, timeoutMs: 600000 }, signal);
       await result.body?.cancel();
       // Verify immutable bytes, then verify the advertised tag points to the same bytes.
       await readRevision(digest, signal);

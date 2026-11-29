@@ -10,7 +10,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 /**
  * Plans an incremental registry snapshot without copying the whole drive.
  *
- * Encrypted objects (parts, commits, activity) are immutable and the drive never deletes them from its storage
+ * Encrypted objects (parts and commits) are immutable and the drive never deletes them from its storage
  * folder, so an object the registry already holds under the same path and size is referenced by its registry
  * digest and never read again. Everything else is read once to hash and structurally check it. Only objects that
  * would disappear when the drive releases its snapshot (a native temporary copy) and the mutable vault.json are
@@ -23,7 +23,9 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
  */
 export async function planRegistrySnapshot({ stagedRoot, stagedIsTemporary, sourceRoot = null, sourceParts = [], known = new Map(), workRoot, signal, onProgress = null }) {
   signal?.throwIfAborted();
-  const rows = (await inventoryVaultStorage(stagedRoot, signal)).map(row => ({ ...row, root: stagedRoot }));
+  // Activity records are a diary, not drive content. One small object each, they once made thousands of layers and
+  // the registry never accepted the snapshot, so backups leave them out. They stay in the drive's own folders.
+  const rows = (await inventoryVaultStorage(stagedRoot, signal)).filter(row => !row.path.startsWith('activity/')).map(row => ({ ...row, root: stagedRoot }));
   const names = new Set(rows.map(row => row.path.toLowerCase()));
   if (sourceParts.length) {
     if (!sourceRoot) throw Error(CHANGED);

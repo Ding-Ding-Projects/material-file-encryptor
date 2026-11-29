@@ -1,3 +1,10 @@
+## Docker Hub backups of large drives, 2026-11-29
+
+- [x] Activity records left out of Docker Hub backups, a longer manifest publication limit and the HTTP status in the failure message.
+- [x] File history off by default for new Docker Hub drives, with a switch in Storage maintenance.
+- [ ] Observe a completed live backup of the affected drive. The cause of its failure is not proven: no status was recorded.
+- [ ] Include version labels and, if wanted, bundled activity records in backups.
+
 ## Material 3 redesign, 2026-11-18
 
 - [x] Material 3 colour roles, shapes, type scale and components across the app, with dark, light, high contrast and the personal accent.

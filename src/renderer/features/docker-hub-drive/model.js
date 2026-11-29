@@ -113,7 +113,8 @@ export async function runCreateFlow({ api, draft, onStep = () => {}, resume = nu
     await run('vault', async () => {
       try {
         await api.create({ transport: 'folder', storageDir: state.folders.storageDir, cacheDir: state.folders.cacheDir, driveLetter: letter(draft.driveLetter),
-          driveName: normalizeDriveName(draft.driveName), partSizeBytes: draft.partSizeBytes ?? DEFAULT_PART_SIZE_BYTES, ...credentials(draft) });
+          driveName: normalizeDriveName(draft.driveName), // Saved versions and activity records would each be uploaded too, so a backed-up drive starts without them.
+          partSizeBytes: draft.partSizeBytes ?? DEFAULT_PART_SIZE_BYTES, fileHistory: false, ...credentials(draft) });
       } catch (error) { await api.hubDriveFoldersDiscard(state.folders.driveId).catch(() => {}); state.done.delete('folders'); state.folders = null; throw error; }
     });
     await run('repository', () => api.hubEnsureRepository(draft.repository));

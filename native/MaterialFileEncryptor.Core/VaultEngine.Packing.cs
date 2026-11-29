@@ -190,7 +190,7 @@ public sealed partial class VaultEngine
                 // base and overlay maps, rather than merging new records into old ones.
                 AppendJournal();
                 var savedVersions=pendingVersions.ToList();var savedDue=new Dictionary<string,DateTimeOffset>(versionDue);
-                CaptureVersion(path,current,false);
+                if(!fileHistoryOff)CaptureVersion(path,current,false);
                 replacement.Version=Guid.NewGuid().ToString("N");SetEntry(path,replacement);packingQueue.Remove(id);revision++;
                 try{PackingTestPoint?.Invoke("before-adoption");SaveJournal();}
                 catch{SetEntry(path,current);packingQueue[id]=cap;pendingVersions=savedVersions;versionDue=savedDue;throw;}

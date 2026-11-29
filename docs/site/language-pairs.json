@@ -589,8 +589,8 @@
     {
       "source": "docs/features/storage/file-history-activity.md",
       "translation": "docs/features/storage/file-history-activity.zh-HK.md",
-      "sourceSha256": "f7deea30c0934657eac71a8e865d2abc6a75aa9156f3ff7eb7cdeddf202ae39f",
-      "translationSha256": "719b584698e02f1af54c387b647f94315fbaf63c1d8574d2c46ca67a58f3146c"
+      "sourceSha256": "8e0555df41d8893e5b10c45476b26121837294385223396e4b3bd901f972840d",
+      "translationSha256": "3509e795e8a0e0b403963ced9bf4f020d6eb946a8b2ddd85de8fc5dd2befca34"
     },
     {
       "source": "docs/features/storage/git-transport.md",

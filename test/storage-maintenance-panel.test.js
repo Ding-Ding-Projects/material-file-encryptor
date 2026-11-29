@@ -70,3 +70,11 @@ test('clearing unfinished copies previews first and reports only what the confir
  confirmed=true;await panel.clearCopies();assert.equal(panel.message.textContent,'Unfinished copies cleared: 2 files · 2 MB');
  found=0;calls.length=0;await panel.clearCopies();assert.deepEqual(calls,['preview'],'nothing found never asks to delete');assert.match(panel.message.textContent,/No unfinished copies/);
 });
+
+test('file history reads its state from the drive and flips it',async()=>{
+ const panel=new StorageMaintenance();let enabled=false;const calls=[];
+ panel.services={storageDiagnostics:async()=>({...diagnostics,fileHistory:enabled}),operations:async()=>[],setFileHistory:async value=>{calls.push(value);enabled=value;}};
+ await panel.refresh();assert.equal(panel.history.textContent,'Turn on file history');
+ panel.history.listeners.click();await new Promise(resolve=>setImmediate(resolve));await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(calls,[true]);assert.equal(panel.history.textContent,'Turn off file history');
+});

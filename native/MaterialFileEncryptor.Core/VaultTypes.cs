@@ -7,6 +7,8 @@ public sealed class VaultOptions
     public required string CacheRoot { get; init; }
     public long PartSizeBytes { get; init; } = 80 * 1024 * 1024;
     public string? DeviceId { get; init; }
+    /// <summary>False creates a drive without automatic saved versions or activity records.</summary>
+    public bool FileHistory { get; init; } = true;
 }
 public sealed class VaultCredentials : IDisposable
 {
@@ -86,6 +88,7 @@ internal sealed class Journal
     public long PartSize { get; set; }
     public Dictionary<string,long> PackingQueue { get; set; } = [];
     public bool PackingPaused { get; set; }
+    public bool FileHistoryOff { get; set; }
     public Dictionary<string, DateTimeOffset> VersionDue { get; set; } = [];
     public List<StoredVersion> PendingVersions { get; set; } = [];
     public HashSet<string> HiddenBin { get; set; } = [];

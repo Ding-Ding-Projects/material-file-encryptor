@@ -115,7 +115,7 @@ internal sealed partial class VaultController
         try
         {
             var value=captured.GetStorageDiagnostics();
-            return new {targetPartSizeBytes=value.TargetPartSizeBytes,pendingPackingFiles=value.PendingPackingFiles,activeWriters=value.ActiveWriters,packingRunning=value.PackingRunning,packingPaused=value.PackingPaused,packingError=value.PackingError,currentReferencedParts=value.CurrentReferencedParts,currentReferencedBytes=value.CurrentReferencedBytes,historicalOnlyParts=value.HistoricalOnlyParts,historicalOnlyBytes=value.HistoricalOnlyBytes,temporaryFiles=value.TemporaryFiles,temporaryBytes=value.TemporaryBytes};
+            return new {fileHistory=captured.FileHistory,targetPartSizeBytes=value.TargetPartSizeBytes,pendingPackingFiles=value.PendingPackingFiles,activeWriters=value.ActiveWriters,packingRunning=value.PackingRunning,packingPaused=value.PackingPaused,packingError=value.PackingError,currentReferencedParts=value.CurrentReferencedParts,currentReferencedBytes=value.CurrentReferencedBytes,historicalOnlyParts=value.HistoricalOnlyParts,historicalOnlyBytes=value.HistoricalOnlyBytes,temporaryFiles=value.TemporaryFiles,temporaryBytes=value.TemporaryBytes};
         }
         finally{lock(gate)--activePreparedOperations;}
     }
