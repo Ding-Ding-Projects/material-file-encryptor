@@ -12,6 +12,15 @@
 - [ ] Bottom navigation bar under 600 px wide.
 - [ ] Fresh captures for every README section; the older captures below show the version 2 look.
 
+## Full-size parts during a copy, 2026-11-28
+
+- [x] A file being written fills one part up to the part size; open parts are never published, and recover after an interruption. Native core checks 73/73.
+- [x] Metadata bound raised to 512 MiB, packing errors named in the backup status, automatic startup unlock moves small part sizes to 80 MiB.
+- [ ] A mounted Explorer copy and the Docker Hub backup of an affected drive, observed on an installed build.
+- [ ] An explicit, confirmed way to reclaim small parts that only saved history still uses.
+- [ ] Store large record maps outside the journal so metadata does not grow with file size.
+- [ ] Repair the checks that already failed before this change: one legacy edit size check and the idle status event check in the native lifecycle tests, and the registry synchronization tests whose fake host has no packing request.
+
 ## File hosting for shared files, 2026-11-18
 
 Branch `ai/feature/20261118-file-hosting`. Design boards: `design/file-hosting/`. Ticks mean implemented with focused tests passing; live proof is stated per item.

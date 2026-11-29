@@ -208,7 +208,7 @@ public sealed partial class VaultEngine
         var placed = PlacementOrNull();
         long Size(string id)
         {
-            foreach (var candidate in new[] { ObjectPath(cache, "parts", id), ObjectPath(source, "parts", id) }) try { if (File.Exists(candidate)) return new FileInfo(candidate).Length; } catch (IOException) { }
+            foreach (var candidate in new[] { LocalPartPath(id) ?? ObjectPath(cache, "parts", id), ObjectPath(source, "parts", id) }) try { if (File.Exists(candidate)) return new FileInfo(candidate).Length; } catch (IOException) { }
             return placed?.RecordedSize(id) ?? 0;
         }
         return pins.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => new SplitInventoryPart(p.Key, Size(p.Key), p.Value)).ToArray();
@@ -239,7 +239,7 @@ public sealed partial class VaultEngine
         var away = disconnected.ToHashSet(StringComparer.Ordinal);
         bool Missing(string part)
         {
-            if (File.Exists(ObjectPath(cache, "parts", part)) || File.Exists(ObjectPath(source, "parts", part))) return false;
+            if (LocalPartPath(part) is not null || File.Exists(ObjectPath(source, "parts", part))) return false;
             if (current.FolderMirrors.Any(mirror => !away.Contains(mirror.Id) && SafeExists(mirror.PartPath(config.VaultId, part)))) return false;
             var holders = current.Holders(part);
             return holders.Count > 0 && holders.All(holder => away.Contains(holder.Id));

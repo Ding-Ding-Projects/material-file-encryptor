@@ -6,7 +6,9 @@ namespace MaterialFileEncryptor.Core;
 internal static class VaultCrypto
 {
     internal const int Overhead = 36;
-    internal const int MaxMetadata = 32 * 1024 * 1024;
+    // A journal holds each file's record map several times (current, baseline and kept versions), at roughly 140 bytes
+    // per 64 KiB of data. The earlier 32 MiB bound stopped a drive with a file of a few gigabytes from saving.
+    internal const int MaxMetadata = 512 * 1024 * 1024;
     internal static byte[] Derive(VaultCredentials credentials, Config config)
     {
         if (credentials.Kind != config.Kind) throw new CryptographicException("This vault requires a different credential type.");

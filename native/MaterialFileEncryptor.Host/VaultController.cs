@@ -543,7 +543,9 @@ internal sealed partial class VaultController : IDisposable
         try { ImportManagedAsync(paths, CancellationToken.None, (_, _, _, _) => { }).GetAwaiter().GetResult(); }
         finally { lock (gate) --activePreparedOperations; }
     }
-    public void SyncIfUnlocked()
+    public void SyncIfUnlocked() => Synchronize(settledOnly: false);
+    // The timer publishes only sealed parts, so a copy in progress keeps filling its open part.
+    private void Synchronize(bool settledOnly)
     {
         if (!TryBeginBackgroundWork()) return;
         VaultEngine? capturedEngine = null;
@@ -566,7 +568,7 @@ internal sealed partial class VaultController : IDisposable
                 // Local journal/object publication and history remain serialized.
                 capturedEngine.FlushLocalOnly();
             }
-            capturedEngine.FlushAsync(cancellation.Token).GetAwaiter().GetResult();
+            (settledOnly ? capturedEngine.PublishSettledAsync(cancellation.Token) : capturedEngine.FlushAsync(cancellation.Token)).GetAwaiter().GetResult();
             if (hadSyncWork) capturedEngine.RecordActivity(capturedEngine.VaultId, "sync", detail: "Encrypted synchronization started");
             RecordHistory(cancellation.Token);
             // Only the captured transport is used during network waits. No WinFsp
@@ -618,6 +620,7 @@ internal sealed partial class VaultController : IDisposable
             {
                 if (vault is null || activePreparedOperations != 0) return;
                 Engine.SaveDueVersionsLocal(DateTimeOffset.UtcNow);
+                Engine.SealIdleParts();
                 Engine.ResumePacking();
                 synchronize=DateTimeOffset.UtcNow>=nextSyncAttempt;
             }
@@ -625,7 +628,7 @@ internal sealed partial class VaultController : IDisposable
         finally{EndBackgroundWork();}
         // The queued worker must acquire admission again. Force lock may win
         // after the timer releases its reservation and before the task starts.
-        if(synchronize)_ = Task.Run(() => { try { SyncIfUnlocked(); } catch { /* Status retains the safe synchronization error. */ } });
+        if(synchronize)_ = Task.Run(() => { try { Synchronize(settledOnly: true); } catch { /* Status retains the safe synchronization error. */ } });
     }
     private object? PackingInfo()
     {
@@ -659,7 +662,8 @@ internal sealed partial class VaultController : IDisposable
                 if (!historyPending || historyStore is null || vault is null || !Directory.Exists(historySourceRoot)) return;
                 // Partial publication retains the retry flag even if no later
                 // engine event fires. Object paths are immutable once published.
-                if (Engine.Status.PendingCommits > 0) return;
+                // Changes waiting for an open part are not in storage yet, so what is there can be recorded.
+                if (!Engine.SettledChangesPublished) return;
                 capturedHistory = historyStore; capturedEngine = vault;
                 generation = engineGeneration; revision = Volatile.Read(ref historyRevision);
                 paths = Engine.GetEncryptedSnapshotPaths().Where(relative => File.Exists(System.IO.Path.Combine(historySourceRoot!, relative))).ToArray();
@@ -669,7 +673,7 @@ internal sealed partial class VaultController : IDisposable
             {
                 if (generation != engineGeneration || !ReferenceEquals(vault, capturedEngine) || !ReferenceEquals(historyStore, capturedHistory)) return;
                 if (transportMode == "privateGit" && recorded is not null) pendingPrivatePublication = true;
-                if (revision == Volatile.Read(ref historyRevision)) historyPending = false;
+                if (revision == Volatile.Read(ref historyRevision) && capturedEngine.Status.PendingCommits == 0) historyPending = false;
             }
         }
         finally { historyOperations.Release(); }
