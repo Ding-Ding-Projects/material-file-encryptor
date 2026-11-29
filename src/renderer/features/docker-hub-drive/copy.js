@@ -168,7 +168,7 @@ export const HUB_DRIVE_COPY = {
   restoredVerified: ['Restored and verified. Now unlock it with its password.', '已還原並驗證，請用密碼解鎖。'],
   unlockAndMount: ['Unlock and mount', '解鎖並掛載'],
   mounted: ['Mounted as {letter}', '已掛載為 {letter}'],
-  mountedBody: ['Restored from the {when} snapshot. Automatic sync is off until you turn it on.', '已由 {when} 嘅快照還原，自動同步要你自己開啟。'],
+  mountedBody: ['Restored from the {when} snapshot. Review automatic backup in Backup settings.', '已由 {when} 嘅快照還原，你可以喺備份設定查看自動備份狀態。'],
   restoreFailed: ['The snapshot could not be restored. Nothing was kept. Check the connection and try again.', '未能還原快照，冇保留任何資料。請檢查網絡再試。'],
   restoreNotFound: ['That snapshot was not found any more. Refresh the list and choose again.', '搵唔到嗰個快照，請重新整理再揀。'],
   unlockFailed: ['The drive was restored but could not be unlocked. Check the password or key file and try again.', '磁碟已還原但解鎖唔到，請檢查密碼或密鑰檔案再試。'],

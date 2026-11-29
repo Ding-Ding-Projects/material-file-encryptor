@@ -13,7 +13,7 @@ Both are also in the command palette as **New Docker Hub drive** and **Open a dr
 2. Sign in to Docker Hub if you are not already. The guided sign-in shows a one-time code and opens the official page. Your password is only typed on `login.docker.com`, and the code is never saved.
 3. Pick a repository from the picker. The account's own `material-file-encryptor-storage` is proposed first, and the picker says when it already holds drives. A missing repository is created as a public repository.
 4. Enter a drive name, a drive letter and a password, or choose a key file. The dialog repeats the public warning: anyone can download the encrypted files, and `vault.json` allows offline password guessing, so use a long passphrase or a key file.
-5. Choose **Create drive**. The steps run in order and each one is shown: creating the folders, creating and mounting the drive, preparing the repository, saving the destination with an hourly schedule, and the first encrypted sync. The background task stays off until you turn it on.
+5. Choose **Create drive**. The steps run in order and each one is shown: creating the folders, creating and mounting the drive, preparing the repository, saving the destination without enabling a separate hourly schedule, and the first encrypted sync. The background task stays off until you turn it on.
 
 If the drive itself cannot be created, the unused folders are removed and nothing is kept. If a later step fails, the drive stays mounted, the dialog names the reason and **Retry** repeats only the failed step.
 

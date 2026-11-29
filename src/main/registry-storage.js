@@ -133,17 +133,40 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
     try { return JSON.parse((await bounded(result, 32 * 1024 ** 2, signal)).toString('utf8')); }
     catch { throw fail(); }
   }
-  async function putBlob(bytes, mediaType, signal) {
+  async function putBlob(bytes, mediaType, signal, onBytes) {
     const item = descriptor(mediaType, bytes);
     const begin = await request(`${base}/blobs/uploads/`, { method: 'POST', body: '' }, signal);
-    const location = begin.headers.get('location'); await begin.body?.cancel();
-    if (!location) throw fail();
-    const upload = new URL(location, target.endpoint);
-    if (upload.origin !== target.endpoint || !upload.pathname.startsWith(`/v2/${target.repository}/blobs/uploads/`)) throw fail();
+    function uploadLocation(response, baseUrl) {
+      const location = response.headers.get('location');
+      if (!location) throw fail();
+      const url = new URL(location, baseUrl);
+      if (url.origin !== target.endpoint || !url.pathname.startsWith(`/v2/${target.repository}/blobs/uploads/`)) throw fail();
+      return url;
+    }
+    await begin.body?.cancel();
+    let upload = uploadLocation(begin, target.endpoint);
+    const reportBytes = count => {
+      try { onBytes?.(count); } catch { /* Progress listeners never change publication. */ }
+    };
+    let offset = 0;
+    const chunkSize = Math.max(8 * 1024 ** 2, Number(begin.headers.get('oci-chunk-min-length')) || 0);
+    while (onBytes && bytes.length - offset > chunkSize) {
+      const end = offset + chunkSize;
+      const part = await request(upload.href, { method: 'PATCH', body: bytes.subarray(offset, end),
+        headers: { 'Content-Type': 'application/octet-stream', 'Content-Range': `${offset}-${end - 1}` } }, signal);
+      await part.body?.cancel();
+      if (part.status !== 202 || part.headers.get('range') !== `0-${end - 1}`) throw fail();
+      upload = uploadLocation(part, upload);
+      reportBytes(chunkSize);
+      offset = end;
+    }
     upload.searchParams.set('digest', item.digest);
-    const done = await request(upload.href, { method: 'PUT', body: bytes, headers: { 'Content-Type': 'application/octet-stream' } }, signal);
+    const headers = { 'Content-Type': 'application/octet-stream' };
+    if (offset) headers['Content-Range'] = `${offset}-${bytes.length - 1}`;
+    const done = await request(upload.href, { method: 'PUT', body: bytes.subarray(offset), headers }, signal);
     const reported = done.headers.get('docker-content-digest'); await done.body?.cancel();
-    if (reported && reported !== item.digest) throw fail();
+    if ((offset && done.status !== 201) || (reported && reported !== item.digest)) throw fail();
+    reportBytes(bytes.length - offset);
     return item;
   }
   /** True only when the registry confirms a blob with exactly this digest and size. Any doubt means upload it. */
@@ -261,7 +284,7 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
     artifacts,
     // known: layer digests that snapshots in this repository already reference; they are linked, never uploaded again.
     // Any other layer the registry already has (an earlier run that stopped part way) is skipped after a HEAD check.
-    async publish({ vaultId, deviceId, parents = [], files, readFile, driveName, onVerifying = null, known = new Set(), onSkipped = null, createdAt = Date.now() }, signal) {
+    async publish({ vaultId, deviceId, parents = [], files, readFile, driveName, onVerifying = null, known = new Set(), onSkipped = null, onBytes = null, onUploaded = null, createdAt = Date.now() }, signal) {
       signal = signal ? AbortSignal.any([signal, AbortSignal.timeout(3600000)]) : AbortSignal.timeout(3600000);
       // Capture caller-owned metadata before asynchronous authorization or upload.
       const frozen = structuredClone({ vaultId, deviceId, parents, files });
@@ -276,7 +299,10 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
         if (!OBJECT.test(file.path) || !Number.isSafeInteger(file.bytes) || file.bytes < 0 || file.bytes > maxObjectBytes || !/^[a-f0-9]{64}$/.test(file.sha256)) throw fail();
       const layer = async file => {
         const digest = `sha256:${file.sha256}`;
-        if (known.has(digest)) return { path: file.path, mediaType: LAYER, digest, size: file.bytes };
+        if (known.has(digest)) {
+          try { onSkipped?.(file); } catch { /* Progress never changes publication. */ }
+          return { path: file.path, mediaType: LAYER, digest, size: file.bytes };
+        }
         // Every new object is read and checked before any network request about it.
         const bytes = await readFile(file.path, signal);
         if (!(bytes instanceof Uint8Array) || bytes.length !== file.bytes || sha(bytes) !== digest) throw fail();
@@ -285,7 +311,9 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
           try { onSkipped?.(file); } catch { /* Progress never changes publication. */ }
           return { path: file.path, mediaType: LAYER, digest, size: file.bytes };
         }
-        return { path: file.path, ...await putBlob(bytes, LAYER, signal) };
+        const uploaded = await putBlob(bytes, LAYER, signal, onBytes);
+        try { onUploaded?.(file); } catch { /* Progress never changes publication. */ }
+        return { path: file.path, ...uploaded };
       };
       // A few layers travel at once: thousands of small objects are otherwise one slow round trip each.
       // The first failure stops new work; the manifest keeps the original object order.

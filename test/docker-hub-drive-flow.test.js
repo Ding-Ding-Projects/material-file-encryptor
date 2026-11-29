@@ -42,11 +42,11 @@ test('creating a Docker Hub drive never asks for a folder and uses the host allo
   assert.deepEqual(steps.filter(item => item.endsWith('done')), ['folders:done', 'vault:done', 'repository:done', 'destination:done', 'sync:done']);
 });
 
-test('the first sync is followed by an hourly schedule with the background task off', async () => {
+test('new drives leave the separate registry schedule and background task disabled', async () => {
   const api = fakeApi(); await runCreateFlow({ api, draft: draft() });
   const configure = api.calls.find(call => call[0] === 'configure')[1];
   assert.deepEqual(configure, { repository: 'pat/material-file-encryptor-storage', visibility: 'public', schedule: NEW_DRIVE_SCHEDULE });
-  assert.equal(configure.schedule.enabled, true); assert.equal(configure.schedule.intervalMinutes, 60); assert.equal(configure.schedule.background, false);
+  assert.equal(configure.schedule.enabled, false); assert.equal(configure.schedule.intervalMinutes, 60); assert.equal(configure.schedule.background, false);
   assert.ok(api.calls.findIndex(call => call[0] === 'configure') < api.calls.findIndex(call => call[0] === 'sync'), 'the destination is saved before the first sync');
 });
 

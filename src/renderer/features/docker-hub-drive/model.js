@@ -6,8 +6,8 @@ export const HUB_DRIVE_METHODS = Object.freeze(['hubDriveFolders', 'hubDriveFold
 export const CHIPS = Object.freeze(['all', 'drives', 'empty', 'public', 'private']);
 export const REPOSITORY_SUFFIX = 'material-file-encryptor-storage';
 export const DEFAULT_PART_SIZE_BYTES = 80 * 1024 * 1024;
-/** The schedule a new Docker Hub drive starts with: hourly, 15 minute retry, background task off. */
-export const NEW_DRIVE_SCHEDULE = Object.freeze({ enabled: true, mode: 'interval', intervalMinutes: 60, days: [0, 1, 2, 3, 4, 5, 6], times: ['02:00'], timeZone: 'UTC', missed: 'run-once', retryMinutes: 15, background: false });
+/** Automatic backup owns periodic checks. The separate registry schedule starts disabled. */
+export const NEW_DRIVE_SCHEDULE = Object.freeze({ enabled: false, mode: 'interval', intervalMinutes: 60, days: [0, 1, 2, 3, 4, 5, 6], times: ['02:00'], timeZone: 'UTC', missed: 'run-once', retryMinutes: 15, background: false });
 /** A drive restored from Docker Hub is linked to its repository with the schedule switched off. */
 export const RESTORED_DRIVE_SCHEDULE = Object.freeze({ ...NEW_DRIVE_SCHEDULE, enabled: false });
 const REPOSITORY = /^[a-z0-9][a-z0-9_-]{1,38}\/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*$/;
