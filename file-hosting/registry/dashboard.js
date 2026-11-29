@@ -53,7 +53,7 @@ async function reload() {
     }
     authentication.textContent = 'Use the username registry and the password chosen during setup.';
     const result = await json('/v2/_catalog?n=100');
-    repositories = Array.isArray(result.repositories) ? result.repositories.slice(0, 100) : [];
+    repositories = Array.isArray(result.repositories) ? result.repositories.filter(name => typeof name === 'string' && name.length <= 255).slice(0, 100) : [];
     render();
   } catch (error) { status.textContent = error.message; }
   finally { refresh.disabled = false; }

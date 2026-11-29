@@ -71,3 +71,36 @@ test('local and ECR setup prepare HTTPS routing and pass the password only on st
   assert.ok(actual.at(-1)[1].includes('stop'));
   assert.equal((await service.registryHostList()).length, 2);
 });
+
+test('SSH setup uses one reviewed host and sends credentials only through its standard input', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'mfe-registry-ssh-test-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const argumentsUsed = [];
+  const hash = '$2a$12$' + 'x'.repeat(53);
+  let receivedPassword = false;
+  function spawn(name, args) {
+    assert.equal(name, 'ssh');
+    argumentsUsed.push(args);
+    const child = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.stdin = new Writable({ write(chunk, _, done) {
+      const hashing = args.at(-1).includes("'hash-password'");
+      if (hashing) { assert.equal(chunk.toString(), password + '\n'); receivedPassword = true; }
+      else assert.ok(!chunk.toString().includes(password));
+      done();
+    } });
+    child.stdin.once('finish', () => { child.stdout.end(hash); child.emit('close', 0); });
+    return child;
+  }
+  const service = createRegistryHosting({ root, spawn, exec: async (name, args) => {
+    assert.equal(name, 'ssh');
+    argumentsUsed.push(args);
+    if (args.at(-1).includes("'up'")) throw new Error('Synthetic start failure');
+    return { stdout: "unix:///var/run/docker.sock" };
+  } });
+  const target = validateRegistryHostingRequest('registryHostStart', { ...base, target: 'ssh', sshHost: '192.168.44.22', sshUser: 'tester' });
+  await assert.rejects(service.registryHostStart(target), /Could not start the registry gateway/);
+  assert.ok(receivedPassword);
+  assert.ok(!JSON.stringify(argumentsUsed).includes(password));
+  assert.ok(argumentsUsed.every(args => args.includes('StrictHostKeyChecking=yes') && args.includes('192.168.44.22')));
+});
