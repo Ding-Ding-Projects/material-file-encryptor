@@ -37,6 +37,7 @@ test('creating a Docker Hub drive never asks for a folder and uses the host allo
   assert.ok(create.storageDir.startsWith(DATA_ROOT) && create.cacheDir.startsWith(DATA_ROOT), 'both folders are inside the application data area');
   assert.notEqual(create.storageDir, create.cacheDir);
   assert.equal(create.driveLetter, 'M:'); assert.equal(create.partSizeBytes, DEFAULT_PART_SIZE_BYTES); assert.equal(create.password, 'correct horse');
+  assert.equal(create.fileHistory, false, 'a new Docker Hub drive starts without file history');
   assert.deepEqual(api.calls.map(call => call[0]), ['folders', 'create', 'ensure', 'configure', 'sync'], 'folders, drive, repository, destination and the first sync, in that order');
   assert.deepEqual(steps.filter(item => item.endsWith('done')), ['folders:done', 'vault:done', 'repository:done', 'destination:done', 'sync:done']);
 });

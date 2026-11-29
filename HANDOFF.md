@@ -1,3 +1,12 @@
+## Docker Hub backups of large drives, 2026-11-29
+
+Observed: a live backup uploaded its objects and ended `incomplete (stopped while verifying the upload)`. The manifest would have named 3,536 layers, 3,488 of them activity records. No HTTP status was recorded, so the cause (refusal or the two minute request limit) is an inference.
+
+Change: the snapshot plan leaves `activity/` out; manifest publication allows ten minutes; refused requests carry their status into the message; new Docker Hub drives start with file history off.
+
+Verification: native core checks 80/80, controller and retained handle checks pass; related desktop tests show no failure that main lacked. Open: a completed live backup on an installed build.
+
+
 ## Clear unfinished copies and backup progress, 2026-11-28
 
 Added **Clear unfinished copies** (preview, confirmation, engine refusal while packing or synchronization is busy), a packing attempt that failed no longer restarting by itself or from a backup, one edit activity record per writable handle, and running backup progress for any drive above and below the Docker Hub drive list. Design and decision on history-only parts: `docs/features/storage/part-reclaim.md`.

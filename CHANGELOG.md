@@ -1,3 +1,8 @@
+# Docker Hub backups of large drives, 2026-11-29
+
+- Fixed: a backup uploaded everything and then failed at the last step. One drive listed 3,536 objects, 3,488 of them activity records. Backups now leave activity records and version labels out, publishing the list may take up to ten minutes, and a refused request names the status Docker Hub answered.
+- New drives created for Docker Hub start with file history off: no automatic saved versions and no activity records. The Recycle Bin still works, and Storage maintenance can turn history on.
+
 # Clear unfinished copies, 2026-11-28
 
 - New: Storage maintenance has Clear unfinished copies. It previews the cache files that no file or saved version uses and no storage location holds, then deletes only those after you confirm. Saved versions are kept.

@@ -41,6 +41,7 @@ var cases = new (string,Action)[] {
     ("interrupted clearing leaves a complete drive",ReclaimTests.InterruptionLeavesAValidDrive),
     ("a failed packing attempt waits for a retry",ReclaimTests.FailedPackingWaitsForARetry),
     ("clearing keeps a running import's parts",ReclaimTests.RunningImportSurvives),
+    ("a drive without file history keeps the Recycle Bin and requested versions",FileHistoryTests.OffKeepsOnlyWhatAPersonAsksFor),
     ("metadata past 32 MiB saves, publishes and reopens",OpenPartTests.LargeMetadata),
     ("encrypted activity snapshots, paging, tamper refusal and upgrade",ActivityTests.Run),
     ("hydration runs outside core and callback locks before atomic mutation",HydrationConcurrency),

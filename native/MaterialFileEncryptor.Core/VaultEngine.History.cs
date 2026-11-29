@@ -17,8 +17,17 @@ public sealed partial class VaultEngine
     {
         lock(gate) { Check(); return known.Select(id=>"commits/"+id+".mfe").Concat(known.SelectMany(id=>Parts(ReadMetadata<Commit>(ObjectPath(cache,"commits",id),"commit",id))).Distinct().Select(id=>"parts/"+id+".mfe")).Prepend("vault.json").Concat(GetEncryptedActivitySnapshotPaths()).ToArray(); }
     }
+    private bool fileHistoryOff;
+    /// <summary>Whether the drive keeps automatic saved versions and activity records. The Recycle Bin, versions saved
+    /// on request and version labels work either way. The choice is kept in this computer's journal.</summary>
+    public bool FileHistory { get { lock(gate)return !fileHistoryOff; } }
+    public void SetFileHistory(bool enabled)
+    {
+        lock(gate){Check();if(fileHistoryOff!=enabled)return;fileHistoryOff=!enabled;if(fileHistoryOff)versionDue.Clear();SaveJournal();}
+    }
     private void MarkDue(Entry e)
     {
+        if(fileHistoryOff)return;
         // Orphan writes belong only to the held deleted file, which has no live
         // path to snapshot. Scheduling it would leave synchronization pending forever.
         if(!orphans.TryGetValue(e.Id,out var orphan)||!ReferenceEquals(orphan,e))versionDue[e.Id]=DateTimeOffset.UtcNow.AddSeconds(30);

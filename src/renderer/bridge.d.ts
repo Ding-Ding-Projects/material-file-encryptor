@@ -27,6 +27,7 @@ interface DriveBridge {
   removeSession(sessionId: string): Promise<DriveState>;
   storageDiagnostics(): Promise<StorageDiagnostics>;
   startPacking(options?: {path?: string; partSizeBytes?: number}): Promise<{operationId: string}>;
+  setFileHistory(enabled: boolean): Promise<unknown>;
   previewUnfinishedCopies(): Promise<{token: string; files: number; bytes: number}>;
   clearUnfinishedCopies(token: string): Promise<{files: number; bytes: number; kept: number}>;
  status():Promise<DriveState&{packing?:{pendingFiles:number;running:boolean;paused:boolean;activeWriters:number;lastError:string|null;targetPartSizeBytes:number};files?:FileEntry[];filesRevision?:string|number;operations?:Operation[];build?:{version?:string;builtAt?:string}}>;

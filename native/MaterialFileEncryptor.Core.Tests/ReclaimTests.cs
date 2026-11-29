@@ -132,3 +132,35 @@ internal static class ReclaimTests
         Assert(engine.PackingStatus.PendingFiles==0,"An explicit retry did not run");
     }
 }
+
+internal static class FileHistoryTests
+{
+    internal static void OffKeepsOnlyWhatAPersonAsksFor()
+    {
+        var root=Path.Combine(Path.GetTempPath(),"mfe-history-off-"+Guid.NewGuid().ToString("N"));
+        VaultOptions Options()=>new(){StorageRoot=Path.Combine(root,"source"),CacheRoot=Path.Combine(root,"cache"),PartSizeBytes=4096,FileHistory=false};
+        VaultCredentials Credentials()=>VaultCredentials.KeyFile(Enumerable.Range(0,32).Select(i=>(byte)i).ToArray());
+        void Assert(bool value,string message){if(!value)throw new Exception(message);}
+        try
+        {
+            using(var c=Credentials())using(var engine=VaultEngine.Create(Options(),c))
+            {
+                engine.CreateFile("data");engine.WriteRange("data",0,new byte[]{1,2,3});engine.RecordActivity(engine.GetInfo("data")!.EntryId,"edit","data");
+                engine.SaveDueVersionsLocal(DateTimeOffset.MaxValue);engine.PackAsync().GetAwaiter().GetResult();engine.FlushAsync().GetAwaiter().GetResult();
+                Assert(!engine.FileHistory&&engine.ListVersions().Count==0&&engine.ListActivity().Items.Count==0&&engine.PendingVersionCount==0,"A drive without file history stored versions or activity");
+            }
+            using(var c=Credentials())using(var engine=VaultEngine.Open(Options(),c))
+            {
+                Assert(!engine.FileHistory,"The choice did not survive reopening");
+                engine.SaveVersionAsync("data").GetAwaiter().GetResult();Assert(engine.ListVersions().Count==1,"A requested version was not saved");
+                engine.Delete("data");engine.FlushAsync().GetAwaiter().GetResult();
+                var deleted=engine.ListDeleted().Single();engine.RestoreDeletedAsync(new[]{deleted.Id}).GetAwaiter().GetResult();
+                Assert(engine.GetInfo("data")?.Length==3,"The Recycle Bin did not restore the file");
+                engine.SetFileHistory(true);engine.WriteRange("data",0,new byte[]{9});engine.RecordActivity(engine.GetInfo("data")!.EntryId,"edit","data");
+                int before=engine.ListVersions().Count;engine.SaveDueVersionsLocal(DateTimeOffset.MaxValue);
+                Assert(engine.ListVersions().Count>before&&engine.ListActivity().Items.Count==1,"Turning file history on did not resume it");
+            }
+        }
+        finally{if(Directory.Exists(root))Directory.Delete(root,true);}
+    }
+}

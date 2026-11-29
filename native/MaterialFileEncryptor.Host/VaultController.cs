@@ -242,6 +242,7 @@ internal sealed partial class VaultController : IDisposable
                     lastOfflineRelease = new { path = releasedPath, bytesFreed = Engine.EvictEntryCache(releasedPath) };
                     break;
                 case "setPartSize": Engine.SetPartSize(RequiredLong(args, "partSizeBytes")); break;
+                case "setFileHistory": Engine.SetFileHistory(OptionalBool(args, "enabled")); break;
 
                 case "forgetSavedCredential": Forget(args); break;
                 case "setAutoUnlock":
@@ -321,7 +322,7 @@ internal sealed partial class VaultController : IDisposable
         if (Volatile.Read(ref syncFlight) != 0) throw new InvalidOperationException("Previous synchronization is stopping. Wait before opening another vault.");
         string selectedTransport = OptionalString(args, "transport") ?? "folder";
         if (selectedTransport is not ("folder" or "privateGit")) throw new ArgumentException("Choose a supported transfer method.");
-        var options = new VaultOptions { StorageRoot = System.IO.Path.GetFullPath(RequiredString(args, "storageDir")), CacheRoot = System.IO.Path.GetFullPath(RequiredString(args, "cacheDir")), PartSizeBytes = OptionalLong(args, "partSizeBytes") ?? 80L * 1024 * 1024 };
+        var options = new VaultOptions { StorageRoot = System.IO.Path.GetFullPath(RequiredString(args, "storageDir")), CacheRoot = System.IO.Path.GetFullPath(RequiredString(args, "cacheDir")), PartSizeBytes = OptionalLong(args, "partSizeBytes") ?? 80L * 1024 * 1024, FileHistory = !(args.TryGetProperty("fileHistory", out var history) && history.ValueKind == JsonValueKind.False) };
         string chosenDrive = ValidateDrive(OptionalString(args, "driveLetter") ?? driveLetter);
         string chosenName = ValidateDriveName(OptionalString(args, "driveName") ?? driveName);
         string? selectedRepository = OptionalString(args, "remoteRepository");

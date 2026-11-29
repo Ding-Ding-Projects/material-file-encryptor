@@ -50,7 +50,7 @@ public sealed partial class VaultEngine : IDisposable
             checkpointSequence=journal.LogSequence;checkpointDigest=journal.LogDigest;
             ValidateEntries(journal.Entries); ValidateEntries(journal.Baseline); ValidateStoredPartSize(journal.PartSize);
             AdoptEntries(new(journal.Entries, StringComparer.OrdinalIgnoreCase)); baseline = new(journal.Baseline,StringComparer.OrdinalIgnoreCase);
-            pending = journal.Pending; known = journal.Known; heads = journal.Heads; pinned = journal.Pinned; partSize = journal.PartSize; packingQueue=journal.PackingQueue; packingPaused=journal.PackingPaused; foreach(var cap in packingQueue.Values)ValidatePartSize(cap); versionDue=journal.VersionDue; pendingVersions=journal.PendingVersions; hiddenBin=journal.HiddenBin;
+            pending = journal.Pending; known = journal.Known; heads = journal.Heads; pinned = journal.Pinned; partSize = journal.PartSize; packingQueue=journal.PackingQueue; packingPaused=journal.PackingPaused; fileHistoryOff=journal.FileHistoryOff; foreach(var cap in packingQueue.Values)ValidatePartSize(cap); versionDue=journal.VersionDue; pendingVersions=journal.PendingVersions; hiddenBin=journal.HiddenBin;
         }
         ReplayJournal(checkpointSequence,checkpointDigest);
         RecoverOpenParts();
@@ -77,6 +77,7 @@ public sealed partial class VaultEngine : IDisposable
             var moved = MovePreviousVaultCache(options.CacheRoot);
             engine = new(options,configuration,master);
             engine.PreviousCacheMovedTo = moved ?? engine.PreviousCacheMovedTo;
+            engine.fileHistoryOff = !options.FileHistory;
             Directory.CreateDirectory(source); Directory.CreateDirectory(Path.Combine(source,"parts")); Directory.CreateDirectory(Path.Combine(source,"commits"));
             VaultCrypto.AtomicWrite(Path.Combine(source,"vault.json"),VaultCrypto.Serialize(configuration)); engine.sourceAvailable = true; engine.SaveJournal(); return engine;
         }
