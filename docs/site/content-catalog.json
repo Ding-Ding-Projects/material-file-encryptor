@@ -214,6 +214,8 @@
     "docs/features/storage/native-vault.zh-HK.md",
     "docs/features/storage/physical-packing.md",
     "docs/features/storage/physical-packing.zh-HK.md",
+    "docs/features/storage/part-reclaim.md",
+    "docs/features/storage/part-reclaim.zh-HK.md",
     "docs/features/storage/split-storage-internals.md",
     "docs/features/storage/split-storage-internals.zh-HK.md",
     "docs/features/storage/automatic-backup.md",

@@ -12,6 +12,15 @@
 - [ ] Bottom navigation bar under 600 px wide.
 - [ ] Fresh captures for every README section; the older captures below show the version 2 look.
 
+## Clear unfinished copies, 2026-11-28
+
+- [x] Preview and confirmed deletion of unused cache files, refusal without readable history or a connected storage folder, and a failed packing attempt that waits for a retry.
+- [x] One edit record per written file, and running backup progress above and below the drive list.
+- [ ] File history off by default for new Docker Hub drives; what it covers is still to be decided.
+- [ ] Observe the action in an installed build.
+- [ ] Dedicated checks for split storage copies, unapplied history entries, open parts and running snapshots.
+- [ ] Let the host accept cancellation so a long clear does not delay a force lock.
+
 ## Full-size parts during a copy, 2026-11-28
 
 - [x] A file being written fills one part up to the part size; open parts are never published, and recover after an interruption. Native core checks 73/73.

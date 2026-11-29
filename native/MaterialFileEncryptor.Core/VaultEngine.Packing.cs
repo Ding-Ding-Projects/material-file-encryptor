@@ -10,6 +10,8 @@ public sealed partial class VaultEngine
     private readonly CancellationTokenSource backgroundCancellation=new();
     private int activeStorageOperations;
     private bool packingRunning,packingPaused;
+    // A failed attempt writes whole parts before it fails, so it waits for an explicit retry or the next unlock.
+    private bool packingStalled;
     private long packingRequestGeneration;
     private string? packingError;
     private int packingScheduled;
@@ -56,10 +58,10 @@ public sealed partial class VaultEngine
             return new WriterLease(this,id,opened);
         }
     }
-    public void ResumePacking(){lock(gate){Check();if(packingPaused||!packingQueue.Any(p=>writers.GetValueOrDefault(p.Key)==0))return;}SchedulePacking();}
+    public void ResumePacking(){lock(gate){Check();if(packingPaused||packingStalled||!packingQueue.Any(p=>writers.GetValueOrDefault(p.Key)==0))return;}SchedulePacking();}
     private void SchedulePacking()
     {
-        lock(gate){if(disposed||packingPaused)return;}
+        lock(gate){if(disposed||packingPaused||packingStalled)return;}
         if(Interlocked.CompareExchange(ref packingScheduled,1,0)!=0)return;
         _=Task.Run(async()=>
         {
@@ -71,17 +73,19 @@ public sealed partial class VaultEngine
         });
     }
     /// <summary>Durably queues current files. Repeating after interruption skips already packed generations.</summary>
-    public async Task<long> PackAsync(string? path=null,long? newPartSize=null,CancellationToken cancellationToken=default,IProgress<VaultPackingProgress>? progress=null)
+    public async Task<long> PackAsync(string? path=null,long? newPartSize=null,CancellationToken cancellationToken=default,IProgress<VaultPackingProgress>? progress=null,bool automatic=false)
     {
         using var lifetime=AcquireStorageOperation();long request;
         lock(gate)
         {
             Check();cancellationToken.ThrowIfCancellationRequested();long cap=newPartSize??partSize;ValidatePartSize(cap);
+            // A backup or an unlock asking on its own never restarts an attempt that failed.
+            if(automatic&&packingStalled)return packingRequestGeneration;
             string? normalized=path==null?null:VaultPath.Normalize(path);
             if(normalized is not null && normalized!="")Find(normalized);
             var selected=entries.Where(p=>!p.Value.Directory&&(normalized==null||normalized==""||p.Key.Equals(normalized,StringComparison.OrdinalIgnoreCase)||p.Key.StartsWith(normalized+"/",StringComparison.OrdinalIgnoreCase))).ToArray();
             var savedQueue=new Dictionary<string,long>(packingQueue);long savedCap=partSize;bool savedPause=packingPaused;
-            request=++packingRequestGeneration;packingPaused=false;
+            request=++packingRequestGeneration;packingPaused=false;packingStalled=false;
             try
             {
                 if(normalized is null||normalized=="")partSize=cap;
@@ -147,7 +151,7 @@ public sealed partial class VaultEngine
             }
         }
         catch(OperationCanceledException){throw;}
-        catch{lock(gate)packingError="Encrypted packing could not finish. Original data remains available; retry packing.";throw;}
+        catch{lock(gate){packingStalled=true;packingError="Encrypted packing could not finish. Original data remains available; retry packing.";}throw;}
         finally{lock(gate)packingRunning=false;packingWorker.Release();}
     }
     private async Task<bool> PackOneAsync(string id,long cap,CancellationToken token,Action<long> progress)

@@ -611,6 +611,12 @@
       "translationSha256": "5794efcdd93ecd1b9d71f32fcc0cc11a62490b9e6c95780c88a8cebea8d71b0c"
     },
     {
+      "source": "docs/features/storage/part-reclaim.md",
+      "translation": "docs/features/storage/part-reclaim.zh-HK.md",
+      "sourceSha256": "f267adf4d598ccd040c59372595506965a34b01802775bed2f79496cd431c78e",
+      "translationSha256": "9e52ce82c27fa670ef54d0c31284e0b9e8c23c9bfbab8db7590ca9811f49d5ad"
+    },
+    {
       "source": "docs/features/storage/physical-packing.md",
       "translation": "docs/features/storage/physical-packing.zh-HK.md",
       "sourceSha256": "2305c751bc5eca77ff2954164ba1a28e73801b95c8c45520066835ccadc5de90",
@@ -626,7 +632,7 @@
       "source": "docs/features/storage/README.md",
       "translation": "docs/features/storage/README.zh-HK.md",
       "sourceSha256": "bf3a3ea312e407212f1ff47c9748145133a3562422b021acbe79d7da6982a010",
-      "translationSha256": "dd0bf99e9a83f27ec37e83adab05a5343cfd643ab060c25c9e1de7f2b2743672"
+      "translationSha256": "15a8e6c2f6c12ab981322fcc2b09fe57d5a450ed57f25e5b0802ddfd51b1cded"
     },
     {
       "source": "docs/features/storage/transfer-lifecycle.md",

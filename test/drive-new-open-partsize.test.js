@@ -42,5 +42,5 @@ test('unlocking or creating a drive moves parts smaller than 80 MiB to 80 MiB', 
   assert.match(main, /backend\('mount', \{ driveLetter: params\.driveLetter, driveName: preferences\.driveName \}\);\s+void ensureStandardPartSize\(\);/);
   const fn = main.slice(main.indexOf('async function ensureStandardPartSize'), main.indexOf('async function ensureStandardPartSize') + 700);
   assert.match(fn, /current >= BACKUP_PART_SIZE_BYTES\) return;/);
-  assert.match(fn, /helper\.request\('startPacking', \{ partSizeBytes: BACKUP_PART_SIZE_BYTES \}\)/);
+  assert.match(fn, /helper\.request\('startPacking', \{ partSizeBytes: BACKUP_PART_SIZE_BYTES, automatic: true \}\)/);
 });

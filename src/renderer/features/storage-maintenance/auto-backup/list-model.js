@@ -12,8 +12,9 @@ export const PART_SIZE_MIB = 80;
 
 /** One bucket per drive: running, attention, queued, ok, or off (backup switched off or no encrypted storage). */
 export function bucketOf(drive) {
+  if (drive.phase === 'backing-up') return 'running';
   if (drive.phase === 'unavailable' || !drive.enabled) return 'off';
-  if (drive.phase === 'backing-up' || drive.phase === 'paused') return 'running';
+  if (drive.phase === 'paused') return 'running';
   if (drive.phase === 'needs-attention' || drive.phase === 'waiting-connection' || drive.lastError) return 'attention';
   if (drive.queuedBehind || drive.dirty || !drive.lastBackup) return 'queued';
   return 'ok';
@@ -85,7 +86,8 @@ export function runningStrip(status, now = Date.now()) {
     sessionId: drive.sessionId, name: drive.name || drive.sessionId,
     step: view?.step ?? null, phase: view?.phase ?? null, unit: view?.unit ?? null,
     done: view?.done ?? null, total: view?.total ?? null,
-    percent, rate: view?.rate ?? null, remainingMs: view?.remainingMs ?? null
+    percent, rate: view?.rate ?? null, remainingMs: view?.remainingMs ?? null,
+    bytesDone: view?.bytesDone ?? null, bytesTotal: view?.bytesTotal ?? null
   };
 }
 

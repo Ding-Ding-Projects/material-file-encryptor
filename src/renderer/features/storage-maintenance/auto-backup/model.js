@@ -30,8 +30,8 @@ export function relativeTime(iso, now = Date.now()) {
 /** One state per drive row: { key, tone, percent }. tone is ok, busy, warn, error or muted. */
 export function driveState(drive) {
   if (drive.phase === 'unavailable') return { key: 'No encrypted storage', tone: 'muted' };
-  if (!drive.enabled) return { key: 'Backup off', tone: 'muted' };
   if (drive.phase === 'backing-up') return { key: 'Backing up…', tone: 'busy', percent: progressPercent(drive.progress) };
+  if (!drive.enabled) return { key: 'Backup off', tone: 'muted' };
   if (drive.phase === 'paused') return { key: 'Paused while you use the drive', tone: 'busy' };
   if (drive.phase === 'waiting-connection') return { key: 'Waiting for connection', tone: 'warn' };
   if (drive.phase === 'needs-attention') return { key: 'Needs attention', tone: 'error' };

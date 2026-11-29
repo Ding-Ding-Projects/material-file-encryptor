@@ -40,7 +40,8 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
 
   async function act(work, done) {
     try { const result = await work(); message = done ? done(result) : ''; }
-    catch (error) { message = String(error?.message || error); }
+    // The desktop bridge wraps host messages; only the host's sentence is meant for people.
+    catch (error) { message = String(error?.message || error).replace(/^Error invoking remote method '[^']*': (Error: )?/, ''); }
     await load();
   }
   /** The per-drive actions, shared by the expanded row and the right-click menu. */
@@ -152,6 +153,8 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
   doc.addEventListener?.('keydown', onEscape);
   const chipsHost = el('div', {class: 'hub-chips', role: 'group'});
   const stripHost = el('div', {class: 'hub-strip-host'});
+  // The same progress again under the list, where the buttons that report a running backup are.
+  const belowHost = el('div', {class: 'hub-strip-host below'});
   const summaryHost = el('div', {class: 'hub-summary-host'});
   const listHost = el('div', {class: 'hub-list', role: 'list'});
   const listShell = el('section', {class: 'hub-list-shell'}, [listHost]);
@@ -184,23 +187,27 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
   }
   function renderStrip() {
     const run = runningStrip(status, now());
-    if (!run) { stripHost.replaceChildren(); return; }
+    stripHost.replaceChildren(...(run ? [strip(run, 'hub-strip-cancel')] : []));
+    belowHost.replaceChildren(...(run ? [strip(run, 'hub-strip-cancel-below')] : []));
+  }
+  function strip(run, cancelId) {
     const parts = [];
     if (run.step) parts.push(L(STEP_LABELS[run.step]));
     if (run.done !== null) parts.push(run.total !== null ? L('{done} of {total} {unit}', {done: run.done, total: run.total, unit: L(run.unit || 'files')}) : `${run.done} ${L(run.unit || 'files')}`);
+    if (run.bytesTotal !== null && run.bytesDone !== null) parts.push(`${bytesText(run.bytesDone)} / ${bytesText(run.bytesTotal)}`);
     parts.push(`${PART_SIZE_MIB} MiB`);
     const bar = el('md-linear-progress', {'aria-label': L('Backing up now'), ...(run.percent === null ? {indeterminate: ''} : {})});
     if (run.percent !== null) bar.value = run.percent / 100;
-    const cancel = button({class: 'hub-btn outlined', id: 'hub-strip-cancel'}, 'close', L('Cancel'));
+    const cancel = button({class: 'hub-btn outlined', id: cancelId}, 'close', L('Cancel'));
     cancel.disabled = typeof services.cancelRegistryStorage !== 'function'; cancel.hidden = cancel.disabled;
     cancel.addEventListener('click', () => void act(() => services.cancelRegistryStorage(), null));
     const facts = [el('span', {class: 'percent', text: run.percent === null ? '' : `${run.percent}%`})];
     if (run.rate) facts.push(el('span', {class: 'fact-quiet', text: `${bytesText(Math.round(run.rate))}/s`}));
     if (run.remainingMs !== null) facts.push(el('span', {class: 'fact-quiet', text: L('{time} left', {time: formatDuration(run.remainingMs)})}));
-    stripHost.replaceChildren(el('section', {class: 'hub-strip', 'aria-label': L('Backing up now')}, [
+    return el('section', {class: 'hub-strip', 'aria-label': L('Backing up now')}, [
       el('span', {class: 'avatar', 'aria-hidden': 'true', text: avatarLetter({name: run.name})}),
       el('span', {class: 'who'}, [el('span', {class: 'name', text: run.name}), el('span', {class: 'note', text: parts.join(' · ')})]),
-      el('span', {class: 'bar'}, [bar]), ...facts, cancel]));
+      el('span', {class: 'bar'}, [bar]), ...facts, cancel]);
   }
   function renderSummary() {
     const line = summary(status, now());
@@ -236,7 +243,7 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
       move.addEventListener('click', () => void act(async () => { for (const group of near) if (group.drives.length > 1) for (const drive of group.drives) if (drive.enabled) await services.autoBackupMove(drive.sessionId); }));
       children.push(el('div', {class: 'hub-notice hub-near', role: 'status'}, [el('span', {text: L('Backup is nearly at the tag limit in {count} repositories.', {count: near.length})}), ...(near.some(group => group.drives.length > 1) ? [move] : [])]));
     }
-    children.push(el('div', {class: 'hub-filters'}, [chipsHost, controls]), regexNote, listShell);
+    children.push(el('div', {class: 'hub-filters'}, [chipsHost, controls]), regexNote, listShell, belowHost);
     const pruneNote = status?.drives?.some(drive => drive.lastPrune?.failed > 0) ? L('Some old snapshots could not be removed; they are tried again after the next backup.') : '';
     children.push(el('p', {class: 'hub-overview-note', role: 'status', text: [message, pruneNote].filter(Boolean).join(' ')}));
     root.replaceChildren(...children);

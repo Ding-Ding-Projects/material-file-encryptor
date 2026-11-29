@@ -223,7 +223,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
     if (summary?.locked === true) return { packed: false, reason: 'locked' };
     step(row, 'packing', { unit: 'bytes', partSizeBytes: cap });
     let started;
-    try { started = await abortable(nativeRequest('startPacking', { partSizeBytes: cap }, id), signal); }
+    try { started = await abortable(nativeRequest('startPacking', { partSizeBytes: cap, automatic: true }, id), signal); }
     catch (error) { if (signal.aborted) throw error; throw Error(PACK_REFUSED); }
     const operationId = started?.operationId;
     if (typeof operationId !== 'string' || !operationId) throw Error(PACK_REFUSED);
