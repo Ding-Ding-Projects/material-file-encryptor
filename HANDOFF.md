@@ -1,3 +1,13 @@
+## Built application verification and closeout, 2026-11-29
+
+Source `868a2e286a3d2f785193286fe9257a402019b70e`: `build-installer.bat /s` exited 0; the helper’s mounted self-test passed; a throwaway mounted drive passed 7 of 7 checks (700 MiB held as 9 parts of at most 80 MiB, no activity records with history off, one edit record with it on, identical content after lock and unlock); the packaged application on an isolated verification profile passed 5 of 5 interface checks for drive creation, the new storage controls and the history switch.
+
+A script using the application’s own publication modules sent an affected drive’s encrypted storage (48 objects, 3.4 GB) to a dedicated public test repository, read the manifest back and removed that snapshot; an anonymous check then listed no tags. The empty test repository remains.
+
+Release v1.971.1 is a normal release from that source and was marked latest.
+
+Not observed: an installed update to that release, a Docker Hub backup started from the application, and removal of real leftovers through Clear unfinished copies. Pre-existing failures remain: publication language workflow, two native lifecycle checks, registry synchronization tests whose fake host has no packing request, symbolic link tests.
+
 ## Docker Hub backups of large drives, 2026-11-29
 
 Observed: a live backup uploaded its objects and ended `incomplete (stopped while verifying the upload)`. The manifest would have named 3,536 layers, 3,488 of them activity records. No HTTP status was recorded, so the cause (refusal or the two minute request limit) is an inference.

@@ -1,18 +1,18 @@
-# Closeout: Docker Hub backup fix and file history, 2026-11-29
+# Closeout, 2026-11-29
 
 Copy the block below to continue this work.
 
 ```text
-Repository: Ding-Ding-Projects/material-file-encryptor, branch main.
-Landed with this closeout: Docker Hub backups leave activity records out, manifest publication allows ten minutes,
-refused requests name their HTTP status, and new Docker Hub drives start with file history off.
-Earlier: full-size parts during a copy (#51), Clear unfinished copies and backup progress.
+Repository: Ding-Ding-Projects/material-file-encryptor, branch main. Work is stopped at a usage-limit closeout.
+Done: full-size parts during a copy (#51); Clear unfinished copies; one edit record per written file; backup
+progress; activity left out of Docker Hub backups with a longer publication limit; new Docker Hub drives start with
+file history off.
 
-Verified: native core checks 80/80, controller and retained handle checks, related desktop tests.
-Not verified: a completed live backup on an installed build; the release workflow result for this push.
+Verified on 868a2e28: installer build, mounted self-test, 7/7 mounted checks, 5/5 interface checks, a test
+publication of a real drive's encrypted storage that was then removed, and normal release v1.971.1.
 
-Next: after the release installs, run Back up now on the affected drive and read the result. If it fails, the message
-now names the HTTP status. Known failures from before this work: publication language workflow, two native lifecycle
-checks, registry synchronization tests whose fake host has no packing request, symbolic link tests.
-Delete nothing in a drive folder without explicit confirmation.
+Not verified: installed update to v1.971.1; a backup started from the application; clearing real leftovers.
+Next safe steps: update the installed application from its banner, unlock the drive, run Back up now, read the
+published snapshot back. Delete the empty test repository mfe-upload-test by hand if unwanted.
+Known earlier failures: publication language workflow, two lifecycle checks, registry and symbolic link tests.
 ```
