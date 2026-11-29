@@ -12,6 +12,12 @@ Open `http://localhost:8080/`. The deployment places the diagrams in `images/` a
 
 The Windows application build also stages the website through `build.bat /s`. In a proxy-configured Node.js environment, use its supported proxy setting for dependency and font acquisition; keep TLS verification enabled.
 
+## Phone-size PDF edition
+
+The Windows release publisher generates `MaterialFileEncryptor-Documentation.pdf` from the same reviewed article and wiki catalog used for the website. It includes the English and Cantonese articles, a tappable table of contents, in-document links to available sections, and web links for references outside the book. The release manifest records the size and SHA-256 of the PDF, and the publisher verifies the uploaded bytes before promotion.
+
+To regenerate locally after installing the project's Node.js dependencies, run `node scripts/build-documentation-pdf.mjs` on Windows with Microsoft Edge available. The output is `out/documentation/MaterialFileEncryptor-Documentation.pdf`. The build verifies the catalog, phone page dimensions and internal destinations before writing the PDF. `pdfinfo -dests` provides an independent destination inventory.
+
 Run the content and behavior checks with `node --test test/site*.test.js` from the repository root. Check 320px layouts, keyboard navigation, light/dark/system appearance, the mobile menu, documentation search, guide links, FAQ, and the preferences dialog in a real browser before publishing.
 
 ## Navigation and reading
