@@ -53,6 +53,7 @@ public sealed partial class VaultEngine : IDisposable
             pending = journal.Pending; known = journal.Known; heads = journal.Heads; pinned = journal.Pinned; partSize = journal.PartSize; packingQueue=journal.PackingQueue; packingPaused=journal.PackingPaused; foreach(var cap in packingQueue.Values)ValidatePartSize(cap); versionDue=journal.VersionDue; pendingVersions=journal.PendingVersions; hiddenBin=journal.HiddenBin;
         }
         ReplayJournal(checkpointSequence,checkpointDigest);
+        RecoverOpenParts();
         sourceAvailable = Directory.Exists(source);
     }
     private static bool IsWithin(string child, string parent) => child.Equals(parent,StringComparison.OrdinalIgnoreCase) || child.StartsWith(parent.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase);
@@ -243,7 +244,7 @@ public sealed partial class VaultEngine : IDisposable
             var plain=new byte[record.PlainLength];CngLegacyRecord.Read(path,key,encoding==2?Domain("chunk"):Domain("record",record.Part+":"+record.Offset),encoding==2?record.Part:null,record.PlainLength,0,plain,recordOffset:record.Offset);return plain;
         }
         var encrypted=new byte[record.RecordLength];
-        using(var stream=File.OpenRead(path)) { if(stream.Length>1073741824 || record.Offset>stream.Length-record.RecordLength)throw new InvalidDataException("Incomplete or oversized encrypted part."); stream.Position=record.Offset; stream.ReadExactly(encrypted); }
+        using(var stream=OpenPartForRead(path)) { if(stream.Length>1073741824 || record.Offset>stream.Length-record.RecordLength)throw new InvalidDataException("Incomplete or oversized encrypted part."); stream.Position=record.Offset; stream.ReadExactly(encrypted); }
         return VaultCrypto.Unseal(encrypted,key,encoding>=2?encoding==3?Domain("block",record.Part+":"+record.Offset):Domain("chunk"):Domain("record",record.Part+":"+record.Offset),maximum);
     }
     public static LegacyBufferStatistics LegacyReadBuffers=>CngLegacyRecord.Statistics;
@@ -301,8 +302,8 @@ public sealed partial class VaultEngine : IDisposable
     }
     private string EnsurePart(string id)
     {
-        var local=ObjectPath(cache,"parts",id); if(File.Exists(local)) return local;
-        var remote=ObjectPath(source,"parts",id); if(!File.Exists(remote)&&EnsurePlacedPart(id) is {} placed)return placed; if(!File.Exists(remote)&&HydrateEncryptedFileAsync!=null)throw new VaultHydrationRequiredException(new[]{"parts/"+id+".mfe"}); if(!sourceAvailable || !File.Exists(remote)) throw new IOException("Encrypted content is unavailable offline.");
+        if(LocalPartPath(id) is {} resident) return resident;
+        var local=ObjectPath(cache,"parts",id); var remote=ObjectPath(source,"parts",id); if(!File.Exists(remote)&&EnsurePlacedPart(id) is {} placed)return placed; if(!File.Exists(remote)&&HydrateEncryptedFileAsync!=null)throw new VaultHydrationRequiredException(new[]{"parts/"+id+".mfe"}); if(!sourceAvailable || !File.Exists(remote)) throw new IOException("Encrypted content is unavailable offline.");
         using var input=File.OpenRead(remote); if(input.Length>1073741824 || input.Length<VaultCrypto.Overhead) throw new InvalidDataException("Invalid part size.");
         CopyAtomic(input,local); return local;
     }
@@ -345,35 +346,6 @@ public sealed partial class VaultEngine : IDisposable
     }
     public int ReadRange(string path,long offset,Span<byte> destination) { lock(gate) { Check(); return Read(Find(VaultPath.Normalize(path)),offset,destination); } }
     public int ReadRangeById(string id,long offset,Span<byte> destination) { lock(gate) { Check(); return Read(FindId(id),offset,destination); } }
-    private sealed class PartWriter : IDisposable
-    {
-        private readonly VaultEngine engine;
-        private readonly long cap;
-        private FileStream? stream;
-        private string id="";
-        private string? temporary,final;
-        internal PartWriter(VaultEngine engine,long? cap=null) { this.engine=engine;this.cap=cap??engine.partSize; }
-        internal RecordRef Add(ReadOnlySpan<byte> plain)
-        {
-            using var bufferBudget=TransferBufferBudget.Reserve(2L*65572);
-            if(plain.Length>65536 || plain.Length+VaultCrypto.Overhead>cap)throw new IOException("Block exceeds physical cap.");
-            if(stream==null || stream.Position+plain.Length+VaultCrypto.Overhead>cap)
-            {
-                Finish();id=Guid.NewGuid().ToString("N");final=engine.ObjectPath(engine.cache,"parts",id);temporary=final+".tmp";
-                StorageOperationException.Run(StorageOperationStage.PartCreate,()=>stream=new FileStream(temporary,FileMode.CreateNew,FileAccess.Write,FileShare.None,65536,FileOptions.WriteThrough));
-            }
-            var offset=stream!.Position;var blob=VaultCrypto.Seal(plain,engine.key,engine.Domain("block",id+":"+offset));StorageOperationException.Run(StorageOperationStage.PartWrite,()=>stream.Write(blob));
-            return new(id,offset,plain.Length,blob.Length,3);
-        }
-        internal void FlushDurable() => StorageOperationException.Run(StorageOperationStage.PartFlush,()=>stream?.Flush(true));
-        internal void Finish()
-        {
-            if(stream==null)return;
-            FlushDurable();StorageOperationException.Run(StorageOperationStage.PartCleanup,()=>stream.Dispose());stream=null;
-            StorageOperationException.Run(StorageOperationStage.PartFinishRename,()=>File.Move(temporary!,final!,false));temporary=null;
-        }
-        public void Dispose() { stream?.Dispose();if(temporary!=null&&File.Exists(temporary))File.Delete(temporary); }
-    }
     private void Write(Entry e,long offset,ReadOnlySpan<byte> data)
     {
         using var bufferBudget=TransferBufferBudget.Reserve(4L*65572);
@@ -386,13 +358,13 @@ public sealed partial class VaultEngine : IDisposable
             WriteOverlay(e,offset,data);
             return;
         }
-        var replacements=new Dictionary<long,RecordRef>(); using var writer=new PartWriter(this); var consumed=0;
+        var replacements=new Dictionary<long,RecordRef>(); using var appending=new AppendScope(this,e); var writer=appending.Writer; var consumed=0;
         while(consumed<data.Length) { var index=offset/e.ChunkSize; var within=(int)(offset%e.ChunkSize); var take=Math.Min(data.Length-consumed,e.ChunkSize-within); var chunk=ReadChunk(e,index); try { var incomingBytes=data.Slice(consumed,take); if(!incomingBytes.SequenceEqual(chunk.AsSpan(within,take))) { incomingBytes.CopyTo(chunk.AsSpan(within)); replacements[index]=writer.Add(chunk); } } finally { CryptographicOperations.ZeroMemory(chunk); } offset+=take; consumed+=take; }
-        writer.Finish(); foreach(var pair in replacements)e.Records[pair.Key]=pair.Value; e.Length=Math.Max(e.Length,offset); Touch(e); MarkDue(e); QueuePacking(e); TrackEntry(e,replacements);
+        appending.Complete(); foreach(var pair in replacements)e.Records[pair.Key]=pair.Value; e.Length=Math.Max(e.Length,offset); Touch(e); MarkDue(e); QueuePacking(e); TrackEntry(e,replacements);
     }
     private void WriteOverlay(Entry e,long offset,ReadOnlySpan<byte> data)
     {
-        var replacements=new Dictionary<long,RecordRef>(); var consumed=0; using var writer=new PartWriter(this);
+        var replacements=new Dictionary<long,RecordRef>(); var consumed=0; using var appending=new AppendScope(this,e); var writer=appending.Writer;
         while(consumed<data.Length)
         {
             var index=offset/e.OverlaySize;var within=(int)(offset%e.OverlaySize);var take=Math.Min(data.Length-consumed,e.OverlaySize-within);
@@ -401,7 +373,7 @@ public sealed partial class VaultEngine : IDisposable
             finally { CryptographicOperations.ZeroMemory(block); }
             offset+=take;consumed+=take;
         }
-        writer.Finish();foreach(var replacement in replacements)e.Overlays[replacement.Key]=replacement.Value;
+        appending.Complete();foreach(var replacement in replacements)e.Overlays[replacement.Key]=replacement.Value;
         e.Length=Math.Max(e.Length,offset);Touch(e);MarkDue(e);QueuePacking(e);TrackEntry(e,replacements,true);
     }
 
@@ -485,13 +457,17 @@ public sealed partial class VaultEngine : IDisposable
     }
     private readonly SemaphoreSlim publicationWorker=new(1,1);
     private readonly HashSet<string> publicationParts=[];
-    public async Task FlushAsync(CancellationToken cancellationToken=default)
+    /// <summary>Seals open parts, then publishes every pending change.</summary>
+    public Task FlushAsync(CancellationToken cancellationToken=default) => FlushAsync(true,cancellationToken);
+    /// <summary>Publishes pending changes whose parts are sealed. A change that uses an open part stays queued.</summary>
+    public Task PublishSettledAsync(CancellationToken cancellationToken=default) => FlushAsync(false,cancellationToken);
+    private async Task FlushAsync(bool sealOpenParts,CancellationToken cancellationToken)
     {
         using var lifetime=AcquireStorageOperation();
         await publicationWorker.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            lock(gate){Check();cancellationToken.ThrowIfCancellationRequested();FlushLocal();}
+            lock(gate){Check();cancellationToken.ThrowIfCancellationRequested();if(sealOpenParts)SealOpenParts();FlushLocal();}
             Publish(cancellationToken);
         }
         finally{publicationWorker.Release();}
@@ -509,7 +485,7 @@ public sealed partial class VaultEngine : IDisposable
         var verifiedSource=new HashSet<string>(StringComparer.Ordinal);
         try
         {
-            foreach(var id in batch)
+            foreach(var id in PublicationOrder(batch,token))
             {
                 token.ThrowIfCancellationRequested();var local=ObjectPath(cache,"commits",id);var commit=ReadMetadata<Commit>(local,"commit",id);
                 var referenced=Parts(commit).ToArray();
@@ -555,6 +531,7 @@ public sealed partial class VaultEngine : IDisposable
                         Check();if(pending.Remove(id))
                         {try{SaveJournal();}catch{pending.Add(id);throw;}}
                     }
+                    commitOutlines.Remove(id);
                     PublicationTestPoint?.Invoke("acknowledged");
                 }
                 finally{lock(gate)publicationParts.ExceptWith(referenced);}
@@ -775,5 +752,5 @@ public sealed partial class VaultEngine : IDisposable
             VaultCrypto.ValidatePhysicalPath(Path.Combine(cache,"parts")); long removed=0; foreach(var path in Directory.EnumerateFiles(Path.Combine(cache,"parts"),"*.mfe")) { if(removed>=desiredBytes)break; var id=Path.GetFileNameWithoutExtension(path); if(protectedParts.Contains(id)||!sourceAvailable)continue; if(File.Exists(ObjectPath(source,"parts",id)))VerifyPart(ObjectPath(source,"parts",id),id); else if(VerifiedFolderCopy(id) is null)continue; var size=new FileInfo(path).Length;File.Delete(path);removed+=size; } return removed;
         }
     }
-    public void Dispose() { lock(gate) { if(disposed)return; try { FlushLocal(); } finally { disposed=true;CancelBackground(); if(activeStorageOperations==0)CryptographicOperations.ZeroMemory(key); } } }
+    public void Dispose() { lock(gate) { if(disposed)return; try { foreach(var id in openParts.Keys.ToArray())TrySealOpenPart(id); FlushLocal(); } finally { disposed=true;CancelBackground(); if(activeStorageOperations==0)CryptographicOperations.ZeroMemory(key); } } }
 }

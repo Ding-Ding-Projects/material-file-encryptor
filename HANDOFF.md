@@ -1,3 +1,15 @@
+## Full-size parts during a copy, 2026-11-28
+
+Branch `ai/fix/20261128-full-size-parts`. Reported: a 6 GB file became about 6,900 parts of 1,025 KB although the drive showed an 80 MiB part size, and the Docker Hub backup of that drive failed.
+
+Cause: every filesystem write sealed its own part. Packing after close then failed on the affected drive: its journal was 27 MB, and adding one more 13.5 MB record map passed the 32 MiB metadata bound. The bound is read from the code and the sizes from the drive folder; the failure message itself was not captured.
+
+Change: `VaultEngine.OpenParts.cs` keeps one open part per writable entry; publication is parent ordered and skips open parts; the metadata bound is 512 MiB in the engine and the image snapshot; packing failures are named; automatic startup unlock moves small part sizes to 80 MiB. A separate review found four defects in the first version (stuck writer after a failed part creation, stranded open parts, publication ahead of a parent, history waiting for a whole copy); all four are fixed, and two of them have their own checks.
+
+Verification: native core checks 73/73 and controller checks pass. Lifecycle checks pass except two that fail identically on the unchanged main branch (legacy edit size, idle status events), run with those two removed in a temporary copy. Desktop tests touching the changed files show no failure that the unchanged main branch lacks; 26 registry and symbolic link failures and 10 others already fail there, partly because the fake host has no packing request, so the new backup messages have no passing check.
+
+Open: no mounted Explorer copy, installed build or live backup of the affected drive has been observed. Small parts used by saved history stay in storage; reclaiming them needs a confirmed feature.
+
 ## Split storage core, 2026-11-17
 
 Branch `ai/feature/20261117-split-storage-core`. Native: `SplitPlacement.cs`, `VaultEngine.Placement.cs`, `PartHydrationBridge.cs`, `VaultController.SplitStorage.cs`. Desktop: `src/main/split-storage/`. Developer note: `docs/features/storage/split-storage-internals.md`.

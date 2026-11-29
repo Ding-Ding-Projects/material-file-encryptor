@@ -613,8 +613,8 @@
     {
       "source": "docs/features/storage/physical-packing.md",
       "translation": "docs/features/storage/physical-packing.zh-HK.md",
-      "sourceSha256": "5c3087f026bc61f3e23077c23c69f3a095d58e1050ffddd9dab678ee91ee6cfd",
-      "translationSha256": "ccbd1f13fe7067122e75ed1076c2bbc64a617d090c128ceb27be5adc44bfb33a"
+      "sourceSha256": "2305c751bc5eca77ff2954164ba1a28e73801b95c8c45520066835ccadc5de90",
+      "translationSha256": "f0acf7fa0f2cb719563b243bd74b84814cf3119de6817e0f580923f2b0f2bfb1"
     },
     {
       "source": "docs/features/storage/split-storage-internals.md",

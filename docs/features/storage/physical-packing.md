@@ -4,7 +4,17 @@ New vaults default to an 80 MiB physical cap (83,886,080 bytes). The maximum acc
 
 ## Writes and final close
 
-Each filesystem write finishes its encrypted objects and journals the updated record references before acknowledging durable success. It does not retain an unpublished temporary part across acknowledged writes. This staging can produce many small objects during a copy. A durable per-entry packing request is recorded with the write. The final writable descriptor close triggers background packing. Read-only descriptors do not prevent packing, and writable mapped views retain their writer lease until final Close rather than Cleanup. Two writers must both close before packing can adopt a replacement.
+A writable handle keeps one part open, so consecutive writes fill it up to the physical cap. Every write still flushes its records to disk and journals the references before it acknowledges durable success. A write without a writable handle seals its part at once.
+
+An open part carries the `.mfe.open` name. It can be read locally, but it is never published, uploaded, staged in a snapshot or moved. It is sealed under its immutable name when it is full, when the last writer closes, after 30 seconds without a write, after 10 minutes of continuous writing, before an explicit flush or snapshot, and on lock. Reopening a drive after an interruption cuts an unfinished record from the end of an open part and seals it. At most 16 parts are open at once.
+
+Periodic publication skips a pending change that uses an open part, together with every change that follows it, so storage never holds a change whose parent it lacks. Those changes publish after the part is sealed.
+
+A durable per-entry packing request is recorded with each write. The final writable descriptor close triggers background packing, which has nothing to rewrite when a sequential copy already filled its parts. A part sealed early by a flush, a snapshot or an idle pause can leave a partly filled part that packing later combines. Read-only descriptors do not prevent packing, and writable mapped views retain their writer lease until final Close rather than Cleanup. Two writers must both close before packing can adopt a replacement.
+
+## Metadata size
+
+The local journal and each history object can hold up to 512 MiB of metadata. A file's record map takes about 140 bytes for every 64 KiB, and the journal keeps several copies of it (current, last published and kept versions). The earlier 32 MiB bound stopped a drive that held a file of a few gigabytes from saving a repack. An earlier application version cannot open a drive whose metadata has grown past 32 MiB.
 
 Packing clones an immutable entry, pins its source parts and key lifetime, then hydrates, authenticates and rewrites its records outside the namespace and filesystem callback locks. Adoption checks the path, entry identity, version, writer-admission generation, absence of active writers and queued target cap. A concurrent edit, truncate, rename, deletion or recreation prevents adoption. The request remains retryable where the entry still exists.
 

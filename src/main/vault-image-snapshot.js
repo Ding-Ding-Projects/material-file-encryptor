@@ -8,7 +8,8 @@ const CONFIG_FIELDS = ['Format', 'VaultId', 'Kind', 'Iterations', 'Salt', 'Wrapp
 const MANIFEST_FIELDS = ['schemaVersion', 'kind', 'createdAt', 'files', 'vaultId', 'format'];
 const OBJECT = /^(parts|commits|activity)\/([a-fA-F0-9]{32}|[a-fA-F0-9]{64})\.mfe$/;
 const CONFIG_BYTES = 16384;
-const METADATA_BYTES = 32 * 1024 ** 2;
+// Matches the native metadata bound: large files carry large record maps.
+const METADATA_BYTES = 512 * 1024 ** 2;
 const PART_BYTES = 1024 ** 3;
 const RECORD_BYTES = 89999964;
 const DEFAULT_LIMITS = Object.freeze({ files: 100000, bytes: 100 * 1024 ** 3, objectBytes: PART_BYTES });

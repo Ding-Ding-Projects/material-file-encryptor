@@ -15,7 +15,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const identity = stat => `${stat.dev}:${stat.ino}`;
 const ERROR = 'Registry synchronization is incomplete. Local encrypted data was retained. Review the destination and retry.';
 // Each step a person can see while synchronization runs. Row state and progress.step use these names.
-const PHASES = { discovering: 'checking the destination', 'waiting-drive': 'waiting for the drive to be ready', downloading: 'downloading snapshots from other devices',
+const PHASES = { discovering: 'checking the destination', packing: 'packing the drive into full-size parts', 'waiting-drive': 'waiting for the drive to be ready', downloading: 'downloading snapshots from other devices',
   applying: 'applying downloaded history to the drive', preparing: 'preparing the encrypted snapshot', uploading: 'uploading', verifying: 'verifying the upload', pruning: 'removing old snapshots', restoring: 'restoring' };
 const STALLED = 'The drive stopped making progress while preparing the snapshot. Nothing was uploaded.';
 const RELEASE_TIMEOUT = 'The drive did not confirm that it was released in time.';
@@ -23,7 +23,11 @@ const BUSY = 'The drive stayed busy with other work. Retry when it has finished.
 const NOT_BACKED_UP = 'Back up this drive once before removing old snapshots.';
 const REMOVE_INVALID = "Only this drive's own snapshots from this computer can be removed. Refresh the list and try again.";
 export const PAUSED = 'Backup paused while you used the drive; it will resume.';
-const SAFE_REASONS = new Set(['The destination contains a different vault.', 'Snapshot catalogue exceeds this client limit. Narrow the repository before retrying.', 'Snapshot catalogue exceeds the metadata limit.', 'Native synchronization did not settle.', 'Native synchronization needs attention.', STALLED, RELEASE_TIMEOUT, BUSY, NOT_BACKED_UP, REMOVE_INVALID]);
+const PACK_REFUSED = 'The drive could not pack its parts before the backup.';
+const PACK_FAILED = 'Packing the parts before the backup failed. The original parts were kept.';
+const PACK_UNFINISHED = 'Packing the parts before the backup did not finish.';
+const SAFE_REASONS = new Set(['The destination contains a different vault.', 'Snapshot catalogue exceeds this client limit. Narrow the repository before retrying.', 'Snapshot catalogue exceeds the metadata limit.', 'Native synchronization did not settle.', 'Native synchronization needs attention.', STALLED, RELEASE_TIMEOUT, BUSY, NOT_BACKED_UP, REMOVE_INVALID,
+  PACK_REFUSED, PACK_FAILED, PACK_UNFINISHED]);
 const summary = value => value ? { state: value.state, at: value.at, pruned: value.pruned, failed: value.failed, kept: value.kept } : null;
 /** The part size every Docker Hub backup packs to before its snapshot is staged: 80 MiB. */
 export const BACKUP_PART_SIZE_BYTES = 80 * 1024 * 1024;
@@ -220,9 +224,9 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
     step(row, 'packing', { unit: 'bytes', partSizeBytes: cap });
     let started;
     try { started = await abortable(nativeRequest('startPacking', { partSizeBytes: cap }, id), signal); }
-    catch (error) { if (signal.aborted) throw error; throw Error('The drive could not pack its parts before the backup.'); }
+    catch (error) { if (signal.aborted) throw error; throw Error(PACK_REFUSED); }
     const operationId = started?.operationId;
-    if (typeof operationId !== 'string' || !operationId) throw Error('The drive did not start packing its parts before the backup.');
+    if (typeof operationId !== 'string' || !operationId) throw Error(PACK_REFUSED);
     const deadline = now() + 6 * 3600000;
     try {
       for (;;) {
@@ -233,8 +237,8 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
           completedBytes: Number(operation.bytesCompleted) || 0, totalBytes: Number(operation.totalBytes) || null,
           completedFiles: Number(operation.completedFiles) || 0, totalFiles: Number(operation.totalFiles) || null });
         if (!operation || operation.state === 'completed') return { packed: true, partSizeBytes: cap };
-        if (operation.state === 'failed' || operation.state === 'cancelled') throw Error(operation.error || 'Packing the parts before the backup failed.');
-        if (now() >= deadline) throw Error('Packing the parts before the backup did not finish.');
+        if (operation.state === 'failed' || operation.state === 'cancelled') throw Error(PACK_FAILED);
+        if (now() >= deadline) throw Error(PACK_UNFINISHED);
         await abortable(sleep(500), signal);
       }
     } catch (error) {

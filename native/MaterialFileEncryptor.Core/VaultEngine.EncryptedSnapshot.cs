@@ -26,7 +26,7 @@ public sealed partial class VaultEngine
         string[] parts;
         lock (gate)
         {
-            Check(); cancellationToken.ThrowIfCancellationRequested(); FlushLocal();
+            Check(); cancellationToken.ThrowIfCancellationRequested(); SealOpenParts(); FlushLocal();
             // Freeze the complete immutable history, including the transaction just
             // created from the journal. Do not re-enumerate after releasing the lock.
             var selected = known.ToHashSet(StringComparer.Ordinal);

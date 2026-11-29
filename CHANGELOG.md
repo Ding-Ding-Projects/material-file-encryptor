@@ -1,3 +1,11 @@
+# Full-size parts during a copy, 2026-11-28
+
+- Fixed: copying a large file into a drive wrote one part of about 1 MiB for every write, so a 6 GB file became about 6,900 files although the part size said 80 MiB. A file being written now fills one part up to the part size.
+- Fixed: a drive holding a file of a few gigabytes could not save a repack, so small parts stayed and the Docker Hub backup stopped. The metadata bound is now 512 MiB. An earlier version of the app cannot open a drive once its metadata passes 32 MiB.
+- Fixed: a backup that fails while packing now says so instead of showing only the general synchronization message.
+- A drive unlocked automatically at startup is also moved to 80 MiB parts when its part size is smaller.
+- Existing small parts that belong to saved history stay in the storage folder. Nothing is deleted.
+
 # Material 3 redesign, 2026-11-18
 
 - The whole app follows the new Material 3 design: colour roles from a green seed (light, dark, high contrast and your accent still work), pill buttons, a rounded content panel, Material type sizes, 52 px table rows, rounded menus and dialogs.

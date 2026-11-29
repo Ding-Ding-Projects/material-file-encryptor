@@ -8,7 +8,7 @@ public sealed class VaultHydrationRequiredException(IReadOnlyList<string> relati
 }
 public sealed partial class VaultEngine
 {
-    private bool HasPhysicalPart(string id) => File.Exists(ObjectPath(cache,"parts",id))||File.Exists(ObjectPath(source,"parts",id));
+    private bool HasPhysicalPart(string id) => LocalPartPath(id)!=null||File.Exists(ObjectPath(source,"parts",id));
     private void RequireAvailable(IEnumerable<RecordRef> records)
     {
         // Connected split storage folders are local disks, so they are copied in place like the main folder.

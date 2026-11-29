@@ -189,7 +189,7 @@ test('native metadata and content-addressed parts require one record and applica
     const f = await fixture(t); await fs.writeFile(path.join(f.source, f.addressedName), record(17, 0x95));
     await assert.rejects(f.prepare(), /invalid hash/); await emptyWork(f);
   });
-  for (const [name, bytes] of [[commitName, 32 * 1024 ** 2 + 37], [fillerPath(), 1024 ** 3 + 1]]) await t.test(`oversize ${name.split('/')[0]}`, async t => {
+  for (const [name, bytes] of [[commitName, 512 * 1024 ** 2 + 37], [fillerPath(), 1024 ** 3 + 1]]) await t.test(`oversize ${name.split('/')[0]}`, async t => {
     const f = await fixture(t), filename = path.join(f.source, name);
     const handle = await fs.open(filename, 'w'); await handle.truncate(bytes); await handle.close();
     await assert.rejects(f.prepare(), /Unsupported encrypted vault object/); await emptyWork(f);
