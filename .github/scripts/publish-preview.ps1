@@ -75,7 +75,10 @@ function Resolve-PublicReleasePhoto {
 }
 $photoReference=Resolve-PublicReleasePhoto
 $imageUrl=$photoReference.url
-$assets=@($setup,$releases)+@($packages.FullName)
+$documentationPdf=Join-Path $output 'MaterialFileEncryptor-Documentation.pdf'
+& node scripts/build-documentation-pdf.mjs $documentationPdf
+Assert ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $documentationPdf -PathType Leaf)) 'DOCUMENTATION_PDF_BUILD_FAILED'
+$assets=@($setup,$releases,$documentationPdf)+@($packages.FullName)
 $ciTestSummary='CI runs no tests. Do not infer runtime verification from this package.'
 $ciTestSummaryZh='CI 冇執行測試，唔可以單憑封裝結果推斷執行時驗證。'
 $receipt=[ordered]@{schemaVersion=1; photoReference=$photoReference; sourceCommit=$source; tag=$tag; packageVersion=(Get-Content package.json -Raw | ConvertFrom-Json).version; runId=$env:GITHUB_RUN_ID; runAttempt=$env:GITHUB_RUN_ATTEMPT; workflowUrl=$workflowUrl; workflowStartedAtUtc=$workflowStartedUtc.ToString('o'); buildStartedAtUtc=$env:BUILD_STARTED_AT; packagingCompletedAtUtc=[DateTime]::UtcNow.ToString('o'); testsRunInCI=$false; ciTestGates=@(); runtimeVerification='pending independent local receipt'; unsignedInstaller=$true; assets=@($assets | ForEach-Object { @{name=(Split-Path $_ -Leaf); bytes=(Get-Item $_).Length; sha256=Digest $_} })}

@@ -20,6 +20,9 @@ async function fixture(t, extra = {}) {
   const options = { root: work, contexts: id => id === undefined ? [['main', {}]] : ({ storageDir: source, transport: 'folder' }),
     nativeRequest: async (method, params, id) => { requests.push(method); return method === 'beginSnapshot' ? { leaseId: 'lease-' + requests.length, storageDir: source } : method === 'releaseSnapshot' ? { released: true } : {}; },
     chooseRestore: async () => root, testDestination: { endpoint: 'http://127.0.0.1:15221', testOnly: true }, progressPollMs: 20, lateLeaseWaitMs: 2000, ...extra };
+  const native = options.nativeRequest;
+  options.nativeRequest = (method, ...args) => method === 'startPacking' ? Promise.resolve({ operationId: 'test-pack' })
+    : method === 'operations' ? Promise.resolve([{ operationId: 'test-pack', state: 'completed' }]) : native(method, ...args);
   const service = createRegistrySyncService(options);
   await service.configure('main', { repository: 'test/vault', visibility: 'private', schedule: DEFAULT_REGISTRY_SCHEDULE });
   return { root, source, work, options, requests, service };
@@ -69,7 +72,16 @@ test('a drive with nothing new to download skips the download, the drive admissi
 test('upload progress counts files and bytes against a known total', async t => {
   let snapshotProgress;
   const f = await fixture(t, { storageFactory: () => ({ list: async () => [],
-    publish: async ({ files, readFile }) => { for (const file of files) await readFile(file.path); snapshotProgress = (await f.service.status('main')).progress; return { digest: 'sha256:' + 'c'.repeat(64), verified: true }; } }) });
+    publish: async ({ files, readFile, onBytes, onUploaded }) => {
+      for (const file of files) {
+        const bytes = await readFile(file.path);
+        assert.equal((await f.service.status('main')).progress.completedBytes, 0);
+        onBytes(1);
+        assert.equal((await f.service.status('main')).progress.completedBytes, 1);
+        onBytes(bytes.length - 1);
+        onUploaded(file);
+      }
+      snapshotProgress = (await f.service.status('main')).progress; return { digest: 'sha256:' + 'c'.repeat(64), verified: true }; } }) });
   await f.service.sync('main');
   assert.equal(snapshotProgress.step, 'uploading'); assert.equal(snapshotProgress.completedFiles, snapshotProgress.totalFiles);
   assert.ok(snapshotProgress.totalBytes > 0); assert.equal(snapshotProgress.completedBytes, snapshotProgress.totalBytes);

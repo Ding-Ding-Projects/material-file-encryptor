@@ -48,6 +48,7 @@ const api = {
   importFiles: paths => invoke('importSelected', { paths }),
   startImport: paths => invoke('startImport', { paths }), operations: () => invoke('operations'), cancelOperation: operationId => invoke('cancelOperation', {operationId}),
   storageDiagnostics: () => invoke('storageDiagnostics'), startPacking: (options = {}) => invoke('startPacking', options),
+  repairInheritedHistory: () => invoke('repairInheritedHistory'),
   setFileHistory: enabled => invoke('setFileHistory', { enabled }),
   previewUnfinishedCopies: () => invoke('previewUnfinishedCopies'), clearUnfinishedCopies: token => invoke('clearUnfinishedCopies', { token }),
   prepareVaultImage: reference => invoke('prepareVaultImage', { reference }), buildVaultImage: previewId => invoke('buildVaultImage', { previewId }),

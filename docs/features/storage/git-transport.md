@@ -45,3 +45,9 @@ Successful private-provider validation records the selected repository identity 
 ## Child process input and deadline boundaries
 
 Storage-tool children receive an independent redirected input stream that is closed immediately. They never inherit the native helper's JSON request pipe or consume its requests. Exit waiting and output draining have separate cancellation bounds: cancellation reaches process termination without waiting for an unresponsive output drain first. Focused regressions exercise a held-open parent input pipe and an output drain that deliberately ignores cancellation. Both were observed failing before the repair and passing afterward. These checks prove process isolation and bounded waiting; they do not alone establish the cause or resolution of a mounted runtime startup stall.
+
+## Repair history inherited from a previous drive
+
+When a new folder-backed drive reuses an old storage location, a previous version could attach the old drive's local Git history. After unlocking the affected drive, unmount it and wait for transfers to finish. Open **Docker Hub storage → Advanced → Storage maintenance → Repair inherited drive history**. The action compares the recorded drive identity with the unlocked drive. If they differ, it moves the entire old history to a sibling folder and displays its name. The next normal history pass records the current drive separately. Current encrypted files and the backup repository stay in place.
+
+A missing or matching history needs no repair. An unreadable identity, busy drive, or unsuccessful move leaves the history in place. This action is available for folder-backed storage only.

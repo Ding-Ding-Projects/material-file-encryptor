@@ -105,3 +105,30 @@ test('real registry preserves concurrent heads and verifies downloads', { skip: 
   assert.deepEqual((await storage.readRevision(c.digest)).snapshot.parents, [a.digest, b.digest]);
 });
 
+test('large layers count acknowledged upload ranges and never count an unaccepted final request', async () => {
+  const chunk = 8 * 1024 ** 2;
+  const bytes = Buffer.alloc(chunk + 37, 0x61);
+  const seen = [];
+  const start = '/v2/test/roundtrip/blobs/uploads/start';
+  const next = '/v2/test/roundtrip/blobs/uploads/next';
+  const storage = createRegistryStorage({ destination, fetcher: async (url, options) => {
+    if (options.method === 'HEAD') return new Response(null, { status: 404 });
+    if (options.method === 'POST') return new Response(null, { status: 202, headers: { Location: start } });
+    if (options.method === 'PATCH') {
+      assert.deepEqual(seen, []);
+      assert.equal(url.pathname, start);
+      assert.equal(options.body.byteLength, chunk);
+      return new Response(null, { status: 202, headers: { Location: next, Range: '0-' + (chunk - 1) } });
+    }
+    assert.equal(options.method, 'PUT');
+    assert.equal(url.pathname, next);
+    assert.equal(options.headers['Content-Range'], chunk + '-' + (chunk + 36));
+    assert.equal(options.body.byteLength, 37);
+    assert.deepEqual(seen, [chunk]);
+    return new Response(null, { status: 503 });
+  } });
+  await assert.rejects(storage.publish({ vaultId: 'a'.repeat(32), deviceId: 'b'.repeat(32),
+    files: [{ path: 'vault.json', bytes: bytes.length, sha256: hash(bytes) }],
+    readFile: async () => bytes, onBytes: count => seen.push(count) }), { httpStatus: 503 });
+  assert.deepEqual(seen, [chunk]);
+});

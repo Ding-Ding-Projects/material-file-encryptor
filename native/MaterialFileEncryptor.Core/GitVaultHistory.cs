@@ -229,6 +229,32 @@ public sealed class GitVaultHistory
         }
         await Flush(); return result;
     }
+    // Read the identity from one pinned history revision without initializing or changing that history.
+    public async Task<string?> ReadRecordedVaultIdAsync(CancellationToken ct = default)
+    {
+        string gitDirectory = Path.Combine(HistoryRoot, ".git");
+        CheckPath(gitDirectory);
+        if (!Directory.Exists(HistoryRoot)) return null;
+        if (!Directory.Exists(gitDirectory)) throw new InvalidDataException("Unrecognized storage history.");
+        var head = await Runner.RunAsync("git", ["rev-parse", "--verify", "--quiet", "HEAD"], HistoryRoot, ct);
+        if (head.ExitCode == 1) return null;
+        if (head.ExitCode != 0) throw new IOException("The history revision could not be verified.");
+        string revision = head.Text.Trim();
+        if (!Regex.IsMatch(revision, @"\A(?:[a-f0-9]{40}|[a-f0-9]{64})\z")) throw new InvalidDataException("Invalid history revision.");
+        string objectName = revision + ":vault.json";
+        var entry = await Git(ct, "ls-tree", "-l", revision, "--", "vault.json");
+        var match = Regex.Match(entry.Text.TrimEnd(), @"\A100(?:644|755) blob [a-f0-9]{40,64} +([0-9]+)	vault\.json\z");
+        if (!match.Success || !int.TryParse(match.Groups[1].Value, out int length) || length is < 1 or > 65536)
+            throw new InvalidDataException("Invalid history configuration.");
+        var configuration = await Git(ct, "show", objectName);
+        using var document = System.Text.Json.JsonDocument.Parse(configuration.Output);
+        if (!document.RootElement.TryGetProperty("VaultId", out var field) || field.ValueKind != System.Text.Json.JsonValueKind.String)
+            throw new InvalidDataException("Missing history drive identity.");
+        string? id = field.GetString();
+        if (id is null || !Regex.IsMatch(id, @"\A[a-f0-9]{32}\z")) throw new InvalidDataException("Invalid history drive identity.");
+        return id;
+    }
+
     public async Task<IReadOnlyList<string>> ListSnapshotsAsync(CancellationToken ct = default)
     {
         await InitializeAsync(ct);

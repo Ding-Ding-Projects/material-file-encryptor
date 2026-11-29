@@ -1916,6 +1916,12 @@ Verification: `test/file-hosting-server.test.js` 8/8, `test/file-hosting-desktop
 
 Open: the first hosted image run and GHCR package visibility, a real Docker Hub share through a deployed server, SSH and tunnel runs, `host.bat`, the portable wizard and the appliance image. The workflow inventory check was already failing on `main` (two publication-language jobs are not listed); the two new jobs are listed.
 
+## Backup progress and inherited history, 2026-11-29
+
+Issue #41. Backup progress advances when the registry accepts bytes. New drives use automatic backup without an extra hourly schedule. Restored drives direct the user to Backup settings. The repair action checks the recorded identity of an idle, unmounted folder drive and preserves mismatched history in a separate sibling directory.
+
+A local Distribution 3.1.2 instance accepted an 8,388,608-byte PATCH and a 37-byte closing PUT from the production registry client. A second snapshot reused the layer, and the restored bytes matched. The native history fixture preserved the old revision, started current history, and verified idempotent retry. The changed renderer controls passed focused source tests. Current packaged backup screenshots and the device-code screen remain open. No external registry or real user drive was written for acceptance.
+
 ## Private image registry hosting, 2026-11-29
 
 Open File hosting, then Registry hosting. The setup accepts a password and provisions a separate authenticated HTTPS dashboard. Local and SSH targets include Distribution. Amazon ECR uses the selected AWS CLI identity to create or verify a private repository and hosts the dashboard on the local computer. The dashboard password is separate from AWS authentication.
