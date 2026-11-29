@@ -66,7 +66,7 @@ export function registryDestination({ endpoint = 'https://registry-1.docker.io',
   return Object.freeze({ endpoint: url.origin, repository, testOnly, visibility });
 }
 
-async function bounded(response, limit, signal) {
+async function bounded(response, limit, signal, onBytes = null) {
   if (Number(response.headers.get('content-length') || 0) > limit) throw fail();
   const reader = response.body?.getReader(); if (!reader) throw fail();
   const chunks = []; let size = 0;
@@ -74,7 +74,7 @@ async function bounded(response, limit, signal) {
     for (;;) {
       signal?.throwIfAborted();
       const { done, value } = await reader.read(); if (done) break;
-      size += value.byteLength; if (size > limit) throw fail(); chunks.push(value);
+      size += value.byteLength; if (size > limit) throw fail(); chunks.push(value); onBytes?.(value.byteLength);
     }
     return Buffer.concat(chunks);
   } finally { await reader.cancel().catch(() => {}); }
@@ -155,10 +155,10 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
       return response.status === 200 && Number(response.headers.get('content-length')) === size && (response.headers.get('docker-content-digest') || digest) === digest;
     } catch (error) { if (signal?.aborted) throw error; return false; }
   }
-  async function getBlob(item, type, signal) {
+  async function getBlob(item, type, signal, onBytes = null) {
     if (!validDescriptor(item, type, maxObjectBytes)) throw fail();
     const response = await blobResponse(item.digest, signal);
-    const bytes = await bounded(response, Math.min(item.size, maxObjectBytes), signal);
+    const bytes = await bounded(response, Math.min(item.size, maxObjectBytes), signal, onBytes);
     if (bytes.length !== item.size || sha(bytes) !== item.digest) throw fail();
     return bytes;
   }
@@ -397,11 +397,14 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
       return getBlob(file, LAYER, signal);
     },
     // only: a set of object paths; the rest of the revision is not fetched.
-    async download(digest, writeFile, signal, { only = null } = {}) {
+    // onRevision sees the file list before the first transfer; onBytes(file, length) follows each file as it arrives.
+    async download(digest, writeFile, signal, { only = null, onRevision = null, onBytes = null } = {}) {
       signal = signal ? AbortSignal.any([signal, AbortSignal.timeout(3600000)]) : AbortSignal.timeout(3600000);
       await authorization(signal, true);
       const revision = await readRevision(digest, signal);
-      for (const file of revision.snapshot.files) if (!only || only.has(file.path)) await writeFile(file.path, await getBlob(file, LAYER, signal), signal);
+      const files = only ? revision.snapshot.files.filter(file => only.has(file.path)) : revision.snapshot.files;
+      onRevision?.(revision, files);
+      for (const file of files) await writeFile(file.path, await getBlob(file, LAYER, signal, onBytes && (length => onBytes(file, length))), signal);
       return revision;
     },
   };

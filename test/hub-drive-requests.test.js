@@ -163,3 +163,16 @@ test('a snapshot newer than the last scan is looked for again before it is refus
   const status = await requests('hubRestoreSnapshot', { repository: 'pat/mfe-storage', digest: drive.latest.digest, location: 'automatic' });
   assert.equal(status.state, 'done');
 });
+
+test('the restore status carries what the restore screen shows', async t => {
+  const { requests, catalog } = await world(t);
+  const drive = catalog.snapshot().repositories[0].drives.find(item => item.id === vaultA);
+  const status = await requests('hubRestoreSnapshot', { repository: 'pat/mfe-storage', digest: drive.latest.digest, location: 'automatic' });
+  assert.equal(status.phase, 'writing');
+  assert.deepEqual([status.totalFiles, status.completedFiles, status.writtenFiles], [1, 1, 1]);
+  assert.equal(status.receivedBytes, status.totalBytes);
+  assert.equal(status.writtenBytes, status.totalBytes);
+  assert.deepEqual(status.groups.map(group => [group.id, group.files, group.doneFiles]), [['description', 1, 1]]);
+  assert.equal(status.storageDir, status.result.storageDir);
+  assert.equal(status.current, null);
+});

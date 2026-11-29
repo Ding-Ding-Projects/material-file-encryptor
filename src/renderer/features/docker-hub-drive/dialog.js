@@ -9,7 +9,10 @@ import { HUB_DRIVE_INFO_ICON_INVENTORY } from '../../../shared/local-ux/info-ico
 import { HUB_DRIVE_COPY } from './copy.js';
 import './picker.js';
 import { withKeyIcon } from '../../icons.js';
-import { runCreateFlow, runOpenFlow, validateNewDrive, validateOpenDrive, suggestedRepository, errorKey, normalizeDriveName, formatBytes, formatTime, fill, CREATE_STEPS, OPEN_STEPS } from './model.js';
+import { runCreateFlow, runOpenFlow, validateNewDrive, validateOpenDrive, suggestedRepository, errorKey, normalizeDriveName, formatBytes, formatTime, fill, CREATE_STEPS, OPEN_STEPS, RESTORE_PHASES, restoreView, formatCount, formatDuration } from './model.js';
+
+const PHASE_KEYS = Object.freeze({ reading: 'phaseReading', downloading: 'phaseDownloading', checking: 'phaseChecking', writing: 'phaseWriting' });
+const KIND_KEYS = Object.freeze({ parts: 'kindParts', commits: 'kindCommits', activity: 'kindActivity', description: 'kindDescription' });
 
 const STYLE = `
 dialog,mfe-dialog{--md-dialog-container-shape:20px}
@@ -38,6 +41,16 @@ md-list-item.choice[aria-checked=true]{border-color:var(--md-sys-color-primary,#
 .tasks li[data-state=working]{background:var(--md-sys-color-secondary-container,#dfe0ff)}
 .tasks li[data-state=failed]{background:var(--md-sys-color-error-container,#ffdad6)}
 .tasks b{flex:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.stats>.stat:last-child{grid-column:1/-1}
+.spoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.stat{padding:8px 12px;border-radius:10px;background:var(--md-sys-color-surface-container,#f1f2f8);display:grid;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--md-sys-color-on-surface-variant,#4a4c5c)}
+.stat b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kinds{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.kinds li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-variant-numeric:tabular-nums}
+.kinds li[hidden],.note[hidden]{display:none}
+md-linear-progress{width:100%}
 .snaps{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 md-list-item.snap{border:2px solid var(--md-sys-color-outline-variant,#c6c8d8);border-radius:10px;min-height:48px}
 md-list-item.snap[aria-pressed=true]{border-color:var(--md-sys-color-primary,#4b57c9);background:var(--md-sys-color-secondary-container,#f0f1ff)}
@@ -258,14 +271,66 @@ export class HubDriveDialog extends SurfaceElement {
       this.actions([this.button(this.t('back'), () => { this.stage = 'repository'; this.render(); }), this.button(this.t('restore'), () => { this.draft.location = 'automatic'; void this.restore(); }, { filled: true, disabled: !this.draft.digest })])];
   }
   stage_restoring() {
-    const progress = this.progress;
-    return [element('h3', { text: this.t('restoring') }), element('md-linear-progress', { indeterminate: true }), element('p', { class: 'meta', 'aria-live': 'polite', text: progress ? this.t('restoreProgress', { files: progress.completedFiles ?? 0, size: formatBytes(progress.completedBytes ?? 0) }) : '' }),
-      this.button(this.t('cancelRestore'), () => void this.api.hubRestoreCancel?.())];
+    const drive = this.selected?.drive, revision = drive?.revisions.find(item => item.digest === this.draft.digest);
+    const stat = key => { const value = element('b', {}); return { value, node: element('div', { class: 'stat' }, [element('span', { text: this.t(key) }), value]) }; };
+    const steps = RESTORE_PHASES.map(phase => { const mark = element('span', { 'aria-hidden': 'true' }), detail = element('span', { class: 'meta' });
+      return { phase, mark, detail, node: element('li', {}, [mark, element('b', { text: this.t(PHASE_KEYS[phase]) }), detail]) }; });
+    const stats = Object.fromEntries(['statFiles', 'statData', 'statSpeed', 'statRate', 'statLeft', 'statElapsed', 'statCurrent'].map(key => [key, stat(key)]));
+    const kinds = Object.fromEntries(Object.entries(KIND_KEYS).map(([id, key]) => { const value = element('span', { class: 'meta' });
+      return [id, { value, node: element('li', { hidden: true }, [element('b', { text: this.t(key) }), value]) }]; }));
+    const nodes = this.restoreNodes = { steps, stats, kinds,
+      now: element('p', { class: 'meta', 'aria-live': 'polite' }), bar: element('md-linear-progress', { 'aria-label': this.t('restoreBar') }), percent: element('p', { class: 'meta' }),
+      kindList: element('ul', { class: 'kinds', 'aria-label': this.t('breakdown') }), small: element('p', { class: 'note', hidden: true, text: this.t('smallFiles') }), folderLabel: element('p', { class: 'meta', hidden: true, text: this.t('restoringInto') }), folder: element('p', { class: 'path' }) };
+    nodes.kindList.append(...Object.values(kinds).map(item => item.node));
+    nodes.cancel = this.button(this.t('cancelRestore'), () => { this.cancelling = true; this.updateRestore(); void this.api.hubRestoreCancel?.(); });
+    const origin = [this.t('restoreFrom', { repository: this.draft.repository }), revision?.updatedAt ? this.t('restoreTaken', { time: formatTime(revision.updatedAt) }) : ''].filter(Boolean).join(' · ');
+    const out = [element('h3', { text: drive?.name ? this.t('restoringDrive', { name: drive.name }) : this.t('restoring') }), element('p', { class: 'meta', text: origin }),
+      element('ol', { class: 'tasks' }, steps.map(step => step.node)), nodes.now, nodes.bar, nodes.percent,
+      element('div', { class: 'stats' }, Object.values(stats).map(item => item.node)), nodes.kindList, nodes.small, nodes.folderLabel, nodes.folder,
+      element('p', { class: 'meta', text: this.t('restoreSafe') }), nodes.cancel];
+    this.updateRestore();
+    return out;
+  }
+  // Only the changing text is rewritten, so the Cancel button keeps focus and is never replaced mid-click.
+  updateRestore() {
+    const nodes = this.restoreNodes; if (!nodes) return;
+    const view = restoreView(this.progress), progress = this.progress ?? {}, at = RESTORE_PHASES.indexOf(view.phase), unknown = '—';
+    // Counts, sizes and names read the same in every language, so they are written once.
+    const of = (done, total) => done + ' / ' + total;
+    const write = (node, value) => { if (node.textContent !== value) node.textContent = value; };
+    const counted = view.totalFiles ? of(formatCount(view.files), formatCount(view.totalFiles)) : '';
+    const details = { reading: view.totalFiles ? this.t('listed', { files: formatCount(view.totalFiles), size: formatBytes(view.totalBytes) }) : '', downloading: counted,
+      checking: view.phase === 'checking' ? this.t('checkingDetail') : '',
+      writing: view.phase === 'writing' ? of(formatCount(progress.writtenFiles), formatCount(view.totalFiles)) : '' };
+    for (const [index, step] of nodes.steps.entries()) {
+      const state = index < at ? 'done' : index === at ? 'working' : 'waiting';
+      step.node.setAttribute('data-state', state); write(step.mark, state === 'done' ? '✓' : state === 'working' ? '…' : '○'); write(step.detail, details[step.phase]);
+    }
+    // The step list already shows the step; this line speaks it, and shows itself only while cancelling.
+    write(nodes.now, this.cancelling ? this.t('cancellingRestore') : this.t(PHASE_KEYS[view.phase]));
+    nodes.now.className = this.cancelling ? 'meta' : 'spoken';
+    nodes.bar.indeterminate = view.fraction === null; nodes.bar.value = view.fraction ?? 0;
+    write(nodes.percent, view.percent === null ? '' : this.t(view.phase === 'writing' ? 'percentWrite' : 'percentDownload', { percent: view.percent }));
+    const stats = nodes.stats, current = progress.current;
+    write(stats.statFiles.value, counted || formatCount(view.files));
+    write(stats.statData.value, view.totalBytes ? of(formatBytes(view.bytes), formatBytes(view.totalBytes)) : formatBytes(view.bytes));
+    write(stats.statSpeed.value, view.bytesPerSecond === null ? unknown : formatBytes(view.bytesPerSecond) + '/s');
+    write(stats.statRate.value, view.filesPerSecond === null ? unknown : (view.filesPerSecond < 10 ? view.filesPerSecond.toFixed(1) : formatCount(view.filesPerSecond)) + '/s');
+    write(stats.statLeft.value, view.secondsLeft === null ? unknown : '≈ ' + formatDuration(view.secondsLeft));
+    write(stats.statElapsed.value, view.elapsed === null ? unknown : formatDuration(view.elapsed));
+    write(stats.statCurrent.value, current ? (current.name.length > 28 ? current.name.slice(0, 20) + '…' + current.name.slice(-6) : current.name) + ' · ' + of(formatBytes(current.received), formatBytes(current.bytes)) : unknown);
+    for (const [id, item] of Object.entries(nodes.kinds)) {
+      const group = progress.groups?.find(value => value.id === id); item.node.hidden = !group;
+      if (group) write(item.value, of(formatCount(group.doneFiles), formatCount(group.files)) + ' · ' + of(formatBytes(group.doneBytes), formatBytes(group.bytes)));
+    }
+    nodes.small.hidden = !view.manySmallFiles;
+    write(nodes.folder, progress.storageDir ?? ''); nodes.folderLabel.hidden = !progress.storageDir;
+    nodes.cancel.disabled = this.cancelling === true;
   }
   async restore() {
-    this.stage = 'restoring'; this.running = true; this.progress = null; this.render();
+    this.stage = 'restoring'; this.running = true; this.progress = null; this.cancelling = false; this.render();
     this.restoreError = '';
-    const result = await runOpenFlow({ api: this.api, draft: this.draft, until: 'restore', onProgress: value => { this.progress = value; this.render(); } });
+    const result = await runOpenFlow({ api: this.api, draft: this.draft, until: 'restore', onProgress: value => { this.progress = value; if (this.stage === 'restoring') this.updateRestore(); } });
     this.running = false;
     if (result.cancelled) { this.stage = 'snapshot'; this.render(); return; }
     if (!result.ok) { this.stage = 'snapshot'; this.restoreError = errorKey(result.error); this.render(); return; }

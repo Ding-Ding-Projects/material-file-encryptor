@@ -19,7 +19,10 @@ const SAFE = new Set(['SIGN_IN_REQUIRED', 'REPOSITORY_CREATE_DENIED', 'REPOSITOR
 export function createHubDriveRequests({ locations, catalog, docker, workRoot, chooseParent, openFolder = async () => {}, createStorage = createRegistryStorage }) {
   const known = new Map();
   let restore = null;
-  const restoreStatus = () => ({ state: restore?.state ?? 'idle', completedFiles: restore?.completedFiles ?? 0, completedBytes: restore?.completedBytes ?? 0, result: restore?.result ?? null, error: restore?.error ?? null });
+  // The running figures are passed on as the restore reports them; an idle answer carries none.
+  const PROGRESS = ['phase', 'startedAt', 'phaseStartedAt', 'totalFiles', 'totalBytes', 'receivedBytes', 'writtenFiles', 'writtenBytes', 'groups', 'current', 'storageDir'];
+  const restoreStatus = () => ({ state: restore?.state ?? 'idle', completedFiles: restore?.completedFiles ?? 0, completedBytes: restore?.completedBytes ?? 0, result: restore?.result ?? null, error: restore?.error ?? null,
+    ...Object.fromEntries(PROGRESS.filter(key => restore?.[key] !== undefined).map(key => [key, restore[key]])) });
 
   function findRevision(repositoryName, digest) {
     const repository = catalog.snapshot().repositories.find(item => item.id === repositoryName);
@@ -50,7 +53,7 @@ export function createHubDriveRequests({ locations, catalog, docker, workRoot, c
         storageDir = path.join(parent, restoreFolderName());
         await fs.mkdir(storageDir, { mode: 0o700 }); created = storageDir;
       } else { allocation = await locations.allocate(); storageDir = allocation.storageDir; }
-      job.state = 'downloading';
+      job.state = 'downloading'; job.storageDir = storageDir;
       // Pruning on this computer leaves the snapshot alone while it is being read.
       const releaseRead = snapshotReaders.hold(repository.id, job.digest);
       let outcome;

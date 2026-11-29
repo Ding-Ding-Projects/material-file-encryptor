@@ -1,3 +1,8 @@
+# A detailed restore screen, 2026-11-29
+
+- New: opening a drive from Docker Hub shows the four restore steps, files and bytes out of the total, a progress bar, average speed, files per second, estimated time left, time so far, the object being received, a count for each kind of object, and the folder being written.
+- Changed: the restore screen updates in place, so Cancel restore keeps focus and is not replaced mid-click.
+
 # Opening a drive from Docker Hub, and removing a drive, 2026-11-29
 
 - Fixed: restoring a snapshot could answer that it was not found when the list on screen was older than the latest scan. The app now scans again before saying so.

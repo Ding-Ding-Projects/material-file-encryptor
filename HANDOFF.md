@@ -1,3 +1,12 @@
+## Detailed restore progress, 2026-11-29
+
+The registry reader reports the file list before the first transfer and bytes as they arrive; the restore reports its step and counts; the dialog shows them in English, Hong Kong Cantonese or both.
+
+Verification: hub drive, dialog, restore view and registry storage tests pass (one real-registry test skipped). The dialog was rendered in a hidden browser with sample figures at wide, narrow and short sizes, with no page errors and no horizontal overflow. Not verified: a real restore from Docker Hub, a packaged build, or an installed update. Twenty tests in registry sync, login relay, delivery surface and archive localization files fail the same way without this change.
+
+Seen, not changed: in the narrow bilingual layout the dialog title wraps into a tall column.
+
+
 ## Snapshot lookup and drive removal, 2026-11-29
 
 Reported: no snapshot found for the repository `lenovo-storage`. Read anonymously, that repository held two snapshots, and the application’s own catalogue and reader accepted both (latest: 10 objects, about 539 MiB). The exact on-screen message was not captured; the repaired path, a restore refused because the scan on screen was blank or older, is an inference.

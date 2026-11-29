@@ -23,6 +23,7 @@ If the drive itself cannot be created, the unused folders are removed and nothin
 2. Pick a drive. Each drive found in your repositories is a card; one click picks it together with its latest snapshot.
 3. Review the snapshot list. The latest one is already selected, and restoring never changes Docker Hub.
 4. Choose **Restore**. The snapshot is downloaded, every part is verified, and `vault.json` is written last. It is restored into a new folder in the app's own data area. **Advanced: choose folder** uses the native folder chooser instead.
+   While it runs, the screen shows the four steps (read the file list, download and verify, check the drive, write the folder), the files and bytes done out of the total, average speed, files per second, estimated download time left, time so far, the object being received, a count for each kind of object and the folder being written. The estimate counts each file as a request of its own, so it stays useful when a snapshot holds many small files. The check step reports no count.
 5. Enter the password or key file and choose **Unlock and mount**. The repository is linked to the drive with the schedule switched off.
 
 ## The repository picker

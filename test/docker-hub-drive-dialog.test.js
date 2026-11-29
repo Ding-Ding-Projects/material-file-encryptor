@@ -223,3 +223,29 @@ test('signed out, the easy path asks for sign-in first and never shows the where
   assert.equal(dialog.stage, 'signin');
   assert.ok(!textOf(dialog.dialog).includes('No folder to choose'));
 });
+
+test('the restore screen shows the steps, figures and kinds, and updates in place', async t => {
+  let release; const held = new Promise(resolve => { release = resolve; });
+  const { dialog } = fixture({ overrides: { hubRestoreSnapshot: async () => { await held; return { state: 'cancelled' }; } } });
+  // A held restore keeps polling, so it is let go even when an assertion fails.
+  t.after(() => release());
+  dialog.open('open');
+  await settle(() => dialog.stage === 'repository');
+  dialog.draft.repository = 'pat/material-file-encryptor-storage'; dialog.draft.digest = 'sha256:' + 'a'.repeat(64);
+  const running = dialog.restore();
+  const now = Date.now();
+  dialog.progress = { phase: 'downloading', startedAt: now - 20_000, phaseStartedAt: now - 10_000, totalFiles: 2980, totalBytes: 129 * 1024 * 1024, completedFiles: 1490, completedBytes: 1024, receivedBytes: 60 * 1024 * 1024,
+    groups: [{ id: 'activity', files: 2900, bytes: 2048, doneFiles: 1490, doneBytes: 1024 }], current: { name: 'activity/' + 'b'.repeat(64) + '.mfe', bytes: 700, received: 300 }, storageDir: 'C:/Drives/new/storage' };
+  dialog.updateRestore();
+  const text = textOf(dialog.dialog);
+  for (const expected of ['Download and verify every file', '1,490 / 2,980', '/ 129 MiB', '≈ 0:', 'Files per second', 'Activity records', 'Most of these files are small', 'Restoring into', 'C:/Drives/new/storage']) assert.ok(text.includes(expected), expected);
+  dialog.setLanguage('bilingual');
+  assert.equal(textOf(dialog.dialog).split('1,490 / 2,980').length - 1, 2, 'a count is written once per place, not once per language');
+  dialog.setLanguage('en');
+  const stop = byText(dialog, 'Cancel restore'); dialog.updateRestore();
+  assert.equal(byText(dialog, 'Cancel restore'), stop, 'the button is not replaced by an update');
+  stop.listeners.click();
+  assert.equal(stop.disabled, true);
+  assert.ok(textOf(dialog.dialog).includes('Cancelling the restore'));
+  release(); await running;
+});

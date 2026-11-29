@@ -157,3 +157,35 @@ export async function runOpenFlow({ api, draft, onStep = () => {}, onProgress = 
     return { ok: false, failedStep: error.step, error, cancelled: error.code === 'CANCELLED', restored: state.restored, resume: state };
   }
 }
+
+export const RESTORE_PHASES = Object.freeze(['reading', 'downloading', 'checking', 'writing']);
+// Each file costs a request of its own, so it counts for this many bytes of work on top of its size.
+const REQUEST_WEIGHT = 256 * 1024;
+export const formatCount = value => Math.max(0, Math.trunc(Number(value) || 0)).toLocaleString('en-US');
+export function formatDuration(seconds) {
+  const total = Math.max(0, Math.round(Number(seconds) || 0)), two = value => String(value).padStart(2, '0');
+  const hours = Math.floor(total / 3600), minutes = Math.floor(total / 60) % 60;
+  return (hours ? hours + ':' + two(minutes) : String(minutes)) + ':' + two(total % 60);
+}
+
+/**
+ * Figures the restore screen derives from one status report. A figure that cannot be known yet is null.
+ * The percentage and the time left cover the downloading step, the only one whose length is known ahead.
+ */
+export function restoreView(progress, now = Date.now()) {
+  const number = value => Number.isFinite(value) && value > 0 ? value : 0;
+  const phase = RESTORE_PHASES.includes(progress?.phase) ? progress.phase : 'reading';
+  const totalFiles = number(progress?.totalFiles), totalBytes = number(progress?.totalBytes);
+  const files = Math.min(number(progress?.completedFiles), totalFiles || Infinity), bytes = number(progress?.receivedBytes ?? progress?.completedBytes);
+  const elapsed = Number.isFinite(progress?.startedAt) ? Math.max(0, (now - progress.startedAt) / 1000) : null;
+  const total = totalBytes + totalFiles * REQUEST_WEIGHT, done = Math.min(total, bytes + files * REQUEST_WEIGHT);
+  const downloading = phase === 'downloading', spent = downloading && Number.isFinite(progress?.phaseStartedAt) ? Math.max(0, (now - progress.phaseStartedAt) / 1000) : 0;
+  const measured = downloading && spent >= 3 && bytes > 0;
+  let fraction = null;
+  if (downloading && total) fraction = done / total;
+  else if (phase === 'writing' && totalFiles) fraction = Math.min(1, number(progress?.writtenFiles) / totalFiles);
+  return { phase, totalFiles, totalBytes, files, bytes, elapsed, fraction, percent: fraction === null ? null : Math.floor(fraction * 100),
+    bytesPerSecond: measured ? bytes / spent : null, filesPerSecond: measured ? files / spent : null,
+    secondsLeft: measured && done < total ? spent * (total - done) / done : null,
+    manySmallFiles: totalFiles >= 200 && totalBytes / totalFiles < 1024 * 1024 };
+}
