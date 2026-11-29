@@ -114,6 +114,13 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
     details.append(node('p', {class: 'inspector-name', text: [letter, session.driveName].filter(Boolean).join(' ')}), node('p', {class: 'muted', text: stateLabel(session)}));
     if (hooks.openAppearance) { const change = node('md-outlined-button', {text: t('Icon and banner…'), class: 'drive-appearance-button'}); withIcon(change, 'image'); change.addEventListener('click', () => hooks.openAppearance(session.sessionId)); details.append(change); }
     if (hooks.openStorage) { const open = node('md-outlined-button', {text: t('Open encrypted storage folder'), class: 'drive-appearance-button'}); withIcon(open, 'folder'); open.addEventListener('click', () => hooks.openStorage(session.sessionId)); details.append(open); }
+    if (hooks.removeDrive) {
+      // Offered for any drive that is locked and idle; the first drive only once it has folders to forget.
+      const removable = session.locked && !session.mounted && !session.operation && !session.recoveryRequired && (session.sessionId !== 'main' || Boolean(session.storageDir || state?.storageDir));
+      const remove = node('md-outlined-button', {text: t('Remove from list'), class: 'drive-appearance-button drive-remove-button'}); withIcon(remove, 'delete'); remove.disabled = !removable;
+      remove.addEventListener('click', () => { if (!remove.disabled) hooks.removeDrive(session.sessionId); });
+      details.append(remove, node('p', {class: 'muted', text: t(removable ? 'Files stay on this computer.' : 'Lock the drive to remove it from the list.')}));
+    }
     const list = node('dl', {class: 'drive-list-facts'});
     const fact = (label, value, which) => {
       if (!value) return;

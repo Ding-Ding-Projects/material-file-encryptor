@@ -1,3 +1,8 @@
+# Opening a drive from Docker Hub, and removing a drive, 2026-11-29
+
+- Fixed: restoring a snapshot could answer that it was not found when the list on screen was older than the latest scan. The app now scans again before saying so.
+- New: Remove from list in the drive details takes a locked drive off the list, including the first one. Its encrypted folders stay on the computer.
+
 # Docker Hub backups of large drives, 2026-11-29
 
 - Fixed: a backup uploaded everything and then failed at the last step. One drive listed 3,536 objects, 3,488 of them activity records. Backups now leave activity records and version labels out, publishing the list may take up to ten minutes, and a refused request names the status Docker Hub answered.

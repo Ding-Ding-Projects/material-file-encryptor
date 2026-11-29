@@ -12,5 +12,5 @@ export function vaultSessionAvailability(state, busy = false) {
  const blocked = busy || !state || Boolean(state.operation);
  const selected = sessions.find(session => session.sessionId === state?.sessionId);
  return {switch: !blocked && sessions.length > 1, add: !blocked,
-  remove: !blocked && state?.sessionId !== 'main' && sessions.length > 1 && selected?.locked === true && !selected.mounted && !selected.recoveryRequired && !selected.operation};
+  remove: !blocked && (state?.sessionId !== 'main' ? sessions.length > 1 : Boolean(selected?.storageDir)) && selected?.locked === true && !selected.mounted && !selected.recoveryRequired && !selected.operation};
 }

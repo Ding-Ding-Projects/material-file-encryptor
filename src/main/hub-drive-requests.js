@@ -28,6 +28,17 @@ export function createHubDriveRequests({ locations, catalog, docker, workRoot, c
     return { repository, drive };
   }
 
+  /**
+   * The list on screen can be older than the catalogue: a scan starts over after every backup here, and a snapshot made
+   * on another computer arrives after the last scan. A snapshot the current scan lacks is looked for once more.
+   */
+  async function locate(repositoryName, digest) {
+    try { return findRevision(repositoryName, digest); } catch (error) { if (typeof catalog.settled !== 'function') throw error; }
+    if (catalog.pending) { await catalog.settled(); try { return findRevision(repositoryName, digest); } catch { /* the finished scan was older too */ } }
+    catalog.start({ force: true }); await catalog.settled();
+    return findRevision(repositoryName, digest);
+  }
+
   async function runRestore(job, { repository, drive }, location) {
     const client = createStorage({ destination: { repository: repository.id, visibility: repository.visibility }, authorize: (name, signal) => docker.registryPullAuthorization(name, signal) });
     let allocation = null, storageDir = null, created = null;
@@ -81,9 +92,12 @@ export function createHubDriveRequests({ locations, catalog, docker, workRoot, c
     if (method === 'hubRestoreSnapshot') {
       if (restore && ['downloading', 'starting'].includes(restore.state)) throw fail('BUSY', 'A restore is already running.');
       if (!REPOSITORY.test(params.repository) || !DIGEST.test(params.digest) || !['automatic', 'choose'].includes(params.location)) throw fail('INVALID_NAME', 'Invalid restore request.');
-      const found = findRevision(params.repository, params.digest);
-      restore = { state: 'starting', digest: params.digest, controller: new AbortController(), completedFiles: 0, completedBytes: 0, result: null, error: null };
-      const job = restore; job.done = runRestore(job, found, params.location);
+      const previous = restore;
+      const job = restore = { state: 'starting', digest: params.digest, controller: new AbortController(), completedFiles: 0, completedBytes: 0, result: null, error: null };
+      let found;
+      try { found = await locate(params.repository, params.digest); } catch (error) { restore = previous; throw error; }
+      if (job.controller.signal.aborted) { job.state = 'cancelled'; return restoreStatus(); }
+      job.done = runRestore(job, found, params.location);
       await job.done;
       return restoreStatus();
     }

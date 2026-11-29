@@ -977,10 +977,17 @@ async function exportSelectedArchive(kind){
 /** Why a vault cannot be removed, or null when it can. Reasons are reported, never hidden. */
 function vaultRemovalReason(session){
  if(!session)return t('Only a locked vault that is not mounted can be removed');
- if(session.sessionId==='main')return t('The main vault cannot be removed');
+ if(session.sessionId==='main'&&!session.storageDir)return t('There is no drive here to remove');
  if(session.recoveryRequired)return t('Finish the recovery first');
  if(!session.locked||session.mounted||session.operation)return t('Only a locked vault that is not mounted can be removed');
  return null;
+}
+// Takes a drive off the list. Its encrypted folders stay on the computer, so it can be added again.
+async function removeDriveFromList(id){
+ const session=(state?.sessions||[]).find(item=>item.sessionId===id),reason=vaultRemovalReason(session);
+ if(reason){toast(reason);return;}
+ if(!await superConfirm('desktop.remove-drive',session.driveName||id))return;
+ await changeVaultSession('remove',id);
 }
 async function removeSelectedVaults(){
  if(busy||fileDetails?.busy||!api?.removeSession)return;
@@ -1184,7 +1191,7 @@ function setupEnhancedWorkspace() {
   driveAppearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion
  }});
  unlockCard=mountUnlockCard({doc:document,translate:t,hooks:{isBusy:()=>busy,chooseKeyFile:()=>api.chooseKeyFile(),unlock:unlockInline}});
- driveList=mountDriveList({doc:document,translate:t,getLanguage:()=>preferences.language,hooks:{openStorage:(id,which)=>void openStorageFolder(id,which),appearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion,openAppearance:id=>void openDriveAppearance(id),selectSession:id=>{const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));},newOnThisPc:()=>openVaultDialog('create'),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),openSettings:()=>{foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});foundation.shell.activate('settings');}}});driveList.update(state);
+ driveList=mountDriveList({doc:document,translate:t,getLanguage:()=>preferences.language,hooks:{removeDrive:id=>void removeDriveFromList(id),openStorage:(id,which)=>void openStorageFolder(id,which),appearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion,openAppearance:id=>void openDriveAppearance(id),selectSession:id=>{const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));},newOnThisPc:()=>openVaultDialog('create'),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),openSettings:()=>{foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});foundation.shell.activate('settings');}}});driveList.update(state);
  foundation.chrome=chrome;foundation.updateChrome=updateChrome;foundation.refreshChrome=()=>{unlockCard?.update(state);driveList?.update(state);chrome?.refreshOverflow();};
  workspaceDisposers.push(subscribeLanguage(()=>{updateChrome();syncShellControls();}));
  applyShellPreferences(document.documentElement,shellPreferences);syncShellControls();chrome.refreshViewport();

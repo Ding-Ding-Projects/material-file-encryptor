@@ -12,6 +12,7 @@ Verified on 868a2e28: installer build, mounted self-test, 7/7 mounted checks, 5/
 publication of a real drive's encrypted storage that was then removed, and normal release v1.971.1.
 
 Not verified: installed update to v1.971.1; a backup started from the application; clearing real leftovers.
+Also landed 2026-11-29: restore rescans before reporting a missing snapshot; Remove from list for drives.
 Next safe steps: update the installed application from its banner, unlock the drive, run Back up now, read the
 published snapshot back. Delete the empty test repository mfe-upload-test by hand if unwanted.
 Known earlier failures: publication language workflow, two lifecycle checks, registry and symbolic link tests.

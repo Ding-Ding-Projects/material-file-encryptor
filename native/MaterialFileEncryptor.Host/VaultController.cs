@@ -245,6 +245,9 @@ internal sealed partial class VaultController : IDisposable
                 case "setFileHistory": Engine.SetFileHistory(OptionalBool(args, "enabled")); break;
 
                 case "forgetSavedCredential": Forget(args); break;
+                case "forgetDrive":
+                    if (vault is not null || host is not null) throw new InvalidOperationException("Lock the drive before removing it from the list.");
+                    storageDir = null; cacheDir = null; identity = null; driveName = DefaultDriveName; refreshEnvironment = true; break;
                 case "setAutoUnlock":
                     if (OptionalBool(args, "enabled")) SaveCredential(); else Forget(args);
                     break;

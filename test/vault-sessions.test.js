@@ -64,9 +64,21 @@ test('shutdown attempts all sessions even if one fails and never reports them al
   assert.deepEqual(attempted.sort(), ['main', 'second']);
   assert.equal(sessions.safelyLocked, false);
 });
-test('removal requires verified lock and cannot remove primary session', async () => {
+test('the first drive is forgotten, not deleted, and its session stays', async () => {
+  const { sessions } = fixture(); const row = sessions.rows.get('main'), calls = [];
+  row.preferences = { ...row.preferences, storageDir: 'D:/drive/storage', cacheDir: 'D:/drive/cache', driveName: 'cook', autoUnlock: true };
+  sessions.client.request = async (method, params) => { calls.push([method, params.sessionId]); return {}; };
+  await sessions.remove('main');
+  assert.deepEqual(calls, [['forgetSavedCredential', 'main'], ['forgetDrive', 'main']]);
+  assert.equal(sessions.rows.has('main'), true);
+  assert.equal(sessions.rows.get('main').preferences.storageDir, undefined);
+  assert.equal(sessions.rows.get('main').preferences.autoUnlock, false);
+});
+test('removal requires a verified lock', async () => {
   const { sessions } = fixture(); await sessions.add({});
-  await assert.rejects(sessions.remove('main'), /primary/);
+  sessions.accept('main', { ...locked(), locked: false });
+  await assert.rejects(sessions.remove('main'), /verify/);
+  sessions.accept('main', locked());
   sessions.accept('second', { ...locked(), lockVerified: false });
   await assert.rejects(sessions.remove('second'), /verify/);
   sessions.accept('second', locked());

@@ -90,11 +90,19 @@ export class VaultSessions {
     this.selectedId = sessionId;
   }
   async remove(sessionId) {
-    if (sessionId === 'main') throw new Error('The primary vault session cannot be removed.');
     const row = this.rows.get(sessionId);
     if (!row) throw new Error('The vault session no longer exists.');
     if (!row.state.locked || row.state.mounted || row.state.lockVerified === false)
       throw new Error('Lock this vault and verify its teardown before removing it.');
+    if (sessionId === 'main') {
+      // The first session stays and forgets its drive. No file is moved or deleted.
+      const { storageDir, cacheDir } = row.preferences;
+      if (row.preferences.autoUnlock) await this.client.request('forgetSavedCredential', { sessionId, storageDir, cacheDir }).catch(() => {});
+      await this.client.request('forgetDrive', { sessionId });
+      row.preferences = { ...row.preferences, storageDir: undefined, cacheDir: undefined, remoteRepository: undefined, driveName: undefined, transport: 'folder', autoUnlock: false };
+      row.state = { ...row.state, storageDir: undefined, cacheDir: undefined, driveName: undefined, files: [] };
+      return;
+    }
     await this.client.request('removeSession', { sessionId });
     this.rows.delete(sessionId);
     if (this.selectedId === sessionId) this.selectedId = 'main';

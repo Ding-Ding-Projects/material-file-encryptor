@@ -1,3 +1,12 @@
+## Snapshot lookup and drive removal, 2026-11-29
+
+Reported: no snapshot found for the repository `lenovo-storage`. Read anonymously, that repository held two snapshots, and the application’s own catalogue and reader accepted both (latest: 10 objects, about 539 MiB). The exact on-screen message was not captured; the repaired path, a restore refused because the scan on screen was blank or older, is an inference.
+
+Change: a restore whose snapshot is missing from the current scan scans again first; drives can be removed from the list, and the first drive is forgotten without touching files.
+
+Verification: hub drive, vault session and drive list tests pass; controller checks pass; the built helper refused to forget an unlocked drive, forgot a locked one and kept its files. Not observed in an installed build. Tests needing the unavailable desktop automation tool and the destructive action audit fail as before this change.
+
+
 ## Built application verification and closeout, 2026-11-29
 
 Source `868a2e286a3d2f785193286fe9257a402019b70e`: `build-installer.bat /s` exited 0; the helper’s mounted self-test passed; a throwaway mounted drive passed 7 of 7 checks (700 MiB held as 9 parts of at most 80 MiB, no activity records with history off, one edit record with it on, identical content after lock and unlock); the packaged application on an isolated verification profile passed 5 of 5 interface checks for drive creation, the new storage controls and the history switch.

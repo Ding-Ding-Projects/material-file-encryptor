@@ -88,13 +88,12 @@ test('a cancelled folder choice restores nothing and leaves no folders', async t
 });
 
 test('a snapshot the catalogue never found is refused before any download', async t => {
-  const { requests, registry } = await world(t);
-  registry.requests.length = 0;
+  const { requests, locations } = await world(t);
   await assert.rejects(requests('hubRestoreSnapshot', { repository: 'pat/mfe-storage', digest: 'sha256:' + '9'.repeat(64), location: 'automatic' }), { code: 'NOT_FOUND' });
   await assert.rejects(requests('hubRestoreSnapshot', { repository: 'pat/other', digest: 'sha256:' + '9'.repeat(64), location: 'automatic' }), { code: 'NOT_FOUND' });
   await assert.rejects(requests('hubRestoreSnapshot', { repository: '../evil', digest: 'nope', location: 'automatic' }), { code: 'INVALID_NAME' });
   await assert.rejects(requests('hubRestoreSnapshot', { repository: 'pat/mfe-storage', digest: 'sha256:' + '9'.repeat(64), location: '/tmp' }), { code: 'INVALID_NAME' });
-  assert.equal(registry.requests.length, 0);
+  assert.deepEqual(await fs.readdir(locations.root).catch(() => []), [], 'no drive folder was made and nothing was downloaded into one');
 });
 
 test('a failed download removes the folders it created', async t => {
@@ -154,4 +153,13 @@ test('Show folder opens only a folder this session allocated or restored', async
   assert.deepEqual(opened, [folders.storageDir]);
   await assert.rejects(requests('hubShowFolder', { driveId: 'ffffffffffffffff' }), { code: 'NOT_FOUND' });
   await assert.rejects(requests('hubShowFolder', { driveId: '../escape' }), { code: 'INVALID_NAME' });
+});
+
+test('a snapshot newer than the last scan is looked for again before it is refused', async t => {
+  const { requests, catalog } = await world(t);
+  const drive = catalog.snapshot().repositories[0].drives.find(item => item.id === vaultA);
+  catalog.forget();
+  assert.equal(catalog.snapshot().repositories.length, 0, 'the scan on screen is gone');
+  const status = await requests('hubRestoreSnapshot', { repository: 'pat/mfe-storage', digest: drive.latest.digest, location: 'automatic' });
+  assert.equal(status.state, 'done');
 });
