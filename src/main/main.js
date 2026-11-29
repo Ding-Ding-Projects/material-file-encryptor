@@ -519,9 +519,9 @@ async function dispatchRequest(method, params, context) {
     if (!helper) throw new Error('Unlock a Windows vault to browse its history.');
     return helper.request(method, params);
   }
-  if (method === 'storageDiagnostics' || method === 'startPacking') {
+  if (['storageDiagnostics', 'startPacking', 'previewUnfinishedCopies', 'clearUnfinishedCopies'].includes(method)) {
     if (!helper || state.locked) throw new Error('Unlock the drive before maintaining storage.');
-    if (method === 'startPacking' && (quitPending || shuttingDown)) throw new Error('The application is waiting to quit.');
+    if (['startPacking', 'clearUnfinishedCopies'].includes(method) && (quitPending || shuttingDown)) throw new Error('The application is waiting to quit.');
     return helper.request(method, params);
   }
   if (method === 'forceLock') return forceLockDrive(params.language);
@@ -614,7 +614,7 @@ async function ensureStandardPartSize() {
     const info = await helper.request('storageDiagnostics', {});
     const current = Number(info?.targetPartSizeBytes);
     if (!Number.isFinite(current) || current >= BACKUP_PART_SIZE_BYTES) return;
-    await helper.request('startPacking', { partSizeBytes: BACKUP_PART_SIZE_BYTES });
+    await helper.request('startPacking', { partSizeBytes: BACKUP_PART_SIZE_BYTES, automatic: true });
   } catch { /* Repacking is retried on the next unlock and before every backup. */ }
 }
 async function currentFileInventory() {

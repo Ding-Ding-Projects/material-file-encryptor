@@ -229,7 +229,7 @@ test('a backup packs files into the drive part size before the snapshot is stage
   await f.service.configure('main', configuration());
   await f.service.sync('main').catch(() => {});
   const names = calls.map(call => call.method);
-  assert.deepEqual(calls.find(call => call.method === 'startPacking').params, { partSizeBytes: 83886080 });
+  assert.deepEqual(calls.find(call => call.method === 'startPacking').params, { partSizeBytes: 83886080, automatic: true });
   assert.ok(names.indexOf('startPacking') < names.lastIndexOf('beginSnapshot'), 'packing finishes before the snapshot lease');
   assert.ok(names.filter(name => name === 'operations').length >= 3, 'the packing operation was followed to completion');
 });

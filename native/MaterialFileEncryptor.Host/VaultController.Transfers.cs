@@ -70,7 +70,7 @@ internal sealed partial class VaultController
     private object StartPacking(JsonElement args)
     {
         string? path=OptionalString(args,"path");long cap=OptionalLong(args,"partSizeBytes")??80L*1024*1024;
-        MaterialFileEncryptor.Core.VaultEngine.ValidatePartSize(cap);
+        MaterialFileEncryptor.Core.VaultEngine.ValidatePartSize(cap);bool automatic=OptionalBool(args,"automatic");
         lock(admissionGate)
         {
             if(ForceBusy)throw new InvalidOperationException("The vault is locking.");
@@ -83,7 +83,7 @@ internal sealed partial class VaultController
                 try
                 {
                     phase("packing");
-                    packingGeneration=await captured.PackAsync(path,cap,cancellation,new PackingProgress(value=>progress(value.BytesCompleted,value.TotalBytes,value.CompletedFiles,value.TotalFiles))).ConfigureAwait(false);
+                    packingGeneration=await captured.PackAsync(path,cap,cancellation,new PackingProgress(value=>progress(value.BytesCompleted,value.TotalBytes,value.CompletedFiles,value.TotalFiles)),automatic).ConfigureAwait(false);
                     cancellation.ThrowIfCancellationRequested();phase("publication");
                     await captured.FlushAsync(cancellation).ConfigureAwait(false);
                     if(captured.Status.PendingCommits!=0)throw new IOException("Encrypted source publication remains pending.");
@@ -92,6 +92,22 @@ internal sealed partial class VaultController
                 finally{lock(gate)--activePreparedOperations;}
             });
         }
+    }
+    // Runs outside the callback gate; the engine refuses while packing or synchronization is busy.
+    private object UnfinishedCopies(string method,JsonElement args)
+    {
+        MaterialFileEncryptor.Core.VaultEngine captured;lock(gate){captured=Engine;++activePreparedOperations;}
+        try
+        {
+            if(method=="previewUnfinishedCopies")
+            {
+                var preview=captured.PreviewUnfinishedCopiesAsync().GetAwaiter().GetResult();
+                return new {token=preview.Token,files=preview.Files,bytes=preview.Bytes};
+            }
+            var cleared=captured.ClearUnfinishedCopiesAsync(RequiredString(args,"token")).GetAwaiter().GetResult();
+            return new {files=cleared.Files,bytes=cleared.Bytes,kept=cleared.Kept};
+        }
+        finally{lock(gate)--activePreparedOperations;}
     }
     private object StorageDiagnostics()
     {

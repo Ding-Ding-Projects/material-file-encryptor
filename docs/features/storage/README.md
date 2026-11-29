@@ -12,6 +12,8 @@
 - [受管傳輸、日誌及安全生命週期（廣東話）](transfer-lifecycle.zh-HK.md)
 - [Physical encrypted-part packing](physical-packing.md)
 - [加密分段實體打包（廣東話）](physical-packing.zh-HK.md)
+- [Reclaiming leftover encrypted parts](part-reclaim.md)
+- [收回剩餘加密分段（廣東話）](part-reclaim.zh-HK.md)
 - [Split storage internals](split-storage-internals.md)
 - [分散存放內部運作（廣東話）](split-storage-internals.zh-HK.md)
 

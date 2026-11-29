@@ -18,6 +18,8 @@ internal sealed class VaultFileSystem : FileSystemBase
     {
         public IDisposable Lease { get; } = lease;
         public int ProcessId { get; } = processId;
+        // A copy arrives as thousands of write calls; the activity history records the edit once for the handle.
+        public bool EditRecorded { get; set; }
         public bool Closed { get; set; }
     }
     private readonly HashSet<Handle> openHandles = new();
@@ -368,7 +370,8 @@ internal sealed class VaultFileSystem : FileSystemBase
                 if (constrained && start >= (ulong)entry.Length) { completedInfo = ToInfo(entry); return STATUS_SUCCESS; }
                 int count = checked((int)(constrained ? Math.Min((ulong)length, (ulong)entry.Length - start) : length));
                 vault.WriteRangeById(id, checked((long)start), new ReadOnlySpan<byte>((void*)buffer, count));
-                if (count != 0) vault.RecordActivity(id, "edit", entry.Path);
+                var handle = (Handle)desc;
+                if (count != 0 && !handle.EditRecorded) { vault.RecordActivity(id, "edit", entry.Path); handle.EditRecorded = true; }
                 Durable(); completed = (uint)count; completedInfo = ToInfo(vault.GetInfoById(id)); return STATUS_SUCCESS;
             });
         transferred = completed; info = completedInfo; return result;

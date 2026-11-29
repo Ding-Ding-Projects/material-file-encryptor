@@ -57,3 +57,14 @@ test('every string the backup page and the Backup settings show has Cantonese wo
   for (const key of keys(settings)) assert.ok(SETTINGS_LAYOUT_COPY[key], `missing settings copy: ${key}`);
   for (const value of [...Object.values(AUTO_BACKUP_COPY), ...Object.values(SETTINGS_LAYOUT_COPY)]) assert.ok(!value.includes(String.fromCharCode(0x2014)));
 });
+
+test('a running backup is shown for a drive whose automatic backup is switched off', async () => {
+  const { bucketOf, runningStrip } = await import('../src/renderer/features/storage-maintenance/auto-backup/list-model.js');
+  const { driveState } = await import('../src/renderer/features/storage-maintenance/auto-backup/model.js');
+  const drive = { sessionId: 'a', name: 'cook-2', enabled: false, phase: 'backing-up', progress: { step: 'uploading', unit: 'files', completedFiles: 179, totalFiles: 3536, completedBytes: 42803, totalBytes: 3650000000 } };
+  assert.equal(bucketOf(drive), 'running');
+  assert.equal(driveState(drive).key, 'Backing up…');
+  const run = runningStrip({ drives: [drive] });
+  assert.equal(run.name, 'cook-2');
+  assert.deepEqual([run.done, run.total, run.bytesDone, run.bytesTotal], [179, 3536, 42803, 3650000000]);
+});

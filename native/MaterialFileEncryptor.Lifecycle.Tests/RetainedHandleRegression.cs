@@ -20,6 +20,23 @@ internal static class RetainedHandleRegression
             return values;
         }
         void Close(object?[] values) => type.GetMethod("Close")!.Invoke(fs, new[] { values[3], values[4] });
+        // A copy arrives as many write calls through one handle; the activity history records the edit once.
+        object?[] writing = { "retained.bin", 0u, 2u, null, null, null, null };
+        if ((int)type.GetMethod("Open")!.Invoke(fs, writing)! != 0) throw new Exception("Synthetic writable open failed.");
+        var buffer = System.Runtime.InteropServices.Marshal.AllocHGlobal(4);
+        try
+        {
+            for (ulong offset = 0; offset < 12; offset += 4)
+            {
+                object?[] call = { writing[3], writing[4], buffer, offset, 4u, false, false, null, null };
+                if ((int)type.GetMethod("Write")!.Invoke(fs, call)! != 0) throw new Exception("Synthetic write failed.");
+            }
+        }
+        finally { System.Runtime.InteropServices.Marshal.FreeHGlobal(buffer); }
+        Close(writing);
+        int edits = engine.ListActivity(new(Limit: 100)).Items.Count(item => item.Action == "edit");
+        if (edits != 1) throw new Exception("One handle recorded " + edits + " edits.");
+        Console.WriteLine("PASS many writes through one handle record one edit");
         // Deterministically model the interval after Cleanup and before Close:
         // no callback is active, but a descriptor remains owned by a mapped view.
         var first = Open();

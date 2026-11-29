@@ -41,7 +41,7 @@ public sealed partial class VaultEngine
             if(plain.Length>65536 || plain.Length+VaultCrypto.Overhead>Cap)throw new IOException("Block exceeds physical cap.");
             if(stream==null || stream.Position+plain.Length+VaultCrypto.Overhead>Cap)
             {
-                Finish();id=Guid.NewGuid().ToString("N");final=engine.ObjectPath(engine.cache,"parts",id);var created=final+(retained?OpenPartSuffix:".tmp");
+                Finish();id=Guid.NewGuid().ToString("N");engine.createdParts.TryAdd(id,0);final=engine.ObjectPath(engine.cache,"parts",id);var created=final+(retained?OpenPartSuffix:".tmp");
                 StorageOperationException.Run(StorageOperationStage.PartCreate,()=>stream=new FileStream(created,FileMode.CreateNew,FileAccess.Write,FileShare.Read|FileShare.Delete,65536,FileOptions.WriteThrough));
                 temporary=created;
                 OpenedUtc=LastWriteUtc=DateTime.UtcNow;

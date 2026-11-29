@@ -167,7 +167,9 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
         let saved = null; try { saved = await sync.status(item.sessionId); } catch { saved = null; }
         const entry = drive(item.sessionId);
         const enabled = current.drives[item.sessionId]?.enabled !== false;
-        const phase = !eligible(item) ? 'unavailable' : !enabled ? 'off' : running === item.sessionId ? 'backing-up' : entry.phase;
+        // A backup started by hand or from the storage tools shows too, whatever the drive's automatic switch says.
+        const syncing = running === item.sessionId || (saved?.activeOperation?.sessionId === item.sessionId && Boolean(saved.progress));
+        const phase = !eligible(item) ? 'unavailable' : syncing ? 'backing-up' : !enabled ? 'off' : entry.phase;
         const queuedBehind = running && running !== item.sessionId && eligible(item) && enabled && ['idle', undefined].includes(entry.phase) && (entry.dirty || !saved?.lastResult) ? (runningName || 'another drive') : null;
         list.push({ sessionId: item.sessionId, name: item.name || '', enabled, phase, queuedBehind, dirty: entry.dirty, dueAt: entry.dueAt, retryAt: entry.retryAt, failures: entry.failures,
           lastError: entry.lastError ?? saved?.lastError ?? null, lastBackup: saved?.lastResult?.verifiedAt ?? null,

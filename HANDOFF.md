@@ -1,3 +1,11 @@
+## Clear unfinished copies and backup progress, 2026-11-28
+
+Added **Clear unfinished copies** (preview, confirmation, engine refusal while packing or synchronization is busy), a packing attempt that failed no longer restarting by itself or from a backup, one edit activity record per writable handle, and running backup progress for any drive above and below the Docker Hub drive list. Design and decision on history-only parts: `docs/features/storage/part-reclaim.md`.
+
+Observed read-only on an affected computer after release v1.969.1: a new drive held its copied data as 44 parts of full size. Its first backup listed 3,536 files, of which 3,488 were activity records.
+
+Verification: native core checks 79/79, controller checks and the retained handle checks pass. Related desktop tests show no new failure besides two that depend on a locally generated, ignored documentation catalog. A separate review found two defects in the first version of the clearing action, both fixed. Open: none of this has been observed in an installed build.
+
 ## Full-size parts during a copy, 2026-11-28
 
 Branch `ai/fix/20261128-full-size-parts`. Reported: a 6 GB file became about 6,900 parts of 1,025 KB although the drive showed an 80 MiB part size, and the Docker Hub backup of that drive failed.

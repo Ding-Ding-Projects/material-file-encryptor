@@ -1,3 +1,10 @@
+# Clear unfinished copies, 2026-11-28
+
+- New: Storage maintenance has Clear unfinished copies. It previews the cache files that no file or saved version uses and no storage location holds, then deletes only those after you confirm. Saved versions are kept.
+- Fixed: packing that failed started again by itself and could fill the disk with new copies. It now waits for the Pack action or the next unlock; a backup does not restart it.
+- Fixed: copying files wrote one activity record for every write call, so a backup uploaded thousands of tiny objects. Writing a file now records one edit. Records already in a drive stay.
+- Fixed: a backup running for a drive with automatic backup switched off showed no progress on the Docker Hub page. It now shows above and below the drive list, with files and bytes.
+
 # Full-size parts during a copy, 2026-11-28
 
 - Fixed: copying a large file into a drive wrote one part of about 1 MiB for every write, so a 6 GB file became about 6,900 files although the part size said 80 MiB. A file being written now fills one part up to the part size.

@@ -61,3 +61,12 @@ test('sizes read in human units in both languages and carry help text',async()=>
  panel.setLanguage('yue');assert.equal(panel.rows.current.value.textContent,'2 個分段 · 128 KB');assert.match(panel.pack.attributes['data-help-text'],/分段/);
  panel.setLanguage('bilingual');assert.match(panel.heading.textContent,/Storage maintenance · 儲存空間維護/);
 });
+
+test('clearing unfinished copies previews first and reports only what the confirmed call deleted',async()=>{
+ const panel=new StorageMaintenance();const calls=[];let confirmed=false,found=2;
+ panel.services={storageDiagnostics:async()=>diagnostics,operations:async()=>[],previewUnfinishedCopies:async()=>{calls.push('preview');return {token:'t1',files:found,bytes:found*1048576};},clearUnfinishedCopies:async request=>{calls.push(request);return confirmed?{files:2,bytes:2097152,kept:0}:null;}};
+ await panel.refresh();assert.equal(panel.clear.disabled,false);assert.equal(panel.clear.textContent,'Clear unfinished copies');
+ await panel.clearCopies();assert.deepEqual(calls,['preview',{token:'t1',affected:'2 files · 2 MB'}]);assert.doesNotMatch(panel.message.textContent,/cleared/,'a declined confirmation reports nothing');
+ confirmed=true;await panel.clearCopies();assert.equal(panel.message.textContent,'Unfinished copies cleared: 2 files · 2 MB');
+ found=0;calls.length=0;await panel.clearCopies();assert.deepEqual(calls,['preview'],'nothing found never asks to delete');assert.match(panel.message.textContent,/No unfinished copies/);
+});
