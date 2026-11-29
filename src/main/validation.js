@@ -6,6 +6,7 @@ import { SPLIT_STORAGE_METHODS, validateSplitStorageRequest } from './split-stor
 import { AUTO_BACKUP_METHODS, validateAutoBackupRequest } from './auto-backup/ipc.js';
 import { SHARE_METHODS, validateShareRequest } from './share/ipc.js';
 import { HOSTING_METHODS, validateHostingRequest } from './file-hosting/ipc.js';
+import { REGISTRY_HOSTING_METHODS, validateRegistryHostingRequest } from './file-hosting/registry-hosting.js';
 import { APPEARANCE_METHODS, validateAppearanceRequest } from './drive-appearance/ipc.js';
 
 // Managed-server (flavor, container and SSH target) requests. Only fixed identifiers and bounded plain values are accepted: no
@@ -125,6 +126,7 @@ export function validateRequest(method, value = {}) {
   if (AUTO_BACKUP_METHODS.has(method)) return validateAutoBackupRequest(method, value);
   if (SHARE_METHODS.has(method)) return validateShareRequest(method, value);
   if (HOSTING_METHODS.has(method)) return validateHostingRequest(method, value);
+  if (REGISTRY_HOSTING_METHODS.has(method)) return validateRegistryHostingRequest(method, value);
   if (APPEARANCE_METHODS.has(method)) return validateAppearanceRequest(method, value);
   if (REGISTRY_CONFLICT_METHODS.has(method)) return validateRegistryConflictRequest(method, value);
   if (method === 'configureRegistryStorage') {

@@ -1,0 +1,23 @@
+services:
+  gateway:
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    restart: unless-stopped
+    ports:
+      - "${REGISTRY_HOST:?Select a private address}:${REGISTRY_PORT:?Select a port}:443/tcp"
+    environment:
+      REGISTRY_HOST: ${REGISTRY_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./dashboard:/srv:ro
+      - gateway-data:/data
+  registry:
+    image: registry:3.0.0@sha256:6c5666b861f3505b116bb9aa9b25175e71210414bd010d92035ff64018f9457e
+    profiles: ["self-hosted"]
+    restart: unless-stopped
+    environment:
+      REGISTRY_HTTP_RELATIVEURLS: "true"
+    volumes:
+      - registry-data:/var/lib/registry
+volumes:
+  gateway-data:
+  registry-data:

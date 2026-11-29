@@ -16,6 +16,10 @@ interface VaultImagePreview {
  receipt?:{uploaded:true; private:true; digest:string; repository:string};
 }
 interface DriveBridge {
+  registryHostList: import('../main/bridge').DriveBridge['registryHostList'];
+  registryHostStart: import('../main/bridge').DriveBridge['registryHostStart'];
+  registryHostStop: import('../main/bridge').DriveBridge['registryHostStop'];
+  registryHostShowCertificate: import('../main/bridge').DriveBridge['registryHostShowCertificate'];
   prepareVaultImage(reference:string):Promise<VaultImagePreview>;
   buildVaultImage(previewId:string):Promise<VaultImagePreview>;
   uploadVaultImage(previewId:string):Promise<VaultImagePreview|{cancelled:true}|null>;

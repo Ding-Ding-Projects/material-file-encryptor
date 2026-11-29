@@ -1915,3 +1915,9 @@ Branch `ai/feature/20261118-file-hosting`. Server: `file-hosting/` (Node, no dep
 Verification: `test/file-hosting-server.test.js` 8/8, `test/file-hosting-desktop.test.js` 8/8, `test/file-hosting-renderer.test.js` 5/5. Live on the development computer: image build, tracked Compose start, LAN health check, a one-click deployment through the wizard, the management page, browser decryption of a test file byte for byte and the QR decoding back to its link. The full suite shows 33 failures on this branch against 26 on `main` on the same machine; the extra ones are the extension staging tests (an ignored generated font receipt missing in a fresh checkout), a world generation test that collided under parallel runs, and the README time estimate (refreshed in this change).
 
 Open: the first hosted image run and GHCR package visibility, a real Docker Hub share through a deployed server, SSH and tunnel runs, `host.bat`, the portable wizard and the appliance image. The workflow inventory check was already failing on `main` (two publication-language jobs are not listed); the two new jobs are listed.
+
+## Private image registry hosting, 2026-11-29
+
+Open File hosting, then Registry hosting. The setup accepts a password and provisions a separate authenticated HTTPS dashboard. Local and SSH targets include Distribution. Amazon ECR uses the selected AWS CLI identity to create or verify a private repository and hosts the dashboard on the local computer. The dashboard password is separate from AWS authentication.
+
+Verification is limited to target validation, launcher fixtures, Compose configuration, and staging the documentation catalogue. Live Docker Compose on this host, SSH deployment, an authorized AWS account, and built desktop interaction remain pending. The independent Distribution loopback proof in issue #41 covers the existing backup client.

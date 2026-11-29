@@ -31,3 +31,5 @@
 - [Docker Hub drives without choosing a folder](docker-hub-drive.md)
 - [經 Docker Hub 分享檔案](share-via-docker-hub.zh-HK.md)
 - [Share a file through Docker Hub](share-via-docker-hub.md)
+- [託管私人映像登錄服務](hosted-registry.zh-HK.md)
+- [Host a private image registry](hosted-registry.md)

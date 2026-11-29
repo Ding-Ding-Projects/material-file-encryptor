@@ -27,6 +27,8 @@ const api = {
   shareReceiveSave: (receiveId, destination) => invoke('shareReceiveSave', { receiveId, destination }), shareReceiveDiscard: receiveId => invoke('shareReceiveDiscard', { receiveId }),
   openStorageFolder: (sessionId, which) => invoke('openStorageFolder', which === 'cache' ? { sessionId, which } : { sessionId }), driveAppearanceList: () => invoke('driveAppearanceList'), driveAppearanceChoose: (sessionId, kind) => invoke('driveAppearanceChoose', { sessionId, kind, acknowledged: true }), driveAppearanceRemove: (sessionId, kind) => invoke('driveAppearanceRemove', { sessionId, kind }),
   hostingInstances: () => invoke('hostingInstances'), hostingStatus: () => invoke('hostingStatus'), hostingCancel: () => invoke('hostingCancel'),
+  registryHostList: () => invoke('registryHostList'), registryHostStart: value => invoke('registryHostStart', value),
+  registryHostStop: id => invoke('registryHostStop', { id }), registryHostShowCertificate: id => invoke('registryHostShowCertificate', { id }),
   hostingDeploy: (settings, tunnelToken = null) => invoke('hostingDeploy', { settings, tunnelToken }), hostingHealth: id => invoke('hostingHealth', { id }), hostingAction: (id, action) => invoke('hostingAction', { id, action }),
   hostingLinks: id => invoke('hostingLinks', { id }), hostingCreateLink: request => invoke('hostingCreateLink', request), hostingLinkUrl: (instanceId, linkId) => invoke('hostingLinkUrl', { instanceId, linkId }),
   hostingEndLink: (instanceId, linkId) => invoke('hostingEndLink', { instanceId, linkId }), hostingForgetLink: (instanceId, linkId) => invoke('hostingForgetLink', { instanceId, linkId }),

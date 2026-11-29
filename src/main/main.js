@@ -57,6 +57,7 @@ import { SHARE_METHODS, dispatchShare, receiveArgument } from './share/ipc.js';
 import { createHostingService } from './file-hosting/hosting-service.js';
 import { createHostingStore } from './file-hosting/hosting-store.js';
 import { HOSTING_METHODS, dispatchHosting } from './file-hosting/ipc.js';
+import { REGISTRY_HOSTING_METHODS, createRegistryHosting } from './file-hosting/registry-hosting.js';
 import { createDriveAppearanceStore, readVaultId, validateAppearanceImage, APPEARANCE_LIMITS } from './drive-appearance/appearance-store.js';
 import { APPEARANCE_METHODS } from './drive-appearance/ipc.js';
 import { execFile as execFileCallback, spawn as spawnProcess } from 'node:child_process';
@@ -232,6 +233,11 @@ const hostingService = createHostingService({
   exec: promisify(execFileCallback), spawn: spawnProcess,
   userDir: path.join(app.getPath('userData'), 'file-hosting'),
   interfaces: networkInterfaces
+});
+const registryHosting = createRegistryHosting({
+  root: path.join(app.getPath('userData'), 'registry-hosting'),
+  exec: promisify(execFileCallback), spawn: spawnProcess,
+  showCertificate: file => shell.showItemInFolder(file),
 });
 async function driveVaultId(sessionId) {
   const row = vaultSessions.rows.get(sessionId);
@@ -477,6 +483,10 @@ async function dispatchRequest(method, params, context) {
     if (!['hostingStatus', 'hostingCancel', 'hostingInstances', 'hostingLinkUrl'].includes(method) && (quitPending || shuttingDown || updateInstallLease)) throw Error('The application is preparing to close.');
     return dispatchHosting(hostingService, method, params);
   }
+  if (REGISTRY_HOSTING_METHODS.has(method)) {
+    if (method !== 'registryHostList' && (quitPending || shuttingDown || updateInstallLease)) throw Error('The application is preparing to close.');
+    return registryHosting[method](params);
+  }
   if (SHARE_METHODS.has(method)) {
     if (!['shareStatus', 'shareCancel', 'shareList', 'shareReceiveDiscard'].includes(method) && (quitPending || shuttingDown || updateInstallLease)) throw Error('The application is preparing to close.');
     return dispatchShare(shareService, method, params);
@@ -645,7 +655,7 @@ async function lockAllVaults() {
 async function hasActiveWork() {
   if (restartPreparation.started) return false;
   const active=await vaultSessions.operations();
-  return Boolean(operation || registryLogin.pending || registryBackupAll.pending || shareService.pending || hostingService.pending || registrySync.pending || splitStorage.pending || vaultImages.pending || browserHandoff?.pending || await features?.pending() || active.some(item=>['queued','running','cancelling'].includes(item.state)));
+  return Boolean(operation || registryLogin.pending || registryBackupAll.pending || shareService.pending || hostingService.pending || registryHosting.busy() || registrySync.pending || splitStorage.pending || vaultImages.pending || browserHandoff?.pending || await features?.pending() || active.some(item=>['queued','running','cancelling'].includes(item.state)));
 }
 async function updateStatus() {
   const snapshot=updates?.status()||{state:'unavailable',reason:'NOT_INITIALIZED'};
