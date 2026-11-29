@@ -12,4 +12,6 @@ Docker and Compose must already be available on the dashboard host. SSH uses key
 
 The dashboard is published to a private address only. **Show certificate** opens the location of the instance's public CA certificate after the application has verified the HTTPS endpoint. Compare the fingerprint shown beside the instance before adding the certificate to a client trust store. The application does not change operating-system trust or firewall settings. On a self-hosted target, the standard registry API is available under `/v2/` on the same address. Stopping an instance retains its data volume. The application does not delete ECR repositories.
 
+From a Windows source checkout, `host.bat` opens the terminal setup. Choose `host.bat --detached` to exit after verification or `host.bat --logs` to view and switch the service logs. Leaving the log view keeps the containers running. Automation can send one JSON configuration object via standard input with `--settings-stdin`. Keep the password out of command arguments and saved shell history.
+
 The source tests cover target validation, Compose configuration, password handling and the ECR creation command. Packaging and separate end-to-end verification on local Docker, an SSH host, and AWS are pending. The existing encrypted-backup settings continue to use their supported registry provider.

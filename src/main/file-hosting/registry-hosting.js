@@ -235,5 +235,12 @@ export function createRegistryHosting({ root, exec, spawn, showCertificate, inte
     return { shown: true };
   }
 
-  return { busy: () => deploying, [desktopCommands.start]: start, [desktopCommands.list]: list, [desktopCommands.stop]: stop, [desktopCommands.certificate]: certificate };
+  async function logs(id, service) {
+    const item = await read(id);
+    if (service !== 'gateway' && (service !== 'registry' || item.target === 'ecr')) throw invalid();
+    const result = await onHost(item, [...compose(item), 'logs', '--no-color', '--tail', '50', service]);
+    return result.stdout;
+  }
+
+  return { busy: () => deploying, logs, [desktopCommands.start]: start, [desktopCommands.list]: list, [desktopCommands.stop]: stop, [desktopCommands.certificate]: certificate };
 }

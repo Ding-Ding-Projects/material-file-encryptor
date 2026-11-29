@@ -607,8 +607,8 @@
     {
       "source": "docs/features/storage/hosted-registry.md",
       "translation": "docs/features/storage/hosted-registry.zh-HK.md",
-      "sourceSha256": "ec433b6dba81755f989e30d3f157a634bca2c60c1bac28b26ecf8b681a8bc002",
-      "translationSha256": "be157ee383cae4296c72888bc068cf77ed72a895963b6fef688e8fa25ac629ea"
+      "sourceSha256": "2159ba9b0a1b228b54a973189452fa3fe2c02294b4a06146e2a8ac78c83f524c",
+      "translationSha256": "0b2293c780f9e9273fe0c2c787a1177ffe95ae2b95609568bb0dbe73ee2dd78a"
     },
     {
       "source": "docs/features/storage/native-vault.md",
