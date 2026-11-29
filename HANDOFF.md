@@ -8,6 +8,8 @@ Change: `VaultEngine.OpenParts.cs` keeps one open part per writable entry; publi
 
 Verification: native core checks 73/73 and controller checks pass. Lifecycle checks pass except two that fail identically on the unchanged main branch (legacy edit size, idle status events), run with those two removed in a temporary copy. Desktop tests touching the changed files show no failure that the unchanged main branch lacks; 26 registry and symbolic link failures and 10 others already fail there, partly because the fake host has no packing request, so the new backup messages have no passing check.
 
+Packaging: `build-installer.bat /s` exited 0 on source 51c4d906; the Squirrel extractor matched all 911 payload files. Pull request #51 merged into main. The publication language workflow fails on it with the same 12 findings as the two earlier pull requests, and a local comparison without exceptions found no added finding. The release workflow result is not yet confirmed.
+
 Open: no mounted Explorer copy, installed build or live backup of the affected drive has been observed. Small parts used by saved history stay in storage; reclaiming them needs a confirmed feature.
 
 ## Split storage core, 2026-11-17
