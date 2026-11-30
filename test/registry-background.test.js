@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRegistryBackground } from '../src/main/registry-background.js';
 const principal = 'S-1-5-21-123-456-789-1001';
-async function fixture(t, { xml, marker } = {}) {
+async function fixture(t, { xml, marker, normalize } = {}) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'registry-task-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   if (marker) await fs.writeFile(path.join(root, 'registry-task-owned.json'), JSON.stringify(marker));
@@ -15,7 +15,7 @@ async function fixture(t, { xml, marker } = {}) {
     commands.push({ binary, args });
     if (binary.endsWith('whoami.exe')) return { stdout: `"user","${principal}"` };
     if (args.includes('/Query')) { if (!stored) throw Object.assign(Error(), { code: 1 }); return { stdout: stored }; }
-    if (args.includes('/Create')) { stored = (await fs.readFile(path.join(root, 'registry-task.xml'))).toString('utf16le'); return { stdout: '' }; }
+    if (args.includes('/Create')) { const submitted = (await fs.readFile(path.join(root, 'registry-task.xml'))).toString('utf16le'); stored = normalize ? normalize(submitted) : submitted; return { stdout: '' }; }
     if (args.includes('/Delete')) { stored = null; return { stdout: '' }; }
     throw Error('Unexpected command');
   };
@@ -52,4 +52,30 @@ test('an existing task without the private ownership marker is preserved', async
   const f = await fixture(t, { xml: '<Task><Arguments>--registry-sync</Arguments></Task>' });
   await assert.rejects(f.register(true), /ownership/);
   assert.equal(f.commands.some(command => command.args.includes('/Create')), false);
+});
+// Task Scheduler saves only settings that differ from its defaults, so a task this feature just created comes back
+// without Enabled, RunLevel or WakeToRun. Reading those absences as wrong ownership refused the task for ever.
+const elideDefaults = xml => xml.replaceAll('<Enabled>true</Enabled>', '').replace('<RunLevel>LeastPrivilege</RunLevel>', '').replace('<WakeToRun>false</WakeToRun>', '');
+test('a task saved without its default settings is still owned, verified and reused', async t => {
+  const f = await fixture(t, { normalize: elideDefaults });
+  await f.register(true);
+  const stored = f.readXml();
+  assert.equal(stored.includes('<Enabled>'), false);
+  assert.equal(stored.includes('<RunLevel>'), false);
+  assert.equal(stored.includes('<WakeToRun>'), false);
+  const creates = () => f.commands.filter(command => command.args.includes('/Create')).length;
+  assert.equal(creates(), 1);
+  await f.register(true);
+  assert.equal(creates(), 1, 'a verified default-elided task is reused, not recreated');
+  const marker = JSON.parse(await fs.readFile(path.join(f.root, 'registry-task-owned.json'), 'utf8'));
+  assert.equal(marker.pending, undefined, 'the ownership marker records the verified task');
+});
+test('a task that asks for elevation or a wake is still refused when its command matches', async t => {
+  const executable = 'C:\\Program Files\\MaterialFileEncryptor\\MaterialFileEncryptor.exe';
+  for (const wrong of ['<RunLevel>HighestAvailable</RunLevel>', '<WakeToRun>true</WakeToRun>']) {
+    const f = await fixture(t, { marker: { task: 'MaterialFileEncryptor.RegistrySync', executable, principal },
+      xml: `<Task><Command>${executable}</Command><Arguments>--registry-sync</Arguments><UserId>${principal}</UserId><LogonType>InteractiveToken</LogonType>${wrong}</Task>` });
+    await assert.rejects(f.register(true), /ownership/);
+    assert.equal(f.commands.some(command => command.args.includes('/Create') || command.args.includes('/Delete')), false);
+  }
 });

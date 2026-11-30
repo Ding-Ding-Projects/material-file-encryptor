@@ -254,7 +254,7 @@ export class RegistryStoragePanel extends SurfaceElement {
     // A running operation is described by its step below, so a status refresh never hides it behind "Reading saved status".
     const message = !available ? 'unavailable' : current?.cancelling ? 'cancelling' : status?.state === 'native-release-unverified' ? 'releaseUnverified' : status?.state === 'paused' && !current?.pending ? 'paused' : busy && status.state !== 'restoring' ? 'syncing' : current?.pending || current?.message || (!status ? 'unverified' : !status.configured ? 'unconfigured' : status.state === 'incomplete' ? 'unverified' : busy ? 'syncing' : 'idle');
     this.statusText.textContent = this.t(message);
-    this.error.textContent = current?.error ? this.t(current.error) : status?.lastError ? this.t('error') : ''; this.error.hidden = !this.error.textContent;
+    this.error.textContent = current?.error ? this.t(current.error) : status?.lastError ? this.t(/registration is incomplete/i.test(status.lastError) ? 'backgroundIncomplete' : 'error') : ''; this.error.hidden = !this.error.textContent;
     this.restoredLocation.textContent = current?.restoredDestination || ''; this.restoreResult.hidden = !current?.restoredDestination;
     const last = status?.lastResult;
     const values = { savedRepository: status?.configuration?.repository, savedVisibility:status?.configured?this.t(status.configuration?.visibility??'private'):null,nextDue: formatTimestamp(status?.nextDue, this.locale()), lastResult: last?.verified === true && DIGEST.test(last.digest) ? last.digest : last ? this.t('unverified') : null };

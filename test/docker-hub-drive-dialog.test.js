@@ -163,6 +163,43 @@ test('choosing an older snapshot restores that one, and Advanced uses the host f
   assert.equal(calls.some(call => call[0] === 'chooseFolder'), false, 'the renderer never opens a folder dialog itself');
 });
 
+test('a link failure after a correct password shows the mounted drive and retries only the link', async () => {
+  let configures = 0;
+  const { dialog, calls } = fixture({ overrides: { configureRegistryStorage: async configuration => {
+    calls.push(['configure', configuration]);
+    if (++configures === 1) throw Object.assign(Error('Background task registration is incomplete. Manual synchronization remains available.'), { code: 'BACKGROUND_INCOMPLETE' });
+    return {};
+  } } });
+  dialog.open('open');
+  await settle(() => dialog.picker.snapshot);
+  all(dialog.picker.list, node => node.className === 'card')[0].listeners.click(); await settle(() => dialog.stage === 'snapshot');
+  byText(dialog, 'Restore').listeners.click(); await settle(() => dialog.stage === 'unlock');
+  type(byId(dialog, 'hub-password'), 'correct horse');
+  byText(dialog, 'Unlock and mount').listeners.click(); await settle(() => dialog.stage === 'mounted');
+  assert.equal(dialog.stage, 'mounted', 'the restored drive is unlocked even when its link fails');
+  const text = textOf(dialog.dialog);
+  assert.ok(text.includes('Mounted as M:'));
+  assert.ok(text.includes('Unlocked, but not linked to Docker Hub yet'));
+  assert.equal(text.includes('Something went wrong'), false, 'a link problem is never shown as a password error');
+  assert.equal(text.includes('could not be unlocked'), false);
+  byText(dialog, 'Try linking again').listeners.click(); await settle(() => !dialog.linkError);
+  assert.equal(dialog.linkError, '');
+  assert.equal(calls.filter(call => call[0] === 'unlock').length, 1, 'the drive is not unlocked a second time');
+  assert.equal(calls.filter(call => call[0] === 'configure').length, 2);
+});
+
+test('a real unlock failure still returns to the unlock step with the password message', async () => {
+  const { dialog } = fixture({ overrides: { unlock: async () => { throw Object.assign(Error('Lock the current vault before opening another.'), { code: 'BUSY' }); } } });
+  dialog.open('open');
+  await settle(() => dialog.picker.snapshot);
+  all(dialog.picker.list, node => node.className === 'card')[0].listeners.click(); await settle(() => dialog.stage === 'snapshot');
+  byText(dialog, 'Restore').listeners.click(); await settle(() => dialog.stage === 'unlock');
+  type(byId(dialog, 'hub-password'), 'correct horse');
+  byText(dialog, 'Unlock and mount').listeners.click(); await settle(() => dialog.unlockError);
+  assert.equal(dialog.stage, 'unlock');
+  assert.ok(textOf(dialog.dialog).includes('lock any other drive that is still open'));
+});
+
 test('a failed restore returns to the snapshot step with a plain message', async () => {
   const { dialog } = fixture({ overrides: { hubRestoreSnapshot: async () => ({ state: 'failed', error: { code: 'RESTORE_FAILED' } }) } }); dialog.open('open');
   await settle(() => dialog.picker.snapshot);

@@ -1,3 +1,15 @@
+## A restored drive unlocks even when its Docker Hub link fails, 2026-11-30
+
+Reported: after restoring a drive from Docker Hub, the dialog said the password was wrong although it was correct.
+
+Cause, proven from this computer's own data rather than guessed: the drive had unlocked, and the failing step was the Docker Hub link. On the same machine the scheduled task `MaterialFileEncryptor.RegistrySync` exists, and `schtasks /Query /XML` returns it without `RunLevel`, `WakeToRun` or any `Enabled` element, because Task Scheduler saves only values that differ from its defaults. The ownership guard required all three, so every registration after the first was refused as "a background task exists without matching ownership". A row in `registry-sync.json` carried that exact incomplete-registration error on a drive whose cache proved it had unlocked. The dialog then put the link failure under the password field, where it reads as a rejected password.
+
+Changes: absent `RunLevel`, `WakeToRun` and `Enabled` now mean their defaults, while an explicit elevation, wake, different command or different principal is still refused; a registration failure is recorded on the saved destination instead of throwing; a link failure after a successful unlock stays on the mounted screen with **Try linking again**; the storage page names the registration problem.
+
+Verification: `registry-background`, `registry-sync-service`, `registry-sync-progress` neighbours, hub drive flow and dialog tests pass, including regressions for the default-elided task, the deliberate ownership refusals, the link-failure outcome and the mounted-screen message. The fixed function was run against this machine's real task XML: it verifies, rewrites the ownership marker without `pending`, and reuses the task on the next call. Not verified: a real restore and link in an installed build, and execution of the scheduled task.
+
+Seen, not changed: `test/registry-sync-progress.test.js`, `registry-sync-prune` and `registry-sync-yield` fail identically at `2052dbe` because their fake host has no packing request; that failure predates this change.
+
 ## Detailed restore progress, 2026-11-29
 
 The registry reader reports the file list before the first transfer and bytes as they arrive; the restore reports its step and counts; the dialog shows them in English, Hong Kong Cantonese or both.

@@ -151,8 +151,14 @@ export async function runOpenFlow({ api, draft, onStep = () => {}, onProgress = 
     if (until === 'restore') return { ok: true, partial: true, restored: state.restored, resume: state };
     await run('unlock', () => api.unlock({ transport: 'folder', storageDir: state.restored.storageDir, cacheDir: state.restored.cacheDir, driveLetter: letter(draft.driveLetter),
       driveName: normalizeDriveName(draft.driveName ?? state.restored.driveName), ...credentials(draft) }));
-    await run('destination', () => api.configureRegistryStorage({ repository: draft.repository, visibility: state.restored.visibility === 'private' ? 'private' : 'public', schedule: { ...RESTORED_DRIVE_SCHEDULE } }));
-    return { ok: true, restored: state.restored };
+    try {
+      await run('destination', () => api.configureRegistryStorage({ repository: draft.repository, visibility: state.restored.visibility === 'private' ? 'private' : 'public', schedule: { ...RESTORED_DRIVE_SCHEDULE } }));
+    } catch (error) {
+      // The drive is restored, unlocked and mounted; only its Docker Hub link is left. That is its own outcome, not a
+      // failed unlock, so the person is never told that a correct password was wrong.
+      return { ok: true, restored: state.restored, linked: false, linkError: error, resume: state };
+    }
+    return { ok: true, restored: state.restored, linked: true, resume: state };
   } catch (error) {
     return { ok: false, failedStep: error.step, error, cancelled: error.code === 'CANCELLED', restored: state.restored, resume: state };
   }

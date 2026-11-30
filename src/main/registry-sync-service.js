@@ -411,9 +411,10 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         rows[current.key] = { deviceId: previous?.deviceId || randomUUID().replaceAll('-', ''), repository: configuration.repository, visibility: destination.visibility, schedule,
           state: 'idle', nextDue: nextRegistryRun(schedule, now()), lastResult: previous?.repository === configuration.repository && previous?.visibility === destination.visibility ? previous.lastResult : null, restoreRecovery: previous?.restoreRecovery || null, lastError: null };
         await save();
-        // Registration failure leaves configuration saved but explicitly incomplete.
+        // Registration failure leaves configuration saved but explicitly incomplete. It must never fail the saved
+        // destination itself: a restored drive would then look as if its correct password had been rejected.
         try { await backgroundRegistration(Object.values(rows).some(row => row.schedule.enabled && row.schedule.background)); }
-        catch { rows[current.key].lastError = 'Background task registration is incomplete. Manual synchronization remains available.'; await save(); throw Error(rows[current.key].lastError); }
+        catch { rows[current.key].lastError = 'Background task registration is incomplete. Manual synchronization remains available.'; await save(); }
         return await status(id);
       } finally { configuring = false; }
     },

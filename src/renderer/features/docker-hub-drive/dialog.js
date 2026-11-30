@@ -122,7 +122,7 @@ export class HubDriveDialog extends SurfaceElement {
     const listed = [...new Set([...(state.availableDriveLetters || state.defaults?.availableDriveLetters || [])].map(value => String(value)[0]?.toUpperCase()).filter(letter => DRIVE_LETTERS.includes(letter)))].sort();
     return listed.length ? listed : ['M'];
   }
-  reset() { this.stage = this.mode === 'open' ? 'repository' : 'choose'; this.selected = null; this.stepStates = {}; this.outcome = null; this.progress = null; this.running = false; this.infoOpen = false; }
+  reset() { this.stage = this.mode === 'open' ? 'repository' : 'choose'; this.selected = null; this.stepStates = {}; this.outcome = null; this.progress = null; this.running = false; this.infoOpen = false; this.unlockError = ''; this.linkError = ''; this.lastLinkError = ''; this.restoreError = ''; }
   close() { this.dialog.close?.(); this.picker.destroy?.(); }
   get signedInAccount() { return this.loginPanel.signedIn ? this.loginPanel.value?.account ?? null : null; }
   signedIn() { this.account = this.signedInAccount; if (['signin', 'repository'].includes(this.stage)) this.enterRepositoryStep(); }
@@ -344,16 +344,34 @@ export class HubDriveDialog extends SurfaceElement {
   }
   async unlock() {
     if (validateOpenDrive(this.draft).length) { this.unlockError = 'validationPassword'; this.render(); return; }
-    this.running = true; this.unlockError = '';
+    this.running = true; this.unlockError = ''; this.linkError = '';
     const result = await runOpenFlow({ api: this.api, draft: this.draft, resume: this.openState });
     this.running = false;
     if (!result.ok) { this.unlockError = result.failedStep === 'unlock' ? 'unlockFailed' : errorKey(result.error); this.render(); return; }
+    // The drive is unlocked and mounted either way; a link problem is shown on the mounted screen, never as a
+    // password error on the unlock screen.
+    this.linkError = result.linked === false ? 'linkedLater' : '';
+    this.lastLinkError = result.linked === false ? this.linkMessage(result.linkError) : '';
     this.stage = 'mounted'; this.render();
+  }
+  /** A link failure only names a reason when that reason is specific; the generic sentence says nothing here. */
+  linkMessage(error) { const key = errorKey(error); return key === 'errGeneric' ? '' : key; }
+  /** Retries only the Docker Hub link, so the password is never entered again. */
+  async linkAgain() {
+    this.running = true;
+    const result = await runOpenFlow({ api: this.api, draft: this.draft, resume: this.openState });
+    this.running = false;
+    this.linkError = result.ok && result.linked !== false ? '' : 'linkedLater';
+    this.lastLinkError = result.ok && result.linked !== false ? '' : this.linkMessage(result.linkError ?? result.error);
+    this.render();
   }
   stage_mounted() {
     const when = formatTime(this.selected?.drive?.revisions.find(item => item.digest === this.draft.digest)?.updatedAt);
+    const linked = this.linkError ? [element('div', { class: 'warn', role: 'status' }, [element('b', { text: this.t('linkedLaterTitle') }),
+      element('p', { text: this.t('linkedLaterNote') }), ...(this.lastLinkError ? [element('p', { text: this.t(this.lastLinkError) })] : [])])] : [];
     return [element('div', { class: 'ok' }, [element('b', { text: this.t('mounted', { letter: `${this.draft.driveLetter}:` }) }), element('p', { text: this.t('mountedBody', { when }) })]),
-      this.actions([this.button(this.t('showFolder'), () => void this.api.hubShowFolder?.(this.restored?.driveId)), this.button(this.t('done'), () => this.close(), { filled: true })])];
+      ...linked,
+      this.actions([...(this.linkError ? [this.button(this.t('linkNow'), () => void this.linkAgain())] : []), this.button(this.t('showFolder'), () => void this.api.hubShowFolder?.(this.restored?.driveId)), this.button(this.t('done'), () => this.close(), { filled: true })])];
   }
   destroy() { this.disposed = true; this.picker.destroy?.(); this.loginPanel.destroy?.(); this.infoIcons.destroy?.(); }
 }

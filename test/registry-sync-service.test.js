@@ -76,9 +76,12 @@ test('a fresh computer can configure and list restore storage before selecting i
   await assert.rejects(f.service.sync('main'), /folder-backed/);
   await assert.rejects(f.service.configure('main', configuration({ ...DEFAULT_REGISTRY_SCHEDULE, enabled: true })), /Restore or select/);
 });
-test('background registration failure remains explicit after saved configuration', async t => {
+test('background registration failure stays explicit without failing the saved destination', async t => {
   const f = await fixture(t, { backgroundRegistration: async () => { throw Error('synthetic unavailable'); } });
-  await assert.rejects(f.service.configure('main', configuration()), /registration is incomplete/);
+  // A restore that reached this point has already unlocked the drive: failing here made a correct password look wrong.
+  const status = await f.service.configure('main', configuration());
+  assert.equal(status.configured, true);
+  assert.equal(status.lastError, 'Background task registration is incomplete. Manual synchronization remains available.');
   assert.equal((await f.service.status('main')).configured, true);
   assert.match((await f.service.status('main')).lastError, /registration is incomplete/);
 });

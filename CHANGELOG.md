@@ -1,3 +1,9 @@
+# A restored drive unlocks even when its Docker Hub link fails, 2026-11-30
+
+- Fixed: after restoring a drive from Docker Hub, a correct password could look rejected. The drive unlocked, then linking it to Docker Hub failed, and the dialog showed that failure under the password field. A link problem now appears on the mounted screen with Try linking again, and the password is never asked for twice.
+- Fixed: the background backup task was refused as unowned right after the app created it. Windows Task Scheduler saves only settings that differ from its defaults, so the saved task came back without RunLevel, WakeToRun or Enabled, and the app read that as a foreign task for ever. Those absences now mean their defaults, while elevation, wake, another command or another principal is still refused.
+- Changed: a background schedule that cannot be registered is reported on the saved destination in Docker Hub storage, instead of failing the destination or a restore's unlock step.
+
 # A detailed restore screen, 2026-11-29
 
 - New: opening a drive from Docker Hub shows the four restore steps, files and bytes out of the total, a progress bar, average speed, files per second, estimated time left, time so far, the object being received, a count for each kind of object, and the folder being written.

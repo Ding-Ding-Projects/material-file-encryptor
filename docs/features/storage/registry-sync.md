@@ -20,7 +20,7 @@ The installed application can register an optional per-user Windows task that ch
 
 Startup reconciles an enabled background schedule with its owned task and checks due work promptly. An owned task must retain its enabled five-minute trigger as well as the expected executable and principal. Calendar retries retain the original scheduled occurrence. A background operation on another vault keeps that vault as its owner; select the named vault to review progress or cancel that operation.
 
-Task replacement or removal requires the recorded task identity, executable, principal and arguments to match. A modified or ownership-uncertain task is preserved. Unavailable registration remains an explicit incomplete result, with manual synchronization still available. Native installed task execution requires separate runtime verification.
+Task replacement or removal requires the recorded task identity, executable, principal and arguments to match. Task Scheduler saves only settings that differ from its defaults, so an absent `RunLevel`, `WakeToRun` or `Enabled` is read as its default instead of as an unowned task; a task that genuinely asks for elevation, a wake, another command or another principal is still preserved untouched. A modified or ownership-uncertain task is preserved. Unavailable registration remains an explicit incomplete result on the saved destination, with manual synchronization still available, and never fails the destination itself. Native installed task execution requires separate runtime verification.
 
 ## Restore on another computer
 

@@ -24,7 +24,7 @@ If the drive itself cannot be created, the unused folders are removed and nothin
 3. Review the snapshot list. The latest one is already selected, and restoring never changes Docker Hub.
 4. Choose **Restore**. The snapshot is downloaded, every part is verified, and `vault.json` is written last. It is restored into a new folder in the app's own data area. **Advanced: choose folder** uses the native folder chooser instead.
    While it runs, the screen shows the four steps (read the file list, download and verify, check the drive, write the folder), the files and bytes done out of the total, average speed, files per second, estimated download time left, time so far, the object being received, a count for each kind of object and the folder being written. The estimate counts each file as a request of its own, so it stays useful when a snapshot holds many small files. The check step reports no count.
-5. Enter the password or key file and choose **Unlock and mount**. The repository is linked to the drive with the schedule switched off.
+5. Enter the password or key file and choose **Unlock and mount**. The repository is linked to the drive with the schedule switched off. If the drive unlocks but the repository link cannot be saved, the dialog says the drive is mounted, names the link problem and offers **Try linking again**, so the password is never asked for a second time.
 
 ## The repository picker
 
@@ -50,7 +50,8 @@ The local encrypted copy sits in a per-drive folder below the application data a
 - **Signed out or offline**: the picker says which and offers the guided sign-in.
 - **Repository the account may not create or write**: the dialog names the reason before anything else changes.
 - **Interrupted or failed restore**: everything the restore created is removed, so no half-restored drive is left behind.
-- **Wrong password at unlock**: the restored folder is kept and only the unlock is retried.
+- **Wrong password at unlock**: the restored folder is kept and only the unlock is retried. Unlock also fails while another drive is still open, so the message names that as the other thing to check.
+- **Docker Hub link could not be saved after a successful unlock**: the drive stays mounted, the mounted screen shows the link warning, and **Try linking again** repeats that step alone. A background schedule that the Task Scheduler refuses is reported on the saved destination and never blocks the drive itself.
 
 ## Verification
 

@@ -1,3 +1,11 @@
+## A restored drive unlocks even when its Docker Hub link fails, 2026-11-30
+
+- [x] Task Scheduler task verification reads an absent RunLevel, WakeToRun or Enabled as its default, and still refuses elevation, wake, another command or another principal.
+- [x] A background registration failure is recorded on the saved destination instead of failing the destination or a restore's unlock step.
+- [x] The mounted screen reports a link problem and offers Try linking again without asking for the password again.
+- [ ] Observe a completed restore and link in an installed build.
+- [ ] Confirm the scheduled background run executes and uploads on an installed build.
+
 ## Docker Hub backups of large drives, 2026-11-29
 
 - [x] Activity records left out of Docker Hub backups, a longer manifest publication limit and the HTTP status in the failure message.

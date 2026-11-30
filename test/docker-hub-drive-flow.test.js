@@ -122,6 +122,20 @@ test('a failed unlock keeps the restored drive so only the unlock is retried', a
   assert.equal(api.calls.filter(call => call[0] === 'restore').length, 1, 'the snapshot is not downloaded twice');
 });
 
+test('a link failure keeps the unlocked drive and retries only the link', async () => {
+  let configures = 0;
+  const api = fakeApi({ configureRegistryStorage: async configuration => { api.calls.push(['configure', configuration]); if (++configures === 1) throw Object.assign(Error('Background task registration is incomplete.'), { code: 'BACKGROUND_INCOMPLETE' }); return {}; } });
+  const input = { repository: 'pat/mfe-storage', digest: 'sha256:' + 'c'.repeat(64), driveLetter: 'N:', credentialMode: 'password', password: 'pw' };
+  const first = await runOpenFlow({ api, draft: input });
+  // A correct password was accepted: the drive is unlocked and mounted, and only its Docker Hub link is outstanding.
+  assert.equal(first.ok, true); assert.equal(first.linked, false); assert.equal(first.failedStep, undefined); assert.ok(first.restored);
+  assert.equal(first.linkError.code, 'BACKGROUND_INCOMPLETE');
+  const second = await runOpenFlow({ api, draft: input, resume: first.resume });
+  assert.equal(second.ok, true); assert.equal(second.linked, true);
+  assert.equal(api.calls.filter(call => call[0] === 'restore').length, 1, 'the snapshot is not downloaded twice');
+  assert.equal(api.calls.filter(call => call[0] === 'unlock').length, 1, 'the drive is not unlocked twice');
+});
+
 test('a cancelled or failed restore is reported without touching unlock', async () => {
   const cancelled = fakeApi({ hubRestoreSnapshot: async () => ({ state: 'cancelled' }) });
   const result = await runOpenFlow({ api: cancelled, draft: { repository: 'pat/x1', digest: 'sha256:' + 'c'.repeat(64), driveLetter: 'N:', credentialMode: 'password', password: 'pw' } });

@@ -19,9 +19,19 @@ export function createRegistryBackground({ root, executable, packaged, platform 
     catch (error) { if (error.code !== 1) throw error; }
     if (!enabled && !existing && !recorded) return;
     const xmlValue = (xml, tag) => { const matches = [...xml.matchAll(new RegExp(`<${tag}>([^<]*)</${tag}>`, 'g'))]; if (matches.length !== 1) return null; return matches[0][1]; };
+    // Task Scheduler writes only the values that differ from its defaults, so a setting it finds default comes back
+    // absent. Reading an absent RunLevel or WakeToRun as "wrong" made every registration after the first look foreign:
+    // the task that this feature had just created was then refused as unowned and reports could never be scheduled.
+    const xmlSetting = (xml, tag, fallback) => {
+      const matches = [...xml.matchAll(new RegExp(`<${tag}>([^<]*)</${tag}>`, 'g'))];
+      return matches.length > 1 ? null : matches.length ? matches[0][1] : fallback;
+    };
+    const leastPrivilege = xml => xmlSetting(xml, 'RunLevel', 'LeastPrivilege') === 'LeastPrivilege';
+    const noWake = xml => xmlSetting(xml, 'WakeToRun', 'false') === 'false';
     const enabledSchedule = xml => {
+      // Every Enabled the scheduler kept must be true; it drops the true values because that is the default.
       const enabled = [...xml.matchAll(/<Enabled>([^<]*)<\/Enabled>/g)].map(match => match[1]);
-      return enabled.length === 2 && enabled.every(value => value === 'true') &&
+      return enabled.every(value => value === 'true') &&
         (xml.match(/<TimeTrigger>/g) || []).length === 1 &&
         /<Triggers>\s*<TimeTrigger>[\s\S]*?<\/TimeTrigger>\s*<\/Triggers>/.test(xml) &&
         xmlValue(xml, 'Interval') === 'PT5M' && xmlValue(xml, 'StartWhenAvailable') === 'true' &&
@@ -32,7 +42,7 @@ export function createRegistryBackground({ root, executable, packaged, platform 
     if (existing && (!recorded || recorded.task !== TASK || recorded.principal !== principal ||
       xmlValue(existing, 'Command') !== escape(recorded.executable) || xmlValue(existing, 'UserId') !== principal ||
       xmlValue(existing, 'Arguments') !== '--registry-sync' || xmlValue(existing, 'LogonType') !== 'InteractiveToken' ||
-      xmlValue(existing, 'RunLevel') !== 'LeastPrivilege' || xmlValue(existing, 'WakeToRun') !== 'false')) throw Error('A background task exists without matching ownership.');
+      !leastPrivilege(existing) || !noWake(existing))) throw Error('A background task exists without matching ownership.');
     if (!enabled) {
       if (existing && recorded) await run(binary, ['/Delete', '/TN', TASK, '/F'], options);
       if (recorded) await fs.unlink(marker);
@@ -48,7 +58,7 @@ export function createRegistryBackground({ root, executable, packaged, platform 
       const readback = (await run(binary, ['/Query', '/TN', TASK, '/XML'], options)).stdout;
       if (xmlValue(readback, 'Command') !== escape(executable) || xmlValue(readback, 'Arguments') !== '--registry-sync' ||
           xmlValue(readback, 'UserId') !== principal || xmlValue(readback, 'LogonType') !== 'InteractiveToken' ||
-          xmlValue(readback, 'RunLevel') !== 'LeastPrivilege' || xmlValue(readback, 'WakeToRun') !== 'false' || !enabledSchedule(readback)) throw Error('Background task readback did not match.');
+          !leastPrivilege(readback) || !noWake(readback) || !enabledSchedule(readback)) throw Error('Background task readback did not match.');
       await fs.writeFile(marker, JSON.stringify({ task: TASK, executable, principal }), { mode: 0o600 });
     } finally { await fs.unlink(filename).catch(error => { if (error.code !== 'ENOENT') throw error; }); }
   };
