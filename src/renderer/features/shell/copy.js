@@ -73,6 +73,8 @@ export const SHELL_COPY = Object.freeze({
   'Icon and banner…': '圖示同橫額…',
   'Open encrypted storage folder': '打開加密儲存資料夾',
   'Open encrypted cache folder': '打開加密快取資料夾',
+  'Open encrypted parts folder': '打開加密部份資料夾',
+  'Open a drive folder': '打開磁碟資料夾',
   'Open': '打開',
   'Waiting for the first backup': '等緊第一次備份',
   'just now': '啱啱',

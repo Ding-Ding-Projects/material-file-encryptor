@@ -17,7 +17,8 @@ test('the open-folder request accepts the storage or cache folder and nothing el
 test('the main process opens the folder recorded for the drive, never a path from the renderer', async () => {
   const main = await read('src/main/main.js');
   const handler = main.slice(main.indexOf("if (method === 'openStorageFolder')"), main.indexOf("if (method === 'openStorageFolder')") + 1200);
-  assert.match(handler, /params\.which === 'cache'/);
+  assert.match(handler, /params\.which \?\? 'storage'/);
+  assert.match(handler, /which === 'parts' \? path\.join\(base, 'parts'\) : base/);
   assert.match(handler, /row\?\.state\?\.cacheDir \|\| row\?\.preferences\?\.cacheDir/);
   assert.doesNotMatch(handler, /params\.(path|folder|dir)/);
 });

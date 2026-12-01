@@ -3,6 +3,7 @@ import { withIcon } from '../../icons.js';
 import { SPLIT_COPY } from './copy.js';
 import { SPLIT_METHODS, PHASES, normalizeSplitStatus, draftFromStatus, sharePercents, copiesWarning, draftProblem, buildConfig, formatBytes, formatTime, jobPercent, newId, fill } from './model.js';
 import { mountSplitInfoIcons } from './info-icons.js';
+import { GithubSignInPanel } from './github-sign-in-panel.js';
 import { mapLayout, mirrorSummary, weightForPercent } from './map-model.js';
 import { createLocationMap, createMirrorLane } from './map-view.js';
 import { MAP_STYLE } from './map-style.js';
@@ -42,6 +43,14 @@ h3{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
 .phases li[aria-current=step]::before{content:'\\25B6';font-size:10px}
 .rule{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;align-items:center}
 .actions{display:flex;flex-wrap:wrap;gap:10px}
+[data-icon] svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#split-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.github-card{margin-block:14px}
+.github-status{margin:0;font-weight:600;overflow-wrap:anywhere}
+.github-code-box{display:grid;gap:6px;padding:16px 18px;border-radius:22px;background:var(--md-sys-color-primary-container,#c7e8b0);color:var(--md-sys-color-on-primary-container,#0b2000);animation:rise var(--md-sys-motion-duration-medium2,300ms) var(--md-sys-motion-easing-emphasized-decelerate) both}
+.github-code-box[hidden],.github-card md-filled-button[hidden],.github-card md-outlined-button[hidden],.github-card md-filled-tonal-button[hidden],.github-card md-text-button[hidden]{display:none}
+.github-code{font:700 clamp(24px,7cqi,36px)/1.2 var(--mfe-mono,ui-monospace,monospace);letter-spacing:.08em;user-select:text;overflow-wrap:anywhere}
+.github-code-box .meta{color:inherit}
 .files{max-height:160px;overflow:auto;font-family:var(--mfe-mono,ui-monospace,monospace);font-size:12px}
 md-linear-progress{width:100%}
 select,input.native{min-height:44px}
@@ -60,7 +69,9 @@ export class SplitStoragePanel extends SurfaceElement {
     this.heading = element('h2', { id: 'split-title' }); this.intro = element('p', { class: 'meta' });
     this.unavailableText = element('p', { role: 'status', 'aria-live': 'polite' });
     this.body = element('div', { class: 'stack protect' });
-    this.shadowRoot.append(element('section', { 'aria-labelledby': 'split-title' }, [this.heading, this.intro, this.unavailableText, this.body]));
+    // Signing in to GitHub does not need an open drive, so it is always here.
+    this.github = new GithubSignInPanel();
+    this.shadowRoot.append(element('section', { 'aria-labelledby': 'split-title' }, [this.heading, this.intro, this.github.root, this.unavailableText, this.body]));
     this.build();
     this.render();
   }
@@ -73,9 +84,9 @@ export class SplitStoragePanel extends SurfaceElement {
   available() { return SPLIT_METHODS.every(name => typeof this.services[name] === 'function'); }
   configure({ services = {}, translate = value => value, language = 'en', getVaultState = () => null } = {}) {
     this.services = services; this.translateText = translate; this.language = language; this.getVaultState = getVaultState;
-    void this.load(); return this;
+    this.github.configure(services, language); void this.load(); return this;
   }
-  setLanguage(language) { this.language = language; this.render(); }
+  setLanguage(language) { this.language = language; this.github.setLanguage(language); this.render(); }
   setVaultState() { if (this.available() && !this.pending && !this.loading) void this.load(); }
   focusStart() { this.safetySwitch.focus?.(); }
 
@@ -415,6 +426,6 @@ export class SplitStoragePanel extends SurfaceElement {
     await this.load();
   }
 
-  destroy() { this.disposed = true; clearTimeout(this.timer); this.map?.destroy?.(); this.infoIcons?.destroy?.(); this.remove(); }
+  destroy() { this.disposed = true; this.github?.destroy(); clearTimeout(this.timer); this.map?.destroy?.(); this.infoIcons?.destroy?.(); this.remove(); }
 }
 register('mfe-split-storage-panel', SplitStoragePanel);

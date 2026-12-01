@@ -146,6 +146,7 @@ export function validateRequest(method, value = {}) {
     return validateFeatureRequest(value.feature, value.action, value.payload, { browser: true });
   }
   const schemas = {
+    githubSignInStatus: {}, githubSignInStart: {}, githubSignInCancel: {}, githubSignInOpen: {},
     registryLoginStatus: {}, recheckRegistryLogin: {}, startRegistryLogin: {}, cancelRegistryLogin: {}, openRegistryLoginPage: {}, backupAllPlan: {}, backupAllStatus: {}, backupAllCancel: {},
     hubDriveFolders: {}, hubDriveFoldersDiscard: { driveId: 'driveid' }, hubCatalogStart: { force: 'boolean?' }, hubCatalogStatus: {}, hubCatalogCancel: {},
     hubEnsureRepository: { repository: 'repository' }, hubRestoreSnapshot: { repository: 'repository', digest: 'digest', location: 'hublocation' }, hubRestoreStatus: {}, hubRestoreCancel: {}, hubShowFolder: { driveId: 'driveid' },

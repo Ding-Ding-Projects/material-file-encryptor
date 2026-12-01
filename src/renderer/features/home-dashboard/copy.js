@@ -9,6 +9,8 @@ export const HOME_DASHBOARD_COPY = Object.freeze({
   'New Docker Hub drive': '新增 Docker Hub 磁碟',
   'New drive on this PC': '喺呢部電腦新增磁碟',
   'Open drive from Docker Hub': '從 Docker Hub 開啟磁碟',
+  'Open a drive folder': '開啟磁碟資料夾',
+  'Folders': '資料夾',
   'Drive': '磁碟',
   'Drives': '磁碟',
   'Recovery required': '需要復原',

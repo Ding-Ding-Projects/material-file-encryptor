@@ -6,7 +6,9 @@
 - [ ] Drive search checked in a packaged build with several real drives, in Cantonese and with touch.
 - [ ] Dramatic moments for unlock, lock, create, back up, split, restore, delete and undo: built and tested, not checked in a packaged build. The failure alarm is wired to a failing Cheap LFS location, a missing location and damaged parts, and was not seen with a real failure.
 - [ ] Split storage map and share sliders, backup panel, history timeline, tool cards with pins, parts drawing and header actions: built and tested; checked with example data, not with a real unlocked drive.
-- [ ] Still to bring to the boards: converter, dialogs, quick add on Settings rows, the card-to-header transition, and the repeated title on Split storage.
+- [ ] Still to bring to the boards: converter, dialogs, quick add on Settings rows, and the card-to-header transition.
+- [x] Folder button for every drive: encrypted storage, cache and parts.
+- [ ] Guided GitHub sign-in for Cheap LFS: built and tested with a fake tool; the tool's real device prompt was read, but no real sign-in was completed in the app.
 - [ ] The redesign captured and checked in a packaged build, in light theme, with several drives and an unlocked drive.
 
 ## Clear layouts, 2026-12-01

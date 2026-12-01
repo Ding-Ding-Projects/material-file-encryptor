@@ -14,3 +14,12 @@
 @media (prefers-reduced-motion:reduce){.tree-drive.is-entering{animation:none}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .tree-drive.is-entering{animation:none}
 @media (pointer:fine){.sidebar .tree-drive{min-height:40px;padding-block:3px}}
+/* Each drive row has its folder button beside it; the open drive's folders span both columns. */
+.sidebar .tree-drives{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.sidebar .tree-drives>*{grid-column:1/-1}
+.sidebar .tree-drives>.tree-drive:has(+.tree-drive-folders){grid-column:1}
+.sidebar .tree-drives>.tree-drive-folders{grid-column:2;--md-icon-button-state-layer-width:36px;--md-icon-button-state-layer-height:36px;--md-icon-button-icon-size:18px;width:36px;height:36px}
+.tree-drive-folders[hidden]{display:none}
+@media (pointer:coarse){.sidebar .tree-drives>.tree-drive-folders{--md-icon-button-state-layer-width:48px;--md-icon-button-state-layer-height:48px;width:48px;height:48px}}
+.drive-row-folders{margin-inline-start:8px}
+.home-drive-actions{display:flex;flex-wrap:wrap;gap:8px}
