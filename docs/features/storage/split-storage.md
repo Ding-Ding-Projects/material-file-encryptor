@@ -27,7 +27,7 @@ Choose **Add Docker Hub** and enter a repository as `owner/name` in lowercase. S
 
 Cheap LFS stores encrypted files as GitHub release files. Choose **Add Cheap LFS** to use it as a share, or **Add a Cheap LFS mirror (real-time)** to keep a complete copy there.
 
-1. Sign in to GitHub on this computer. Cheap LFS uses the signed-in account of the GitHub CLI that ships with the app; the access token stays in the main process and is never shown or logged.
+1. Choose **Sign in with GitHub** in the GitHub account card at the top of the Split storage page. It is there even when every drive is locked. Copy the one-time code, choose **Open GitHub**, paste the code and approve; the page continues by itself and names the account. Cancel stops it and changes nothing. The GitHub command-line tool on this computer shares the account. Cheap LFS uses the signed-in account of the GitHub CLI that ships with the app; the access token stays in the main process and is never shown or logged.
 2. Enter the repository as `owner/name`. The repository needs at least one commit, because a release needs a tag to point at. The account needs write access to its releases.
 3. Optionally enter a **Release name**. Without one, releases are named `mfe-<first 12 characters of the drive id>-<location id>-v1`, `-v2` and so on, so two drives never share files.
 

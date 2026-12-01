@@ -55,6 +55,7 @@ export function createDriveSearch({doc, host, before, t, getLanguage}) {
       row.classList.toggle('is-entering', show && shown !== null && !shown.has(row.dataset.sessionId));
       row.hidden = !show;
     }
+    for (const button of list.querySelectorAll('.tree-drive-folders')) button.hidden = !visible.has(button.dataset.sessionId);
     shown = visible;
     count.textContent = filtering ? t('{matches} of {total} drives', {matches, total}) : '';
     none.hidden = !filtering || matches > 0;

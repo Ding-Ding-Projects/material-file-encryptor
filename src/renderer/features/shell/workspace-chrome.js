@@ -2,6 +2,7 @@ import {openContextMenu} from '../../../shared/surface/overlay.js';
 import {announceDrive,driveAvatar} from '../living-vault/identity.js';
 import {emptyScene} from '../living-vault/scenes.js';
 import {createDriveSearch} from './drive-search.js';
+import {openDriveFolderMenu} from './drive-folders.js';
 import {partsDrawing, renderPartsDrawing} from '../living-vault/parts-drawing.js';
 import {text} from '../../../shared/surface/registry.js';
 import {control} from '../../../shared/surface/controls.js';
@@ -136,6 +137,13 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
       if (art?.banner) { row.classList.add('has-banner'); row.style.setProperty('--drive-banner', `url("${art.banner}")`); }
       row.append(mark, label, badge);
       fragment.append(row);
+      if (hooks.openFolder) {
+        const folders = doc.createElement('md-icon-button'); folders.className = 'tree-drive-folders'; folders.type = 'button'; folders.dataset.sessionId = session.sessionId;
+        folders.setAttribute('aria-haspopup', 'menu'); folders.setAttribute('aria-label', `${t('Open a drive folder')}: ${[letter, name].filter(Boolean).join(' ')}`); folders.title = t('Open a drive folder');
+        folders.append(icon('folder'));
+        folders.addEventListener('click', event => openDriveFolderMenu({anchor: folders, event, language: getLanguage(), sessionId: session.sessionId, open: hooks.openFolder}));
+        fragment.append(folders);
+      }
     });
     treeDrives.replaceChildren(fragment);
     // A long list is searched, never shown in part by accident: the open drive always stays.
@@ -143,7 +151,7 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     driveSearch.update({sessions, open: state?.sessionId, container: treeDrives, describe: {name: sessionName, letter: session => driveLetterLabel(session.driveLetter), status: sessionStatus}});
     // The open drive's folders sit right under its row.
     const current = treeDrives.querySelector('[aria-current=true]');
-    if (treeHost) { if (current) current.after(treeHost); else treeDrives.after(treeHost); }
+    if (treeHost) { if (current) (current.nextElementSibling?.matches('.tree-drive-folders') ? current.nextElementSibling : current).after(treeHost); else treeDrives.after(treeHost); }
   }
   function renderSwitcher(sessions) {
     if (!switcher) return;

@@ -2,6 +2,7 @@ import {openContextMenu} from '../../../shared/surface/overlay.js';
 import {text} from '../../../shared/surface/registry.js';
 import {icon, withIcon} from '../../icons.js';
 import {SHELL_COPY} from './copy.js';
+import {DRIVE_FOLDERS, openDriveFolderMenu} from './drive-folders.js';
 import {driveLetterLabel, sessionTabState} from './workspace-chrome.js';
 
 /**
@@ -94,6 +95,11 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
       stateCell.append(icon(session.locked ? 'lock' : 'lock_open'), doc.createTextNode(stateLabel(session)));
       const folder = active ? (state?.storageDir || '') : '';
       row.append(nameCell, stateCell, node('td', {text: letter || '-'}), node('td', {class: 'drive-folder', text: folder || (active ? t('Not chosen yet') : t('Shown when selected')), title: folder}));
+      if (hooks.openStorage) {
+        const folders = node('md-icon-button', {class: 'drive-row-folders', type: 'button', 'aria-haspopup': 'menu', 'aria-label': `${t('Open a drive folder')}: ${letter} ${name}`, title: t('Open a drive folder')}, [icon('folder')]);
+        folders.addEventListener('click', event => { event.stopPropagation(); openDriveFolderMenu({anchor: folders, event, language: getLanguage(), sessionId: session.sessionId, open: hooks.openStorage}); });
+        row.lastElementChild.append(folders);
+      }
       body.append(row);
       if (active && session.locked) {
         const barRow = node('tr', {class: 'unlock-bar-row'});
@@ -113,7 +119,7 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
     const letter = driveLetterLabel(session.driveLetter);
     details.append(node('p', {class: 'inspector-name', text: [letter, session.driveName].filter(Boolean).join(' ')}), node('p', {class: 'muted', text: stateLabel(session)}));
     if (hooks.openAppearance) { const change = node('md-outlined-button', {text: t('Icon and banner…'), class: 'drive-appearance-button'}); withIcon(change, 'image'); change.addEventListener('click', () => hooks.openAppearance(session.sessionId)); details.append(change); }
-    if (hooks.openStorage) { const open = node('md-outlined-button', {text: t('Open encrypted storage folder'), class: 'drive-appearance-button'}); withIcon(open, 'folder'); open.addEventListener('click', () => hooks.openStorage(session.sessionId)); details.append(open); }
+    if (hooks.openStorage) for (const [which, label] of DRIVE_FOLDERS) { const open = node('md-outlined-button', {text: t(label), class: 'drive-appearance-button', 'data-open-folder': which}); withIcon(open, 'folder'); open.addEventListener('click', () => hooks.openStorage(session.sessionId, which)); details.append(open); }
     if (hooks.removeDrive) {
       // Offered for any drive that is locked and idle; the first drive only once it has folders to forget.
       const removable = session.locked && !session.mounted && !session.operation && !session.recoveryRequired && (session.sessionId !== 'main' || Boolean(session.storageDir || state?.storageDir));

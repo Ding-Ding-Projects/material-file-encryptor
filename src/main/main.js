@@ -42,6 +42,7 @@ import { chooseProfileFolder } from './data-folders/startup.js';
 import { createDataFolderService } from './data-folders/service.js';
 import { DATA_FOLDER_METHODS, dispatchDataFolders } from './data-folders/ipc.js';
 import { createGitRunner, createSettledRecorder, recordSettledChange, PROFILE_IGNORE, SAVE_IGNORE } from './data-folders/profile-history.js';
+import { GITHUB_SIGN_IN_METHODS, createGithubSignIn, dispatchGithubSignIn } from './split-storage/github-sign-in.js';
 import { SPLIT_STORAGE_METHODS, dispatchSplitStorage, attachPartHydration } from './split-storage/ipc.js';
 import { validateRequest, validateFeatureRequest, validateWorkflowAdmission, trustedFrame } from './validation.js';
 import { parseVocabulary, MAX_VOCABULARY_BYTES } from '../shared/personal-vocabulary.js';
@@ -233,6 +234,9 @@ function noteDriveStatus(sessionId, result) {
 const splitContext = row => row && { storageDir: row.state.storageDir || row.preferences.storageDir, cacheDir: row.state.cacheDir || row.preferences.cacheDir,
   transport: row.preferences.transport || 'folder', locked: row.state.locked !== false, mountedDrive: row.state.mounted ? row.state.driveLetter : null,
   busy: Boolean(row.state.sync?.running || row.state.operation || (row.state.operations || []).some(item => ['queued', 'running', 'cancelling'].includes(item.state))) };
+// The same bundled tool Cheap LFS uploads with also runs its guided sign-in.
+const githubToolsDirectory = () => { const applicationRoot = path.resolve(directory, '../..'); return applicationRoot.endsWith('.asar') ? path.join(path.dirname(applicationRoot), 'tools') : path.join(applicationRoot, 'out', 'tools'); };
+const githubSignIn = createGithubSignIn({ resolveTool: name => createForgeToolResolver(githubToolsDirectory())(name), openPage: url => shell.openExternal(url) });
 const splitStorage = createSplitStorageService({
   contexts: id => id === undefined ? [...vaultSessions.rows.values()].map(splitContext) : splitContext(vaultSessions.rows.get(id)),
   nativeRequest: (method, params, id) => vaultSessions.request(method, params, id),
@@ -240,7 +244,7 @@ const splitStorage = createSplitStorageService({
   authorize: (repository, signal, visibility) => registryDocker.registryAuthorization(repository, signal, visibility),
   registryDestination: registryTestDestination,
   // Cheap LFS signs in through the bundled GitHub CLI's active account; the token never reaches the renderer.
-  githubCredential: async signal => { const applicationRoot = path.resolve(directory, '../..'); const tools = applicationRoot.endsWith('.asar') ? path.join(path.dirname(applicationRoot), 'tools') : path.join(applicationRoot, 'out', 'tools'); try { return await captureActiveForgeCredential(await createForgeToolResolver(tools)('gh'), { signal }); } catch { return null; } } });
+  githubCredential: async signal => { try { return await captureActiveForgeCredential(await createForgeToolResolver(githubToolsDirectory())('gh'), { signal }); } catch { return null; } } });
 // Sharing one file through Docker Hub. The plaintext is read from the mounted drive, the same path Open uses,
 // and is never written to a temporary file; a received file is written only where the user chooses.
 const shareError = (code, message) => Object.assign(Error(message), { code });
@@ -291,11 +295,13 @@ async function driveAppearanceRequest(method, params) {
   if (method === 'openStorageFolder') {
     // Opens the drive's encrypted storage folder in Explorer. It only holds ciphertext, so nothing readable is exposed.
     const row = vaultSessions.rows.get(params.sessionId);
-    const cache = params.which === 'cache';
-    const storageDir = cache ? row?.state?.cacheDir || row?.preferences?.cacheDir : row?.state?.storageDir || row?.preferences?.storageDir;
-    if (!storageDir) throw Object.assign(Error(cache ? 'This drive has no encrypted cache folder yet.' : 'This drive has no encrypted storage folder yet.'), { code: 'NO_STORAGE' });
+    const which = params.which ?? 'storage';
+    const base = which === 'cache' ? row?.state?.cacheDir || row?.preferences?.cacheDir : row?.state?.storageDir || row?.preferences?.storageDir;
+    if (!base) throw Object.assign(Error(which === 'cache' ? 'This drive has no encrypted cache folder yet.' : 'This drive has no encrypted storage folder yet.'), { code: 'NO_STORAGE' });
+    // The parts are kept in their own folder inside the encrypted storage folder.
+    const storageDir = which === 'parts' ? path.join(base, 'parts') : base;
     const stat = await fs.stat(storageDir).catch(() => null);
-    if (!stat?.isDirectory()) throw Object.assign(Error(cache ? 'The encrypted cache folder is not reachable. It may be on a drive that is not connected.' : 'The encrypted storage folder is not reachable. It may be on a drive that is not connected.'), { code: 'NO_STORAGE' });
+    if (!stat?.isDirectory()) throw Object.assign(Error(`The encrypted ${which} folder is not reachable. ${which === 'parts' ? 'It appears after the first file is saved, and it may be on a drive that is not connected.' : 'It may be on a drive that is not connected.'}`), { code: 'NO_STORAGE' });
     await openPath(storageDir);
     return { opened: true };
   }
@@ -555,6 +561,11 @@ async function dispatchRequest(method, params, context) {
     if (quitPending || shuttingDown || updateInstallLease) if (method !== 'dataFoldersStatus') throw Error('The application is preparing to close.');
     return dispatchDataFolders(dataFolders, method, params);
   }
+  if (GITHUB_SIGN_IN_METHODS.has(method)) {
+    if (verificationMode || testMode) throw Error('GitHub sign-in is not available in verification runs.');
+    if (quitPending || shuttingDown || updateInstallLease) if (!['githubSignInStatus', 'githubSignInCancel'].includes(method)) throw Error('The application is preparing to close.');
+    return dispatchGithubSignIn(githubSignIn, method);
+  }
   if (SPLIT_STORAGE_METHODS.has(method)) {
     if (!helper) throw Error('Split storage requires the Windows helper.');
     if (quitPending || shuttingDown || updateInstallLease) if (!['splitStorageStatus', 'cancelSplitStorage'].includes(method)) throw Error('The application is preparing to close.');
@@ -752,7 +763,7 @@ async function acquireUpdateLease() {
 const restartPreparation=createRestartPreparation({
   verify:async()=>{if(!updateInstallLease||!vaultSessions.safelyLocked||await hasActiveWork())throw new Error('The application is not ready to restart safely.');},
   preflight:async()=>{verificationStartup?.restore();},
-  closeServices:async()=>{shareService.close();hostingService.close();await closeBrowserHandoff();await localAdapter?.close();await features?.close();await registryLogin.close();hubCatalog.cancel();registrySync.close();splitStorage.close();await vaultImages.close();},
+  closeServices:async()=>{githubSignIn.close();shareService.close();hostingService.close();await closeBrowserHandoff();await localAdapter?.close();await features?.close();await registryLogin.close();hubCatalog.cancel();registrySync.close();splitStorage.close();await vaultImages.close();},
   clearMarker:()=>fs.rm(sessionMarkerPath(),{force:true}),
   disposeHelper:async()=>{helper?.dispose();},
   prepared:()=>{shuttingDown=true;}

@@ -27,7 +27,7 @@
 
 Cheap LFS 會將加密檔案存成 GitHub release 檔案。按「新增 Cheap LFS」當分配位置用，或者按「新增 Cheap LFS 鏡像（即時同步）」喺嗰度保留完整副本。
 
-1. 喺呢部電腦登入 GitHub。Cheap LFS 用程式內附 GitHub CLI 已登入嘅帳戶；存取權杖只留喺主程序，唔會顯示亦唔會記錄。
+1. 喺「分散存放」頁頂嘅 GitHub 帳戶卡揀「用 GitHub 登入」，就算所有磁碟都鎖住都見到。複製一次性代碼，揀「開啟 GitHub」，貼上並批准，頁面會自己繼續並顯示帳戶名稱。取消就會停止，唔會改變任何嘢。呢部電腦嘅 GitHub 指令工具會共用呢個帳戶。Cheap LFS 用程式內附 GitHub CLI 已登入嘅帳戶；存取權杖只留喺主程序，唔會顯示亦唔會記錄。
 2. 用 `owner/name` 格式輸入儲存庫。儲存庫最少要有一個 commit，因為 release 需要標籤指住。帳戶要有寫入 releases 嘅權限。
 3. 可以填「Release 名稱」。唔填嘅話，release 會叫 `mfe-<磁碟 ID 頭 12 個字元>-<位置 ID>-v1`、`-v2` 咁落去，兩個磁碟永遠唔會共用檔案。
 

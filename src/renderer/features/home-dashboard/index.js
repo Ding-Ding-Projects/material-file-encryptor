@@ -5,6 +5,7 @@ import {withIcon} from '../../icons.js';
 import {renderDriveArt} from '../../../shared/drive-art.js';
 import {driveIdentity} from '../living-vault/identity.js';
 import {emptyScene} from '../living-vault/scenes.js';
+import {openDriveFolderMenu} from '../shell/drive-folders.js';
 
 /**
  * Home as a status dashboard: a card with a picture and one action per drive, recent activity, what needs attention with
@@ -67,7 +68,8 @@ export function mountHomeDashboard(root, {hooks}) {
       const action = withIcon(el(session.locked ? 'md-filled-button' : 'md-filled-tonal-button', {type: 'button', class: 'row-action', onclick: () => hooks.openDrive(session.sessionId)}, [el('span', {text: L(session.locked ? 'Unlock' : 'Open')})]), session.locked ? 'lock_open' : 'open');
       const body = [el('h3', {class: 'home-drive-name'}, [el('strong', {text: letter ? `${letter} ` : ''}), doc.createTextNode(name)]), el('p', {class: 'home-drive-state', text: stateText})];
       if (active && !session.locked) body.push(el('p', {class: 'home-drive-offline', text: `${L('Available offline')}: ${Number(state?.offlineCount ?? 0) || 0}`}));
-      body.push(el('div', {class: 'home-drive-actions'}, [action]));
+      const folders = hooks.openFolder ? withIcon(el('md-outlined-button', {type: 'button', class: 'home-drive-folders', 'aria-haspopup': 'menu', 'aria-label': `${L('Open a drive folder')}: ${letter} ${name}`, onclick: event => openDriveFolderMenu({anchor: event.currentTarget, event, language, sessionId: session.sessionId, open: hooks.openFolder})}, [el('span', {text: L('Folders')}), el('span', {class: 'caret', 'aria-hidden': 'true', text: '▾'})]), 'folder') : null;
+      body.push(el('div', {class: 'home-drive-actions'}, [action, ...(folders ? [folders] : [])]));
       return el('li', {class: 'home-drive-card', 'data-state': session.recoveryRequired ? 'recovery' : session.locked ? 'locked' : session.mounted ? 'mounted' : 'unlocked'}, [banner, el('div', {class: 'home-drive-body'}, body)]);
     });
     const drives = el('section', {class: 'home-drives', 'aria-label': L('Drives')}, [el('header', {class: 'home-drives-head'}, [el('h2', {text: L('Drives')}), el('span', {text: `${sessions.length} · ${L('{count} unlocked').replaceAll('{count}', String(unlocked))}`})]), el('ul', {class: 'home-drive-cards'}, driveCards)]);

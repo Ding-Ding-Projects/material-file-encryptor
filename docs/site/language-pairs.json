@@ -709,8 +709,8 @@
     {
       "source": "docs/features/storage/split-storage.md",
       "translation": "docs/features/storage/split-storage.zh-HK.md",
-      "sourceSha256": "c4ff305ee89665efe918b72811f8880a2ba78119ecbdf519c12b401b4cf22042",
-      "translationSha256": "8b028a15780ec4d943839804b50b6ddedafc632279f9a94f5aa50ed4b46a72bb"
+      "sourceSha256": "547d2e22ef52c29bcf0f72326183da7e6ad76ee7ce5d2d751e3565f0bd483cf4",
+      "translationSha256": "567169173e57eae36e7dfb5ca7378ab20f5435602e84f3d515fcff7dfd7d2e46"
     },
     {
       "source": "docs/features/storage/transfer-lifecycle.md",
