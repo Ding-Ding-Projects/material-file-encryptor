@@ -655,11 +655,15 @@ async function dispatchRequest(method, params, context) {
     return perform(method === 'upgradeVault' ? 'upgrading' : 'mounting', async () => {
       await vaultImages.discard(vaultSessions.selectedId);
       if (params.keyFilePath) await safeDestination(params.keyFilePath, [params.storageDir, params.cacheDir]);
-      await backend(method === 'upgradeVault' ? 'copyUpgrade' : method === 'createVault' ? 'create' : 'unlock', params);
+      // A drive that is already unlocked here (an earlier attempt stopped at the drive letter) only needs mounting.
+      const sameFolder = value => typeof value === 'string' && path.resolve(value).toLowerCase() === path.resolve(params.storageDir).toLowerCase();
+      const alreadyOpen = method === 'unlockVault' && state.locked === false && sameFolder(state.storageDir);
+      if (!alreadyOpen) await backend(method === 'upgradeVault' ? 'copyUpgrade' : method === 'createVault' ? 'create' : 'unlock', params);
       preferences = { ...preferences, storageDir: params.storageDir, cacheDir: params.cacheDir, driveLetter: params.driveLetter, driveName: params.driveName ?? preferences.driveName ?? DEFAULT_DRIVE_NAME, autoUnlock: Boolean(params.autoUnlock), transport: params.transport || 'folder', remoteRepository: params.remoteRepository };
-      await savePreferences();
-      await backend('setPerformanceMode', { mode: preferences.performanceMode || 'responsive' });
-      await backend('setHistoryRetention', { days: preferences.historyRetentionDays });
+      // The password is accepted at this point. Remembering the folders and tuning the drive are retried on later
+      // unlocks, so a problem there never stops a correct password from opening the drive.
+      for (const step of [() => savePreferences(), () => backend('setPerformanceMode', { mode: preferences.performanceMode || 'responsive' }), () => backend('setHistoryRetention', { days: preferences.historyRetentionDays })])
+        try { await step(); } catch (error) { console.warn('A setting was not applied after unlock.', error?.message); }
       const response = await backend('mount', { driveLetter: params.driveLetter, driveName: preferences.driveName });
       void ensureStandardPartSize();
       return { ...response, preferences: { ...preferences } };

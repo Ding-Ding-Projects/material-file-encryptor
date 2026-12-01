@@ -188,7 +188,7 @@ test('a link failure after a correct password shows the mounted drive and retrie
   assert.equal(calls.filter(call => call[0] === 'configure').length, 2);
 });
 
-test('a real unlock failure still returns to the unlock step with the password message', async () => {
+test('another open drive is named as the cause and the password is not blamed', async () => {
   const { dialog } = fixture({ overrides: { unlock: async () => { throw Object.assign(Error('Lock the current vault before opening another.'), { code: 'BUSY' }); } } });
   dialog.open('open');
   await settle(() => dialog.picker.snapshot);
@@ -197,7 +197,7 @@ test('a real unlock failure still returns to the unlock step with the password m
   type(byId(dialog, 'hub-password'), 'correct horse');
   byText(dialog, 'Unlock and mount').listeners.click(); await settle(() => dialog.unlockError);
   assert.equal(dialog.stage, 'unlock');
-  assert.ok(textOf(dialog.dialog).includes('lock any other drive that is still open'));
+  assert.ok(textOf(dialog.dialog).includes('Another drive is open in this place')); assert.ok(!textOf(dialog.dialog).includes('did not open this drive'));
 });
 
 test('a failed restore returns to the snapshot step with a plain message', async () => {
