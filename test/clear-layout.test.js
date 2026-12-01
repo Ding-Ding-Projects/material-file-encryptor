@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 
 const read = file => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const css = read('src/renderer/features/shell/clear-layout.css');
@@ -32,7 +33,7 @@ test('window buttons shrink at narrow widths instead of leaving the window', () 
 test('bilingual text fills every placeholder, not only the first', () => {
   const offenders = [];
   const walk = folder => { for (const entry of fs.readdirSync(folder, {withFileTypes: true})) { const file = path.join(folder, entry.name); if (entry.isDirectory()) walk(file); else if (entry.name.endsWith('.js') && /\.replace\('\{[a-zA-Z]+\}'/.test(fs.readFileSync(file, 'utf8'))) offenders.push(file); } };
-  walk(new URL('../src/renderer', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').replace(/%20/g, ' '));
+  walk(fileURLToPath(new URL('../src/renderer', import.meta.url)));
   assert.deepEqual(offenders, []);
 });
 
@@ -43,4 +44,12 @@ test('the warning colour is set again for the dark theme', () => {
 test('page header motion stops for reduced motion, motion off and low stimulation', () => {
   assert.match(css, /prefers-reduced-motion:reduce\)\{\.page-intro/);
   assert.match(css, /\[data-motion=off\],\[data-motion=reduced\],\[data-low-stimulation=true\]/);
+});
+
+test('a finished split job no longer blocks the page, and a running one does', async () => {
+  const {normalizeSplitStatus} = await import('../src/renderer/features/split-storage/model.js');
+  assert.equal(normalizeSplitStatus({job: {phase: 'done', running: false}}).job.active, false);
+  assert.equal(normalizeSplitStatus({job: {phase: 'done'}}).job.active, false);
+  assert.equal(normalizeSplitStatus({job: {phase: 'copying', running: true}}).job.active, true);
+  assert.equal(normalizeSplitStatus({job: {phase: 'copying'}}).job.active, true);
 });

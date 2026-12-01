@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -55,7 +56,7 @@ function sourceFiles(dir, out = []) {
 
 test('guard: every English message that tells the person to go to Settings is a registered pointer', () => {
   const found = new Set();
-  for (const file of sourceFiles(new URL('../src/renderer', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))) {
+  for (const file of sourceFiles(fileURLToPath(new URL('../src/renderer', import.meta.url)))) {
     if (/[\\/](i18n|copy|takeover-copy|registry-copy)\.js$/.test(file) || /pointers\.js$/.test(file)) continue;
     const text = readFileSync(file, 'utf8');
     for (const match of text.matchAll(/(['"`])((?:(?!\1)[^\n\\]|\\.)*?(?:Open Settings|in Settings|Sign in on the Docker Hub backup page|Open the Docker Hub backup page to sign in)(?:(?!\1)[^\n\\]|\\.)*?)\1/g)) {

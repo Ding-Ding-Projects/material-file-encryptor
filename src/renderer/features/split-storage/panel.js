@@ -120,7 +120,9 @@ export class SplitStoragePanel extends SurfaceElement {
       const status = normalizeSplitStatus(await this.services.splitStorageStatus());
       if (this.disposed) return;
       const editing = this.draft && this.dirty && !status.job;
+      const finished = this.status?.job?.active === true && status.job?.phase === 'done' && !status.safetyHeld;
       this.status = status;
+      if (finished) this.services.splitFinished?.();
       if (!editing) { this.draft = draftFromStatus(status); this.dirty = false; this.previewPlan = null; this.previewStale = false; this.rebuildRows(); }
       this.schedulePoll();
     } catch { if (!this.disposed) this.failed = true; }
@@ -128,10 +130,10 @@ export class SplitStoragePanel extends SurfaceElement {
   }
   schedulePoll() {
     clearTimeout(this.timer);
-    if (this.disposed || !this.status?.job || this.status.job.phase === 'idle') return;
+    if (this.disposed || !this.status?.job?.active) return;
     this.timer = setTimeout(() => { if (!this.loading && !this.pending) void this.load(); else this.schedulePoll(); }, this.pollMs);
   }
-  get busy() { return this.pending || this.loading || Boolean(this.status?.job && !this.status.safetyHeld && this.status.job.phase); }
+  get busy() { return this.pending || this.loading || Boolean(this.status?.job?.active && !this.status.safetyHeld); }
 
   touch() { this.dirty = true; this.previewStale = Boolean(this.previewPlan); this.error = ''; this.renderDerived(); }
 
@@ -282,7 +284,7 @@ export class SplitStoragePanel extends SurfaceElement {
     const job = this.status.job, held = this.status.safetyHeld;
     this.heldBox.hidden = !held; this.heldTitle.textContent = this.t('held');
     this.heldReason.textContent = this.status.heldReason ? this.t('heldReason', { reason: this.status.heldReason }) : this.t('heldNoReason');
-    const running = Boolean(job && job.phase && !held);
+    const running = Boolean(job?.active && !held);
     this.jobHeading.hidden = !job; this.phaseList.hidden = !job; this.progress.hidden = !job; this.jobText.textContent = job ? this.jobSummary(job) : this.t('jobIdle');
     this.phaseList.replaceChildren(...PHASES.map(phase => { const item = element('li', { text: this.t('phase' + phase[0].toUpperCase() + phase.slice(1)) }); if (job?.phase === phase) item.setAttribute('aria-current', 'step'); return item; }));
     this.progress.value = jobPercent(job) / 100; this.progress.setAttribute('aria-label', this.t('job'));
