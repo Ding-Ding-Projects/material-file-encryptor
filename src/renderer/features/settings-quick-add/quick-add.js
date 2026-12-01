@@ -38,8 +38,8 @@ export function createQuickAdd({ doc = globalThis.document, pointers = POINTERS,
       control = el('md-outlined-text-field', { 'aria-label': label, id: fieldId, type: pointer.kind === 'secret' ? 'password' : 'text', autocomplete: 'off', spellcheck: 'false' });
       control.value = ''; read = () => control.value;
     }
-    control.setAttribute('style', 'min-height:44px');
-    const button = withIcon(el('md-filled-tonal-button', { type: 'button', id: `${fieldId}-save`, style: 'min-height:44px' }, [el('span', { text: t('Save') })]), 'save');
+    control.setAttribute('class', 'quick-add-control');
+    const button = withIcon(el('md-filled-tonal-button', { type: 'button', id: `${fieldId}-save`, class: 'quick-add-control quick-add-save' }, [el('span', { text: t('Save') })]), 'save');
     function save() {
       let result;
       try { result = writers[pointer.settingKey]?.(read()) ?? { ok: false, reason: 'save-failed' }; } catch { result = { ok: false, reason: 'save-failed' }; }
