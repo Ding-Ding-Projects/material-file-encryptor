@@ -1,6 +1,7 @@
 import {openContextMenu} from '../../../shared/surface/overlay.js';
 import {announceDrive,driveAvatar} from '../living-vault/identity.js';
 import {emptyScene} from '../living-vault/scenes.js';
+import {partsDrawing, renderPartsDrawing} from '../living-vault/parts-drawing.js';
 import {text} from '../../../shared/surface/registry.js';
 import {control} from '../../../shared/surface/controls.js';
 import {icon} from '../../icons.js';
@@ -450,13 +451,13 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     const partsKey = `${file?.id}|${shape.count}|${shape.shown}|${file?.offline}`;
     if (grid.dataset.key !== partsKey) {
       grid.dataset.key = partsKey;
-      const fragment = doc.createDocumentFragment();
-      for (let index = 0; index < shape.shown; index += 1) { const cell = doc.createElement('span'); cell.className = 'part-cell'; cell.style.setProperty('--part-index', String(index)); fragment.append(cell); }
-      grid.replaceChildren(fragment);
+      grid.dataset.drawn = 'true';
+      grid.replaceChildren(renderPartsDrawing(doc, partsDrawing(file?.id, shape.shown, {kept: Boolean(file?.offline)})));
     }
     const description = shape.truncated ? t('{count} encrypted parts (first {shown} shown)', {count: shape.count, shown: shape.shown}) : shape.count === 1 ? t('1 encrypted part, authenticated before every read') : t('{count} encrypted parts, authenticated before every read', {count: shape.count});
-    grid.setAttribute('role', 'img'); grid.setAttribute('aria-label', shape.count ? description : '');
-    label.textContent = shape.count ? description : '';
+    const kept = t(file?.offline ? 'Filled parts are kept on this PC.' : 'Outlined parts are held in storage only.');
+    grid.setAttribute('role', 'img'); grid.setAttribute('aria-label', shape.count ? description + '. ' + kept : '');
+    label.textContent = shape.count ? description + '. ' + kept : '';
     renderInspectorActions();
     renderVersions(file);
   }

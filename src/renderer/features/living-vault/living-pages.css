@@ -1,0 +1,77 @@
+/* Living pages: the header action, the History timeline, the file parts drawing and the Settings quick entry.
+   Loaded before living-vault.css. Every curve and duration is a shared motion token; every moving part has a still
+   state for reduced motion, for motion off and for low stimulation. No inline styles: values arrive through custom
+   properties set from script. */
+
+/* ---------- the page header's one main action ---------- */
+.page-intro-action{position:absolute;inset-block-start:50%;inset-inline-end:24px;translate:0 -50%;z-index:1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;max-width:min(46%,320px)}
+.page-intro-action[hidden]{display:none}
+.page-intro[data-has-action=true] :is(.page-intro-title,.page-intro-purpose){max-width:calc(100% - min(46%,320px) - 16px)}
+.page-intro-action>.button{box-sizing:border-box;min-height:40px;padding:0 20px;border:0;border-radius:20px;background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);font:inherit;font-size:14px;font-weight:600;white-space:normal;cursor:pointer;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+.page-intro-action>.button:hover{border-radius:12px;background:color-mix(in srgb,var(--m3-secondary-container) 85%,var(--m3-on-secondary-container))}
+.page-intro-action>.button:active{transform:scale(.95)}
+.page-intro-action>.button:disabled{opacity:.5;cursor:default}
+.page-intro-action>.button:focus-visible{outline:3px solid var(--m3-primary);outline-offset:3px}
+:root[data-max839] .page-intro-action{max-width:min(50%,260px)}
+:root[data-max560] .page-intro-action{position:static;translate:none;max-width:none;justify-content:flex-start;margin-top:10px}
+:root[data-max560] .page-intro[data-has-action=true] :is(.page-intro-title,.page-intro-purpose){max-width:none}
+
+/* ---------- History: a drawn timeline above the table ---------- */
+.history-timeline{margin:4px 0 12px;padding:10px 20px 14px;border-radius:28px;background:var(--m3-surface-container);min-width:0}
+.history-timeline[hidden]{display:none}
+.tl-art{display:block;width:100%;height:auto;max-height:180px;overflow:visible}
+.tl-line{fill:none;stroke:var(--lv-tone-0);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.tl-art.is-drawing .tl-line{stroke-dasharray:1;animation:tl-draw var(--motion-chart-duration) var(--motion-chart-easing) both}
+.tl-dot{fill:var(--m3-surface-container);stroke:var(--lv-tone-1);stroke-width:3.5;cursor:pointer;transition:r var(--motion-card-duration) var(--motion-list-easing),fill var(--motion-hover-duration) var(--motion-hover-easing),stroke-width var(--motion-hover-duration) var(--motion-hover-easing)}
+.tl-dot:hover{stroke-width:6}
+.tl-dot.is-selected{fill:var(--lv-tone-1)}
+.tl-dot.is-unavailable{stroke-dasharray:3 3}
+.tl-art.is-drawing .tl-dot{animation:tl-pop var(--motion-card-duration) var(--motion-list-easing) both}
+.tl-marker{transform:translate(var(--tl-x,0),var(--tl-y,0));pointer-events:none}
+.tl-marker.is-ready{transition:transform var(--motion-tab-duration) var(--motion-list-easing)}
+.tl-ring{fill:none;stroke:var(--m3-primary);stroke-width:3}
+.tl-label{fill:var(--m3-on-surface);font-size:13px;font-weight:600}
+.tl-summary{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--m3-on-surface-variant);overflow-wrap:anywhere}
+@keyframes tl-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes tl-pop{from{opacity:0}}
+
+/* ---------- the file parts drawing ---------- */
+.parts-grid[data-drawn]{display:block}
+.parts-art{display:block;width:100%;height:auto;max-height:200px;overflow:visible}
+.part-links{fill:none;stroke:var(--m3-outline-variant);stroke-width:1.1;stroke-linecap:round}
+.parts-art .part-cell{fill:none;stroke:var(--lv-tone-1);stroke-width:1.4;transform-box:fill-box;transform-origin:center;animation:part-in var(--motion-chart-duration) var(--motion-chart-easing) calc(var(--part-index,0)*var(--motion-chart-stagger)) both}
+.parts-art .part-cell.is-kept{fill:var(--lv-tone-0);stroke:var(--lv-tone-0)}
+@keyframes part-in{from{opacity:0;transform:scale(.2)}}
+
+/* ---------- Settings quick entry ---------- */
+.quick-add-host{position:fixed;inset-inline-end:16px;inset-block-end:16px;z-index:50;box-sizing:border-box;max-width:min(420px,calc(100vw - 32px));padding:16px;border-radius:28px;background:var(--m3-surface-container-high);color:var(--m3-on-surface);box-shadow:0 8px 24px color-mix(in srgb,#000 28%,transparent);transform-origin:90% 100%;animation:quick-open var(--motion-dialog-duration) var(--motion-dialog-easing) both}
+.quick-add{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.quick-add>label{flex:1 1 100%;font-size:14px;font-weight:600}
+.quick-add-control{min-height:44px;min-width:0}
+.quick-add :is(md-outlined-text-field,md-outlined-select){flex:1 1 180px;--md-outlined-text-field-container-shape:14px;--md-outlined-select-text-field-container-shape:14px}
+.quick-add .quick-add-save{border-radius:22px;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.quick-add .quick-add-save:hover{border-radius:12px}
+.quick-add .quick-add-save:active{transform:scale(.92)}
+.quick-add-status{flex:1 1 100%;margin:0;font-size:13px;color:var(--m3-on-surface-variant)}
+.quick-add-status:not(:empty){display:inline-flex;width:fit-content;padding:4px 12px;border-radius:10px;background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);font-weight:600;animation:quick-pop var(--motion-card-duration) var(--motion-list-easing) both}
+@keyframes quick-open{from{opacity:0;transform:scale(var(--motion-dialog-scale)) translateY(var(--motion-dialog-distance))}}
+@keyframes quick-pop{from{opacity:0;transform:scale(.3)}}
+
+/* ---------- reduced motion, motion off, low stimulation: every part stays, finished and still ---------- */
+@media (prefers-reduced-motion:reduce){.tl-art.is-drawing :is(.tl-line,.tl-dot),.parts-art .part-cell,.quick-add-host,.quick-add-status:not(:empty){animation:none!important}.tl-dot,.tl-marker.is-ready,.page-intro-action>.button,.quick-add .quick-add-save{transition:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.tl-art.is-drawing .tl-line,.tl-art.is-drawing .tl-dot,.parts-art .part-cell,.quick-add-host,.quick-add-status:not(:empty)){animation:none!important}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.tl-dot,.tl-marker.is-ready,.page-intro-action>.button,.quick-add .quick-add-save){transition:none!important}
+@media (forced-colors:active){.history-timeline{border:1px solid CanvasText}.tl-line{stroke:CanvasText}.tl-dot{stroke:CanvasText}.tl-dot.is-selected{fill:Highlight}.tl-ring{stroke:Highlight}.part-cell{stroke:CanvasText}.part-cell.is-kept{fill:CanvasText}.quick-add-host{border:1px solid CanvasText}}
+
+/* ---------- History and Recycle Bin: the Actions column stays inside the panel below 1100 px ---------- */
+:root[data-max1100] :is(#view-history,#view-recycle) table{min-width:0;width:100%}
+:root[data-max1100] :is(#view-history,#view-recycle) :is(th:nth-child(3),th:nth-child(5),td:last-child){min-width:0}
+:root[data-max1100] :is(#view-history,#view-recycle) td button{box-sizing:border-box;max-width:100%;height:auto;min-height:32px;white-space:normal;text-align:center}
+:root[data-max1100] :is(#view-history,#view-recycle) mfe-data-table{overflow-x:hidden}
+:root[data-max1100] :is(#view-history,#view-recycle) :is(th:nth-child(4),td:nth-child(4)){min-width:64px;overflow-wrap:normal}
+:root[data-max1100] :is(#view-history,#view-recycle) :is(th:nth-child(5),td:nth-child(5)){min-width:96px;overflow-wrap:normal}
+
+/* Settings rows change shape on hover; they stay put when motion is off. */
+@media (prefers-reduced-motion:reduce){.settings-content .setting-row{transition:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .settings-content .setting-row{transition:none!important}
+.settings-content>.settings-section>p{padding-inline:12px}

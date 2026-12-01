@@ -13,7 +13,7 @@ export function mountQuickAdd({ doc = globalThis.document, parent = doc?.body, w
   const ensureHost = () => {
     if (host) return host;
     host = doc.createElement('div'); host.id = 'quick-add-host'; host.setAttribute('role', 'region'); host.setAttribute('aria-label', translate('Save'));
-    host.setAttribute('style', 'position:fixed;inset-inline-end:16px;inset-block-end:16px;z-index:50;max-width:min(420px,calc(100vw - 32px));padding:12px 16px;border-radius:12px;background:var(--md-sys-color-surface-container-high,#ece6f0);color:var(--md-sys-color-on-surface,#1d1b20)');
+    host.className = 'quick-add-host';
     parent?.append(host); return host;
   };
   return {

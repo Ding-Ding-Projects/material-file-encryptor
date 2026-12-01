@@ -65,15 +65,6 @@ mfe-titlebar .drive-switcher>span{white-space:nowrap}
 /* Detail panes: long button labels fit instead of ending in an ellipsis. */
 .drive-list-details :is(md-outlined-button,md-text-button,md-filled-tonal-button){max-width:100%;--md-outlined-button-label-text-size:13px;--md-outlined-button-leading-space:12px;--md-outlined-button-trailing-space:12px;--md-outlined-button-with-leading-icon-leading-space:10px;--md-outlined-button-with-leading-icon-trailing-space:12px}
 
-/* Local tools: names and descriptions wrap; small windows read as cards. */
-.local-tools .local-tools-table td{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;padding-block:8px}
-:root[data-max560] .local-tools .local-tools-table,:root[data-max560] .local-tools .local-tools-table tbody{display:block}
-:root[data-max560] .local-tools .local-tools-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-:root[data-max560] .local-tools .local-tools-group-row{display:block}
-:root[data-max560] .local-tools .local-tools-group-row th{display:block;height:auto;padding:12px 16px 4px;background:transparent;border:0}
-:root[data-max560] .local-tools .local-tools-row{display:block;margin:4px 12px 8px;padding:8px 12px;border:1px solid var(--m3-outline-variant);border-radius:var(--m3-shape-md)}
-:root[data-max560] .local-tools .local-tools-row td{display:block;height:auto;padding:2px 0;border:0}
-:root[data-max560] .local-tools .local-tools-row td.name{font-weight:600}
 
 /* Home drives, History and Recycle Bin become cards before a column or a button can leave the panel. */
 :root[data-max839] #view-history table,:root[data-max839] #view-history tbody,:root[data-max839] #view-recycle table,:root[data-max839] #view-recycle tbody,:root[data-max560] .home-table,:root[data-max560] .home-table tbody{display:block;width:100%;min-width:0}

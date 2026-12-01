@@ -122,7 +122,7 @@ test('controls are labelled, at least 44 px tall and have a Save action; exempt 
   const quick = createQuickAdd({ doc, writers: createSettingWriters({ reminder: { update: () => ({ ok: true }) }, localSettings: fakeStore(), listVoices: () => voices }) });
   const built = quick.build('narration-voice');
   assert.equal(built.element.attrs.role, 'group'); assert.ok(built.element.attrs['aria-label']);
-  for (const node of built.element.find(item => ['md-outlined-select', 'md-filled-tonal-button'].includes(item.tag))) assert.match(node.attrs.style, /min-height:44px/);
+  for (const node of built.element.find(item => ['md-outlined-select', 'md-filled-tonal-button'].includes(item.tag))) assert.match(node.className || node.attrs.class, /quick-add-control/);
   assert.match(built.element.text(), /Save/);
   assert.equal(quick.build('local-access-loading'), null); assert.equal(quick.build('backup-sign-in'), null); assert.equal(quick.build('nope'), null);
 });

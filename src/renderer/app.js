@@ -11,6 +11,8 @@ import {createInstallationTakeover,createTakeoverPreference} from './features/in
 import {TAKEOVER_COPY} from './features/installation/takeover-copy.js';
 import {mountCleanMessReminder,CLEAN_MESS_COPY} from './features/clean-mess-reminder/index.js';
 import {mountQuickAdd,QUICK_ADD_COPY} from './features/settings-quick-add/index.js';
+import {mountHistoryTimeline} from './features/living-vault/timeline.js';
+import {LIVING_COPY} from './features/living-vault/copy.js';
 import {createSettingWriters} from './features/settings-quick-add/writers.js';
 import {DEFAULT_DRIVE_NAME,DRIVE_NAME_MAX_LENGTH,normalizeDriveName} from '../shared/drive-name.js';
 import {createStartupPresentation} from './features/shell/startup-surprise.js';
@@ -189,7 +191,7 @@ document.addEventListener('scroll', event => {
  scrollTimers.set(surface, setTimeout(() => { surface.classList.remove('is-scrolling'); scrollTimers.delete(surface); }, 900));
 }, {capture:true,passive:true});
 $('view-drive').prepend($('operation'));
-const translateWorkspace=createTranslator(()=>({...effectiveLocalSettings,...preferences,school:effectiveLocalSettings.school}),{dictionary:{...SHELL_COPY,...SHARE_UI_COPY,...GUIDANCE_COPY,...INFO_ICON_COPY,...COLLAPSE_COPY,...BULK_COPY,...DIMSUM_COPY,...ONBOARDING_COPY,...cantonese,...enhancedLabels}});
+const translateWorkspace=createTranslator(()=>({...effectiveLocalSettings,...preferences,school:effectiveLocalSettings.school}),{dictionary:{...SHELL_COPY,...SHARE_UI_COPY,...GUIDANCE_COPY,...INFO_ICON_COPY,...COLLAPSE_COPY,...BULK_COPY,...DIMSUM_COPY,...ONBOARDING_COPY,...LIVING_COPY,...cantonese,...enhancedLabels}});
 /** A label that the personal wording file maps exactly wins in every language (see wording-labels.js). */
 const mappedWholeLabel=createWholeLabelMapper({getVocabulary:()=>preferences.vocabulary,isActive:()=>wordingActive()});
 function t(source,options) { return mappedWholeLabel(source) ?? translateWorkspace(source,options); }
@@ -914,9 +916,13 @@ else {
 
 function initializeArchive() {
  const button=(id,text,handler)=>{const el=control('button',{class:'button outlined'});el.id=id;el.type='button';el.textContent=t(text);dictionary.set(el,text);el.onclick=handler;return el;};
- historySelection=createHistorySelection({host:$('view-history'),translate:t,formatDate,formatBytes,isBusy:()=>busy||!state||state.locked||$('view-history').dataset.archiveState!=='ready',onRestore:restoreHistoryVersion});
+ let historyTimeline=null;
+ historySelection=createHistorySelection({host:$('view-history'),translate:t,formatDate,formatBytes,isBusy:()=>busy||!state||state.locked||$('view-history').dataset.archiveState!=='ready',onRestore:restoreHistoryVersion,onRefresh:({records,selectedId})=>historyTimeline?.update(records,selectedId)});
+ historyTimeline=mountHistoryTimeline({doc:document,host:$('view-history'),formatDate,translate:t,onSelect:id=>historySelection.select(id)});
+ $('history-actions').before(historyTimeline.root);
  
- $('history-actions').append(button('save-version','Save version now',()=>archiveMutation('history',()=>api.saveVersion())));
+ const saveVersion=button('save-version','Save version now',()=>archiveMutation('history',()=>api.saveVersion()));saveVersion.setAttribute('data-header-action','');
+ $('history-actions').append(saveVersion);
  const retention=control('select');retention.id='history-retention';retention.label=t('Show history');retention.setAttribute('aria-label',t('Show history'));
  for(const [value,text] of [['forever','Forever'],['30','Last 30 days'],['90','Last 90 days'],['custom','Custom days']]) {const option=control('option');option.value=value;option.textContent=t(text);dictionary.set(option,text);retention.append(option);}
  const days=control('input');days.id='history-days';days.type='number';days.min='1';days.max='36500';days.value='365';days.hidden=true;days.label=t('Custom days');days.setAttribute('aria-label',t('Custom days'));
