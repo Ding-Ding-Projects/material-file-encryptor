@@ -33,3 +33,5 @@ This category has no public HTTP API. A Postman collection is not applicable.
 - [經 Docker Hub 分享檔案](share-via-docker-hub.zh-HK.md)
 - [File hosting: web links for shared files](file-hosting.md)
 - [檔案寄存：分享檔案嘅網頁連結](file-hosting.zh-HK.md)
+- [Profile folder and save folder](profile-and-save-folders.md): choose both in Settings, verified copy, restart-time profile switch and local history.
+- [個人檔案資料夾同儲存資料夾](profile-and-save-folders.zh-HK.md)

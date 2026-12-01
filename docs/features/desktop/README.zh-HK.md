@@ -9,4 +9,6 @@
 
 - [已安裝桌面圖示](installed-icons.zh-HK.md)：可重建透明 ICO、固定 Squirrel 網址、封裝執行路徑及安裝後驗證界線。
 
+- [安裝時加入 PATH 指令](install-on-path.zh-HK.md)：用戶層級 `mfe` 啟動器、安全修改 PATH、更新時保持穩定，以及解除安裝只移除自己嘅項目。
+
 呢個類別冇 HTTP API，唔適用 Postman collection。
