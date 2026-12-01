@@ -2,7 +2,7 @@ import {control} from '../../../shared/surface/controls.js';
 
 // Selection is local presentation state. Only the separate restore control can
 // invoke the supplied mutation callback.
-export function createHistorySelection({host,translate=value=>value,formatDate=String,formatBytes=String,onRestore=()=>{},isBusy=()=>false}) {
+export function createHistorySelection({host,translate=value=>value,formatDate=String,formatBytes=String,onRestore=()=>{},isBusy=()=>false,onRefresh=()=>{}}) {
  const doc=host.ownerDocument, bindings=new Map();let selectedId=null, records=[], visibleIds=[], restoreFocusId=null;
  const summary=doc.createElement('section');summary.dataset.historyDetails='true';summary.setAttribute('aria-live','polite');
  const title=doc.createElement('h2'), details=doc.createElement('dl'), notice=doc.createElement('p');
@@ -10,7 +10,7 @@ export function createHistorySelection({host,translate=value=>value,formatDate=S
  summary.append(title,details,notice,restore);host.append(summary);
  const selected=()=>records.find(row=>row.id===selectedId)||null;
  function refresh() {
-  const record=selected();summary.hidden=!record;
+  const record=selected();onRefresh({records,selectedId});summary.hidden=!record;
   if(restoreFocusId&&(!doc.activeElement?.isConnected||doc.activeElement===doc.body))bindings.get(restoreFocusId)?.radio.focus();restoreFocusId=null;
   for(const [id,{row,radio}] of bindings){const active=id===selectedId;row.setAttribute('aria-selected',String(active));row.dataset.historySelected=String(active);radio.checked=active;radio.tabIndex=id===(visibleIds.includes(selectedId)?selectedId:visibleIds[0])?0:-1;radio.setAttribute('aria-label',translate('Select')+' '+(records.find(item=>item.id===id)?.path||''));}
   if(!record){details.replaceChildren();delete summary.dataset.versionId;restore.disabled=true;return;}

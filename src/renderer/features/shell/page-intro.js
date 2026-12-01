@@ -30,13 +30,24 @@ export function createPageIntro({doc=globalThis.document}={}){
   const band=element('div',{class:'page-intro-art','aria-hidden':'true'}),drift=()=>element('div',{class:'page-intro-drift','aria-hidden':'true'});
   const showArt=()=>{const key=doc.documentElement?.dataset?.driveArt;band.replaceChildren(...(key?[renderDriveArt(doc,key)]:[]));};
   doc.addEventListener?.('mfe:drive-identity',showArt);
-  const title=element('h1',{class:'page-intro-title'}),purpose=element('p',{class:'page-intro-purpose'});
-  const root=element('header',{id:'page-intro',class:'page-intro'},[drift(),drift(),band,title,purpose]);
+  const title=element('h1',{class:'page-intro-title'}),purpose=element('p',{class:'page-intro-purpose'}),slot=element('div',{class:'page-intro-action'});
+  const root=element('header',{id:'page-intro',class:'page-intro'},[drift(),drift(),band,title,purpose,slot]);
+  // A page may offer its one main action to the header: the control carries data-header-action and is moved here while
+  // the page is open (never copied), then handed back. Only one control is claimed per page.
+  let current='',moved=null;
+  const release=()=>{if(!moved)return;const {node,parent,next}=moved;moved=null;if(parent?.isConnected){if(next?.parentNode===parent)parent.insertBefore(node,next);else parent.append(node);}else node.remove();};
+  const claim=()=>{const page=current&&doc.getElementById?.('view-'+current);const node=page?.querySelector?.('[data-header-action]');
+    if(moved&&moved.page===current&&moved.parent?.isConnected)return;release();
+    if(node&&!slot.contains(node)){moved={node,page:current,parent:node.parentNode,next:node.nextSibling};slot.append(node);}
+    slot.hidden=!slot.firstChild;root.dataset.hasAction=String(!slot.hidden);};
+  doc.addEventListener?.('mfe:header-action',claim);
+  slot.hidden=true;
   showArt();
-  return{root,destroy(){doc.removeEventListener?.('mfe:drive-identity',showArt);root.remove();},
+  return{root,destroy(){doc.removeEventListener?.('mfe:drive-identity',showArt);doc.removeEventListener?.('mfe:header-action',claim);release();root.remove();},
     /** Unknown pages still get their own name; a purpose line is never made up for them. */
     show(id,label,language){const entry=PAGE_PURPOSE[id];
       title.textContent=localized(entry?text(...entry[0]):label||text('Workspace','工作區'),language);
       purpose.textContent=entry?localized(text(...entry[1]),language):'';purpose.hidden=!entry;
+      current=id;claim();
       if(root.dataset.page!==id){root.dataset.page=id;root.classList.remove('is-entering');void root.offsetWidth;root.classList.add('is-entering');}}};
 }

@@ -3,6 +3,8 @@
 - New: every drive has its own picture, the same on its card, tab, drawer row and page header. A picture you chose yourself still wins.
 - New: Home shows drive cards, and empty places have drawn scenes.
 - New: the navigation drawer has a drive search with the regular expression builder, a match count and its own scroll area for a long list. The open drive always stays in view.
+- New: Split storage has a location map and share sliders, Docker Hub backup has one large status panel, History has a timeline, and Local tools are grouped cards you can pin.
+- New: an alarm covers the window when a Cheap LFS location fails, a storage location is missing or a damaged part is found, and stays until you dismiss it.
 - New: dramatic moments for unlock, lock, create, back up, split, restore, delete and undo, with a switch to turn them off.
 - Changed: drawer rows are 40 px tall with a mouse and 48 px with touch; they were 62 px.
 - Changed: selections, buttons and cards change shape with spring motion. Reduced motion, motion off and low stimulation keep everything still.

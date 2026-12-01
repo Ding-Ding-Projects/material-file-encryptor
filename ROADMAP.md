@@ -4,8 +4,9 @@
 - [x] Home as drive cards and live panels, drawn empty scenes, expressive shapes and spring motion, with a still state for reduced motion.
 - [x] Drive search in the navigation drawer, with the regular expression builder, checked in a development run with one real drive and with fourteen test rows.
 - [ ] Drive search checked in a packaged build with several real drives, in Cantonese and with touch.
-- [ ] Dramatic moments for unlock, lock, create, back up, split, restore, delete and undo: built and tested, not checked in a packaged build. The failure alarm has no trigger yet (in progress).
-- [ ] The remaining pages brought to the design boards: storage, split storage, history, tools, converter, file details and dialogs.
+- [ ] Dramatic moments for unlock, lock, create, back up, split, restore, delete and undo: built and tested, not checked in a packaged build. The failure alarm is wired to a failing Cheap LFS location, a missing location and damaged parts, and was not seen with a real failure.
+- [ ] Split storage map and share sliders, backup panel, history timeline, tool cards with pins, parts drawing and header actions: built and tested; checked with example data, not with a real unlocked drive.
+- [ ] Still to bring to the boards: converter, dialogs, quick add on Settings rows, the card-to-header transition, and the repeated title on Split storage.
 - [ ] The redesign captured and checked in a packaged build, in light theme, with several drives and an unlocked drive.
 
 ## Clear layouts, 2026-12-01

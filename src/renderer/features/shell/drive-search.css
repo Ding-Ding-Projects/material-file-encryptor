@@ -1,7 +1,7 @@
 /* The drive filter in the navigation drawer, and the scroll area that keeps a long drive list short. */
 .drive-search{display:grid;gap:4px;padding:2px 8px 8px;min-width:0}
 .drive-search[hidden]{display:none}
-.drive-search-field{display:block;min-width:0;--md-outlined-text-field-container-shape:20px;--md-outlined-text-field-top-space:8px;--md-outlined-text-field-bottom-space:8px}
+.drive-search-field{display:block;min-width:0;--md-outlined-text-field-container-shape:20px;--md-outlined-text-field-label-text-size:13px;--md-outlined-text-field-input-text-size:14px;--md-outlined-text-field-leading-space:14px;--md-outlined-text-field-trailing-space:8px;--md-outlined-text-field-top-space:8px;--md-outlined-text-field-bottom-space:8px}
 .drive-search-count{margin:0;padding-inline:8px;font-size:12px;color:var(--m3-on-surface-variant);font-variant-numeric:tabular-nums}
 .drive-search-count:empty{display:none}
 .drive-search-none{display:grid;justify-items:start;gap:4px;padding:8px;border-radius:16px;background:var(--m3-surface-container);overflow-wrap:anywhere}
