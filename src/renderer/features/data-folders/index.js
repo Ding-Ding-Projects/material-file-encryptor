@@ -88,7 +88,7 @@ export function mountDataFolders(section, {service = {}, getLanguage = () => 'en
       parts.push(el('div', {class: 'setting-inline'}, [button('md-filled-button', L('Apply'), `settings-folders-${which}-apply`, () => void apply(which)), button('md-text-button', L('Cancel'), `settings-folders-${which}-cancel`, () => { draft[which] = null; render(); })]));
     }
     if (which === 'profile' && info?.pending) {
-      parts.push(el('p', {class: 'setting-description', role: 'status', text: L('Waiting for restart: {path}').replace('{path}', info.pending.to)}),
+      parts.push(el('p', {class: 'setting-description', role: 'status', text: L('Waiting for restart: {path}').replaceAll('{path}', info.pending.to)}),
         el('p', {class: 'setting-description', text: L('The change is saved. Restart the application to apply it: the data is copied and checked before the new folder is used, and the old folder stays live if anything goes wrong.')}),
         el('div', {class: 'setting-inline'}, [button('md-outlined-button', L('Cancel the pending change'), 'settings-folders-profile-cancel-pending', async () => { try { await service.dataFoldersCancelPending(); } catch { /* shown by the next refresh */ } await refresh(); }),
           button('md-text-button', L('Quit now'), 'settings-folders-profile-quit', () => void service.quit?.())]));
@@ -100,8 +100,8 @@ export function mountDataFolders(section, {service = {}, getLanguage = () => 'en
   function historyRow() {
     const profile = status?.history?.profile;
     let line = L('No history has been saved yet.');
-    if (profile?.lastOk === false) line = L('History could not be saved ({reason}). Your files are not affected.').replace('{reason}', profile.lastError || '');
-    else if (profile?.lastAt) line = L('Last history save: {time}').replace('{time}', new Date(profile.lastAt).toLocaleTimeString(getLanguage() === 'yue' ? 'zh-HK' : 'en-GB', {hour12: false}));
+    if (profile?.lastOk === false) line = L('History could not be saved ({reason}). Your files are not affected.').replaceAll('{reason}', profile.lastError || '');
+    else if (profile?.lastAt) line = L('Last history save: {time}').replaceAll('{time}', new Date(profile.lastAt).toLocaleTimeString(getLanguage() === 'yue' ? 'zh-HK' : 'en-GB', {hour12: false}));
     else if (profile?.pending) line = L('History saving is waiting for a quiet moment.');
     return row(L('History'), L('Changes are recorded on this computer only. Nothing is sent anywhere.'), el('span', {class: 'setting-value', id: 'settings-folders-history', role: 'status', 'aria-live': 'polite', text: line}));
   }
@@ -110,7 +110,7 @@ export function mountDataFolders(section, {service = {}, getLanguage = () => 'en
     const removable = status?.removable;
     const last = status?.lastResult;
     const parts = [];
-    if (last && last.ok === false) parts.push(el('p', {class: 'setting-description', role: 'alert', text: L('The last folder change did not finish: {message}').replace('{message}', last.message || last.code)}));
+    if (last && last.ok === false) parts.push(el('p', {class: 'setting-description', role: 'alert', text: L('The last folder change did not finish: {message}').replaceAll('{message}', last.message || last.code)}));
     if (removable) {
       parts.push(el('div', {class: 'setting-inline'}, [el('code', {class: 'setting-value', text: removable.path}),
         button('md-outlined-button', L('Remove the old folder'), 'settings-folders-remove-old', async () => {
