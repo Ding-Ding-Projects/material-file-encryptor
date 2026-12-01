@@ -65,3 +65,6 @@
 - [資訊圖示](info-icon-guidance.zh-HK.md)
 
 - [設定指南](setup-guide.zh-HK.md)
+
+- [執嘢提醒](clean-mess-reminder.zh-HK.md)
+- [設定指引旁邊嘅快速輸入](settings-quick-add.zh-HK.md)

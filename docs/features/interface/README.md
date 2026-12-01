@@ -65,3 +65,6 @@ These renderer modules do not introduce a public HTTP API; a Postman collection 
 - [Information icons](info-icon-guidance.md)
 
 - [Setup guide](setup-guide.md)
+
+- [Clean-up reminder](clean-mess-reminder.md)
+- [Quick entry beside Settings pointers](settings-quick-add.md)

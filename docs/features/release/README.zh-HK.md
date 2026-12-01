@@ -8,3 +8,5 @@
 - [合成直接子程序時間診斷](preview-verification.md#synthetic-direct-child-timing-diagnostics)
 - [預覽交付與獨立本機驗證](preview-delivery.zh-HK.md)
 - [目前來源綁定驗證及已修復缺陷](preview-verification.zh-HK.md)
+
+- [更新即將推出](update-coming-soon.zh-HK.md)
