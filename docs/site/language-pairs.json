@@ -85,8 +85,8 @@
     {
       "source": "docs/features/browser/README.md",
       "translation": "docs/features/browser/README.zh-HK.md",
-      "sourceSha256": "6927af3e57700fd5ad969fc84a38485041fa39363c4b771232086cc6667aa19b",
-      "translationSha256": "8800f77c668d9a3b8255ce9296d56c04bca1b68769067f6695a3121b99269797"
+      "sourceSha256": "5293d5cda5bb155256e65e6dd91e9097a6da450c9ffd1ab77bbde21e4cbea67d",
+      "translationSha256": "abf620f677fc1b6a75ff5478e0c9b9208022a654984dd629a3904489e81969ad"
     },
     {
       "source": "docs/features/browser/safe-note-reading.md",
@@ -753,6 +753,18 @@
       "translation": "docs/features/workflows/README.zh-HK.md",
       "sourceSha256": "2273779748dba26f3b288018bc21caf9d3087f5c854f5f03e964d7796203fe64",
       "translationSha256": "42dcc613ebef4c2cf614ba474aa4729f5ede3c0297ff8a6585d9b0eec471079a"
+    },
+    {
+      "source": "docs/features/browser/action-sound-effects.md",
+      "translation": "docs/features/browser/action-sound-effects.zh-HK.md",
+      "sourceSha256": "47ec2b68771d740f539654d7cef03d2481a3f22f1e7efcc8aaab4ff849252a3c",
+      "translationSha256": "fb0c8bd984b705ec122696b814eaa689aa721a32620b756d9ccbb5e017b0d63d"
+    },
+    {
+      "source": "docs/features/browser/live-charts.md",
+      "translation": "docs/features/browser/live-charts.zh-HK.md",
+      "sourceSha256": "4a53c08ecb42d4aa4204d1d652451a8b11dc8c49d640b91506c0fbd8811dbe0c",
+      "translationSha256": "5ecf4c97094bd3472638de93e7d998fe041d0a2bf40123b474a813e5787a9f4b"
     }
   ]
 }

@@ -3,6 +3,9 @@
 import {saveVocabulary} from './vocabulary.js';
 import {readPreferences,acquireStorage} from './preferences.js';
 import {installWordingDrop,createCelebration,createNotice} from './wording-drop.js';
+import {browserSoundService} from './sound-effects.js';
+
+const sound=browserSoundService(acquireStorage());
 
 const language=()=>readPreferences(acquireStorage()).value.language;
 const text=pair=>{const chosen=language();return chosen==='yue'?pair[1]:chosen==='bilingual'?pair.join(' / '):pair[0];};
@@ -12,6 +15,7 @@ async function paired(){try{const result=await chrome.runtime.sendMessage({type:
 
 installWordingDrop({
   doc:document,maxBytes:32768,
+  cues:{applied:()=>sound.play('success'),refused:()=>sound.play('refused')},
   celebration:createCelebration({doc:document,neutral:()=>text(['Personal wording applied','已套用個人用詞']),reducedMotion:()=>matchMedia('(prefers-reduced-motion: reduce)').matches}),
   overlayText:()=>text(['Drop your wording file to apply it','將用詞檔案放喺呢度即可套用']),
   apply:async source=>{
