@@ -75,3 +75,5 @@
 @media (prefers-reduced-motion:reduce){.settings-content .setting-row{transition:none!important}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .settings-content .setting-row{transition:none!important}
 .settings-content>.settings-section>p{padding-inline:12px}
+/* A narrow Settings column stacks each row's control under its text, so a long label never squeezes the control. */
+:root[data-max1100] .settings-content .setting-row{grid-template-columns:minmax(0,1fr)}
