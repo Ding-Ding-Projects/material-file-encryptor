@@ -45,6 +45,8 @@ export const MOTION_PROFILES_COPY = Object.freeze({
   'Starting point and end point of the curve, on a 0 to 1 scale.': '曲線的起點與終點（0 至 1 的範圍）。',
   'Preview unavailable while motion is off.': '動畫關閉時無法預覽。',
   'Saved profiles': '已儲存的設定檔',
+  'Dramatic moments': '戲劇化動畫',
+  'Play a short animation when a drive unlocks, locks, is created, backed up, restored or deleted. Turn this off to see only the plain result.': '磁碟解鎖、上鎖、建立、備份、還原或刪除時播放短動畫。關閉後只會顯示一般結果。',
   'Show installation results as full-window messages': '以全螢幕訊息顯示安裝結果',
   'Turn this off to receive a notification instead of a full-window message.': '關閉後只會收到通知，不會顯示全螢幕訊息。'
 });

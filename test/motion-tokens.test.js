@@ -24,7 +24,7 @@ function fakeStorage(initial = {}) {
 }
 
 test('every element kind has complete, in-range defaults and a token set', () => {
-  assert.equal(MOTION_KINDS.length, 16);
+  assert.equal(MOTION_KINDS.length, 23);
   const profile = builtInProfile();
   const vars = motionCssVars(profile);
   for (const kind of MOTION_KINDS) {

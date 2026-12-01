@@ -8,6 +8,7 @@
 - [Local personal vocabulary](personal-vocabulary.md)
 - [Modern surfaces and clearable fields](modern-fields.md)
 - [Material dialogs, controls and motion](material-dialogs-and-motion.md)
+- [Dramatic moments](dramatic-moments.md): short animations for real drive actions and a persistent failure alarm.
 - [Startup registration readback](startup-registration.md)
 - [Shared navigation, search and notification foundation](../surface-foundation/README.md)
 - [Local authentication and access settings](../access/local-access.md)

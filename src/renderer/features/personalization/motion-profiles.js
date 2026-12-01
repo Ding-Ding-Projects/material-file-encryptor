@@ -22,7 +22,7 @@ const HELP = {
   scale: 'Size at the start (or at the peak of a pulse). 1 is full size.'
 };
 
-export function mountMotionProfiles(host, {controller, getLanguage = () => 'en', notify = () => {}, openAdvanced = () => {}, openEditor = () => {}, takeoverPreference = null, download, readFile} = {}) {
+export function mountMotionProfiles(host, {controller, getLanguage = () => 'en', notify = () => {}, openAdvanced = () => {}, openEditor = () => {}, takeoverPreference = null, momentsPreference = null, download, readFile} = {}) {
   if (!controller) throw new Error('A motion controller is required.');
   const doc = host.ownerDocument;
   const L = english => motionText(getLanguage(), english);
@@ -99,6 +99,15 @@ export function mountMotionProfiles(host, {controller, getLanguage = () => 'en',
       const takeoverLabel = el('label', 'motion-profiles-inline');
       takeoverLabel.append(takeover, el('span', '', L('Show installation results as full-window messages')), el('small', '', L('Turn this off to receive a notification instead of a full-window message.')));
       root.append(takeoverLabel);
+    }
+
+    // Dramatic moments: short animations for real actions. Off keeps every plain result exactly as it is.
+    if (momentsPreference) {
+      const moments = createSettingsControl(doc, 'checkbox', {label: L('Dramatic moments'), value: momentsPreference.get()});
+      moments.addEventListener('change', () => { momentsPreference.set(moments.checked); });
+      const momentsLabel = el('label', 'motion-profiles-inline');
+      momentsLabel.append(moments, el('span', '', L('Dramatic moments')), el('small', '', L('Play a short animation when a drive unlocks, locks, is created, backed up, restored or deleted. Turn this off to see only the plain result.')));
+      root.append(momentsLabel);
     }
 
     // Profiles.
