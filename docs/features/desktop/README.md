@@ -10,4 +10,6 @@
 
 - [Installed desktop icons](installed-icons.md): reproducible transparent ICO assets, immutable Squirrel metadata, packaged runtime paths and installed verification boundaries.
 
+- [Command on PATH at install](install-on-path.md): the per-user `mfe` launcher, safe PATH editing, update stability and uninstall removal of only its own entry.
+
 This category has no HTTP API; a Postman collection is not applicable.

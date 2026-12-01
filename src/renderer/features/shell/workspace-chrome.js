@@ -1,4 +1,7 @@
 import {openContextMenu} from '../../../shared/surface/overlay.js';
+import {announceDrive,driveAvatar} from '../living-vault/identity.js';
+import {emptyScene} from '../living-vault/scenes.js';
+import {createDriveSearch} from './drive-search.js';
 import {text} from '../../../shared/surface/registry.js';
 import {control} from '../../../shared/surface/controls.js';
 import {icon} from '../../icons.js';
@@ -91,11 +94,12 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
         const label = doc.createElement('span'); label.className = 'drive-tab-name';
         if (letter) { const strong = doc.createElement('strong'); strong.textContent = letter; label.append(strong, ' '); }
         label.append(name);
-        tab.append(dot, label);
+        tab.append(driveAvatar(doc, session, {appearance: hooks.driveAppearance?.(session.sessionId)}), dot, label);
         fragment.append(tab);
       });
       tabsHost.replaceChildren(fragment);
       renderTreeDrives(sessions);
+      announceDrive(doc, sessions.find(session => session.sessionId === state?.sessionId) || null);
       renderSwitcher(sessions);
     }
     const remove = $('drive-tab-remove');
@@ -104,7 +108,7 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
   }
   /* ---------- drives in the navigation tree and the title bar drive switcher ---------- */
   const switcher = $('drive-switcher');
-  let treeDrives = null;
+  let treeDrives = null, driveSearch = null;
   const sessionName = (session, index) => session.driveName || `${t('Vault')} ${index + 1}`;
   const sessionStatus = session => t(session.recoveryRequired ? 'Recovery required' : session.operation ? 'Working…' : session.locked ? 'Locked' : session.mounted ? 'Mounted' : 'Unlocked · not mounted');
   function renderTreeDrives(sessions) {
@@ -127,13 +131,15 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
       const badge = doc.createElement('span'); badge.className = 'tree-drive-state'; badge.textContent = session.locked ? '🔒' : session.mounted ? '●' : '○'; badge.setAttribute('aria-hidden', 'true');
       // A drive's own icon replaces the generic one, and its banner sits behind the row.
       const art = hooks.driveAppearance?.(session.sessionId);
-      let mark = icon('drive');
-      if (art?.icon) { mark = doc.createElement('img'); mark.className = 'tree-drive-icon'; mark.src = art.icon; mark.alt = ''; mark.width = 20; mark.height = 20; }
+      const mark = driveAvatar(doc, session, {appearance: art});
       if (art?.banner) { row.classList.add('has-banner'); row.style.setProperty('--drive-banner', `url("${art.banner}")`); }
       row.append(mark, label, badge);
       fragment.append(row);
     });
     treeDrives.replaceChildren(fragment);
+    // A long list is searched, never shown in part by accident: the open drive always stays.
+    driveSearch = driveSearch || createDriveSearch({doc, host: treeSection, before: treeDrives, t, getLanguage});
+    driveSearch.update({sessions, open: state?.sessionId, container: treeDrives, describe: {name: sessionName, letter: session => driveLetterLabel(session.driveLetter), status: sessionStatus}});
     // The open drive's folders sit right under its row.
     const current = treeDrives.querySelector('[aria-current=true]');
     if (treeHost) { if (current) current.after(treeHost); else treeDrives.after(treeHost); }
@@ -569,6 +575,7 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
   listen(doc.defaultView, 'resize', refreshViewport);
   refreshViewport();
   mountTree();
+  for (const host of doc.querySelectorAll?.('.scene-host:empty') || []) host.append(emptyScene(doc, host.dataset.scene));
 
   return {
     refreshViewport,
@@ -586,6 +593,6 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     scopeKey: () => JSON.stringify(scope),
     getScope: () => ({folder: scope.folder, availability: scope.availability, sort: {...scope.sort}}),
     refreshOverflow: renderOverflow,
-    destroy() { disposed = true; for (const dispose of disposers.splice(0)) dispose(); treeSection?.remove(); }
+    destroy() { disposed = true; for (const dispose of disposers.splice(0)) dispose(); driveSearch?.destroy(); treeSection?.remove(); }
   };
 }

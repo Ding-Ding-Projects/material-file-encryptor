@@ -3,6 +3,7 @@ import { REGISTRY_CONFLICT_METHODS, validateRegistryConflictRequest } from './re
 import {ACCESS_HOST_ACTIONS,validateAccessHostRequest} from './access-host.js';
 import {normalizeDriveName} from '../shared/drive-name.js';
 import { SPLIT_STORAGE_METHODS, validateSplitStorageRequest } from './split-storage/ipc.js';
+import { DATA_FOLDER_METHODS, validateDataFolderRequest } from './data-folders/ipc.js';
 import { AUTO_BACKUP_METHODS, validateAutoBackupRequest } from './auto-backup/ipc.js';
 import { SHARE_METHODS, validateShareRequest } from './share/ipc.js';
 import { HOSTING_METHODS, validateHostingRequest } from './file-hosting/ipc.js';
@@ -73,7 +74,7 @@ export function validateFeatureRequest(feature, action, payload, { browser = fal
     ...(!browser?{dimsum:['catalogue','photo']}:{}),
     converter: ['catalog','inspect','enqueue','list','control','pickSources','pickDestination','pickDestinationDirectory'],
     workflow: ['documents','pickDocument','pickProject','readDocument','saveDocument','createDocument','templates','editors','pickEditor','openEditor','openInCode','editorDownload','downloads','prepareDownload','startDownload','cancelDownload','accounts','prepareHandoff','exportHandoff','openHandoff',...(!browser?WORKFLOW_DESKTOP_ACTIONS:[])],
-    updates: ['status','check','download',...(!browser?['install']:[])],
+    updates: ['status','coming','check','download',...(!browser?['install']:[])],
     ollama: [...(!browser?['configureRuntime','runtimeInstall','runtimeInstallCancel','runtimeStop']:[]),'status','catalog','refreshCatalog','models','show','deleteModel','copyModel','generate','hardware','cart','addToCart','removeFromCart','retryPull','startPulls','cancel','sessions','session','renameSession','deleteSession','exportSession','chat','profiles','preflight','launch','snapshots','restore','events','runtimeInstallStatus','runtimeStart','chooseRuntimeExecutable','registerProfile'],
     documentation: ['catalog','changelog'], status: ['status'],
     ...(!browser?{toolbox:TOOLBOX_ACTIONS}:{}),
@@ -122,6 +123,7 @@ export function validateFeatureRequest(feature, action, payload, { browser = fal
 export function validateRequest(method, value = {}) {
   if (!object(value)) throw new Error('Invalid request.');
   if (SPLIT_STORAGE_METHODS.has(method)) return validateSplitStorageRequest(method, value);
+  if (DATA_FOLDER_METHODS.has(method)) return validateDataFolderRequest(method, value);
   if (AUTO_BACKUP_METHODS.has(method)) return validateAutoBackupRequest(method, value);
   if (SHARE_METHODS.has(method)) return validateShareRequest(method, value);
   if (HOSTING_METHODS.has(method)) return validateHostingRequest(method, value);

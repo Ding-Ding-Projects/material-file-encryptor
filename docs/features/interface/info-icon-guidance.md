@@ -28,7 +28,7 @@ The inventories below cover the static markup of each page and the controls that
 - Share via Docker Hub dialog (`src/renderer/features/share/dialog.js`): 7 explanations (0 for groups of related controls), 0 stated exemptions.
 - Website (`docs/site/index.html`): 22 explanations (0 for groups of related controls), 7 stated exemptions.
 - Browser extension popup (`browser-extension/popup.html`): 15 explanations (1 for groups of related controls), 0 stated exemptions.
-- Browser extension workspace (`browser-extension/options.html`): 140 explanations (3 for groups of related controls), 3 stated exemptions.
+- Browser extension workspace (`browser-extension/options.html`): 146 explanations (3 for groups of related controls), 3 stated exemptions.
 
 ## Controls not yet covered
 
@@ -2971,6 +2971,66 @@ Source checks mount every icon on a document fixture and open it from the keyboa
 - Effects: The browser settings return to their starting values. Desktop settings are not touched.
 - Default: Not invoked
 - Example: Example for "Reset": the browser settings return to their starting values. Desktop settings are not touched.
+
+### extension-options-sound-enabled
+
+**Play short sounds for actions** — `#sound-enabled`
+
+- Kind: toggle
+- Purpose: Turn short sounds for finished, refused and failed actions on or off.
+- Effects: Only the sound changes. Every result is still written on the page.
+- Default: Off
+- Example: Example for "Play short sounds for actions": only the sound changes. Every result is still written on the page.
+
+### extension-options-sound-volume
+
+**Sound volume** — `#sound-volume`
+
+- Kind: number
+- Purpose: Set how loud the short sounds are. Zero is silent.
+- Effects: The next sound uses this volume. The audio settings of the computer do not change.
+- Default: The control’s starting value
+- Example: Example for "Sound volume": the next sound uses this volume. The audio settings of the computer do not change.
+
+### extension-options-sound-quiet
+
+**Quiet hours** — `#sound-quiet`
+
+- Kind: toggle
+- Purpose: Keep the sounds silent between two hours of the day.
+- Effects: No sound plays during the quiet hours. Nothing is played late afterwards.
+- Default: Off
+- Example: Example for "Quiet hours": no sound plays during the quiet hours. Nothing is played late afterwards.
+
+### extension-options-sound-quiet-start
+
+**Quiet from** — `#sound-quiet-start`
+
+- Kind: number
+- Purpose: Choose the hour, on the 24-hour clock, when the quiet hours begin.
+- Effects: The quiet hours begin at this hour from the next sound on.
+- Default: The control’s starting value
+- Example: Example for "Quiet from": the quiet hours begin at this hour from the next sound on.
+
+### extension-options-sound-quiet-end
+
+**Quiet until** — `#sound-quiet-end`
+
+- Kind: number
+- Purpose: Choose the hour, on the 24-hour clock, when the quiet hours end.
+- Effects: Sounds may play again from this hour. The same hour as the start means no quiet hours.
+- Default: The control’s starting value
+- Example: Example for "Quiet until": sounds may play again from this hour. The same hour as the start means no quiet hours.
+
+### extension-options-sound-test
+
+**Play a test sound** — `#sound-test`
+
+- Kind: button
+- Purpose: Play one short sound with the current settings.
+- Effects: The page says whether the sound played, or why it did not.
+- Default: Not invoked
+- Example: Example for "Play a test sound": the page says whether the sound played, or why it did not.
 
 ### Exemptions on the browser extension workspace
 

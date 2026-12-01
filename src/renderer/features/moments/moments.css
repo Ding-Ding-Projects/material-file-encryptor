@@ -1,0 +1,35 @@
+/* Dramatic moments. The overlay never takes pointer events or focus; the alarm dialog is the only interactive part.
+   Everything that moves is animated through the Web Animations API, so this file only lays things out. */
+.moment-stage{position:fixed;inset:0;z-index:2147483000;pointer-events:none;contain:strict;overflow:hidden}
+.moment-stage__origin{position:absolute;inline-size:0;block-size:0}
+.moment-stage{--moment-hue-a:160;--moment-hue-b:210;--mo-deep:oklch(.24 .07 var(--moment-hue-a));--mo-flood:oklch(.42 .12 var(--moment-hue-a));--mo-a:oklch(.80 .15 var(--moment-hue-a));--mo-b:oklch(.86 .13 var(--moment-hue-b));--mo-size:min(46vmin,360px)}
+.moment-veil{position:absolute;inset:0;background:color-mix(in srgb,var(--mo-deep) 82%,transparent)}
+.moment-art{position:absolute;inset-inline-start:calc(var(--mo-size) / -2);inset-block-start:calc(var(--mo-size) / -2);inline-size:var(--mo-size);block-size:var(--mo-size);border-radius:50%;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.45);background:var(--mo-flood)}
+.moment-art svg{display:block;inline-size:100%;block-size:100%}
+.moment-art--refused{box-shadow:0 0 0 6px var(--md-sys-color-error,#ffb4ab),0 24px 80px rgba(0,0,0,.45)}
+.moment-flood{position:absolute;inset-inline-start:-160px;inset-block-start:-160px;inline-size:320px;block-size:320px;border-radius:50%;background:var(--mo-flood)}
+.moment-flood--refused{background:var(--md-sys-color-error-container,#93000a)}
+.moment-dial{position:absolute;border-radius:50%;box-sizing:border-box;border:10px solid var(--mo-a);border-block-start-color:transparent;inset-inline-start:calc(var(--mo-dial) / -2);inset-block-start:calc(var(--mo-dial) / -2);inline-size:var(--mo-dial);block-size:var(--mo-dial);--mo-dial:calc(var(--mo-size)*1.16)}
+.moment-dial--1{--mo-dial:calc(var(--mo-size)*1.34);border-width:6px;border-style:dashed;border-color:var(--mo-b)}
+.moment-dial--2{--mo-dial:calc(var(--mo-size)*1.52);border-width:14px;border-color:var(--mo-a);border-inline-color:transparent}
+.moment-wave{position:absolute;inset-inline-start:-110px;inset-block-start:-110px;inline-size:220px;block-size:220px;box-sizing:border-box;border-radius:50%;border:5px solid var(--mo-b)}
+.moment-part{position:absolute;inset-inline-start:-14px;inset-block-start:-14px;inline-size:28px;block-size:28px;border-radius:8px;background:var(--mo-a);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.moment-part--1{background:var(--mo-b);border-radius:50%}
+.moment-part--2{background:oklch(.95 .04 var(--moment-hue-b));border-radius:8px 14px 8px 14px}
+.moment-ring{position:absolute;inset-inline-start:calc(var(--mo-size) / -1.7);inset-block-start:calc(var(--mo-size) / -1.7);inline-size:calc(var(--mo-size)*1.18);block-size:calc(var(--mo-size)*1.18);box-sizing:border-box;border-radius:50%;border:8px solid var(--mo-b)}
+.moment-ring--refused{border-color:var(--md-sys-color-error,#ffb4ab);border-style:dashed}
+.moment-shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%)}
+.moment-label{position:absolute;inset-block-start:calc(var(--mo-size) / 2 + 24px);inset-inline-start:calc(min(80vw,560px) / -2);inline-size:min(80vw,560px);text-align:center;font:600 32px/1.2 var(--md-ref-typeface-brand,system-ui,sans-serif);color:#fff;overflow-wrap:anywhere}
+:is(.moment-stage--unlock,.moment-stage--lock) .moment-label{inset-block-start:calc(var(--mo-size) / -2 - 84px)}
+
+.moment-alarm{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--md-sys-color-scrim,#000) 70%,var(--md-sys-color-error,#b3261e) 14%)}
+.moment-alarm__card{box-sizing:border-box;inline-size:min(480px,100%);max-block-size:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:28px;outline:2px solid var(--md-sys-color-error,#b3261e);background:var(--md-sys-color-surface-container-high,#fff);color:var(--md-sys-color-on-surface,#1a1c18);box-shadow:0 24px 64px rgba(0,0,0,.35)}
+.moment-alarm__title{margin:0;font-size:22px;font-weight:600;color:var(--md-sys-color-error,#b3261e)}
+.moment-alarm__body{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.moment-alarm__actions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
+.moment-alarm__actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.moment-alarm__actions button{min-block-size:48px;min-inline-size:48px;padding:0 20px;border-radius:24px;border:1px solid var(--md-sys-color-outline,#75796c);background:transparent;color:var(--md-sys-color-primary,#52643f);font:inherit;cursor:pointer}
+.moment-alarm__actions .moment-alarm__dismiss{background:var(--md-sys-color-error,#b3261e);border-color:transparent;color:var(--md-sys-color-on-error,#fff)}
+.moment-alarm__actions button:focus-visible{outline:3px solid var(--md-sys-color-primary,#52643f);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.moment-stage{display:none}}
+:root[data-motion="reduced"] .moment-stage,:root[data-low-stimulation="true"] .moment-stage{display:none}

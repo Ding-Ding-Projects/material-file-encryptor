@@ -7,6 +7,12 @@ import {buildSurfaceInventory} from './info-icon-inventory.js';
  * the control.
  */
 const rows = [
+  ['#drive-search', 'search', 'Search drives', '搜尋磁碟',
+    'Narrow the drives in the navigation to those whose letter, name or state matches. The button in the field opens the regular expression builder.', '將導覽入面嘅磁碟縮窄到代號、名稱或者狀態符合嘅項目。欄位入面嘅按鈕會開啟正則表達式工具。',
+    'Only the list changes. No drive is opened, closed, locked or moved, and the open drive always stays in view.', '只係清單會變，唔會開啟、關閉、鎖定或者移動任何磁碟，開咗嘅磁碟會一直顯示。'],
+  ['#drive-search-clear', 'button', 'Clear search', '清除搜尋',
+    'Clear the drive search so every drive shows again.', '清除磁碟搜尋，重新顯示所有磁碟。',
+    'Only the list changes. No drive is changed.', '只係清單會變，唔會更改任何磁碟。'],
   ['#drive-new-menu', 'button', 'New drive menu', '新增磁碟選單',
     'Open the menu of ways to get a drive: a new drive on this PC, a new Docker Hub drive, or a drive opened from Docker Hub.', '開啟取得磁碟嘅方法選單：喺呢部電腦新增磁碟、新增 Docker Hub 磁碟，或者從 Docker Hub 開啟磁碟。',
     'Only the menu opens. Each choice starts its own guided steps, and nothing is created until you confirm there.', '只會開啟選單。每個選擇都有自己嘅引導步驟，喺嗰度確認之前唔會建立任何嘢。'],

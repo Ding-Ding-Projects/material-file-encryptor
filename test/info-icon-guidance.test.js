@@ -376,7 +376,7 @@ test('the late-control inventory names real ids and does not repeat the static i
 });
 
 test('every late-control selector is assigned by the renderer source, so the inventory cannot name a control that never exists', async () => {
-  const app = (await read('src/renderer/app.js')) + (await read('src/renderer/features/shell/drive-list.js'));
+  const app = (await read('src/renderer/app.js')) + (await read('src/renderer/features/shell/drive-list.js')) + (await read('src/renderer/features/shell/drive-search.js'));
   for (const row of DESKTOP_DYNAMIC_INFO_ICON_INVENTORY.descriptors) {
     const id = row.selector.slice(1);
     assert.ok(app.includes(`'${id}'`) || app.includes(`"${id}"`), `${id} is created by the renderer`);

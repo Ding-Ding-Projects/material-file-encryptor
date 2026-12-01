@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Docker Hub backup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}body{margin:0}
+.app{--sf:#F7FAF7;--lo:#F1F4F1;--ct:#EBEFEB;--hi:#E6E9E6;--on:#191C1B;--ov:#404944;--ol:#707973;--ln:#C0C9C3;--card:#FFFFFF;--sc:#CFE9D9;--os:#0B1F15;--tc:#C1E8FB;--ot:#001F2A;--er:#BA1A1A;--ec:#FFDAD6;--oe:#410002;--wc:#FFE0B8;--ow:#3D2500;height:100vh;min-height:520px;display:flex;flex-direction:column;overflow:hidden;background:var(--sf);color:var(--on);font:14px/1.45 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.app[data-theme=dark]{--sf:#101413;--lo:#181D1B;--ct:#1C211F;--hi:#272B29;--on:#E0E3E0;--ov:#C0C9C3;--ol:#8A938D;--ln:#404944;--card:#1C211F;--sc:#354B40;--os:#CFE9D9;--tc:#234C5D;--ot:#C1E8FB;--er:#FFB4AB;--ec:#93000A;--oe:#FFDAD6;--wc:#5A3B00;--ow:#FFDDB0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--pr)}
+h1,h2,p{margin:0}h1{font-size:24px;line-height:1.25;font-weight:600}h2{font-size:16px;font-weight:600}
+.mu{color:var(--ov)}.sm{font-size:12px}.num{font-variant-numeric:tabular-nums}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 20px;border:1px solid var(--ol);border-radius:999px;background:transparent;color:var(--pr);font-weight:500;text-decoration:none;transition:background .15s,transform .15s,box-shadow .15s}
+.b:hover{background:color-mix(in srgb,var(--pr) 12%,transparent)}.b:active{transform:scale(.97)}
+.b.p{border-color:transparent;background:var(--pr);color:var(--op)}.b.p:hover{box-shadow:0 2px 10px rgba(0,0,0,.35)}.b.t{border-color:transparent;padding:0 12px}
+.ib{display:grid;place-items:center;width:40px;height:40px;flex:none;padding:0;border:0;border-radius:999px;background:transparent;transition:background .15s}.ib:hover,.nl:hover,.tab:hover{background:color-mix(in srgb,var(--on) 9%,transparent)}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:4px;height:48px;flex:none;padding-left:12px}
+.logo{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:10px;background:var(--pc);color:var(--oc);margin-right:8px}
+.tabs{display:flex;gap:4px;align-self:stretch;align-items:flex-end;min-width:0}
+.tab{display:flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:12px 12px 0 0;background:transparent;color:var(--ov);white-space:nowrap;transition:background .15s}
+.tab[aria-selected=true]{background:var(--lo);color:var(--on);font-weight:600}
+.find{display:flex;align-items:center;gap:8px;height:36px;flex:0 1 260px;min-width:120px;margin-left:12px;padding:0 14px;border:1px solid var(--ln);border-radius:999px;background:transparent;color:var(--ov);text-align:left}
+.win{display:flex;align-self:stretch;flex:none}.win button{width:46px;padding:0;border:0;background:transparent;display:grid;place-items:center;transition:background .15s}.win button:hover{background:var(--hi)}.win button:last-child:hover{background:#BA1A1A;color:#FFFFFF}
+.sw,.menu{display:none}.sp{flex:1}
+.body{flex:1;min-height:0;display:flex}
+.nav{flex:0 0 256px;display:flex;flex-direction:column;min-height:0;animation:side .42s cubic-bezier(.05,.7,.1,1) both}
+.links{flex:1;min-height:0;overflow:auto;padding:4px 12px 8px}
+.new{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 18px;border:0;border-radius:16px;background:var(--pc);color:var(--oc);font-weight:600;transition:box-shadow .15s}.new:hover{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+.gh{margin:12px 14px 2px;font-size:12px;font-weight:600;color:var(--ov)}
+.nl{display:flex;align-items:center;gap:12px;min-height:36px;padding:6px 14px;border-radius:999px;color:var(--on);text-decoration:none;transition:background .15s}.nl span:nth-of-type(1){flex:1;min-width:0;overflow-wrap:anywhere}
+.nl[aria-current=page]{background:var(--sc);color:var(--os);font-weight:600}.nl[aria-current=true]{box-shadow:inset 0 0 0 1px var(--ln)}
+.hr{height:1px;margin:10px 14px;border:0;background:var(--ln)}
+.ver{flex:none;padding:10px 26px;border-top:1px solid var(--ln);font-size:12px;color:var(--ov)}
+.page{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;overflow:auto;padding:22px 28px;background:var(--lo);border-radius:28px 0 0 0}
+.hd{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}.hd>div:first-child{flex:1 1 280px;min-width:0}.hd p{color:var(--ov);margin-top:2px}.acts{display:flex;flex-wrap:wrap;gap:8px}
+.st{display:flex;align-items:center;gap:18px;flex:none;min-height:30px;padding:0 20px;font-size:12px;color:var(--ov)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:600;background:var(--hi);color:var(--on);white-space:nowrap}.chip[data-k=ok]{background:var(--sc);color:var(--os)}.chip[data-k=run]{background:var(--tc);color:var(--ot)}.chip[data-k=warn]{background:var(--wc);color:var(--ow)}.chip[data-k=bad]{background:var(--ec);color:var(--oe)}
+.track{height:8px;border-radius:4px;background:var(--hi);overflow:hidden}.fill{display:block;height:100%;border-radius:4px;background:repeating-linear-gradient(115deg,var(--pr) 0 10px,color-mix(in srgb,var(--pr) 70%,var(--card)) 10px 16px);background-size:32px 100%;animation:flow .9s linear infinite}
+.in{animation:rise .42s cubic-bezier(.05,.7,.1,1) both}.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes side{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes flow{from{background-position:0 0}to{background-position:32px 0}}
+@keyframes go{0%{transform:translateX(0) scale(.6);opacity:0}10%{opacity:1;transform:translateX(30px) scale(1)}88%{opacity:1}100%{transform:translateX(398px) scale(.6);opacity:0}}
+@keyframes lift{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes halo{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.6;transform:scale(1.09)}}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@keyframes burst{0%{opacity:0;transform:scale(.3)}40%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+@keyframes ripple{0%{opacity:.8;transform:scale(.7)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes shake{0%,100%{transform:none}15%{transform:translateX(-10px)}35%{transform:translateX(8px)}55%{transform:translateX(-5px)}75%{transform:translateX(3px)}}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:center;padding:24px;overflow:hidden;position:relative;flex:none}
+.hero .say{display:flex;flex-direction:column;gap:12px;min-width:0}.hero .say h2{font-size:22px;line-height:1.25}
+.hero .art{width:100%;height:190px;border-radius:20px;background:var(--lo)}.hero .art svg{width:100%;height:100%;display:block}
+.hero[data-k=bad]{background:var(--ec);color:var(--oe);border-color:transparent;animation:shake .6s .1s both}.hero[data-k=bad] .mu{color:inherit}.hero[data-k=bad] .art{background:transparent}
+.hero[data-k=bad] .b{color:var(--oe);border-color:currentColor}.hero[data-k=bad] .b.p{background:var(--oe);color:var(--ec)}
+.o{transform-box:fill-box;transform-origin:center}
+.mv rect{animation:go 3.2s linear infinite}.cloud{animation:lift 3s ease-in-out infinite}.halo{animation:halo 2.4s ease-in-out infinite}
+.ring{--len:314;stroke-dasharray:314;animation:draw .9s cubic-bezier(.2,0,0,1) both}.tick{--len:70;stroke-dasharray:70;animation:draw .45s .75s cubic-bezier(.2,0,0,1) both}.ray{opacity:0;animation:burst 1s .8s ease-out both}
+.rip{animation:ripple 1.1s .3s ease-out 3 both}
+ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px}ol.steps li{display:flex;gap:12px;align-items:baseline}ol.steps b{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:999px;background:var(--pc);color:var(--oc);font-size:12px}
+.tbl{overflow:hidden;flex:none}.tr{display:grid;grid-template-columns:minmax(0,1.4fr) 150px minmax(0,1fr) 100px 112px;gap:14px;align-items:center;min-height:56px;padding:6px 14px 6px 18px;border-top:1px solid var(--ln);transition:background .15s}.tr:hover{background:color-mix(in srgb,var(--on) 4%,transparent)}.tr>:last-child{justify-self:end}.tr.h{min-height:38px;border-top:0;background:var(--ct);font-size:12px;font-weight:600;color:var(--ov)}.lb{display:none}
+.note{display:flex;gap:12px;padding:14px 18px;border-radius:16px;background:var(--wc);color:var(--ow);flex:none}
+@media(max-width:1079px){.hero{grid-template-columns:minmax(0,1fr)}.hero .art{height:150px}}
+@media(max-width:839px){.nav,.tabs,.find{display:none}.menu{display:grid}.sw{display:flex}.page{border-radius:24px 24px 0 0;padding:18px 20px}}
+@media(max-width:699px){.tr.h{display:none}.tr{grid-template-columns:minmax(0,1fr);gap:4px;margin:10px;padding:12px 14px;border:1px solid var(--ln);border-radius:14px}.lb{display:inline;margin-right:6px}.tr>:first-child,.tr>:nth-child(2),.tr>:last-child{justify-self:start}}
+@media(max-width:599px){.page{padding:16px}.win button{width:36px}.logo{display:none}.bar{padding-left:4px}.st span:nth-child(2){display:none}.hero{padding:16px}}
+@media(max-width:479px){.sw{padding:0 8px;gap:4px}.sw .nmx{display:none}}
+@media(max-height:720px){.nl{min-height:32px;padding:4px 14px}.gh{margin-top:8px}}
+[data-motion=off] *,[data-motion=off]{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="app" data-motion="{{motion}}" data-theme="{{theme}}" style="{{roles}}">
+<header class="bar">
+<button type="button" class="ib menu" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+<span class="logo" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+<div class="tabs" role="tablist" aria-label="Open drives"><sc-for list="{{drives}}" as="d" hint-placeholder-count="3"><button type="button" class="tab" role="tab" aria-selected="{{d.sel}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{d.d}}"></path></svg><span>{{d.name}}</span></button></sc-for></div>
+<button type="button" class="b t sw" aria-label="Switch drive, now M: Material Files"><span>M:<span class="nmx">&nbsp;Material Files</span></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg></button>
+<span class="sp"></span>
+<button type="button" class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg><span class="sp">Search all drives</span><span class="sm">Ctrl+Shift+F</span></button>
+<button type="button" class="ib menu" aria-label="Search all drives"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg></button>
+<button type="button" class="ib" aria-label="Notifications"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 21h4"></path></svg></button>
+<div class="win"><button type="button" aria-label="Minimise"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10"></path></svg></button><button type="button" aria-label="Maximise"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"></rect></svg></button><button type="button" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></div>
+</header>
+<div class="body">
+<nav class="nav" aria-label="Main">
+<div class="links">
+<button type="button" class="new"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New drive</button>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><p class="gh">{{g.name}}</p><sc-for list="{{g.items}}" as="n" hint-placeholder-count="4"><a class="nl" href="{{n.href}}" aria-current="{{n.cur}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span><span class="sm">{{n.note}}</span></a></sc-for></sc-for>
+<hr class="hr">
+<sc-for list="{{tail}}" as="n" hint-placeholder-count="3"><a class="nl" href="{{n.href}}" aria-current="{{n.cur}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span></a></sc-for>
+</div>
+<p class="ver">Version 0.0.0 (example)</p>
+</nav>
+<main class="page">
+<div class="hd in"><div><h1>Docker Hub backup</h1><p>Keep an encrypted copy of your drives on Docker Hub. Only encrypted parts are uploaded.</p></div><div class="acts"><button type="button" class="b">Restore</button><button type="button" class="b p" onClick="{{mainGo}}">Back up all now</button></div></div>
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+<section class="card hero in d1" aria-live="polite"><div class="say"><h2>No backup yet</h2><ol class="steps"><li><b>1</b><span>Sign in to Docker Hub in your browser.</span></li><li><b>2</b><span>Choose which drives to keep a copy of.</span></li><li><b>3</b><span>Start the first backup. Later ones send only what changed.</span></li></ol><div class="acts"><button type="button" class="b p" onClick="{{toRun}}">Sign in and start</button><button type="button" class="b">Open a drive from Docker Hub</button></div></div>
+<div class="art" aria-hidden="true"><svg viewBox="0 0 480 190" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M110 95h260" stroke="var(--ol)" stroke-dasharray="3 11"></path><circle cx="78" cy="95" r="40" fill="var(--card)" stroke="var(--ol)"></circle><path d="M62 94l6-17h20l6 17M60 98a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H64a4 4 0 0 1-4-4zM67 103h.01M75 103h14"></path><circle cx="240" cy="95" r="26" fill="var(--pc)" stroke="none"></circle><path d="M232 95h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-16a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM234 95v-5a6 6 0 0 1 12 0v5" stroke="var(--oc)"></path><g class="cloud"><circle cx="402" cy="95" r="40" fill="var(--card)" stroke="var(--ol)"></circle><path d="M390 110a10 10 0 0 1-1-20 14 14 0 0 1 27-1 10.500 10.500 0 0 1-1 21z"></path></g></svg></div></section>
+</sc-if>
+<sc-if value="{{running}}" hint-placeholder-val="{{true}}">
+<section class="card hero in d1" aria-live="polite"><div class="say"><h2>Sending encrypted parts</h2><p class="mu">M: Material Files to docker.io/yourname/example-backup. You can keep working.</p><div><div class="track" role="progressbar" aria-label="Backup of M: Material Files" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><span class="fill" style="width:62%"></span></div><p class="mu num" style="margin-top:8px">38 of 60 parts, 62%. About 4 minutes left, estimate.</p></div><div class="acts"><button type="button" class="b" onClick="{{toEmpty}}">Cancel</button><button type="button" class="b">Pause</button></div></div>
+<div class="art" role="img" aria-label="Parts leave the drive, pass the lock and reach Docker Hub"><svg viewBox="0 0 480 190" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M50 95h400" stroke="var(--ln)" stroke-width="22"></path><g class="mv" fill="var(--pr)" stroke="none"><rect x="36" y="87" width="16" height="16" rx="4" style="transform:translateX(96px)"></rect><rect x="36" y="87" width="16" height="16" rx="4" style="transform:translateX(130px);animation-delay:.64s"></rect><rect x="36" y="87" width="16" height="16" rx="4" style="transform:translateX(164px);animation-delay:1.28s"></rect><rect x="36" y="87" width="16" height="16" rx="4" style="transform:translateX(242px);animation-delay:1.92s"></rect><rect x="36" y="87" width="16" height="16" rx="4" style="transform:translateX(292px);animation-delay:2.56s"></rect></g><circle cx="78" cy="95" r="40" fill="var(--card)" stroke="var(--ol)"></circle><path d="M62 94l6-17h20l6 17M60 98a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H64a4 4 0 0 1-4-4zM67 103h.01M75 103h14"></path><circle class="o halo" cx="240" cy="95" r="36" fill="var(--pr)" stroke="none" opacity=".25"></circle><circle cx="240" cy="95" r="28" fill="var(--pc)" stroke="none"></circle><path d="M232 95h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-16a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM234 95v-5a6 6 0 0 1 12 0v5" stroke="var(--oc)"></path><g class="cloud"><circle cx="402" cy="95" r="40" fill="var(--pr)" stroke="none"></circle><path d="M390 110a10 10 0 0 1-1-20 14 14 0 0 1 27-1 10.500 10.500 0 0 1-1 21zM402 106v-13m0 0l-6 6m6-6l6 6" stroke="var(--op)"></path></g></svg></div></section>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<section class="card hero in d1" aria-live="polite"><div class="say"><h2>Backup finished</h2><p class="mu">All 60 parts of M: Material Files are on Docker Hub and were checked. Finished at 14:08, took 11 min 20 s (example).</p><div class="acts"><button type="button" class="b p">See what was saved</button><button type="button" class="b">Verify again</button></div></div>
+<div class="art" role="img" aria-label="Finished"><svg viewBox="0 0 480 190" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="o ray" stroke="var(--pr)" stroke-width="5"><path d="M240 14v16M240 160v16M160 95h-18M338 95h-18M180 35l12 12M288 143l12 12M300 35l-12 12M192 143l-12 12"></path></g><circle cx="240" cy="95" r="50" fill="var(--pc)"></circle><circle class="ring" cx="240" cy="95" r="50" stroke="var(--pr)" stroke-width="7"></circle><path class="tick" d="M218 96l15 15 30-31" stroke="var(--oc)" stroke-width="8"></path></svg></div></section>
+</sc-if>
+<sc-if value="{{failed}}" hint-placeholder-val="{{false}}">
+<section class="card hero" data-k="bad" role="alert"><div class="say"><h2>Backup stopped at part 38 of 60</h2><p class="mu">Docker Hub refused the upload: the sign-in has expired. Exit code 1. Your files on this PC are untouched and the 38 parts already sent are kept, so it continues from there.</p><div class="acts"><button type="button" class="b p" onClick="{{toRun}}">Sign in and continue</button><button type="button" class="b">Show details</button></div></div>
+<div class="art" aria-hidden="true"><svg viewBox="0 0 480 190" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M110 95h86M284 95h86" stroke-dasharray="3 11"></path><circle cx="78" cy="95" r="36"></circle><path d="M62 94l6-17h20l6 17M60 98a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H64a4 4 0 0 1-4-4z"></path><circle class="o rip" cx="240" cy="95" r="44" stroke-width="5"></circle><path d="M240 62l34 60h-68zM240 84v18M240 112h.01" stroke-width="4"></path><circle cx="402" cy="95" r="36"></circle><path d="M390 110a10 10 0 0 1-1-20 14 14 0 0 1 27-1 10.500 10.500 0 0 1-1 21z"></path></svg></div></section>
+</sc-if>
+<section class="card tbl in d2" role="table" aria-label="Drives and their backups"><div class="tr h" role="row"><span role="columnheader">Drive</span><span role="columnheader">Status</span><span role="columnheader">Last backup</span><span role="columnheader">Size</span><span role="columnheader" aria-label="Action"></span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3"><div class="tr" role="row"><b role="cell" style="font-weight:600">{{r.name}}</b><span role="cell"><span class="chip" data-k="{{r.k}}">{{r.status}}</span></span><span class="mu" role="cell"><span class="lb">Last backup</span>{{r.last}}</span><span class="mu num" role="cell"><span class="lb">Size</span>{{r.size}}</span><span role="cell"><button type="button" class="b">{{r.act}}</button></span></div></sc-for>
+</section>
+<p class="note in d3"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"></path></svg><span><b>The repository is public.</b> Anyone can download the encrypted copy and try to guess the password, so use a long one or a key file.</span></p>
+</main>
+</div>
+<footer class="st"><span>Unlocked, mounted as M:</span><span>Encrypted with AES-GCM</span><span class="sp"></span><span>Language: English</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2B6A4E","options":["#2B6A4E","#00639B","#8B4A00","#8E4585"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"stage":{"editor":"enum","options":["empty","running","done","failed"],"default":"running","section":"Stage"},"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={go:'',from:''};}
+  look(){const a=this.props.accent??'#2B6A4E',dk=this.props.dark!==false,base=a.toUpperCase()==='#2B6A4E',m=(n,w)=>'color-mix(in oklab,'+a+' '+n+'%,'+w+')';
+    const c=dk?(base?['#8FD6B0','#003825','#00513A','#AAF2CB']:[m(40,'#FFFFFF'),m(35,'#000000'),m(62,'#000000'),m(18,'#FFFFFF')]):(base?['#2B6A4E','#FFFFFF','#AFF1CE','#002114']:[a,'#FFFFFF',m(24,'#FFFFFF'),m(35,'#000000')]);
+    return {motion:this.props.motion===false?'off':'on',theme:dk?'dark':'light',roles:'--pr:'+c[0]+';--op:'+c[1]+';--pc:'+c[2]+';--oc:'+c[3]+(base?'':';--sc:'+(dk?m(40,'#232826'):m(22,'#FFFFFF')))};}
+  nav(cur,here){const D='M5 13l2.5-8h9L19 13M3 15a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 16.5h.01M11 16.5h6',L='M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3';
+    const g=k=>k.map(([label,href,d,note])=>({label,href,d,note:note||'',cur:label===cur?'page':label===here?'true':'false'}));
+    return {drives:['M: Material Files','P: Family photos','T: Tax records'].map((name,i)=>({name,d:i===2?L:D,sel:String(name===here)})),
+      groups:[{name:'Drives',items:g([['All drives','Home.dc.html','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z'],['M: Material Files','Main.dc.html',D],['P: Family photos','#',D],['T: Tax records','#',L,'Locked']])},
+      {name:'This drive',items:g([['Files','Main.dc.html','M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],['Available offline','#','M12 4v11m0 0l-4-4m4 4l4-4M5 20h14'],['History','#','M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2'],['Recycle Bin','#','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13']])},
+      {name:'Protect',items:g([['Docker Hub backup','Backup.dc.html','M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5M12 20v-8m0 0l-3 3m3-3l3 3'],['Split storage','SplitStorage.dc.html','M12 3v6M12 9c0 4-7 3-7 8v3M12 9c0 4 7 3 7 8v3']])}],
+      tail:g([['Tools','Tools.dc.html','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Settings','Settings.dc.html','M4 7h10M18 7h2M14 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M4 17h2M10 17h10M6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0'],['Help','#','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01']])};}
+  renderVals(){
+    const prop=this.props.stage??'running',st=this.state.go&&this.state.from===prop?this.state.go:prop,to=go=>()=>this.setState({go,from:prop});
+    const first={empty:['Not backed up','','Never','Back up'],running:['Sending','run','Now','Pause'],done:['Up to date','ok','Today 14:08','Verify'],failed:['Stopped','bad','Yesterday 14:05','Continue']}[st];
+    const none=st==='empty';
+    return {...this.look(),...this.nav('Docker Hub backup','M: Material Files'),empty:none,running:st==='running',done:st==='done',failed:st==='failed',
+      toRun:to('running'),toEmpty:to('empty'),
+      mainGo:to('running'),
+      rows:[{name:'M: Material Files',status:first[0],k:first[1],last:first[2],act:first[3],size:'18 GB'},{name:'P: Family photos',status:none?'Not backed up':'Queued',k:'',last:'Never',act:'Back up',size:'92 GB'},{name:'T: Tax records',status:'Locked',k:'',last:none?'Never':'12 Nov 20:31',act:'Unlock',size:'3 GB'}]};
+  }
+}
+</script>
+</body>
+</html>

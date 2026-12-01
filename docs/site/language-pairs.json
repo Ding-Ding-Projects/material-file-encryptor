@@ -5,10 +5,22 @@
   "normalization": "UTF-8 with LF line endings",
   "pairs": [
     {
+      "source": "docs/features/README.md",
+      "translation": "docs/features/README.zh-HK.md",
+      "sourceSha256": "f63615ae77da71e7fbfce22fce4b45e061b911d7c98d4814070ed006a32ff4b1",
+      "translationSha256": "0f96d57ad2bd710cf774dbb984459a052239c82567f228136cf2f6c4d12ac140"
+    },
+    {
       "source": "docs/features/access-local.md",
       "translation": "docs/features/access-local.zh-HK.md",
       "sourceSha256": "a1f09a0fef43802ac8e3125fa6e76d1b550ae377f291c7851162864e68e218fa",
       "translationSha256": "c5d4cace30a8077335c01e1dbade8f0c55faddfebc9012776478ebaffdd1a11a"
+    },
+    {
+      "source": "docs/features/access/README.md",
+      "translation": "docs/features/access/README.zh-HK.md",
+      "sourceSha256": "7070dac19afaceb9ce920f6290ef42323bb52cda23bc1f079c7374060dada3d3",
+      "translationSha256": "b7622ae47f1213382355b802ed963a1aebf624d4ab70a9d70fb57c9868ce2a8c"
     },
     {
       "source": "docs/features/access/access-host.md",
@@ -29,12 +41,6 @@
       "translationSha256": "6abdae341687f055a616dc39d40efa4830e6015fe3b7af2431440ec1922b6782"
     },
     {
-      "source": "docs/features/access/README.md",
-      "translation": "docs/features/access/README.zh-HK.md",
-      "sourceSha256": "7070dac19afaceb9ce920f6290ef42323bb52cda23bc1f079c7374060dada3d3",
-      "translationSha256": "b7622ae47f1213382355b802ed963a1aebf624d4ab70a9d70fb57c9868ce2a8c"
-    },
-    {
       "source": "docs/features/access/visitor-local-access.md",
       "translation": "docs/features/access/visitor-local-access.zh-HK.md",
       "sourceSha256": "f6005a0fd5ff45ea0c19409775bee2c8537b82146bf96df150edba7438814de0",
@@ -45,6 +51,12 @@
       "translation": "docs/features/appearance-editor.zh-HK.md",
       "sourceSha256": "3536e0f2a5c05bdd753e2027d32d267257bcfa1599d0d90982481c76713467c6",
       "translationSha256": "feef96635bf197a333c3bc64ecba8929d591d9378bdfbf0a618db86f744ab9c7"
+    },
+    {
+      "source": "docs/features/appearance/README.md",
+      "translation": "docs/features/appearance/README.zh-HK.md",
+      "sourceSha256": "c0300662cc7fdd983b1388bedbd1f46de9816d94fdb3241acd81525a44949eed",
+      "translationSha256": "ff2fa474794cc360c0c2b66608f54580e87bb58006c029259954b5243e9c3b30"
     },
     {
       "source": "docs/features/appearance/image-placement.md",
@@ -59,10 +71,16 @@
       "translationSha256": "badf1330c0b1730ab173eb1dfc4a401ed45e585a30715d9ef0e7951a40f1b59d"
     },
     {
-      "source": "docs/features/appearance/README.md",
-      "translation": "docs/features/appearance/README.zh-HK.md",
-      "sourceSha256": "c0300662cc7fdd983b1388bedbd1f46de9816d94fdb3241acd81525a44949eed",
-      "translationSha256": "ff2fa474794cc360c0c2b66608f54580e87bb58006c029259954b5243e9c3b30"
+      "source": "docs/features/browser/README.md",
+      "translation": "docs/features/browser/README.zh-HK.md",
+      "sourceSha256": "5293d5cda5bb155256e65e6dd91e9097a6da450c9ffd1ab77bbde21e4cbea67d",
+      "translationSha256": "abf620f677fc1b6a75ff5478e0c9b9208022a654984dd629a3904489e81969ad"
+    },
+    {
+      "source": "docs/features/browser/action-sound-effects.md",
+      "translation": "docs/features/browser/action-sound-effects.zh-HK.md",
+      "sourceSha256": "47ec2b68771d740f539654d7cef03d2481a3f22f1e7efcc8aaab4ff849252a3c",
+      "translationSha256": "fb0c8bd984b705ec122696b814eaa689aa721a32620b756d9ccbb5e017b0d63d"
     },
     {
       "source": "docs/features/browser/external-editor.md",
@@ -77,22 +95,28 @@
       "translationSha256": "8a7d4c67952fee24664c0b72161377112f5ed2e194541ed11e0df3e8cc263e68"
     },
     {
+      "source": "docs/features/browser/live-charts.md",
+      "translation": "docs/features/browser/live-charts.zh-HK.md",
+      "sourceSha256": "4a53c08ecb42d4aa4204d1d652451a8b11dc8c49d640b91506c0fbd8811dbe0c",
+      "translationSha256": "5ecf4c97094bd3472638de93e7d998fe041d0a2bf40123b474a813e5787a9f4b"
+    },
+    {
       "source": "docs/features/browser/native-profile-summary.md",
       "translation": "docs/features/browser/native-profile-summary.zh-HK.md",
       "sourceSha256": "fba0d827135f97a5646f22b8b356b987678587806a6cab95e17fc2a58f0bb6b3",
       "translationSha256": "86c5c0839eecb03aa5cb4fcd87fb6929a8848a6e9de66f2e2bfa3cd49822f096"
     },
     {
-      "source": "docs/features/browser/README.md",
-      "translation": "docs/features/browser/README.zh-HK.md",
-      "sourceSha256": "6927af3e57700fd5ad969fc84a38485041fa39363c4b771232086cc6667aa19b",
-      "translationSha256": "8800f77c668d9a3b8255ce9296d56c04bca1b68769067f6695a3121b99269797"
-    },
-    {
       "source": "docs/features/browser/safe-note-reading.md",
       "translation": "docs/features/browser/safe-note-reading.zh-HK.md",
       "sourceSha256": "281bc51c6dfcccfda147f77e7591648faa6591c60202f849fe6afb1490d588fb",
       "translationSha256": "522e977506da83ddb12858560e814fbdd1c9ecc88ffaad440f1d143afaff6290"
+    },
+    {
+      "source": "docs/features/converter/README.md",
+      "translation": "docs/features/converter/README.zh-HK.md",
+      "sourceSha256": "9418299399fba636276075b876477d90ad38e64819416a0b470f7815a0d81f0b",
+      "translationSha256": "2cbb23cdd4b46d8947df6abc4ca823b8409234cd1dfe65156dd7eeea53a00391"
     },
     {
       "source": "docs/features/converter/archive-and-data.md",
@@ -131,16 +155,22 @@
       "translationSha256": "73080461689a59b1899dd81f6d9d07b36f582765135c7b853724be642423aca7"
     },
     {
-      "source": "docs/features/converter/README.md",
-      "translation": "docs/features/converter/README.zh-HK.md",
-      "sourceSha256": "9418299399fba636276075b876477d90ad38e64819416a0b470f7815a0d81f0b",
-      "translationSha256": "2cbb23cdd4b46d8947df6abc4ca823b8409234cd1dfe65156dd7eeea53a00391"
-    },
-    {
       "source": "docs/features/converter/spreadsheets.md",
       "translation": "docs/features/converter/spreadsheets.zh-HK.md",
       "sourceSha256": "90722a4a615423e601ef128a2e42d71e291f17b6bc312bf4391261cf655899d1",
       "translationSha256": "f0954e10ac243de68fd2a710082848e67ce16df7b7bd32106585da620dfbe557"
+    },
+    {
+      "source": "docs/features/desktop/README.md",
+      "translation": "docs/features/desktop/README.zh-HK.md",
+      "sourceSha256": "ec767991629a69e44c2b45995b98f4bcd429237dcd56d9651bf633d39719f07f",
+      "translationSha256": "f083f97d1cf7c7dce167e01ce479b916e52f5f5a39c40a72856d1d0f2b558026"
+    },
+    {
+      "source": "docs/features/desktop/install-on-path.md",
+      "translation": "docs/features/desktop/install-on-path.zh-HK.md",
+      "sourceSha256": "bfe55918946aee5d41a928d6b88d6a5881b7ffc694f59e8255e2fe9c13115299",
+      "translationSha256": "b2565607bf0e74ee71ccb40f123a4bdd2b9f32a70f410fc68323578baf60ae67"
     },
     {
       "source": "docs/features/desktop/installed-icons.md",
@@ -157,14 +187,8 @@
     {
       "source": "docs/features/desktop/package-integrity.md",
       "translation": "docs/features/desktop/package-integrity.zh-HK.md",
-      "sourceSha256": "c5f27ad62a205fd99080164ca7c5d1eaa1dd531c71d39438beba44435e67eac3",
+      "sourceSha256": "6c40612833c81b1578e73dcace019b79523325c3bac87514263ac04d65675707",
       "translationSha256": "aab75218bd38ec162dc10b58b444349ced180936becb8e7dfdcd4c2decf52d18"
-    },
-    {
-      "source": "docs/features/desktop/README.md",
-      "translation": "docs/features/desktop/README.zh-HK.md",
-      "sourceSha256": "0a738e6c7e073c38cc3737ce0af9a123c22837e5bbfde278dac8c4fa4be54b69",
-      "translationSha256": "fc66c6a23d8a48fe7262f345bf53c8380eb4d60ddeeb786b02d17e4287189d77"
     },
     {
       "source": "docs/features/desktop/renderer-interpreter-admission.md",
@@ -185,6 +209,12 @@
       "translationSha256": "6da3374a56b73447a3b1dae0ad16023ee2ca76868076cdc5195c0a62a1dd6f9c"
     },
     {
+      "source": "docs/features/interface/README.md",
+      "translation": "docs/features/interface/README.zh-HK.md",
+      "sourceSha256": "d755f9820fbca1db0d9a2597695f7eebb7904b96b6b9f52f5e4e41a45c743539",
+      "translationSha256": "a5f6aba3198a9509402b97e8c4bb1e362013bb64608fb7104c3cd0603bda5d32"
+    },
+    {
       "source": "docs/features/interface/animation-transition.md",
       "translation": "docs/features/interface/animation-transition.zh-HK.md",
       "sourceSha256": "efbed9b43d8eb0f0e95db13872505f8f49c4cce47c602f6f77b1c6fc33dfcb62",
@@ -203,6 +233,12 @@
       "translationSha256": "d71ef4bcc26ca4741e12adda5b243dac37a06b5f4442a08e12aa9f39da18224b"
     },
     {
+      "source": "docs/features/interface/clean-mess-reminder.md",
+      "translation": "docs/features/interface/clean-mess-reminder.zh-HK.md",
+      "sourceSha256": "4571f2aec71410688e93a0ec4914afd4ec47971e08a3dba710c4d9ef64f970e6",
+      "translationSha256": "59c4ad2c919db87dbaf51e83002800c056bcfe90da999509869ed87bfc939af1"
+    },
+    {
       "source": "docs/features/interface/color-picker.md",
       "translation": "docs/features/interface/color-picker.zh-HK.md",
       "sourceSha256": "e0375485d1baa0bb04a48b6c5fc5a5c86cdbb3be1ea53fda198948b9e0791c76",
@@ -213,6 +249,12 @@
       "translation": "docs/features/interface/destructive-actions.zh-HK.md",
       "sourceSha256": "65bccdf202f9adc9337d4129e0f1d59967eaf69aa95ef313a144161227c034dc",
       "translationSha256": "814e24d118b50eaf84e84de2f7e94ffb52dc3556841a865cc6fff5b01539b0fc"
+    },
+    {
+      "source": "docs/features/interface/dramatic-moments.md",
+      "translation": "docs/features/interface/dramatic-moments.zh-HK.md",
+      "sourceSha256": "376e2870ddc7905e80e8c125459b1542c5aac6c9f04172ec2a08b430bda4d511",
+      "translationSha256": "7eeab66f642fd56f15877d24aa9d6cf4b930a08683f3c3e10ce9a96aed89ce6e"
     },
     {
       "source": "docs/features/interface/font-metadata.md",
@@ -235,8 +277,8 @@
     {
       "source": "docs/features/interface/info-icon-guidance.md",
       "translation": "docs/features/interface/info-icon-guidance.zh-HK.md",
-      "sourceSha256": "e0fce3539191dfcdb8b5be995e9c941dd9b18a13ff5de6f13931e8628663c2a0",
-      "translationSha256": "2d851173d37c624f4519965901f66688445b4d55c89561e0b5640d697cd68090"
+      "sourceSha256": "ce70d442b3a6755d470e8745b827e2ca5a666e5200bedbcd5f313f3d1cbefdaa",
+      "translationSha256": "e03b5f4b31e9669fc28e40cb0b1a1d06d362dbda9f6a1fb7da76fb7cafa88347"
     },
     {
       "source": "docs/features/interface/local-personalization.md",
@@ -299,12 +341,6 @@
       "translationSha256": "7c87c7752fbb5880ad775981afdd5b284cbb1b704c34ea53f7247376c40859e9"
     },
     {
-      "source": "docs/features/interface/README.md",
-      "translation": "docs/features/interface/README.zh-HK.md",
-      "sourceSha256": "1c0fc118811822c5b1e07117c8fd61743b61bb3749516b8dcc9adbca920a3fb7",
-      "translationSha256": "8f6d4cfc3b810f00492fc7b6138b6c1f155bac55b0a6d90e865650b6636714d8"
-    },
-    {
       "source": "docs/features/interface/settings-completeness.md",
       "translation": "docs/features/interface/settings-completeness.zh-HK.md",
       "sourceSha256": "3169607dc50cb06d1a6430f8167162e7992f6ea1af3a1a39cf80cd0b54e5fde6",
@@ -315,6 +351,12 @@
       "translation": "docs/features/interface/settings-guidance.zh-HK.md",
       "sourceSha256": "44c760739960bc49e79193fd2c2bbe0182abd3ec44d9ed76e9103cdc1927c808",
       "translationSha256": "1a8b9ed617698f86a47bb74c51bc45ada2cdb40568680397a69651e103aebf44"
+    },
+    {
+      "source": "docs/features/interface/settings-quick-add.md",
+      "translation": "docs/features/interface/settings-quick-add.zh-HK.md",
+      "sourceSha256": "1976db8196ca813403054e77a3d2a55ba36cff73177fb12b0993319e0b38d270",
+      "translationSha256": "c528c5a89e64d71b52e72c8a41e237defe7a8858e8412ef4cd5f5fef6d35caf1"
     },
     {
       "source": "docs/features/interface/setup-guide.md",
@@ -383,6 +425,12 @@
       "translationSha256": "259ba86717f3a1e0391eaf2b0e205ccfd8345442d34b13f6be97a626b8bbd359"
     },
     {
+      "source": "docs/features/ollama/README.md",
+      "translation": "docs/features/ollama/README.zh-HK.md",
+      "sourceSha256": "f28ce1b5edadb610ccd7b8c6855a58d69a7fc8559ae44416adba7d477dbec8ce",
+      "translationSha256": "494a172b5b62409467ac7ea8718b57a3632989ec4a1044b799848e8166d7ac01"
+    },
+    {
       "source": "docs/features/ollama/local-models.md",
       "translation": "docs/features/ollama/local-models.zh-HK.md",
       "sourceSha256": "4ce07fe3cf48fdcafad7ec5fd64c33d5e6c52b2a9065627732ab9884d558cda0",
@@ -401,12 +449,6 @@
       "translationSha256": "8a21ddad1fcb5ab730e22e9b66e88539915bcfeeb0dfbd8a81d4a0682229960b"
     },
     {
-      "source": "docs/features/ollama/README.md",
-      "translation": "docs/features/ollama/README.zh-HK.md",
-      "sourceSha256": "f28ce1b5edadb610ccd7b8c6855a58d69a7fc8559ae44416adba7d477dbec8ce",
-      "translationSha256": "494a172b5b62409467ac7ea8718b57a3632989ec4a1044b799848e8166d7ac01"
-    },
-    {
       "source": "docs/features/ollama/regression-verification.md",
       "translation": "docs/features/ollama/regression-verification.zh-HK.md",
       "sourceSha256": "d95c36655ac0c13f4e8858934874cf0f3d0afda3e88697dc2962d248d056c5c6",
@@ -417,6 +459,12 @@
       "translation": "docs/features/ollama/release-provenance.zh-HK.md",
       "sourceSha256": "744023db1833c2869f37c31e3a10b9f981576e4dc82920e693a2307e67712f44",
       "translationSha256": "6f9f5729364ef82acb642181ddeb7a4559f23d979b7854ba838337aa9f834361"
+    },
+    {
+      "source": "docs/features/performance/README.md",
+      "translation": "docs/features/performance/README.zh-HK.md",
+      "sourceSha256": "b56659bcc271e38194074a5332b2c55916adc6a8dc269e249e6c26d856739ed9",
+      "translationSha256": "b1a09d47f04cafab73243b60099b51ba60ce3786bae365fbf2f6469f1887ee92"
     },
     {
       "source": "docs/features/performance/native-helper.md",
@@ -431,10 +479,10 @@
       "translationSha256": "d659c4a979444caea8336eab274645465e3ae8f78e5f8bf712572a2d6f1fb03c"
     },
     {
-      "source": "docs/features/performance/README.md",
-      "translation": "docs/features/performance/README.zh-HK.md",
-      "sourceSha256": "b56659bcc271e38194074a5332b2c55916adc6a8dc269e249e6c26d856739ed9",
-      "translationSha256": "b1a09d47f04cafab73243b60099b51ba60ce3786bae365fbf2f6469f1887ee92"
+      "source": "docs/features/platform/README.md",
+      "translation": "docs/features/platform/README.zh-HK.md",
+      "sourceSha256": "459eee85b3a72a6a80e50384a303b1527ef6f05c05ef83abfe92561bb7e9a871",
+      "translationSha256": "ba6e2cdb9e061922fbd4e9f31f4e6f640c1a88f7ae878d567714e63caaa946bc"
     },
     {
       "source": "docs/features/platform/current-integration.md",
@@ -479,12 +527,6 @@
       "translationSha256": "9bb3b74900f8ebae9048855837e56dd6c9721f93fd98c0857b87e12c7bf71c7a"
     },
     {
-      "source": "docs/features/platform/README.md",
-      "translation": "docs/features/platform/README.zh-HK.md",
-      "sourceSha256": "459eee85b3a72a6a80e50384a303b1527ef6f05c05ef83abfe92561bb7e9a871",
-      "translationSha256": "ba6e2cdb9e061922fbd4e9f31f4e6f640c1a88f7ae878d567714e63caaa946bc"
-    },
-    {
       "source": "docs/features/platform/renderer-runtime-identity.md",
       "translation": "docs/features/platform/renderer-runtime-identity.zh-HK.md",
       "sourceSha256": "60d1cb2149bc7641c83aa5f33611db982fdf1463b95d84b680c1b28fdaade387",
@@ -497,10 +539,10 @@
       "translationSha256": "556878b8c740d8401fb8ae75018732b042086df75d718991c120c96681dc0039"
     },
     {
-      "source": "docs/features/README.md",
-      "translation": "docs/features/README.zh-HK.md",
-      "sourceSha256": "f63615ae77da71e7fbfce22fce4b45e061b911d7c98d4814070ed006a32ff4b1",
-      "translationSha256": "0f96d57ad2bd710cf774dbb984459a052239c82567f228136cf2f6c4d12ac140"
+      "source": "docs/features/release/README.md",
+      "translation": "docs/features/release/README.zh-HK.md",
+      "sourceSha256": "f3bc91981b391a4e085195067b1b92da4137299efef16fdd0dfdb225e1ae0fbe",
+      "translationSha256": "899b55566a9dcb97e384eefa0515983967e5dfbba9559779c1608f3935665f7c"
     },
     {
       "source": "docs/features/release/installer-repair.md",
@@ -527,10 +569,16 @@
       "translationSha256": "50796531646dfd63f374681f8e160a959e5c67cee89e3fe10e01bdd17c8eff44"
     },
     {
-      "source": "docs/features/release/README.md",
-      "translation": "docs/features/release/README.zh-HK.md",
-      "sourceSha256": "30d2806993e8733540f5d0eb142b22923b5c1f3271336e50a5c2f559d332d139",
-      "translationSha256": "d426fac748cfd82d9e278135dedcd23939e7d4eb76b4753b95ed772ca636a6c6"
+      "source": "docs/features/release/update-coming-soon.md",
+      "translation": "docs/features/release/update-coming-soon.zh-HK.md",
+      "sourceSha256": "3c829658ad1eec33400c66635fa0525da41b4727663385a50bac296414dc4108",
+      "translationSha256": "b5111c05b1b952d479e30ff689ccb175fcdc01e93a5e34073203bf9185de44eb"
+    },
+    {
+      "source": "docs/features/schedules/README.md",
+      "translation": "docs/features/schedules/README.zh-HK.md",
+      "sourceSha256": "ddb818ff41b9f0d1de8af4b4c155176cef19be6af398c74f48809ea44a102778",
+      "translationSha256": "74acd1c15bacbe9da3eaa90445ed2370fc2ffb2d5f7c477059bc6070f03b277a"
     },
     {
       "source": "docs/features/schedules/customization.md",
@@ -545,10 +593,10 @@
       "translationSha256": "8dbdd530c3dc827b032fcddfa21d4689eccc161df1a157611c302723ac3cc5b2"
     },
     {
-      "source": "docs/features/schedules/README.md",
-      "translation": "docs/features/schedules/README.zh-HK.md",
-      "sourceSha256": "ddb818ff41b9f0d1de8af4b4c155176cef19be6af398c74f48809ea44a102778",
-      "translationSha256": "74acd1c15bacbe9da3eaa90445ed2370fc2ffb2d5f7c477059bc6070f03b277a"
+      "source": "docs/features/server-manager/README.md",
+      "translation": "docs/features/server-manager/README.zh-HK.md",
+      "sourceSha256": "ac81850f3718a5397892aaf756339215cc57f3d3e3af5ee8c963be9c359b31f6",
+      "translationSha256": "3bdc762dd24076bea10bfec6ea9bfe3c882afa00eeac25fce6311423cad52d2a"
     },
     {
       "source": "docs/features/server-manager/foundation.md",
@@ -575,15 +623,21 @@
       "translationSha256": "d7ea080ed90a30b70606eeb0139094f520d89089d3b0d484b5114ba8b8a89fa0"
     },
     {
-      "source": "docs/features/server-manager/README.md",
-      "translation": "docs/features/server-manager/README.zh-HK.md",
-      "sourceSha256": "ac81850f3718a5397892aaf756339215cc57f3d3e3af5ee8c963be9c359b31f6",
-      "translationSha256": "3bdc762dd24076bea10bfec6ea9bfe3c882afa00eeac25fce6311423cad52d2a"
+      "source": "docs/features/storage/README.md",
+      "translation": "docs/features/storage/README.zh-HK.md",
+      "sourceSha256": "198ae5be1d01ac3a6654259485ac4febbbebf442c8adc15814c721c7e90d9728",
+      "translationSha256": "15a8e6c2f6c12ab981322fcc2b09fe57d5a450ed57f25e5b0802ddfd51b1cded"
+    },
+    {
+      "source": "docs/features/storage/automatic-backup.md",
+      "translation": "docs/features/storage/automatic-backup.zh-HK.md",
+      "sourceSha256": "b99beeebfb13c7fd81c6d3bab98c34fa01e837abd17087b6d590882f3565c6ba",
+      "translationSha256": "887e5df6b93bb52704bdd4ea7704573333073d47e8f4fd7e4436123872000356"
     },
     {
       "source": "docs/features/storage/docker-hub-drive.md",
       "translation": "docs/features/storage/docker-hub-drive.zh-HK.md",
-      "sourceSha256": "46d8ed2ef5f39d1e43a7e17b5e3b648394e7c0006e3eaf5b52c0e6bed6e3c70b",
+      "sourceSha256": "1e51c7e8c2ea75a5f0c42ed5357ca46168f7e4ac8347a7c37ebb87c8b61da8a2",
       "translationSha256": "4d30aa0eb0b39d7f0551d910a9aee2748741682c0742c990a1270fbb11427792"
     },
     {
@@ -591,6 +645,12 @@
       "translation": "docs/features/storage/file-history-activity.zh-HK.md",
       "sourceSha256": "8e0555df41d8893e5b10c45476b26121837294385223396e4b3bd901f972840d",
       "translationSha256": "3509e795e8a0e0b403963ced9bf4f020d6eb946a8b2ddd85de8fc5dd2befca34"
+    },
+    {
+      "source": "docs/features/storage/file-hosting.md",
+      "translation": "docs/features/storage/file-hosting.zh-HK.md",
+      "sourceSha256": "d3deb76443f8ff9ba67ed8dd628d311e10fa2b49b25698832dfbbb92f86f3b2b",
+      "translationSha256": "b827a74d055590475f6a3fc3b4777527da1aac997551f1e2f079095d8c46d3ae"
     },
     {
       "source": "docs/features/storage/git-transport.md",
@@ -623,34 +683,16 @@
       "translationSha256": "f0acf7fa0f2cb719563b243bd74b84814cf3119de6817e0f580923f2b0f2bfb1"
     },
     {
-      "source": "docs/features/storage/split-storage-internals.md",
-      "translation": "docs/features/storage/split-storage-internals.zh-HK.md",
-      "sourceSha256": "31bae15c71fba83c7cbf7d14efc4500fdf528826f68de5ce979db69daf4e38b4",
-      "translationSha256": "13793f92e2c6b0c3b84b7a7917e7fe9afb8146edca8a018a44b9f79725cf01ff"
-    },
-    {
-      "source": "docs/features/storage/README.md",
-      "translation": "docs/features/storage/README.zh-HK.md",
-      "sourceSha256": "bf3a3ea312e407212f1ff47c9748145133a3562422b021acbe79d7da6982a010",
-      "translationSha256": "15a8e6c2f6c12ab981322fcc2b09fe57d5a450ed57f25e5b0802ddfd51b1cded"
-    },
-    {
-      "source": "docs/features/storage/transfer-lifecycle.md",
-      "translation": "docs/features/storage/transfer-lifecycle.zh-HK.md",
-      "sourceSha256": "9cb211ea77b0c6365bd655776d083924f5d1224cf5046449619fdda1ba9d7f6a",
-      "translationSha256": "089e13b74a9e121a291b4f8efa388e31a03bbcc64b0bf9217345c68670106a05"
-    },
-    {
-      "source": "docs/features/storage/automatic-backup.md",
-      "translation": "docs/features/storage/automatic-backup.zh-HK.md",
-      "sourceSha256": "b99beeebfb13c7fd81c6d3bab98c34fa01e837abd17087b6d590882f3565c6ba",
-      "translationSha256": "887e5df6b93bb52704bdd4ea7704573333073d47e8f4fd7e4436123872000356"
+      "source": "docs/features/storage/profile-and-save-folders.md",
+      "translation": "docs/features/storage/profile-and-save-folders.zh-HK.md",
+      "sourceSha256": "4fa52f3976bcd2ce9314550802bd9aedeac7e24abb7418fe174ba146d12d0f47",
+      "translationSha256": "11fefe3eaa24e6846a85324cf1b5ba1e5dd5672b44ebba2e36b7b3595c0ddca0"
     },
     {
       "source": "docs/features/storage/registry-sync.md",
       "translation": "docs/features/storage/registry-sync.zh-HK.md",
-      "sourceSha256": "fbcad778e104f30b058507f74e5d6bbd63d687e8928181244a35a7a7374ab0d7",
-      "translationSha256": "1d5520509780d94e85df04931f60d5e0d18ca1682619796f739de0a4776978aa"
+      "sourceSha256": "b372f4e174868ecf85bb88a9fdd64e9595a4ad2bb38114e4c4af9aba46358b5e",
+      "translationSha256": "33a76959e57e81c87103c8168210081d3e76cb59dd098bd92754b724b1b0b96b"
     },
     {
       "source": "docs/features/storage/share-via-docker-hub.md",
@@ -659,16 +701,28 @@
       "translationSha256": "93a6a155ed1fe29decca4e3e6f66fa2b82d87b31f1658792147aa2b4e454b899"
     },
     {
-      "source": "docs/features/storage/file-hosting.md",
-      "translation": "docs/features/storage/file-hosting.zh-HK.md",
-      "sourceSha256": "d3deb76443f8ff9ba67ed8dd628d311e10fa2b49b25698832dfbbb92f86f3b2b",
-      "translationSha256": "b827a74d055590475f6a3fc3b4777527da1aac997551f1e2f079095d8c46d3ae"
+      "source": "docs/features/storage/split-storage-internals.md",
+      "translation": "docs/features/storage/split-storage-internals.zh-HK.md",
+      "sourceSha256": "31bae15c71fba83c7cbf7d14efc4500fdf528826f68de5ce979db69daf4e38b4",
+      "translationSha256": "13793f92e2c6b0c3b84b7a7917e7fe9afb8146edca8a018a44b9f79725cf01ff"
     },
     {
       "source": "docs/features/storage/split-storage.md",
       "translation": "docs/features/storage/split-storage.zh-HK.md",
-      "sourceSha256": "e86c5bc6e0e7064c078e6da730dd49c54c7f88b5336e4ca511a74f8a2b1e4a80",
-      "translationSha256": "8876c440bed8aff9b8b3839f2f54817531569e0599fb6c0c160132d765a9767a"
+      "sourceSha256": "c4ff305ee89665efe918b72811f8880a2ba78119ecbdf519c12b401b4cf22042",
+      "translationSha256": "8b028a15780ec4d943839804b50b6ddedafc632279f9a94f5aa50ed4b46a72bb"
+    },
+    {
+      "source": "docs/features/storage/transfer-lifecycle.md",
+      "translation": "docs/features/storage/transfer-lifecycle.zh-HK.md",
+      "sourceSha256": "9cb211ea77b0c6365bd655776d083924f5d1224cf5046449619fdda1ba9d7f6a",
+      "translationSha256": "089e13b74a9e121a291b4f8efa388e31a03bbcc64b0bf9217345c68670106a05"
+    },
+    {
+      "source": "docs/features/surface-foundation/README.md",
+      "translation": "docs/features/surface-foundation/README.zh-HK.md",
+      "sourceSha256": "be25b2b071927fdd6837810278a2608a34bce59b5dfc8315329202779f54b7f7",
+      "translationSha256": "b88d90c73f067f2b4ad6fab49fd101076db067851c1553ff6895cabd29893b77"
     },
     {
       "source": "docs/features/surface-foundation/coverage.md",
@@ -689,12 +743,6 @@
       "translationSha256": "a2b2e9bd6d63130fc57d08898c39ec41351c0f945cd396dc4fcd2f7e6778d300"
     },
     {
-      "source": "docs/features/surface-foundation/README.md",
-      "translation": "docs/features/surface-foundation/README.zh-HK.md",
-      "sourceSha256": "be25b2b071927fdd6837810278a2608a34bce59b5dfc8315329202779f54b7f7",
-      "translationSha256": "b88d90c73f067f2b4ad6fab49fd101076db067851c1553ff6895cabd29893b77"
-    },
-    {
       "source": "docs/features/surface-foundation/updates-panel.md",
       "translation": "docs/features/surface-foundation/updates-panel.zh-HK.md",
       "sourceSha256": "fb72919c734180b7591628ff267dd54d6d83ec3019b93285df8a1092bdc6719a",
@@ -705,6 +753,12 @@
       "translation": "docs/features/surface-foundation/workflow-handoffs.zh-HK.md",
       "sourceSha256": "58632154ff0f930e23a51cdb290286808bf065e3612e9e84c95ca2b5a033325f",
       "translationSha256": "d930599e600a9acb7e916d5db8cf61675a9f36722692a33841399a945e11e2fc"
+    },
+    {
+      "source": "docs/features/workflows/README.md",
+      "translation": "docs/features/workflows/README.zh-HK.md",
+      "sourceSha256": "2273779748dba26f3b288018bc21caf9d3087f5c854f5f03e964d7796203fe64",
+      "translationSha256": "42dcc613ebef4c2cf614ba474aa4729f5ede3c0297ff8a6585d9b0eec471079a"
     },
     {
       "source": "docs/features/workflows/browser-download-handoff.md",
@@ -747,12 +801,6 @@
       "translation": "docs/features/workflows/forge-publication.zh-HK.md",
       "sourceSha256": "a3b7ba5280411b9f1ee738dbb88d65321b999cdae051eb705704d090dfa67323",
       "translationSha256": "85b8d2ab581d44f51db16fd4f668370cbc02f8f45709bfda856d79e4d4abea8e"
-    },
-    {
-      "source": "docs/features/workflows/README.md",
-      "translation": "docs/features/workflows/README.zh-HK.md",
-      "sourceSha256": "2273779748dba26f3b288018bc21caf9d3087f5c854f5f03e964d7796203fe64",
-      "translationSha256": "42dcc613ebef4c2cf614ba474aa4729f5ede3c0297ff8a6585d9b0eec471079a"
     }
   ]
 }

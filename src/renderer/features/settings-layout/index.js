@@ -1,9 +1,10 @@
 import {localized, text} from '../../../shared/surface/registry.js';
 import {SETTINGS_LAYOUT_COPY as C} from './copy.js';
 import {withIcon} from '../../icons.js';
+import {mountDataFolders} from '../data-folders/index.js';
 
 // One icon per settings category, in page order, so the category list reads like the redesign.
-const CATEGORY_ICONS = {'section-0': 'lock', 'storage-settings': 'drive', 'section-2': 'palette', 'section-3': 'sync', 'section-4': 'text', 'sound-settings': 'play', 'section-6': 'book', backup: 'cloud_upload', updates: 'update'};
+const CATEGORY_ICONS = {'section-0': 'lock', 'storage-settings': 'drive', 'section-2': 'palette', 'section-3': 'sync', 'section-4': 'text', 'sound-settings': 'play', 'section-6': 'book', backup: 'cloud_upload', updates: 'update', folders: 'folder'};
 
 /**
  * Settings as a real settings layout: a category list (with the settings search above it) and one category of dense
@@ -17,7 +18,7 @@ const CATEGORY_ICONS = {'section-0': 'lock', 'storage-settings': 'drive', 'secti
  */
 const IDLE = [30, 60, 120, 300, 600, 1800];
 const INTERVALS = [15, 30, 60, 120, 360, 720, 1440];
-export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = () => {}, getBackupStatus = async () => null, backupService = {}, embedUpdates = false} = {}) {
+export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = () => {}, getBackupStatus = async () => null, backupService = {}, embedUpdates = false, foldersService = null} = {}) {
   let backupMessage = '';
   const doc = view.ownerDocument;
   const L = key => localized(text(key, C[key] ?? key), getLanguage());
@@ -27,6 +28,9 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
   const sections = [...view.querySelectorAll(':scope > .settings-section')];
   const backup = el('div', {class: 'settings-section settings-generated', id: 'backup-settings', 'data-settings-category': 'backup'});
   const updates = el('div', {class: 'settings-section settings-generated', id: 'updates-settings', 'data-settings-category': 'updates'});
+  // Profile folder and save folder, with the history note. Present only when the main process offers folder choices.
+  const folders = el('div', {class: 'settings-section settings-generated', id: 'folders-settings', 'data-settings-category': 'folders'});
+  let foldersHandle = null;
   // The full update panel lives in this category, so there is one Updates place instead of a page and a category.
   const updatesHost = el('div', {class: 'settings-updates-panel', id: 'settings-updates-panel'});
   const nav = el('nav', {class: 'settings-categories'});
@@ -38,13 +42,14 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
   view.insertBefore(layout, header?.nextSibling || view.firstChild);
   // The settings page heading moves into the content column, above the selected category.
   const categoryTitle = el('h2', {class: 'settings-category-title'});
-  content.append(categoryTitle, ...sections, backup, updates);
+  content.append(categoryTitle, ...sections, folders, backup, updates);
   if (header) header.classList.add('settings-page-header');
   sections.forEach((section, index) => { if (!section.dataset.settingsCategory) section.dataset.settingsCategory = section.id || `section-${index}`; });
 
   let active = sections[0]?.dataset.settingsCategory || 'backup', searching = false, status = null;
   const categories = () => [
     ...sections.map(section => ({id: section.dataset.settingsCategory, label: section.querySelector('h2')?.textContent?.trim() || section.id})),
+    ...(foldersService ? [{id: 'folders', label: L('Folders')}] : []),
     {id: 'backup', label: L('Backup')}, {id: 'updates', label: L('Updates')}
   ];
   // Personalization and Local access are pages of their own, reached from the tree under Settings, so they are not
@@ -77,8 +82,8 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
     node.addEventListener('change', () => { const raw = node.value; void change({[key]: typeof value === 'number' ? Number(raw) : raw}); });
     return node;
   }
-  const minutes = count => count < 60 ? L('{count} minutes').replace('{count}', count) : count === 60 ? L('1 hour') : count % 1440 === 0 ? (count === 1440 ? L('1 day') : L('{count} days').replace('{count}', count / 1440)) : L('{count} hours').replace('{count}', count / 60);
-  const seconds = count => count < 60 ? L('{count} seconds after the drive goes idle').replace('{count}', count) : count === 60 ? L('1 minute after the drive goes idle') : L('{count} minutes after the drive goes idle').replace('{count}', count / 60);
+  const minutes = count => count < 60 ? L('{count} minutes').replaceAll('{count}', count) : count === 60 ? L('1 hour') : count % 1440 === 0 ? (count === 1440 ? L('1 day') : L('{count} days').replaceAll('{count}', count / 1440)) : L('{count} hours').replaceAll('{count}', count / 60);
+  const seconds = count => count < 60 ? L('{count} seconds after the drive goes idle').replaceAll('{count}', count) : count === 60 ? L('1 minute after the drive goes idle') : L('{count} minutes after the drive goes idle').replaceAll('{count}', count / 60);
   function retentionFields(settings, disabled) {
     const wrap = el('div', {class: 'setting-inline retention-fields'});
     const field = (key, label, min, max) => {
@@ -86,7 +91,7 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
       input.value = String(settings.retention[key]); input.disabled = disabled;
       input.addEventListener('change', () => {
         const next = Number(input.value);
-        if (!Number.isInteger(next) || next < min || next > max) { backupMessage = L('Enter a whole number from {min} to {max}.').replace('{min}', min).replace('{max}', max); renderBackup(); apply(); return; }
+        if (!Number.isInteger(next) || next < min || next > max) { backupMessage = L('Enter a whole number from {min} to {max}.').replaceAll('{min}', min).replaceAll('{max}', max); renderBackup(); apply(); return; }
         void change({retention: {...settings.retention, [key]: next}});
       });
       return input;
@@ -94,7 +99,7 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
     const total = settings.retention.keepLatest + settings.retention.keepDaily + settings.retention.keepWeekly;
     wrap.append(el('span', {text: L('Latest')}), field('keepLatest', L('Latest snapshots to keep'), 1, 100), el('span', {text: L('· 1 per day for')}), field('keepDaily', L('Days to keep one snapshot per day'), 0, 60),
       el('span', {text: L('days · 1 per week for')}), field('keepWeekly', L('Weeks to keep one snapshot per week'), 0, 104), el('span', {text: L('weeks')}),
-      el('span', {class: 'chip', text: L('{count} max per drive').replace('{count}', total)}));
+      el('span', {class: 'chip', text: L('{count} max per drive').replaceAll('{count}', total)}));
     return wrap;
   }
   function renderBackup() {
@@ -153,7 +158,7 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
     }));
   }
   function apply() {
-    const all = [...sections, backup, updates];
+    const all = [...sections, folders, backup, updates];
     for (const section of all) section.classList.toggle('settings-category-hidden', !searching && section.dataset.settingsCategory !== active);
     const current = categories().find(category => category.id === active);
     categoryTitle.textContent = searching ? L('Search results') : current?.label || '';
@@ -162,9 +167,12 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
   }
   // The backup status changes while the app runs (sign-in, the notice, every backup), so opening Backup reads it again.
   function refreshBackup() { return Promise.resolve().then(getBackupStatus).then(value => { if (value) { status = value; renderBackup(); apply(); } }, () => {}); }
-  function select(id) { active = id; apply(); content.scrollTop = 0; if (id === 'backup') void refreshBackup(); }
+  function select(id) { active = id; apply(); content.scrollTop = 0; if (id === 'backup') void refreshBackup(); if (id === 'folders') void foldersHandle?.refresh(); }
   search?.addEventListener('search-change', () => { searching = Boolean(search.query); apply(); });
-  function render() { renderBackup(); renderUpdates(); renderNav(); apply(); }
+  function render() {
+    if (foldersService) { if (!foldersHandle) foldersHandle = mountDataFolders(folders, {service: foldersService, getLanguage}); else foldersHandle.setLanguage(); } else folders.hidden = true;
+    renderBackup(); renderUpdates(); renderNav(); apply();
+  }
   render();
   void refreshBackup();
   return {setLanguage: render, select, updatesHost, destroy() { layout.remove(); }};

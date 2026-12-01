@@ -19,7 +19,15 @@ export const MOTION_KINDS = Object.freeze([
   {id: 'tab', name: 'Tab changes', yue: '分頁切換', duration: 300, delay: 0, stagger: 0, easing: 'emphasized', distance: 16, scale: 1},
   {id: 'hover', name: 'Hover lift', yue: '懸停浮起', duration: 220, delay: 0, stagger: 0, easing: 'standard', distance: 2, scale: 1.01},
   {id: 'unlock', name: 'Unlock burst', yue: '解鎖爆發', duration: 900, delay: 0, stagger: 40, easing: 'emphasized', distance: 8, scale: 3},
-  {id: 'takeover', name: 'Installation takeover', yue: '安裝全螢幕提示', duration: 640, delay: 0, stagger: 60, easing: 'emphasized', distance: 32, scale: 0.9}
+  {id: 'takeover', name: 'Installation takeover', yue: '安裝全螢幕提示', duration: 640, delay: 0, stagger: 60, easing: 'emphasized', distance: 32, scale: 0.9},
+  // Dramatic moments: the action stage that plays short animations for real actions (group "moments").
+  {id: 'moment-unlock', group: 'moments', name: 'Unlock stage', yue: '解鎖舞台', duration: 1900, delay: 0, stagger: 40, easing: 'emphasized', distance: 120, scale: 1},
+  {id: 'moment-lock', group: 'moments', name: 'Lock stage', yue: '上鎖舞台', duration: 1500, delay: 0, stagger: 30, easing: 'emphasized', distance: 110, scale: 1},
+  {id: 'moment-create', group: 'moments', name: 'Create stage', yue: '建立舞台', duration: 1900, delay: 0, stagger: 40, easing: 'spring', distance: 100, scale: 0.6},
+  {id: 'moment-backup', group: 'moments', name: 'Backup stage', yue: '備份舞台', duration: 1500, delay: 0, stagger: 25, easing: 'emphasized', distance: 120, scale: 1},
+  {id: 'moment-restore', group: 'moments', name: 'Restore stage', yue: '還原舞台', duration: 1600, delay: 0, stagger: 30, easing: 'emphasized', distance: 110, scale: 1},
+  {id: 'moment-delete', group: 'moments', name: 'Delete stage', yue: '刪除舞台', duration: 1100, delay: 0, stagger: 25, easing: 'emphasized', distance: 140, scale: 0.2},
+  {id: 'moment-alarm', group: 'moments', name: 'Alarm stage', yue: '警報舞台', duration: 480, delay: 0, stagger: 0, easing: 'standard', distance: 10, scale: 1}
 ]);
 
 export const MOTION_FIELDS = Object.freeze([
@@ -249,6 +257,10 @@ export function previewKeyframes(kindId, values) {
     case 'progress': return [{transform: 'translateX(-60%)'}, {transform: 'translateX(60%)'}];
     case 'pulse': return [{transform: 'scale(1)', opacity: 1}, {transform: `scale(${s})`, opacity: 0.4}];
     case 'hover': return [{transform: 'none'}, {transform: `translateY(-${d}px) scale(${s})`}];
+    case 'moment-unlock': case 'moment-lock': case 'moment-restore': return [{transform: 'scale(.4) rotate(-30deg)', opacity: 0.4}, {transform: 'scale(1) rotate(0)', opacity: 1}];
+    case 'moment-create': case 'moment-backup': return [{transform: `scale(${Math.min(s, 1)}) translateY(${Math.round(d / 8)}px)`, opacity: 0.3}, {transform: 'none', opacity: 1}];
+    case 'moment-delete': return [{transform: 'none', opacity: 1}, {transform: `scale(${s}) translateY(${Math.round(d / 4)}px)`, opacity: 0.2}];
+    case 'moment-alarm': return [{transform: 'translateX(-4px)'}, {transform: 'translateX(4px)'}];
     case 'unlock': return [{transform: 'scale(.5)', opacity: 0.8}, {transform: `scale(${s})`, opacity: 0}];
     default: return [{opacity: 0, transform: `translateY(${d}px) scale(${s})`}, {opacity: 1, transform: 'none'}];
   }

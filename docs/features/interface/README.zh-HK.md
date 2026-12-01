@@ -7,6 +7,7 @@
 - [元素外觀同標誌自訂](appearance-editor.md)
 - [本機個人用語](personal-vocabulary.md)
 - [現代介面同可清除欄位](modern-fields.md)
+- [戲劇化動畫](dramatic-moments.zh-HK.md)：為真實磁碟操作播放短動畫，同埋會留低嘅失敗警報。
 - [啟動註冊讀回](startup-registration.md)
 - [共用導覽、搜尋同通知基礎](../surface-foundation/README.md)
 - [本機驗證同存取設定](../access/local-access.md)
@@ -65,3 +66,6 @@
 - [資訊圖示](info-icon-guidance.zh-HK.md)
 
 - [設定指南](setup-guide.zh-HK.md)
+
+- [執嘢提醒](clean-mess-reminder.zh-HK.md)
+- [設定指引旁邊嘅快速輸入](settings-quick-add.zh-HK.md)

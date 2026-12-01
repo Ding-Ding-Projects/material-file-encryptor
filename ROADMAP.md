@@ -1,3 +1,43 @@
+## Living vault redesign, 2026-12-01
+
+- [x] A picture for every drive, drawn from its storage folder, on cards, tabs, the drawer and the page header.
+- [x] Home as drive cards and live panels, drawn empty scenes, expressive shapes and spring motion, with a still state for reduced motion.
+- [x] Drive search in the navigation drawer, with the regular expression builder, checked in a development run with one real drive and with fourteen test rows.
+- [ ] Drive search checked in a packaged build with several real drives, in Cantonese and with touch.
+- [ ] Dramatic moments for unlock, lock, create, back up, split, restore, delete and undo: built and tested, not checked in a packaged build. The failure alarm has no trigger yet (in progress).
+- [ ] The remaining pages brought to the design boards: storage, split storage, history, tools, converter, file details and dialogs.
+- [ ] The redesign captured and checked in a packaged build, in light theme, with several drives and an unlocked drive.
+
+## Clear layouts, 2026-12-01
+
+- [x] One visible header with a title and purpose on every page, in English, Cantonese and both.
+- [x] Drawer grouped by task, labels wrap, Split storage reachable from it, version line in its own footer.
+- [x] One drive picker per width: tabs and drawer when wide, the switcher when narrow.
+- [x] Window buttons reachable at 360 px; History, Recycle Bin, Home drives and Local tools become cards when narrow.
+- [x] Dark theme warning text readable; bilingual text fills every placeholder.
+- [x] Layout probe over 15 pages, 4 window sizes, English and bilingual, on a hidden desktop in development mode.
+- [ ] The same probe in the packaged app, in light theme, in Cantonese only, and at 125, 150 and 200 percent scale.
+- [ ] Drive cards with banners, backup lane, share sliders, tool cards and header actions from the design boards.
+- [ ] Remove the remaining duplicate titles inside feature panels such as Split storage.
+
+## Required features without an inventory row, 2026-12-01
+
+Ten required features had no row in `contracts/feature-delivery.json`. Nothing here is claimed before it is verified in a built app.
+
+- [ ] Reminder "Did you clean the mess yet?" (in progress).
+- [ ] Update coming soon, with detailed progress (in progress).
+- [ ] Quick add beside every Settings pointer (in progress).
+- [ ] Choose the profile folder and the save folder (in progress).
+- [ ] The installer puts the command on PATH (in progress).
+- [ ] Layout matrix for every built surface: a development-mode probe exists, the packaged matrix does not.
+- [ ] First account becomes the owner: not assessed for the hosted file server.
+- [ ] Docked workspaces on the private docking component: blocked, because this repository is public and the component's source is private. Needs an owner decision.
+- [ ] One rich text editor for every rich text box: no rich text box was found in the desktop renderer; the other surfaces are not assessed.
+- [ ] One-command setup for the hosted server: not assessed.
+- [x] Extension action sounds and activity chart built and tested with fakes.
+- [ ] Extension action sounds and chart verified in an installed extension.
+- [ ] Re-assess the inventory's source baseline so new rows and references can be bound; two surface-registry tests were already failing on main because new articles are not registered.
+
 ## Cheap LFS storage location, 2026-12-01
 
 - [x] Cheap LFS (GitHub release files) as a Split storage share or mirror, with a 1.5 GB limit per file enforced before upload and in the planner.

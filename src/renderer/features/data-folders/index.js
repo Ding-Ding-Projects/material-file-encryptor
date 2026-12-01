@@ -1,0 +1,137 @@
+import {localized, text} from '../../../shared/surface/registry.js';
+import {DATA_FOLDERS_COPY as C, CODE_KEYS} from './copy.js';
+
+/**
+ * Folder rows for the Settings page: the profile folder and the save folder. Every control is a real Material
+ * control. The main process re-checks every rule; this file only shows the current state, asks the person to choose a
+ * folder with the native picker, shows the refusal in plain words, and never claims a change it did not receive.
+ */
+const MODES = [['move', 'Move it (the old folder is kept until you remove it)'], ['copy', 'Copy it (the old folder stays as it is)'], ['fresh', 'Start fresh in the new folder']];
+
+export function mountDataFolders(section, {service = {}, getLanguage = () => 'en'} = {}) {
+  const doc = section.ownerDocument;
+  const L = key => localized(text(key, C[key] ?? key), getLanguage());
+  const el = (tag, props = {}, children = []) => { const node = doc.createElement(tag); for (const [key, value] of Object.entries(props)) { if (key === 'text') node.textContent = value; else if (key === 'class') node.className = value; else node.setAttribute(key, value); } node.append(...children); return node; };
+  const codeText = result => L(CODE_KEYS[result?.code] || 'That folder cannot be used.');
+  let status = null, loadFailed = false;
+  const messages = {profile: '', save: '', old: ''};
+  const draft = {profile: null, save: null};
+  const withHelp = (node, description) => { if (description) { node.setAttribute('data-help-text', description); node.setAttribute('aria-description', description); } return node; };
+
+  function row(label, description, control) {
+    const copy = el('div', {class: 'setting-copy'}, [el('span', {class: 'setting-label', text: label})]);
+    if (description) copy.append(el('span', {class: 'setting-description', text: description}));
+    return el('div', {class: 'setting-row v2-setting-row'}, [copy, el('div', {class: 'setting-control'}, [control])]);
+  }
+  const button = (kind, label, id, handler, disabled = false) => {
+    const node = el(kind, {type: 'button', id, 'aria-label': label}, [el('span', {text: label})]);
+    node.disabled = disabled; node.addEventListener('click', handler); return node;
+  };
+  const live = which => el('p', {class: 'setting-description', role: 'status', 'aria-live': 'polite', id: `settings-folders-${which}-message`, text: messages[which]});
+
+  async function refresh() {
+    try { status = await service.dataFoldersStatus(); loadFailed = false; } catch { status = null; loadFailed = true; }
+    render();
+  }
+
+  async function choose(which) {
+    messages[which] = '';
+    try {
+      const picked = await service.dataFoldersChoose(which);
+      if (!picked?.picked) { render(); return; }
+      if (!picked.validation?.ok) { draft[which] = null; messages[which] = codeText(picked.validation); render(); return; }
+      draft[which] = {path: picked.validation.path, mode: 'move'};
+    } catch { messages[which] = L('The folder could not be changed.'); }
+    render();
+    doc.getElementById(`settings-folders-${which}-apply`)?.focus?.();
+  }
+
+  async function apply(which) {
+    const pending = draft[which];
+    if (!pending) return;
+    try {
+      const result = await service.dataFoldersSet(which, pending.path, pending.mode);
+      if (!result?.ok) { messages[which] = codeText(result) === L('That folder cannot be used.') && result?.message ? result.message : codeText(result); }
+      else { draft[which] = null; messages[which] = result.restartRequired ? L('Restart needed') : L('Applied.'); }
+    } catch { messages[which] = L('The folder could not be changed.'); }
+    await refresh();
+  }
+
+  async function reset(which) {
+    try {
+      const result = await service.dataFoldersReset(which);
+      messages[which] = !result?.ok ? codeText(result) : result.unchanged ? L('Nothing to change.') : result.restartRequired ? L('Restart needed') : L('Reset.');
+      draft[which] = null;
+    } catch { messages[which] = L('The folder could not be changed.'); }
+    await refresh();
+  }
+
+  function modeSelect(which) {
+    const select = withHelp(el('md-outlined-select', {'aria-label': L('What should happen to the existing data?'), id: `settings-folders-${which}-mode`}), L('What should happen to the existing data?'));
+    for (const [value, label] of MODES) { const option = el('md-select-option', {value}, [el('div', {slot: 'headline', text: L(label)})]); option.selected = value === draft[which].mode; select.append(option); }
+    select.addEventListener('change', () => { draft[which].mode = select.value; });
+    return select;
+  }
+
+  function folderRow(which, label, description) {
+    const info = status?.[which];
+    const current = el('code', {class: 'setting-value', id: `settings-folders-${which}-current`, text: info?.current || '-'});
+    const standard = el('span', {class: 'setting-description', text: `${L('Default folder')}: ${info?.default || '-'}`});
+    const actions = el('div', {class: 'setting-inline'}, [
+      button('md-outlined-button', L('Choose folder…'), `settings-folders-${which}-choose`, () => void choose(which), !status),
+      button('md-text-button', L('Reset to default'), `settings-folders-${which}-reset`, () => void reset(which), !status || (!info?.custom && !info?.pending)),
+    ]);
+    const parts = [el('div', {class: 'setting-inline'}, [el('span', {text: `${L('Current folder')}: `}), current]), standard, actions];
+    if (draft[which]) {
+      parts.push(el('div', {class: 'setting-inline'}, [el('span', {text: `${L('The new folder')}: `}), el('code', {class: 'setting-value', text: draft[which].path})]));
+      if (which === 'save' ? info?.custom : true) parts.push(modeSelect(which));
+      parts.push(el('div', {class: 'setting-inline'}, [button('md-filled-button', L('Apply'), `settings-folders-${which}-apply`, () => void apply(which)), button('md-text-button', L('Cancel'), `settings-folders-${which}-cancel`, () => { draft[which] = null; render(); })]));
+    }
+    if (which === 'profile' && info?.pending) {
+      parts.push(el('p', {class: 'setting-description', role: 'status', text: L('Waiting for restart: {path}').replaceAll('{path}', info.pending.to)}),
+        el('p', {class: 'setting-description', text: L('The change is saved. Restart the application to apply it: the data is copied and checked before the new folder is used, and the old folder stays live if anything goes wrong.')}),
+        el('div', {class: 'setting-inline'}, [button('md-outlined-button', L('Cancel the pending change'), 'settings-folders-profile-cancel-pending', async () => { try { await service.dataFoldersCancelPending(); } catch { /* shown by the next refresh */ } await refresh(); }),
+          button('md-text-button', L('Quit now'), 'settings-folders-profile-quit', () => void service.quit?.())]));
+    }
+    parts.push(live(which));
+    return row(label, description, el('div', {class: 'setting-stack'}, parts));
+  }
+
+  function historyRow() {
+    const profile = status?.history?.profile;
+    let line = L('No history has been saved yet.');
+    if (profile?.lastOk === false) line = L('History could not be saved ({reason}). Your files are not affected.').replaceAll('{reason}', profile.lastError || '');
+    else if (profile?.lastAt) line = L('Last history save: {time}').replaceAll('{time}', new Date(profile.lastAt).toLocaleTimeString(getLanguage() === 'yue' ? 'zh-HK' : 'en-GB', {hour12: false}));
+    else if (profile?.pending) line = L('History saving is waiting for a quiet moment.');
+    return row(L('History'), L('Changes are recorded on this computer only. Nothing is sent anywhere.'), el('span', {class: 'setting-value', id: 'settings-folders-history', role: 'status', 'aria-live': 'polite', text: line}));
+  }
+
+  function oldRow() {
+    const removable = status?.removable;
+    const last = status?.lastResult;
+    const parts = [];
+    if (last && last.ok === false) parts.push(el('p', {class: 'setting-description', role: 'alert', text: L('The last folder change did not finish: {message}').replaceAll('{message}', last.message || last.code)}));
+    if (removable) {
+      parts.push(el('div', {class: 'setting-inline'}, [el('code', {class: 'setting-value', text: removable.path}),
+        button('md-outlined-button', L('Remove the old folder'), 'settings-folders-remove-old', async () => {
+          try { const result = await service.dataFoldersRemoveOld(); messages.old = result?.ok ? L('The old folder was removed.') : (CODE_KEYS[result?.code] ? codeText(result) : result?.message || L('The folder could not be changed.')); } catch { messages.old = L('The folder could not be changed.'); }
+          await refresh();
+        })]));
+    }
+    parts.push(el('p', {class: 'setting-description', role: 'status', 'aria-live': 'polite', id: 'settings-folders-old-message', text: messages.old}));
+    return parts.length > 1 || removable || last?.ok === false ? row(L('Old folder'), removable ? L('The old folder is still on your computer. Remove it only after you have checked that the new folder has everything.') : '', el('div', {class: 'setting-stack'}, parts)) : null;
+  }
+
+  function render() {
+    const rows = [el('h2', {text: L('Folders')})];
+    if (loadFailed) rows.push(el('p', {class: 'setting-description', role: 'alert', text: L('Folder choices are not available in this build.')}));
+    rows.push(folderRow('profile', L('Profile folder'), L('Where this application keeps its settings and its own data. Changing it takes effect the next time the application starts.')),
+      folderRow('save', L('Save folder'), L('The folder that save windows open in first, for files this application exports. It does not move files you already saved.')), historyRow());
+    const old = oldRow(); if (old) rows.push(old);
+    section.replaceChildren(...rows);
+  }
+
+  render();
+  void refresh();
+  return {setLanguage: render, refresh, destroy() { section.replaceChildren(); }};
+}

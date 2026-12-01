@@ -37,6 +37,8 @@ export function normalizeSplitStatus(raw) {
   })).filter(row => row.id);
   const plan = raw.plan && typeof raw.plan === 'object' ? raw.plan : {};
   const job = raw.job && typeof raw.job === 'object' ? {
+    // A finished job stays in the manifest for its result; only a job that is still running blocks the page.
+    active: typeof raw.job.running === 'boolean' ? raw.job.running : !['', 'idle', 'done', 'stopped'].includes(text(raw.job.phase, 24)),
     phase: text(raw.job.phase, 24), completedParts: Math.floor(nonNegative(raw.job.completedParts)), totalParts: Math.floor(nonNegative(raw.job.totalParts)),
     completedBytes: nonNegative(raw.job.completedBytes), totalBytes: nonNegative(raw.job.totalBytes), currentLocation: text(raw.job.currentLocation, 80)
   } : null;

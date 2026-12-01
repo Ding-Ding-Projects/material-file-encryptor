@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Narrow window</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}body{margin:0}
+.app{--sf:#F7FAF7;--lo:#F1F4F1;--ct:#EBEFEB;--hi:#E6E9E6;--on:#191C1B;--ov:#404944;--ol:#707973;--ln:#C0C9C3;--card:#FFFFFF;--sc:#CFE9D9;--os:#0B1F15;--tc:#C1E8FB;--ot:#001F2A;--er:#BA1A1A;--ec:#FFDAD6;--oe:#410002;--wc:#FFE0B8;--ow:#3D2500;position:relative;height:100vh;min-height:480px;display:flex;flex-direction:column;overflow:hidden;background:var(--sf);color:var(--on);font:14px/1.45 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.app[data-theme=dark]{--sf:#101413;--lo:#181D1B;--ct:#1C211F;--hi:#272B29;--on:#E0E3E0;--ov:#C0C9C3;--ol:#8A938D;--ln:#404944;--card:#1C211F;--sc:#354B40;--os:#CFE9D9;--tc:#234C5D;--ot:#C1E8FB;--er:#FFB4AB;--ec:#93000A;--oe:#FFDAD6;--wc:#5A3B00;--ow:#FFDDB0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--pr)}
+h1,h2,p{margin:0}h1{font-size:22px;line-height:1.25;font-weight:600}h2{font-size:16px;font-weight:600}
+.mu{color:var(--ov)}.sm{font-size:12px}.num{font-variant-numeric:tabular-nums}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:1px solid var(--ol);border-radius:999px;background:transparent;color:var(--pr);font-weight:500;text-decoration:none;transition:background .15s,transform .15s}
+.b:hover{background:color-mix(in srgb,var(--pr) 12%,transparent)}.b:active{transform:scale(.97)}.b.p{border-color:transparent;background:var(--pr);color:var(--op)}
+.ib{display:grid;place-items:center;width:48px;height:48px;flex:none;padding:0;border:0;border-radius:999px;background:transparent;transition:background .15s}.ib:hover,.nl:hover{background:color-mix(in srgb,var(--on) 9%,transparent)}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.bar{display:flex;align-items:center;height:48px;flex:none;position:relative;z-index:3;background:var(--sf)}
+.sw{display:flex;align-items:center;gap:4px;flex:1 1 0;min-width:0;min-height:48px;padding:0 4px;border:0;background:transparent;color:var(--pr);font-weight:600;text-align:left}.sw span{min-width:0}
+.win{display:flex;align-self:stretch;flex:none}.win button{width:40px;padding:0;border:0;background:transparent;display:grid;place-items:center;transition:background .15s}.win button:hover{background:var(--hi)}.win button:last-child:hover{background:#BA1A1A;color:#FFFFFF}
+.page{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;overflow:auto;padding:16px;background:var(--lo);border-radius:24px 24px 0 0}
+.hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.hd>div{flex:1 1 150px;min-width:0}.hd p{color:var(--ov);margin-top:2px}.acts{display:flex;flex-wrap:wrap;gap:8px}
+.field{display:flex;align-items:center;gap:8px;flex:none;height:48px;padding:0 4px 0 16px;border:1px solid var(--ol);border-radius:999px;color:var(--ov);background:var(--card)}.field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--on)}.field:focus-within{border-color:var(--pr);box-shadow:inset 0 0 0 1px var(--pr)}
+.rx{min-width:40px;height:40px;padding:0 8px;border:0;border-radius:999px;background:transparent;font-family:Consolas,monospace;font-weight:700}.rx[aria-pressed=true]{background:var(--sc);color:var(--os)}
+.list{display:flex;flex-direction:column;gap:8px}
+.fc{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;min-height:68px;padding:10px 14px 10px 12px;border:1px solid var(--ln);border-radius:16px;background:var(--card);text-align:left;transition:transform .15s,border-color .15s}.fc:hover{border-color:var(--pr)}.fc:active{transform:scale(.98)}
+.fi{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--pc);color:var(--oc)}.fc b{font-weight:600;overflow-wrap:anywhere}.fc .tx{display:flex;flex-direction:column;min-width:0}
+.chip{display:inline-flex;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:600;background:var(--hi);color:var(--on);white-space:nowrap}.chip[data-k=ok]{background:var(--sc);color:var(--os)}.chip[data-k=run]{background:var(--tc);color:var(--ot)}.chip[data-k=warn]{background:var(--wc);color:var(--ow)}
+.st{display:flex;flex-wrap:wrap;gap:2px 14px;flex:none;padding:6px 16px;font-size:12px;color:var(--ov)}
+.scrim{position:absolute;inset:48px 0 0;z-index:1;width:100%;padding:0;border:0;background:rgba(0,0,0,.52);animation:fade .25s both;cursor:default}
+.drawer{position:absolute;z-index:2;top:48px;left:0;bottom:0;width:86%;display:flex;flex-direction:column;background:var(--sf);border-radius:0 24px 24px 0;box-shadow:8px 0 32px rgba(0,0,0,.4);animation:slide .34s cubic-bezier(.05,.7,.1,1) both}
+.links{flex:1;min-height:0;overflow:auto;padding:8px 12px}
+.new{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 18px;border:0;border-radius:16px;background:var(--pc);color:var(--oc);font-weight:600}
+.gh{margin:6px 14px 0;font-size:12px;font-weight:600;color:var(--ov)}
+.nl{display:flex;align-items:center;gap:12px;min-height:38px;padding:4px 14px;border-radius:999px;color:var(--on);text-decoration:none;transition:background .15s;animation:rise .3s cubic-bezier(.05,.7,.1,1) both}.nl span:nth-of-type(1){flex:1;min-width:0;overflow-wrap:anywhere}.nl[aria-current=page]{background:var(--sc);color:var(--os);font-weight:600}.nl[aria-current=true]{box-shadow:inset 0 0 0 1px var(--ln)}
+.hr{height:1px;margin:5px 14px;border:0;background:var(--ln)}.ver{flex:none;padding:10px 26px;border-top:1px solid var(--ln);font-size:12px;color:var(--ov)}
+.sheet{position:absolute;z-index:2;left:0;right:0;bottom:0;max-height:78%;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:10px 16px 20px;background:var(--ct);border-radius:28px 28px 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.4);animation:up .38s cubic-bezier(.05,.7,.1,1) both}
+.grab{width:36px;height:4px;margin:0 auto;border-radius:2px;background:var(--ol)}
+.cells{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px}.kv span:nth-child(even){text-align:right;overflow-wrap:anywhere}
+.in{animation:rise .42s cubic-bezier(.05,.7,.1,1) both}.d1{animation-delay:.06s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes cell{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+[data-motion=off] *,[data-motion=off]{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="app" data-motion="{{motion}}" data-theme="{{theme}}" style="{{roles}}" onKeyDown="{{keys}}">
+<header class="bar">
+<button type="button" class="ib" aria-label="{{menuLabel}}" aria-expanded="{{menuOpen}}" onClick="{{menu}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{menuIcon}}"></path></svg></button>
+<button type="button" class="sw" aria-label="Switch drive, now M: Material Files"><span>M: drive</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg></button>
+<button type="button" class="ib" aria-label="Notifications"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 21h4"></path></svg></button>
+<div class="win"><button type="button" aria-label="Minimise"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10"></path></svg></button><button type="button" aria-label="Maximise"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"></rect></svg></button><button type="button" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></div>
+</header>
+<main class="page">
+<div class="hd in"><div><h1>Files</h1><p>What is in M: Material Files.</p></div><button type="button" class="b p"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6m0 0L7 11m5-5l5 5"></path></svg>Add files</button></div>
+<div class="field in d1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg><input type="search" aria-label="Search this folder" placeholder="Search this folder" value="{{q}}" onInput="{{setQ}}"><button type="button" class="rx" aria-label="Use a regular expression" aria-pressed="{{rx}}" onClick="{{flipRx}}">.*</button></div>
+<div class="list"><sc-for list="{{files}}" as="f" hint-placeholder-count="6"><button type="button" class="fc" style="{{f.anim}}" onClick="{{f.pick}}"><span class="fi" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="{{f.d}}"></path></svg></span><span class="tx"><b>{{f.name}}</b><span class="sm mu num">{{f.meta}}</span></span><span class="chip" data-k="{{f.k}}">{{f.status}}</span></button></sc-for>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}"><p class="mu">Nothing in this folder matches.</p></sc-if></div>
+</main>
+<footer class="st"><span>Unlocked, mounted as M:</span><span>Language: English</span></footer>
+<sc-if value="{{drawer}}" hint-placeholder-val="{{false}}"><button type="button" class="scrim" aria-label="Close menu" onClick="{{close}}"></button><nav class="drawer" aria-label="Main"><div class="links"><button type="button" class="new"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New drive</button>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><p class="gh">{{g.name}}</p><sc-for list="{{g.items}}" as="n" hint-placeholder-count="4"><a class="nl" href="{{n.href}}" aria-current="{{n.cur}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span><span class="sm">{{n.note}}</span></a></sc-for></sc-for>
+<hr class="hr"><sc-for list="{{tail}}" as="n" hint-placeholder-count="3"><a class="nl" href="{{n.href}}" aria-current="{{n.cur}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span></a></sc-for></div><p class="ver">Version 0.0.0 (example)</p></nav></sc-if>
+<sc-if value="{{details}}" hint-placeholder-val="{{false}}"><button type="button" class="scrim" aria-label="Close details" onClick="{{close}}"></button><section class="sheet" role="dialog" aria-label="File details"><span class="grab" aria-hidden="true"></span><div class="hd"><div><h2 style="overflow-wrap:anywhere">{{sel.name}}</h2><p>{{sel.meta}}</p></div><button type="button" class="ib" aria-label="Close details" onClick="{{close}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></div><div class="acts"><button type="button" class="b p">Open</button><button type="button" class="b">Keep offline</button><button type="button" class="b">History</button><button type="button" class="b">Rename</button><button type="button" class="b">Move to Recycle Bin</button></div><div><p style="font-weight:600;margin-bottom:8px">Encrypted parts</p><div class="cells" role="img" aria-label="{{partText}}"><sc-for list="{{cells}}" as="c" hint-placeholder-count="24"><span style="{{c.s}}"></span></sc-for></div><p class="sm mu" style="margin-top:8px">{{partText}}</p></div><div class="kv"><span class="mu">Status</span><span>{{sel.status}}</span><span class="mu">Stored in</span><span>Main folder, USB backup</span><span class="mu">Backup</span><span>Today 14:08</span></div></section></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2B6A4E","options":["#2B6A4E","#00639B","#8B4A00","#8E4585"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"stage":{"editor":"enum","options":["files","drawer","details"],"default":"files","section":"Stage"},"$preview":{"width":360,"height":780}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={go:'',from:'',file:1,q:'',rx:false};}
+  look(){const a=this.props.accent??'#2B6A4E',dk=this.props.dark!==false,base=a.toUpperCase()==='#2B6A4E',m=(n,w)=>'color-mix(in oklab,'+a+' '+n+'%,'+w+')';
+    const c=dk?(base?['#8FD6B0','#003825','#00513A','#AAF2CB']:[m(40,'#FFFFFF'),m(35,'#000000'),m(62,'#000000'),m(18,'#FFFFFF')]):(base?['#2B6A4E','#FFFFFF','#AFF1CE','#002114']:[a,'#FFFFFF',m(24,'#FFFFFF'),m(35,'#000000')]);
+    return {motion:this.props.motion===false?'off':'on',theme:dk?'dark':'light',roles:'--pr:'+c[0]+';--op:'+c[1]+';--pc:'+c[2]+';--oc:'+c[3]+(base?'':';--sc:'+(dk?m(40,'#232826'):m(22,'#FFFFFF')))};}
+  nav(cur,here){const D='M5 13l2.5-8h9L19 13M3 15a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 16.5h.01M11 16.5h6',L='M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3';
+    const g=k=>k.map(([label,href,d,note])=>({label,href,d,note:note||'',cur:label===cur?'page':label===here?'true':'false'}));
+    return {groups:[{name:'Drives',items:g([['All drives','Home.dc.html','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z'],['M: Material Files','Main.dc.html',D],['P: Family photos','#',D],['T: Tax records','#',L,'Locked']])},
+      {name:'This drive',items:g([['Files','Main.dc.html','M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],['Available offline','#','M12 4v11m0 0l-4-4m4 4l4-4M5 20h14'],['History','#','M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2'],['Recycle Bin','#','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13']])},
+      {name:'Protect',items:g([['Docker Hub backup','Backup.dc.html','M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5M12 20v-8m0 0l-3 3m3-3l3 3'],['Split storage','SplitStorage.dc.html','M12 3v6M12 9c0 4-7 3-7 8v3M12 9c0 4 7 3 7 8v3']])}],
+      tail:g([['Search all drives','#','M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M20 20l-4.5-4.5'],['Tools','Tools.dc.html','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Settings','Settings.dc.html','M4 7h10M18 7h2M14 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M4 17h2M10 17h10M6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0'],['Help','#','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01']])};}
+  renderVals(){
+    const s=this.state,prop=this.props.stage??'files',st=s.go&&s.from===prop?s.go:prop,to=(go,x)=>this.setState({go,from:prop,...x});
+    const F='M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v4h4',FD='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z';
+    const rows=[['Receipts','12 items, today 09:12','Synced','ok',0,FD],['Quarterly report.pdf','4.2 MB, today 13:42','Synced','ok',2,F],['Budget plan.xlsx','880 KB, today 11:05','Uploading','run',1,F],['Supplier contract.docx','1.1 MB, yesterday 16:20','Kept offline','ok',1,F],['Meeting notes.md','12 KB, 28 Nov 10:15','Conflict','warn',1,F],['Product demo.mov','84 MB, 24 Nov 18:03','Synced','ok',21,F],['Lease agreement.pdf','5.6 MB, 2 Nov 09:40','Synced','ok',2,F]];
+    let test=n=>n.toLowerCase().includes(s.q.toLowerCase());
+    if(s.rx&&s.q){try{const re=new RegExp(s.q,'i');test=n=>re.test(n);}catch(e){test=()=>false;}}
+    const list=rows.map((r,i)=>({r,i})).filter(x=>test(x.r[0])),x=rows[s.file],dr=st==='drawer';
+    return {...this.look(),...this.nav('Files','M: Material Files'),drawer:dr,details:st==='details',close:()=>to('files'),keys:e=>{if(e.key==='Escape')to('files');},
+      menu:()=>to(dr?'files':'drawer'),menuLabel:dr?'Close menu':'Open menu',menuOpen:String(dr),menuIcon:dr?'M7 7l10 10M17 7L7 17':'M4 7h16M4 12h16M4 17h16',
+      q:s.q,setQ:e=>this.setState({q:e.target.value}),rx:String(s.rx),flipRx:()=>this.setState({rx:!s.rx}),none:list.length===0,
+      files:list.map(({r,i},k)=>({name:r[0],meta:r[1],status:r[2],k:r[3],d:r[5],pick:()=>to('details',{file:i}),anim:'animation:rise .34s '+(100+k*45)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+      sel:{name:x[0],meta:x[1],status:x[2]},partText:x[4]?x[4]+' encrypted part'+(x[4]>1?'s':'')+', checked before every read':'Parts are listed for each file inside the folder',
+      cells:Array.from({length:24},(_,i)=>({s:'height:14px;border-radius:3px;animation:cell .26s '+(200+i*18)+'ms cubic-bezier(.05,.7,.1,1) both;background:'+(i<x[4]?'var(--pr)':'var(--hi)')}))};
+  }
+}
+</script>
+</body>
+</html>

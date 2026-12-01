@@ -1939,3 +1939,13 @@ Open: the first hosted image run and GHCR package visibility, a real Docker Hub 
 Issue #41. Backup progress advances when the registry accepts bytes. New drives use automatic backup without an extra hourly schedule. Restored drives direct the user to Backup settings. The repair action checks the recorded identity of an idle, unmounted folder drive and preserves mismatched history in a separate sibling directory.
 
 A local Distribution 3.1.2 instance accepted an 8,388,608-byte PATCH and a 37-byte closing PUT from the production registry client. A second snapshot reused the layer, and the restored bytes matched. The native history fixture preserved the old revision, started current history, and verified idempotent retry. The changed renderer controls passed focused source tests. Current packaged backup screenshots and the device-code screen remain open. No external registry or real user drive was written for acceptance.
+
+## Clear layouts, 2026-12-01
+
+Shell work in `clear-layout.css`, `page-intro.js` and `navigation.js`, guarded by `test/clear-layout.test.js`; the narrow parity test now accepts the drive switcher as the narrow drive picker. The design is in `design/clear-layouts-2026-12`. A layout probe over 15 pages at 1280, 960, 600 and 360 px, in English and bilingual, reports only deliberate truncation and scrolling tab strips. It ran on development source without a working native helper, so unlocked-drive screens were not covered. Not verified: the packaged app, light theme, Cantonese only, display scales above 100 percent.
+
+## Living vault redesign, 2026-12-01
+
+Design: `design/living-vault-2026-12/` (twenty boards). App: `src/shared/drive-art.js`, `src/renderer/features/living-vault/`, `src/renderer/features/moments/`, `src/renderer/features/shell/drive-search.js`. The full suite ran on the redesign tree (4,031 tests, 44 failures) with `registry-sync-yield` left out because it hangs. Compared with the failing files run on the content of `main`, five failures belonged to the redesign and are repaired; the remaining extra ones passed when run alone. `quicktype-studio` fails on `main` too (a missing package).
+
+Open: the location map, backup panel and alarm triggers, the history timeline, the tool cards and the settings look are being built on `ai/feature/20261201-living-protect` and `ai/feature/20261201-living-tools-history`. The packaged build, light theme, several drives and an unlocked drive are not checked.

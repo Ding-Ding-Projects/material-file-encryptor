@@ -4,7 +4,7 @@
    it runs. Layout is untouched: this file only adds animation and transition declarations. */
 :root{
   --motion-enabled:1;--motion-speed:1;
-  --motion-page-enabled:1;--motion-list-enabled:1;--motion-card-enabled:1;--motion-dialog-enabled:1;--motion-menu-enabled:1;--motion-sheet-enabled:1;--motion-tooltip-enabled:1;--motion-toast-enabled:1;--motion-switch-enabled:1;--motion-chart-enabled:1;--motion-progress-enabled:1;--motion-pulse-enabled:1;--motion-tab-enabled:1;--motion-hover-enabled:1;--motion-unlock-enabled:1;--motion-takeover-enabled:1;
+  --motion-page-enabled:1;--motion-list-enabled:1;--motion-card-enabled:1;--motion-dialog-enabled:1;--motion-menu-enabled:1;--motion-sheet-enabled:1;--motion-tooltip-enabled:1;--motion-toast-enabled:1;--motion-switch-enabled:1;--motion-chart-enabled:1;--motion-progress-enabled:1;--motion-pulse-enabled:1;--motion-tab-enabled:1;--motion-hover-enabled:1;--motion-unlock-enabled:1;--motion-takeover-enabled:1;--motion-moment-unlock-enabled:1;--motion-moment-lock-enabled:1;--motion-moment-create-enabled:1;--motion-moment-backup-enabled:1;--motion-moment-restore-enabled:1;--motion-moment-delete-enabled:1;--motion-moment-alarm-enabled:1;
   --motion-page-duration:520ms;--motion-page-delay:0ms;--motion-page-stagger:0ms;--motion-page-easing:cubic-bezier(.05,.7,.1,1);--motion-page-distance:24px;--motion-page-scale:.96;
   --motion-list-duration:300ms;--motion-list-delay:0ms;--motion-list-stagger:40ms;--motion-list-easing:cubic-bezier(.34,1.56,.64,1);--motion-list-distance:12px;--motion-list-scale:1;
   --motion-card-duration:420ms;--motion-card-delay:0ms;--motion-card-stagger:50ms;--motion-card-easing:cubic-bezier(.05,.7,.1,1);--motion-card-distance:16px;--motion-card-scale:.97;
@@ -21,6 +21,13 @@
   --motion-hover-duration:220ms;--motion-hover-delay:0ms;--motion-hover-stagger:0ms;--motion-hover-easing:cubic-bezier(.2,0,0,1);--motion-hover-distance:2px;--motion-hover-scale:1.01;
   --motion-unlock-duration:900ms;--motion-unlock-delay:0ms;--motion-unlock-stagger:40ms;--motion-unlock-easing:cubic-bezier(.05,.7,.1,1);--motion-unlock-distance:8px;--motion-unlock-scale:3;
   --motion-takeover-duration:640ms;--motion-takeover-delay:0ms;--motion-takeover-stagger:60ms;--motion-takeover-easing:cubic-bezier(.05,.7,.1,1);--motion-takeover-distance:32px;--motion-takeover-scale:.9;
+  --motion-moment-unlock-duration:1900ms;--motion-moment-unlock-delay:0ms;--motion-moment-unlock-stagger:40ms;--motion-moment-unlock-easing:cubic-bezier(.05,.7,.1,1);--motion-moment-unlock-distance:120px;--motion-moment-unlock-scale:1;
+  --motion-moment-lock-duration:1500ms;--motion-moment-lock-delay:0ms;--motion-moment-lock-stagger:30ms;--motion-moment-lock-easing:cubic-bezier(.05,.7,.1,1);--motion-moment-lock-distance:110px;--motion-moment-lock-scale:1;
+  --motion-moment-create-duration:1900ms;--motion-moment-create-delay:0ms;--motion-moment-create-stagger:40ms;--motion-moment-create-easing:cubic-bezier(.34,1.56,.64,1);--motion-moment-create-distance:100px;--motion-moment-create-scale:.6;
+  --motion-moment-backup-duration:1500ms;--motion-moment-backup-delay:0ms;--motion-moment-backup-stagger:25ms;--motion-moment-backup-easing:cubic-bezier(.05,.7,.1,1);--motion-moment-backup-distance:120px;--motion-moment-backup-scale:1;
+  --motion-moment-restore-duration:1600ms;--motion-moment-restore-delay:0ms;--motion-moment-restore-stagger:30ms;--motion-moment-restore-easing:cubic-bezier(.05,.7,.1,1);--motion-moment-restore-distance:110px;--motion-moment-restore-scale:1;
+  --motion-moment-delete-duration:1100ms;--motion-moment-delete-delay:0ms;--motion-moment-delete-stagger:25ms;--motion-moment-delete-easing:cubic-bezier(.05,.7,.1,1);--motion-moment-delete-distance:140px;--motion-moment-delete-scale:.2;
+  --motion-moment-alarm-duration:480ms;--motion-moment-alarm-delay:0ms;--motion-moment-alarm-stagger:0ms;--motion-moment-alarm-easing:cubic-bezier(.2,0,0,1);--motion-moment-alarm-distance:10px;--motion-moment-alarm-scale:1;
 }
 
 /* Keyframes read their endpoints from the same tokens, so distance and scale are editable too. */

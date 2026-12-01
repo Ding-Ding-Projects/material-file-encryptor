@@ -8,6 +8,7 @@
 - [Local personal vocabulary](personal-vocabulary.md)
 - [Modern surfaces and clearable fields](modern-fields.md)
 - [Material dialogs, controls and motion](material-dialogs-and-motion.md)
+- [Dramatic moments](dramatic-moments.md): short animations for real drive actions and a persistent failure alarm.
 - [Startup registration readback](startup-registration.md)
 - [Shared navigation, search and notification foundation](../surface-foundation/README.md)
 - [Local authentication and access settings](../access/local-access.md)
@@ -65,3 +66,6 @@ These renderer modules do not introduce a public HTTP API; a Postman collection 
 - [Information icons](info-icon-guidance.md)
 
 - [Setup guide](setup-guide.md)
+
+- [Clean-up reminder](clean-mess-reminder.md)
+- [Quick entry beside Settings pointers](settings-quick-add.md)
