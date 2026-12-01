@@ -46,6 +46,7 @@ import {MODEL_STARTUP_NOT_STARTED} from './model-startup-readiness.js';
 import { createLocalAdapter } from './local-adapter.js';
 import { explorerCopyPath } from './explorer-command.js';
 import { createUpdateService } from './update-service.js';
+import { createUpdateProgress } from './update-progress.js';
 import { createRestartPreparation } from './restart-preparation.js';
 import { createBrowserHandoffLifecycle } from './browser-native-host.js';
 import { repairNativeHostRegistration, fixedManifestDirectory } from './browser-host-registration.js';
@@ -650,6 +651,15 @@ async function hasActiveWork() {
   const active=await vaultSessions.operations();
   return Boolean(operation || registryLogin.pending || registryBackupAll.pending || shareService.pending || hostingService.pending || registrySync.pending || splitStorage.pending || vaultImages.pending || browserHandoff?.pending || await features?.pending() || active.some(item=>['queued','running','cancelling'].includes(item.state)));
 }
+const updateProgress=createUpdateProgress();
+// Update coming soon: read-only progress of a build that is not published yet. It only reads the public build record
+// and never installs anything. When the tracked build finishes, the ordinary update check runs so the offer appears.
+async function comingUpdate() {
+  if(!updates||process.platform!=='win32'||!app.isPackaged)return {state:'none'};
+  const coming=await updateProgress.read({currentSourceCommit:buildMetadata.sourceCommit});
+  if(coming.state==='published'){updateProgress.reset();void updates.check();}
+  return coming;
+}
 async function updateStatus() {
   const snapshot=updates?.status()||{state:'unavailable',reason:'NOT_INITIALIZED'};
   const activeWork=await hasActiveWork();
@@ -671,6 +681,7 @@ async function featureRequest(feature,action,payload,context) {
   if(Object.keys(payload).some(key=>key!=='language') || (payload.language!==undefined&&!['en','yue','bilingual'].includes(payload.language)))throw new Error('Invalid update options.');
   if(payload.language)updateLanguage=payload.language;
   if(action==='status')return updateStatus();
+  if(action==='coming')return comingUpdate();
   if(!updates)throw new Error('Updates are not available.');
   if(action==='check')await updates.check();
   else if(action==='download')await updates.download();

@@ -203,6 +203,12 @@
       "translationSha256": "d71ef4bcc26ca4741e12adda5b243dac37a06b5f4442a08e12aa9f39da18224b"
     },
     {
+      "source": "docs/features/interface/clean-mess-reminder.md",
+      "translation": "docs/features/interface/clean-mess-reminder.zh-HK.md",
+      "sourceSha256": "4571f2aec71410688e93a0ec4914afd4ec47971e08a3dba710c4d9ef64f970e6",
+      "translationSha256": "59c4ad2c919db87dbaf51e83002800c056bcfe90da999509869ed87bfc939af1"
+    },
+    {
       "source": "docs/features/interface/color-picker.md",
       "translation": "docs/features/interface/color-picker.zh-HK.md",
       "sourceSha256": "e0375485d1baa0bb04a48b6c5fc5a5c86cdbb3be1ea53fda198948b9e0791c76",
@@ -301,8 +307,8 @@
     {
       "source": "docs/features/interface/README.md",
       "translation": "docs/features/interface/README.zh-HK.md",
-      "sourceSha256": "1c0fc118811822c5b1e07117c8fd61743b61bb3749516b8dcc9adbca920a3fb7",
-      "translationSha256": "8f6d4cfc3b810f00492fc7b6138b6c1f155bac55b0a6d90e865650b6636714d8"
+      "sourceSha256": "91823aa33de6f701fba2fc55c6072f045a2e4b2c92b599e4aece5d5f12312417",
+      "translationSha256": "b21823db0deb2b1e3ceee164c2c1b59a09ef479e3297e9538c76c100c675cc93"
     },
     {
       "source": "docs/features/interface/settings-completeness.md",
@@ -315,6 +321,12 @@
       "translation": "docs/features/interface/settings-guidance.zh-HK.md",
       "sourceSha256": "44c760739960bc49e79193fd2c2bbe0182abd3ec44d9ed76e9103cdc1927c808",
       "translationSha256": "1a8b9ed617698f86a47bb74c51bc45ada2cdb40568680397a69651e103aebf44"
+    },
+    {
+      "source": "docs/features/interface/settings-quick-add.md",
+      "translation": "docs/features/interface/settings-quick-add.zh-HK.md",
+      "sourceSha256": "1976db8196ca813403054e77a3d2a55ba36cff73177fb12b0993319e0b38d270",
+      "translationSha256": "c528c5a89e64d71b52e72c8a41e237defe7a8858e8412ef4cd5f5fef6d35caf1"
     },
     {
       "source": "docs/features/interface/setup-guide.md",
@@ -527,10 +539,16 @@
       "translationSha256": "50796531646dfd63f374681f8e160a959e5c67cee89e3fe10e01bdd17c8eff44"
     },
     {
+      "source": "docs/features/release/update-coming-soon.md",
+      "translation": "docs/features/release/update-coming-soon.zh-HK.md",
+      "sourceSha256": "3c829658ad1eec33400c66635fa0525da41b4727663385a50bac296414dc4108",
+      "translationSha256": "b5111c05b1b952d479e30ff689ccb175fcdc01e93a5e34073203bf9185de44eb"
+    },
+    {
       "source": "docs/features/release/README.md",
       "translation": "docs/features/release/README.zh-HK.md",
-      "sourceSha256": "30d2806993e8733540f5d0eb142b22923b5c1f3271336e50a5c2f559d332d139",
-      "translationSha256": "d426fac748cfd82d9e278135dedcd23939e7d4eb76b4753b95ed772ca636a6c6"
+      "sourceSha256": "f3bc91981b391a4e085195067b1b92da4137299efef16fdd0dfdb225e1ae0fbe",
+      "translationSha256": "899b55566a9dcb97e384eefa0515983967e5dfbba9559779c1608f3935665f7c"
     },
     {
       "source": "docs/features/schedules/customization.md",
