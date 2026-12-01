@@ -3,6 +3,7 @@ import { REGISTRY_CONFLICT_METHODS, validateRegistryConflictRequest } from './re
 import {ACCESS_HOST_ACTIONS,validateAccessHostRequest} from './access-host.js';
 import {normalizeDriveName} from '../shared/drive-name.js';
 import { SPLIT_STORAGE_METHODS, validateSplitStorageRequest } from './split-storage/ipc.js';
+import { DATA_FOLDER_METHODS, validateDataFolderRequest } from './data-folders/ipc.js';
 import { AUTO_BACKUP_METHODS, validateAutoBackupRequest } from './auto-backup/ipc.js';
 import { SHARE_METHODS, validateShareRequest } from './share/ipc.js';
 import { HOSTING_METHODS, validateHostingRequest } from './file-hosting/ipc.js';
@@ -122,6 +123,7 @@ export function validateFeatureRequest(feature, action, payload, { browser = fal
 export function validateRequest(method, value = {}) {
   if (!object(value)) throw new Error('Invalid request.');
   if (SPLIT_STORAGE_METHODS.has(method)) return validateSplitStorageRequest(method, value);
+  if (DATA_FOLDER_METHODS.has(method)) return validateDataFolderRequest(method, value);
   if (AUTO_BACKUP_METHODS.has(method)) return validateAutoBackupRequest(method, value);
   if (SHARE_METHODS.has(method)) return validateShareRequest(method, value);
   if (HOSTING_METHODS.has(method)) return validateHostingRequest(method, value);

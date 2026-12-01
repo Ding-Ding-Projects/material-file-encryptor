@@ -37,6 +37,10 @@ import { createHubRegistryReader } from './hub-registry-reader.js';
 import { createHubDriveRequests, HUB_DRIVE_METHODS } from './hub-drive-requests.js';
 import { createSplitStorageService } from './split-storage/service.js';
 import { createForgeToolResolver, captureActiveForgeCredential } from './forge-transport.js';
+import { createBootstrapStore, bootstrapFolder, resolveProfileFolder } from './data-folders/bootstrap.js';
+import { createDataFolderService } from './data-folders/service.js';
+import { DATA_FOLDER_METHODS, dispatchDataFolders } from './data-folders/ipc.js';
+import { createGitRunner, createSettledRecorder, recordSettledChange, PROFILE_IGNORE, SAVE_IGNORE } from './data-folders/profile-history.js';
 import { SPLIT_STORAGE_METHODS, dispatchSplitStorage, attachPartHydration } from './split-storage/ipc.js';
 import { validateRequest, validateFeatureRequest, validateWorkflowAdmission, trustedFrame } from './validation.js';
 import { parseVocabulary, MAX_VOCABULARY_BYTES } from '../shared/personal-vocabulary.js';
@@ -94,6 +98,14 @@ if (verificationProfile) {
   if ((!restartContext && !process.argv.includes('--desktop-check')) || !path.isAbsolute(verificationProfile)) throw new Error('Verification requires an explicit absolute profile directory and desktop-check mode.');
   app.setPath('userData', verificationProfile);
 } else if (testMode) app.setPath('userData', path.resolve('out/desktop-profile'));
+// The chosen profile folder is read here, before anything opens a file in the user-data folder. Verification and
+// desktop-check runs above keep their own explicit profiles and never read the person's folder choice.
+const defaultUserData = app.getPath('userData');
+const foldersBootstrap = createBootstrapStore({ folder: bootstrapFolder(app.getPath('appData')) });
+if (!verificationProfile && !testMode) {
+  const profile = await resolveProfileFolder({ store: foldersBootstrap, defaultFolder: defaultUserData });
+  if (profile.folder !== defaultUserData) app.setPath('userData', profile.folder);
+}
 const verificationMode = Boolean(restartContext || verificationProfile && process.argv.includes('--desktop-check'));
 const registryTestDestination = registryVerificationDestination({ argv: process.argv, verificationMode, profile: verificationProfile });
 function startupReadbackOptions(executable) {
@@ -127,6 +139,33 @@ const trayNotice = createTrayNotice({
   getLanguage: async () => window && !window.isDestroyed() ? window.webContents.executeJavaScript('document.documentElement.getAttribute("data-control-language") || ""', true) : 'en',
   show: ({title, content}) => { if (tray && typeof tray.displayBalloon === 'function') tray.displayBalloon({title, content, iconType: 'info', noSound: true}); }
 });
+// Profile and save folder choices (Settings, Folders). The profile folder is switched at the next start by the
+// bootstrap code above; the save folder is only the default destination for files this application saves.
+function createDataFolderServiceForApp() {
+  const applicationRoot = path.resolve(directory, '../..');
+  const toolsDirectory = applicationRoot.endsWith('.asar') ? path.join(path.dirname(applicationRoot), 'tools') : path.join(applicationRoot, 'out', 'tools');
+  const resolveGit = createForgeToolResolver(toolsDirectory);
+  const run = createGitRunner({ resolveGit: () => resolveGit('git') });
+  const profileRecorder = createSettledRecorder({ record: reason => recordSettledChange({ folder: app.getPath('userData'), run, reason, ignoreLines: PROFILE_IGNORE }) });
+  const saveRecorder = createSettledRecorder({ record: async reason => { const chosen = (await foldersBootstrap.read()).saveFolder; return chosen ? recordSettledChange({ folder: chosen, run, reason, ignoreLines: SAVE_IGNORE }) : { committed: false }; } });
+  const rows = () => [...vaultSessions.rows.values()];
+  return createDataFolderService({
+    store: foldersBootstrap, defaultProfile: defaultUserData, liveProfile: app.getPath('userData'), defaultSave: () => app.getPath('documents'),
+    profileRecorder, saveRecorder,
+    context: () => ({
+      installFolders: [path.dirname(process.execPath), process.resourcesPath, applicationRoot, ...(app.isPackaged ? [path.resolve(path.dirname(process.execPath), '..')] : [])].filter(Boolean),
+      systemFolders: [process.env.SystemRoot, process.env.WINDIR, process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.ProgramData].filter(Boolean),
+      vaultFolders: rows().flatMap(row => [row.state.storageDir, row.preferences.storageDir]).filter(Boolean),
+      cacheFolders: [path.join(app.getPath('userData'), 'Drives'), path.join(app.getPath('userData'), 'VaultCaches'), path.join(app.getPath('userData'), 'EncryptedCache'), ...rows().flatMap(row => [row.state.cacheDir, row.preferences.cacheDir])].filter(Boolean),
+      mountedDrives: rows().filter(row => row.state.mounted && row.state.driveLetter).map(row => row.state.driveLetter),
+    }),
+    pickFolder: async which => { const picked = await uiDialog.showOpenDialog(window, { title: which === 'profile' ? 'Choose the profile folder · 選擇個人檔案資料夾' : 'Choose the save folder · 選擇儲存資料夾', properties: ['openDirectory', 'createDirectory'] }); return picked.canceled ? null : picked.filePaths[0] ?? null; },
+    verifyHistory: async (oldFolder, newFolder) => {
+      try { await fs.stat(path.join(oldFolder, '.git')); } catch { return true; }
+      try { const head = await run(['rev-parse', 'HEAD'], { cwd: oldFolder }); await run(['rev-parse', '--verify', '--quiet', `${head}^{commit}`], { cwd: newFolder }); return true; } catch { return false; }
+    },
+  });
+}
 const selectedImports = new Set();
 const selectedExports = new Set();
 const selectedExportFolders = new Set();
@@ -159,6 +198,7 @@ const registrySync = createRegistrySyncService({ root: registryRoot, onChanged: 
   chooseRestore: () => chooseRestoreParent(),
   backgroundRegistration: createRegistryBackground({ root: registryRoot, executable: process.execPath, packaged: app.isPackaged && !verificationMode && Boolean(fixedManifestDirectory(process.execPath)) }) });
 async function chooseRestoreParent() { const result = await uiDialog.showOpenDialog(window, { title: 'Choose a parent folder for a new restored vault · 選擇還原磁碟嘅上層資料夾', properties: ['openDirectory', 'createDirectory'] }); if (result.canceled) return null; return safeDestination(result.filePaths[0], [...vaultSessions.rows.values()].flatMap(row => [row.state.storageDir, row.preferences.storageDir, row.state.cacheDir, row.preferences.cacheDir])); }
+const dataFolders = createDataFolderServiceForApp();
 const driveLocations = createDriveLocations({ root: () => path.join(app.getPath('userData'), 'Drives'), validate: folder => safeDestination(folder, []) });
 const hubCatalog = createHubCatalog({
   hub: { get: (pathname, signal) => registryDocker.hubGet(pathname, signal) },
@@ -214,7 +254,7 @@ const shareService = createShareService({
     return { name: path.win32.basename(entry.path), size: stat.size, modified: stat.mtime.toISOString(), open: signal => createReadStream(filename, { signal, highWaterMark: 1024 * 1024 }) };
   },
   chooseSaveFile: async name => {
-    const picked = await dialog.showSaveDialog(window, { title: 'Save the shared file · 儲存分享嘅檔案', defaultPath: path.join(lastExportDirectory || app.getPath('downloads'), name) });
+    const picked = await dialog.showSaveDialog(window, { title: 'Save the shared file · 儲存分享嘅檔案', defaultPath: path.join((await dataFolders.customSaveFolder()) || lastExportDirectory || app.getPath('downloads'), name) });
     if (picked.canceled || !picked.filePath) return null;
     const target = await safeDestination(picked.filePath, [state.storageDir, state.cacheDir]);
     lastExportDirectory = path.dirname(target); return target;
@@ -360,6 +400,7 @@ async function savePreferences() {
   await fs.mkdir(app.getPath('userData'), { recursive: true });
   await fs.writeFile(configPath(), JSON.stringify(primary), { mode: 0o600 });
   await sessionSettings.save(vaultSessions.savedSessions());
+  dataFolders.noteSettled('profile', 'preferences saved');
 }
 async function backend(method, params = {}) {
   if (!helper) throw new Error('The mounted drive is available on Windows.');
@@ -505,6 +546,11 @@ async function dispatchRequest(method, params, context) {
     if (method !== 'autoBackupStatus' && (quitPending || shuttingDown || updateInstallLease)) throw Error('The application is preparing to close.');
     return dispatchAutoBackup({ auto: autoBackup, sync: registrySync }, method, params);
   }
+  if (DATA_FOLDER_METHODS.has(method)) {
+    if (verificationMode || testMode) throw Error('Folder choices are not available in verification runs.');
+    if (quitPending || shuttingDown || updateInstallLease) if (method !== 'dataFoldersStatus') throw Error('The application is preparing to close.');
+    return dispatchDataFolders(dataFolders, method, params);
+  }
   if (SPLIT_STORAGE_METHODS.has(method)) {
     if (!helper) throw Error('Split storage requires the Windows helper.');
     if (quitPending || shuttingDown || updateInstallLease) if (!['splitStorageStatus', 'cancelSplitStorage'].includes(method)) throw Error('The application is preparing to close.');
@@ -529,14 +575,14 @@ async function dispatchRequest(method, params, context) {
   }
   if (method === 'forceLock') return forceLockDrive(params.language);
   if (method === 'exportText') {
-    const picked=await dialog.showSaveDialog(window,exportDialogOptions(params,{lastDirectory:lastExportDirectory,documentsDirectory:app.getPath('documents')}));
+    const picked=await dialog.showSaveDialog(window,exportDialogOptions(params,{lastDirectory:await dataFolders.customSaveFolder()?null:lastExportDirectory,documentsDirectory:await dataFolders.saveFolder()}));
     if(picked.canceled||!picked.filePath)return null;
     const target=await safeDestination(chosenExportPath(picked.filePath,params.name),[state.storageDir,state.cacheDir,state.mounted?mountedPath():null]);
     lastExportDirectory=path.dirname(target);
-    await fs.writeFile(target,params.content,{encoding:'utf8',mode:0o600});return {saved:true};
+    await fs.writeFile(target,params.content,{encoding:'utf8',mode:0o600});dataFolders.noteSettled('save','file saved');return {saved:true};
   }
   if (method === 'exportVersion') {
-    const picked=await dialog.showSaveDialog(window,{title:'Export saved version'});if(picked.canceled)return null;
+    const customSave=await dataFolders.customSaveFolder();const picked=await dialog.showSaveDialog(window,{title:'Export saved version',...(customSave?{defaultPath:customSave}:{})});if(picked.canceled)return null;
     const destination=await safeDestination(picked.filePath,[state.storageDir,state.cacheDir,state.mounted?mountedPath():null]);
     if (quitPending) throw new Error('The application is waiting to quit.');
     return helper.request('startExport',{versionId:params.versionId,destination});
