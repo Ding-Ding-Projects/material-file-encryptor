@@ -15,6 +15,10 @@
    "name": "Workspace"
   },
   {
+   "id": "shell",
+   "name": "Shell and dialogs"
+  },
+  {
    "id": "protect",
    "name": "Protect"
   },
@@ -25,6 +29,10 @@
   {
    "id": "tools",
    "name": "Tools"
+  },
+  {
+   "id": "help",
+   "name": "Help"
   },
   {
    "id": "reminders",
@@ -241,16 +249,346 @@
    "page": "language",
    "title": "Drawn scenes: loading, empty, offline, no match, nothing to back up, error",
    "expand": "fill"
+  },
+  "OpenFolder.dc.html": {
+   "x": 3520,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "workspace",
+   "title": "Open folder: one split button, three encrypted folders",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "CheapLfs.dc.html": {
+   "x": 3520,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "protect",
+   "title": "Cheap LFS: GitHub assisted sign-in",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Offline.dc.html": {
+   "x": 5280,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "workspace",
+   "title": "Available offline: files kept on this PC",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "History.dc.html": {
+   "x": 0,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "workspace",
+   "title": "History: earlier versions and activity",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "RecycleBin.dc.html": {
+   "x": 1760,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "workspace",
+   "title": "Recycle Bin: restore or delete for good",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "FileDetails.dc.html": {
+   "x": 3520,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "workspace",
+   "title": "File details: properties, versions, row menu, bulk actions",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Dialogs.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "shell",
+   "title": "Dialogs: unlock, delete, force lock, quit, conflict and more",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DriveWizard.dc.html": {
+   "x": 1760,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "shell",
+   "title": "Create a drive, and open one from Docker Hub",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Search.dc.html": {
+   "x": 3520,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "shell",
+   "title": "Search, command palette, New tab catalog, notifications, tab groups",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "RegexBuilder.dc.html": {
+   "x": 5280,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "shell",
+   "title": "Regex builder: nine sections beside every search",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Onboarding.dc.html": {
+   "x": 0,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "shell",
+   "title": "Setup guide: six steps with real results",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SplitSetup.dc.html": {
+   "x": 5280,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "protect",
+   "title": "Split storage setup: locations, rules, preview, job, mirrors",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BackupAdvanced.dc.html": {
+   "x": 0,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "protect",
+   "title": "Advanced backup: sign-in, schedule, one-off, maintenance, image, conflicts",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Share.dc.html": {
+   "x": 1760,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "protect",
+   "title": "Shared files: list, share via Docker Hub, receive",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "FileHosting.dc.html": {
+   "x": 3520,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "protect",
+   "title": "File hosting: instances, setup, deploy, download links",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SettingsAll.dc.html": {
+   "x": 3520,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "settings",
+   "title": "Settings: every category and every control",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Personalization.dc.html": {
+   "x": 5280,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "settings",
+   "title": "Personalization: appearance, language and voice, attention, schedules, history",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MotionEditor.dc.html": {
+   "x": 0,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "settings",
+   "title": "Animation and transition editor: kinds, values, easing, live preview",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "LocalAccess.dc.html": {
+   "x": 1760,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "settings",
+   "title": "Local access: profile, locks, authenticator, waiting, support, history",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Updates.dc.html": {
+   "x": 3520,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "settings",
+   "title": "Updates: seven states from checking to restart",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Converter.dc.html": {
+   "x": 1760,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "tools",
+   "title": "Converter: source, formats, review, jobs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "TextTools.dc.html": {
+   "x": 3520,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "tools",
+   "title": "Text and data: Type generator, Base64 toolkit",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MediaTools.dc.html": {
+   "x": 5280,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "tools",
+   "title": "Media: Sketch board, screen recording",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "LocalModels.dc.html": {
+   "x": 0,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "tools",
+   "title": "Local models: not installed, models, chat",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "VirtualDisks.dc.html": {
+   "x": 1760,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "tools",
+   "title": "Virtual disks: attached, details, create, detach",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Servers.dc.html": {
+   "x": 3520,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "tools",
+   "title": "Server preparation: servers, create, world generator",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PairBrowser.dc.html": {
+   "x": 5280,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "tools",
+   "title": "Pair a browser: code, approval, paired, expired",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Extension.dc.html": {
+   "x": 0,
+   "y": 2000,
+   "w": 1280,
+   "h": 840,
+   "page": "tools",
+   "title": "Browser extension: popup and options workspace",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "CareTools.dc.html": {
+   "x": 1760,
+   "y": 2000,
+   "w": 1280,
+   "h": 840,
+   "page": "tools",
+   "title": "More tools: Documents and downloads, Live charts, Status, Dim sum",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Help.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "help",
+   "title": "Help: How it works, Documentation, What is new",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
   "Main.dc.html",
   "Home.dc.html",
+  "OpenFolder.dc.html",
+  "Offline.dc.html",
+  "History.dc.html",
+  "RecycleBin.dc.html",
+  "FileDetails.dc.html",
+  "Dialogs.dc.html",
+  "DriveWizard.dc.html",
+  "Search.dc.html",
+  "RegexBuilder.dc.html",
+  "Onboarding.dc.html",
   "Backup.dc.html",
   "SplitStorage.dc.html",
+  "CheapLfs.dc.html",
+  "SplitSetup.dc.html",
+  "BackupAdvanced.dc.html",
+  "Share.dc.html",
+  "FileHosting.dc.html",
   "Settings.dc.html",
   "DataFolders.dc.html",
+  "SettingsAll.dc.html",
+  "Personalization.dc.html",
+  "MotionEditor.dc.html",
+  "LocalAccess.dc.html",
+  "Updates.dc.html",
   "Tools.dc.html",
+  "Converter.dc.html",
+  "TextTools.dc.html",
+  "MediaTools.dc.html",
+  "LocalModels.dc.html",
+  "VirtualDisks.dc.html",
+  "Servers.dc.html",
+  "PairBrowser.dc.html",
+  "Extension.dc.html",
+  "CareTools.dc.html",
+  "Help.dc.html",
   "CleanMess.dc.html",
   "UpdateComing.dc.html",
   "Narrow.dc.html",
@@ -271,7 +609,7 @@
    "y": -300,
    "text": "Workspace",
    "kind": "title1",
-   "maxW": 3040,
+   "maxW": 6560,
    "page": "workspace"
   },
   "tProtect": {
@@ -279,7 +617,7 @@
    "y": -300,
    "text": "Protect",
    "kind": "title1",
-   "maxW": 3040,
+   "maxW": 6560,
    "page": "protect"
   },
   "tSettings": {
@@ -287,7 +625,7 @@
    "y": -300,
    "text": "Settings",
    "kind": "title1",
-   "maxW": 3040,
+   "maxW": 6560,
    "page": "settings"
   },
   "tTools": {
@@ -295,7 +633,7 @@
    "y": -300,
    "text": "Tools",
    "kind": "title1",
-   "maxW": 1280,
+   "maxW": 6560,
    "page": "tools"
   },
   "tReminders": {
@@ -311,7 +649,7 @@
    "y": -300,
    "text": "Narrow window",
    "kind": "title1",
-   "maxW": 760,
+   "maxW": 1280,
    "page": "narrow"
   },
   "nMain": {
@@ -328,7 +666,7 @@
    "w": 320,
    "page": "workspace",
    "fill": "blue",
-   "text": "Every drive with its own art and a storage ring. Open files grows the card into the drive header. Try: Open files, All drives, hover a card, Pause, Dismiss, Back up all now. Tweaks: accent, motion, dark. Unbuilt: this is a proposal; sizes, times and percentages are examples."
+   "text": "Every drive with its own art and a storage ring. Open files grows the card into the drive header. The folder button on each card leads to the Open folder board, where the full split button is drawn. Try: Open files, All drives, hover a card, Pause, Dismiss, Back up all now, and the drive search in the drawer. Tweaks: accent, motion, dark. Unbuilt: this is a proposal; sizes, times and percentages are examples."
   },
   "nBackup": {
    "x": 1360,
@@ -336,7 +674,7 @@
    "w": 320,
    "page": "protect",
    "fill": "green",
-   "text": "Docker Hub backup in four stages with one large drawn panel: empty scene, parts travelling the lane, completion burst, and a stop that says what is safe. Try: the stage Tweak, Back up all now, Cancel, Sign in and continue. Tweaks: accent, motion, dark, stage (empty, running, done, failed). Unbuilt: this is a proposal; repository name, sizes and the failure are examples."
+   "text": "Docker Hub backup in four stages with one large drawn panel: empty scene, parts travelling the lane, completion burst, and a stop that says what is safe. Try: the stage Tweak, Back up all now, Cancel, Sign in and continue. Tweaks: accent, motion, dark, stage (empty, running, done, failed). Unbuilt: this is a proposal; repository name, sizes and the failure are examples. The drawer now has the fourteen-drive search with its regex strip, as on the Files board."
   },
   "nSplit": {
    "x": 3120,
@@ -344,7 +682,7 @@
    "w": 320,
    "page": "protect",
    "fill": "green",
-   "text": "A location map: island size and road width follow the share. Four location cards, including Cheap LFS on GitHub releases with its 1.5 GB per file note and release name, and the real-time mirror. Try: the sliders, Copies of each part (1 shows a warning), the mirror button. Tweaks: accent, motion, dark, stage (synced, syncing, offline). Unbuilt: this is a proposal; every size and time is an example."
+   "text": "A location map: island size and road width follow the share. Four location cards, including Cheap LFS on GitHub releases with its 1.5 GB per file note and release name, and the real-time mirror. Add a location opens the setup board; the Cheap LFS sign-in has its own board. Try: the sliders, Copies of each part (1 shows a warning), the mirror button, the drive search in the drawer. Tweaks: accent, motion, dark, stage (synced, syncing, offline). Unbuilt: this is a proposal; every size and time is an example."
   },
   "nSettings": {
    "x": 1360,
@@ -352,7 +690,7 @@
    "w": 320,
    "page": "settings",
    "fill": "teal",
-   "text": "One category list that changes shape when selected, settings cards, and a + beside every row that points elsewhere. Try: categories, search with regex, the + buttons, switches, Reset. Tweaks: accent, motion, dark. Unbuilt: quick add and this grouping are proposals; only some settings are drawn."
+   "text": "One category list that changes shape when selected, settings cards, and a + beside every row that points elsewhere. The board beside this one lists every category and control. Try: categories, search with regex, the + buttons, switches, Reset, the drive search in the drawer. Tweaks: accent, motion, dark. Unbuilt: quick add and this grouping are proposals; only some settings are drawn here."
   },
   "nFolders": {
    "x": 3120,
@@ -360,7 +698,7 @@
    "w": 320,
    "page": "settings",
    "fill": "teal",
-   "text": "Choose and move the profile and save folders. The trip panel shows both places and the move. Try: Move, Cancel, the stage Tweak. Tweaks: accent, motion, dark, stage (idle, moving, done, failed). Unbuilt: the folder picker and real moves; paths, counts and times are examples."
+   "text": "Choose and move the profile and save folders. The trip panel shows both places and the move. Try: Move, Cancel, the stage Tweak. Tweaks: accent, motion, dark, stage (idle, moving, done, failed). Unbuilt: the folder picker and real moves; paths, counts and times are examples. The drawer now has the fourteen-drive search with its regex strip, as on the Files board."
   },
   "nTools": {
    "x": 1360,
@@ -368,7 +706,7 @@
    "w": 320,
    "page": "tools",
    "fill": "yellow",
-   "text": "Tools grouped by task, each group with its own shape. Try: type in the search, break the regex, use a pattern chip, pin a tool, hover a card. Tweaks: accent, motion, dark. Unbuilt: this is a proposal; the full regex builder is not drawn here."
+   "text": "Tools grouped by task, each group with its own shape. Every tool card now opens the board for that tool. Try: type in the search, break the regex, use a pattern chip, pin a tool, hover a card, Full regex builder, and the drive search in the drawer. Tweaks: accent, motion, dark. Unbuilt: this is a proposal; pins are not saved."
   },
   "nClean": {
    "x": 1360,
@@ -376,7 +714,7 @@
    "w": 320,
    "page": "reminders",
    "fill": "purple",
-   "text": "A small notification, at most once every 3 hours. It takes no focus, covers no control and leaves by itself after about 12 seconds (kept here for review). The full sentence is always shown. Try: Cleaned, Remind me, Turn off, the switch, the interval, Show an example. Tweaks: accent, motion, dark, language (English, Cantonese, both). Unbuilt: the timer, quiet hours and saved choices."
+   "text": "A small notification, at most once every 3 hours. It takes no focus, covers no control and leaves by itself after about 12 seconds (kept here for review). The full sentence is always shown. Try: Cleaned, Remind me, Turn off, the switch, the interval, Show an example. Tweaks: accent, motion, dark, language (English, Cantonese, both). Unbuilt: the timer, quiet hours and saved choices. The drawer now has the fourteen-drive search with its regex strip, as on the Files board."
   },
   "nUpdate": {
    "x": 3120,
@@ -384,7 +722,7 @@
    "w": 320,
    "page": "reminders",
    "fill": "purple",
-   "text": "The build that is being made: stages, 24-hour start, elapsed, a labelled estimate and contents. It installs nothing. Tweaks: accent, motion, dark, stage (building, published, failed). Unbuilt: live build progress is not connected; the build number, times and contents are examples; buttons are drawn only."
+   "text": "The build that is being made: stages, 24-hour start, elapsed, a labelled estimate and contents. It installs nothing. Tweaks: accent, motion, dark, stage (building, published, failed). Unbuilt: live build progress is not connected; the build number, times and contents are examples; buttons are drawn only. The drawer now has the fourteen-drive search with its regex strip, as on the Files board."
   },
   "nNarrow": {
    "x": 440,
@@ -489,6 +827,262 @@
    "page": "language",
    "fill": "purple",
    "text": "One drawn scene for each time there is nothing to show, with one sentence and the next step. Tweaks: accent, motion, dark. Unbuilt: the buttons are drawn only; counts are examples."
+  },
+  "n_OpenFolder": {
+   "x": 4880,
+   "y": 0,
+   "w": 320,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "Requested: an Open folder split button on every drive. The main half opens Encrypted storage; the arrow opens a menu with Encrypted storage, Encrypted cache and Encrypted parts. Shown in all four places: the drive card, the drive list row, the details pane and the drawer row menu. Try: each arrow, each menu item (the strip at the top says what opened), the three dots in the drawer row, Dismiss. Stages: all folders, parts not set up, disk not connected (the missing folder is disabled and says why in words). Tweaks: accent, motion, dark, stage. Unbuilt: this is a proposal. The app today has one menu command for the encrypted storage folder; paths, sizes and drives are examples and File Explorer is not opened."
+  },
+  "n_Offline": {
+   "x": 6640,
+   "y": 0,
+   "w": 320,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "Available offline: the files kept on this PC, with the amount drawn as a ring. All three places of a drive are stages of this board, with search and regex, tick boxes and bulk actions. Try: the three buttons in the header, the search fields and .* switches, the activity filter, Remove offline copy, Restore, the history switch. Delete for good leads to the two-key dialog on the Shell page. Stages: available offline, history, recycle bin, nothing here. Tweaks: accent, motion, dark, stage. Unbuilt: lists, sizes and times are examples; searching does not filter the example rows; the drawn activity timeline is a proposal (see the handoff)."
+  },
+  "n_History": {
+   "x": 1360,
+   "y": 1000,
+   "w": 320,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "History: saves, backups and restores as a timeline, with the file history switch. Same board as Available offline, opening on this place. All three places of a drive are stages of this board, with search and regex, tick boxes and bulk actions. Try: the three buttons in the header, the search fields and .* switches, the activity filter, Remove offline copy, Restore, the history switch. Delete for good leads to the two-key dialog on the Shell page. Stages: available offline, history, recycle bin, nothing here. Tweaks: accent, motion, dark, stage. Unbuilt: lists, sizes and times are examples; searching does not filter the example rows; the drawn activity timeline is a proposal (see the handoff)."
+  },
+  "n_RecycleBin": {
+   "x": 3120,
+   "y": 1000,
+   "w": 320,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "Recycle Bin: restore, or delete for good. Same board as Available offline, opening on this place. All three places of a drive are stages of this board, with search and regex, tick boxes and bulk actions. Try: the three buttons in the header, the search fields and .* switches, the activity filter, Remove offline copy, Restore, the history switch. Delete for good leads to the two-key dialog on the Shell page. Stages: available offline, history, recycle bin, nothing here. Tweaks: accent, motion, dark, stage. Unbuilt: lists, sizes and times are examples; searching does not filter the example rows; the drawn activity timeline is a proposal (see the handoff)."
+  },
+  "n_FileDetails": {
+   "x": 4880,
+   "y": 1000,
+   "w": 320,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "What opens from a file row. Try: the four Show buttons, the three dots on a row, All versions, Back to details, Clear selection. Stages: details (the parts drawn as a constellation), all versions (search with regex, Open, Restore), row menu (with its filter field and Customize), bulk actions (the selection bar). Tweaks: accent, motion, dark, stage. Unbuilt: file names, sizes, versions and part counts are examples; the menu filter and version search do not filter here."
+  },
+  "n_Dialogs": {
+   "x": 1360,
+   "y": 0,
+   "w": 320,
+   "page": "shell",
+   "fill": "pink",
+   "text": "Nine dialogs on one board, each a stage. Try: any button in the list to open its dialog; in Delete for good press the first key, then the second (the second is disabled, with its reason, until the first is pressed), or Emergency exit. Stages: unlock, delete, delete for good, force lock, quit, conflict, icon and banner, import file, trust, closed. Tweaks: accent, motion, dark, stage. Unbuilt: nothing is deleted or locked; names, sizes and the hash are examples. Focus trapping and Escape are the app runtime and are not drawn (no global key handlers on a board)."
+  },
+  "n_DriveWizard": {
+   "x": 3120,
+   "y": 0,
+   "w": 320,
+   "page": "shell",
+   "fill": "pink",
+   "text": "The create wizard with its real steps: Where, Sign in, Repository, Details, Create, plus opening a drive from a Docker Hub snapshot. Try: Next and Back, the storage place choice, the repository filter, typing a drive name (the preview on the right follows it), the step buttons under the preview. Stages: where, sign in, repository, details, creating, open from Docker Hub. Tweaks: accent, motion, dark, stage. Unbuilt: no account is contacted; the code, account, repositories, snapshots and paths are examples. The finish is the Create moment board."
+  },
+  "n_Search": {
+   "x": 4880,
+   "y": 0,
+   "w": 320,
+   "page": "shell",
+   "fill": "pink",
+   "text": "Everything that opens over the workspace from the title bar. Try: the five tabs, the search fields and .* switches, the result filter, Open every tab, the notification filters and sound switch, the tab group buttons. Stages: command palette, search results, new tab catalog, notifications, tab groups. Tweaks: accent, motion, dark, stage. Unbuilt: results and counts are examples and typing does not filter them; in the app these are overlays above the page, drawn here as a sheet on the page so every state can be compared."
+  },
+  "n_RegexBuilder": {
+   "x": 6640,
+   "y": 0,
+   "w": 320,
+   "page": "shell",
+   "fill": "pink",
+   "text": "The full builder with its nine sections: Create, Analyze, Debug, Replace, Split, Grep, Use, Flavors, Library. The expression really runs here on the test text. Try: edit the expression or the test text (matches update, a broken pattern says so in words), the flags, each tab, the replacement text. Tweaks: accent, motion, dark. Unbuilt: token buttons, the tree, the debugger steps, code generation and the library are drawn with example content; only matching, replace and split are live."
+  },
+  "n_Onboarding": {
+   "x": 1360,
+   "y": 1000,
+   "w": 320,
+   "page": "shell",
+   "fill": "pink",
+   "text": "The first-run guide with its six real steps: Welcome, Look and language, Requirements, Your drive, Browser, Finish. Try: Next, Back, Skip this step on the two optional steps, Save and close, the language and appearance choices, Check now, Start over on the last step. Stages: one per step. Tweaks: accent, motion, dark, stage. Unbuilt: nothing is installed or created here; the check results, pairing code and summary are examples."
+  },
+  "tShell": {
+   "x": 0,
+   "y": -300,
+   "text": "Shell and dialogs",
+   "kind": "title1",
+   "maxW": 6560,
+   "page": "shell"
+  },
+  "n_CheapLfs": {
+   "x": 4880,
+   "y": 0,
+   "w": 320,
+   "page": "protect",
+   "fill": "green",
+   "text": "Requested: the Cheap LFS location with GitHub command-line assisted sign-in. The code is shown to copy, Open GitHub starts the wait, and the page then says who is signed in. Try: Get a sign-in code, Copy code, Open GitHub (it moves to signed in after about 4 seconds), Cancel sign-in, Get a new code, Sign out, the fields on the right. Save settings stays disabled with its reason until sign-in is verified. Stages: not installed, signed out, code shown, waiting, signed in, failed. Tweaks: accent, motion, dark, stage. Unbuilt: the app signs in with the tool today but has no guided code screen; the code, account, repository, release name and times are examples, and no browser is opened."
+  },
+  "n_SplitSetup": {
+   "x": 6640,
+   "y": 0,
+   "w": 320,
+   "page": "protect",
+   "fill": "green",
+   "text": "The working form behind the location map: every location with its share weight, capacity cap and switch; copies of each part; rules where the first match wins; Safety backup; the plan preview; the job; mirrors. Try: Preview, Apply split, Cancel, Retry, Bring everything back, Copies of each part (1 shows a warning), the switches. The Cheap LFS row leads to its sign-in board. Stages: setup, preview, running, held. Tweaks: accent, motion, dark, stage. Unbuilt: the form exists in the app; this look is a proposal. Paths, sizes, counts and repositories are examples and nothing is moved."
+  },
+  "n_BackupAdvanced": {
+   "x": 1360,
+   "y": 1000,
+   "w": 320,
+   "page": "protect",
+   "fill": "green",
+   "text": "Everything under the Advanced section of Docker Hub backup, with the app wording. Try: the six tabs, Copy temporary code, the visibility and schedule choices (Selected days and times shows the day boxes), the drive tick boxes, Pack current files, the image buttons, the conflict resolution choice. Stages: sign in, schedule, one-off backup, maintenance, vault image, conflicts. Tweaks: accent, motion, dark, stage. Unbuilt: these controls exist in the app; this layout is a proposal. Codes, accounts, repositories, counts and times are examples."
+  },
+  "n_Share": {
+   "x": 3120,
+   "y": 1000,
+   "w": 320,
+   "page": "protect",
+   "fill": "green",
+   "text": "Sharing one encrypted file through Docker Hub. Try: the tabs, Share a file and Receive in the header, the passphrase switch, Copy command, Revoke, Save into the drive. Stages: shared files, share a file (the five real steps), receive (with what each failure says), nothing shared. Tweaks: accent, motion, dark, stage. Unbuilt: the feature exists in the app; this layout is a proposal. The command, account, files and dates are examples and nothing is uploaded."
+  },
+  "n_FileHosting": {
+   "x": 4880,
+   "y": 1000,
+   "w": 320,
+   "page": "protect",
+   "fill": "green",
+   "text": "The file hosting server: its instances, the four-step setup, the six deployment steps, and making a download link with an expiry, a download limit and a QR code. Try: the tabs, the public address choice, Next, Skip to deployed, the expiry and limit choices (Pick a date shows a field), Copy link. Stages: instances, set up, deploying, create a link, none yet. Tweaks: accent, motion, dark, stage. Unbuilt: the feature exists in the app; this layout is a proposal. Addresses use a documentation range, the QR is an example pattern, and nothing is deployed."
+  },
+  "n_SettingsAll": {
+   "x": 4880,
+   "y": 0,
+   "w": 320,
+   "page": "settings",
+   "fill": "teal",
+   "text": "All nine Settings categories with the controls the app has today, plus the three sub-pages. Try: each category (the selected one changes shape), switches, the choices, the two playfulness sliders and the volume, the search field, the + buttons. Personalization, Local access and Updates open their own boards. Tweaks: accent, motion, dark. Unbuilt: the look is a proposal; values are examples and nothing is saved. The quick add idea is shown in full on the Settings board beside this one."
+  },
+  "n_Personalization": {
+   "x": 6640,
+   "y": 0,
+   "w": 320,
+   "page": "settings",
+   "fill": "teal",
+   "text": "The five Personalization sections. Try: the tabs, the sliders (font scale, playfulness, rate, pitch, dim), density and motion, the attention switches, Add schedule fields, Undo in the history. The animation and transition editor has its own board. Stages: appearance, language and voice, attention, schedules, private local history. Tweaks: accent, motion, dark, stage. Unbuilt: the look is a proposal; the swatches do not recolour the board (use the accent Tweak), voices, schedules and history rows are examples."
+  },
+  "n_MotionEditor": {
+   "x": 1360,
+   "y": 1000,
+   "w": 320,
+   "page": "settings",
+   "fill": "teal",
+   "text": "The editor for every animated element kind. The preview really uses the values: change Duration, Delay, Stagger, Distance, Scale, Speed or the easing preset and press Replay. Try: the fourteen kinds, the four profiles, the Animations switch (the preview stops), the curve following the preset. Reduced motion always wins, and the note says so. Tweaks: accent, motion, dark. Unbuilt: the app has profiles and an editor; this layout is a proposal. Values are not saved, the profile buttons do not load different numbers, and the curve handles cannot be dragged."
+  },
+  "n_LocalAccess": {
+   "x": 3120,
+   "y": 1000,
+   "w": 320,
+   "page": "settings",
+   "fill": "teal",
+   "text": "The six Local access sections, with the warning that a lock hides a page and never encrypts. Try: the tabs, Unlock profile, the lock list buttons, Copy code, the three ways to read a QR code, the answer choice and Submit answers, the ticket form. Stages: profile, locks, authenticator, waiting, support, history. Tweaks: accent, motion, dark, stage. Unbuilt: the feature exists in the app; this layout and some labels are a proposal. Codes, accounts, the QR pattern, tickets and history rows are examples; no camera is used."
+  },
+  "n_Updates": {
+   "x": 4880,
+   "y": 1000,
+   "w": 320,
+   "page": "settings",
+   "fill": "teal",
+   "text": "Application updates in every state the app reports. Try: Check for updates (it moves to available after about 2 seconds), Download update (it moves to ready after about 3 seconds), Later, Restart to install. Stages: up to date, checking, available, downloading, ready to restart, failed, unavailable. Tweaks: accent, motion, dark, stage. Unbuilt: nothing is downloaded or installed; version numbers, the revision and the failure reason are examples. The build being made has its own board on the Reminders and updates page."
+  },
+  "n_Converter": {
+   "x": 3120,
+   "y": 0,
+   "w": 320,
+   "page": "tools",
+   "fill": "yellow",
+   "text": "The four real steps of a conversion. Try: Choose source, a format, Convert, Pause, Convert another file, the format groups. Stages: source, formats, review, jobs. Tweaks: accent, motion, dark, stage. Unbuilt: the feature exists in the app; this layout is a proposal. Files, formats and progress are examples and nothing is converted."
+  },
+  "n_TextTools": {
+   "x": 4880,
+   "y": 0,
+   "w": 320,
+   "page": "tools",
+   "fill": "yellow",
+   "text": "Two tools for text and data. The Base64 field is live: type in Plain text and the encoded line follows; URL-safe changes the alphabet. Try: the two tabs, the inference tick boxes, the language list, Copy. Stages: type generator, base64 toolkit. Tweaks: accent, motion, dark, stage. Unbuilt: both tools exist in the app; this layout is a proposal. The generated code is a fixed example and does not follow the sample."
+  },
+  "n_MediaTools": {
+   "x": 6640,
+   "y": 0,
+   "w": 320,
+   "page": "tools",
+   "fill": "yellow",
+   "text": "Drawing and recording. Try: the eight drawing tools, the Width slider (the example stroke really changes width), Clear, the export buttons, Start recording, Stop and save, Discard. Stages: sketch board, screen recording, recording. Tweaks: accent, motion, dark, stage. Unbuilt: both tools exist in the app; this layout is a proposal. You cannot draw on the board here, and nothing is recorded."
+  },
+  "n_LocalModels": {
+   "x": 1360,
+   "y": 1000,
+   "w": 320,
+   "page": "tools",
+   "fill": "yellow",
+   "text": "Models that run on this PC. Try: the tabs, Check again, Chat on a model, the temperature slider, Send, Change port. Stages: not installed (the app opens the official page and never downloads an installer), models, chat. Tweaks: accent, motion, dark, stage. Unbuilt: the feature exists in the app; this layout is a proposal. Model names, sizes and the reply are examples; no model is contacted."
+  },
+  "n_VirtualDisks": {
+   "x": 3120,
+   "y": 1000,
+   "w": 320,
+   "page": "tools",
+   "fill": "yellow",
+   "text": "The virtual disk manager. Try: the tabs, Choose a file, Create, Detach and its warning, the disk type and format choices. Convert is disabled and says why. Stages: attached disks, a selected file, create, detach. Tweaks: accent, motion, dark, stage. Unbuilt: the feature exists in the app; this layout is a proposal. Files, sizes and the script are examples; no disk is touched."
+  },
+  "n_Servers": {
+   "x": 4880,
+   "y": 1000,
+   "w": 320,
+   "page": "tools",
+   "fill": "yellow",
+   "text": "Game servers and the world generator. Try: the tabs, the target filter, Create server, the size slider, Generate, Cancel. Stages: servers, create server, world generator, generating (the seven real steps). Tweaks: accent, motion, dark, stage. Unbuilt: the feature exists in the app; this layout is a proposal. Servers, versions, counts and the log are examples; nothing is downloaded or started. The world area cannot be moved with the keys here."
+  },
+  "n_PairBrowser": {
+   "x": 6640,
+   "y": 1000,
+   "w": 320,
+   "page": "tools",
+   "fill": "yellow",
+   "text": "Pairing the browser extension with a one-time code that is approved on the desktop. Try: Copy code, I entered it, Pair browser, Reject, Disconnect, Show a new code. Stages: show code, waiting for approval, paired, expired. Tweaks: accent, motion, dark, stage. Unbuilt: the feature exists in the app; this layout is a proposal. The code and the QR pattern are examples and no browser is contacted."
+  },
+  "n_Extension": {
+   "x": 1360,
+   "y": 2000,
+   "w": 320,
+   "page": "tools",
+   "fill": "yellow",
+   "text": "The browser extension, which is a separate small product: its popup (paired and not paired) and its options workspace with ten sections. It is drawn inside the app board only so it can be compared with the app. Try: the tabs, Pair browser, Disconnect, Open workspace, each of the ten sections. Stages: popup, options, not paired. Tweaks: accent, motion, dark, stage. Unbuilt: the extension exists; this look is a proposal. Its real popup is about 360 px wide and has no app drawer around it. Statuses and versions are examples."
+  },
+  "n_CareTools": {
+   "x": 3120,
+   "y": 2000,
+   "w": 320,
+   "page": "tools",
+   "fill": "yellow",
+   "text": "The four remaining tools. Try: the tabs, the folder buttons, Show data as a table, Pause, Load the catalogue, hover a dish. Stages: documents and downloads, live charts, status, dim sum. Tweaks: accent, motion, dark, stage. Unbuilt: the tools exist in the app; this layout is a proposal. Charts are drawn once and do not update; coverage counts are examples and say so; the catalogue is not loaded."
+  },
+  "n_Help": {
+   "x": 1360,
+   "y": 0,
+   "w": 320,
+   "page": "help",
+   "fill": "purple",
+   "text": "The three Help pages. Try: the tabs, the article list, the search field and its .* switch, the Try it button that opens the real page for the article, Open the setup guide. Stages: how it works, documentation, what is new. Tweaks: accent, motion, dark, stage. Unbuilt: the pages exist in the app; this layout is a proposal. The article text, versions and dates are examples, and choosing another article does not change the text."
+  },
+  "tHelp": {
+   "x": 0,
+   "y": -300,
+   "text": "Help",
+   "kind": "title1",
+   "maxW": 1280,
+   "page": "help"
   }
  },
  "designSystems": []
