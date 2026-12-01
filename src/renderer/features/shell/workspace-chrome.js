@@ -1,6 +1,7 @@
 import {openContextMenu} from '../../../shared/surface/overlay.js';
 import {announceDrive,driveAvatar} from '../living-vault/identity.js';
 import {emptyScene} from '../living-vault/scenes.js';
+import {createDriveSearch} from './drive-search.js';
 import {text} from '../../../shared/surface/registry.js';
 import {control} from '../../../shared/surface/controls.js';
 import {icon} from '../../icons.js';
@@ -107,7 +108,7 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
   }
   /* ---------- drives in the navigation tree and the title bar drive switcher ---------- */
   const switcher = $('drive-switcher');
-  let treeDrives = null;
+  let treeDrives = null, driveSearch = null;
   const sessionName = (session, index) => session.driveName || `${t('Vault')} ${index + 1}`;
   const sessionStatus = session => t(session.recoveryRequired ? 'Recovery required' : session.operation ? 'Working…' : session.locked ? 'Locked' : session.mounted ? 'Mounted' : 'Unlocked · not mounted');
   function renderTreeDrives(sessions) {
@@ -136,6 +137,9 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
       fragment.append(row);
     });
     treeDrives.replaceChildren(fragment);
+    // A long list is searched, never shown in part by accident: the open drive always stays.
+    driveSearch = driveSearch || createDriveSearch({doc, host: treeSection, before: treeDrives, t, getLanguage});
+    driveSearch.update({sessions, open: state?.sessionId, container: treeDrives, describe: {name: sessionName, letter: session => driveLetterLabel(session.driveLetter), status: sessionStatus}});
     // The open drive's folders sit right under its row.
     const current = treeDrives.querySelector('[aria-current=true]');
     if (treeHost) { if (current) current.after(treeHost); else treeDrives.after(treeHost); }
@@ -589,6 +593,6 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     scopeKey: () => JSON.stringify(scope),
     getScope: () => ({folder: scope.folder, availability: scope.availability, sort: {...scope.sort}}),
     refreshOverflow: renderOverflow,
-    destroy() { disposed = true; for (const dispose of disposers.splice(0)) dispose(); treeSection?.remove(); }
+    destroy() { disposed = true; for (const dispose of disposers.splice(0)) dispose(); driveSearch?.destroy(); treeSection?.remove(); }
   };
 }

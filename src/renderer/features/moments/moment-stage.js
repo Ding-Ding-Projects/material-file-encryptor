@@ -10,6 +10,7 @@
 //  - Reduced motion, the master motion switch, a disabled kind and the Dramatic moments switch all mean nothing
 //    animates, and the existing plain result is the only result.
 import {driveArt, renderDriveArt} from '../../../shared/drive-art.js';
+import {withIcon} from '../../icons.js';
 import {effectiveKind} from '../../motion/motion-tokens.js';
 
 export const MAX_ANIMATED_NODES = 60;
@@ -267,6 +268,7 @@ export function createMomentStage({
     const add = (label, handler, className) => {
       const button = el('button', className, label);
       button.type = 'button';
+      withIcon(button, handler ? 'open' : 'close');
       button.addEventListener('click', () => { dismissAlarm(item); try { handler?.(); } catch { /* an action failing never reopens the alarm */ } });
       row.append(button);
       buttons.push(button);

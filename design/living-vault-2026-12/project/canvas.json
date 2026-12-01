@@ -320,7 +320,7 @@
    "w": 320,
    "page": "workspace",
    "fill": "blue",
-   "text": "The open drive as a living place: its own generated art in the tab, drawer and header, slow shapes behind the header only, a dense file table, the encrypted parts as a constellation and a floating toolbar. Try: drive tabs (T: shows the closed iris), click rows, press Name to reorder, the split button menu, Keep offline (toast), the regex switch. Narrower: under 840 px the drawer folds, under 700 px rows become cards. Tweaks: accent, motion, dark. Unbuilt: this is a proposal; file names, sizes and part counts are examples, and the drawer sheet is drawn on the Narrow window page."
+   "text": "The open drive as a living place: its own generated art in the tab, drawer and header, slow shapes behind the header only, a dense file table, the encrypted parts as a constellation and a floating toolbar. Try: drive tabs (T: shows the closed iris), click rows, press Name to reorder, the split button menu, Keep offline (toast), the regex switch. Drawer search, for a cluttered drive list: type re or zebra, press .* and a pattern chip, type (ta for a pattern that is not valid yet, Clear, Escape to clear, arrow keys from the field into the list. The open drive keeps its place above the scrolling list even when it does not match, and locked drives say so; opening another drive takes the third tab. From about 800 px of height the list alone scrolls, so This drive, Protect and App stay put. Narrower: under 840 px the drawer folds, under 700 px rows become cards. Tweaks: accent, motion, dark. Unbuilt: this is a proposal; file names, sizes, part counts and the 14 drives are examples, Builder opens nothing here, below about 800 px of height the whole drawer scrolls, and the drawer sheet is drawn on the Narrow window page."
   },
   "nHome": {
    "x": 3120,
@@ -392,7 +392,7 @@
    "w": 320,
    "page": "narrow",
    "fill": "pink",
-   "text": "360 px wide. Window buttons always reachable, drive art in the switcher, file cards, floating toolbar, drawer sheet and details sheet with the part constellation. Try: the menu button, a file card, Escape, the dimmed area. Tweaks: accent, motion, dark, stage (files, drawer, details). Unbuilt: this is a proposal; file names and sizes are examples."
+   "text": "360 px wide. Window buttons always reachable, drive art in the switcher, file cards, floating toolbar, drawer sheet and details sheet with the part constellation. Try: the menu button, a file card, Escape, the dimmed area. In the drawer: Search drives with its .* pattern strip, Clear, no match (zebra), a pattern that is not valid yet, and arrow keys; 48 px targets, the open drive always in place, locked drives labelled, links in two columns so they stay reachable. Tweaks: accent, motion, dark, stage (files, drawer, details). Unbuilt: this is a proposal; file names, sizes and the 14 drives are examples, Builder opens nothing here, and in a window shorter than about 780 px the whole drawer scrolls."
   },
   "tMoments": {
    "x": 0,

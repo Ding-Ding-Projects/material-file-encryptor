@@ -39,3 +39,7 @@ Not built yet: the Split storage location map and share sliders, the backup part
 ## Open decision
 
 Drive art is drawn from the drive's identifier. The boards seed one stored identifier at creation; the app uses the vault id, then the storage folder.
+
+## Drive search in the drawer
+
+Added to the Files and Narrow boards: a search with its regex builder above the drives, a match count, a no-match scene, the open drive always in view, and a scroll area when the list is long. The app has it in `src/renderer/features/shell/drive-search.js`; its rows fade in when the filter changes, while the boards also animate them out. The other boards still draw the three-drive drawer.

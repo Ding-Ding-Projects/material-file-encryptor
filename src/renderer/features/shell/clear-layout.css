@@ -55,8 +55,8 @@ mfe-titlebar .window-controls,mfe-titlebar .titlebar-tools{flex:none}
 :root[data-theme=dark]{--v2-warn:#E9B25C}
 
 /* Drawer rows: a little denser so more places are visible without scrolling; touch keeps 48 px. */
-:root{--v2-nav-row:44px}
-@media (pointer:coarse){:root{--v2-nav-row:48px}}
+.app-shell>.sidebar{--v2-nav-row:40px}
+@media (pointer:coarse){.app-shell>.sidebar{--v2-nav-row:48px}}
 mfe-titlebar .drive-switcher>span{white-space:nowrap}
 :root[data-max839] mfe-titlebar .drive-switcher-name{display:inline-block;vertical-align:bottom;max-width:150px}
 :root[data-max400] mfe-titlebar .drive-switcher-name{max-width:76px}

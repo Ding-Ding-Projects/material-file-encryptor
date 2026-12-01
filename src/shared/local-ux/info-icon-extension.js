@@ -480,6 +480,34 @@ rows.push(
     {key: 'confirm-execute'}]
 );
 
+// Workspace: sound effects
+rows.push(
+  ['#sound-enabled', 'toggle', 'Play short sounds for actions', '為操作播放短音效',
+    'Turn short sounds for finished, refused and failed actions on or off.', '開啟或關閉操作完成、被拒和失敗時的短音效。',
+    'Only the sound changes. Every result is still written on the page.', '只會改變聲音，每個結果仍會寫在頁面上。',
+    {key: 'sound-enabled'}],
+  ['#sound-volume', 'number', 'Sound volume', '音效音量',
+    'Set how loud the short sounds are. Zero is silent.', '設定短音效的音量，零即是靜音。',
+    'The next sound uses this volume. The audio settings of the computer do not change.', '下一個音效會使用這個音量，電腦的音訊設定不會改變。',
+    {key: 'sound-volume'}],
+  ['#sound-quiet', 'toggle', 'Quiet hours', '靜音時段',
+    'Keep the sounds silent between two hours of the day.', '在一天中的兩個時間之間保持靜音。',
+    'No sound plays during the quiet hours. Nothing is played late afterwards.', '靜音時段內不會播放音效，之後亦不會補播。',
+    {key: 'sound-quiet'}],
+  ['#sound-quiet-start', 'number', 'Quiet from', '靜音開始',
+    'Choose the hour, on the 24-hour clock, when the quiet hours begin.', '選擇靜音時段開始的時間，以 24 小時制計。',
+    'The quiet hours begin at this hour from the next sound on.', '由下一個音效起，靜音時段會在這個時間開始。',
+    {key: 'sound-quiet-start'}],
+  ['#sound-quiet-end', 'number', 'Quiet until', '靜音結束',
+    'Choose the hour, on the 24-hour clock, when the quiet hours end.', '選擇靜音時段結束的時間，以 24 小時制計。',
+    'Sounds may play again from this hour. The same hour as the start means no quiet hours.', '由這個時間起可以再次播放音效，與開始時間相同即是沒有靜音時段。',
+    {key: 'sound-quiet-end'}],
+  ['#sound-test', 'button', 'Play a test sound', '播放測試音效',
+    'Play one short sound with the current settings.', '以目前的設定播放一個短音效。',
+    'The page says whether the sound played, or why it did not.', '頁面會說明音效有否播放，或沒有播放的原因。',
+    {key: 'sound-test'}]
+);
+
 const exemptions = [
   exemptRow('#logo-file', 'A hidden file input. The visible Choose logo button opens it and carries the explanation.', '隱藏的檔案輸入，由可見的「選擇標誌」按鈕開啟，說明已放在那個按鈕。'),
   exemptRow('#wording-file', 'A hidden file input. The visible Import wording file button opens it and carries the explanation.', '隱藏的檔案輸入，由可見的「匯入用字檔案」按鈕開啟，說明已放在那個按鈕。'),

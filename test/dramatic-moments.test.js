@@ -229,7 +229,7 @@ test('the app fires moments only after the real result is known, and keeps the p
   assert.equal((app.match(/api\.restoreDeleted\((?:original|ids)\),'undo'/g) || []).length, 2);
   assert.ok(app.includes('splitFinished:()=>moments.splitDone()'), 'the split moment follows a finished split job');
   assert.ok(!app.includes('if(applied?.ok)moments.splitDone()'), 'changing the part size is not a split');
-  assert.match(app, /name==='autoBackupNow'\?moments\.backup\(\(\)=>api\[name\]\(\.\.\.args\)\)/);
+  assert.match(app, /autoBackupNow:\(\.\.\.args\)=>moments\.backup\(\(\)=>api\.autoBackupNow\(\.\.\.args\)\)/);
   assert.match(app, /createMomentStage\(\{doc:document,motion:motionController[^}]*enabled:\(\)=>momentsPreference\.get\(\)\}\)/);
   // Lock and delete call moments only after awaiting their own result, never before it.
   assert.ok(app.indexOf("await run('Locking drive…'") < app.indexOf('moments.lock()'));

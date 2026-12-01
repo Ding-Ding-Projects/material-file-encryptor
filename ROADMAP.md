@@ -2,7 +2,9 @@
 
 - [x] A picture for every drive, drawn from its storage folder, on cards, tabs, the drawer and the page header.
 - [x] Home as drive cards and live panels, drawn empty scenes, expressive shapes and spring motion, with a still state for reduced motion.
-- [ ] Dramatic moments for unlock, lock, create, back up, split, restore, delete and failures (in progress).
+- [x] Drive search in the navigation drawer, with the regular expression builder, checked in a development run with one real drive and with fourteen test rows.
+- [ ] Drive search checked in a packaged build with several real drives, in Cantonese and with touch.
+- [ ] Dramatic moments for unlock, lock, create, back up, split, restore, delete and undo: built and tested, not checked in a packaged build. The failure alarm has no trigger yet (in progress).
 - [ ] The remaining pages brought to the design boards: storage, split storage, history, tools, converter, file details and dialogs.
 - [ ] The redesign captured and checked in a packaged build, in light theme, with several drives and an unlocked drive.
 
