@@ -1,4 +1,5 @@
 import {SurfaceElement, element, register, localized} from '../../../shared/surface/registry.js';
+import {BACKUP_ADVANCED_LOOK} from './backup-advanced-look.js';
 import {partBytes, operationProgress, activePacking, humanBytes} from './model.js';
 import './vault-image-panel.js';
 import './registry-panel.js';
@@ -20,7 +21,7 @@ const help = (node, value) => { node.setAttribute('data-help-text', value); node
 export class StorageMaintenance extends SurfaceElement {
  constructor() {
   super();this.services={};this.translateText=value=>value;this.generation=0;this.disposed=false;this.pending=false;this.diagnostics=null;this.operations=[];
-  this.style(STYLE);
+  this.style(STYLE+BACKUP_ADVANCED_LOOK);
   this.heading=element('h3',{id:'storage-maintenance-title'});this.message=element('p',{role:'status','aria-live':'polite'});this.note=element('p',{class:'note'});this.metrics=element('dl',{class:'metrics'});this.rows={};
   for(const key of ['target','current','history','temporary','pending','writers']){const label=element('dt'),value=element('dd');this.rows[key]={label,value};this.metrics.append(label,value);}
   // A Material text field, so the value reads in megabytes with a suffix and no browser spinner track.

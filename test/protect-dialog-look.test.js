@@ -45,3 +45,11 @@ test('both dialogs use the shared look and still keep their own ids and actions'
   }
   assert.match(read('src/renderer/features/share/dialog.js'), /share-revoke-all/); assert.match(read('src/renderer/features/file-hosting/dialog.js'), /hosting-create-link/);
 });
+
+test('the advanced backup look is shared by every advanced panel and keeps motion tokens and still states', async () => {
+  const { BACKUP_ADVANCED_LOOK } = await import('../src/renderer/features/storage-maintenance/backup-advanced-look.js');
+  assert.doesNotMatch(BACKUP_ADVANCED_LOOK, /cubic-bezier|#[0-9a-f]{3,8}\b/i);
+  for (const marker of ['prefers-reduced-motion', 'data-motion=off', 'data-low-stimulation', 'forced-colors', ':hover', ':active']) assert.ok(BACKUP_ADVANCED_LOOK.includes(marker), marker);
+  for (const file of ['registry-panel', 'vault-image-panel', 'backup-all-panel', 'registry-conflicts-panel', 'index']) assert.match(read(`src/renderer/features/storage-maintenance/${file}.js`), /BACKUP_ADVANCED_LOOK/, file);
+  assert.match(read('src/renderer/features/share/dialog.js'), /BACKUP_ADVANCED_LOOK/);
+});

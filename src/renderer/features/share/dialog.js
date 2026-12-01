@@ -4,6 +4,7 @@ import { registryLoginText } from '../storage-maintenance/registry-login-text.js
 import { createInfoIconController } from '../../../shared/surface/info-icon-controller.js';
 import { SHARE_INFO_ICON_INVENTORY } from '../../../shared/local-ux/info-icon-share.js';
 import { withKeyIcon } from '../../icons.js';
+import { BACKUP_ADVANCED_LOOK } from '../storage-maintenance/backup-advanced-look.js';
 import { PROTECT_DIALOG_STYLE, protectHeadTile, protectEmptyScene, staggerChildren } from '../storage-maintenance/protect-dialog-look.js';
 import { SHARE_COPY } from './copy.js';
 import { fill, formatBytes, formatTime, shareErrorKey, passphraseProblems, shareBlocker, looksLikeShare, SHARE_LIMIT_BYTES } from './model.js';
@@ -50,7 +51,7 @@ export class ShareDialog extends SurfaceElement {
     super();
     this.api = {}; this.mode = 'share'; this.stage = 'options'; this.language = 'en'; this.translateText = value => value; this.getVaultState = () => null; this.clipboard = () => globalThis.navigator?.clipboard;
     this.file = null; this.draft = {}; this.result = null; this.error = null; this.received = null; this.entries = null; this.listInfo = null; this.notice = ''; this.busy = false; this.disposed = false; this.pollTimer = null; this.phase = null;
-    this.style(STYLE + PROTECT_DIALOG_STYLE);
+    this.style(STYLE + PROTECT_DIALOG_STYLE + BACKUP_ADVANCED_LOOK);
     this.dialog = element('dialog', { 'aria-labelledby': 'share-title' });
     this.dialog.addEventListener('close', () => this.closed());
     this.shadowRoot.append(this.dialog);

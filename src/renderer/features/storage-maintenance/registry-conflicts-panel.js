@@ -1,4 +1,5 @@
 import { SurfaceElement, element, localized, register } from '../../../shared/surface/registry.js';
+import {BACKUP_ADVANCED_LOOK} from './backup-advanced-look.js';
 import { plainErrorMessage } from '../../../shared/ipc-error.js';
 import { CONFLICT_COPY } from './registry-conflicts-copy.js';
 import { conflictPage, choicesForConflict, conflictRequest, appendConflictPage, restoredConflictPaths } from './registry-conflicts-model.js';
@@ -7,7 +8,7 @@ const entry = () => ({ rows: null, cursor: null, cursors: new Set(), selected: n
 export class RegistryConflictsPanel extends SurfaceElement {
   constructor() {
     super(); this.services = {}; this.getVaultState = () => null; this.translateText = value => value; this.sessions = new Map(); this.disposed = false;
-    this.style('section{border-top:1px solid var(--md-sys-color-outline-variant);padding-top:16px;margin-top:24px}h2,h3,p,dt,dd,legend{overflow-wrap:anywhere}.actions,.records{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.records{flex-direction:column;align-items:stretch}.comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}.side{min-width:0;padding:12px;border:1px solid var(--md-sys-color-outline-variant);border-radius:12px}.metrics{margin:0;display:grid;gap:6px}.metrics dd{margin:0 0 12px;user-select:text;white-space:pre-wrap}.choice{display:flex;align-items:center;gap:8px;min-height:44px}.choice span{overflow-wrap:anywhere}fieldset{border:0;padding:0;min-width:0}.error{color:var(--md-sys-color-error)}');
+    this.style('section{border-top:1px solid var(--md-sys-color-outline-variant);padding-top:16px;margin-top:24px}h2,h3,p,dt,dd,legend{overflow-wrap:anywhere}.actions,.records{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.records{flex-direction:column;align-items:stretch}.comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}.side{min-width:0;padding:12px;border:1px solid var(--md-sys-color-outline-variant);border-radius:12px}.metrics{margin:0;display:grid;gap:6px}.metrics dd{margin:0 0 12px;user-select:text;white-space:pre-wrap}.choice{display:flex;align-items:center;gap:8px;min-height:44px}.choice span{overflow-wrap:anywhere}fieldset{border:0;padding:0;min-width:0}.error{color:var(--md-sys-color-error)}'+BACKUP_ADVANCED_LOOK);
     this.heading = element('h2', { id: 'conflict-review-title', tabIndex: -1 }); this.introduction = element('p');
     this.status = element('p', { role: 'status', 'aria-live': 'polite' }); this.error = element('p', { role: 'alert', class: 'error' });
     this.buttons = {};
