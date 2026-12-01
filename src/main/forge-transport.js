@@ -20,11 +20,14 @@ export function createForgeToolResolver(directory){
 }
 
 /** Privileged product transport only. Never connect this stdout to logging or a renderer. */
-export function captureSelectedForgeCredential(executable,accountId,{signal,env,spawnChild=spawn}={}){
+export function captureSelectedForgeCredential(executable,accountId,options={}){return captureForgeToken(executable,['auth','token','--hostname','github.com','--user',accountId,'--secure-storage'],options);}
+/** The active GitHub account's token, for Cheap LFS uploads. Same capture rules: never logged, wiped after use. */
+export function captureActiveForgeCredential(executable,options={}){return captureForgeToken(executable,['auth','token','--hostname','github.com'],options);}
+function captureForgeToken(executable,args,{signal,env,spawnChild=spawn}={}){
  return new Promise((resolve,reject)=>{
   let child;const bytes=Buffer.alloc(4096);let length=0,oversized=false,settled=false;
   const fail=()=>{if(settled)return;settled=true;bytes.fill(0);reject(new Error('The selected account protected credential is unavailable. Sign in to that account again.'));};
-  try{child=spawnChild(executable,['auth','token','--hostname','github.com','--user',accountId,'--secure-storage'],{signal,env,shell:false,windowsHide:true,stdio:['ignore','pipe','pipe']});}catch{fail();return;}
+  try{child=spawnChild(executable,args,{signal,env,shell:false,windowsHide:true,stdio:['ignore','pipe','pipe']});}catch{fail();return;}
   const timer=setTimeout(()=>{child.kill();fail();},15000);
   child.stderr.on('data',chunk=>{chunk.fill(0);});
   child.stdout.on('data',chunk=>{if(settled){chunk.fill(0);return;}if(length+chunk.length>bytes.length){oversized=true;chunk.fill(0);child.kill();return;}chunk.copy(bytes,length);length+=chunk.length;chunk.fill(0);});

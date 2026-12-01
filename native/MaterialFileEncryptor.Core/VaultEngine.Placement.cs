@@ -126,7 +126,7 @@ public sealed partial class VaultEngine
         var current = CurrentPlacement();
         if (current is null || !PlacedElsewhere(id)) return false;
         if (TryHydratePlacedFolder(id, token)) return true;
-        var registries = current.Holders(id).Where(holder => holder.Kind == "registry").ToArray();
+        var registries = current.Holders(id).Where(holder => holder.IsRemote).ToArray();
         var fetch = FetchPlacedPartAsync;
         if (registries.Length > 0 && fetch is not null)
         {
@@ -177,7 +177,7 @@ public sealed partial class VaultEngine
         var current = CurrentPlacement();
         if (current is null || !PlacedElsewhere(id)) return null;
         if (TryHydratePlacedFolder(id)) return ObjectPath(cache, "parts", id);
-        if (FetchPlacedPartAsync is not null && current.Holders(id).Any(holder => holder.Kind == "registry"))
+        if (FetchPlacedPartAsync is not null && current.Holders(id).Any(holder => holder.IsRemote))
             throw new VaultHydrationRequiredException(["parts/" + id + ".mfe"]);
         throw PlacedUnavailable(current, id);
     }

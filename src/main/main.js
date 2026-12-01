@@ -36,6 +36,7 @@ import { createHubCatalog } from './hub-catalog.js';
 import { createHubRegistryReader } from './hub-registry-reader.js';
 import { createHubDriveRequests, HUB_DRIVE_METHODS } from './hub-drive-requests.js';
 import { createSplitStorageService } from './split-storage/service.js';
+import { createForgeToolResolver, captureActiveForgeCredential } from './forge-transport.js';
 import { SPLIT_STORAGE_METHODS, dispatchSplitStorage, attachPartHydration } from './split-storage/ipc.js';
 import { validateRequest, validateFeatureRequest, validateWorkflowAdmission, trustedFrame } from './validation.js';
 import { parseVocabulary, MAX_VOCABULARY_BYTES } from '../shared/personal-vocabulary.js';
@@ -193,7 +194,9 @@ const splitStorage = createSplitStorageService({
   nativeRequest: (method, params, id) => vaultSessions.request(method, params, id),
   pickFolder: async () => { const picked = await uiDialog.showOpenDialog(window, { title: 'Choose a folder for split storage · 選擇分散存放嘅資料夾', properties: ['openDirectory', 'createDirectory'] }); return picked.canceled ? null : picked.filePaths[0] ?? null; },
   authorize: (repository, signal, visibility) => registryDocker.registryAuthorization(repository, signal, visibility),
-  registryDestination: registryTestDestination });
+  registryDestination: registryTestDestination,
+  // Cheap LFS signs in through the bundled GitHub CLI's active account; the token never reaches the renderer.
+  githubCredential: async signal => { const applicationRoot = path.resolve(directory, '../..'); const tools = applicationRoot.endsWith('.asar') ? path.join(path.dirname(applicationRoot), 'tools') : path.join(applicationRoot, 'out', 'tools'); try { return await captureActiveForgeCredential(await createForgeToolResolver(tools)('gh'), { signal }); } catch { return null; } } });
 // Sharing one file through Docker Hub. The plaintext is read from the mounted drive, the same path Open uses,
 // and is never written to a temporary file; a received file is written only where the user chooses.
 const shareError = (code, message) => Object.assign(Error(message), { code });

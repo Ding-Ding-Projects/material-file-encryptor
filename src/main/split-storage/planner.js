@@ -46,6 +46,8 @@ export function planPlacement({ parts, locations, copies = 1, enabled = true, pi
     const chosen = [];
     for (const location of candidates) {
       if (chosen.length >= copies) break;
+      // A location with a per-file ceiling (Cheap LFS: 1.5 GB) never receives a larger part.
+      if (location.maxPartBytes > 0 && part.size > location.maxPartBytes) continue;
       const cap = location.capacityBytes || 0;
       if (cap > 0 && used[location.id] + part.size > cap) continue;
       chosen.push(location.id); used[location.id] += part.size;

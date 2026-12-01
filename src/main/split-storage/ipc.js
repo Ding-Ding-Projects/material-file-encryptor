@@ -5,7 +5,7 @@ export const SPLIT_STORAGE_METHODS = new Set([
 ]);
 const plain = value => value && typeof value === 'object' && !Array.isArray(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 const SETTINGS = ['enabled', 'copies', 'locations', 'rules', 'safetyBackup'];
-const LOCATION = ['id', 'kind', 'role', 'label', 'path', 'repository', 'visibility', 'weight', 'capacityBytes', 'enabled', 'removableHint'];
+const LOCATION = ['id', 'kind', 'role', 'label', 'path', 'repository', 'visibility', 'weight', 'capacityBytes', 'enabled', 'removableHint', 'tag', 'realtime'];
 
 /** Shape check only: plain objects, known keys, bounded sizes. */
 export function validateSplitStorageRequest(method, value = {}) {

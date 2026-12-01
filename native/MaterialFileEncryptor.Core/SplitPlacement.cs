@@ -6,6 +6,8 @@ namespace MaterialFileEncryptor.Core;
 public sealed record SplitLocation(string Id, string Kind, string Label, string? FolderPath, string? Repository, bool Mirror)
 {
     /// <summary>Where this location keeps the encrypted part, or null for registry and main locations.</summary>
+    /// <summary>True for locations whose parts the desktop process fetches over the network (Docker Hub, Cheap LFS).</summary>
+    public bool IsRemote => Kind is "registry" or "cheaplfs";
     public string? PartPath(string vaultId, string partId) => Kind != "folder" || FolderPath is null ? null
         : Mirror ? SplitPlacement.MirrorPartPath(FolderPath, vaultId, partId) : SplitPlacement.FolderPartPath(FolderPath, vaultId, partId);
 }
@@ -83,7 +85,7 @@ public sealed partial class SplitPlacement
                     var main = Path.GetFullPath(storageRoot);
                     if (Within(folder, main) || Within(main, folder)) throw Damaged();
                 }
-                else if (kind == "registry") repository = text("repository") ?? throw Damaged();
+                else if (kind is "registry" or "cheaplfs") repository = text("repository") ?? throw Damaged();
                 else if (kind != "main") throw Damaged();
                 locations.Add(locationId, new(locationId, kind, label, folder, repository, mirror));
             }
