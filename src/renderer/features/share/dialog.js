@@ -4,6 +4,7 @@ import { registryLoginText } from '../storage-maintenance/registry-login-text.js
 import { createInfoIconController } from '../../../shared/surface/info-icon-controller.js';
 import { SHARE_INFO_ICON_INVENTORY } from '../../../shared/local-ux/info-icon-share.js';
 import { withKeyIcon } from '../../icons.js';
+import { PROTECT_DIALOG_STYLE, protectHeadTile, protectEmptyScene, staggerChildren } from '../storage-maintenance/protect-dialog-look.js';
 import { SHARE_COPY } from './copy.js';
 import { fill, formatBytes, formatTime, shareErrorKey, passphraseProblems, shareBlocker, looksLikeShare, SHARE_LIMIT_BYTES } from './model.js';
 
@@ -49,7 +50,7 @@ export class ShareDialog extends SurfaceElement {
     super();
     this.api = {}; this.mode = 'share'; this.stage = 'options'; this.language = 'en'; this.translateText = value => value; this.getVaultState = () => null; this.clipboard = () => globalThis.navigator?.clipboard;
     this.file = null; this.draft = {}; this.result = null; this.error = null; this.received = null; this.entries = null; this.listInfo = null; this.notice = ''; this.busy = false; this.disposed = false; this.pollTimer = null; this.phase = null;
-    this.style(STYLE);
+    this.style(STYLE + PROTECT_DIALOG_STYLE);
     this.dialog = element('dialog', { 'aria-labelledby': 'share-title' });
     this.dialog.addEventListener('close', () => this.closed());
     this.shadowRoot.append(this.dialog);
@@ -104,7 +105,7 @@ export class ShareDialog extends SurfaceElement {
     if (this.disposed) return;
     const title = this.t(this.mode === 'receive' ? 'receiveTitle' : this.mode === 'list' ? 'listTitle' : 'shareTitle');
     const close = element('md-icon-button', { 'aria-label': this.t('close'), text: '×' }); close.addEventListener('click', () => this.close());
-    const head = element('div', { class: 'head' }, [element('h2', { id: 'share-title', text: title }), close]);
+    const head = element('div', { class: 'head' }, [protectHeadTile(this.mode === 'receive' ? 'receive' : 'share'), element('h2', { id: 'share-title', text: title }), close].filter(Boolean));
     const body = this[`${this.mode}_${this.stage}`]?.() ?? [];
     this.dialog.replaceChildren(element('div', { class: 'frame' }, [head, ...body]));
   }
@@ -238,8 +239,8 @@ export class ShareDialog extends SurfaceElement {
     out.push(...this.errorBox());
     if (this.notice) out.push(element('p', { role: 'status', text: typeof this.notice === 'string' ? this.t(this.notice) : this.t(this.notice.key, this.notice.values) }));
     if (this.entries === null) out.push(element('md-linear-progress', { indeterminate: true }));
-    else if (!this.entries.length) out.push(element('p', { text: this.t('listEmpty') }));
-    else out.push(element('ul', { class: 'entries', 'aria-label': this.t('listTitle') }, this.entries.map(entry => this.entryRow(entry))));
+    else if (!this.entries.length) out.push(protectEmptyScene('share', this.t('listEmpty')) ?? element('p', { text: this.t('listEmpty') }));
+    else out.push(staggerChildren(element('ul', { class: 'entries', 'aria-label': this.t('listTitle') }, this.entries.map(entry => this.entryRow(entry)))));
     const active = (this.entries || []).filter(entry => entry.state === 'active').length;
     out.push(this.actions([this.button(this.t('refresh'), () => { this.entries = null; this.render(); void this.loadList(); }),
       element('div', { class: 'with-info' }, [this.button(this.t('revokeAll'), () => void this.revokeAll(), { id: 'share-revoke-all', disabled: !active || this.busy })]),

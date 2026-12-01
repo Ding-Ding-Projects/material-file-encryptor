@@ -5,6 +5,8 @@ import { confirmDestructiveAction } from '../../../shared/surface/workflow-confi
 import { linkQrSvg, linkQrPng } from './qr.js';
 import { fill, formatBytes, formatClock, formatUptime, expiryFrom, linkStateKey, defaultSettings, settingsFromDraft, EXPIRY_CHOICES, LIMIT_CHOICES } from './model.js';
 
+import { PROTECT_DIALOG_STYLE, protectHeadTile, protectEmptyScene, staggerChildren } from '../storage-maintenance/protect-dialog-look.js';
+
 const STYLE = `
 dialog{--md-dialog-container-shape:24px}
 .frame{display:grid;gap:16px;width:min(1000px,94vw);max-height:84vh;overflow:auto;padding:4px 8px 4px 4px}
@@ -67,7 +69,7 @@ export class FileHostingDialog extends SurfaceElement {
     this.instances = null; this.selected = null; this.health = new Map(); this.links = null; this.logs = null;
     this.deployStatus = null; this.deployResult = null; this.error = null; this.notice = null; this.busy = false; this.pollTimer = null; this.disposed = false;
     this.link = { shareId: null, instanceId: null, expiry: '7d', customExpiry: '', limit: 'none', customLimit: '5', removeFromHub: false, prefetch: true, shares: null, result: null };
-    this.style(STYLE);
+    this.style(STYLE + PROTECT_DIALOG_STYLE);
     this.dialog = element('dialog', { 'aria-labelledby': 'hosting-title' });
     this.dialog.addEventListener('close', () => this.closed());
     this.shadowRoot.append(this.dialog);
@@ -149,7 +151,7 @@ export class FileHostingDialog extends SurfaceElement {
     if (this.disposed) return;
     const title = this.t(this.mode === 'setup' ? 'setupTitle' : this.mode === 'link' ? 'linkTitle' : 'title');
     const close = element('md-icon-button', { 'aria-label': this.t('close'), text: '×' }); close.addEventListener('click', () => this.close());
-    const head = element('div', { class: 'head' }, [element('h2', { id: 'hosting-title', text: title }), close]);
+    const head = element('div', { class: 'head' }, [protectHeadTile(this.mode === 'link' ? 'link' : 'server'), element('h2', { id: 'hosting-title', text: title }), close].filter(Boolean));
     const body = this.mode === 'setup' ? this.renderSetup() : this.mode === 'link' ? this.renderLink() : this.renderManage();
     this.dialog.replaceChildren(element('div', { class: 'frame' }, [head, ...body]));
   }
@@ -242,11 +244,11 @@ export class FileHostingDialog extends SurfaceElement {
     const out = [];
     if (this.instances === null) { out.push(element('p', { class: 'muted', text: this.t('checking') })); return out; }
     if (!this.instances.length) {
-      out.push(element('p', { class: 'note', text: this.t('empty') }), ...this.messages(), this.actions([this.button(this.t('done'), () => this.close()), this.button(this.t('setup'), () => this.openSetup(), { filled: true, id: 'hosting-setup' })]));
+      out.push(protectEmptyScene('server', this.t('empty')) ?? element('p', { class: 'note', text: this.t('empty') }), ...this.messages(), this.actions([this.button(this.t('done'), () => this.close()), this.button(this.t('setup'), () => this.openSetup(), { filled: true, id: 'hosting-setup' })]));
       return out;
     }
     out.push(element('div', { class: 'row' }, [element('span', { class: 'grow' }), this.button(this.t('addInstance'), () => this.openSetup()), this.button(this.t('createLink'), () => void this.openLink({ instanceId: this.selected }), { filled: true, id: 'hosting-create-link' })]));
-    out.push(element('div', { class: 'cards' }, this.instances.map(item => this.instanceCard(item))));
+    out.push(staggerChildren(element('div', { class: 'cards' }, this.instances.map(item => this.instanceCard(item)))));
     out.push(...this.messages());
     if (this.logs) out.push(element('h3', { text: this.t('logsTitle', { name: this.logs.name }) }), element('pre', { tabindex: '0', text: this.logs.text || '' }), this.actions([this.button(this.t('hideLogs'), () => { this.logs = null; this.render(); })]));
     const current = this.instances.find(item => item.id === this.selected);
