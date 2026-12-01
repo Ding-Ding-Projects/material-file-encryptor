@@ -3,14 +3,15 @@ import {openContextMenu} from '../../../shared/surface/overlay.js';
 import {icon} from '../../icons.js';
 import {AUTO_BACKUP_COPY} from './auto-backup/copy.js';
 import {groupDrives, driveState, relativeTime, summary, shortId} from './auto-backup/model.js';
-import {FILTERS, SORTS, PART_SIZE_MIB, bucketOf, sizeOf, filterCounts, visibleDrives, listSummary, runningStrip, avatarLetter} from './auto-backup/list-model.js';
+import {FILTERS, SORTS, PART_SIZE_MIB, bucketOf, sizeOf, filterCounts, visibleDrives, listSummary, avatarLetter} from './auto-backup/list-model.js';
 import {formatBytes, formatDuration} from './registry-progress.js';
+import {backupStage} from './backup-stage-model.js';
+import {createBackupStage} from './backup-stage.js';
 
 export const HUB_OVERVIEW_COPY = AUTO_BACKUP_COPY;
 const POLL_MS = 4000;
 const FILTER_LABELS = {all: 'All', attention: 'Needs attention', running: 'Running', queued: 'Queued', ok: 'Up to date'};
 const SORT_LABELS = {attention: 'Needs attention first', name: 'Name', last: 'Last backup', size: 'Size'};
-const STEP_LABELS = {discovering: 'Discovering', 'waiting-drive': 'Waiting for the drive', downloading: 'Downloading', applying: 'Applying', packing: 'Packing', preparing: 'Preparing', uploading: 'Uploading', verifying: 'Verifying', restoring: 'Restoring'};
 const BUCKET_ICONS = {ok: 'cloud', running: 'cloud_upload', queued: 'sync', attention: 'error', off: 'offline'};
 const BUCKET_LABELS = {ok: 'Up to date', running: 'Running', queued: 'Queued', attention: 'Needs attention', off: 'Backup off'};
 
@@ -153,6 +154,9 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
   doc.addEventListener?.('keydown', onEscape);
   const chipsHost = el('div', {class: 'hub-chips', role: 'group'});
   const stripHost = el('div', {class: 'hub-strip-host'});
+  // The big status panel lives in the strip host for good, so a refresh only patches it and never restarts its motion.
+  const stage = createBackupStage(doc);
+  stripHost.append(stage.element);
   // The same progress again under the list, where the buttons that report a running backup are.
   const belowHost = el('div', {class: 'hub-strip-host below'});
   const summaryHost = el('div', {class: 'hub-summary-host'});
@@ -186,28 +190,17 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
     listShell.replaceChildren(header, listHost);
   }
   function renderStrip() {
-    const run = runningStrip(status, now());
-    stripHost.replaceChildren(...(run ? [strip(run, 'hub-strip-cancel')] : []));
-    belowHost.replaceChildren(...(run ? [strip(run, 'hub-strip-cancel-below')] : []));
-  }
-  function strip(run, cancelId) {
-    const parts = [];
-    if (run.step) parts.push(L(STEP_LABELS[run.step]));
-    if (run.done !== null) parts.push(run.total !== null ? L('{done} of {total} {unit}', {done: run.done, total: run.total, unit: L(run.unit || 'files')}) : `${run.done} ${L(run.unit || 'files')}`);
-    if (run.bytesTotal !== null && run.bytesDone !== null) parts.push(`${bytesText(run.bytesDone)} / ${bytesText(run.bytesTotal)}`);
-    parts.push(`${PART_SIZE_MIB} MiB`);
-    const bar = el('md-linear-progress', {'aria-label': L('Backing up now'), ...(run.percent === null ? {indeterminate: ''} : {})});
-    if (run.percent !== null) bar.value = run.percent / 100;
-    const cancel = button({class: 'hub-btn outlined', id: cancelId}, 'close', L('Cancel'));
-    cancel.disabled = typeof services.cancelRegistryStorage !== 'function'; cancel.hidden = cancel.disabled;
-    cancel.addEventListener('click', () => void act(() => services.cancelRegistryStorage(), null));
-    const facts = [el('span', {class: 'percent', text: run.percent === null ? '' : `${run.percent}%`})];
-    if (run.rate) facts.push(el('span', {class: 'fact-quiet', text: `${bytesText(Math.round(run.rate))}/s`}));
-    if (run.remainingMs !== null) facts.push(el('span', {class: 'fact-quiet', text: L('{time} left', {time: formatDuration(run.remainingMs)})}));
-    return el('section', {class: 'hub-strip', 'aria-label': L('Backing up now')}, [
-      el('span', {class: 'avatar', 'aria-hidden': 'true', text: avatarLetter({name: run.name})}),
-      el('span', {class: 'who'}, [el('span', {class: 'name', text: run.name}), el('span', {class: 'note', text: parts.join(' · ')})]),
-      el('span', {class: 'bar'}, [bar]), ...facts, cancel]);
+    const can = name => typeof services[name] === 'function';
+    stage.update(backupStage(status, now()), {
+      language: getLanguage(), when: iso => when(iso), bytesText, formatDuration,
+      actions: {
+        cancel: can('cancelRegistryStorage') ? () => void act(() => services.cancelRegistryStorage(), null) : null,
+        retry: can('autoBackupNow') && status?.signedIn ? sessionId => void act(() => services.autoBackupNow(sessionId)) : null,
+        details: sessionId => { expanded.add(sessionId); renderList(); },
+        settings: () => onSettings(), backupAll: () => void backUpAll(), restore: () => onRestore()
+      }
+    });
+    belowHost.replaceChildren();
   }
   function renderSummary() {
     const line = summary(status, now());

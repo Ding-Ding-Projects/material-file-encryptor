@@ -27,6 +27,10 @@
 .moment-alarm__title{margin:0;font-size:22px;font-weight:600;color:var(--md-sys-color-error,#b3261e)}
 .moment-alarm__body{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .moment-alarm__actions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
+.moment-alarm__details{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--md-sys-color-error-container,#ffdad6) 55%,transparent)}
+.moment-alarm__label{font-weight:600;color:var(--md-sys-color-on-surface-variant,#44483d)}
+.moment-alarm__value{margin:0;overflow-wrap:anywhere}
+@media (max-width:420px){.moment-alarm__details{grid-template-columns:minmax(0,1fr)}.moment-alarm__label{margin-block-start:4px}}
 .moment-alarm__actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .moment-alarm__actions button{min-block-size:48px;min-inline-size:48px;padding:0 20px;border-radius:24px;border:1px solid var(--md-sys-color-outline,#75796c);background:transparent;color:var(--md-sys-color-primary,#52643f);font:inherit;cursor:pointer}
 .moment-alarm__actions .moment-alarm__dismiss{background:var(--md-sys-color-error,#b3261e);border-color:transparent;color:var(--md-sys-color-on-error,#fff)}

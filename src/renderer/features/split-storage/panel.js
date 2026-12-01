@@ -3,6 +3,9 @@ import { withIcon } from '../../icons.js';
 import { SPLIT_COPY } from './copy.js';
 import { SPLIT_METHODS, PHASES, normalizeSplitStatus, draftFromStatus, sharePercents, copiesWarning, draftProblem, buildConfig, formatBytes, formatTime, jobPercent, newId, fill } from './model.js';
 import { mountSplitInfoIcons } from './info-icons.js';
+import { mapLayout, mirrorSummary, weightForPercent } from './map-model.js';
+import { createLocationMap, createMirrorLane } from './map-view.js';
+import { MAP_STYLE } from './map-style.js';
 
 const POLL_MS = 1500;
 const SPLIT_BUTTON_ICONS = { addFolder: 'folder', addRegistry: 'cloud', addCheapLfs: 'cloud_upload', addRule: 'add', addMirrorFolder: 'folder', addMirrorRegistry: 'cloud', addMirrorCheapLfs: 'sync', updateMirrors: 'sync', openMirrorDrive: 'open', retry: 'refresh', preview: 'search', save: 'save', apply: 'check', cancelJob: 'cancel', verify: 'shield', bringBack: 'restore', load: 'refresh' };
@@ -12,7 +15,7 @@ section{display:grid;gap:12px;min-width:0}
 h2,h3,p,li{margin:0;overflow-wrap:anywhere}
 h3{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant,#4a4c5c)}
 .locations,.rules,.phases{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.loc{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--md-sys-color-outline-variant);border-radius:16px;background:var(--md-sys-color-surface-container-low,transparent);animation:rise 320ms cubic-bezier(.05,.7,.1,1) both}
+.loc{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--md-sys-color-outline-variant);border-radius:16px;background:var(--md-sys-color-surface-container-low,transparent);animation:rise var(--motion-card-duration,320ms) var(--motion-card-easing,linear) both}
 .loc[data-offline=true]{border-color:var(--md-sys-color-error,#b3261e)}
 .head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .head .name{font-weight:600;flex:1 1 160px;min-width:0}
@@ -23,7 +26,7 @@ h3{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
 .meta{color:var(--md-sys-color-on-surface-variant,#555);font-size:12px}
 .pct{font-weight:700;font-variant-numeric:tabular-nums;font-size:16px}
 .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--md-sys-color-surface-variant,#e4e6f0)}
-.bar span{height:100%;min-width:0;transition:flex-grow 360ms cubic-bezier(.2,0,0,1)}
+.bar span{height:100%;min-width:0;transition:flex-grow var(--motion-chart-duration,360ms) var(--motion-chart-easing,linear)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-inline-end:6px}
 .check{display:flex;align-items:center;gap:10px;min-height:48px}
@@ -53,10 +56,10 @@ export class SplitStoragePanel extends SurfaceElement {
     this.pollMs = POLL_MS; this.services = {}; this.translateText = value => value; this.getVaultState = () => null; this.disposed = false;
     this.status = null; this.draft = null; this.previewPlan = null; this.previewStale = false; this.error = ''; this.message = ''; this.pending = false; this.loading = false; this.failed = false;
     this.timer = null; this.rows = new Map(); this.ruleRows = []; this.infoIcons = null;
-    this.style(STYLE);
+    this.style(STYLE + MAP_STYLE);
     this.heading = element('h2', { id: 'split-title' }); this.intro = element('p', { class: 'meta' });
     this.unavailableText = element('p', { role: 'status', 'aria-live': 'polite' });
-    this.body = element('div', { class: 'stack' });
+    this.body = element('div', { class: 'stack protect' });
     this.shadowRoot.append(element('section', { 'aria-labelledby': 'split-title' }, [this.heading, this.intro, this.unavailableText, this.body]));
     this.build();
     this.render();
@@ -102,10 +105,16 @@ export class SplitStoragePanel extends SurfaceElement {
       this.buttons[key] = button(key === 'cancel' ? 'cancelJob' : key === 'refresh' ? 'load' : key === 'bringBack' ? 'bringBack' : key, tag);
     }
     const safetyRow = element('div', { class: 'safety' }, [this.safetyLabel, this.safetySwitch]);
-    this.body.append(this.locationHeading, this.locationList, element('div', { class: 'actions' }, [this.addFolderButton, this.addRegistryButton, this.addCheapLfsButton]), this.labelHint,
-      this.bar, this.legend, element('div', { class: 'check' }, [this.copiesInput]), this.copiesHelp, this.copiesWarningNode, this.granularity,
+    // The page is grouped into cards: the map of locations, the real-time mirror, and the copies and safety settings.
+    this.map = createLocationMap(document); this.lane = createMirrorLane(document);
+    this.mapHost = element('div', { class: 'map-host' }); if (this.map) this.mapHost.append(this.map.element);
+    this.mirrorBadge = element('span', { class: 'mirror-state', role: 'status' }); this.mirrorLine = element('p', { class: 'mirror-line', role: 'status', 'aria-live': 'polite' });
+    const mapCard = element('section', { class: 'card map-card' }, [this.locationHeading, this.mapHost, this.bar, this.legend, element('div', { class: 'actions' }, [this.addFolderButton, this.addRegistryButton, this.addCheapLfsButton]), this.labelHint]);
+    const mirrorCard = element('section', { class: 'card mirror-card' }, [element('div', { class: 'card-head' }, [this.mirrorHeading, this.mirrorBadge]), ...(this.lane ? [this.lane.element] : []), this.mirrorLine, this.mirrorIntro, this.mirrorList, this.mirrorEmpty,
+      element('div', { class: 'actions' }, [this.addMirrorFolderButton, this.addMirrorRegistryButton, this.addMirrorCheapLfsButton, this.updateMirrorsButton]), this.mirrorRestore, this.openMirrorButton]);
+    const settingsCard = element('section', { class: 'card settings-card' }, [element('div', { class: 'check' }, [this.copiesInput]), this.copiesHelp, this.copiesWarningNode, this.granularity, safetyRow, this.safetyHelp]);
+    this.body.append(element('div', { class: 'protect-grid' }, [mapCard, element('div', { class: 'protect-side' }, [mirrorCard, settingsCard])]), this.locationList,
       this.rulesHeading, this.rulesHelp, this.ruleList, this.addRuleButton,
-      this.mirrorHeading, this.mirrorIntro, this.mirrorList, this.mirrorEmpty, element('div', { class: 'actions' }, [this.addMirrorFolderButton, this.addMirrorRegistryButton, this.addMirrorCheapLfsButton, this.updateMirrorsButton]), this.mirrorRestore, this.openMirrorButton, safetyRow, this.safetyHelp,
       this.planHeading, this.planText, this.planUnavailable, this.planFiles, this.planStale,
       this.heldBox, this.jobHeading, this.phaseList, this.progress, this.jobText,
       element('div', { class: 'actions' }, Object.values(this.buttons)), this.busyNode, this.messageNode, this.errorNode, this.securityNode);
@@ -122,6 +131,7 @@ export class SplitStoragePanel extends SurfaceElement {
       const editing = this.draft && this.dirty && !status.job;
       const finished = this.status?.job?.active === true && status.job?.phase === 'done' && !status.safetyHeld;
       this.status = status;
+      try { this.services.splitObserved?.(status); } catch { /* a watcher failing never blocks the page */ }
       if (finished) this.services.splitFinished?.();
       if (!editing) { this.draft = draftFromStatus(status); this.dirty = false; this.previewPlan = null; this.previewStale = false; this.rebuildRows(); }
       this.schedulePoll();
@@ -168,13 +178,15 @@ export class SplitStoragePanel extends SurfaceElement {
     refs.capacity?.addEventListener('input', () => { loc.capacityBytes = Math.round(Number(refs.capacity.value) * 1073741824); this.touch(); });
     refs.enabled = isMain || mirror ? null : element('input', { type: 'checkbox', checked: loc.enabled }); refs.enabled?.addEventListener('change', () => { loc.enabled = refs.enabled.checked === true; this.touch(); });
     refs.remove = isMain ? null : withIcon(element('md-text-button', { type: 'button' }), 'delete'); refs.remove?.addEventListener('click', () => this.removeLocation(loc.id));
+    refs.share = mirror ? null : element('input', { type: 'range', min: '1', max: '99', step: '1', value: '50' });
+    refs.share?.addEventListener('input', () => { const weight = weightForPercent(this.draft.locations, loc.id, Number(refs.share.value)); if (weight === null) return; loc.weight = weight; if (refs.weight) refs.weight.value = String(weight); this.touch(); });
     refs.percent = mirror ? null : element('span', { class: 'pct' }); refs.mirrorState = mirror ? element('p', { class: 'mirror-state', role: 'status' }) : null; refs.sameDisk = mirror ? element('p', { class: 'notice', role: 'note' }) : null;
     refs.verify = mirror ? withIcon(element('md-outlined-button', { type: 'button' }), 'shield') : null; refs.verify?.addEventListener('click', () => void this.verifyMirror(loc.id)); refs.meta = element('p', { class: 'meta' }); refs.errorText = element('p', { class: 'error' });
     refs.path = isMain ? element('p', { class: 'meta' }) : null;
     const item = element('li', { class: 'loc', 'data-id': loc.id }, [
-      element('div', { class: 'head' }, [refs.name, refs.kind, refs.state, refs.removable, ...(refs.percent ? [refs.percent] : [])]),
+      element('div', { class: 'head' }, [refs.name, refs.kind, refs.state, refs.removable]),
       element('div', { class: 'grid' }, [refs.label, ...(refs.target ? [refs.target] : []), ...(refs.tag ? [refs.tag] : []), ...(refs.realtimeLabel ? [refs.realtimeLabel] : []), ...(refs.choose ? [refs.choose] : []), ...(refs.weight ? [refs.weight, refs.capacity] : []), ...(refs.enabled ? [refs.enabled] : [])]),
-      ...(refs.path ? [refs.path] : []), ...(refs.cheapNote ? [refs.cheapNote] : []), ...(refs.syncing ? [refs.syncing] : []), refs.meta, ...(refs.mirrorState ? [refs.mirrorState, refs.sameDisk] : []), refs.errorText, ...(refs.verify ? [element('div', { class: 'actions' }, [refs.verify, ...(refs.remove ? [refs.remove] : [])])] : refs.remove ? [refs.remove] : [])]);
+      ...(refs.path ? [refs.path] : []), ...(refs.percent ? [element('div', { class: 'share-row' }, [refs.percent, refs.share])] : []), ...(refs.cheapNote ? [refs.cheapNote] : []), ...(refs.syncing ? [refs.syncing] : []), refs.meta, ...(refs.mirrorState ? [refs.mirrorState, refs.sameDisk] : []), refs.errorText, ...(refs.verify ? [element('div', { class: 'actions' }, [refs.verify, ...(refs.remove ? [refs.remove] : [])])] : refs.remove ? [refs.remove] : [])]);
     refs.item = item; this.rows.set(loc.id, refs);
     return item;
   }
@@ -271,6 +283,7 @@ export class SplitStoragePanel extends SurfaceElement {
       }
     });
     this.bar.replaceChildren(...segments); this.legend.replaceChildren(...legend);
+    this.renderProtect(percents);
     this.bar.setAttribute('aria-label', this.t('splitBar') + ': ' + this.draft.locations.filter(loc => (percents.get(loc.id) ?? 0) > 0).map(loc => (loc.id === 'main' ? this.t('main') : loc.label || loc.id) + ' ' + percents.get(loc.id) + '%').join(', '));
     this.copiesInput.value = String(this.draft.copies);
     this.copiesWarningNode.textContent = this.t('copiesWarning'); this.copiesWarningNode.hidden = !copiesWarning(this.draft.copies, this.draft.locations);
@@ -301,6 +314,29 @@ export class SplitStoragePanel extends SurfaceElement {
     this.busyNode.textContent = running ? this.t('busyNote') : '';
     this.messageNode.textContent = this.message; this.errorNode.textContent = this.error ? (SPLIT_COPY[this.error] ? this.t(this.error) : this.error) : ''; this.errorNode.hidden = !this.error;
   }
+  /** The map, the mirror lane and the per-location sliders, drawn from the draft (shares) and the status (what is copying). */
+  renderProtect(percents) {
+    const live = new Map((this.status?.locations || []).map(row => [row.id, row]));
+    const rows = this.draft.locations.map(loc => ({ ...loc, syncing: live.get(loc.id)?.syncing === true, connected: live.get(loc.id)?.connected ?? loc.connected }));
+    const layout = mapLayout(rows, { job: this.status.job, mainName: this.t('main') });
+    this.map?.update(layout, {
+      label: this.t('mapLabel', { places: layout.islands.map(island => island.name + ' ' + (island.mirror ? this.t('mapMirror') : island.share + '%')).join(', ') }),
+      percentText: value => value + '%', stateText: () => this.t('mapMirror')
+    });
+    this.draft.locations.forEach((loc, index) => {
+      const refs = this.rows.get(loc.id); if (!refs) return;
+      refs.item.dataset.tone = String(index % 4);
+      if (refs.share) {
+        const percent = Math.round(percents.get(loc.id) ?? 0), shown = Math.min(99, Math.max(1, percent));
+        refs.share.setAttribute('aria-label', this.t('shareLabel') + ': ' + (loc.id === 'main' ? this.t('main') : loc.label || loc.id)); if (Number(refs.share.value) !== shown) refs.share.value = String(shown);
+        refs.share.disabled = !loc.enabled || this.busy;
+      }
+    });
+    const mirrors = mirrorSummary(this.status.locations), word = { copying: 'Copying', behind: 'Behind', current: 'Current', offline: 'Offline', none: 'None' }[mirrors.state];
+    this.mirrorBadge.textContent = this.t('mirrorState' + word); this.mirrorBadge.dataset.state = mirrors.state; this.lane?.update(mirrors.state);
+    this.mirrorLine.textContent = mirrors.state === 'copying' ? (mirrors.known ? this.t('mirrorLineCopying', { done: mirrors.done, total: mirrors.total }) : this.t('mirrorLineCopyingUnknown'))
+      : mirrors.state === 'behind' ? (mirrors.behindParts > 0 ? this.t('mirrorLineBehind', { parts: mirrors.behindParts }) : this.t('mirrorLineBehindUnknown')) : this.t('mirrorLine' + word);
+  }
   jobSummary(job) { return [this.t('jobParts', { done: job.completedParts, total: job.totalParts }), formatBytes(job.completedBytes) + ' / ' + formatBytes(job.totalBytes), job.currentLocation ? this.t('jobAt', { location: job.currentLocation }) : ''].filter(Boolean).join(' · '); }
 
   addFolder() { this.draft.locations.push({ id: newId(), role: 'share', kind: 'folder', label: '', path: '', repository: '', weight: 1, capacityBytes: 0, enabled: true, connected: true, removable: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: '' }); this.afterStructure(); }
@@ -316,7 +352,9 @@ export class SplitStoragePanel extends SurfaceElement {
     if (this.dirty && !await this.save()) return;
     const ok = await this.run(() => this.services.updateMirrors(), 'mirrorsUpdated'); if (ok) await this.load();
   }
-  async verifyMirror(id) { const ok = await this.run(() => this.services.verifyMirror(id), 'mirrorVerified'); if (ok) await this.load(); }
+  async verifyMirror(id) { const ok = await this.run(() => this.services.verifyMirror(id), 'mirrorVerified'); this.reportDamage(ok); if (ok) await this.load(); }
+  /** Hands a verification report to the page so a damaged part can raise the alarm. Never throws, never blocks. */
+  reportDamage(report) { try { if (report && typeof report === 'object') this.services.splitDamage?.(report, { copies: this.status?.copies ?? 1, names: Object.fromEntries((this.draft?.locations || []).map(loc => [loc.id, loc.id === 'main' ? this.t('main') : loc.label || loc.id])) }); } catch { /* the alarm is extra */ } }
   addRule() { this.draft.rules.push({ match: '', location: 'spread' }); this.afterStructure(); }
   removeRule(index) { this.draft.rules.splice(index, 1); this.afterStructure(); }
   moveRule(index, step) { const to = index + step; if (to < 0 || to >= this.draft.rules.length) return; const [rule] = this.draft.rules.splice(index, 1); this.draft.rules.splice(to, 0, rule); this.afterStructure(); }
@@ -372,10 +410,11 @@ export class SplitStoragePanel extends SurfaceElement {
   async bringBack() { const ok = await this.run(() => this.services.disableSplitStorage(), 'bringStarted'); if (ok) await this.load(); }
   async verify() {
     const result = await this.run(() => this.services.verifySplitStorage(), 'verifyResult');
+    this.reportDamage(result);
     if (result && typeof result === 'object') { try { const status = normalizeSplitStatus(result); if (status.locations.length) { this.status = status; this.renderDerived(); this.refreshRowText(); } } catch { /* the verify result may be a report, not a status */ } }
     await this.load();
   }
 
-  destroy() { this.disposed = true; clearTimeout(this.timer); this.infoIcons?.destroy?.(); this.remove(); }
+  destroy() { this.disposed = true; clearTimeout(this.timer); this.map?.destroy?.(); this.infoIcons?.destroy?.(); this.remove(); }
 }
 register('mfe-split-storage-panel', SplitStoragePanel);
