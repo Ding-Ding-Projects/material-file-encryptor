@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lock</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}body{margin:0}
+.app{--sf:#F7FAF7;--ct:#EBEFEB;--hi:#E2E6E2;--on:#191C1B;--ov:#404944;--ol:#707973;--card:#FFFFFF;--wc:#FFE0B8;--ow:#3D2500;--wn:#9A5B00;--fast:.35s cubic-bezier(.42,1.67,.21,.9);--move:.5s cubic-bezier(.38,1.21,.22,1);--slow:.65s cubic-bezier(.39,1.29,.35,.98);height:100vh;min-height:520px;display:flex;flex-direction:column;overflow:hidden;background:var(--sf);color:var(--on);font:15px/1.45 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.app[data-theme=dark]{--sf:#0E1211;--ct:#1D2321;--hi:#2A302D;--on:#E4E8E4;--ov:#C0C9C3;--ol:#8A938D;--card:#1B201E;--wc:#5A3B00;--ow:#FFDDB0;--wn:#FFB95C}
+button{font:inherit;color:inherit;cursor:pointer}h1,p{margin:0}h1{font:700 clamp(32px,4vw,50px)/1.05 'Segoe UI Variable Display','Segoe UI',sans-serif;letter-spacing:-.025em}.sp{flex:1}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--hi);color:var(--on);font-weight:600;transition:border-radius var(--fast),transform var(--fast)}.b:hover{border-radius:16px}.b:active{border-radius:10px;transform:scale(.96)}.b.p{background:var(--pr);color:var(--op)}.b.o{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px var(--ol)}:focus-visible{outline:3px solid var(--pr);outline-offset:2px;animation:ring .35s}@keyframes ring{from{outline-offset:14px;outline-color:transparent}}
+.bar{display:flex;align-items:center;gap:10px;height:56px;flex:none;padding-left:18px}.bar .av{width:30px;height:30px;border-radius:11px;overflow:hidden}.av svg{display:block;width:100%;height:100%}.win{display:flex;align-self:stretch}.win button{width:46px;padding:0;border:0;background:transparent;display:grid;place-items:center}.win button:hover{background:var(--hi)}.win button:last-child:hover{background:#BA1A1A;color:#FFFFFF}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;padding:0 18px 18px;overflow:auto}.stage{min-height:300px;border-radius:44px;background:var(--d0);overflow:hidden}.stage svg{width:100%;height:100%;display:block}
+.say{display:flex;flex-direction:column;gap:16px;justify-content:center;padding:24px 26px;border-radius:44px;background:var(--ct);transition:background .3s}.say[data-s=forced]{background:var(--wc);color:var(--ow)}.acts{display:flex;flex-wrap:wrap;gap:8px}.res{font-size:17px}.ctl{padding-top:14px;border-top:1px solid var(--ol)}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-14px)}45%{transform:translateX(10px)}70%{transform:translateX(-5px)}}
+.disc{transform:translate(360px,290px);transition:transform 1s cubic-bezier(.39,1.29,.35,.98)}.bl{transition:transform 1.1s cubic-bezier(.39,1.29,.35,.98)}.rg{transition:transform 1.1s cubic-bezier(.39,1.29,.35,.98)}.q{transition:transform .95s cubic-bezier(.38,1.21,.22,1),opacity .35s;transition-delay:calc(var(--n)*14ms)}.row{opacity:0;transform:translateX(-30px);transition:transform var(--slow),opacity .3s;transition-delay:calc(var(--n)*45ms)}
+svg[data-s=open] .disc{transform:translate(98px,74px) scale(.25)}svg[data-s=open] .row{opacity:1;transform:none}svg[data-s=open] .q{transform:translate(var(--tx),var(--ty))}svg[data-s=open] .bl,svg[data-s=locking] .bl{transform:translateY(118px) rotate(14deg)}
+svg[data-s=locking] .q{transform:translate(var(--sx),var(--sy)) rotate(var(--r))}svg[data-s=locked] .q,svg[data-s=forced] .q{transform:translate(360px,290px) scale(.1);opacity:0}svg[data-s=locked] .bl,svg[data-s=forced] .bl{transition-delay:.5s}svg[data-s=locked] .rg,svg[data-s=forced] .rg{transform:rotate(var(--k));transition-delay:.8s}
+svg[data-s=forced] .q.left{transform:translate(var(--lx),var(--ly)) rotate(24deg) scale(1.5);opacity:1}svg[data-s=forced] .q.left rect{fill:var(--wn)}svg[data-s=forced] .disc>g{animation:shake .6s .9s both}
+svg[data-s=open] *{transition:none!important}.seal{opacity:0;transform:scale(1.7);transition:transform .5s cubic-bezier(.42,1.67,.21,.9) 1.2s,opacity .2s 1.2s}svg[data-s=locked] .seal,svg[data-s=forced] .seal{opacity:1;transform:none}.row text{font:650 20px 'Segoe UI Variable Text','Segoe UI',sans-serif;fill:var(--d1)}
+@media(max-width:899px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(300px,1fr) auto}}@media(max-width:599px){.wrap{padding:0 10px 10px}.win button{width:38px}.stage,.say{border-radius:30px}.say{padding:20px}}
+[data-motion=off] *,[data-motion=off]{animation:none!important;transition:none!important}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="app" data-motion="{{motion}}" data-theme="{{theme}}" style="{{roles}}">
+<header class="bar"><span class="av" aria-hidden="true"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="{{a.bg2}}"></rect><sc-for list="{{a.p}}" as="p" hint-placeholder-count="6"><path d="{{p.d}}" fill="{{p.f}}" stroke="{{p.s}}" stroke-width="{{p.w}}" stroke-linecap="round"></path></sc-for></svg></span><b>M: Material Files</b><span class="sp"></span><div class="win"><sc-for list="{{wins}}" as="w" hint-placeholder-count="3"><button type="button" aria-label="{{w.n}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{w.d}}"></path></svg></button></sc-for></div></header>
+<main class="wrap"><section class="stage" aria-hidden="true"><svg viewBox="0 0 720 580" data-s="{{stage}}"><defs><clipPath id="c"><circle r="150"></circle></clipPath><clipPath id="d"><circle r="154"></circle></clipPath></defs>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><g class="row" style="{{r.s}}"><rect x="40" y="{{r.y}}" width="640" height="60" rx="20" fill="{{a.bg2}}" opacity=".6"></rect><text x="120" y="{{r.t}}">{{r.n}}</text></g></sc-for><g class="row" style="--n:0"><text x="172" y="90" style="font:700 40px 'Segoe UI Variable Display','Segoe UI',sans-serif">Material Files</text></g>
+<g class="disc"><g><g clip-path="url(#c)"><g transform="translate(-150 -150) scale(3)"><rect width="100" height="100" fill="{{a.bg2}}"></rect><sc-for list="{{a.p}}" as="p" hint-placeholder-count="6"><path d="{{p.d}}" fill="{{p.f}}" stroke="{{p.s}}" stroke-width="{{p.w}}" stroke-linecap="round"></path></sc-for></g></g><g clip-path="url(#d)"><sc-for list="{{blades}}" as="b" hint-placeholder-count="8"><g transform="{{b.t}}"><path class="bl" d="{{b.d}}" fill="{{b.f}}" stroke="{{a.bg2}}" stroke-width="2.500"></path></g></sc-for></g><sc-for list="{{rings}}" as="g" hint-placeholder-count="3"><g class="rg" style="{{g.s}}"><path d="{{g.d}}" fill="none" stroke="{{g.c}}" stroke-width="9" stroke-linecap="round"></path></g></sc-for>
+<g class="seal"><path d="{{seal}}" fill="{{a.b}}"></path><path d="M-15 -2h30a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4h-30a4 4 0 0 1-4-4V2a4 4 0 0 1 4-4zM-11 -2v-7a11 11 0 0 1 22 0v7" fill="none" stroke="{{a.bg}}" stroke-width="6" stroke-linecap="round"></path></g></g></g>
+<sc-for list="{{bits}}" as="q" hint-placeholder-count="24"><g class="{{q.k}}" style="{{q.s}}"><rect x="-11" y="-11" width="20" height="20" rx="6" fill="{{q.c}}"></rect></g></sc-for></svg></section>
+<section class="say" data-s="{{stage}}"><h1>{{title}}</h1><p class="res" role="status" aria-live="polite">{{result}}</p><div class="acts"><sc-if value="{{shut}}" hint-placeholder-val="{{true}}"><a class="b p" href="UnlockMoment.dc.html" style="text-decoration:none">Unlock</a></sc-if><sc-if value="{{forced}}" hint-placeholder-val="{{false}}"><button type="button" class="b">See the unsaved file</button></sc-if><sc-if value="{{isOpen}}" hint-placeholder-val="{{false}}"><button type="button" class="b p" onClick="{{lock}}">Lock</button></sc-if><sc-if value="{{busy}}" hint-placeholder-val="{{false}}"><button type="button" class="b" onClick="{{force}}">Force lock</button></sc-if></div><div class="acts ctl"><button type="button" class="b o" onClick="{{lock}}">Replay</button><button type="button" class="b o" onClick="{{force}}">Replay forced</button><button type="button" class="b o" onClick="{{skip}}">Skip to the result</button></div></section></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2B6A4E","options":["#2B6A4E","#00639B","#8B4A00","#8E4585"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"stage":{"editor":"enum","options":["open","locking","locked","forced"],"default":"locking","section":"Stage"},"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={go:'',from:''};}
+  look(){const a=this.props.accent??'#2B6A4E',dk=this.props.dark!==false,b=a.toUpperCase()==='#2B6A4E',m=(n,w)=>'color-mix(in oklab,'+a+' '+n+'%,'+w+')',c=dk?(b?['#8FD6B0','#003825']:[m(40,'#FFFFFF'),m(35,'#000000')]):(b?['#2B6A4E','#FFFFFF']:[a,'#FFFFFF']);
+    return {motion:this.props.motion===false?'off':'on',theme:dk?'dark':'light',roles:'--pr:'+c[0]+';--op:'+c[1],wins:[{n:'Minimise',d:'M7 12h10'},{n:'Maximise',d:'M7 7h10v10H7z'},{n:'Close',d:'M7 7l10 10M17 7L7 17'}]};}
+  art(id){let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;let s=h;const R=()=>{s=s+0x6D2B79F5>>>0;let t=Math.imul(s^s>>>15,s|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296},h1=h%360,h2=(h1+50+(h>>>9)%110)%360,dk=this.props.dark!==false,O=(l,c,u)=>'oklch('+l+' '+c+' '+u+')',A=O(dk?.72:.55,.13,h1),B=O(dk?.85:.42,.12,h2),p=[],n=x=>x.toFixed(1),f=R()*30;
+    for(let i=0;i<6;i++){const v=6+R()*9;p.push({d:'M'+n(-30-f)+' '+n(8+i*17)+'q15 '+n(-v)+' 30 0t30 0 30 0 30 0 30 0 30 0',f:'none',s:i%3===1?B:A,w:i%2?7:4});}
+    return {p,bg:O(dk?.31:.92,dk?.065:.05,h1),bg2:O(dk?.4:.85,.085,h1),a:A,b:B,band:'--d0:'+O(dk?.27:.92,dk?.055:.05,h1)+';--d1:'+O(dk?.95:.2,.03,h1)};}
+  lobe(r,k,a){let d='';for(let i=0;i<=72;i++){const t=i/72*6.2832,q=r*(1+a*Math.cos(k*t));d+=(i?'L':'M')+(q*Math.cos(t)).toFixed(1)+' '+(q*Math.sin(t)).toFixed(1);}return d+'z';}
+  now(D){const p=this.props.stage??D;return this.state.go&&this.state.from===p?this.state.go:p;}
+  play(D,seq){(this.tm||[]).forEach(clearTimeout);const from=this.props.stage??D,set=go=>this.setState({go,from}),still=this.props.motion===false||(typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion:reduce)').matches);if(still){set(seq[seq.length-1][0]);return;}this.tm=seq.map(([g,t])=>setTimeout(()=>set(g),t));}
+  componentWillUnmount(){(this.tm||[]).forEach(clearTimeout);}
+  renderVals(){
+    const D='locking',st=this.now(D),a=this.art('drive-m-37'),L=this.look(),arc=(r,x,y)=>{const p=t=>(r*Math.cos(t)).toFixed(1)+' '+(r*Math.sin(t)).toFixed(1);return 'M'+p(x)+'A'+r+' '+r+' 0 1 1 '+p(y);};
+    const T={open:['Open','M: Material Files is open. Locking closes every file and unmounts the drive.'],locking:['Locking','Files are closed and their parts sealed. Wait for Locked before you unplug anything.'],locked:['Locked','M: Material Files is locked and unmounted. Nothing readable is kept on this PC.'],forced:['Locked by force','The drive is locked. Budget plan.xlsx was open in another app, so its last change was not saved (example).']}[st];
+    return {...L,roles:L.roles+';'+a.band,a,stage:st,title:T[0],result:T[1],isOpen:st==='open',busy:st==='locking',shut:st==='locked'||st==='forced',forced:st==='forced',lock:()=>this.play(D,[['open',0],['locking',700],['locked',2300]]),force:()=>this.play(D,[['open',0],['locking',700],['forced',2200]]),skip:()=>this.play(D,[['locked',0]]),seal:this.lobe(58,8,.08),
+      blades:[0,1,2,3,4,5,6,7,0,1,2].map((i,n)=>({t:'rotate('+i*45+')',d:n>7?'M0 0H190V190z':'M-70 0H190V190H-70z',f:i%2?a.bg:'color-mix(in oklab,'+a.bg+' 80%,'+a.a+')'})),rings:[[172,70],[192,-110],[212,150]].map((r,i)=>({d:arc(r[0],-1.25,4.4),c:i===1?a.b:a.a,s:'--k:'+r[1]+'deg'})),
+      rows:['Board minutes.docx','Budget plan.xlsx','Lease agreement.pdf','Meeting notes.md','Product demo.mov','Quarterly report.pdf'].map((n,i)=>({n,y:140+i*70,t:177+i*70,s:'--n:'+i})),
+      bits:Array.from({length:24},(_,n)=>{const i=n>>2,k=n%4,t=n/24*6.2832+.3,r=232+(n%3)*26;return {k:i===1?'q left':'q',c:n%3?a.a:a.b,s:'--n:'+n+';--sx:'+(360+r*1.18*Math.cos(t)).toFixed(0)+'px;--sy:'+(290+r*.94*Math.sin(t)).toFixed(0)+'px;--r:'+(n*47%180)+'deg;--tx:'+(70+(k%2)*22)+'px;--ty:'+(160+i*70+(k>>1)*22)+'px;--lx:'+(612+(k%2)*36)+'px;--ly:'+(430+(k>>1)*36)+'px'};})};
+  }
+}
+</script>
+</body>
+</html>

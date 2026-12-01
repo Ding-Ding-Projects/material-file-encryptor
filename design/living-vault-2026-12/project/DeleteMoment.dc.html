@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delete moment</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}body{margin:0}
+.app{--sf:#F7FAF7;--ct:#EBEFEB;--hi:#E2E6E2;--on:#191C1B;--ov:#404944;--ol:#707973;--fast:.35s cubic-bezier(.42,1.67,.21,.9);--move:.5s cubic-bezier(.38,1.21,.22,1);--slow:.65s cubic-bezier(.39,1.29,.35,.98);height:100vh;min-height:520px;display:flex;flex-direction:column;overflow:hidden;background:var(--sf);color:var(--on);font:15px/1.45 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.app[data-theme=dark]{--sf:#0E1211;--ct:#1D2321;--hi:#2A302D;--on:#E4E8E4;--ov:#C0C9C3;--ol:#8A938D}
+button{font:inherit;color:inherit;cursor:pointer}h1,p{margin:0}h1{font:700 clamp(32px,4vw,50px)/1.05 'Segoe UI Variable Display','Segoe UI',sans-serif;letter-spacing:-.025em}.sp{flex:1}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--hi);color:var(--on);font-weight:600;transition:border-radius var(--fast),transform var(--fast)}.b:hover{border-radius:16px}.b:active{border-radius:10px;transform:scale(.96)}.b.p{background:var(--pr);color:var(--op)}.b.o{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px var(--ol)}:focus-visible{outline:3px solid var(--pr);outline-offset:2px;animation:ring .35s}@keyframes ring{from{outline-offset:14px;outline-color:transparent}}
+.bar{display:flex;align-items:center;gap:10px;height:56px;flex:none;padding-left:18px}.bar .av{width:30px;height:30px;border-radius:11px;overflow:hidden}.av svg{display:block;width:100%;height:100%}.win{display:flex;align-self:stretch}.win button{width:46px;padding:0;border:0;background:transparent;display:grid;place-items:center}.win button:hover{background:var(--hi)}.win button:last-child:hover{background:#BA1A1A;color:#FFFFFF}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;padding:0 18px 18px;overflow:auto}.stage{min-height:300px;border-radius:44px;background:var(--d0);overflow:hidden}.stage svg{width:100%;height:100%;display:block}
+.say{display:flex;flex-direction:column;gap:16px;justify-content:center;padding:24px 26px;border-radius:44px;background:var(--ct)}.acts{display:flex;flex-wrap:wrap;gap:8px}.res{font-size:17px}.ctl{padding-top:14px;border-top:1px solid var(--ol)}.toast{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 22px;border-radius:26px;background:var(--on);color:var(--sf);font-weight:600;animation:toast .65s cubic-bezier(.39,1.29,.35,.98) both}.toast .b{background:var(--sf);color:var(--on)}@keyframes toast{from{opacity:0;transform:translateY(60px) rotate(4deg) scale(.8)}}
+.page{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--z));transition:transform .95s cubic-bezier(.5,-.1,.3,1.1);--x:360px;--y:180px;--r:0deg;--z:1}.f{transition:transform .7s cubic-bezier(.38,1.21,.22,1);transition-delay:calc(var(--n)*18ms)}.lid{transform-box:fill-box;transform-origin:0% 100%;transition:transform .5s cubic-bezier(.42,1.67,.21,.9)}.can{transform-box:fill-box;transform-origin:50% 100%}
+svg[data-s=deleting] .page{--x:400px;--y:226px;--r:38deg;--z:.72}svg[data-s=deleting] .f{transform:translate(var(--cx),var(--cy)) rotate(var(--cr))}svg[data-s=deleting] .lid{transform:rotate(-34deg) translate(-8px,-14px)}
+svg[data-s=deleted] .page{--x:520px;--y:440px;--r:220deg;--z:.12;opacity:0;transition:transform .7s cubic-bezier(.5,0,.8,.5),opacity .1s .6s}svg[data-s=deleted] .f{transform:translate(var(--cx),var(--cy)) rotate(var(--cr))}svg[data-s=deleted] .can{animation:gulp .6s .6s cubic-bezier(.42,1.67,.21,.9)}svg[data-s=deleted] .lid{animation:lid 1s both}@keyframes gulp{35%{transform:scale(1.1,.88)}70%{transform:scale(.97,1.05)}}@keyframes lid{0%,55%{transform:rotate(-34deg) translate(-8px,-14px)}100%{transform:none}}
+svg[data-s=undone] .page{animation:back .9s cubic-bezier(.39,1.29,.35,.98) both}@keyframes back{from{transform:translate(520px,440px) rotate(-140deg) scale(.15)}60%{transform:translate(370px,150px) rotate(8deg) scale(1.08)}}svg[data-s=undone] .lid{animation:lid2 .9s both}@keyframes lid2{0%,30%{transform:rotate(-40deg) translate(-8px,-16px)}100%{transform:none}}.cnt{opacity:0;transition:opacity .2s .8s}svg[data-s=deleted] .cnt{opacity:1}
+svg[data-s=ready] *{transition:none!important}text{font:650 20px 'Segoe UI Variable Text','Segoe UI',sans-serif;fill:var(--d1)}
+@media(max-width:899px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(300px,1fr) auto}}@media(max-width:599px){.wrap{padding:0 10px 10px}.win button{width:38px}.stage,.say{border-radius:30px}.say{padding:20px}}
+[data-motion=off] *,[data-motion=off]{animation:none!important;transition:none!important}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="app" data-motion="{{motion}}" data-theme="{{theme}}" style="{{roles}}">
+<header class="bar"><span class="av" aria-hidden="true"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="{{a.bg2}}"></rect><sc-for list="{{a.p}}" as="p" hint-placeholder-count="6"><path d="{{p.d}}" fill="none" stroke="{{p.s}}" stroke-width="{{p.w}}"></path></sc-for></svg></span><b>M: Material Files</b><span class="sp"></span><div class="win"><sc-for list="{{wins}}" as="w" hint-placeholder-count="3"><button type="button" aria-label="{{w.n}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{w.d}}"></path></svg></button></sc-for></div></header>
+<main class="wrap"><section class="stage" aria-hidden="true"><svg viewBox="0 0 720 580" data-s="{{stage}}"><path d="{{spot}}" fill="{{a.bg2}}" opacity=".45"></path><g class="can"><path d="M452 380h136l-12 140a18 18 0 0 1-18 16H482a18 18 0 0 1-18-16z" fill="{{a.a}}"></path><path d="M490 414l4 90M520 414v90M550 414l-4 90" stroke="{{a.bg}}" stroke-width="9" stroke-linecap="round"></path><g class="cnt"><path d="{{badge}}" fill="{{a.b}}"></path><text x="592" y="399" text-anchor="middle" fill="{{a.bg}}" style="{{cntStyle}}">1</text></g></g><path class="lid" d="M438 364a12 12 0 0 1 12-12h42l8-16h40l8 16h42a12 12 0 0 1 12 12v10H438z" fill="{{a.b}}"></path><g class="page"><sc-for list="{{facets}}" as="f" hint-placeholder-count="24"><path class="f" d="{{f.d}}" fill="{{f.c}}" stroke="{{f.c}}" stroke-width="1" style="{{f.s}}"></path></sc-for></g></svg></section>
+<section class="say"><h1>{{title}}</h1><p class="res" role="status" aria-live="polite">{{result}}</p><sc-if value="{{isDel}}" hint-placeholder-val="{{false}}"><div class="toast"><span class="sp">Moved to Recycle Bin</span><button type="button" class="b" onClick="{{undo}}">Undo</button></div></sc-if><sc-if value="{{isFile}}" hint-placeholder-val="{{true}}"><div class="acts"><button type="button" class="b p" onClick="{{go}}">Move to Recycle Bin</button></div></sc-if><div class="acts ctl"><button type="button" class="b o" onClick="{{go}}">Replay</button><button type="button" class="b o" onClick="{{skip}}">Skip to the result</button></div></section></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2B6A4E","options":["#2B6A4E","#00639B","#8B4A00","#8E4585"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"stage":{"editor":"enum","options":["deleting","deleted","undone"],"default":"deleting","section":"Stage"},"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={go:'',from:''};}
+  look(){const a=this.props.accent??'#2B6A4E',dk=this.props.dark!==false,b=a.toUpperCase()==='#2B6A4E',m=(n,w)=>'color-mix(in oklab,'+a+' '+n+'%,'+w+')',c=dk?(b?['#8FD6B0','#003825']:[m(40,'#FFFFFF'),m(35,'#000000')]):(b?['#2B6A4E','#FFFFFF']:[a,'#FFFFFF']);
+    return {motion:this.props.motion===false?'off':'on',theme:dk?'dark':'light',roles:'--pr:'+c[0]+';--op:'+c[1],wins:[{n:'Minimise',d:'M7 12h10'},{n:'Maximise',d:'M7 7h10v10H7z'},{n:'Close',d:'M7 7l10 10M17 7L7 17'}]};}
+  art(id){let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;let s=h;const R=()=>{s=s+0x6D2B79F5>>>0;let t=Math.imul(s^s>>>15,s|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296},h1=h%360,h2=(h1+50+(h>>>9)%110)%360,dk=this.props.dark!==false,O=(l,c,u)=>'oklch('+l+' '+c+' '+u+')',A=O(dk?.72:.55,.13,h1),B=O(dk?.85:.42,.12,h2),p=[],n=x=>x.toFixed(1),f=R()*30;
+    for(let i=0;i<6;i++){const v=6+R()*9;p.push({d:'M'+n(-30-f)+' '+n(8+i*17)+'q15 '+n(-v)+' 30 0t30 0 30 0 30 0 30 0 30 0',s:i%3===1?B:A,w:i%2?7:4});}
+    return {p,h1,bg:O(dk?.31:.92,dk?.065:.05,h1),bg2:O(dk?.4:.85,.085,h1),a:A,b:B,band:'--d0:'+O(dk?.27:.92,dk?.055:.05,h1)+';--d1:'+O(dk?.95:.2,.03,h1)};}
+  lobe(x,y,r,k,a){let d='';for(let i=0;i<=72;i++){const t=i/72*6.2832,q=r*(1+a*Math.cos(k*t));d+=(i?'L':'M')+(x+q*Math.cos(t)).toFixed(1)+' '+(y+q*Math.sin(t)).toFixed(1);}return d+'z';}
+  now(D){const p=this.props.stage??D;return this.state.go&&this.state.from===p?this.state.go:p;}
+  play(D,seq){(this.tm||[]).forEach(clearTimeout);const from=this.props.stage??D,set=go=>this.setState({go,from}),still=this.props.motion===false||(typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion:reduce)').matches);if(still){set(seq[seq.length-1][0]);return;}this.tm=seq.map(([g,t])=>setTimeout(()=>set(g),t));}
+  componentWillUnmount(){(this.tm||[]).forEach(clearTimeout);}
+  renderVals(){
+    const D='deleting',st=this.now(D),a=this.art('drive-m-37'),L=this.look(),dk=this.props.dark!==false,W=200,H=250,g=[],fs=[];
+    for(let y=0;y<5;y++)for(let x=0;x<4;x++)g.push([x/3*W-100+(x%3?((x*37+y*53)%17-8)*1.6:0),y/4*H-125+(y%4?((x*61+y*29)%15-7)*1.8:0)]);
+    let n=0;for(let y=0;y<4;y++)for(let x=0;x<3;x++){const A=g[y*4+x],B=g[y*4+x+1],C=g[y*4+x+4],E=g[y*4+x+5];[[A,B,C],[B,E,C]].forEach(t=>{const cx=(t[0][0]+t[1][0]+t[2][0])/3,cy=(t[0][1]+t[1][1]+t[2][1])/3,l=(dk?.82:.6)+((n*47)%13-6)*.018;fs.push({d:'M'+t.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'z',c:'oklch('+l.toFixed(3)+' .07 '+(n%7===3?a.h1+50:a.h1)+')',s:'--n:'+n+';transform-origin:'+cx.toFixed(0)+'px '+cy.toFixed(0)+'px;--cx:'+(-cx*.6+((n*31)%40-20)).toFixed(0)+'px;--cy:'+(-cy*.62+((n*23)%36-18)).toFixed(0)+'px;--cr:'+((n*67)%120-60)+'deg'});n++;});}
+    const T={ready:['Budget plan.xlsx','Ready to move to the Recycle Bin.'],deleting:['Moving','Budget plan.xlsx is going to the Recycle Bin.'],deleted:['In the Recycle Bin','Budget plan.xlsx was moved, not erased. It stays there for 30 days (example). Undo brings it straight back.'],undone:['Back where it was','Budget plan.xlsx is in its folder again. Nothing else changed.']}[st];
+    return {...L,roles:L.roles+';'+a.band,a,stage:st,title:T[0],result:T[1],isDel:st==='deleted',isFile:st==='undone'||st==='ready',go:()=>this.play(D,[['ready',0],['deleting',600],['deleted',2000]]),undo:()=>this.play(D,[['undone',0]]),skip:()=>this.play(D,[['deleted',0]]),spot:this.lobe(350,270,214,9,.05),badge:this.lobe(592,392,30,8,.1),cntStyle:'fill:'+a.bg,facets:fs};
+  }
+}
+</script>
+</body>
+</html>

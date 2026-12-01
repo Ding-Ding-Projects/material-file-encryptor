@@ -1,0 +1,495 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-01T20:00:00Z"
+ },
+ "title": "Material File Encryptor: Living vault",
+ "launch": {
+  "view": "canvas",
+  "page": "workspace"
+ },
+ "pages": [
+  {
+   "id": "workspace",
+   "name": "Workspace"
+  },
+  {
+   "id": "protect",
+   "name": "Protect"
+  },
+  {
+   "id": "settings",
+   "name": "Settings"
+  },
+  {
+   "id": "tools",
+   "name": "Tools"
+  },
+  {
+   "id": "reminders",
+   "name": "Reminders and updates"
+  },
+  {
+   "id": "narrow",
+   "name": "Narrow window"
+  },
+  {
+   "id": "moments",
+   "name": "Dramatic moments"
+  },
+  {
+   "id": "language",
+   "name": "Language and foundations"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "workspace",
+   "title": "Files: the open drive, living art, dense table",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Home.dc.html": {
+   "x": 1760,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "workspace",
+   "title": "All drives: art cards, storage rings, running backup",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Backup.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "protect",
+   "title": "Docker Hub backup: empty, running, done, failed",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SplitStorage.dc.html": {
+   "x": 1760,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "protect",
+   "title": "Split storage: location map, shares, real-time mirror",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "settings",
+   "title": "Settings: categories, cards and quick add",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DataFolders.dc.html": {
+   "x": 1760,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "settings",
+   "title": "Data folders: choose, move, reset",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Tools.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "tools",
+   "title": "Tools: grouped by task, search with regex",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "CleanMess.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "reminders",
+   "title": "Did you clean the mess yet: notification and setting",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "UpdateComing.dc.html": {
+   "x": 1760,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "reminders",
+   "title": "Update coming soon: building, published, failed",
+   "expand": "fill"
+  },
+  "Narrow.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "page": "narrow",
+   "title": "Narrow window: files, drawer, details",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "UnlockMoment.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "moments",
+   "title": "Unlock: rings align, iris opens, parts become files",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "LockMoment.dc.html": {
+   "x": 1760,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "moments",
+   "title": "Lock: files break into parts and are sealed",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "CreateMoment.dc.html": {
+   "x": 3520,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "moments",
+   "title": "Create: the art is forged from the name",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BackupMoment.dc.html": {
+   "x": 5280,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "moments",
+   "title": "Backup: parts launch, land and are checked",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SplitMoment.dc.html": {
+   "x": 0,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "moments",
+   "title": "Split: parts fly to each place in proportion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "RestoreMoment.dc.html": {
+   "x": 1760,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "moments",
+   "title": "Restore: the timeline rewinds",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DeleteMoment.dc.html": {
+   "x": 3520,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "moments",
+   "title": "Delete: crumple into the Recycle Bin, with Undo",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AlarmMoment.dc.html": {
+   "x": 5280,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "moments",
+   "title": "Alarm: a failure takes the whole window",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "language",
+   "title": "Motion and shape: springs, shapes, profiles",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "States.dc.html": {
+   "x": 1760,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "language",
+   "title": "Drawn scenes: loading, empty, offline, no match, nothing to back up, error",
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Home.dc.html",
+  "Backup.dc.html",
+  "SplitStorage.dc.html",
+  "Settings.dc.html",
+  "DataFolders.dc.html",
+  "Tools.dc.html",
+  "CleanMess.dc.html",
+  "UpdateComing.dc.html",
+  "Narrow.dc.html",
+  "UnlockMoment.dc.html",
+  "LockMoment.dc.html",
+  "CreateMoment.dc.html",
+  "BackupMoment.dc.html",
+  "SplitMoment.dc.html",
+  "RestoreMoment.dc.html",
+  "DeleteMoment.dc.html",
+  "AlarmMoment.dc.html",
+  "Motion.dc.html",
+  "States.dc.html"
+ ],
+ "notes": {
+  "tWorkspace": {
+   "x": 0,
+   "y": -300,
+   "text": "Workspace",
+   "kind": "title1",
+   "maxW": 3040,
+   "page": "workspace"
+  },
+  "tProtect": {
+   "x": 0,
+   "y": -300,
+   "text": "Protect",
+   "kind": "title1",
+   "maxW": 3040,
+   "page": "protect"
+  },
+  "tSettings": {
+   "x": 0,
+   "y": -300,
+   "text": "Settings",
+   "kind": "title1",
+   "maxW": 3040,
+   "page": "settings"
+  },
+  "tTools": {
+   "x": 0,
+   "y": -300,
+   "text": "Tools",
+   "kind": "title1",
+   "maxW": 1280,
+   "page": "tools"
+  },
+  "tReminders": {
+   "x": 0,
+   "y": -300,
+   "text": "Reminders and updates",
+   "kind": "title1",
+   "maxW": 3040,
+   "page": "reminders"
+  },
+  "tNarrow": {
+   "x": 0,
+   "y": -300,
+   "text": "Narrow window",
+   "kind": "title1",
+   "maxW": 760,
+   "page": "narrow"
+  },
+  "nMain": {
+   "x": 1360,
+   "y": 0,
+   "w": 320,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "The open drive as a living place: its own generated art in the tab, drawer and header, slow shapes behind the header only, a dense file table, the encrypted parts as a constellation and a floating toolbar. Try: drive tabs (T: shows the closed iris), click rows, press Name to reorder, the split button menu, Keep offline (toast), the regex switch. Narrower: under 840 px the drawer folds, under 700 px rows become cards. Tweaks: accent, motion, dark. Unbuilt: this is a proposal; file names, sizes and part counts are examples, and the drawer sheet is drawn on the Narrow window page."
+  },
+  "nHome": {
+   "x": 3120,
+   "y": 0,
+   "w": 320,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "Every drive with its own art and a storage ring. Open files grows the card into the drive header. Try: Open files, All drives, hover a card, Pause, Dismiss, Back up all now. Tweaks: accent, motion, dark. Unbuilt: this is a proposal; sizes, times and percentages are examples."
+  },
+  "nBackup": {
+   "x": 1360,
+   "y": 0,
+   "w": 320,
+   "page": "protect",
+   "fill": "green",
+   "text": "Docker Hub backup in four stages with one large drawn panel: empty scene, parts travelling the lane, completion burst, and a stop that says what is safe. Try: the stage Tweak, Back up all now, Cancel, Sign in and continue. Tweaks: accent, motion, dark, stage (empty, running, done, failed). Unbuilt: this is a proposal; repository name, sizes and the failure are examples."
+  },
+  "nSplit": {
+   "x": 3120,
+   "y": 0,
+   "w": 320,
+   "page": "protect",
+   "fill": "green",
+   "text": "A location map: island size and road width follow the share. Four location cards, including Cheap LFS on GitHub releases with its 1.5 GB per file note and release name, and the real-time mirror. Try: the sliders, Copies of each part (1 shows a warning), the mirror button. Tweaks: accent, motion, dark, stage (synced, syncing, offline). Unbuilt: this is a proposal; every size and time is an example."
+  },
+  "nSettings": {
+   "x": 1360,
+   "y": 0,
+   "w": 320,
+   "page": "settings",
+   "fill": "teal",
+   "text": "One category list that changes shape when selected, settings cards, and a + beside every row that points elsewhere. Try: categories, search with regex, the + buttons, switches, Reset. Tweaks: accent, motion, dark. Unbuilt: quick add and this grouping are proposals; only some settings are drawn."
+  },
+  "nFolders": {
+   "x": 3120,
+   "y": 0,
+   "w": 320,
+   "page": "settings",
+   "fill": "teal",
+   "text": "Choose and move the profile and save folders. The trip panel shows both places and the move. Try: Move, Cancel, the stage Tweak. Tweaks: accent, motion, dark, stage (idle, moving, done, failed). Unbuilt: the folder picker and real moves; paths, counts and times are examples."
+  },
+  "nTools": {
+   "x": 1360,
+   "y": 0,
+   "w": 320,
+   "page": "tools",
+   "fill": "yellow",
+   "text": "Tools grouped by task, each group with its own shape. Try: type in the search, break the regex, use a pattern chip, pin a tool, hover a card. Tweaks: accent, motion, dark. Unbuilt: this is a proposal; the full regex builder is not drawn here."
+  },
+  "nClean": {
+   "x": 1360,
+   "y": 0,
+   "w": 320,
+   "page": "reminders",
+   "fill": "purple",
+   "text": "A small notification, at most once every 3 hours. It takes no focus, covers no control and leaves by itself after about 12 seconds (kept here for review). The full sentence is always shown. Try: Cleaned, Remind me, Turn off, the switch, the interval, Show an example. Tweaks: accent, motion, dark, language (English, Cantonese, both). Unbuilt: the timer, quiet hours and saved choices."
+  },
+  "nUpdate": {
+   "x": 3120,
+   "y": 0,
+   "w": 320,
+   "page": "reminders",
+   "fill": "purple",
+   "text": "The build that is being made: stages, 24-hour start, elapsed, a labelled estimate and contents. It installs nothing. Tweaks: accent, motion, dark, stage (building, published, failed). Unbuilt: live build progress is not connected; the build number, times and contents are examples; buttons are drawn only."
+  },
+  "nNarrow": {
+   "x": 440,
+   "y": 0,
+   "w": 320,
+   "page": "narrow",
+   "fill": "pink",
+   "text": "360 px wide. Window buttons always reachable, drive art in the switcher, file cards, floating toolbar, drawer sheet and details sheet with the part constellation. Try: the menu button, a file card, Escape, the dimmed area. Tweaks: accent, motion, dark, stage (files, drawer, details). Unbuilt: this is a proposal; file names and sizes are examples."
+  },
+  "tMoments": {
+   "x": 0,
+   "y": -300,
+   "text": "Dramatic moments",
+   "kind": "title1",
+   "maxW": 6560,
+   "page": "moments"
+  },
+  "nUnlockMoment": {
+   "x": 1360,
+   "y": 0,
+   "w": 320,
+   "page": "moments",
+   "fill": "green",
+   "text": "Correct and wrong passwords. Try: Unlock, Try a wrong one, Replay, Skip to the result. Stages: waiting, checking, opening, open, wrong (one ring slips, the panel refuses in words). The result is always written beside the animation, and it stops with the motion Tweak. Tweaks: accent, motion, dark, stage. Unbuilt: this is a proposal; real passwords, files and progress are not connected, and names, counts and times are examples."
+  },
+  "nLockMoment": {
+   "x": 3120,
+   "y": 0,
+   "w": 320,
+   "page": "moments",
+   "fill": "blue",
+   "text": "Try: Replay, Replay forced, Force lock while it runs, Skip. Stages: open, locking, locked, forced (the unsaved file stays outside, in amber). The result is always written beside the animation, and it stops with the motion Tweak. Tweaks: accent, motion, dark, stage. Unbuilt: this is a proposal; real passwords, files and progress are not connected, and names, counts and times are examples."
+  },
+  "nCreateMoment": {
+   "x": 4880,
+   "y": 0,
+   "w": 320,
+   "page": "moments",
+   "fill": "yellow",
+   "text": "Type a name and the art changes as you type. Try: Create drive, Replay, Replay failure, Skip. Stages: naming, forging, created, failed (the art cracks, the reason is written out). The result is always written beside the animation, and it stops with the motion Tweak. Tweaks: accent, motion, dark, stage. Unbuilt: this is a proposal; real passwords, files and progress are not connected, and names, counts and times are examples."
+  },
+  "nBackupMoment": {
+   "x": 6640,
+   "y": 0,
+   "w": 320,
+   "page": "moments",
+   "fill": "teal",
+   "text": "Try: Replay, Replay failure, Skip. Stages: launching, verifying, done, failed (parts that did not arrive fall, the 11 safe ones keep their ticks). The result is always written beside the animation, and it stops with the motion Tweak. Tweaks: accent, motion, dark, stage. Unbuilt: this is a proposal; real passwords, files and progress are not connected, and names, counts and times are examples."
+  },
+  "nSplitMoment": {
+   "x": 1360,
+   "y": 1000,
+   "w": 320,
+   "page": "moments",
+   "fill": "green",
+   "text": "The originals stay on the main disk until every copy is checked. Try: Replay, Replay held, Skip. Stages: copying, verifying, releasing, held (nothing is removed). The result is always written beside the animation, and it stops with the motion Tweak. Tweaks: accent, motion, dark, stage. Unbuilt: this is a proposal; real passwords, files and progress are not connected, and names, counts and times are examples."
+  },
+  "nRestoreMoment": {
+   "x": 3120,
+   "y": 1000,
+   "w": 320,
+   "page": "moments",
+   "fill": "blue",
+   "text": "Choose a version, then Restore. Try: the version list, Replay, Undo, Skip. Stages: choosing, rewinding, restored. The result is always written beside the animation, and it stops with the motion Tweak. Tweaks: accent, motion, dark, stage. Unbuilt: this is a proposal; real passwords, files and progress are not connected, and names, counts and times are examples."
+  },
+  "nDeleteMoment": {
+   "x": 4880,
+   "y": 1000,
+   "w": 320,
+   "page": "moments",
+   "fill": "pink",
+   "text": "Try: Move to Recycle Bin, Undo, Replay, Skip. Stages: deleting, deleted, undone. The result is always written beside the animation, and it stops with the motion Tweak. Tweaks: accent, motion, dark, stage. Unbuilt: this is a proposal; real passwords, files and progress are not connected, and names, counts and times are examples."
+  },
+  "nAlarmMoment": {
+   "x": 6640,
+   "y": 1000,
+   "w": 320,
+   "page": "moments",
+   "fill": "pink",
+   "text": "Stays until Dismiss or Escape. Exact reason, what is safe, next actions. Stages: sync failed, disk missing, damaged part. Replay appears after Dismiss. The result is always written beside the animation, and it stops with the motion Tweak. Tweaks: accent, motion, dark, stage. Unbuilt: this is a proposal; real passwords, files and progress are not connected, and names, counts and times are examples."
+  },
+  "tLanguage": {
+   "x": 0,
+   "y": -300,
+   "text": "Language and foundations",
+   "kind": "title1",
+   "maxW": 3040,
+   "page": "language"
+  },
+  "nMotion": {
+   "x": 1360,
+   "y": 0,
+   "w": 320,
+   "page": "language",
+   "fill": "purple",
+   "text": "The exact springs, durations, shapes and waiting graphics used on every board. Try: the four profiles and Replay; the numbers and curves change with the profile. Tweaks: accent, motion, dark. Unbuilt: the profiles do not yet drive the other boards; each board uses the Expressive values."
+  },
+  "nStates": {
+   "x": 3120,
+   "y": 0,
+   "w": 320,
+   "page": "language",
+   "fill": "purple",
+   "text": "One drawn scene for each time there is nothing to show, with one sentence and the next step. Tweaks: accent, motion, dark. Unbuilt: the buttons are drawn only; counts are examples."
+  }
+ },
+ "designSystems": []
+}

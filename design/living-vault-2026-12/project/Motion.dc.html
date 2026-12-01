@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion and shape</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}body{margin:0}
+.app{--sf:#F7FAF7;--ct:#EBEFEB;--hi:#E2E6E2;--on:#191C1B;--ov:#404944;--ol:#707973;--ln:#C9D1CB;--sc:#CFE9D9;--os:#0B1F15;--fast:.35s cubic-bezier(.42,1.67,.21,.9);--move:.5s cubic-bezier(.38,1.21,.22,1);--slow:.65s cubic-bezier(.39,1.29,.35,.98);min-height:100vh;display:flex;flex-direction:column;gap:14px;padding:26px 28px;background:var(--sf);color:var(--on);font:15px/1.45 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.app[data-theme=dark]{--sf:#0E1211;--ct:#1D2321;--hi:#2A302D;--on:#E4E8E4;--ov:#C0C9C3;--ol:#8A938D;--ln:#3A423D;--sc:#354B40;--os:#CFE9D9}
+button{font:inherit;color:inherit;cursor:pointer}h1,h2,p{margin:0}h1{font:700 clamp(34px,4vw,52px)/1.03 'Segoe UI Variable Display','Segoe UI',sans-serif;letter-spacing:-.03em}h2{font-size:17px;font-weight:650}.mu{color:var(--ov)}.hd .mu{margin-top:8px}.sm{font-size:13px}.num{font-variant-numeric:tabular-nums}
+.hd{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}.hd>div:first-child{flex:1 1 300px}.seg{display:flex;flex-wrap:wrap;gap:3px}.b{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--hi);color:var(--on);font-weight:600;transition:border-radius var(--fast),background .2s,transform var(--fast)}.b:first-child{border-radius:23px 10px 10px 23px}.b:last-child{border-radius:10px 23px 23px 10px}.b[aria-pressed=true]{background:var(--pr);color:var(--op);border-radius:23px}.b:active{transform:scale(.95)}.b.p{background:var(--pr);color:var(--op);border-radius:23px}.b.p:hover{border-radius:14px}:focus-visible{outline:3px solid var(--pr);outline-offset:2px;animation:ring .35s}@keyframes ring{from{outline-offset:14px;outline-color:transparent}}
+.g{flex:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}.card{padding:20px 22px;border-radius:34px;background:var(--ct);display:flex;flex-direction:column;gap:12px;min-width:0;animation:rise .5s cubic-bezier(.38,1.21,.22,1) both}@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}}.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.tr{display:grid;grid-template-columns:74px minmax(0,1.1fr) 74px minmax(0,1.4fr);gap:14px;align-items:center;min-height:66px}.tr+.tr{border-top:1px solid var(--ln)}.tr svg{width:74px;height:58px}.tr code{font:12.5px/1.35 Consolas,monospace;color:var(--ov);overflow-wrap:anywhere}.rail{position:relative;height:30px;border-radius:15px;background:var(--hi)}.ball{position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:11px;background:var(--pr);transform:translateX(0)}.rail[data-on=true] .ball{transform:translateX(calc(var(--w) - 30px));border-radius:6px}.rail{container-type:inline-size;--w:100cqw}
+.shapes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.sh{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:0;border-radius:22px;background:transparent;transition:border-radius var(--fast),background .2s}.sh:hover{background:var(--hi);border-radius:12px}.sh svg{width:100%;max-width:64px;transition:transform var(--slow)}.sh:hover svg{transform:rotate(60deg) scale(1.1)}
+.ld{display:flex;gap:22px;align-items:center}.morph{width:84px;height:84px;flex:none;background:var(--pr);clip-path:polygon(50% 0,85% 15%,100% 50%,85% 85%,50% 100%,15% 85%,0 50%,15% 15%);animation:morph 4s cubic-bezier(.39,1.29,.35,.98) infinite}@keyframes morph{0%,100%{clip-path:polygon(50% 0,85% 15%,100% 50%,85% 85%,50% 100%,15% 85%,0 50%,15% 15%);transform:rotate(0)}25%{clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);transform:rotate(90deg)}50%{clip-path:polygon(50% 5%,95% 5%,95% 50%,95% 95%,50% 95%,5% 95%,5% 50%,5% 5%);transform:rotate(180deg)}75%{clip-path:polygon(50% 0,72% 42%,94% 84%,70% 84%,50% 84%,30% 84%,6% 84%,28% 42%);transform:rotate(270deg)}}
+.wv{position:relative;height:16px;overflow:hidden;width:70%}.wv svg{position:absolute;left:0;top:0;width:1000px;height:16px;fill:none;stroke:var(--pr);stroke-width:4.5;stroke-linecap:round;animation:wave 1.1s linear infinite}@keyframes wave{to{transform:translateX(-40px)}}.prog{display:flex;align-items:center;gap:5px;flex:1}.prog::after{content:"";flex:1;height:4px;border-radius:2px;background:var(--hi)}
+.du{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:8px 14px;font-size:14px}.du b{text-align:right}
+@media(max-width:999px){.g{grid-template-columns:minmax(0,1fr)}}@media(max-width:599px){.app{padding:16px}.du{grid-template-columns:minmax(0,1fr) auto}.tr{grid-template-columns:74px minmax(0,1fr) 60px}.tr .rail{grid-column:1/-1}.shapes{grid-template-columns:repeat(3,minmax(0,1fr))}.ld{flex-wrap:wrap}}
+[data-motion=off] *,[data-motion=off]{animation:none!important;transition:none!important}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="app" data-motion="{{motion}}" data-theme="{{theme}}" style="{{roles}}">
+<header class="hd"><div><h1>Motion and shape</h1><p class="mu">The tokens every screen uses. A profile scales them all; reduced motion always wins.</p></div><div class="seg" role="group" aria-label="Motion profile"><sc-for list="{{profs}}" as="p" hint-placeholder-count="4"><button type="button" class="b" aria-pressed="{{p.on}}" onClick="{{p.pick}}">{{p.n}}</button></sc-for></div><button type="button" class="b p" onClick="{{go}}">Replay</button></header>
+<div class="g"><section class="card"><h2>Springs and effects</h2><p class="sm mu">{{profText}}</p><sc-for list="{{toks}}" as="t" hint-placeholder-count="6"><div class="tr"><svg viewBox="-4 -22 108 144" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100H100M0 0H100" stroke="var(--ln)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"></path><path d="{{t.d}}" fill="none" stroke="var(--pr)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"></path></svg><div><b>{{t.n}}</b><br><code>{{t.c}}</code></div><b class="num">{{t.ms}}</b><div class="rail" data-on="{{on}}" aria-hidden="true"><span class="ball" style="{{t.s}}"></span></div></div></sc-for></section>
+<div class="col"><section class="card" style="animation-delay:.08s"><h2>Shape set</h2><div class="shapes"><sc-for list="{{shapes}}" as="s" hint-placeholder-count="6"><button type="button" class="sh" aria-label="{{s.n}}"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="{{s.d}}" fill="var(--pr)"></path></svg><span class="sm">{{s.n}}</span></button></sc-for></div><p class="sm mu">Corners: 22 at rest, 16 on hover, 10 while pressed, 12 when selected.</p></section>
+<section class="card" style="animation-delay:.14s"><h2>Waiting</h2><div class="ld"><span class="morph" role="img" aria-label="Loading"></span><div style="flex:1;min-width:150px;display:flex;flex-direction:column;gap:10px"><div class="prog" role="progressbar" aria-label="Example progress" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"><span class="wv"><svg viewBox="0 0 1000 16" aria-hidden="true"><path d="{{wave}}"></path></svg></span></div><p class="sm mu">Octagon, star, square, triangle: one turn every 4 s. The wave moves 40 px every 1.1 s.</p></div></div></section>
+<section class="card" style="animation-delay:.2s;flex:1"><h2>Dramatic durations</h2><div class="du num"><sc-for list="{{durs}}" as="d" hint-placeholder-count="8"><span>{{d.n}}</span><b>{{d.v}}</b></sc-for></div></section></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2B6A4E","options":["#2B6A4E","#00639B","#8B4A00","#8E4585"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={p:2,on:true};}
+  look(){const a=this.props.accent??'#2B6A4E',dk=this.props.dark!==false,b=a.toUpperCase()==='#2B6A4E',m=(n,w)=>'color-mix(in oklab,'+a+' '+n+'%,'+w+')',c=dk?(b?['#8FD6B0','#003825']:[m(40,'#FFFFFF'),m(35,'#000000')]):(b?['#2B6A4E','#FFFFFF']:[a,'#FFFFFF']);
+    return {motion:this.props.motion===false?'off':'on',theme:dk?'dark':'light',roles:'--pr:'+c[0]+';--op:'+c[1]};}
+  lobe(x,y,r,k,a){let d='';for(let i=0;i<=72;i++){const t=i/72*6.2832,q=r*(1+a*Math.cos(k*t));d+=(i?'L':'M')+(x+q*Math.cos(t)).toFixed(1)+' '+(y+q*Math.sin(t)).toFixed(1);}return d+'z';}
+  componentWillUnmount(){clearTimeout(this.t);}
+  renderVals(){
+    const P=[['Calm',1.25,.35,'Slower, almost no overshoot.'],['Standard',1,.7,'Even speed, a little overshoot.'],['Expressive',1,1,'The default: full springs.'],['Playful',1.1,1.35,'Bigger overshoot, a touch slower.']],pr=P[this.state.p];
+    const T=[['spatial-fast',350,[.42,1.67,.21,.9]],['spatial-default',500,[.38,1.21,.22,1]],['spatial-slow',650,[.39,1.29,.35,.98]],['effects-fast',150,[.31,.94,.34,1]],['effects-default',200,[.34,.8,.34,1]],['effects-slow',300,[.34,.88,.34,1]]];
+    const toks=T.map(([n,ms,c],i)=>{const k=i<3?[c[0],1+(c[1]-1)*pr[2],c[2],c[3]]:c,t=Math.round(ms*pr[1]/10)*10,cb='cubic-bezier('+k.map(v=>+v.toFixed(2)).join(', ')+')';let d='';for(let j=0;j<=40;j++){const u=j/40,w=1-u,x=3*w*w*u*k[0]+3*w*u*u*k[2]+u*u*u,y=3*w*w*u*k[1]+3*w*u*u*k[3]+u*u*u;d+=(j?'L':'M')+(x*100).toFixed(1)+' '+(100-y*100).toFixed(1);}return {n,c:cb,ms:t+' ms',d,s:'transition:transform '+t*2+'ms '+cb+',border-radius '+t*2+'ms '+cb};});
+    return {...this.look(),toks,profText:pr[0]+': '+pr[3]+' Previews run at half speed.',on:String(this.state.on),go:()=>{this.setState({on:!this.state.on});},profs:P.map((p,i)=>({n:p[0],on:String(i===this.state.p),pick:()=>this.setState({p:i,on:!this.state.on})})),
+      shapes:[['Circle',8,0],['Flower',5,.16],['Cookie',8,.1],['Seal',12,.06],['Clover',4,.14],['Pebble',3,.08]].map(([n,k,a])=>({n,d:this.lobe(32,32,26,k,a)})),wave:'M2 8'+'q5 -9 10 0t10 0 10 0 10 0'.repeat(25),
+      durs:[['Row or card stagger',40],['Press and focus ring',350],['Page entrance',500],['Card to header',750],['Unlock, checking to open',2950],['Lock',2300],['Create',2900],['Backup burst',900],['Alarm wash',700],['Toast stays',3600]].map(([n,v])=>({n,v:v>349?(Math.round(v*pr[1]/10)*10)+' ms':Math.round(v*pr[1])+' ms'}))};
+  }
+}
+</script>
+</body>
+</html>
