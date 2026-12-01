@@ -15,13 +15,12 @@ Verified: focused tests for each part; full suite compared with main. Developmen
 
 Not verified: a packaged build, light theme, several real drives, an unlocked drive, touch.
 
-In progress: ai/feature/20261201-living-protect (location map, backup panel, alarm triggers) and
-ai/feature/20261201-living-tools-history (timeline, tool cards, settings look, file parts drawing).
+Merged since: location map, backup panel, alarm triggers, timeline, tool cards with pins, settings look, parts drawing.
 
 Known earlier failures on main: feature-delivery-surfaces, desktop-home, browser-native-access-context,
 documentation-translations, registry-sync-prune, quicktype-studio (missing package) and the browser fixture tests.
 registry-sync-yield hangs.
 
 Decision needed: the docked workspace component is private and this repository is public.
-Next safe steps: review and merge the two branches, run the affected tests, build and check the packaged app.
+Next safe steps: run the full suite once more, then build and check the packaged app with a real unlocked drive.
 ```
