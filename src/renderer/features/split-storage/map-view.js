@@ -69,6 +69,7 @@ export function createLocationMap(doc) {
         setStyle(item.tag, 'left', `${island.tagX}%`); setStyle(item.tag, 'top', `${island.tagY}%`);
         item.name.textContent = island.name;
         item.share.textContent = island.mirror ? stateText(island) : percentText(island.share);
+        item.tag.dataset.side = island.tagSide;
         item.tag.dataset.state = island.off ? 'off' : island.offline ? 'offline' : 'ok';
       }
     },

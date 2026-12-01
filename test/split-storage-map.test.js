@@ -73,3 +73,12 @@ test('the weight for a wanted share keeps the other weights and refuses when it 
   assert.equal(weightForPercent(rows, 'nope', 50), null);
   assert.equal(weightForPercent([row('a'), row('b', { enabled: false })], 'a', 50), null, 'a switched-off location takes no part');
 });
+
+test('a tag beside an island sits clear of the drive and inside the map', async () => {
+  const { tagPlace } = await import('../src/renderer/features/split-storage/map-model.js');
+  assert.equal(tagPlace(100, 180, 40).tagSide, 'below');
+  assert.equal(tagPlace(280, 60, 40).tagSide, 'left');
+  assert.equal(tagPlace(360, 300, 40).tagSide, 'right');
+  const layout = mapLayout(Array.from({ length: 5 }, (_unused, index) => row('l' + index)));
+  for (const island of layout.islands) assert.ok(island.tagX >= 0 && island.tagX <= 100 && island.tagY >= 0 && island.tagY <= 100, `${island.id} tag stays in the box`);
+});

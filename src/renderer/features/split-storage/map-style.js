@@ -4,9 +4,9 @@
 // motion switch and Low stimulation.
 export const MAP_STYLE = `
 .protect{container-type:inline-size;display:grid;gap:16px;min-width:0}
-.protect-grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);min-width:0}
+.protect-grid{display:grid;align-items:start;gap:16px;grid-template-columns:minmax(0,1fr);min-width:0}
 .protect-side{display:grid;gap:16px;align-content:start;min-width:0}
-.card{display:grid;gap:12px;align-content:start;min-width:0;padding:18px 20px;border-radius:28px;background:var(--md-sys-color-surface-container,#eceef6);color:var(--md-sys-color-on-surface,#1a1b24)}
+.card{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;min-width:0;padding:18px 20px;border-radius:28px;background:var(--md-sys-color-surface-container,#eceef6);color:var(--md-sys-color-on-surface,#1a1b24)}
 .card>h3,.card-head>h3{margin:0;font-size:18px;font-weight:700;letter-spacing:0;text-transform:none;color:inherit}
 .card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .map-card{background:var(--md-sys-color-surface-container-low,#f2f3fa)}
@@ -42,6 +42,10 @@ export const MAP_STYLE = `
 .map-tags{position:absolute;inset:0;pointer-events:none}
 .map-tag{position:absolute;display:grid;justify-items:center;gap:0;inline-size:max-content;max-inline-size:34%;transform:translate(-50%,0);text-align:center;font-size:13px;line-height:1.25;transition:transform var(--motion-hover-duration,220ms) var(--motion-hover-easing,linear)}
 .map-tag:hover{transform:translate(-50%,-2px)}
+.map-tag[data-side=right]{transform:translate(0,-50%);justify-items:start;text-align:start}
+.map-tag[data-side=left]{transform:translate(-100%,-50%);justify-items:end;text-align:end}
+.map-tag[data-side=right]:hover{transform:translate(0,calc(-50% - 2px))}
+.map-tag[data-side=left]:hover{transform:translate(-100%,calc(-50% - 2px))}
 .map-tag-name{font-weight:600;overflow-wrap:anywhere}
 .map-tag-share{font-weight:700;font-variant-numeric:tabular-nums;color:var(--md-sys-color-on-surface-variant,#4a4c5c)}
 .map-tag[data-state=offline] .map-tag-share{color:var(--md-sys-color-error,#b3261e)}
@@ -49,7 +53,11 @@ export const MAP_STYLE = `
 .legend-note{margin:0}
 .locations{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
 .mirror-card .locations{grid-template-columns:minmax(0,1fr)}
-.loc{--tone:var(--md-sys-color-primary,#4b57c9);position:relative;align-content:start;padding:16px 18px;border:0;border-radius:24px;background:var(--md-sys-color-surface-container,#eceef6);transition:border-radius var(--motion-hover-duration,220ms) var(--motion-hover-easing,linear),background-color var(--motion-hover-duration,220ms) var(--motion-hover-easing,linear)}
+.locations>li,.loc>*{min-width:0}
+.badge{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.loc .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.loc .grid>*{min-width:0;max-width:100%}
+.loc{--tone:var(--md-sys-color-primary,#4b57c9);position:relative;grid-template-columns:minmax(0,1fr);align-content:start;padding:16px 18px;border:0;border-radius:24px;background:var(--md-sys-color-surface-container,#eceef6);transition:border-radius var(--motion-hover-duration,220ms) var(--motion-hover-easing,linear),background-color var(--motion-hover-duration,220ms) var(--motion-hover-easing,linear)}
 .loc:hover,.loc:focus-within{border-radius:32px 32px 20px 20px}
 .loc[data-tone="1"]{--tone:var(--md-sys-color-tertiary,#8b4a00)}
 .loc[data-tone="2"]{--tone:var(--md-sys-color-secondary,#00696b)}

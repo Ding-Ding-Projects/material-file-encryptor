@@ -34,6 +34,17 @@ const LOBES = { folder: 8, registry: 10, cheaplfs: 7 };
 /** Name a person reads for a location. */
 export const locationName = (row, mainName = 'Main folder') => row.id === 'main' ? mainName : String(row.label || row.path || row.repository || row.id || '').slice(0, 80);
 
+/**
+ * Where the name tag sits, as percentages of the map box so it can be real wrapping text. Islands above or below the
+ * drive keep their tag beside them, because below them it would run into the drive or off the map.
+ */
+export function tagPlace(x, y, r) {
+  const vertical = Math.abs(y - HUB.y) > 60 && Math.abs(x - HUB.x) < 130;
+  if (!vertical) return { tagSide: 'below', tagX: round1(x / MAP_WIDTH * 100), tagY: round1((y + r + 6) / MAP_HEIGHT * 100) };
+  const left = x < HUB.x;
+  return { tagSide: left ? 'left' : 'right', tagX: round1((left ? x - r - 8 : x + r + 8) / MAP_WIDTH * 100), tagY: round1(y / MAP_HEIGHT * 100) };
+}
+
 /** Which locations are really being written to right now. */
 export function activeLocationIds(locations, job) {
   const ids = new Set();
@@ -71,8 +82,7 @@ export function mapLayout(locations, { job = null, mainName = 'Main folder' } = 
       x, y, r, roadWidth: mirror ? 2 : roadWidth(share),
       outline: islandPath(x, y, r, mirror ? 6 : LOBES[row.kind] || 8),
       road: `M${from.x} ${from.y}Q${control.x} ${control.y} ${to.x} ${to.y}`,
-      // Where the name tag sits, as percentages of the map box, so it can be real wrapping text.
-      tagX: round1(x / MAP_WIDTH * 100), tagY: round1((y + r + 6) / MAP_HEIGHT * 100)
+      ...tagPlace(x, y, r)
     };
   });
   return { width: MAP_WIDTH, height: MAP_HEIGHT, hub: HUB, islands, copying: islands.some(island => island.active) };

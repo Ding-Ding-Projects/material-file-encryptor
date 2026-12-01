@@ -1,0 +1,54 @@
+/* The big status panel on the Docker Hub backup page. Layout and drawn scenes only; motion reads the shared motion tokens
+   and stops with reduced motion, the master motion switch and Low stimulation. */
+.hub-stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:center;min-height:240px;padding:24px 28px;border-radius:36px;overflow:hidden;background:var(--md-sys-color-surface-container-high,var(--v2-surface));color:var(--md-sys-color-on-surface,var(--v2-text));--stage-ink:var(--md-sys-color-primary,var(--v2-accent));--stage-soft:color-mix(in srgb,var(--stage-ink) 26%,transparent);transition:background-color var(--motion-hover-duration,220ms) var(--motion-hover-easing,linear),color var(--motion-hover-duration,220ms) var(--motion-hover-easing,linear)}
+.hub-stage[data-stage=running],.hub-stage[data-stage=done]{background:var(--md-sys-color-primary-container,var(--v2-accent));color:var(--md-sys-color-on-primary-container,var(--v2-on-accent));--stage-ink:var(--md-sys-color-on-primary-container,var(--v2-on-accent))}
+.hub-stage[data-stage=failed]{background:var(--md-sys-color-error-container,var(--v2-line2));color:var(--md-sys-color-on-error-container,var(--v2-bad));--stage-ink:var(--md-sys-color-on-error-container,var(--v2-bad))}
+.hub-stage .stage-say{display:grid;gap:12px;min-width:0;align-content:center}
+.hub-stage .stage-title{margin:0;font-size:clamp(22px,3.2vw,32px);line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+.hub-stage .stage-text,.hub-stage .stage-num{margin:0;overflow-wrap:anywhere}
+.hub-stage .stage-num{font-variant-numeric:tabular-nums;opacity:.9}
+.hub-stage .stage-actions{display:flex;flex-wrap:wrap;gap:8px}
+.hub-stage .stage-actions:empty{display:none}
+.hub-stage .hub-btn.filled{background:var(--stage-ink);color:var(--md-sys-color-surface,#fff)}
+.hub-stage .hub-btn.outlined{border-color:currentColor;color:inherit}
+.hub-stage .stage-bar{position:relative;display:block;height:14px;border-radius:7px;background:var(--stage-soft);overflow:hidden}
+.hub-stage .stage-fill{position:absolute;inset-block:0;inset-inline-start:0;display:block;width:0;overflow:hidden;transition:width var(--motion-chart-duration,1200ms) var(--motion-chart-easing,linear)}
+.hub-stage .stage-wave{position:absolute;inset-block-start:0;inset-inline-start:0;width:1000px;height:14px;fill:none;stroke:var(--stage-ink);stroke-width:4;stroke-linecap:round;animation:stage-wave var(--motion-progress-duration,1400ms) var(--motion-progress-easing,linear) infinite}
+.hub-stage .stage-bar[data-indeterminate=true] .stage-fill{width:100%}
+.hub-stage .stage-art{min-width:0;display:grid;place-items:center}
+.hub-stage .stage-scene{display:block;width:100%;max-height:300px;overflow:visible}
+.hub-stage .stage-scene path{fill:none;stroke:var(--stage-ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.hub-stage .scene-ground,.hub-stage .scene-road{stroke-dasharray:1 14;stroke-opacity:.55;stroke-width:4}
+.hub-stage .scene-road.broken{stroke-opacity:.9}
+.hub-stage .stage-scene .scene-island{fill:var(--stage-soft);stroke:none!important;transform-box:fill-box;transform-origin:center}
+.hub-stage .stage-scene .scene-island.seal{fill:var(--stage-ink);animation:stage-pop var(--motion-dialog-duration,360ms) var(--motion-dialog-easing,linear) both}
+.hub-stage .stage-scene .scene-island.to.broken{fill:none;stroke:var(--stage-ink)!important;stroke-width:5;stroke-dasharray:3 12}
+.hub-stage .scene-glyph path{stroke:var(--stage-ink);stroke-width:4}
+.hub-stage .stage-scene .scene-cloud{fill:var(--stage-soft);stroke:none!important;transform-box:fill-box;transform-origin:center}
+.hub-stage .stage-scene .scene-cloud.float{animation:stage-float var(--motion-pulse-duration,2400ms) var(--motion-pulse-easing,linear) infinite alternate}
+.hub-stage .stage-scene .scene-cloud.late{animation-delay:-1.4s}
+.hub-stage .stage-scene .scene-part{fill:var(--stage-ink);stroke:none!important;offset-rotate:0deg;animation:stage-travel calc(var(--motion-progress-duration,1400ms) * 2.2) var(--motion-progress-easing,linear) infinite}
+.hub-stage .scene-ray{stroke-width:8!important;transform-box:fill-box;transform-origin:center;animation:stage-ray var(--motion-chart-duration,1200ms) var(--motion-chart-easing,linear) both}
+.hub-stage .scene-tick{stroke:var(--md-sys-color-primary-container,#fff)!important;stroke-width:13!important;stroke-dasharray:1;stroke-dashoffset:0;animation:stage-draw var(--motion-chart-duration,1200ms) var(--motion-chart-easing,linear) both}
+.hub-stage .stage-scene .scene-chunk{fill:var(--stage-ink);stroke:none!important;transform-box:fill-box;transform-origin:center;animation:stage-fall var(--motion-dialog-duration,360ms) var(--motion-dialog-easing,linear) both}
+.hub-stage .scene-cross{stroke-width:8!important}
+.hub-stage[data-stage=failed] .stage-say{animation:motion-shake var(--motion-dialog-duration,360ms) var(--motion-dialog-easing,linear) both}
+.hub-stage[data-stage=running] .stage-say,.hub-stage[data-stage=done] .stage-say,.hub-stage[data-stage=empty] .stage-say{animation:motion-card-in var(--motion-card-duration,420ms) var(--motion-card-easing,linear) both}
+.hub-stage .stage-art{animation:motion-card-in var(--motion-card-duration,420ms) var(--motion-card-easing,linear) calc(var(--motion-card-stagger,50ms) * 2) both}
+@keyframes stage-wave{to{transform:translateX(-50px)}}
+@keyframes stage-travel{0%{offset-distance:0%;opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}100%{offset-distance:100%;opacity:0;transform:scale(.3)}}
+@keyframes stage-float{to{transform:translateY(-10px)}}
+@keyframes stage-pop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
+@keyframes stage-ray{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes stage-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes stage-fall{from{transform:translateY(-30px) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+:root[data-max560] .hub-stage{grid-template-columns:minmax(0,1fr);padding:18px;border-radius:28px;min-height:0;gap:12px}
+:root[data-max560] .hub-stage .stage-scene{max-height:150px}
+:root[data-max560] .hub-stage .hub-btn{min-height:48px}
+@media (max-width:760px){.hub-stage{grid-template-columns:minmax(0,1fr);padding:18px;border-radius:28px;min-height:0}.hub-stage .stage-scene{max-height:160px}}
+@media (prefers-reduced-motion:reduce){.hub-stage,.hub-stage .stage-fill,.hub-stage .stage-wave,.hub-stage .scene-part,.hub-stage .scene-island.seal,.hub-stage .scene-cloud.float,.hub-stage .scene-ray,.hub-stage .scene-tick,.hub-stage .scene-chunk,.hub-stage[data-stage=failed] .stage-say,.hub-stage[data-stage=running] .stage-say,.hub-stage[data-stage=done] .stage-say,.hub-stage[data-stage=empty] .stage-say,.hub-stage .stage-art{animation:none!important;transition:none!important}.hub-stage .scene-part{display:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.hub-stage,.hub-stage .stage-fill,.hub-stage .stage-wave,.hub-stage .scene-part,.hub-stage .scene-island.seal,.hub-stage .scene-cloud.float,.hub-stage .scene-ray,.hub-stage .scene-tick,.hub-stage .scene-chunk,.hub-stage[data-stage=failed] .stage-say,.hub-stage[data-stage=running] .stage-say,.hub-stage[data-stage=done] .stage-say,.hub-stage[data-stage=empty] .stage-say,.hub-stage .stage-art){animation:none!important;transition:none!important}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .hub-stage .scene-part{display:none}
+@media (forced-colors:active){.hub-stage{border:1px solid CanvasText}.hub-stage .scene-island{fill:Canvas;stroke:CanvasText!important}}
+.hub-strip-host{container-type:inline-size}
+@container (max-width:640px){.hub-stage{grid-template-columns:minmax(0,1fr);padding:18px;border-radius:28px;min-height:0;gap:12px}.hub-stage .stage-scene{max-height:150px}.hub-stage .hub-btn{min-height:48px}}
