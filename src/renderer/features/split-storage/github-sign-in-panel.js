@@ -1,5 +1,6 @@
 import { element, localized } from '../../../shared/surface/registry.js';
 import { withIcon } from '../../icons.js';
+import { signInSceneMarkup, signInSceneKind, codeTileParts } from './github-sign-in-art.js';
 
 /** Wording for the guided GitHub sign-in. Pairs are [English, Cantonese]. */
 export const GITHUB_SIGN_IN_COPY = {
@@ -20,7 +21,9 @@ export const GITHUB_SIGN_IN_COPY = {
   'reason-not-finished': ['GitHub did not confirm the sign-in. Nothing changed. Try again for a new code.', 'GitHub 未確認登入，冇任何改變，再試一次會有新代碼。'],
   noUpload: ['This account is not allowed to write release files here. Sign in again to allow it.', '呢個帳戶未獲准寫入 release 檔案，請重新登入批准。'],
   copied: ['Code copied.', '已複製代碼。'], copyFailed: ['The code could not be copied. Select it and copy it by hand.', '複製唔到代碼，請自行選取複製。'], openFailed: ['The browser could not be opened. Go to github.com/login/device and enter the code.', '開唔到瀏覽器，請前往 github.com/login/device 輸入代碼。'],
-  unsupported: ['GitHub sign-in is not available in this version.', '呢個版本未有 GitHub 登入。']
+  unsupported: ['GitHub sign-in is not available in this version.', '呢個版本未有 GitHub 登入。'],
+  step1: ['Get a one-time code here.', '喺呢度攞一次性代碼。'], step2: ['Open GitHub in your browser and type the code.', '喺瀏覽器開啟 GitHub 並輸入代碼。'], step3: ['Come back. This page shows who is signed in.', '返嚟呢度，呢頁會顯示邊個已登入。'],
+  account: ['GitHub account', 'GitHub 帳戶'], codeNote: ['The code is shown only here. It is never written to a file or a log.', '代碼只會喺呢度顯示，唔會寫入檔案或日誌。']
 };
 export const GITHUB_SIGN_IN_METHODS = ['githubSignInStatus', 'githubSignInStart', 'githubSignInCancel', 'githubSignInOpen'];
 const STATES = ['idle', 'starting', 'waiting', 'checking', 'signed-in', 'signed-out', 'cancelled', 'failed', 'unavailable'];
@@ -38,12 +41,15 @@ export function githubSignInView(value) {
 export class GithubSignInPanel {
   constructor({ pollMs = 1500, clipboard = () => globalThis.navigator?.clipboard, setTimer = (run, ms) => setTimeout(run, ms), clearTimer = id => clearTimeout(id) } = {}) {
     Object.assign(this, { pollMs, clipboard, setTimer, clearTimer, services: {}, language: 'en', view: githubSignInView({ state: 'idle' }), notice: '', pending: false, disposed: false, timer: null });
-    this.heading = element('h3', { id: 'github-sign-in-title' }); this.intro = element('p', { class: 'meta' }); this.status = element('p', { class: 'github-status', role: 'status', 'aria-live': 'polite' });
+    this.heading = element('h3', { id: 'github-sign-in-title', class: 'gh-eyebrow' }); this.intro = element('p', { class: 'meta gh-intro' }); this.status = element('p', { class: 'github-status', role: 'status', 'aria-live': 'polite' });
     this.codeLabel = element('span', { class: 'meta', id: 'github-code-label' }); this.code = element('output', { class: 'github-code', tabIndex: 0, 'aria-labelledby': 'github-code-label' }); this.step = element('p', { class: 'meta' });
     this.codeBox = element('div', { class: 'github-code-box' }, [this.codeLabel, this.code, this.step]);
+    this.scene = element('div', { class: 'gh-scene' }); this.sceneKind = ''; this.eyebrow = element('span', { class: 'gh-eyebrow' }); this.account = element('span', { class: 'gh-account' });
+    this.steps = element('ol', { class: 'gh-steps' }, [1, 2, 3].map(number => element('li', {}, [element('span', { text: String(number) }), element('p', { class: 'gh-step-text' })])));
+    Array.from(this.steps.children).forEach((item, index) => item.style?.setProperty?.('--gh-i', String(index)));
     const button = (key, icon, tag = 'md-outlined-button') => { const node = withIcon(element(tag, { type: 'button', id: 'github-' + key }), icon); node.addEventListener('click', () => { if (!node.disabled) void this[key](); }); return node; };
     this.buttons = { signIn: button('signIn', 'key', 'md-filled-button'), copy: button('copy', 'copy', 'md-filled-tonal-button'), open: button('open', 'open', 'md-filled-button'), cancel: button('cancel', 'close'), refresh: button('refresh', 'sync', 'md-text-button') };
-    this.root = element('section', { class: 'card github-card', 'aria-labelledby': 'github-sign-in-title' }, [this.heading, this.intro, this.status, this.codeBox, element('div', { class: 'actions' }, Object.values(this.buttons))]);
+    this.root = element('section', { class: 'card github-card', 'aria-labelledby': 'github-sign-in-title' }, [this.scene, this.heading, this.status, this.account, this.steps, this.codeBox, element('div', { class: 'actions' }, Object.values(this.buttons)), this.intro]);
     this.render();
   }
   t(key, values = {}) { const [en, yue] = GITHUB_SIGN_IN_COPY[key]; return localized({ en, yue }, this.language === 'zh-HK' ? 'yue' : this.language).replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match); }
@@ -76,11 +82,28 @@ export class GithubSignInPanel {
     const full = this.notice ? `${message} ${this.t(this.notice)}` : message;
     if (this.status.textContent !== full) this.status.textContent = full;
     this.root.dataset.state = ready ? state : 'unavailable';
-    this.codeBox.hidden = !code; this.codeLabel.textContent = this.t('code'); this.code.textContent = code ?? ''; this.step.textContent = this.t('step');
+    this.codeBox.hidden = !code; this.codeLabel.textContent = this.t('code'); this.step.textContent = this.t('step');
+    this.drawCode(code);
+    const kind = signInSceneKind({ ready, state, reason, canUpload });
+    if (kind !== this.sceneKind) { this.sceneKind = kind; this.scene.innerHTML = signInSceneMarkup(kind); }
+    this.account.hidden = !(state === 'signed-in' && account); this.account.textContent = this.account.hidden ? '' : this.t('account') + ': ' + account;
+    this.steps.hidden = !(ready && ['idle', 'signed-out', 'cancelled'].includes(state) && !reason);
+    Array.from(this.steps.children).forEach((item, index) => { const line = item.children?.[1]; if (line) line.textContent = this.t('step' + (index + 1)); });
     const label = { signIn: state === 'signed-in' ? (canUpload === false ? 'again' : 'change') : reason === 'not-accepted' || state === 'failed' ? 'again' : 'signIn' };
     for (const [key, node] of Object.entries(this.buttons)) { const text = this.t(label[key] || key); if (node.dataset.label !== text) { node.dataset.label = text; node.textContent = text; } }
     this.buttons.signIn.hidden = this.busy; this.buttons.signIn.disabled = !ready || this.pending || reason === 'tool-missing';
     this.buttons.copy.hidden = this.buttons.open.hidden = !code; this.buttons.cancel.hidden = !this.busy; this.buttons.refresh.hidden = this.busy; this.buttons.refresh.disabled = !ready || this.pending;
+  }
+  /** The code as drawn tiles. The output keeps the whole code as its accessible name. */
+  drawCode(code) {
+    if (this.drawn === (code ?? '')) return;
+    this.drawn = code ?? '';
+    const parts = codeTileParts(code);
+    this.code.replaceChildren(...parts.map(part => {
+      const node = part.dash ? element('i', { class: 'gh-dash', 'aria-hidden': 'true' }) : element('span', { class: 'gh-tile', text: part.char, 'aria-hidden': 'true' });
+      node.style?.setProperty?.('--gh-i', String(part.index)); return node;
+    }));
+    if (code) this.code.setAttribute('aria-label', code); else this.code.removeAttribute?.('aria-label');
   }
   destroy() { this.disposed = true; this.clearTimer(this.timer); if (this.busy) Promise.resolve(this.services.githubSignInCancel?.()).catch(() => {}); this.root.remove(); }
 }

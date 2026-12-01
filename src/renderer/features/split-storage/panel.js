@@ -4,6 +4,7 @@ import { SPLIT_COPY } from './copy.js';
 import { SPLIT_METHODS, PHASES, normalizeSplitStatus, draftFromStatus, sharePercents, copiesWarning, draftProblem, buildConfig, formatBytes, formatTime, jobPercent, newId, fill } from './model.js';
 import { mountSplitInfoIcons } from './info-icons.js';
 import { GithubSignInPanel } from './github-sign-in-panel.js';
+import { GITHUB_SIGN_IN_STYLE } from './github-sign-in-style.js';
 import { mapLayout, mirrorSummary, weightForPercent } from './map-model.js';
 import { createLocationMap, createMirrorLane } from './map-view.js';
 import { MAP_STYLE } from './map-style.js';
@@ -65,7 +66,7 @@ export class SplitStoragePanel extends SurfaceElement {
     this.pollMs = POLL_MS; this.services = {}; this.translateText = value => value; this.getVaultState = () => null; this.disposed = false;
     this.status = null; this.draft = null; this.previewPlan = null; this.previewStale = false; this.error = ''; this.message = ''; this.pending = false; this.loading = false; this.failed = false;
     this.timer = null; this.rows = new Map(); this.ruleRows = []; this.infoIcons = null;
-    this.style(STYLE + MAP_STYLE);
+    this.style(STYLE + MAP_STYLE + GITHUB_SIGN_IN_STYLE);
     this.heading = element('h2', { id: 'split-title' }); this.intro = element('p', { class: 'meta' });
     this.unavailableText = element('p', { role: 'status', 'aria-live': 'polite' });
     this.body = element('div', { class: 'stack protect' });
