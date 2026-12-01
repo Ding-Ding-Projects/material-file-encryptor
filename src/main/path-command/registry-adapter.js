@@ -9,28 +9,31 @@ import path from 'node:path';
 const KEY = 'HKCU\\Environment';
 const ALLOWED_TYPES = new Set(['REG_SZ', 'REG_EXPAND_SZ']);
 
+/**
+ * Parses `reg query HKCU\Environment` output that was decoded as latin1, so every byte survives as one character.
+ * The Path line is found by its value name, which is literal in every language. Returns null when no Path value is
+ * listed. `safe` is true only when the value holds nothing but printable ASCII: reg.exe prints in the console OEM code
+ * page, so any other byte cannot be proved to round-trip and such a value must never be written back.
+ */
 export function parseRegQuery(output) {
   const line = String(output).split(/\r?\n/).find(item => /^\s+Path\s+REG_[A-Z_]+/i.test(item));
   if (!line) return null;
   const match = /^\s+Path\s+(REG_[A-Z_]+)(?:\s{4}(.*))?$/i.exec(line);
-  if (!match) return {type: 'UNKNOWN', value: ''};
-  return {type: match[1].toUpperCase(), value: match[2] ?? ''};
+  if (!match) return {type: 'UNKNOWN', value: '', safe: false};
+  const value = match[2] ?? '';
+  return {type: match[1].toUpperCase(), value, safe: /^[ -~]*$/.test(value)};
 }
 
 export function createRegistryAdapter({run = execFileSync, systemRoot = process.env.SystemRoot || 'C:\\Windows'} = {}) {
   const reg = path.win32.join(systemRoot, 'System32', 'reg.exe');
   return {
     allowedTypes: ALLOWED_TYPES,
-    read() {
-      try { return parseRegQuery(run(reg, ['query', KEY, '/v', 'Path'], {encoding: 'utf8', windowsHide: true, timeout: 4000})); }
-      catch (error) {
-        // reg.exe exits 1 when the value does not exist; any other failure must not be mistaken for "no PATH".
-        if (error?.status === 1 && /unable to find/i.test(String(error?.stderr || error?.message))) return null;
-        throw error;
-      }
-    },
+    // Listing the whole key never fails because a value is missing, so a failure here is always a real failure and
+    // missing-value detection does not depend on the wording of any error message.
+    read() { return parseRegQuery(run(reg, ['query', KEY], {encoding: 'latin1', windowsHide: true, timeout: 4000})); },
     write(value, type) {
       if (!ALLOWED_TYPES.has(type)) throw new Error('Unsupported PATH registry type.');
+      if (!/^[ -~]*$/.test(value)) throw new Error('Refusing to write a value that is not printable ASCII.');
       run(reg, ['add', KEY, '/v', 'Path', '/t', type, '/d', value, '/f'], {windowsHide: true, timeout: 4000, stdio: 'ignore'});
     },
   };

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {withEntry, withoutEntry, hasEntry} from '../src/main/path-command/path-value.js';
-import {parseRegQuery} from '../src/main/path-command/registry-adapter.js';
+import {parseRegQuery, createRegistryAdapter} from '../src/main/path-command/registry-adapter.js';
 import {installPathCommand, removePathCommand} from '../src/main/path-command/install-path-command.js';
 import {stableBinDirectory, launcherPath, launcherText, COMMAND_NAME} from '../src/main/path-command/launcher.js';
 import {runSquirrelLifecycle} from '../src/main/squirrel-lifecycle.js';
@@ -13,7 +13,7 @@ import {runSquirrelLifecycle} from '../src/main/squirrel-lifecycle.js';
 /** In-memory stand-in for the user environment key. The real registry is never touched by these tests. */
 function fakeRegistry(initial) {
   const state = {entry: initial ? {...initial} : null, writes: 0, broadcasts: 0};
-  return {state, adapter: {allowedTypes: new Set(['REG_SZ', 'REG_EXPAND_SZ']), read: () => (state.entry ? {...state.entry} : null), write: (value, type) => { state.writes++; state.entry = {value, type}; }}, broadcast: () => { state.broadcasts++; }};
+  return {state, adapter: {allowedTypes: new Set(['REG_SZ', 'REG_EXPAND_SZ']), read: () => (state.entry ? {...state.entry, safe: /^[ -~]*$/.test(state.entry.value)} : null), write: (value, type) => { state.writes++; state.entry = {value, type}; }}, broadcast: () => { state.broadcasts++; }};
 }
 const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mfe-path-'));
 const setup = (initial, extra = {}) => {
@@ -109,7 +109,7 @@ test('a registry failure while writing is reported and never thrown', () => {
 
 test('reg.exe query output is parsed with its type and unexpanded value', () => {
   const output = '\r\nHKEY_CURRENT_USER\\Environment\r\n    Path    REG_EXPAND_SZ    %USERPROFILE%\\bin;C:\\x y\r\n\r\n';
-  assert.deepEqual(parseRegQuery(output), {type: 'REG_EXPAND_SZ', value: '%USERPROFILE%\\bin;C:\\x y'});
+  assert.deepEqual(parseRegQuery(output), {type: 'REG_EXPAND_SZ', value: '%USERPROFILE%\\bin;C:\\x y', safe: true});
   assert.equal(parseRegQuery('\r\nHKEY_CURRENT_USER\\Environment\r\n'), null);
 });
 
@@ -144,4 +144,60 @@ test('the launcher passes arguments and the exit code through a folder with spac
   const result = spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `""${launcher}" first "second arg""`], {encoding: 'utf8', windowsVerbatimArguments: true});
   assert.equal(result.status, 7);
   assert.match(result.stdout, /args=first "second arg"/);
+});
+
+test('a PATH holding non-ASCII entries is refused, never rewritten, on install and on uninstall', () => {
+  const raw = 'C:\\工具\\bin;C:\\café\\bin';
+  const context = setup({value: raw, type: 'REG_EXPAND_SZ'});
+  const installed = context.run();
+  assert.equal(installed.ok, false); assert.equal(installed.reason, 'PATH_NOT_LOSSLESS');
+  const removed = removePathCommand({adapter: context.registry.adapter, localAppData: context.localAppData, env: {LOCALAPPDATA: context.localAppData}});
+  assert.equal(removed.ok, false); assert.equal(removed.reason, 'PATH_NOT_LOSSLESS');
+  assert.equal(context.registry.state.writes, 0);
+  assert.equal(context.registry.state.entry.value, raw);
+});
+
+test('a change made by someone else between the read and the write aborts the write', () => {
+  const context = setup({value: 'C:\\a', type: 'REG_SZ'});
+  const read = context.registry.adapter.read;
+  let reads = 0;
+  context.registry.adapter.read = () => { const value = read(); if (++reads === 1) context.registry.state.entry = {value: 'C:\\a;C:\\b', type: 'REG_SZ'}; return value; };
+  const result = context.run();
+  assert.equal(result.ok, false); assert.equal(result.reason, 'PATH_CHANGED');
+  assert.equal(context.registry.state.writes, 0);
+  assert.equal(context.registry.state.entry.value, 'C:\\a;C:\\b');
+});
+
+test('a write that does not read back as written is reported', () => {
+  const context = setup({value: 'C:\\a', type: 'REG_SZ'});
+  context.registry.adapter.write = (value, type) => { context.registry.state.writes++; context.registry.state.entry = {value: `${value};corrupt`, type}; };
+  const result = context.run();
+  assert.equal(result.ok, false); assert.equal(result.reason, 'PATH_VERIFY_FAILED');
+});
+
+test('the registry adapter marks a value safe only when it is printable ASCII, whatever code page reg.exe used', () => {
+  const listing = value => `\r\nHKEY_CURRENT_USER\\Environment\r\n    TEMP    REG_EXPAND_SZ    %USERPROFILE%\\Temp\r\n    Path    REG_EXPAND_SZ    ${value}\r\n`;
+  const fake = output => createRegistryAdapter({systemRoot: 'C:\\Windows', run: () => output});
+  assert.equal(fake(listing('C:\\a;C:\\b')).read().safe, true);
+  // reg.exe printed Chinese text in an OEM code page: decoded as latin1 it holds bytes outside printable ASCII.
+  assert.equal(fake(listing('C:\\\xd6\xd0\xce\xc4')).read().safe, false);
+  assert.equal(fake(listing('C:\\caf\xe9')).read().safe, false);
+});
+
+test('a missing Path value is detected from the key listing, without any language-dependent text', () => {
+  const calls = [];
+  const adapter = createRegistryAdapter({systemRoot: 'C:\\Windows', run: (...args) => { calls.push(args); return '\r\nHKEY_CURRENT_USER\\Environment\r\n    TEMP    REG_SZ    x\r\n'; }});
+  assert.equal(adapter.read(), null);
+  assert.deepEqual(calls[0][1], ['query', 'HKCU\\Environment']);
+  assert.equal(calls[0][2].encoding, 'latin1');
+  const failing = createRegistryAdapter({run: () => { throw Object.assign(new Error('localized failure text'), {status: 1}); }});
+  assert.throws(() => failing.read());
+});
+
+test('the registry adapter refuses to write anything that is not printable ASCII or has an odd type', () => {
+  let ran = 0;
+  const adapter = createRegistryAdapter({run: () => { ran++; }});
+  assert.throws(() => adapter.write('C:\\中文', 'REG_SZ'));
+  assert.throws(() => adapter.write('C:\\a', 'REG_DWORD'));
+  assert.equal(ran, 0);
 });

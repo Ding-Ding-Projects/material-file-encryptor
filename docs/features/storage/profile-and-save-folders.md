@@ -32,3 +32,7 @@ Optionally pushing the history to a remote (including the GitHub CLI sign-in, pr
 ## Verification
 
 `test/data-folders.test.js` and `test/data-folders-ui.test.js` use temporary folders, fakes and, for history, the Git installed on the machine running the tests. Results are not evidence for a packaged or installed build: a real restart that finds the moved profile, the native folder picker and the history panel have not been observed in the built application.
+
+## Single-instance safety
+
+A pending profile move runs only in the instance that holds the single-instance lock on the live profile (`data-folders/startup.js`). The lock is taken with the user-data path set to the folder that is live now. A second launch that cannot take it copies nothing, leaves the pending change as it is, and continues on the old folder so the normal second-instance path runs. After a move the lock is released before the application's own lock request runs against the final folder. Installer lifecycle runs never apply a move. Verification and desktop-check runs never read the folder choice.

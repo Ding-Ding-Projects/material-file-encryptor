@@ -37,7 +37,8 @@ import { createHubRegistryReader } from './hub-registry-reader.js';
 import { createHubDriveRequests, HUB_DRIVE_METHODS } from './hub-drive-requests.js';
 import { createSplitStorageService } from './split-storage/service.js';
 import { createForgeToolResolver, captureActiveForgeCredential } from './forge-transport.js';
-import { createBootstrapStore, bootstrapFolder, resolveProfileFolder } from './data-folders/bootstrap.js';
+import { createBootstrapStore, bootstrapFolder } from './data-folders/bootstrap.js';
+import { chooseProfileFolder } from './data-folders/startup.js';
 import { createDataFolderService } from './data-folders/service.js';
 import { DATA_FOLDER_METHODS, dispatchDataFolders } from './data-folders/ipc.js';
 import { createGitRunner, createSettledRecorder, recordSettledChange, PROFILE_IGNORE, SAVE_IGNORE } from './data-folders/profile-history.js';
@@ -103,8 +104,10 @@ if (verificationProfile) {
 const defaultUserData = app.getPath('userData');
 const foldersBootstrap = createBootstrapStore({ folder: bootstrapFolder(app.getPath('appData')) });
 if (!verificationProfile && !testMode) {
-  const profile = await resolveProfileFolder({ store: foldersBootstrap, defaultFolder: defaultUserData });
-  if (profile.folder !== defaultUserData) app.setPath('userData', profile.folder);
+  // A pending profile move runs only in the instance that holds the single-instance lock on the live profile.
+  await chooseProfileFolder({ store: foldersBootstrap, defaultFolder: defaultUserData, lockAllowed: !squirrelHandled,
+    setUserData: folder => { if (folder !== app.getPath('userData')) app.setPath('userData', folder); },
+    requestLock: () => app.requestSingleInstanceLock(), releaseLock: () => app.releaseSingleInstanceLock() });
 }
 const verificationMode = Boolean(restartContext || verificationProfile && process.argv.includes('--desktop-check'));
 const registryTestDestination = registryVerificationDestination({ argv: process.argv, verificationMode, profile: verificationProfile });

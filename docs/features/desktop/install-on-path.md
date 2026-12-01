@@ -28,3 +28,7 @@ A portable build does not install, so it changes no PATH. Linux and macOS are no
 ## Verification
 
 `test/path-command.test.js` covers a very long PATH, a missing PATH, an unexpected type, a failed read, a failed write, no duplicate after an update, exact restoration at uninstall, a foreign launcher, a shadowing command, and arguments plus exit code through a folder with spaces and non-English letters. These use fakes and temporary folders only. A real built installer on a real machine has not been exercised by these tests: the new-terminal check after install and update, and the removal after uninstall, remain to be observed.
+
+## Lossless PATH only
+
+`reg.exe` prints in the console code page, so a PATH value holding anything other than printable ASCII cannot be proved to round-trip. The adapter lists the whole environment key (so a missing Path value is recognised without depending on any message text), decodes it as Latin-1, and marks the value `safe` only when it is printable ASCII. Install and uninstall refuse an unsafe value with `PATH_NOT_LOSSLESS` and write nothing. Before every write the value is read again and the write is abandoned with `PATH_CHANGED` if it changed; after every write it is read once more and a mismatch is reported as `PATH_VERIFY_FAILED`. A lossless route for non-ASCII values (reading and writing through Windows PowerShell as UTF-16) is not implemented; such users keep their PATH unchanged and the command is not added.
