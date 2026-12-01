@@ -34,6 +34,9 @@ test('the open drive is announced once per change and cleared when none is open'
   assert.equal(announceDrive(d, null), true); assert.equal(d.events.length, 2);
 });
 test('every animated part has a still state for reduced motion and for motion off', () => {
-  const media = css.slice(css.indexOf('@media (prefers-reduced-motion:reduce)')), off = css.slice(css.indexOf(':root:is([data-motion=off]'));
+  // Only the animation:none declarations count, each taken to the end of its own line.
+  const lineWith = start => css.split(String.fromCharCode(10)).filter(line => line.startsWith(start) && line.includes('animation:none')).join(' ');
+  const still = text => text.slice(0, text.indexOf('{animation:none'));
+  const media = still(lineWith('@media (prefers-reduced-motion:reduce)')), off = still(lineWith(':root:is([data-motion=off]'));
   for (const part of ['.drive-art *', '.empty-scene *', '.page-intro-drift', '.home-drive-card']) { assert.ok(media.includes(part), part); assert.ok(off.includes(part), part); }
 });
