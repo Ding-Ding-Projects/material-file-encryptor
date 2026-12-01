@@ -64,6 +64,7 @@ import {DRIVE_FOLDERS} from './features/shell/drive-folders.js';
 import {mountHomeDashboard} from './features/home-dashboard/index.js';
 import {mountSettingsLayout} from './features/settings-layout/index.js';
 import {SHELL_COPY} from './features/shell/copy.js';
+import {decorateToolPages} from './features/toolbox/board-tools.js';
 import {SHARE_UI_COPY} from './features/share/copy.js';
 import {registerContextActions, openContextMenu} from '../shared/surface/overlay.js';
 import {loadShellPreferences,saveShellPreferences,applyShellPreferences,normalizeShellPreferences} from './features/shell/shell-preferences.js';
@@ -1300,6 +1301,7 @@ function setupEnhancedWorkspace() {
   mountFeature('tools','Local tools','本機工具',()=>import('./features/local-tools/index.js'),(module,root)=>{const view=module.mountLocalTools(root,{isRegistered:id=>featureRoots.has(id),open:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.shell.activate(id);},openInTab:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.model.addToStrip([id]);foundation.shell.activate(id);foundation.shell.renderTabs();},getLanguage:()=>preferences.language,subscribeLanguage});return view;})
  ];
  Promise.allSettled(mounts).then(()=>{foundation.shell.activate(view);refreshPaletteInventory();rendererTiming.finish(rendererTiming.begin('startup-settled'),'settled');startupReady=true;attemptStartup();});
+ decorateToolPages();
  foundation.registerCommands([...TOOLBOX_DESTINATIONS.map(d=>({id:`tool:${d.id}`,label:d.label,description:d.description,group:d.group,keywords:[...d.keywords],run:()=>{foundation.model.openTab({id:d.id,label:d.label.en});foundation.shell.activate(d.id);}})),{id:'onboarding:open',label:{en:'Open the setup guide',yue:'開啟設定指南'},run:()=>openSetupGuide()},{id:'split-storage:mirrors',label:{en:'Mirrors',yue:'鏡像備份'},description:{en:'Keep complete mirror copies of the encrypted storage folder.',yue:'保留加密儲存資料夾嘅完整鏡像副本。'},group:{en:'Storage',yue:'儲存'},keywords:['mirror','backup','copy','鏡像','備份'],run:()=>{foundation.model.openTab({id:'split-storage',label:canonicalViewLabels['split-storage']});foundation.shell.activate('split-storage');}},{id:'vault:force-lock',label:{en:'Force lock',yue:'強制鎖定'},run:async()=>{if(await superConfirm('desktop.force-lock'))return run('Locking drive…',()=>api.forceLock(forceLockOptions()));}},{id:'application:quit',label:{en:'Quit application',yue:'結束程式'},shortcut:'Control+q',run:()=>quitApplication()}]);
  // First launch opens the setup guide once every feature has mounted. Skipping or finishing it keeps it from opening again.
  Promise.allSettled(mounts).then(()=>{if(onboardingSession.shouldAutoOpen&&!effectiveLocalSettings.school.enabled&&!startupInteracted){onboardingSession.open();openOnboarding();}});

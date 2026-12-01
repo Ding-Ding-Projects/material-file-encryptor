@@ -1,0 +1,124 @@
+/* Tool pages in the living vault look: Converter, Type generator, Base64, Sketch board, Screen recording, Local models,
+   Virtual disks, Server preparation and Pair a browser. Every page keeps its own controls and data; this sheet changes
+   surfaces, shapes and motion only. Loaded before clear-layout.css. Feature sheets load later at mount time, so every
+   rule starts from the page's identifier to win on specificity. Every curve and duration is a shared motion token. */
+
+@property --bt-radius{syntax:'<length>';inherits:true;initial-value:20px}
+@property --bt-tab-radius{syntax:'<length>';inherits:true;initial-value:22px}
+
+:is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing){
+  --bt-card:var(--m3-surface-container,#1e2220);--bt-card-high:var(--m3-surface-high,#282c2a);--bt-line:var(--m3-outline-variant,#404944);
+  --bt-spring:var(--motion-hover-easing,cubic-bezier(.34,1.56,.64,1));--bt-fast:var(--motion-hover-duration,150ms);
+  --bt-card-radius:28px;--bt-radius:20px;
+  /* Material web buttons read their shape from these properties; the radius itself moves on hover and press. */
+  --md-filled-button-container-shape:var(--bt-radius);--md-outlined-button-container-shape:var(--bt-radius);--md-filled-tonal-button-container-shape:var(--bt-radius);--md-text-button-container-shape:var(--bt-radius);
+  --md-filled-field-container-shape:16px;--md-outlined-field-container-shape:16px;
+  transition:--bt-radius var(--bt-fast) var(--bt-spring);
+
+  /* the page's own heading becomes the title of its first card; the header above already names the page */
+  .feature-content{display:grid;gap:16px;align-content:start;padding:4px 0 24px;min-width:0}
+  .feature-content>:is(h2,p){margin:0}
+  :is(.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation){display:grid;gap:16px;align-content:start;min-width:0;max-width:none;padding:0;margin:0}
+  :is(.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation)>*{min-width:0;margin-block:0}
+  h2{margin:0;font-size:calc(20px*var(--mfe-text-scale,1));line-height:1.3;font-weight:600;color:var(--m3-on-surface);overflow-wrap:anywhere}
+  h3{margin:0;font-size:calc(16px*var(--mfe-text-scale,1));line-height:1.4;font-weight:600;color:var(--m3-on-surface)}
+  :is(p,.studio-lede,.toolbox-note){margin:0;color:var(--m3-on-surface-variant);line-height:1.5;overflow-wrap:anywhere}
+
+  /* ---------- cards ---------- */
+  :is(.studio-col,.server-targets-form,.server-list,.studio-fieldset,fieldset,[role=tabpanel],.toolbox-drop,.ollama-runtime,.ollama-detail,.ollama-cart,.ollama-output,.browser-pairing-display,.toolbox-card,.studio-card,.studio-box){
+    box-sizing:border-box;min-width:0;border:0;border-radius:var(--bt-card-radius);background:var(--bt-card);padding:16px 20px;margin:0}
+  fieldset{display:grid;gap:12px;align-content:start}
+  fieldset legend{float:left;width:100%;padding:0 0 4px;margin:0;font-weight:600;color:var(--m3-on-surface)}
+  fieldset legend+*{clear:both}
+  /* on the server page the three sections are the cards, the forms inside them step up */
+  &#view-server-manager :is(.server-preparation,.server-targets,.studio-suite){box-sizing:border-box;padding:20px;border-radius:var(--bt-card-radius);background:var(--bt-card);gap:12px}
+  &#view-server-manager :is(.server-targets-form,.server-list){background:var(--bt-card-high);border-radius:22px}
+  &#view-server-manager :is(.server-targets,.studio-suite) .studio-col{background:var(--bt-card-high)}
+  .studio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start;min-width:0}
+  .studio-col{display:grid;gap:12px;align-content:start}
+  [role=tabpanel]{display:grid;gap:16px;align-content:start}
+  [role=tabpanel][hidden]{display:none}
+  /* a card inside a card steps one level up so the layers stay readable */
+  :is(.studio-col,[role=tabpanel],.server-targets-form,.server-list) :is(fieldset,.ollama-runtime,.ollama-detail,.ollama-cart,.ollama-output,.studio-fieldset,section,.toolbox-card,.toolbox-drop){background:var(--bt-card-high);border-radius:22px}
+  :is(.studio-col,[role=tabpanel]) section{padding:12px 16px}
+  pre{margin:0;padding:12px 16px;border-radius:16px;background:var(--m3-surface-lowest,#0f1210);color:var(--m3-on-surface);overflow:auto;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+  .toolbox-drop{border:2px dashed var(--m3-outline,#79747e);background:transparent;transition:background-color var(--motion-hover-duration,150ms) linear,border-color var(--motion-hover-duration,150ms) linear}
+  .toolbox-drop:hover,.toolbox-drop:focus-within{background:var(--bt-card);border-color:var(--m3-primary)}
+  .toolbox-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+  .toolbox-card{display:grid;gap:4px;text-align:start;font:inherit;color:inherit;cursor:pointer;border-radius:var(--bt-card-radius);transition:border-radius var(--bt-fast) var(--bt-spring),transform var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear}
+  .toolbox-card:hover{border-radius:16px;background:var(--bt-card-high)}
+  .toolbox-card:active{border-radius:10px;transform:scale(.97)}
+  .toolbox-card[aria-pressed=true],.toolbox-card[aria-checked=true],.toolbox-card.selected{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+  .browser-pairing-display{display:grid;gap:12px;justify-items:start;background:var(--m3-primary-container);color:var(--m3-on-primary-container)}
+  .browser-pairing-code{margin:0;font:600 calc(32px*var(--mfe-text-scale,1))/1.2 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:inherit;overflow-wrap:anywhere}
+  .browser-pairing-display p{color:inherit}
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
+
+  /* ---------- steps and tabs: a pill track with a shaped active tab ---------- */
+  md-tabs{--md-primary-tab-container-color:transparent;--md-primary-tab-active-indicator-height:0;--md-primary-tab-container-height:44px;--md-primary-tab-label-text-weight:600;--md-primary-tab-container-shape:var(--bt-tab-radius);
+    display:block;box-sizing:border-box;max-width:100%;padding:4px;border-radius:28px;background:var(--bt-card);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  md-primary-tab{--md-primary-tab-container-shape:var(--bt-tab-radius);--md-primary-tab-hover-state-layer-opacity:.08;transition:--bt-tab-radius var(--bt-fast) var(--bt-spring);min-width:max-content}
+  md-primary-tab:hover{--bt-tab-radius:14px}
+  md-primary-tab:active{--bt-tab-radius:10px}
+  md-primary-tab[active]{--md-primary-tab-container-color:var(--m3-secondary-container);--md-primary-tab-active-label-text-color:var(--m3-on-secondary-container);--md-primary-tab-active-icon-color:var(--m3-on-secondary-container)}
+  md-chip-set{display:flex;flex-wrap:wrap;gap:8px}
+
+  /* ---------- controls ---------- */
+  md-text-button{border:1px solid var(--bt-line);border-radius:var(--bt-radius);box-sizing:border-box}
+  md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button{max-width:100%;transition:--bt-radius var(--bt-fast) var(--bt-spring),transform var(--bt-fast) var(--bt-spring)}
+  md-filled-button:hover,md-outlined-button:hover,md-filled-tonal-button:hover,md-text-button:hover{--bt-radius:12px}
+  md-filled-button:active,md-outlined-button:active,md-filled-tonal-button:active,md-text-button:active{--bt-radius:8px;transform:scale(.96)}
+  .toolbox-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+  .toolbox-button{box-sizing:border-box;min-height:44px;border-radius:var(--bt-radius);padding:0 20px;font-weight:600;border-color:var(--bt-line);transition:border-radius var(--bt-fast) var(--bt-spring),transform var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear;max-width:100%;white-space:normal}
+  .toolbox-button:hover:not(:disabled){border-radius:12px;background:color-mix(in srgb,var(--m3-primary) 10%,transparent)}
+  .toolbox-button.primary:hover:not(:disabled){background:color-mix(in srgb,var(--m3-primary) 88%,var(--m3-on-primary))}
+  .toolbox-button:active:not(:disabled){border-radius:8px;transform:scale(.96)}
+  .toolbox-view :is(textarea,select,input[type=text],input[type=number],input:not([type])){border-radius:16px;border-color:var(--bt-line);background:var(--m3-surface-lowest,#0f1210);transition:border-color var(--bt-fast) linear,box-shadow var(--bt-fast) linear}
+  .toolbox-view :is(textarea,select,input):focus{border-color:var(--m3-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--m3-primary) 40%,transparent)}
+  .toolbox-canvas{max-width:100%;height:auto;border-radius:22px;background:var(--m3-surface-lowest,#0f1210)}
+  .toolbox-status,.studio-status,.ollama-status{margin:0;padding:8px 14px;border-radius:14px;background:var(--bt-card);color:var(--m3-on-surface-variant);overflow-wrap:anywhere}
+  .toolbox-status:empty,.studio-status:empty{display:none}
+  .toolbox-status[data-level=error],.studio-status[data-tone=error]{background:var(--m3-error-container);color:var(--m3-on-error-container)}
+  .toolbox-rec-dot{width:12px;height:12px;border-radius:50%;background:var(--m3-error)}
+  progress{width:100%;accent-color:var(--m3-primary);border-radius:8px}
+
+  /* ---------- drawn empty and error scenes (added by board-tools.js) ---------- */
+  .bt-scene{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0;color:var(--m3-on-surface-variant);text-align:center}
+  .bt-scene .empty-scene{width:min(180px,60%)}
+  .bt-scene[data-tone=error] .empty-scene path:not(.scene-soft){stroke:var(--m3-error)}
+
+  /* ---------- entrance: cards rise one after another, by the card tokens ---------- */
+  :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation)>*{animation:bt-rise var(--motion-card-duration,420ms) var(--motion-card-easing,cubic-bezier(.05,.7,.1,1)) calc(var(--motion-card-delay,0ms) + var(--bt-i,0)*var(--motion-card-stagger,50ms)) both}
+  .studio-grid>*,.toolbox-grid>*,.ollama-row>*{animation:bt-rise var(--motion-card-duration,420ms) var(--motion-card-easing,cubic-bezier(.05,.7,.1,1)) calc(var(--motion-card-delay,0ms) + var(--bt-i,0)*var(--motion-card-stagger,50ms)) both}
+  :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid)>:nth-child(1){--bt-i:0}
+  :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid)>:nth-child(2){--bt-i:1}
+  :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid)>:nth-child(3){--bt-i:2}
+  :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid)>:nth-child(4){--bt-i:3}
+  :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid)>:nth-child(n+5){--bt-i:4}
+  .bt-scene .empty-scene{animation:bt-pop var(--motion-card-duration,420ms) var(--bt-spring) both}
+}
+@keyframes bt-rise{from{opacity:0;transform:translateY(var(--motion-card-distance,16px)) scale(var(--motion-card-scale,.97))}to{opacity:1;transform:none}}
+@keyframes bt-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+/* ---------- narrow windows: one column, nothing wider than the window ---------- */
+:root[data-max839] :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(.studio-col,.server-targets-form,.server-list,.studio-fieldset,fieldset,[role=tabpanel],.ollama-runtime,.ollama-detail,.browser-pairing-display){padding:12px 14px;border-radius:24px}
+:root[data-max560] :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing){
+  .studio-grid{grid-template-columns:minmax(0,1fr)}
+  .browser-pairing-code{font-size:calc(24px*var(--mfe-text-scale,1))}
+  .toolbox-row>.toolbox-button,.actions>*{flex:1 1 auto}
+}
+
+/* ---------- motion off, reduced or low stimulation: everything still, shapes stay ---------- */
+@media (prefers-reduced-motion:reduce){
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid,.ollama-row)>*,
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) .bt-scene .empty-scene{animation:none!important}
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing),
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button,md-primary-tab,.toolbox-button,.toolbox-card){transition:none!important}
+}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]){
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid,.ollama-row)>*,
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) .bt-scene .empty-scene{animation:none!important}
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing),
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button,md-primary-tab,.toolbox-button,.toolbox-card){transition:none!important}
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(.toolbox-card,.toolbox-button):active{transform:none!important}
+}
