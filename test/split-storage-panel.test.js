@@ -285,3 +285,40 @@ test('the model keeps bounded, honest values', () => {
   assert.equal(draftProblem({ enabled: true, copies: 3, rules: [], locations: [{ id: 'main', role: 'share', kind: 'folder', weight: 1, enabled: true, capacityBytes: 0 }] }), 'problemCopies');
   assert.equal(draftProblem({ enabled: true, copies: 1, rules: [], locations: [{ id: 'main', role: 'share', kind: 'folder', weight: 1, enabled: true, capacityBytes: 0 }, { id: 'h', role: 'share', kind: 'registry', repository: 'Bad Name', weight: 1, enabled: true, capacityBytes: 0 }] }), 'problemRepository');
 });
+
+test('the share slider sets a location share while the others keep their weights, and the numeric weight follows', async () => {
+  const { panel } = await fixture();
+  const usb = panel.rows.get('usb');
+  assert.equal(usb.share.value, '25', 'the slider starts at the real share');
+  usb.share.value = '50'; usb.share.listeners.input();
+  assert.equal(usb.percent.textContent, 'Share 50%');
+  assert.equal(panel.rows.get('main').percent.textContent, 'Share 33.3%');
+  assert.equal(panel.draft.locations.find(row => row.id === 'main').weight, 2, 'other weights are untouched');
+  assert.equal(usb.weight.value, String(panel.draft.locations.find(row => row.id === 'usb').weight));
+  assert.equal(panel.dirty, true);
+});
+
+test('a status the page reads is handed to the protection watcher, and a verification report to the damage hook', async () => {
+  const seen = [], damage = [];
+  const { panel } = await fixture({ services: { splitObserved: status => seen.push(status), splitDamage: (report, context) => damage.push([report, context]), verifySplitStorage: async () => ({ locations: [{ id: 'usb', checkedParts: 10, damagedParts: 2 }] }) } });
+  assert.equal(seen.length >= 1 && seen[0].locations.length, 3);
+  click(panel.buttons.verify); await settle(() => damage.length > 0);
+  assert.equal(damage[0][0].locations[0].damagedParts, 2);
+  assert.equal(damage[0][1].copies, 1);
+  assert.equal(damage[0][1].names.main, 'Main storage folder');
+});
+
+test('a watcher or alarm hook that throws never breaks the page', async () => {
+  const { panel } = await fixture({ services: { splitObserved: () => { throw Error('watcher'); }, splitDamage: () => { throw Error('alarm'); }, verifySplitStorage: async () => ({ locations: [] }) } });
+  assert.ok(panel.status);
+  click(panel.buttons.verify); await settle(() => !panel.pending);
+  assert.equal(panel.error, '');
+});
+
+test('the mirror card names its state from the real mirror rows', async () => {
+  const { panel } = await fixture({ status: baseStatus({ locations: [...baseStatus().locations, mirrorRow({ syncing: true, progress: { uploadedFiles: 3, totalFiles: 7, uploadedBytes: GiB } })] }) });
+  assert.equal(panel.mirrorBadge.textContent, 'Copying');
+  assert.equal(panel.mirrorLine.textContent, '3 of 7 parts copied. You can keep working.');
+  const none = await fixture();
+  assert.equal(none.panel.mirrorBadge.textContent, 'Not set up');
+});

@@ -244,7 +244,9 @@ export function createMomentStage({
   function alarm(opts) {
     const reason = String(opts.reason ?? '').trim();
     if (!reason || !enabled()) return null; // no reason text means nothing real to show: the plain notice stays
-    const item = {reason, actions: Array.isArray(opts.actions) ? opts.actions.slice(0, 4) : [], title: opts.title ? String(opts.title) : t('Something went wrong'), driveName: opts.driveName};
+    const item = {reason, actions: Array.isArray(opts.actions) ? opts.actions.slice(0, 4) : [], title: opts.title ? String(opts.title) : t('Something went wrong'), driveName: opts.driveName,
+      // Optional labelled rows under the reason (what is safe, the next step, when). Bounded so a caller cannot flood the card.
+      details: (Array.isArray(opts.details) ? opts.details : []).filter(row => row && typeof row.label === 'string' && typeof row.value === 'string' && row.value.trim()).slice(0, 6).map(row => ({label: row.label.slice(0, 40), value: row.value.slice(0, 400)}))};
     alarms.push(item);
     if (!alarmOpen) showAlarm(alarms[0]);
     return {kind: 'alarm', skip: () => dismissAlarm(item), get done() { return !alarms.includes(item); }};
@@ -257,7 +259,7 @@ export function createMomentStage({
     card.setAttribute('role', 'alertdialog');
     card.setAttribute('aria-modal', 'true');
     card.setAttribute('aria-labelledby', 'moment-alarm-title');
-    card.setAttribute('aria-describedby', 'moment-alarm-body');
+    card.setAttribute('aria-describedby', item.details.length ? 'moment-alarm-body moment-alarm-details' : 'moment-alarm-body');
     const title = el('h2', 'moment-alarm__title', item.title);
     title.id = 'moment-alarm-title';
     const body = el('p', 'moment-alarm__body', item.reason);
@@ -273,7 +275,13 @@ export function createMomentStage({
     };
     for (const action of item.actions) if (action && typeof action.label === 'string') add(action.label.slice(0, 60), action.run, 'moment-alarm__action');
     add(t('Dismiss'), null, 'moment-alarm__dismiss');
-    card.append(title, body, row);
+    let rows = null;
+    if (item.details.length) {
+      rows = el('dl', 'moment-alarm__details');
+      rows.id = 'moment-alarm-details';
+      for (const detail of item.details) { rows.append(el('dt', 'moment-alarm__label', detail.label), el('dd', 'moment-alarm__value', detail.value)); }
+    }
+    card.append(...[title, body, rows, row].filter(Boolean));
     root.append(card);
     const returnFocus = doc.activeElement;
     const onKey = event => {
