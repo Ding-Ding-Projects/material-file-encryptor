@@ -66,3 +66,15 @@ See `boardcheck/fable/full-check-2.txt` for the raw lines.
 8. Labels: Docker Hub clipped on the map, USB backup over an island.
 9. Rays and clouds clipped by their drawings; Tools, States, Motion, Home and Split storage ran past 840 px.
 10. The delete toast said moved while the file was still moving.
+
+## Docked workspace board, added after the full run
+
+Filmed with the same scratch stand-in, not the real canvas viewer. Only this board was run; the run above was not repeated. Frames and raw lines are in `boardcheck/dock`.
+
+- Checked: six stages, motion off, dark and light at 1280x840, dark at 360x780; every stage dark at 960x640 and 600x720 (frames kept for the first stage only). Each stage at 700 ms with motion on and the blue accent. No animation left running with motion off or under reduced motion. 192 button presses, no script error. Contrast on solid backgrounds, names, links, sideways overflow.
+- Worked by script with a real pointer and keyboard (45 checks, all passing at the end): a tab dropped right, left, top, bottom, into another group and along its strip; Escape during a drag; a locked tab refusing to move; the menu shortcuts except Close others (and not the routes to the previous group or the next and previous tab, or Search tabs); pick up and place by keyboard; the line between panes by key, drag and double-click; the floating group moved by pointer and key and resized by key; tab search, its regex and a pattern that is not valid; the named group picker; save, restore, reset and undo; a page reached on the phone stage.
+- Found and fixed: Escape during a pointer drag still dropped the tab; the tab widths were guessed too wide, so Recycle Bin and the Keep safe chip were pushed out; the landing preview crossed the target labels; the hint covered the Bottom target; a floating group cut off its last row and hid a button colour; a 190 px group had no room for its buttons; dragging selected text; saved layouts were cramped at 360 px; the drag stage showed a loose tab with nowhere to go in a narrow window.
+- Looked at: every dark and light 1280 stage, the dark 360 frames, 960 and 600 for the first stage, nine film frames (a split, a group floating up, a tab landing), the menu, the picker, the search and the phone menu. Other 600 and 960 stages were measured but not looked at.
+- The check prints three lines for the phone stage. The card of notes beside the 360 px window is placed outside that window on purpose.
+- Not checked: touch, a screen reader, full Tab order, orange and purple accents, other browsers, frame rate, resizing a floating group by its corner with the pointer, and real dockview. Nothing is saved after a reload.
+- Not the library: the five targets at once are our own overlay, the example grid is columns of rows with at most six groups, and the Split down, Float, Pick up and Search tabs shortcuts are proposals.
