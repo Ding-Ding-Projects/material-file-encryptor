@@ -154,3 +154,27 @@ mfe-control-guidance[data-info-icon][data-open]{display:block;flex:1 1 100%;inli
 /* An icon follows its control: when the control is hidden, its icon is hidden with it. */
 mfe-control-guidance[data-info-icon]:has(+[hidden]){display:none}
 [data-info-icon-pair]:has(>[hidden]:not(mfe-control-guidance)){display:none}
+/* Sound effects controls: each row wraps on a narrow screen, and a slider takes the room that is left. */
+.sound-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-block:8px;min-inline-size:0}
+.sound-row>label{flex:1 1 12rem;min-inline-size:0;overflow-wrap:anywhere}
+.sound-row>md-slider{flex:1 1 10rem;min-inline-size:0;max-inline-size:100%}
+.sound-row>output{flex:0 0 auto;min-inline-size:3.2em;text-align:end;font-variant-numeric:tabular-nums}
+/* Change activity chart (Liveline style): a smooth line, a quiet grid, a pulsing live dot and a scrub crosshair. */
+.activity-figure{margin:12px 0;padding:0;min-inline-size:0;max-inline-size:100%}
+.activity-chart{display:block;inline-size:100%;max-inline-size:100%;block-size:auto;color:var(--md-sys-color-primary);overflow:visible;touch-action:pan-y}
+.activity-chart:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px;border-radius:8px}
+.activity-grid line{stroke:var(--md-sys-color-outline-variant,#c4c7c5);stroke-width:1;stroke-dasharray:2 4}
+.activity-grid text{fill:var(--md-sys-color-on-surface-variant,#444);font-size:9px;font-variant-numeric:tabular-nums}
+.activity-badge{fill:var(--md-sys-color-primary);font-weight:600;font-size:10px;font-variant-numeric:tabular-nums}
+.activity-line{stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.activity-cross{stroke:var(--md-sys-color-on-surface-variant,#444);stroke-width:1}
+.activity-dot{fill:currentColor}
+.activity-pulse{fill:currentColor;opacity:.4;transform-box:fill-box;transform-origin:center;animation:activity-pulse 1.8s ease-out infinite}
+.activity-pulse-still{animation:none;opacity:0}
+@keyframes activity-pulse{from{transform:scale(1);opacity:.45}to{transform:scale(3.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.activity-pulse{animation:none;opacity:0}}
+.activity-tooltip{min-block-size:1.5em;margin:4px 0;font-variant-numeric:tabular-nums}
+.activity-hint,.activity-updated{margin:2px 0;color:var(--md-sys-color-on-surface-variant,#444);font-size:.85em}
+#activity-table{inline-size:100%;border-collapse:collapse;margin-top:8px}
+#activity-table th,#activity-table td{padding:4px 8px;text-align:start;border-block-end:1px solid var(--md-sys-color-outline-variant,#c4c7c5);font-variant-numeric:tabular-nums}
+#activity-details summary{cursor:pointer;padding-block:6px}
