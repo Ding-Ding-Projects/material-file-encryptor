@@ -1,3 +1,10 @@
+# Clear layouts, 2026-12-01
+
+- New: every page has a visible title and one line saying what it is for.
+- Changed: the navigation drawer is grouped by task, wraps long names and lists Split storage. Drives are picked in one place per window width.
+- Fixed: the Maximize and Close buttons left the window at its smallest width; drawer names and notes were cut between 840 and 1100 px; tool names, long paths and two-language labels were cut; warning text was nearly unreadable in the dark theme.
+- Fixed: two-language text showed raw placeholders such as {count} in its Cantonese half.
+
 # Cheap LFS storage location, 2026-12-01
 
 - New: Split storage can keep encrypted files as GitHub release files (Cheap LFS), as a share or as a complete mirror. Each file is at most 1.5 GB; larger parts stay in another location.

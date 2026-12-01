@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All drives</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}body{margin:0}
+.app{--sf:#F7FAF7;--lo:#F1F4F1;--ct:#EBEFEB;--hi:#E6E9E6;--on:#191C1B;--ov:#404944;--ol:#707973;--ln:#C0C9C3;--card:#FFFFFF;--sc:#CFE9D9;--os:#0B1F15;--tc:#C1E8FB;--ot:#001F2A;--er:#BA1A1A;--ec:#FFDAD6;--oe:#410002;--wc:#FFE0B8;--ow:#3D2500;height:100vh;min-height:520px;display:flex;flex-direction:column;overflow:hidden;background:var(--sf);color:var(--on);font:14px/1.45 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.app[data-theme=dark]{--sf:#101413;--lo:#181D1B;--ct:#1C211F;--hi:#272B29;--on:#E0E3E0;--ov:#C0C9C3;--ol:#8A938D;--ln:#404944;--card:#1C211F;--sc:#354B40;--os:#CFE9D9;--tc:#234C5D;--ot:#C1E8FB;--er:#FFB4AB;--ec:#93000A;--oe:#FFDAD6;--wc:#5A3B00;--ow:#FFDDB0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--pr)}
+h1,h2,p{margin:0}h1{font-size:24px;line-height:1.25;font-weight:600}h2{font-size:16px;font-weight:600}
+.mu{color:var(--ov)}.sm{font-size:12px}.num{font-variant-numeric:tabular-nums}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 20px;border:1px solid var(--ol);border-radius:999px;background:transparent;color:var(--pr);font-weight:500;text-decoration:none;transition:background .15s,transform .15s,box-shadow .15s}
+.b:hover{background:color-mix(in srgb,var(--pr) 12%,transparent)}.b:active{transform:scale(.97)}
+.b.p{border-color:transparent;background:var(--pr);color:var(--op)}.b.p:hover{box-shadow:0 2px 10px rgba(0,0,0,.35)}.b.t{border-color:transparent;padding:0 12px}
+.ib{display:grid;place-items:center;width:40px;height:40px;flex:none;padding:0;border:0;border-radius:999px;background:transparent;transition:background .15s}.ib:hover,.nl:hover,.tab:hover{background:color-mix(in srgb,var(--on) 9%,transparent)}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:4px;height:48px;flex:none;padding-left:12px}
+.logo{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:10px;background:var(--pc);color:var(--oc);margin-right:8px}
+.tabs{display:flex;gap:4px;align-self:stretch;align-items:flex-end;min-width:0}
+.tab{display:flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:12px 12px 0 0;background:transparent;color:var(--ov);white-space:nowrap;transition:background .15s}
+.tab[aria-selected=true]{background:var(--lo);color:var(--on);font-weight:600}
+.find{display:flex;align-items:center;gap:8px;height:36px;flex:0 1 260px;min-width:120px;margin-left:12px;padding:0 14px;border:1px solid var(--ln);border-radius:999px;background:transparent;color:var(--ov);text-align:left}
+.win{display:flex;align-self:stretch;flex:none}.win button{width:46px;padding:0;border:0;background:transparent;display:grid;place-items:center;transition:background .15s}.win button:hover{background:var(--hi)}.win button:last-child:hover{background:#BA1A1A;color:#FFFFFF}
+.sw,.menu{display:none}.sp{flex:1}
+.body{flex:1;min-height:0;display:flex}
+.nav{flex:0 0 256px;display:flex;flex-direction:column;min-height:0;animation:side .42s cubic-bezier(.05,.7,.1,1) both}
+.links{flex:1;min-height:0;overflow:auto;padding:4px 12px 8px}
+.new{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 18px;border:0;border-radius:16px;background:var(--pc);color:var(--oc);font-weight:600;transition:box-shadow .15s}.new:hover{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+.gh{margin:12px 14px 2px;font-size:12px;font-weight:600;color:var(--ov)}
+.nl{display:flex;align-items:center;gap:12px;min-height:36px;padding:6px 14px;border-radius:999px;color:var(--on);text-decoration:none;transition:background .15s}.nl span:nth-of-type(1){flex:1;min-width:0;overflow-wrap:anywhere}
+.nl[aria-current=page]{background:var(--sc);color:var(--os);font-weight:600}.nl[aria-current=true]{box-shadow:inset 0 0 0 1px var(--ln)}
+.hr{height:1px;margin:10px 14px;border:0;background:var(--ln)}
+.ver{flex:none;padding:10px 26px;border-top:1px solid var(--ln);font-size:12px;color:var(--ov)}
+.page{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;overflow:auto;padding:22px 28px;background:var(--lo);border-radius:28px 0 0 0}
+.hd{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}.hd>div:first-child{flex:1 1 280px;min-width:0}.hd p{color:var(--ov);margin-top:2px}.acts{display:flex;flex-wrap:wrap;gap:8px}
+.st{display:flex;align-items:center;gap:18px;flex:none;min-height:30px;padding:0 20px;font-size:12px;color:var(--ov)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:600;background:var(--hi);color:var(--on);white-space:nowrap}.chip[data-k=ok]{background:var(--sc);color:var(--os)}.chip[data-k=run]{background:var(--tc);color:var(--ot)}.chip[data-k=warn]{background:var(--wc);color:var(--ow)}.chip[data-k=bad]{background:var(--ec);color:var(--oe)}
+.track{height:8px;border-radius:4px;background:var(--hi);overflow:hidden}.fill{display:block;height:100%;border-radius:4px;background:repeating-linear-gradient(115deg,var(--pr) 0 10px,color-mix(in srgb,var(--pr) 70%,var(--card)) 10px 16px);background-size:32px 100%;animation:flow .9s linear infinite}
+.in{animation:rise .42s cubic-bezier(.05,.7,.1,1) both}.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}.d4{animation-delay:.26s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes side{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes flow{from{background-position:0 0}to{background-position:32px 0}}
+@keyframes part{0%{transform:translateX(0);opacity:0}12%{opacity:1}85%{opacity:1}100%{transform:translateX(212px);opacity:0}}
+@keyframes sweep{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+@keyframes zoom{from{transform:scale(1.12)}to{transform:none}}
+.drives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.drive{display:flex;flex-direction:column;overflow:hidden;transition:transform .2s,box-shadow .2s}.drive:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.ban{position:relative;height:104px;overflow:hidden;flex:none}.ban svg{position:absolute;inset:0;width:100%;height:100%;animation:zoom 1.1s cubic-bezier(.05,.7,.1,1) both}.ban path{stroke-dasharray:420;animation:sweep 1.4s cubic-bezier(.2,0,0,1) both}
+.dt{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px;flex:1}.dt .acts{margin-top:auto}.dt .top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.dt .top h2{flex:1 1 140px}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+.run{display:flex;flex-direction:column;gap:14px;padding:18px}
+.lane{position:relative;flex:1;min-height:92px;max-height:150px;border-radius:14px;background:var(--lo);overflow:hidden}.lane svg{width:100%;height:100%}.lane g.mv rect{animation:part 2.4s linear infinite}.lane[data-p=true] g.mv rect{animation-play-state:paused}
+.att{display:flex;flex-direction:column}.att>h2{padding:16px 18px 8px}.ar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 18px;border-top:1px solid var(--ln);animation:rise .4s cubic-bezier(.05,.7,.1,1) both}.ar .chip{align-self:start}.ar .acts{grid-column:2}
+@media(max-width:1099px){.two{grid-template-columns:minmax(0,1fr)}.drives{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:839px){.nav,.tabs,.find{display:none}.menu{display:grid}.sw{display:flex}.page{border-radius:24px 24px 0 0;padding:18px 20px}}
+@media(max-width:599px){.page{padding:16px}.win button{width:36px}.logo{display:none}.bar{padding-left:4px}.st span:nth-child(2){display:none}.drives{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:479px){.sw{padding:0 8px;gap:4px}.sw .nmx{display:none}}
+@media(max-height:720px){.nl{min-height:32px;padding:4px 14px}.gh{margin-top:8px}}
+[data-motion=off] *,[data-motion=off]{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="app" data-motion="{{motion}}" data-theme="{{theme}}" style="{{roles}}">
+<header class="bar">
+<button type="button" class="ib menu" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+<span class="logo" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+<div class="tabs" role="tablist" aria-label="Open drives"><sc-for list="{{drives}}" as="d" hint-placeholder-count="3"><button type="button" class="tab" role="tab" aria-selected="{{d.sel}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{d.d}}"></path></svg><span>{{d.name}}</span></button></sc-for></div>
+<button type="button" class="b t sw" aria-label="Switch drive, now all drives"><span>All<span class="nmx">&nbsp;drives</span></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg></button>
+<span class="sp"></span>
+<button type="button" class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg><span class="sp">Search all drives</span><span class="sm">Ctrl+Shift+F</span></button>
+<button type="button" class="ib menu" aria-label="Search all drives"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg></button>
+<button type="button" class="ib" aria-label="Notifications"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 21h4"></path></svg></button>
+<div class="win"><button type="button" aria-label="Minimise"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10"></path></svg></button><button type="button" aria-label="Maximise"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"></rect></svg></button><button type="button" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></div>
+</header>
+<div class="body">
+<nav class="nav" aria-label="Main">
+<div class="links">
+<button type="button" class="new"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New drive</button>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><p class="gh">{{g.name}}</p><sc-for list="{{g.items}}" as="n" hint-placeholder-count="4"><a class="nl" href="{{n.href}}" aria-current="{{n.cur}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span><span class="sm">{{n.note}}</span></a></sc-for></sc-for>
+<hr class="hr">
+<sc-for list="{{tail}}" as="n" hint-placeholder-count="3"><a class="nl" href="{{n.href}}" aria-current="{{n.cur}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span></a></sc-for>
+</div>
+<p class="ver">Version 0.0.0 (example)</p>
+</nav>
+<main class="page">
+<div class="hd in"><div><h1>All drives</h1><p>See every encrypted drive, what is running and what needs you.</p></div><div class="acts"><button type="button" class="b p" onClick="{{start}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5M12 20v-8m0 0l-3 3m3-3l3 3"></path></svg>Back up all now</button></div></div>
+<section class="drives" aria-label="Drives">
+<article class="card drive in d1"><div class="ban" style="background:var(--pc);color:var(--oc)" aria-hidden="true"><svg viewBox="0 0 320 104" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" opacity=".42"><path d="M-10 92C60 20 110 100 170 52S270 8 340 40"></path><path d="M-10 120C70 58 120 128 190 82S290 46 340 74"></path><path d="M-10 60C50 -8 100 66 160 20S260 -20 340 8"></path></svg></div><div class="dt"><div class="top"><h2>M: Material Files</h2><span class="chip" data-k="ok">Unlocked</span></div><p class="mu">Mounted as M:. Last backup today 14:08.</p><div class="track" role="img" aria-label="18 of 60 GB used, example"><span style="display:block;height:100%;width:30%;border-radius:4px;background:var(--pr)"></span></div><p class="sm mu num">18 of 60 GB used (example)</p><div class="acts"><a class="b p" href="Main.dc.html">Open files</a><button type="button" class="b">Lock</button></div></div></article>
+<article class="card drive in d2"><div class="ban" style="background:var(--tc);color:var(--ot)" aria-hidden="true"><svg viewBox="0 0 320 104" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="8" opacity=".4"><path d="M250 52a46 46 0 1 1-92 0 46 46 0 1 1 92 0"></path><path d="M300 78a60 60 0 1 1-120 0 60 60 0 1 1 120 0"></path><path d="M96 30a38 38 0 1 1-76 0 38 38 0 1 1 76 0"></path></svg></div><div class="dt"><div class="top"><h2>P: Family photos</h2><span class="chip" data-k="ok">Unlocked</span></div><p class="mu">Mounted as P:. Not backed up yet.</p><div class="track" role="img" aria-label="92 of 200 GB used, example"><span style="display:block;height:100%;width:46%;border-radius:4px;background:var(--pr)"></span></div><p class="sm mu num">92 of 200 GB used (example)</p><div class="acts"><button type="button" class="b p">Open files</button><button type="button" class="b">Lock</button></div></div></article>
+<article class="card drive in d3"><div class="ban" style="background:var(--hi);color:var(--ov)" aria-hidden="true"><svg viewBox="0 0 320 104" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" opacity=".4"><path d="M0 104L104 0M60 104L164 0M120 104L224 0M180 104L284 0M240 104L344 0"></path></svg></div><div class="dt"><div class="top"><h2>T: Tax records</h2><span class="chip">{{taxState}}</span></div><p class="mu">{{taxLine}}</p><div class="track" role="img" aria-label="{{taxUse}}"><span style="{{taxBar}}"></span></div><p class="sm mu num">{{taxUse}}</p><div class="acts"><button type="button" class="b p" onClick="{{unlock}}">{{taxBtn}}</button></div></div></article>
+</section>
+<div class="two">
+<section class="card run in d3" aria-label="Running now">
+<div class="hd"><div><h2>{{runTitle}}</h2><p>{{runLine}}</p></div><button type="button" class="b" onClick="{{pause}}">{{pauseText}}</button></div>
+<div class="lane" data-p="{{paused}}" role="img" aria-label="Encrypted parts travelling from this PC to Docker Hub"><svg viewBox="0 0 320 76" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M54 38h212" stroke="var(--ln)" stroke-dasharray="2 8"></path><g class="mv" fill="var(--pr)" stroke="none"><rect x="54" y="31" width="14" height="14" rx="4" style="transform:translateX(34px)"></rect><rect x="54" y="31" width="14" height="14" rx="4" style="transform:translateX(98px);animation-delay:.8s"></rect><rect x="54" y="31" width="14" height="14" rx="4" style="transform:translateX(162px);animation-delay:1.6s"></rect></g><circle cx="30" cy="38" r="22" fill="var(--card)" stroke="var(--ln)"></circle><path d="M21 37l3-9h12l3 9M20 39a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H22a2 2 0 0 1-2-2zM24 41.500h.01"></path><circle cx="290" cy="38" r="22" fill="var(--pc)" stroke="none"></circle><path d="M284 45a5 5 0 0 1-.5-10A7 7 0 0 1 297 34.500a5 5 0 0 1-.5 10.500zM290 46v-7m0 0l-3 3m3-3l3 3" stroke="var(--oc)"></path></svg></div>
+<div><div class="track" role="progressbar" aria-label="Backup of P: Family photos" aria-valuenow="{{pct}}" aria-valuemin="0" aria-valuemax="100"><span class="fill" style="{{runBar}}"></span></div><p class="mu num" style="margin-top:8px">{{runCount}}</p></div>
+</section>
+<section class="card att in d4" aria-label="Needs attention"><h2>Needs attention</h2>
+<sc-for list="{{attention}}" as="a" hint-placeholder-count="2"><div class="ar"><span class="chip" data-k="{{a.k}}">{{a.kind}}</span><span><b>{{a.title}}</b><br><span class="mu">{{a.text}}</span></span><div class="acts"><button type="button" class="b">{{a.action}}</button><button type="button" class="b t" onClick="{{a.drop}}">Dismiss</button></div></div></sc-for>
+<sc-if value="{{clear}}" hint-placeholder-val="{{false}}"><p class="ar mu">Nothing needs you right now.</p></sc-if>
+</section>
+</div>
+</main>
+</div>
+<footer class="st"><span>2 drives unlocked</span><span>Encrypted with AES-GCM</span><span class="sp"></span><span>Language: English</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2B6A4E","options":["#2B6A4E","#00639B","#8B4A00","#8E4585"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={paused:false,gone:{},tax:false,all:false};}
+  look(){const a=this.props.accent??'#2B6A4E',dk=this.props.dark!==false,base=a.toUpperCase()==='#2B6A4E',m=(n,w)=>'color-mix(in oklab,'+a+' '+n+'%,'+w+')';
+    const c=dk?(base?['#8FD6B0','#003825','#00513A','#AAF2CB']:[m(40,'#FFFFFF'),m(35,'#000000'),m(62,'#000000'),m(18,'#FFFFFF')]):(base?['#2B6A4E','#FFFFFF','#AFF1CE','#002114']:[a,'#FFFFFF',m(24,'#FFFFFF'),m(35,'#000000')]);
+    return {motion:this.props.motion===false?'off':'on',theme:dk?'dark':'light',roles:'--pr:'+c[0]+';--op:'+c[1]+';--pc:'+c[2]+';--oc:'+c[3]+(base?'':';--sc:'+(dk?m(40,'#232826'):m(22,'#FFFFFF')))};}
+  nav(cur,here){const D='M5 13l2.5-8h9L19 13M3 15a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 16.5h.01M11 16.5h6',L='M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3';
+    const g=k=>k.map(([label,href,d,note])=>({label,href,d,note:note||'',cur:label===cur?'page':label===here?'true':'false'}));
+    return {drives:['M: Material Files','P: Family photos','T: Tax records'].map((name,i)=>({name,d:i===2?L:D,sel:String(name===here)})),
+      groups:[{name:'Drives',items:g([['All drives','Home.dc.html','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z'],['M: Material Files','Main.dc.html',D],['P: Family photos','#',D],['T: Tax records','#',L,this.state.tax?'':'Locked']])},
+      {name:'This drive',items:g([['Files','Main.dc.html','M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],['Available offline','#','M12 4v11m0 0l-4-4m4 4l4-4M5 20h14'],['History','#','M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2'],['Recycle Bin','#','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13']])},
+      {name:'Protect',items:g([['Docker Hub backup','Backup.dc.html','M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5M12 20v-8m0 0l-3 3m3-3l3 3'],['Split storage','SplitStorage.dc.html','M12 3v6M12 9c0 4-7 3-7 8v3M12 9c0 4 7 3 7 8v3']])}],
+      tail:g([['Tools','Tools.dc.html','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Settings','Settings.dc.html','M4 7h10M18 7h2M14 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M4 17h2M10 17h10M6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0'],['Help','#','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01']])};}
+  renderVals(){
+    const s=this.state,items=[{id:'sync',k:'bad',kind:'Sync',title:'T: could not sync',text:'The storage folder is on a USB drive that is not connected.',action:'Connect and retry'},{id:'conf',k:'warn',kind:'Conflict',title:'Meeting notes.md has two versions',text:'It changed on this PC and on another PC. Both are kept.',action:'Choose a version'}];
+    const attention=items.filter(i=>!s.gone[i.id]).map((i)=>({...i,drop:()=>this.setState({gone:{...s.gone,[i.id]:true}})}));
+    return {...this.look(),...this.nav('All drives',''),attention,clear:attention.length===0,
+      taxState:s.tax?'Unlocked':'Locked',taxLine:s.tax?'Mounted as T:. Storage folder not connected.':'Nothing readable is kept on this PC while it is locked.',taxUse:s.tax?'3 of 20 GB used (example)':'Size is shown after unlock',taxBar:'display:block;height:100%;border-radius:4px;background:var(--pr);transition:width .5s cubic-bezier(.2,0,0,1);width:'+(s.tax?15:0)+'%',taxBtn:s.tax?'Open files':'Unlock',unlock:()=>this.setState({tax:true}),
+      paused:String(s.paused),pause:()=>this.setState({paused:!s.paused}),pauseText:s.paused?'Resume':'Pause',start:()=>this.setState({all:true,paused:false}),
+      runTitle:s.paused?'Backup paused':'Backing up P: Family photos',runLine:s.all?'All unlocked drives are queued after this one.':'Only encrypted parts leave this PC.',pct:'38',
+      runBar:'width:38%;'+(s.paused?'animation-play-state:paused':''),runCount:'23 of 60 parts sent, 38% (example)'};
+  }
+}
+</script>
+</body>
+</html>

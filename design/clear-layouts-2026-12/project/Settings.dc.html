@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}body{margin:0}
+.app{--sf:#F7FAF7;--lo:#F1F4F1;--ct:#EBEFEB;--hi:#E6E9E6;--on:#191C1B;--ov:#404944;--ol:#707973;--ln:#C0C9C3;--card:#FFFFFF;--sc:#CFE9D9;--os:#0B1F15;--tc:#C1E8FB;--ot:#001F2A;--er:#BA1A1A;--ec:#FFDAD6;--oe:#410002;--wc:#FFE0B8;--ow:#3D2500;height:100vh;min-height:520px;display:flex;flex-direction:column;overflow:hidden;background:var(--sf);color:var(--on);font:14px/1.45 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.app[data-theme=dark]{--sf:#101413;--lo:#181D1B;--ct:#1C211F;--hi:#272B29;--on:#E0E3E0;--ov:#C0C9C3;--ol:#8A938D;--ln:#404944;--card:#1C211F;--sc:#354B40;--os:#CFE9D9;--tc:#234C5D;--ot:#C1E8FB;--er:#FFB4AB;--ec:#93000A;--oe:#FFDAD6;--wc:#5A3B00;--ow:#FFDDB0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--pr)}
+h1,h2,p{margin:0}h1{font-size:24px;line-height:1.25;font-weight:600}h2{font-size:16px;font-weight:600}
+.mu{color:var(--ov)}.sm{font-size:12px}.num{font-variant-numeric:tabular-nums}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 20px;border:1px solid var(--ol);border-radius:999px;background:transparent;color:var(--pr);font-weight:500;text-decoration:none;transition:background .15s,transform .15s,box-shadow .15s}
+.b:hover{background:color-mix(in srgb,var(--pr) 12%,transparent)}.b:active{transform:scale(.97)}
+.b.p{border-color:transparent;background:var(--pr);color:var(--op)}.b.p:hover{box-shadow:0 2px 10px rgba(0,0,0,.35)}.b.t{border-color:transparent;padding:0 12px}
+.ib{display:grid;place-items:center;width:40px;height:40px;flex:none;padding:0;border:0;border-radius:999px;background:transparent;transition:background .15s}.ib:hover,.nl:hover,.tab:hover,.ct:hover{background:color-mix(in srgb,var(--on) 9%,transparent)}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:4px;height:48px;flex:none;padding-left:12px}
+.logo{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:10px;background:var(--pc);color:var(--oc);margin-right:8px}
+.tabs{display:flex;gap:4px;align-self:stretch;align-items:flex-end;min-width:0}
+.tab{display:flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:12px 12px 0 0;background:transparent;color:var(--ov);white-space:nowrap;transition:background .15s}
+.tab[aria-selected=true]{background:var(--lo);color:var(--on);font-weight:600}
+.find{display:flex;align-items:center;gap:8px;height:36px;flex:0 1 260px;min-width:120px;margin-left:12px;padding:0 14px;border:1px solid var(--ln);border-radius:999px;background:transparent;color:var(--ov);text-align:left}
+.win{display:flex;align-self:stretch;flex:none}.win button{width:46px;padding:0;border:0;background:transparent;display:grid;place-items:center;transition:background .15s}.win button:hover{background:var(--hi)}.win button:last-child:hover{background:#BA1A1A;color:#FFFFFF}
+.sw,.menu{display:none}.sp{flex:1}
+.body{flex:1;min-height:0;display:flex}
+.nav{flex:0 0 256px;display:flex;flex-direction:column;min-height:0;animation:side .42s cubic-bezier(.05,.7,.1,1) both}
+.links{flex:1;min-height:0;overflow:auto;padding:4px 12px 8px}
+.new{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 18px;border:0;border-radius:16px;background:var(--pc);color:var(--oc);font-weight:600;transition:box-shadow .15s}.new:hover{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+.gh{margin:12px 14px 2px;font-size:12px;font-weight:600;color:var(--ov)}
+.nl{display:flex;align-items:center;gap:12px;min-height:36px;padding:6px 14px;border-radius:999px;color:var(--on);text-decoration:none;transition:background .15s}.nl span:nth-of-type(1){flex:1;min-width:0;overflow-wrap:anywhere}
+.nl[aria-current=page]{background:var(--sc);color:var(--os);font-weight:600}.nl[aria-current=true]{box-shadow:inset 0 0 0 1px var(--ln)}
+.hr{height:1px;margin:10px 14px;border:0;background:var(--ln)}
+.ver{flex:none;padding:10px 26px;border-top:1px solid var(--ln);font-size:12px;color:var(--ov)}
+.page{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;overflow:auto;padding:22px 28px;background:var(--lo);border-radius:28px 0 0 0}
+.hd{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}.hd>div:first-child{flex:1 1 280px;min-width:0}.hd p{color:var(--ov);margin-top:2px}.acts{display:flex;flex-wrap:wrap;gap:8px}
+.st{display:flex;align-items:center;gap:18px;flex:none;min-height:30px;padding:0 20px;font-size:12px;color:var(--ov)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px}
+.in{animation:rise .42s cubic-bezier(.05,.7,.1,1) both}.d1{animation-delay:.06s}.d2{animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes side{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes open{from{opacity:0;transform:scaleY(.7)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:none}}
+.field{display:flex;align-items:center;gap:8px;flex:0 1 300px;min-width:180px;height:40px;padding:0 4px 0 14px;border:1px solid var(--ol);border-radius:999px;color:var(--ov)}.field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--on)}.field:focus-within{border-color:var(--pr);box-shadow:inset 0 0 0 1px var(--pr)}
+.rx{min-width:34px;height:32px;padding:0 8px;border:0;border-radius:999px;background:transparent;font-family:Consolas,monospace;font-weight:700}.rx[aria-pressed=true]{background:var(--sc);color:var(--os)}
+.set{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start}
+.kinds{display:flex;flex-direction:column;gap:2px}.ct{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 14px;border:0;border-radius:12px;background:transparent;text-align:left;transition:background .15s}.ct[aria-current=true]{background:var(--sc);color:var(--os);font-weight:600}
+.cards{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sc>header{padding:14px 18px 10px}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-height:60px;padding:8px 12px 8px 18px;border-top:1px solid var(--ln);transition:background .15s}.row:hover{background:color-mix(in srgb,var(--on) 4%,transparent)}.row>div:first-child{flex:1 1 150px;min-width:0}
+.ctl{display:flex;align-items:center;gap:4px;max-width:100%}
+.go{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 8px 0 14px;border-radius:999px;font-weight:500;text-decoration:none;transition:background .15s}.go:hover{background:color-mix(in srgb,var(--pr) 12%,transparent)}
+.plus{width:40px;height:40px;border-radius:999px;border:1px solid var(--ol);background:transparent;color:var(--pr);display:grid;place-items:center;padding:0;transition:background .15s}.plus:hover{background:color-mix(in srgb,var(--pr) 12%,transparent)}.plus svg{transition:transform .25s cubic-bezier(.2,0,0,1)}.plus[aria-expanded=true]{background:var(--pc);color:var(--oc);border-color:transparent}.plus[aria-expanded=true] svg{transform:rotate(45deg)}
+.add{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 6px 6px 0;padding:14px;border-radius:14px;background:var(--lo);transform-origin:top;animation:open .28s cubic-bezier(.05,.7,.1,1) both}.add label{display:flex;flex-direction:column;gap:4px;flex:1 1 180px;font-size:12px;font-weight:600;color:var(--ov)}.add input,.sel{height:40px;padding:0 12px;border:1px solid var(--ol);border-radius:8px;background:var(--card);color:var(--on);min-width:0}
+.added{display:inline-flex;margin-top:4px;padding:3px 10px;border-radius:8px;background:var(--sc);color:var(--os);font-size:12px;font-weight:600;animation:pop .4s both}
+.swt{position:relative;width:52px;height:32px;flex:none;margin-right:6px;padding:0;border:2px solid var(--ol);border-radius:999px;background:var(--hi);transition:background .2s}.swt::after{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:999px;background:var(--ol);transition:transform .25s cubic-bezier(.2,0,0,1),background .2s}.swt[aria-checked=true]{background:var(--pr);border-color:var(--pr)}.swt[aria-checked=true]::after{background:var(--op);transform:translateX(20px) scale(1.25)}
+@media(max-width:839px){.nav,.tabs,.find{display:none}.menu{display:grid}.sw{display:flex}.page{border-radius:24px 24px 0 0;padding:18px 20px}}
+@media(max-width:719px){.set{grid-template-columns:minmax(0,1fr)}.kinds{flex-direction:row;flex-wrap:wrap;gap:8px}.ct{min-height:40px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--ln)}}
+@media(max-width:599px){.page{padding:16px}.win button{width:36px}.logo{display:none}.bar{padding-left:4px}.st span:nth-child(2){display:none}.ct svg{display:none}}
+@media(max-width:479px){.sw{padding:0 8px;gap:4px}.sw .nmx{display:none}}
+@media(max-height:720px){.nl{min-height:32px;padding:4px 14px}.gh{margin-top:8px}}
+[data-motion=off] *,[data-motion=off],[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="app" data-motion="{{motion}}" data-theme="{{theme}}" style="{{roles}}">
+<header class="bar">
+<button type="button" class="ib menu" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+<span class="logo" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+<div class="tabs" role="tablist" aria-label="Open drives"><sc-for list="{{drives}}" as="d" hint-placeholder-count="3"><button type="button" class="tab" role="tab" aria-selected="{{d.sel}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{d.d}}"></path></svg><span>{{d.name}}</span></button></sc-for></div>
+<button type="button" class="b t sw" aria-label="Switch drive, now M: Material Files"><span>M:<span class="nmx">&nbsp;Material Files</span></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg></button>
+<span class="sp"></span>
+<button type="button" class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg><span class="sp">Search all drives</span><span class="sm">Ctrl+Shift+F</span></button>
+<button type="button" class="ib menu" aria-label="Search all drives"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg></button>
+<button type="button" class="ib" aria-label="Notifications"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 21h4"></path></svg></button>
+<div class="win"><button type="button" aria-label="Minimise"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10"></path></svg></button><button type="button" aria-label="Maximise"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"></rect></svg></button><button type="button" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></div>
+</header>
+<div class="body">
+<nav class="nav" aria-label="Main">
+<div class="links">
+<button type="button" class="new"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New drive</button>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><p class="gh">{{g.name}}</p><sc-for list="{{g.items}}" as="n" hint-placeholder-count="4"><a class="nl" href="{{n.href}}" aria-current="{{n.cur}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span><span class="sm">{{n.note}}</span></a></sc-for></sc-for>
+<hr class="hr">
+<sc-for list="{{tail}}" as="n" hint-placeholder-count="3"><a class="nl" href="{{n.href}}" aria-current="{{n.cur}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span></a></sc-for>
+</div>
+<p class="ver">Version 0.0.0 (example)</p>
+</nav>
+<main class="page">
+<div class="hd in"><div><h1>Settings</h1><p>Choose how the app looks, stores and protects. Changes are saved as you make them.</p></div><div class="field"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg><input type="search" aria-label="Search settings" placeholder="Search settings" value="{{q}}" onInput="{{setQ}}"><button type="button" class="rx" aria-label="Use a regular expression" aria-pressed="{{rx}}" onClick="{{flipRx}}">.*</button></div></div>
+<div class="set">
+<nav class="kinds in d1" aria-label="Settings categories"><sc-for list="{{kinds}}" as="c" hint-placeholder-count="6"><button type="button" class="ct" aria-current="{{c.on}}" onClick="{{c.pick}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{c.d}}"></path></svg><span>{{c.name}}</span></button></sc-for></nav>
+<div class="cards">
+<sc-for list="{{cards}}" as="k" hint-placeholder-count="2"><section class="card sc" style="{{k.anim}}"><header><h2>{{k.title}}</h2><p class="mu">{{k.text}}</p></header>
+<sc-for list="{{k.rows}}" as="r" hint-placeholder-count="3"><div class="row"><div><p style="font-weight:500">{{r.name}}</p><p class="sm mu">{{r.help}}</p><sc-if value="{{r.added}}" hint-placeholder-val="{{false}}"><span class="added">{{r.addedText}}</span></sc-if></div>
+<div class="ctl"><sc-if value="{{r.isSwitch}}" hint-placeholder-val="{{false}}"><button type="button" class="swt" role="switch" aria-checked="{{r.on}}" aria-label="{{r.name}}" onClick="{{r.flip}}"></button></sc-if><sc-if value="{{r.isSelect}}" hint-placeholder-val="{{false}}"><select class="sel" aria-label="{{r.name}}" value="{{r.val}}" onChange="{{r.choose}}"><sc-for list="{{r.options}}" as="o" hint-placeholder-count="3"><option value="{{o}}">{{o}}</option></sc-for></select></sc-if><sc-if value="{{r.isLink}}" hint-placeholder-val="{{true}}"><a class="go" href="{{r.href}}">{{r.link}}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"></path></svg></a><button type="button" class="plus" aria-label="{{r.plus}}" aria-expanded="{{r.open}}" onClick="{{r.toggle}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></sc-if></div>
+<sc-if value="{{r.isOpen}}" hint-placeholder-val="{{false}}"><div class="add"><label>{{r.field}}<input type="text" value="{{r.draft}}" placeholder="{{r.hint}}" onInput="{{r.type}}"></label><button type="button" class="b" onClick="{{r.toggle}}">Cancel</button><button type="button" class="b p" onClick="{{r.save}}">Add</button></div></sc-if></div></sc-for>
+</section></sc-for>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}"><p class="mu">{{noneText}}</p></sc-if>
+<div class="acts in d2"><button type="button" class="b t" onClick="{{reset}}">Reset this category</button></div>
+</div>
+</div>
+</main>
+</div>
+<footer class="st"><span>Unlocked, mounted as M:</span><span>Encrypted with AES-GCM</span><span class="sp"></span><span>Language: English</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2B6A4E","options":["#2B6A4E","#00639B","#8B4A00","#8E4585"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={kindNo:1,q:'',rx:false,open:'Storage locations',draft:'',vals:{},added:{},n:0};}
+  look(){const a=this.props.accent??'#2B6A4E',dk=this.props.dark!==false,base=a.toUpperCase()==='#2B6A4E',m=(n,w)=>'color-mix(in oklab,'+a+' '+n+'%,'+w+')';
+    const c=dk?(base?['#8FD6B0','#003825','#00513A','#AAF2CB']:[m(40,'#FFFFFF'),m(35,'#000000'),m(62,'#000000'),m(18,'#FFFFFF')]):(base?['#2B6A4E','#FFFFFF','#AFF1CE','#002114']:[a,'#FFFFFF',m(24,'#FFFFFF'),m(35,'#000000')]);
+    return {motion:this.props.motion===false?'off':'on',theme:dk?'dark':'light',roles:'--pr:'+c[0]+';--op:'+c[1]+';--pc:'+c[2]+';--oc:'+c[3]+(base?'':';--sc:'+(dk?m(40,'#232826'):m(22,'#FFFFFF')))};}
+  nav(cur,here){const D='M5 13l2.5-8h9L19 13M3 15a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 16.5h.01M11 16.5h6',L='M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3';
+    const g=k=>k.map(([label,href,d,note])=>({label,href,d,note:note||'',cur:label===cur?'page':label===here?'true':'false'}));
+    return {drives:['M: Material Files','P: Family photos','T: Tax records'].map((name,i)=>({name,d:i===2?L:D,sel:String(name===here)})),
+      groups:[{name:'Drives',items:g([['All drives','Home.dc.html','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z'],['M: Material Files','Main.dc.html',D],['P: Family photos','#',D],['T: Tax records','#',L,'Locked']])},
+      {name:'This drive',items:g([['Files','Main.dc.html','M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],['Available offline','#','M12 4v11m0 0l-4-4m4 4l4-4M5 20h14'],['History','#','M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2'],['Recycle Bin','#','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13']])},
+      {name:'Protect',items:g([['Docker Hub backup','Backup.dc.html','M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5M12 20v-8m0 0l-3 3m3-3l3 3'],['Split storage','SplitStorage.dc.html','M12 3v6M12 9c0 4-7 3-7 8v3M12 9c0 4 7 3 7 8v3']])}],
+      tail:g([['Tools','Tools.dc.html','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Settings','Settings.dc.html','M4 7h10M18 7h2M14 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M4 17h2M10 17h10M6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0'],['Help','#','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01']])};}
+  renderVals(){
+    const s=this.state,sw=(name,help,on)=>({name,help,kind:'s',on}),se=(name,help,options)=>({name,help,kind:'o',options}),ln=(name,help,link,href,plus,field,hint)=>({name,help,kind:'l',link,href,plus,field,hint});
+    const C=[['Startup and unlocking','M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3',[['When the app starts','What happens after you sign in to Windows.',[sw('Start with Windows','Opens in the background, drives stay locked.',true),se('Lock drives after','Counts from your last action.',['Never','15 minutes','1 hour'])]],['Drives to open','Drives that ask for their password at start.',[ln('Open at start','1 drive is on the list.','Choose drives','Home.dc.html','Add a drive to open at start','Drive letter','P:')]]]],
+      ['Storage','M5 13l2.5-8h9L19 13M3 15a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 16.5h.01M11 16.5h6',[['Where things are kept','Folders this app uses on this PC.',[ln('Data folders','Profile folder and save folder.','Data folders','DataFolders.dc.html','Add a save folder','Folder','D:\\Saved files'),ln('Storage locations','4 places hold encrypted parts.','Split storage','SplitStorage.dc.html','Add a storage location','Folder or repository','E:\\MaterialFiles-parts')]],['Encrypted parts','How files are cut before they leave this PC.',[se('Part size','Smaller parts spread more evenly.',['4 MB','8 MB','16 MB']),sw('Check parts when idle','Reads every part once a week.',true)]]]],
+      ['Backup','M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5M12 20v-8m0 0l-3 3m3-3l3 3',[['Docker Hub','Encrypted copies outside this PC.',[sw('Back up by itself','Sends only what changed.',true),se('How often','Also runs once when a drive is locked.',['Every hour','Every 6 hours','Once a day']),ln('Destinations','1 repository.','Docker Hub backup','Backup.dc.html','Add a backup repository','Repository','yourname/example-backup')]]]],
+      ['Look and language','M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h3a3 3 0 0 0 3-3c0-5-4-9-9-9M8 10h.01M12 7h.01M16 10h.01',[['Appearance','Colours, size and language.',[se('Theme','Follows Windows unless you choose.',['Follow Windows','Light','Dark']),se('Language','Also used for messages.',['English','Cantonese','English and Cantonese']),se('Text size','Scales every page.',['100%','125%','150%'])]],['Motion','Animations and transitions.',[sw('Animations','Turned off when Windows asks for less motion.',true),ln('Motion profiles','Calm, Standard, Expressive, Playful.','Animation editor','#','Add a motion profile','Profile name','My profile')]]]],
+      ['Sound and reminders','M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 21h4',[['Reminders','Small notifications that never block you.',[sw('Did you clean the mess yet?','At most once every 3 hours.',true),ln('Reminders','1 reminder.','Reminder settings','CleanMess.dc.html','Add a reminder','Reminder text','Lock the tax drive')]],['Sound','Short sounds for results.',[sw('Action sounds','Success and failure only.',true)]]]],
+      ['Updates','M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',[['Updates','How new versions arrive.',[sw('Check for updates','Looks for a new version once a day.',true),ln('Coming next','See a build while it is being made.','Update coming soon','UpdateComing.dc.html','Add an update channel','Channel name','Preview')]]]]];
+    let test=t=>t.toLowerCase().includes(s.q.toLowerCase()),bad=false;
+    if(s.rx&&s.q){try{const re=new RegExp(s.q,'i');test=t=>re.test(t);}catch(e){bad=true;test=()=>false;}}
+    const src=s.q?C.flatMap(c=>c[2]):C[s.kindNo][2];
+    const row=r=>{const k=r.name,v=s.vals[k],isOpen=s.open===k;return {...r,isSwitch:r.kind==='s',isSelect:r.kind==='o',isLink:r.kind==='l',on:String(v===undefined?r.on:v),flip:()=>this.setState({vals:{...s.vals,[k]:!(v===undefined?r.on:v)}}),val:v===undefined?(r.options||[''])[0]:v,choose:e=>this.setState({vals:{...s.vals,[k]:e.target.value}}),open:String(isOpen),isOpen,toggle:()=>this.setState({open:isOpen?'':k,draft:''}),draft:s.draft,type:e=>this.setState({draft:e.target.value}),save:()=>this.setState({open:'',draft:'',added:{...s.added,[k]:s.draft||r.hint}}),added:!!s.added[k],addedText:'Added: '+s.added[k]};};
+    const cards=src.map(([title,text,rows])=>({title,text,rows:rows.filter(r=>!s.q||test(r.name+' '+r.help)).map(row)})).filter(c=>c.rows.length).map((c,i)=>({...c,anim:'animation:rise .38s '+(80+i*70)+'ms cubic-bezier(.05,.7,.1,1) both'}));
+    return {...this.look(),...this.nav('Settings','M: Material Files'),q:s.q,setQ:e=>this.setState({q:e.target.value}),rx:String(s.rx),flipRx:()=>this.setState({rx:!s.rx}),
+      kinds:C.map((c,i)=>({name:c[0],d:c[1],on:String(!s.q&&i===s.kindNo),pick:()=>this.setState({kindNo:i,q:'',open:''})})),cards,none:cards.length===0,noneText:bad?'That pattern is not valid yet. Check brackets and slashes.':'No setting matches.',reset:()=>this.setState({vals:{},added:{},open:''})};
+  }
+}
+</script>
+</body>
+</html>

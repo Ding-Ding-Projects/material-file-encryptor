@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Files</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}body{margin:0}
+.app{--sf:#F7FAF7;--lo:#F1F4F1;--ct:#EBEFEB;--hi:#E6E9E6;--on:#191C1B;--ov:#404944;--ol:#707973;--ln:#C0C9C3;--card:#FFFFFF;--sc:#CFE9D9;--os:#0B1F15;--tc:#C1E8FB;--ot:#001F2A;--er:#BA1A1A;--ec:#FFDAD6;--oe:#410002;--wc:#FFE0B8;--ow:#3D2500;height:100vh;min-height:520px;display:flex;flex-direction:column;overflow:hidden;background:var(--sf);color:var(--on);font:14px/1.45 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}
+.app[data-theme=dark]{--sf:#101413;--lo:#181D1B;--ct:#1C211F;--hi:#272B29;--on:#E0E3E0;--ov:#C0C9C3;--ol:#8A938D;--ln:#404944;--card:#1C211F;--sc:#354B40;--os:#CFE9D9;--tc:#234C5D;--ot:#C1E8FB;--er:#FFB4AB;--ec:#93000A;--oe:#FFDAD6;--wc:#5A3B00;--ow:#FFDDB0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--pr)}
+h1,h2,p{margin:0}h1{font-size:24px;line-height:1.25;font-weight:600}h2{font-size:16px;font-weight:600}
+.mu{color:var(--ov)}.sm{font-size:12px}.num{font-variant-numeric:tabular-nums}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 20px;border:1px solid var(--ol);border-radius:999px;background:transparent;color:var(--pr);font-weight:500;text-decoration:none;transition:background .15s,transform .15s,box-shadow .15s}
+.b:hover{background:color-mix(in srgb,var(--pr) 12%,transparent)}.b:active{transform:scale(.97)}
+.b.p{border-color:transparent;background:var(--pr);color:var(--op)}.b.p:hover{box-shadow:0 2px 10px rgba(0,0,0,.35)}.b.t{border-color:transparent;padding:0 12px}
+.ib{display:grid;place-items:center;width:40px;height:40px;flex:none;padding:0;border:0;border-radius:999px;background:transparent;transition:background .15s}.ib:hover,.nl:hover,.tab:hover{background:color-mix(in srgb,var(--on) 9%,transparent)}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:4px;height:48px;flex:none;padding-left:12px}
+.logo{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:10px;background:var(--pc);color:var(--oc);margin-right:8px}
+.tabs{display:flex;gap:4px;align-self:stretch;align-items:flex-end;min-width:0}
+.tab{display:flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:12px 12px 0 0;background:transparent;color:var(--ov);white-space:nowrap;transition:background .15s}
+.tab[aria-selected=true]{background:var(--lo);color:var(--on);font-weight:600}
+.find{display:flex;align-items:center;gap:8px;height:36px;flex:0 1 260px;min-width:120px;margin-left:12px;padding:0 14px;border:1px solid var(--ln);border-radius:999px;background:transparent;color:var(--ov);text-align:left}
+.win{display:flex;align-self:stretch;flex:none}.win button{width:46px;padding:0;border:0;background:transparent;display:grid;place-items:center;transition:background .15s}.win button:hover{background:var(--hi)}.win button:last-child:hover{background:#BA1A1A;color:#FFFFFF}
+.sw,.menu{display:none}.sp{flex:1}
+.body{flex:1;min-height:0;display:flex}
+.nav{flex:0 0 256px;display:flex;flex-direction:column;min-height:0}
+.links{flex:1;min-height:0;overflow:auto;padding:4px 12px 8px}
+.new{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 18px;border:0;border-radius:16px;background:var(--pc);color:var(--oc);font-weight:600;transition:box-shadow .15s}.new:hover{box-shadow:0 3px 12px rgba(0,0,0,.3)}
+.gh{margin:12px 14px 2px;font-size:12px;font-weight:600;color:var(--ov)}
+.nl{display:flex;align-items:center;gap:12px;min-height:36px;padding:6px 14px;border-radius:999px;color:var(--on);text-decoration:none;transition:background .15s}.nl span:nth-of-type(1){flex:1;min-width:0;overflow-wrap:anywhere}
+.nl[aria-current=page]{background:var(--sc);color:var(--os);font-weight:600}.nl[aria-current=true]{box-shadow:inset 0 0 0 1px var(--ln)}
+.hr{height:1px;margin:10px 14px;border:0;background:var(--ln)}
+.ver{flex:none;padding:10px 26px;border-top:1px solid var(--ln);font-size:12px;color:var(--ov)}
+.page{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px;overflow:auto;padding:22px 28px;background:var(--lo);border-radius:28px 0 0 0}
+.hd{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}.hd>div:first-child{flex:1 1 280px;min-width:0}.hd p{color:var(--ov);margin-top:2px}.acts{display:flex;flex-wrap:wrap;gap:8px}
+.st{display:flex;align-items:center;gap:18px;flex:none;min-height:30px;padding:0 20px;font-size:12px;color:var(--ov)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:600;background:var(--hi);color:var(--on);white-space:nowrap}.chip[data-k=ok]{background:var(--sc);color:var(--os)}.chip[data-k=run]{background:var(--tc);color:var(--ot)}.chip[data-k=warn]{background:var(--wc);color:var(--ow)}.chip[data-k=bad]{background:var(--ec);color:var(--oe)}
+.in{animation:rise .42s cubic-bezier(.05,.7,.1,1) both}.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes side{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes paneA{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes paneB{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes cell{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes flow{from{background-position:0 0}to{background-position:32px 0}}
+.nav{animation:side .42s cubic-bezier(.05,.7,.1,1) both}
+.split{flex:1;min-height:320px;display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:16px}
+.list{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px 10px 18px;border-bottom:1px solid var(--ln)}
+.crumb{display:flex;align-items:center;gap:6px;flex:1 1 160px;min-width:0}
+.field{display:flex;align-items:center;gap:8px;flex:0 1 260px;min-width:150px;height:40px;padding:0 4px 0 14px;border:1px solid var(--ol);border-radius:999px;color:var(--ov)}.field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--on)}.field:focus-within{border-color:var(--pr);box-shadow:inset 0 0 0 1px var(--pr)}
+.rx{min-width:34px;height:32px;padding:0 8px;border:0;border-radius:999px;background:transparent;font-family:Consolas,monospace;font-weight:700}.rx[aria-pressed=true]{background:var(--sc);color:var(--os)}
+.rows{flex:1;min-height:0;overflow:auto}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 128px 88px 132px 40px;gap:12px;align-items:center;min-height:52px;padding:4px 8px 4px 18px;border-bottom:1px solid var(--ln);transition:background .15s}.r:hover{background:color-mix(in srgb,var(--on) 5%,transparent)}.r[data-on=true]{background:var(--sc);color:var(--os)}.r[data-on=true] .mu{color:inherit}.r[data-on=true] .chip{box-shadow:inset 0 0 0 1px currentColor}
+.r.h{min-height:38px;position:sticky;top:0;z-index:1;background:var(--ct);font-size:12px;font-weight:600;color:var(--ov)}.r.h:hover{background:var(--ct)}
+.nm{display:flex;align-items:center;gap:12px;min-width:0;min-height:40px;padding:0;border:0;background:transparent;text-align:left;font-weight:500}.nm span{min-width:0;overflow-wrap:anywhere}
+.lb{display:none}
+.xfer{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,180px) auto;gap:14px;align-items:center;padding:12px 18px;border-top:1px solid var(--ln)}
+.track{height:8px;border-radius:4px;background:var(--hi);overflow:hidden}.fill{display:block;height:100%;border-radius:4px;background:repeating-linear-gradient(115deg,var(--pr) 0 10px,color-mix(in srgb,var(--pr) 70%,var(--card)) 10px 16px);background-size:32px 100%;animation:flow .9s linear infinite}
+.insp{overflow:auto;padding:18px}.insp>div{display:flex;flex-direction:column;gap:14px}
+.cells{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px}.kv span:nth-child(even){text-align:right;overflow-wrap:anywhere}
+.lock{flex:1;display:grid;place-items:center;padding:24px}.lock form{display:flex;flex-direction:column;gap:14px;width:min(380px,100%);padding:28px}
+.lock label{display:flex;flex-direction:column;gap:6px;font-weight:500}.lock input{height:48px;padding:0 16px;border:1px solid var(--ol);border-radius:8px;background:transparent}
+@media(max-width:1079px){.split{grid-template-columns:minmax(0,1fr);flex:none}.rows{overflow:visible}.insp{overflow:visible}}
+@media(max-width:839px){.nav,.tabs,.find{display:none}.menu{display:grid}.sw{display:flex}.page{border-radius:24px 24px 0 0;padding:18px 20px}}
+@media(max-width:599px){.page{padding:16px}.win button{width:36px}.logo{display:none}.bar{padding-left:4px}.st span:nth-child(2){display:none}}
+@media(max-width:479px){.sw{padding:0 8px;gap:4px}.sw .nmx{display:none}}
+@media(max-height:720px){.nl{min-height:32px;padding:4px 14px}.gh{margin-top:8px}}
+@media(max-width:699px){.r.h{display:none}.r{grid-template-columns:minmax(0,1fr) 40px;gap:2px 8px;margin:8px;padding:8px 4px 8px 14px;border:1px solid var(--ln);border-radius:14px}.r>:first-child{grid-column:1}.r>:nth-child(5){grid-column:2;grid-row:1}.r>:nth-child(2),.r>:nth-child(3),.r>:nth-child(4){grid-column:1/-1}.lb{display:inline;margin-right:6px}}
+[data-motion=off] *,[data-motion=off]{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="app" data-motion="{{motion}}" data-theme="{{theme}}" style="{{roles}}">
+<header class="bar">
+<button type="button" class="ib menu" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+<span class="logo" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+<div class="tabs" role="tablist" aria-label="Open drives">
+<sc-for list="{{drives}}" as="d" hint-placeholder-count="3"><button type="button" class="tab" role="tab" aria-selected="{{d.sel}}" onClick="{{d.pick}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{d.d}}"></path></svg><span>{{d.name}}</span></button></sc-for>
+</div>
+<button type="button" class="b t sw" aria-label="Switch drive, now {{current}}"><span>{{letter}}<span class="nmx">&nbsp;{{driveName}}</span></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg></button>
+<span class="sp"></span>
+<button type="button" class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg><span class="sp">Search all drives</span><span class="sm">Ctrl+Shift+F</span></button>
+<button type="button" class="ib menu" aria-label="Search all drives"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg></button>
+<button type="button" class="ib" aria-label="Notifications"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 21h4"></path></svg></button>
+<div class="win"><button type="button" aria-label="Minimise"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10"></path></svg></button><button type="button" aria-label="Maximise"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"></rect></svg></button><button type="button" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></div>
+</header>
+<div class="body">
+<nav class="nav" aria-label="Main">
+<div class="links">
+<button type="button" class="new"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New drive</button>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><p class="gh">{{g.name}}</p><sc-for list="{{g.items}}" as="n" hint-placeholder-count="4"><a class="nl" href="{{n.href}}" aria-current="{{n.cur}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span><span class="sm">{{n.note}}</span></a></sc-for></sc-for>
+<hr class="hr">
+<sc-for list="{{tail}}" as="n" hint-placeholder-count="3"><a class="nl" href="{{n.href}}" aria-current="{{n.cur}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span>{{n.label}}</span></a></sc-for>
+</div>
+<p class="ver">Version 0.0.0 (example)</p>
+</nav>
+<main class="page">
+<div class="hd in"><div><h1>Files</h1><p>{{purpose}}</p></div><sc-if value="{{open}}" hint-placeholder-val="{{true}}"><div class="acts"><button type="button" class="b">New folder</button><button type="button" class="b p"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6m0 0L7 11m5-5l5 5"></path></svg>Add files</button></div></sc-if></div>
+<sc-if value="{{locked}}" hint-placeholder-val="{{false}}">
+<section class="lock"><form class="card in" onSubmit="{{unlock}}"><h2>T: Tax records is locked</h2><p class="mu">Enter the drive password to see its files. Nothing readable is kept on this PC while it is locked.</p><label>Drive password<input type="password" autocomplete="off"></label><button type="button" class="b p" onClick="{{unlock}}">Unlock</button></form></section>
+</sc-if>
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}">
+<div class="split">
+<section class="card list in d1" aria-label="Files">
+<div class="tools"><nav class="crumb" aria-label="Path"><a href="#">{{letter}}</a><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"></path></svg><b>Projects</b></nav>
+<div class="field"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg><input type="search" aria-label="Search this folder" placeholder="Search this folder" value="{{q}}" onInput="{{setQ}}"><button type="button" class="rx" aria-label="Use a regular expression" aria-pressed="{{rx}}" onClick="{{flipRx}}">.*</button></div></div>
+<div class="rows" role="table" aria-label="Files in this folder">
+<div class="r h" role="row"><span role="columnheader">Name</span><span role="columnheader">Changed</span><span role="columnheader">Size</span><span role="columnheader">Status</span><span role="columnheader" aria-label="Actions"></span></div>
+<sc-for list="{{files}}" as="f" hint-placeholder-count="8"><div class="r" role="row" data-on="{{f.on}}" style="{{f.anim}}"><span role="cell"><button type="button" class="nm" onClick="{{f.pick}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{{f.d}}"></path></svg><span>{{f.name}}</span></button></span><span class="mu" role="cell"><span class="lb">Changed</span>{{f.when}}</span><span class="mu num" role="cell"><span class="lb">Size</span>{{f.size}}</span><span role="cell"><span class="chip" data-k="{{f.k}}">{{f.status}}</span></span><span role="cell"><button type="button" class="ib" aria-label="{{f.more}}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6h.01M12 12h.01M12 18h.01"></path></svg></button></span></div></sc-for>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}"><p class="mu" style="padding:24px 18px">{{noneText}}</p></sc-if>
+</div>
+<div class="xfer"><span>Uploading Budget plan.xlsx</span><span class="track" role="progressbar" aria-label="Uploading Budget plan.xlsx" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100"><span class="fill" style="width:64%"></span></span><span class="num mu">64%</span></div>
+</section>
+<aside class="card insp in d2" aria-label="Details"><div style="{{pane}}">
+<div><p class="sm mu">Details</p><h2 style="overflow-wrap:anywhere">{{sel.name}}</h2><p class="mu">{{sel.size}}, changed {{sel.when}}</p></div>
+<div class="acts"><button type="button" class="b p">Open</button><button type="button" class="b" aria-pressed="{{sel.kept}}" onClick="{{keep}}">{{keepText}}</button></div>
+<div><p style="font-weight:600;margin-bottom:8px">Encrypted parts</p><div class="cells" role="img" aria-label="{{partText}}"><sc-for list="{{cells}}" as="c" hint-placeholder-count="24"><span style="{{c.s}}"></span></sc-for></div><p class="sm mu" style="margin-top:8px">{{partText}}</p></div>
+<div class="kv"><span class="mu">Status</span><span>{{sel.status}}</span><span class="mu">Stored in</span><span>Main folder, USB backup</span><span class="mu">Versions</span><span><a href="#">3 earlier versions</a></span><span class="mu">Backup</span><span>Today 14:08</span></div>
+</div></aside>
+</div>
+</sc-if>
+</main>
+</div>
+<footer class="st"><span>{{state}}</span><span>Encrypted with AES-GCM</span><span class="sp"></span><span>Language: English</span></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2B6A4E","options":["#2B6A4E","#00639B","#8B4A00","#8E4585"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={drive:0,file:1,q:'',rx:false,kept:{3:true},open:false};}
+  look(){const a=this.props.accent??'#2B6A4E',dk=this.props.dark!==false,base=a.toUpperCase()==='#2B6A4E',m=(n,w)=>'color-mix(in oklab,'+a+' '+n+'%,'+w+')';
+    const c=dk?(base?['#8FD6B0','#003825','#00513A','#AAF2CB']:[m(40,'#FFFFFF'),m(35,'#000000'),m(62,'#000000'),m(18,'#FFFFFF')]):(base?['#2B6A4E','#FFFFFF','#AFF1CE','#002114']:[a,'#FFFFFF',m(24,'#FFFFFF'),m(35,'#000000')]);
+    return {motion:this.props.motion===false?'off':'on',theme:dk?'dark':'light',roles:'--pr:'+c[0]+';--op:'+c[1]+';--pc:'+c[2]+';--oc:'+c[3]+(base?'':';--sc:'+(dk?m(40,'#232826'):m(22,'#FFFFFF')))};}
+  nav(cur,here){const D='M5 13l2.5-8h9L19 13M3 15a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 16.5h.01M11 16.5h6',L='M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3';
+    const g=k=>k.map(([label,href,d,note])=>({label,href,d,note:note||'',cur:label===cur?'page':label===here?'true':'false'}));
+    return {groups:[{name:'Drives',items:g([['All drives','Home.dc.html','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z'],['M: Material Files','Main.dc.html',D],['P: Family photos','#',D],['T: Tax records','#',L,'Locked']])},
+      {name:'This drive',items:g([['Files','Main.dc.html','M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],['Available offline','#','M12 4v11m0 0l-4-4m4 4l4-4M5 20h14'],['History','#','M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2'],['Recycle Bin','#','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13']])},
+      {name:'Protect',items:g([['Docker Hub backup','Backup.dc.html','M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5M12 20v-8m0 0l-3 3m3-3l3 3'],['Split storage','SplitStorage.dc.html','M12 3v6M12 9c0 4-7 3-7 8v3M12 9c0 4 7 3 7 8v3']])}],
+      tail:g([['Tools','Tools.dc.html','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Settings','Settings.dc.html','M4 7h10M18 7h2M14 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M4 17h2M10 17h10M6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0'],['Help','#','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01']])};}
+  renderVals(){
+    const s=this.state,names=['M: Material Files','P: Family photos','T: Tax records'],locked=s.drive===2&&!s.open;
+    const F='M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v4h4',FD='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z';
+    const D='M5 13l2.5-8h9L19 13M3 15a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 16.5h.01M11 16.5h6';
+    const rows=[['Receipts','Today 09:12','12 items','Synced','ok',0,FD],['Quarterly report.pdf','Today 13:42','4.2 MB','Synced','ok',2,F],['Budget plan.xlsx','Today 11:05','880 KB','Uploading','run',1,F],['Supplier contract.docx','Yesterday 16:20','1.1 MB','Synced','ok',1,F],['Meeting notes.md','28 Nov 10:15','12 KB','Conflict','warn',1,F],['Product demo.mov','24 Nov 18:03','84 MB','Synced','ok',21,F],['Lease agreement.pdf','2 Nov 09:40','5.6 MB','Synced','ok',2,F],['Board minutes.docx','1 Nov 14:26','96 KB','Synced','ok',1,F]];
+    let test=n=>n.toLowerCase().includes(s.q.toLowerCase()),bad=false;
+    if(s.rx&&s.q){try{const re=new RegExp(s.q,'i');test=n=>re.test(n);}catch(e){bad=true;test=()=>false;}}
+    const list=rows.map((r,i)=>({r,i})).filter(x=>test(x.r[0])),x=rows[s.file],kept=s.kept[s.file]===true;
+    return {...this.look(),...this.nav('Files',names[s.drive]),current:names[s.drive],letter:names[s.drive].slice(0,2),driveName:names[s.drive].slice(3),
+      drives:names.map((name,i)=>({name,d:D,sel:String(i===s.drive),pick:()=>this.setState({drive:i})})),
+      purpose:locked?'Unlock this drive to see what is inside.':'Open, add and organise what is in '+names[s.drive]+'.',
+      locked,open:!locked,unlock:e=>{if(e&&e.preventDefault)e.preventDefault();this.setState({open:true});},
+      state:locked?'Locked, not mounted':'Unlocked, mounted as '+names[s.drive].slice(0,2),
+      q:s.q,setQ:e=>this.setState({q:e.target.value}),rx:String(s.rx),flipRx:()=>this.setState({rx:!s.rx}),
+      none:list.length===0,noneText:bad?'That pattern is not valid yet. Check brackets and slashes.':'Nothing in this folder matches.',
+      files:list.map(({r,i},k)=>({name:r[0],when:r[1],size:r[2],status:s.kept[i]&&r[3]==='Synced'?'Kept offline':r[3],k:r[4],d:r[6],on:String(i===s.file),more:'More actions for '+r[0],pick:()=>this.setState({file:i}),anim:'animation:rise .34s '+(120+k*34)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+      sel:{name:x[0],size:x[2],when:x[1],status:kept&&x[3]==='Synced'?'Kept offline':x[3],kept:String(kept)},
+      keepText:kept?'Stop keeping offline':'Keep offline',keep:()=>this.setState({kept:{...s.kept,[s.file]:!kept}}),
+      pane:'animation:'+(s.file%2?'paneA':'paneB')+' .3s cubic-bezier(.05,.7,.1,1) both',
+      partText:x[5]?x[5]+' encrypted part'+(x[5]>1?'s':'')+', checked before every read':'Parts are listed for each file inside the folder',
+      cells:Array.from({length:24},(_,i)=>({s:'height:14px;border-radius:3px;animation:cell .26s '+i*18+'ms cubic-bezier(.05,.7,.1,1) both;background:'+(i<x[5]?'var(--pr)':'var(--hi)')}))};
+  }
+}
+</script>
+</body>
+</html>

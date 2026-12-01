@@ -77,8 +77,8 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
     node.addEventListener('change', () => { const raw = node.value; void change({[key]: typeof value === 'number' ? Number(raw) : raw}); });
     return node;
   }
-  const minutes = count => count < 60 ? L('{count} minutes').replace('{count}', count) : count === 60 ? L('1 hour') : count % 1440 === 0 ? (count === 1440 ? L('1 day') : L('{count} days').replace('{count}', count / 1440)) : L('{count} hours').replace('{count}', count / 60);
-  const seconds = count => count < 60 ? L('{count} seconds after the drive goes idle').replace('{count}', count) : count === 60 ? L('1 minute after the drive goes idle') : L('{count} minutes after the drive goes idle').replace('{count}', count / 60);
+  const minutes = count => count < 60 ? L('{count} minutes').replaceAll('{count}', count) : count === 60 ? L('1 hour') : count % 1440 === 0 ? (count === 1440 ? L('1 day') : L('{count} days').replaceAll('{count}', count / 1440)) : L('{count} hours').replaceAll('{count}', count / 60);
+  const seconds = count => count < 60 ? L('{count} seconds after the drive goes idle').replaceAll('{count}', count) : count === 60 ? L('1 minute after the drive goes idle') : L('{count} minutes after the drive goes idle').replaceAll('{count}', count / 60);
   function retentionFields(settings, disabled) {
     const wrap = el('div', {class: 'setting-inline retention-fields'});
     const field = (key, label, min, max) => {
@@ -86,7 +86,7 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
       input.value = String(settings.retention[key]); input.disabled = disabled;
       input.addEventListener('change', () => {
         const next = Number(input.value);
-        if (!Number.isInteger(next) || next < min || next > max) { backupMessage = L('Enter a whole number from {min} to {max}.').replace('{min}', min).replace('{max}', max); renderBackup(); apply(); return; }
+        if (!Number.isInteger(next) || next < min || next > max) { backupMessage = L('Enter a whole number from {min} to {max}.').replaceAll('{min}', min).replaceAll('{max}', max); renderBackup(); apply(); return; }
         void change({retention: {...settings.retention, [key]: next}});
       });
       return input;
@@ -94,7 +94,7 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
     const total = settings.retention.keepLatest + settings.retention.keepDaily + settings.retention.keepWeekly;
     wrap.append(el('span', {text: L('Latest')}), field('keepLatest', L('Latest snapshots to keep'), 1, 100), el('span', {text: L('· 1 per day for')}), field('keepDaily', L('Days to keep one snapshot per day'), 0, 60),
       el('span', {text: L('days · 1 per week for')}), field('keepWeekly', L('Weeks to keep one snapshot per week'), 0, 104), el('span', {text: L('weeks')}),
-      el('span', {class: 'chip', text: L('{count} max per drive').replace('{count}', total)}));
+      el('span', {class: 'chip', text: L('{count} max per drive').replaceAll('{count}', total)}));
     return wrap;
   }
   function renderBackup() {

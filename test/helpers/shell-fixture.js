@@ -92,7 +92,7 @@ export async function openShellPage({browser, origin, width, height, state = she
   await page.addInitScript(`try{localStorage.setItem('mfe.startup.completed.v1','1');localStorage.setItem('mfe.onboarding.v1',JSON.stringify({version:1,status:'skipped',step:'welcome',done:[],skipped:[],choices:{},updatedAt:1}))}catch{}`);
   if (preferences) await page.addInitScript(`try{localStorage.setItem('mfe.shell.v1',${JSON.stringify(JSON.stringify(preferences))})}catch{}`);
   await page.goto(origin);
-  await page.waitForSelector('#drive-tabs [role=tab]', {timeout: 15000});
+  await page.waitForSelector('#drive-tabs [role=tab]', {state: 'attached', timeout: 15000});
   await page.waitForTimeout(600);
   // Close the first-run guide when it opened, then return to the drive view.
   await page.evaluate(async () => {

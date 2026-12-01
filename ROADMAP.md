@@ -1,3 +1,15 @@
+## Clear layouts, 2026-12-01
+
+- [x] One visible header with a title and purpose on every page, in English, Cantonese and both.
+- [x] Drawer grouped by task, labels wrap, Split storage reachable from it, version line in its own footer.
+- [x] One drive picker per width: tabs and drawer when wide, the switcher when narrow.
+- [x] Window buttons reachable at 360 px; History, Recycle Bin, Home drives and Local tools become cards when narrow.
+- [x] Dark theme warning text readable; bilingual text fills every placeholder.
+- [x] Layout probe over 15 pages, 4 window sizes, English and bilingual, on a hidden desktop in development mode.
+- [ ] The same probe in the packaged app, in light theme, in Cantonese only, and at 125, 150 and 200 percent scale.
+- [ ] Drive cards with banners, backup lane, share sliders, tool cards and header actions from the design boards.
+- [ ] Remove the remaining duplicate titles inside feature panels such as Split storage.
+
 ## Cheap LFS storage location, 2026-12-01
 
 - [x] Cheap LFS (GitHub release files) as a Split storage share or mirror, with a 1.5 GB limit per file enforced before upload and in the planner.

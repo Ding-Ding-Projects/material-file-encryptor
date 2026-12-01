@@ -63,7 +63,7 @@ export function mountHomeDashboard(root, {hooks}) {
         el('td', {class: 'state', text: stateText}), el('td', {class: 'numeric', text: offline}), el('td', {class: 'action'}, [action])
       ]);
     });
-    const drives = panel(L('Drives'), [el('span', {class: 'muted', text: `${sessions.length} · ${L('{count} unlocked').replace('{count}', String(unlocked))}`})], [table(['Name', 'State', 'Offline', ''], driveRows, L('Drives'))]);
+    const drives = panel(L('Drives'), [el('span', {class: 'muted', text: `${sessions.length} · ${L('{count} unlocked').replaceAll('{count}', String(unlocked))}`})], [table(['Name', 'State', 'Offline', ''], driveRows, L('Drives'))]);
     const activityRows = (recent || []).slice(0, 12).map(row => {
       const when = row.time ? new Date(row.time) : null;
       const whenText = when && Number.isFinite(when.getTime()) ? when.toLocaleString(language === 'yue' ? 'zh-HK' : 'en', {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';

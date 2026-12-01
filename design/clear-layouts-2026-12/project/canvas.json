@@ -1,0 +1,46 @@
+{
+ "v": 3,
+ "createdOnFiles": { "v": 1, "at": "2026-12-01T20:00:00Z" },
+ "title": "Material File Encryptor: clear layouts",
+ "launch": { "view": "canvas", "page": "workspace" },
+ "pages": [
+  { "id": "workspace", "name": "Workspace" },
+  { "id": "protect", "name": "Protect" },
+  { "id": "settings", "name": "Settings" },
+  { "id": "tools", "name": "Tools" },
+  { "id": "reminders", "name": "Reminders and updates" },
+  { "id": "narrow", "name": "Narrow window" }
+ ],
+ "boards": {
+  "Main.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 840, "page": "workspace", "title": "Files: one drive, one header, one table", "expand": "fill", "is_interactive": true },
+  "Home.dc.html": { "x": 1760, "y": 0, "w": 1280, "h": 840, "page": "workspace", "title": "All drives: cards, running backup, needs attention", "expand": "fill", "is_interactive": true },
+  "Backup.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 840, "page": "protect", "title": "Docker Hub backup: empty, running, done, failed", "expand": "fill", "is_interactive": true },
+  "SplitStorage.dc.html": { "x": 1760, "y": 0, "w": 1280, "h": 840, "page": "protect", "title": "Split storage: shares, locations, real-time mirror", "expand": "fill", "is_interactive": true },
+  "Settings.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 840, "page": "settings", "title": "Settings: categories, cards and quick add", "expand": "fill", "is_interactive": true },
+  "DataFolders.dc.html": { "x": 1760, "y": 0, "w": 1280, "h": 840, "page": "settings", "title": "Data folders: choose, move, reset", "expand": "fill", "is_interactive": true },
+  "Tools.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 840, "page": "tools", "title": "Tools: grouped by task, search with regex", "expand": "fill", "is_interactive": true },
+  "CleanMess.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 840, "page": "reminders", "title": "Did you clean the mess yet: notification and setting", "expand": "fill", "is_interactive": true },
+  "UpdateComing.dc.html": { "x": 1760, "y": 0, "w": 1280, "h": 840, "page": "reminders", "title": "Update coming soon: building, published, failed", "expand": "fill" },
+  "Narrow.dc.html": { "x": 0, "y": 0, "w": 360, "h": 780, "page": "narrow", "title": "Narrow window: files, drawer, details", "expand": "fill", "is_interactive": true }
+ },
+ "order": ["Main.dc.html", "Home.dc.html", "Backup.dc.html", "SplitStorage.dc.html", "Settings.dc.html", "DataFolders.dc.html", "Tools.dc.html", "CleanMess.dc.html", "UpdateComing.dc.html", "Narrow.dc.html"],
+ "notes": {
+  "tWorkspace": { "x": 0, "y": -300, "text": "Workspace", "kind": "title1", "maxW": 3040, "page": "workspace" },
+  "tProtect": { "x": 0, "y": -300, "text": "Protect", "kind": "title1", "maxW": 3040, "page": "protect" },
+  "tSettings": { "x": 0, "y": -300, "text": "Settings", "kind": "title1", "maxW": 3040, "page": "settings" },
+  "tTools": { "x": 0, "y": -300, "text": "Tools", "kind": "title1", "maxW": 1280, "page": "tools" },
+  "tReminders": { "x": 0, "y": -300, "text": "Reminders and updates", "kind": "title1", "maxW": 3040, "page": "reminders" },
+  "tNarrow": { "x": 0, "y": -300, "text": "Narrow window", "kind": "title1", "maxW": 760, "page": "narrow" },
+  "nMain": { "x": 1360, "y": 0, "w": 320, "page": "workspace", "fill": "blue", "text": "The file workspace for one drive. One header, one New drive button, drives in the drawer and tabs in the title bar. Try: click rows, the drive tabs (T: shows the locked state), Keep offline, and the search with its regex switch. Make the board narrower: under 840 px the drawer folds behind the menu button and the switcher appears; under 700 px (so also under 600) rows become cards. Tweaks: accent, motion, dark. Unbuilt: this layout is a proposal. File names, sizes and part counts are examples. Row menus and the drawer sheet are drawn on the Narrow window page." },
+  "nHome": { "x": 3120, "y": 0, "w": 320, "page": "workspace", "fill": "blue", "text": "All drives at a glance: a banner card per drive, the backup running now, and what needs attention with one action each. Try: Back up all now, Pause, Dismiss on an attention row, and Unlock on T:. Tweaks: accent, motion, dark. Unbuilt: the banner cards, the single attention list and the merged quick start are proposals. Sizes, times and percentages are examples." },
+  "nBackup": { "x": 1360, "y": 0, "w": 320, "page": "protect", "fill": "green", "text": "Docker Hub backup in four stages. Look at the top panel: empty explains the three steps, running shows encrypted parts travelling to the repository, done draws a check, failed says what stopped, what is safe and how to continue. Try: the stage Tweak, or the buttons in the panel. Tweaks: accent, motion, dark, stage (empty, running, done, failed). Unbuilt: the top panel and one list of drives are proposals; the repository name, sizes and the error are examples." },
+  "nSplit": { "x": 3120, "y": 0, "w": 320, "page": "protect", "fill": "green", "text": "Where the encrypted parts live. The share bar follows the share sliders. Four location cards, including Cheap LFS on GitHub releases with its 1.5 GB per file note and release name. The real-time mirror has three stages: synced, syncing, offline. Try: the sliders, Copies of each part, the mirror buttons. Tweaks: accent, motion, dark, stage (synced, syncing, offline). Unbuilt: the share sliders on one bar and the mirror panel layout are proposals; every size and time is an example." },
+  "nSettings": { "x": 1360, "y": 0, "w": 320, "page": "settings", "fill": "teal", "text": "Settings with a visible title, one category list and cards. Every row that points to another page has a + beside it that adds one thing right here without leaving. Try: the categories, search with the regex switch, the + buttons, the switches, Reset category. Tweaks: accent, motion, dark. Unbuilt: quick add and this grouping are proposals; only some settings are drawn. Data folders opens the next board." },
+  "nFolders": { "x": 3120, "y": 0, "w": 320, "page": "settings", "fill": "teal", "text": "Choose the profile folder and the save folder: current place, default place, Choose, Move with progress, Reset. Stages: idle (checks passed, ready to move), moving, done (old folder kept until you remove it), failed (old folder stays live, with the reason). Try: Choose, Move, and the stage Tweak. Tweaks: accent, motion, dark, stage (idle, moving, done, failed). Unbuilt: the native folder picker and real file moves; paths, counts and times are examples." },
+  "nTools": { "x": 1360, "y": 0, "w": 320, "page": "tools", "fill": "yellow", "text": "Tools as cards grouped by what you want to do, so no name is cut off. Try: type in the search, switch on regex and break the pattern to see the message, use the pattern chips, pin a tool. Tweaks: accent, motion, dark. Unbuilt: this card layout and pinning are proposals; the strip links to the full regex builder, which is not drawn here." },
+  "nClean": { "x": 1360, "y": 0, "w": 320, "page": "reminders", "fill": "purple", "text": "A small notification, at most once every 3 hours. It sits in its own corner, takes no focus, blocks nothing and leaves by itself after about 12 seconds (kept on screen here so it can be reviewed). The full sentence is always shown. Try: Cleaned, Remind me in 3 hours, Turn off, the switch, the interval, and Show an example. Tweaks: accent, motion, dark, language (English, Cantonese, both). Unbuilt: the timer, quiet hours and saved choices are not wired in this board." },
+  "nUpdate": { "x": 3120, "y": 0, "w": 320, "page": "reminders", "fill": "purple", "text": "Update coming soon: the build that is being made, every stage with its own state, 24-hour start time, elapsed time, a labelled estimate and what the build contains. It installs nothing. Try: stage building, published (becomes the ordinary update offer) and failed (says which step stopped). Tweaks: accent, motion, dark, stage (building, published, failed). Unbuilt: live build progress is not connected; build number, times and contents are examples." },
+  "nNarrow": { "x": 440, "y": 0, "w": 320, "page": "narrow", "fill": "pink", "text": "360 px wide. Minimise, maximise and close are always reachable; the drive switcher replaces the tabs; the drawer is a sheet with the same groups; file rows are cards; details open as a bottom sheet. Try: the menu button, a file card, Escape or the dimmed area to close. Tweaks: accent, motion, dark, stage (files, drawer, details). Unbuilt: this arrangement is a proposal; file names and sizes are examples." }
+ },
+ "designSystems": []
+}

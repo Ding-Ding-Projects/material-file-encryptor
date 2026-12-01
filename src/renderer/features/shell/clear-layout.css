@@ -1,0 +1,112 @@
+/* Clear layouts. Loaded last. One page header, one way to pick a drive, a drawer that never cuts its labels and
+   window buttons that stay reachable at the smallest supported window (360 px). */
+
+/* ---------- one page header ---------- */
+.page-intro{flex:none;padding:16px 24px 12px;border-bottom:1px solid var(--m3-outline-variant);background:var(--m3-surface-low)}
+.page-intro-title{margin:0;font-size:calc(24px*var(--mfe-text-scale,1));line-height:1.3;font-weight:500;letter-spacing:0;color:var(--m3-on-surface);overflow-wrap:anywhere}
+.page-intro-purpose{margin:2px 0 0;font-size:calc(14px*var(--mfe-text-scale,1));line-height:1.4;color:var(--m3-on-surface-variant)}
+.page-intro.is-entering>*{animation:page-intro-enter 220ms cubic-bezier(.2,0,0,1) both}
+.page-intro.is-entering>.page-intro-purpose{animation-delay:40ms}
+@keyframes page-intro-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.page-intro.is-entering>*{animation:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .page-intro.is-entering>*{animation:none}
+mfe-main-workspace:has(>.page-intro)>.view>.page-header h1{display:none}
+mfe-main-workspace:has(>.page-intro)>.view>.page-header:not(:has(.header-actions,button,md-text-button,md-outlined-button,md-filled-button,md-filled-tonal-button)){display:none}
+@media (max-height:620px){.page-intro{padding-block:8px}.page-intro-title{font-size:calc(20px*var(--mfe-text-scale,1))}}
+:root[data-max560] .page-intro{padding:12px 16px 8px}
+:root[data-max560] .page-intro-title{font-size:calc(20px*var(--mfe-text-scale,1))}
+
+/* ---------- one way to pick a drive ---------- */
+:root:not([data-max839]) mfe-titlebar .drive-switcher{display:none}
+:root[data-max839] mfe-titlebar .drive-tabs-host{display:none}
+
+/* ---------- the drawer keeps its width, wraps its labels and keeps the version in its own footer ---------- */
+:root[data-max1100]:not([data-max839]) body>.app-shell{grid-template-columns:264px minmax(0,1fr)}
+.sidebar .folder-pane,.sidebar .tree-drives,.sidebar .folder-tree,.sidebar .tree-drive{min-width:0;max-width:100%}
+.sidebar .folder-pane{overflow:visible;min-height:0;flex:none}
+.tree-drive{white-space:normal;padding-block:6px}
+.tree-drive .tree-drive-name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.tree-drive .tree-drive-state{flex:none;margin-inline-start:auto}
+.sidebar .tree-note{margin:6px 16px 6px 42px;overflow-wrap:anywhere}
+.tree-row{height:auto;min-height:40px}
+.tree-name{white-space:normal;overflow-wrap:anywhere}
+.sidebar mfe-build-provenance{flex:none;border-top:1px solid var(--m3-outline-variant);margin-top:4px;padding:10px 16px}
+.app-shell>.sidebar{overflow:hidden}
+.sidebar mfe-navigation-rail{scrollbar-gutter:auto}
+
+/* ---------- title bar: every button stays reachable ---------- */
+mfe-titlebar.titlebar>*{min-width:0}
+mfe-titlebar .window-controls,mfe-titlebar .titlebar-tools{flex:none}
+:root[data-max839] mfe-titlebar .drive-switcher{flex:0 1 auto;min-width:0;max-width:200px}
+:root[data-max839] mfe-titlebar .drive-switcher-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+:root[data-max560] mfe-titlebar .window-brand{display:none}
+:root[data-max560] mfe-titlebar .titlebar-tools{gap:0;margin-inline-end:0}
+:root[data-max560] .help-mode-toggle{width:32px;height:40px}
+:root[data-max560] .window-controls md-icon-button{width:36px;--md-icon-button-state-layer-width:36px}
+:root[data-max400] mfe-titlebar .drive-switcher{max-width:112px;--md-text-button-leading-space:6px;--md-text-button-trailing-space:2px;margin-inline-start:0}
+
+/* ---------- paths and tables ---------- */
+.drive-list-facts dd.drive-list-path{white-space:normal;min-width:0;overflow:visible}
+.drive-list-path-text{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.drive-list-table td{white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;padding-block:6px}
+.setting-row,.settings-content .setting-row>*{min-width:0}
+.status-bar{flex-wrap:nowrap;min-width:0}
+/* Warning text keeps its contrast in both themes. */
+:root[data-theme=dark]{--v2-warn:#E9B25C}
+
+/* Drawer rows: a little denser so more places are visible without scrolling; touch keeps 48 px. */
+:root{--v2-nav-row:44px}
+@media (pointer:coarse){:root{--v2-nav-row:48px}}
+mfe-titlebar .drive-switcher>span{white-space:nowrap}
+:root[data-max839] mfe-titlebar .drive-switcher-name{display:inline-block;vertical-align:bottom;max-width:150px}
+:root[data-max400] mfe-titlebar .drive-switcher-name{max-width:76px}
+.drive-switcher-caret{margin-inline-start:4px}
+
+/* Detail panes: long button labels fit instead of ending in an ellipsis. */
+.drive-list-details :is(md-outlined-button,md-text-button,md-filled-tonal-button){max-width:100%;--md-outlined-button-label-text-size:13px;--md-outlined-button-leading-space:12px;--md-outlined-button-trailing-space:12px;--md-outlined-button-with-leading-icon-leading-space:10px;--md-outlined-button-with-leading-icon-trailing-space:12px}
+
+/* Local tools: names and descriptions wrap; small windows read as cards. */
+.local-tools .local-tools-table td{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;padding-block:8px}
+:root[data-max560] .local-tools .local-tools-table,:root[data-max560] .local-tools .local-tools-table tbody{display:block}
+:root[data-max560] .local-tools .local-tools-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:root[data-max560] .local-tools .local-tools-group-row{display:block}
+:root[data-max560] .local-tools .local-tools-group-row th{display:block;height:auto;padding:12px 16px 4px;background:transparent;border:0}
+:root[data-max560] .local-tools .local-tools-row{display:block;margin:4px 12px 8px;padding:8px 12px;border:1px solid var(--m3-outline-variant);border-radius:var(--m3-shape-md)}
+:root[data-max560] .local-tools .local-tools-row td{display:block;height:auto;padding:2px 0;border:0}
+:root[data-max560] .local-tools .local-tools-row td.name{font-weight:600}
+
+/* Home drives, History and Recycle Bin become cards before a column or a button can leave the panel. */
+:root[data-max839] #view-history table,:root[data-max839] #view-history tbody,:root[data-max839] #view-recycle table,:root[data-max839] #view-recycle tbody,:root[data-max560] .home-table,:root[data-max560] .home-table tbody{display:block;width:100%;min-width:0}
+:root[data-max839] #view-history thead,:root[data-max839] #view-recycle thead,:root[data-max560] .home-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:root[data-max839] #view-history tbody tr,:root[data-max839] #view-recycle tbody tr,:root[data-max560] .home-table tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 12px;border-bottom:1px solid var(--m3-outline-variant)}
+:root[data-max839] #view-history tbody td,:root[data-max839] #view-recycle tbody td,:root[data-max560] .home-table tbody td{display:block;width:auto;height:auto;padding:0;border:0;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+:root[data-max560] .home-table tbody td:last-child{margin-inline-start:auto}
+:root[data-max839] #view-history mfe-data-table,:root[data-max839] #view-recycle mfe-data-table{overflow-x:hidden}
+/* A page that repeats the header's title inside its own panel drops the repeat; its background joins the page. */
+mfe-main-workspace:has(>.page-intro) :is(#view-access .access-workspace,#view-personalization .local-ux)>h2:first-of-type{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#view-access .access-workspace{background:transparent;--md-primary-tab-container-color:transparent}
+.access-tabs{--md-primary-tab-container-color:transparent}
+/* Scrolling tab strips fade at the edge, so a cut name reads as "there is more this way". */
+:root[data-max1100] :is(.access-tabs,.local-ux-navigation){-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);padding-inline-end:24px}
+:root[data-max560] :is(#view-access,#view-personalization)>*{padding-inline:0}
+
+/* Two languages at once are twice as long: labels wrap inside their control instead of being cut. */
+.app-shell :is(md-outlined-button,md-text-button,md-filled-button,md-filled-tonal-button){max-width:100%;white-space:normal;text-wrap:wrap}
+.drive-list-view>.v2-toolbar>*{flex:0 1 auto}
+.drive-list-view>.v2-toolbar{row-gap:4px}
+.drive-list-summary{overflow-wrap:anywhere}
+.settings-category>span:not([slot]){white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.drive-list-path-open,.home-quick md-text-button{max-width:100%}
+.home-quick{flex-wrap:wrap}
+:root[data-max560] #view-drive .drive-list-table th[data-column=state],:root[data-max560] #view-drive .drive-list-table th[data-column=name]{width:50%}
+:root[data-max560] .unlock-bar .unlock-missing{flex-wrap:wrap;min-width:0}
+.unlock-bar .unlock-missing>*{min-width:0;max-width:100%}
+.unlock-missing-note{overflow-wrap:anywhere}
+:root[data-max839] .status-bar{height:auto;min-height:32px;flex-wrap:wrap;padding-block:4px;row-gap:2px}
+:root[data-max839] .status-bar>span{white-space:normal;overflow:visible;text-overflow:clip;max-width:100%}
+:root[data-max839] .status-bar{flex:0 0 auto}
+.drive-list-view>.v2-toolbar{flex:none}
+.drive-list-view>.v2-toolbar :is(md-text-button,md-outlined-button){height:auto}
+.hub-btn{height:auto;min-height:40px;max-width:100%;white-space:normal;text-align:start}
+.hub-btn .label{min-width:0;overflow-wrap:anywhere}
+#history-actions md-outlined-select{min-width:min(280px,100%)}

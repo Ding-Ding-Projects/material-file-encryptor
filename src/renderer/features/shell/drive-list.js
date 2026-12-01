@@ -76,7 +76,7 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
   function render() {
     const rows = sessions();
     const unlocked = rows.filter(session => !session.locked).length;
-    summary.textContent = `${t('Drives')} · ${rows.length} · ${t('{count} unlocked').replace('{count}', String(unlocked))}`;
+    summary.textContent = `${t('Drives')} · ${rows.length} · ${t('{count} unlocked').replaceAll('{count}', String(unlocked))}`;
     body.replaceChildren();
     rows.forEach((session, index) => {
       const active = session.sessionId === state?.sessionId;

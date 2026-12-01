@@ -105,8 +105,15 @@ async function reach(page, narrow) {
   const tabs = await page.locator('#drive-tabs [role=tab]').evaluateAll(nodes => nodes.map(node => node.dataset.sessionId));
   for (const id of tabs) {
     const tab = page.locator(`#drive-tabs [data-session-id="${id}"]`);
-    await tab.scrollIntoViewIfNeeded();
-    result.set('tab:' + id, (await tab.isVisible()) ? 'drive tab strip' : null);
+    if (!narrow) { await tab.scrollIntoViewIfNeeded(); result.set('tab:' + id, (await tab.isVisible()) ? 'drive tab strip' : null); continue; }
+    // A narrow window has one drive picker: the switcher in the title bar lists every drive the tab strip shows.
+    const name = (await tab.getAttribute('aria-label')).split('·').map(part => part.trim())[1];
+    await page.locator('#drive-switcher').click();
+    await page.waitForTimeout(300);
+    const listed = await page.locator('mfe-context-menu md-menu-item').filter({hasText: name}).first().isVisible().catch(() => false);
+    result.set('tab:' + id, listed ? 'drive switcher' : null);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(250);
   }
   return result;
 }

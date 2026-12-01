@@ -37,7 +37,7 @@ export function mountUnlockCard({doc = document, translate, hooks}) {
     $('unlock-password-fields').hidden = keyMode;
     $('unlock-key-fields').hidden = !keyMode;
     const name = state?.driveName;
-    $('unlock-card-title').textContent = name ? t('{name} is locked').replace('{name}', name) : t('This drive is locked');
+    $('unlock-card-title').textContent = name ? t('{name} is locked').replaceAll('{name}', name) : t('This drive is locked');
     $('unlock-card-subtitle').textContent = configured ? t('Unlock to mount it in File Explorer.') : t('Choose the encrypted storage folder first, then unlock.');
     // A busy flag is checked again on submit; disabling on it here left the button stale after a lock finished.
     const disabled = working || !state;

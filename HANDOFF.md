@@ -1939,3 +1939,7 @@ Open: the first hosted image run and GHCR package visibility, a real Docker Hub 
 Issue #41. Backup progress advances when the registry accepts bytes. New drives use automatic backup without an extra hourly schedule. Restored drives direct the user to Backup settings. The repair action checks the recorded identity of an idle, unmounted folder drive and preserves mismatched history in a separate sibling directory.
 
 A local Distribution 3.1.2 instance accepted an 8,388,608-byte PATCH and a 37-byte closing PUT from the production registry client. A second snapshot reused the layer, and the restored bytes matched. The native history fixture preserved the old revision, started current history, and verified idempotent retry. The changed renderer controls passed focused source tests. Current packaged backup screenshots and the device-code screen remain open. No external registry or real user drive was written for acceptance.
+
+## Clear layouts, 2026-12-01
+
+Shell work in `clear-layout.css`, `page-intro.js` and `navigation.js`, guarded by `test/clear-layout.test.js`; the narrow parity test now accepts the drive switcher as the narrow drive picker. The design is in `design/clear-layouts-2026-12`. A layout probe over 15 pages at 1280, 960, 600 and 360 px, in English and bilingual, reports only deliberate truncation and scrolling tab strips. It ran on development source without a working native helper, so unlocked-drive screens were not covered. Not verified: the packaged app, light theme, Cantonese only, display scales above 100 percent.
