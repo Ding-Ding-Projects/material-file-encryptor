@@ -1,3 +1,9 @@
+# Living vault redesign, 2026-12-01
+
+- New: every drive has its own picture, the same on its card, tab, drawer row and page header. A picture you chose yourself still wins.
+- New: Home shows drive cards, and empty places have drawn scenes.
+- Changed: selections, buttons and cards change shape with spring motion. Reduced motion, motion off and low stimulation keep everything still.
+
 # Clear layouts, 2026-12-01
 
 - New: every page has a visible title and one line saying what it is for.

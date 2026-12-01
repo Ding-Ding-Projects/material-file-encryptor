@@ -1,3 +1,11 @@
+## Living vault redesign, 2026-12-01
+
+- [x] A picture for every drive, drawn from its storage folder, on cards, tabs, the drawer and the page header.
+- [x] Home as drive cards and live panels, drawn empty scenes, expressive shapes and spring motion, with a still state for reduced motion.
+- [ ] Dramatic moments for unlock, lock, create, back up, split, restore, delete and failures (in progress).
+- [ ] The remaining pages brought to the design boards: storage, split storage, history, tools, converter, file details and dialogs.
+- [ ] The redesign captured and checked in a packaged build, in light theme, with several drives and an unlocked drive.
+
 ## Clear layouts, 2026-12-01
 
 - [x] One visible header with a title and purpose on every page, in English, Cantonese and both.

@@ -1,4 +1,5 @@
 import {element,localized,text} from '../../../shared/surface/registry.js';
+import {renderDriveArt} from '../../../shared/drive-art.js';
 
 /**
  * One visible header for every page: what this place is, and one line saying what it is for. Pages used to carry
@@ -24,10 +25,15 @@ export const PAGE_PURPOSE=Object.freeze({
   changelog:[['What is new','新功能'],['What changed in each version.','每個版本改咗啲乜。']]
 });
 
-export function createPageIntro(){
+export function createPageIntro({doc=globalThis.document}={}){
+  // The open drive's picture sits behind the title; without an open drive the band stays plain.
+  const band=element('div',{class:'page-intro-art','aria-hidden':'true'}),drift=()=>element('div',{class:'page-intro-drift','aria-hidden':'true'});
+  const showArt=()=>{const key=doc.documentElement?.dataset?.driveArt;band.replaceChildren(...(key?[renderDriveArt(doc,key)]:[]));};
+  doc.addEventListener?.('mfe:drive-identity',showArt);
   const title=element('h1',{class:'page-intro-title'}),purpose=element('p',{class:'page-intro-purpose'});
-  const root=element('header',{id:'page-intro',class:'page-intro'},[title,purpose]);
-  return{root,
+  const root=element('header',{id:'page-intro',class:'page-intro'},[drift(),drift(),band,title,purpose]);
+  showArt();
+  return{root,destroy(){doc.removeEventListener?.('mfe:drive-identity',showArt);root.remove();},
     /** Unknown pages still get their own name; a purpose line is never made up for them. */
     show(id,label,language){const entry=PAGE_PURPOSE[id];
       title.textContent=localized(entry?text(...entry[0]):label||text('Workspace','工作區'),language);

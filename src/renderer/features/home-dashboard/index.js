@@ -2,9 +2,12 @@ import {localized, text} from '../../../shared/surface/registry.js';
 import {openContextMenu} from '../../../shared/surface/overlay.js';
 import {HOME_DASHBOARD_COPY as C} from './copy.js';
 import {withIcon} from '../../icons.js';
+import {renderDriveArt} from '../../../shared/drive-art.js';
+import {driveIdentity} from '../living-vault/identity.js';
+import {emptyScene} from '../living-vault/scenes.js';
 
 /**
- * Home as a status dashboard: a drives table with one action per drive, recent activity, what needs attention with
+ * Home as a status dashboard: a card with a picture and one action per drive, recent activity, what needs attention with
  * one fix each, and the quick ways to get a drive. It renders only what the shell already knows (the session
  * summaries, the status rows Home has always shown and the real activity rows); it never invents a figure.
  */
@@ -28,7 +31,7 @@ export function mountHomeDashboard(root, {hooks}) {
   let lastSignature = '';
   function render({language: next = 'en', state = null, status = {}, recent = null} = {}) {
     // Table rows animate in, so the view is rebuilt only when what it shows has changed.
-    const signature = JSON.stringify([next, state?.sessionId, state?.offlineCount, (state?.sessions || []).map(session => [session.sessionId, session.driveName, session.driveLetter, session.locked, session.mounted, Boolean(session.recoveryRequired)]), state?.locked, state?.mounted, state?.driveName, status, recent]);
+    const signature = JSON.stringify([next, hooks.appearanceVersion?.() ?? 0, state?.sessionId, state?.offlineCount, (state?.sessions || []).map(session => [session.sessionId, session.driveName, session.driveLetter, session.locked, session.mounted, Boolean(session.recoveryRequired)]), state?.locked, state?.mounted, state?.driveName, status, recent]);
     if (signature === lastSignature) return;
     lastSignature = signature;
     language = next;
@@ -41,6 +44,7 @@ export function mountHomeDashboard(root, {hooks}) {
     ]);
     if (!sessions.length) {
       const choices = el('div', {class: 'home-empty'}, [
+        emptyScene(doc, 'drives'),
         el('h2', {text: L('No drives yet')}), el('p', {text: L('Choose how to start. You can add more drives later.')}),
         el('div', {class: 'home-empty-actions'}, [
           withIcon(el('md-filled-button', {type: 'button', onclick: () => hooks.newHubDrive()}, [el('span', {text: L('New Docker Hub drive')})]), 'cloud'),
@@ -51,19 +55,22 @@ export function mountHomeDashboard(root, {hooks}) {
       view.replaceChildren(toolbar, el('div', {class: 'home-columns'}, [choices]));
       return;
     }
-    const driveRows = sessions.map((session, index) => {
+    const driveCards = sessions.map((session, index) => {
       const letter = /^[A-Za-z]/.test(String(session.driveLetter || '')) ? `${String(session.driveLetter)[0].toUpperCase()}:` : '';
       const name = session.driveName || `${L('Drive')} ${index + 1}`;
       const active = session.sessionId === state?.sessionId;
       const stateText = L(session.recoveryRequired ? 'Recovery required' : session.locked ? 'Locked' : session.mounted ? 'Mounted' : 'Unlocked');
-      const offline = active && !session.locked ? String(Number(state?.offlineCount ?? 0) || 0) : '-';
-      const action = withIcon(el('md-outlined-button', {type: 'button', class: 'row-action', onclick: () => hooks.openDrive(session.sessionId)}, [el('span', {text: L(session.locked ? 'Unlock' : 'Open')})]), session.locked ? 'lock_open' : 'open');
-      return el('tr', {'data-state': session.locked ? 'locked' : session.mounted ? 'mounted' : 'unlocked'}, [
-        el('td', {class: 'name'}, [el('strong', {text: letter ? `${letter} ` : ''}), doc.createTextNode(name)]),
-        el('td', {class: 'state', text: stateText}), el('td', {class: 'numeric', text: offline}), el('td', {class: 'action'}, [action])
-      ]);
+      const appearance = hooks.driveAppearance?.(session.sessionId);
+      let picture = null;
+      if (appearance?.banner) { picture = el('img', {alt: ''}); picture.src = appearance.banner; }
+      const banner = el('div', {class: 'home-drive-banner', 'aria-hidden': 'true'}, [picture || renderDriveArt(doc, driveIdentity(session))]);
+      const action = withIcon(el(session.locked ? 'md-filled-button' : 'md-filled-tonal-button', {type: 'button', class: 'row-action', onclick: () => hooks.openDrive(session.sessionId)}, [el('span', {text: L(session.locked ? 'Unlock' : 'Open')})]), session.locked ? 'lock_open' : 'open');
+      const body = [el('h3', {class: 'home-drive-name'}, [el('strong', {text: letter ? `${letter} ` : ''}), doc.createTextNode(name)]), el('p', {class: 'home-drive-state', text: stateText})];
+      if (active && !session.locked) body.push(el('p', {class: 'home-drive-offline', text: `${L('Available offline')}: ${Number(state?.offlineCount ?? 0) || 0}`}));
+      body.push(el('div', {class: 'home-drive-actions'}, [action]));
+      return el('li', {class: 'home-drive-card', 'data-state': session.recoveryRequired ? 'recovery' : session.locked ? 'locked' : session.mounted ? 'mounted' : 'unlocked'}, [banner, el('div', {class: 'home-drive-body'}, body)]);
     });
-    const drives = panel(L('Drives'), [el('span', {class: 'muted', text: `${sessions.length} · ${L('{count} unlocked').replaceAll('{count}', String(unlocked))}`})], [table(['Name', 'State', 'Offline', ''], driveRows, L('Drives'))]);
+    const drives = el('section', {class: 'home-drives', 'aria-label': L('Drives')}, [el('header', {class: 'home-drives-head'}, [el('h2', {text: L('Drives')}), el('span', {text: `${sessions.length} · ${L('{count} unlocked').replaceAll('{count}', String(unlocked))}`})]), el('ul', {class: 'home-drive-cards'}, driveCards)]);
     const activityRows = (recent || []).slice(0, 12).map(row => {
       const when = row.time ? new Date(row.time) : null;
       const whenText = when && Number.isFinite(when.getTime()) ? when.toLocaleString(language === 'yue' ? 'zh-HK' : 'en', {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
@@ -71,11 +78,11 @@ export function mountHomeDashboard(root, {hooks}) {
       return el('tr', {}, [el('td', {class: 'when', text: whenText}), el('td', {text: show(row.kind)}), el('td', {class: 'detail', text: show(row.what)})]);
     });
     const activity = panel(L('Recent activity'), [withIcon(el('md-text-button', {type: 'button', onclick: () => hooks.openView('history')}, [el('span', {text: L('Open history')})]), 'history')], [
-      activityRows.length ? table(['When', 'Event', 'Detail'], activityRows, L('Recent activity')) : el('p', {class: 'home-note', text: recent === null ? L('Loading recent activity…') : L('No recent activity on this PC yet.')})
+      activityRows.length ? table(['When', 'Event', 'Detail'], activityRows, L('Recent activity')) : el('div', {class: 'home-scene-row'}, [emptyScene(doc, 'history'), el('p', {text: recent === null ? L('Loading recent activity…') : L('No recent activity on this PC yet.')})])
     ]);
     const attention = Object.entries(status).filter(([, row]) => row?.tone === 'warn' || row?.tone === 'error');
     const attentionList = el('ul', {class: 'home-attention'}, attention.map(([id, row]) => el('li', {}, [el('span', {class: 'attention-text', text: localized(row.text, language)}), withIcon(el('md-text-button', {type: 'button', onclick: () => hooks.openView(id === 'storage' ? 'storage' : 'drive')}, [el('span', {text: L('Fix')})]), 'settings')])));
-    const needs = panel(L('Needs attention'), attention.length ? [el('span', {class: 'count', text: String(attention.length)})] : [], [attention.length ? attentionList : el('p', {class: 'home-note', text: L('Nothing needs attention.')})]);
+    const needs = panel(L('Needs attention'), attention.length ? [el('span', {class: 'count', text: String(attention.length)})] : [], [attention.length ? attentionList : el('div', {class: 'home-calm'}, [emptyScene(doc, 'calm'), el('p', {text: L('Nothing needs attention.')})])]);
     const statusRows = Object.entries(status).filter(([, row]) => row?.text).map(([id, row]) => el('div', {class: 'home-status-row', 'data-tone': row.tone || 'off'}, [el('span', {text: L(STATUS_LABELS[id] || id)}), el('span', {class: 'value', text: localized(row.text, language)})]));
     const statusPanel = panel(L('Status'), [], statusRows.length ? statusRows : [el('p', {class: 'home-note', text: L('Status appears once a drive is open.')})]);
     const quick = panel(L('Quick start'), [], [el('div', {class: 'home-quick'}, [
