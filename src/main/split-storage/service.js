@@ -10,8 +10,13 @@ import { runRebalance } from './mover.js';
 import { mainParts, shareParts, sameVolume } from './folder-location.js';
 import { createRegistryParts } from './registry-location.js';
 import { allParts, folderMirrorState, updateFolderMirror, updateRegistryMirror, verifyFolderMirror } from './mirror.js';
+import { createCheapLfsClient, createCheapLfsParts, defaultCheapLfsTag, syncCheapLfsMirror, assetNameFor, CHEAP_LFS_MAX_FILE_BYTES } from './cheap-lfs-location.js';
 
 const MIRROR_IDLE_MS = 2 * 60 * 1000;
+// Cheap LFS mirrors sync in real time: a few seconds after the drive stops writing, not two minutes.
+const REALTIME_MS = 5 * 1000;
+const METADATA_FOLDERS = ['commits', 'activity'];
+const OBJECT_NAME = /^(?:[0-9a-f]{32}|[0-9a-f]{64})\.mfe$/;
 const FETCH_NAME = /^([0-9a-f]{32}|[0-9a-f]{64})\.mfe\.[0-9a-f]{32}\.fetch\.tmp$/;
 const LOCKED_ONLY = 'Lock the drive before moving encrypted parts. Moves run only while the drive is locked, so nothing else can touch the storage folder.';
 
@@ -23,9 +28,11 @@ const LOCKED_ONLY = 'Lock the drive before moving encrypted parts. Moves run onl
  * contexts(sessionId) returns { storageDir, cacheDir, transport, locked, mountedDrive, busy } for a session,
  * or every session's context when called without an id.
  */
-export function createSplitStorageService({ contexts, nativeRequest, pickFolder, authorize, storageFactory = createRegistryStorage, registryDestination = null, now = Date.now, idleDelayMs = MIRROR_IDLE_MS }) {
+export function createSplitStorageService({ contexts, nativeRequest, pickFolder, authorize, storageFactory = createRegistryStorage, registryDestination = null, now = Date.now, idleDelayMs = MIRROR_IDLE_MS, realtimeDelayMs = REALTIME_MS, githubCredential = async () => null, fetchImpl = globalThis.fetch }) {
   const jobs = new Map(), finished = new Map(), timers = new Map(), chosen = new Set();
   const mirroring = new Set();
+  // In-memory progress of running Cheap LFS syncs, keyed by storage folder and location.
+  const liveProgress = new Map();
 
   async function context(id) {
     const value = contexts(id);
@@ -35,10 +42,30 @@ export function createSplitStorageService({ contexts, nativeRequest, pickFolder,
     return { ...value, storageDir: path.resolve(value.storageDir), cacheDir: value.cacheDir ? path.resolve(value.cacheDir) : null, vaultId, supported: value.transport !== 'privateGit' && Boolean(vaultId) };
   }
   async function placementOf(current) { return (await readPlacement(current.storageDir)) ?? emptyPlacement(current.vaultId); }
+  const cheapClient = (current, location) => createCheapLfsClient({ repository: location.repository, tagPrefix: location.tag || defaultCheapLfsTag(current.vaultId, location.id), credential: githubCredential, fetchImpl });
+  /** Every file of a complete storage folder: vault.json, the immutable commits and activity objects, and every part. */
+  async function storageFiles(current, placement) {
+    const files = [{ path: 'vault.json', file: path.join(current.storageDir, 'vault.json') }];
+    for (const folder of METADATA_FOLDERS) {
+      let names = [];
+      try { names = (await fs.readdir(path.join(current.storageDir, folder))).filter(name => OBJECT_NAME.test(name)).sort(); } catch { /* empty folder */ }
+      for (const name of names) files.push({ path: `${folder}/${name}`, file: path.join(current.storageDir, folder, name) });
+    }
+    for (const part of await allParts(current.storageDir, placement)) files.push({ path: `parts/${part}.mfe`, part });
+    return files;
+  }
+  /** Changes whenever a file is added or removed or vault.json changes, without any network call. */
+  async function cheapFingerprint(current, placement) {
+    const files = await storageFiles(current, placement);
+    let vault = '';
+    try { vault = createHash('sha256').update(await fs.readFile(path.join(current.storageDir, 'vault.json'))).digest('hex'); } catch { /* unreadable */ }
+    return createHash('sha256').update(files.map(item => item.path).join('\n') + '\n' + vault).digest('hex');
+  }
 
   function adapterFor(current, placement, location) {
     if (location.id === MAIN) return mainParts(current.storageDir, location.label);
     if (location.kind === 'folder') return shareParts(location, current.vaultId);
+    if (location.kind === 'cheaplfs') return createCheapLfsParts({ location, vaultId: current.vaultId, credential: githubCredential, fetchImpl });
     placement.registryObjects[location.id] ??= {};
     return createRegistryParts({ location, vaultId: current.vaultId, storageDir: current.storageDir, objects: placement.registryObjects[location.id], authorize, storageFactory, destination: registryDestination });
   }
@@ -101,6 +128,7 @@ export function createSplitStorageService({ contexts, nativeRequest, pickFolder,
       connected: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: placement.locationErrors?.[location.id] ?? null };
     if (location.kind === 'folder') row.path = location.path;
     if (location.kind === 'registry') { row.repository = location.repository; row.visibility = location.visibility ?? 'public'; }
+    if (location.kind === 'cheaplfs') { row.repository = location.repository; row.tag = location.tag || defaultCheapLfsTag(current.vaultId, location.id); row.maxFileBytes = CHEAP_LFS_MAX_FILE_BYTES; row.realtime = location.realtime !== false; row.syncing = mirroring.has(current.storageDir.toLowerCase()); }
     if (location.kind === 'folder') row.sameDisk = await sameVolume(location.path, current.storageDir).catch(() => false);
     if (location.role === 'mirror') {
       const state = placement.mirrors?.[location.id] ?? {};
@@ -109,6 +137,9 @@ export function createSplitStorageService({ contexts, nativeRequest, pickFolder,
         const behind = await folderMirrorState({ storageDir: current.storageDir, vaultId: current.vaultId, location, placement, sizes });
         Object.assign(row, { connected: behind.connected, upToDate: behind.upToDate, behindParts: behind.behindParts, behindBytes: behind.behindBytes });
         if (behind.connected) row.freeBytes = await shareParts(location, current.vaultId).freeBytes();
+      } else if (location.kind === 'cheaplfs') {
+        Object.assign(row, { connected: state.offline !== true, upToDate: Boolean(state.fingerprint) && state.fingerprint === await cheapFingerprint(current, placement),
+          behindParts: state.behindParts ?? null, behindBytes: state.behindBytes ?? null, lastError: state.lastError ?? row.lastError, progress: liveProgress.get(`${current.storageDir.toLowerCase()}:${location.id}`) ?? null });
       } else Object.assign(row, { connected: true, upToDate: Boolean(state.digest) && state.fingerprint === await mirrorFingerprint(current, placement), behindParts: null, behindBytes: null });
       return row;
     }
@@ -190,6 +221,7 @@ export function createSplitStorageService({ contexts, nativeRequest, pickFolder,
     // Removed locations drop out of the manifest only when another copy is recorded.
     for (const [part, holders] of Object.entries(next.parts)) { const kept = holders.filter(holder => next.locations.some(item => item.id === holder)); if (kept.length === 1 && kept[0] === MAIN) delete next.parts[part]; else next.parts[part] = kept; }
     await writePlacement(current.storageDir, next);
+    await refreshRealtime(id); realtimeChecked.add(id);
     return buildStatus(id, current, next, computed);
   }
 
@@ -267,12 +299,22 @@ export function createSplitStorageService({ contexts, nativeRequest, pickFolder,
         try {
           const readPart = part => readAnywhere(current, placement, part, signal);
           if (location.kind === 'folder') await updateFolderMirror({ storageDir: current.storageDir, vaultId: current.vaultId, location, placement, readPart, signal });
-          else {
+          else if (location.kind === 'cheaplfs') {
+            const fingerprint = await cheapFingerprint(current, placement);
+            if (state.fingerprint !== fingerprint) {
+              const files = await storageFiles(current, placement);
+              const readFile = item => item.part ? readPart(item.part) : fs.readFile(item.file);
+              const result = await syncCheapLfsMirror({ client: cheapClient(current, location), files, readFile, signal,
+                onProgress: progress => { liveProgress.set(`${key}:${location.id}`, { ...progress, at: now() }); } });
+              liveProgress.delete(`${key}:${location.id}`);
+              Object.assign(state, { fingerprint, uploadedFiles: result.uploadedFiles, uploadedBytes: result.uploadedBytes, behindParts: 0, behindBytes: 0, offline: false });
+            }
+          } else {
             const storage = storageFactory({ destination: registryDestination ? { ...registryDestination, repository: location.repository, visibility: location.visibility } : { repository: location.repository, visibility: location.visibility ?? 'public' }, authorize });
             Object.assign(state, await updateRegistryMirror({ storageDir: current.storageDir, vaultId: current.vaultId, location, placement, readPart, storage, state, deviceId: createHash('sha256').update(`mirror:${current.vaultId}:${location.id}`).digest('hex').slice(0, 32), signal }));
           }
           state.lastUpdated = now(); state.lastError = null;
-        } catch (error) { state.lastError = error.message; }
+        } catch (error) { state.lastError = error.message; state.offline = error?.connected === false; liveProgress.delete(`${key}:${location.id}`); }
       }
       // Merge only mirror state into the current manifest; never write back a stale copy of the part holders.
       const fresh = (await readPlacement(current.storageDir)) ?? placement;
@@ -292,6 +334,21 @@ export function createSplitStorageService({ contexts, nativeRequest, pickFolder,
     const current = await context(id), placement = await placementOf(current);
     const location = placement.locations.find(item => item.id === mirrorId && item.role === 'mirror');
     if (!location) throw new SplitStorageError('Choose a mirror.');
+    if (location.kind === 'cheaplfs') {
+      // Re-reads every expected file's record on GitHub and compares size and SHA-256 with the local copy.
+      const client = cheapClient(current, location), files = await storageFiles(current, placement);
+      let checkedParts = 0, missingParts = 0, damagedParts = 0;
+      await client.refresh();
+      for (const item of files) {
+        const found = await client.find(assetNameFor(item.path));
+        if (!found) { missingParts++; continue; }
+        checkedParts++;
+        let bytes = null;
+        try { bytes = item.part ? await readAnywhere(current, placement, item.part) : await fs.readFile(item.file); } catch { /* compare size only */ }
+        if (bytes && (found.asset.size !== bytes.length || found.asset.digest && found.asset.digest !== createHash('sha256').update(bytes).digest('hex'))) damagedParts++;
+      }
+      return { id: mirrorId, verified: missingParts === 0 && damagedParts === 0, checkedParts, missingParts, damagedParts };
+    }
     if (location.kind !== 'folder') {
       const state = placement.mirrors?.[location.id];
       if (!state?.digest) return { id: mirrorId, verified: false, reason: 'This mirror has not been uploaded yet.' };
@@ -336,7 +393,7 @@ export function createSplitStorageService({ contexts, nativeRequest, pickFolder,
     const current = { ...match, storageDir: path.resolve(match.storageDir) };
     current.vaultId = inspectVaultConfiguration(await fs.readFile(path.join(current.storageDir, 'vault.json'))).vaultId;
     const placement = await placementOf(current);
-    const held = placement.locations.find(item => item.id === location && item.kind === 'registry');
+    const held = placement.locations.find(item => item.id === location && (item.kind === 'registry' || item.kind === 'cheaplfs'));
     if (!held || !holdersOf(placement, part).includes(location)) throw new SplitStorageError('That location does not hold the requested part.');
     const bytes = await adapterFor(current, placement, held).read(part, signal);
     const handle = await fs.open(target, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL, 0o600);
@@ -345,17 +402,27 @@ export function createSplitStorageService({ contexts, nativeRequest, pickFolder,
 
   /** Drive activity schedules a mirror update once the drive has been idle for two minutes. */
   function noteActivity(id) {
+    if (!realtimeChecked.has(id)) { realtimeChecked.add(id); void refreshRealtime(id); }
     clearTimeout(timers.get(id));
     const timer = setTimeout(async () => {
       timers.delete(id);
       try {
         const current = await context(id); if (!current.supported) return;
         const placement = await readPlacement(current.storageDir); if (!placement?.locations.some(item => item.role === 'mirror')) return;
-        if (current.busy) { noteActivity(id); return; }
+        if (current.busy || mirroring.has(current.storageDir.toLowerCase())) { noteActivity(id); return; }
         if (!jobs.has(current.storageDir.toLowerCase())) await mirrorAll(id, current, placement);
       } catch { /* the status shows the mirror as behind */ }
-    }, idleDelayMs);
+    }, delayFor(id));
     timer.unref?.(); timers.set(id, timer);
+  }
+  /** Real-time Cheap LFS mirrors shorten the wait; everything else keeps the two-minute idle delay. */
+  const realtimeSessions = new Set(), realtimeChecked = new Set();
+  function delayFor(id) { return realtimeSessions.has(id) ? Math.min(realtimeDelayMs, idleDelayMs) : idleDelayMs; }
+  async function refreshRealtime(id) {
+    try {
+      const current = await context(id), placement = current.supported ? await readPlacement(current.storageDir) : null;
+      if (placement?.locations.some(item => item.kind === 'cheaplfs' && item.role === 'mirror' && item.enabled !== false && item.realtime !== false)) realtimeSessions.add(id); else realtimeSessions.delete(id);
+    } catch { realtimeSessions.delete(id); }
   }
 
   return {

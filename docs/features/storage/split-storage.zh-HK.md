@@ -23,6 +23,22 @@
 
 按「新增 Docker Hub」，用細楷輸入 `owner/name` 格式嘅儲存庫。請先喺 Docker Hub 儲存頁面登入。只會上載密文，每個分段係一個內容定址嘅層。因為只有密文移動，所以容許公開儲存庫。正如[儲存庫備份文章](registry-sync.zh-HK.md)所講，公開儲存庫入面如果有 `vault.json`，就可以離線猜密碼。呢個功能永遠唔會將 `vault.json` 上載到分配位置，所以分散存放唔會增加呢個風險。不過 Docker Hub 鏡像備份係包含 `vault.json` 嘅，請使用金鑰檔或者夠長嘅密碼句。
 
+## 新增 Cheap LFS（GitHub releases）
+
+Cheap LFS 會將加密檔案存成 GitHub release 檔案。按「新增 Cheap LFS」當分配位置用，或者按「新增 Cheap LFS 鏡像（即時同步）」喺嗰度保留完整副本。
+
+1. 喺呢部電腦登入 GitHub。Cheap LFS 用程式內附 GitHub CLI 已登入嘅帳戶；存取權杖只留喺主程序，唔會顯示亦唔會記錄。
+2. 用 `owner/name` 格式輸入儲存庫。儲存庫最少要有一個 commit，因為 release 需要標籤指住。帳戶要有寫入 releases 嘅權限。
+3. 可以填「Release 名稱」。唔填嘅話，release 會叫 `mfe-<磁碟 ID 頭 12 個字元>-<位置 ID>-v1`、`-v2` 咁落去，兩個磁碟永遠唔會共用檔案。
+
+**上限。** 每個檔案最多 **1.5 GB**（1,500,000,000 bytes）。超過嘅話，程式喺送出任何嘢之前就會拒絕，規劃器亦唔會將更大嘅分段派去 Cheap LFS，所以嗰個分段會留喺其他位置。預設分段大小遠低於呢個上限。每個 release 最多 900 個檔案，再多就開新一個編號 release。Release 係普通 release，唔會被標記成儲存庫嘅最新版本。
+
+**驗證。** 每次上載都會檢查：GitHub 報返嘅大小一定要一樣，有提供 SHA-256 嘅話亦要一樣。冇提供摘要嘅話，就會重新下載再計雜湊。驗證唔到嘅檔案會即刻刪除，嗰一步會失敗，永遠唔會當成副本記錄。
+
+**即時同步。** Cheap LFS 鏡像喺磁碟停止寫入幾秒後就會同步，唔使好似其他鏡像咁等兩分鐘閒置。喺鏡像度關閉「即時同步」就會改返用兩分鐘。先上載分段，再上載 `commits/` 同 `activity/` 物件，最後先用臨時名稱上載 `vault.json` 再換入去。之後會移除磁碟已經冇嘅檔案；唔係呢個程式寫嘅檔案一律唔會郁。同步期間，鏡像會顯示已上載幾多個檔案同幾多 bytes。連唔到 GitHub 嘅話，鏡像會顯示「未連接」同「已過期」，下次有變更或者按「即時更新鏡像」就會追返。
+
+**私隱。** 只會上載密文。Release 入面嘅檔案名係分段同物件 ID，永遠唔係你嘅檔案名。分配位置永遠冇 `vault.json`，所以可以用公開儲存庫。Cheap LFS **鏡像**有 `vault.json`，任何睇到公開儲存庫嘅人都可以離線試密碼：請用私人儲存庫、金鑰檔或者夠長嘅密碼句。
+
 ## 副本同分散
 
 「每個分段嘅副本數」決定每個加密分段存放喺幾多個不同位置。
@@ -86,4 +102,4 @@
 
 ## 驗證狀態
 
-呢個頁面係 `splitStorageStatus`、`saveSplitStorage`、`previewSplitStorage`、`applySplitStorage`、`cancelSplitStorage`、`disableSplitStorage`、`verifySplitStorage`、`updateMirrors` 同 `verifyMirror` 呢啲主機方法嘅前端。如果版本冇提供，頁面會顯示呢個版本暫時未有分散存放功能，而且唔會顯示任何資料。畫面同互動由 `test/split-storage-panel.test.js` 用模擬狀態物件測試。真正傳輸到 USB 或 Docker Hub，仍然需要喺已建置同安裝嘅程式另行驗證。
+呢個頁面係 `splitStorageStatus`、`saveSplitStorage`、`previewSplitStorage`、`applySplitStorage`、`cancelSplitStorage`、`disableSplitStorage`、`verifySplitStorage`、`updateMirrors` 同 `verifyMirror` 呢啲主機方法嘅前端。如果版本冇提供，頁面會顯示呢個版本暫時未有分散存放功能，而且唔會顯示任何資料。畫面同互動由 `test/split-storage-panel.test.js` 用模擬狀態物件測試。Cheap LFS 嘅上載、驗證、release 分拆、1.5 GB 上限同鏡像即時同步，由 `test/split-storage-cheap-lfs.test.js` 用記憶體內嘅 GitHub releases API 測試。真正傳輸到 USB、Docker Hub 或 GitHub，仍然需要喺已建置同安裝嘅程式另行驗證。

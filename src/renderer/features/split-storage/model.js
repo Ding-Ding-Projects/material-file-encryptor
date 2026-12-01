@@ -3,7 +3,9 @@
 
 export const SPLIT_METHODS = Object.freeze(['splitStorageStatus', 'chooseSplitFolder', 'saveSplitStorage', 'previewSplitStorage', 'applySplitStorage', 'cancelSplitStorage', 'disableSplitStorage', 'verifySplitStorage']);
 export const PHASES = Object.freeze(['copying', 'verifying', 'releasing']);
-const KINDS = ['folder', 'registry'];
+const KINDS = ['folder', 'registry', 'cheaplfs'];
+/** Cheap LFS stores each encrypted file as one GitHub release asset, never above 1.5 GB (decimal). */
+export const CHEAP_LFS_MAX_FILE_BYTES = 1_500_000_000;
 const MAX_LOCATIONS = 16, MAX_RULES = 64, MAX_PATHS = 50;
 const num = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
 const text = (value, max) => typeof value === 'string' ? value.slice(0, max) : '';
@@ -29,7 +31,9 @@ export function normalizeSplitStatus(raw) {
     removable: row?.removable === true, freeBytes: row?.freeBytes === null || row?.freeBytes === undefined || !Number.isFinite(Number(row.freeBytes)) ? null : nonNegative(row.freeBytes),
     storedBytes: nonNegative(row?.storedBytes), storedParts: Math.floor(nonNegative(row?.storedParts)), lastError: text(row?.lastError, 300),
     sameDisk: row?.sameDisk === true, lastUpdated: typeof row?.lastUpdated === 'string' && Number.isFinite(Date.parse(row.lastUpdated)) ? row.lastUpdated : null,
-    upToDate: row?.upToDate !== false, behindParts: Math.floor(nonNegative(row?.behindParts)), behindBytes: nonNegative(row?.behindBytes)
+    upToDate: row?.upToDate !== false, behindParts: Math.floor(nonNegative(row?.behindParts)), behindBytes: nonNegative(row?.behindBytes),
+    tag: text(row?.tag, 64), realtime: row?.realtime !== false, syncing: row?.syncing === true,
+    progress: row?.progress && typeof row.progress === 'object' ? { uploadedFiles: Math.floor(nonNegative(row.progress.uploadedFiles)), totalFiles: Math.floor(nonNegative(row.progress.totalFiles)), uploadedBytes: nonNegative(row.progress.uploadedBytes) } : null
   })).filter(row => row.id);
   const plan = raw.plan && typeof raw.plan === 'object' ? raw.plan : {};
   const job = raw.job && typeof raw.job === 'object' ? {
@@ -64,6 +68,8 @@ export function copiesWarning(copies, locations) {
 }
 
 const REPOSITORY = /^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*$/;
+const GITHUB_REPOSITORY = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?\/[A-Za-z0-9._-]{1,100}$/;
+const RELEASE_TAG = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 
 /** First problem in a draft as a copy key, or null. The host validates again, this only avoids a pointless round trip. */
 export function draftProblem(draft) {
@@ -74,6 +80,8 @@ export function draftProblem(draft) {
     if (!mirror && (!(Number(row.weight) > 0) || !Number.isFinite(Number(row.weight)))) return 'problemWeight';
     if (row.kind === 'folder' && row.id !== 'main' && !String(row.path).trim()) return 'problemPath';
     if (row.kind === 'registry' && !REPOSITORY.test(String(row.repository).trim().toLowerCase())) return 'problemRepository';
+    if (row.kind === 'cheaplfs' && !GITHUB_REPOSITORY.test(String(row.repository).trim())) return 'problemCheapLfsRepository';
+    if (row.kind === 'cheaplfs' && String(row.tag ?? '').trim() && !RELEASE_TAG.test(String(row.tag).trim())) return 'problemCheapLfsTag';
     if (!mirror && !(Number(row.capacityBytes) >= 0)) return 'problemCapacity';
   }
   if (!(Number(draft.copies) >= 1) || Number(draft.copies) > Math.max(1, active.length)) return 'problemCopies';
@@ -88,7 +96,9 @@ export function buildConfig(draft) {
     enabled: draft.enabled === true, copies: Math.max(1, Math.floor(num(draft.copies, 1))), safetyBackup: draft.safetyBackup !== false,
     locations: draft.locations.map(row => ({
       id: row.id, role: row.role === 'mirror' ? 'mirror' : 'share', kind: row.kind, label: String(row.label).trim().slice(0, 80), weight: row.role === 'mirror' ? 1 : Number(row.weight), capacityBytes: row.role === 'mirror' ? 0 : Math.max(0, Math.floor(num(row.capacityBytes))), enabled: row.enabled !== false,
-      ...(row.kind === 'registry' ? { repository: String(row.repository).trim().toLowerCase() } : { path: String(row.path).trim() })
+      ...(row.kind === 'registry' ? { repository: String(row.repository).trim().toLowerCase() }
+        : row.kind === 'cheaplfs' ? { repository: String(row.repository).trim(), ...(String(row.tag ?? '').trim() ? { tag: String(row.tag).trim() } : {}), realtime: row.realtime !== false }
+        : { path: String(row.path).trim() })
     })),
     rules: draft.rules.map(rule => ({ match: String(rule.match).trim(), location: rule.location }))
   };

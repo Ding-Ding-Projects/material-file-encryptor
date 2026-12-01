@@ -23,6 +23,22 @@ Every location holds only ciphertext: exactly the bytes already in `parts/`. The
 
 Choose **Add Docker Hub** and enter a repository as `owner/name` in lowercase. Sign in on the Docker Hub storage view first. Only ciphertext is uploaded, each part as one content-addressed layer. A public repository is allowed because only ciphertext moves. As the [registry backup article](registry-sync.md) explains, a public repository holding `vault.json` would allow offline password guessing. This feature never uploads `vault.json` to a share location, so a split share does not add that exposure. Mirrors on Docker Hub do contain `vault.json`; use a key file or a long passphrase for those.
 
+## Add Cheap LFS (GitHub releases)
+
+Cheap LFS stores encrypted files as GitHub release files. Choose **Add Cheap LFS** to use it as a share, or **Add a Cheap LFS mirror (real-time)** to keep a complete copy there.
+
+1. Sign in to GitHub on this computer. Cheap LFS uses the signed-in account of the GitHub CLI that ships with the app; the access token stays in the main process and is never shown or logged.
+2. Enter the repository as `owner/name`. The repository needs at least one commit, because a release needs a tag to point at. The account needs write access to its releases.
+3. Optionally enter a **Release name**. Without one, releases are named `mfe-<first 12 characters of the drive id>-<location id>-v1`, `-v2` and so on, so two drives never share files.
+
+**Limits.** One file is at most **1.5 GB** (1,500,000,000 bytes). The app refuses a larger file before sending anything, and the planner never assigns a larger part to Cheap LFS, so such a part stays in another location. The default part size is well below this limit. One release holds at most 900 files; the next file opens a new numbered release. Releases are created as normal releases that are never marked as the repository's latest.
+
+**Verification.** Every upload is checked: GitHub must report the same size and, where it reports one, the same SHA-256. When it reports no digest, the file is downloaded again and hashed. A file that does not verify is deleted and the step fails, so it is never recorded as a copy.
+
+**Real-time sync.** A Cheap LFS mirror is synced a few seconds after the drive stops writing, instead of after the two idle minutes other mirrors wait. Turn **Real-time sync** off on the mirror to use the two-minute delay. Parts are uploaded first, then the `commits/` and `activity/` objects, then `vault.json`, which is uploaded under a temporary name and swapped in last. Files the drive no longer has are then removed; files this app did not write are never touched. While a sync runs, the mirror shows how many files and bytes have been uploaded. If GitHub cannot be reached, the mirror shows **Not connected** and **Out of date**, and catches up at the next change or **Update mirrors now**.
+
+**Privacy.** Only ciphertext is uploaded. File names in the release are part and object ids, never your file names. A public repository is allowed for shares, which never contain `vault.json`. A Cheap LFS **mirror** contains `vault.json`, so anyone who can read a public repository could try passwords offline: use a private repository, a key file or a long passphrase.
+
 ## Copies and split
 
 **Copies of each part** decides how many different locations hold each part.
@@ -86,4 +102,4 @@ The mirror is read as a normal storage folder. Choose a new cache folder. Unlock
 
 ## Verification state
 
-The page is a front end for host methods named `splitStorageStatus`, `saveSplitStorage`, `previewSplitStorage`, `applySplitStorage`, `cancelSplitStorage`, `disableSplitStorage`, `verifySplitStorage`, `updateMirrors` and `verifyMirror`. When a build does not provide them, the page says Split storage is not available in this build and shows no data. Rendering and interaction are covered by `test/split-storage-panel.test.js` against fake status objects. Real transfers to a USB drive or Docker Hub need separate runtime verification on a built and installed application.
+The page is a front end for host methods named `splitStorageStatus`, `saveSplitStorage`, `previewSplitStorage`, `applySplitStorage`, `cancelSplitStorage`, `disableSplitStorage`, `verifySplitStorage`, `updateMirrors` and `verifyMirror`. When a build does not provide them, the page says Split storage is not available in this build and shows no data. Rendering and interaction are covered by `test/split-storage-panel.test.js` against fake status objects. Cheap LFS uploads, verification, release spill-over, the 1.5 GB limit and real-time mirror sync are covered by `test/split-storage-cheap-lfs.test.js` against an in-memory GitHub releases API. Real transfers to a USB drive, Docker Hub or GitHub need separate runtime verification on a built and installed application.

@@ -1,3 +1,13 @@
+## Cheap LFS storage location, 2026-12-01
+
+- [x] Cheap LFS (GitHub release files) as a Split storage share or mirror, with a 1.5 GB limit per file enforced before upload and in the planner.
+- [x] Verified uploads (size and SHA-256), deletion of any upload that does not verify, and numbered releases of at most 900 files.
+- [x] Real-time mirror sync a few seconds after the drive stops writing, with live progress and an off switch.
+- [x] The native engine fetches Cheap LFS parts on demand, like Docker Hub parts.
+- [ ] Observe a real upload, mirror sync and on-demand fetch against GitHub in an installed build.
+- [ ] Build the native projects with the pinned .NET SDK 8.0.425 and run the native test suites.
+- [ ] Add the Cheap LFS rows to the Split storage design board and capture the built page.
+
 ## A restored drive unlocks even when its Docker Hub link fails, 2026-11-30
 
 - [x] Task Scheduler task verification reads an absent RunLevel, WakeToRun or Enabled as its default, and still refuses elevation, wake, another command or another principal.

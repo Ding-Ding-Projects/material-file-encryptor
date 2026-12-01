@@ -3,7 +3,7 @@
 Copy the block below to continue this work.
 
 ```text
-Repository: Ding-Ding-Projects/material-file-encryptor, branch main, dewed at 4903518c.
+Repository: Ding-Ding-Projects/material-file-encryptor, branch main, pushed at 4903518c.
 
 Done: fixed the report that a correct password looked rejected after restoring a drive from Docker Hub. The drive had
 already unlocked; the failing step was linking it back to the repository, and the dialog printed that under the

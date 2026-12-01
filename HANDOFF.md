@@ -1,3 +1,9 @@
+## Cheap LFS storage location, 2026-12-01
+
+Added a `cheaplfs` location kind to Split storage: `src/main/split-storage/cheap-lfs-location.js` (GitHub release client, share adapter and real-time mirror sync), wired through `config.js`, `planner.js`, `service.js`, `ipc.js`, the renderer model, copy and panel, and `SplitPlacement.IsRemote` in the native engine. The token comes from the bundled GitHub CLI's active account through `captureActiveForgeCredential` in `forge-transport.js`.
+
+Verification: `test/split-storage-cheap-lfs.test.js` (9 tests) plus all split storage and forge transport tests pass, 65 in total. The real-time delay and the planner's 1.5 GB rule were each broken on purpose and their tests failed. The native core compiles with .NET SDK 8.0.424 in a copy without `global.json`. Not verified: the pinned SDK 8.0.425 build, the native test suites, an installed build, and any request to the real GitHub API.
+
 ## A restored drive unlocks even when its Docker Hub link fails, 2026-11-30
 
 Reported: after restoring a drive from Docker Hub, the dialog said the password was wrong although it was correct.

@@ -1,3 +1,9 @@
+# Cheap LFS storage location, 2026-12-01
+
+- New: Split storage can keep encrypted files as GitHub release files (Cheap LFS), as a share or as a complete mirror. Each file is at most 1.5 GB; larger parts stay in another location.
+- New: Cheap LFS mirrors sync in real time, a few seconds after the drive stops writing, and show upload progress while they sync.
+- Every Cheap LFS upload is verified by size and SHA-256, and an upload that does not verify is removed instead of being recorded.
+
 # A restored drive unlocks even when its Docker Hub link fails, 2026-11-30
 
 - Fixed: after restoring a drive from Docker Hub, a correct password could look rejected. The drive unlocked, then linking it to Docker Hub failed, and the dialog showed that failure under the password field. A link problem now appears on the mounted screen with Try linking again, and the password is never asked for twice.

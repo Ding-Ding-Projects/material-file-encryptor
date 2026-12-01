@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
+import { CHEAP_LFS_MAX_FILE_BYTES, CHEAP_LFS_REPOSITORY, CHEAP_LFS_TAG } from './cheap-lfs-location.js';
 
 /** placement.json lives in the main storage folder and holds only part ids, sizes, location ids, labels and settings. */
 export const PLACEMENT_FILE = 'placement.json';
@@ -56,7 +57,7 @@ export function normalizeSplitConfig(input, { storageDir, cacheDir, mountedDrive
   for (const item of list) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) throw fail('Invalid location.');
     const kind = item.kind;
-    if (!['main', 'folder', 'registry'].includes(kind)) throw fail('Choose a folder or registry location.');
+    if (!['main', 'folder', 'registry', 'cheaplfs'].includes(kind)) throw fail('Choose a folder, Docker Hub or Cheap LFS location.');
     const id = kind === 'main' ? MAIN : item.id ?? newLocationId();
     if (typeof id !== 'string' || !LOCATION_ID.test(id) || ids.has(id) || (id === MAIN) !== (kind === 'main')) throw fail('Invalid location.');
     ids.add(id);
@@ -64,7 +65,7 @@ export function normalizeSplitConfig(input, { storageDir, cacheDir, mountedDrive
     if (!['share', 'mirror'].includes(role) || kind === 'main' && role !== 'share') throw fail('Invalid location role.');
     const label = item.label === undefined ? '' : item.label;
     if (!text(label, 200)) throw fail('Location names can be up to 200 characters.');
-    const location = { id, kind, role, label: label.trim() || (kind === 'main' ? 'Main storage' : kind === 'registry' ? 'Docker Hub' : 'Folder'),
+    const location = { id, kind, role, label: label.trim() || (kind === 'main' ? 'Main storage' : kind === 'registry' ? 'Docker Hub' : kind === 'cheaplfs' ? 'Cheap LFS' : 'Folder'),
       weight: integer(item.weight, { min: 0, max: 1000000, fallback: kind === 'main' ? 1 : 1 }),
       capacityBytes: integer(item.capacityBytes, { min: 0, fallback: 0 }),
       enabled: item.enabled === undefined ? true : item.enabled, removableHint: item.removableHint === true };
@@ -84,6 +85,15 @@ export function normalizeSplitConfig(input, { storageDir, cacheDir, mountedDrive
       if (typeof item.repository !== 'string' || !REPOSITORY.test(item.repository)) throw fail('Enter the repository as user/name.');
       location.repository = item.repository;
       location.visibility = item.visibility === 'private' ? 'private' : 'public';
+    } else if (kind === 'cheaplfs') {
+      // GitHub release assets: one encrypted file per asset, never above 1.5 GB.
+      if (typeof item.repository !== 'string' || !CHEAP_LFS_REPOSITORY.test(item.repository)) throw fail('Enter the GitHub repository as owner/name.');
+      if (item.tag !== undefined && item.tag !== '' && (typeof item.tag !== 'string' || !CHEAP_LFS_TAG.test(item.tag))) throw fail('Release names use letters, numbers, dots, dashes and underscores.');
+      location.repository = item.repository;
+      if (item.tag) location.tag = item.tag;
+      location.maxPartBytes = CHEAP_LFS_MAX_FILE_BYTES;
+      if (item.realtime !== undefined && typeof item.realtime !== 'boolean') throw fail('Invalid location.');
+      location.realtime = item.realtime !== false;
     }
     if (kind === 'main') main = location; else locations.push(location);
   }

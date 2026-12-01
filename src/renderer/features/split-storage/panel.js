@@ -5,7 +5,7 @@ import { SPLIT_METHODS, PHASES, normalizeSplitStatus, draftFromStatus, sharePerc
 import { mountSplitInfoIcons } from './info-icons.js';
 
 const POLL_MS = 1500;
-const SPLIT_BUTTON_ICONS = { addFolder: 'folder', addRegistry: 'cloud', addRule: 'add', addMirrorFolder: 'folder', addMirrorRegistry: 'cloud', updateMirrors: 'sync', openMirrorDrive: 'open', retry: 'refresh', preview: 'search', save: 'save', apply: 'check', cancelJob: 'cancel', verify: 'shield', bringBack: 'restore', load: 'refresh' };
+const SPLIT_BUTTON_ICONS = { addFolder: 'folder', addRegistry: 'cloud', addCheapLfs: 'cloud_upload', addRule: 'add', addMirrorFolder: 'folder', addMirrorRegistry: 'cloud', addMirrorCheapLfs: 'sync', updateMirrors: 'sync', openMirrorDrive: 'open', retry: 'refresh', preview: 'search', save: 'save', apply: 'check', cancelJob: 'cancel', verify: 'shield', bringBack: 'restore', load: 'refresh' };
 const COLORS = ['var(--md-sys-color-primary,#4b57c9)', 'var(--md-sys-color-tertiary,#8b4a00)', 'var(--md-sys-color-secondary,#00696b)', 'var(--md-sys-color-error,#a23b72)', '#6b7a00', '#7a4fb3'];
 const STYLE = `
 section{display:grid;gap:12px;min-width:0}
@@ -80,13 +80,13 @@ export class SplitStoragePanel extends SurfaceElement {
   build() {
     const button = (key, tag = 'md-outlined-button') => { const node = withIcon(element(tag, { type: 'button' }), SPLIT_BUTTON_ICONS[key] || 'check'); node.addEventListener('click', () => { if (!node.disabled) void this[key](); }); return node; };
     this.locationHeading = element('h3'); this.locationList = element('ul', { class: 'locations' });
-    this.addFolderButton = button('addFolder'); this.addRegistryButton = button('addRegistry');
+    this.addFolderButton = button('addFolder'); this.addRegistryButton = button('addRegistry'); this.addCheapLfsButton = button('addCheapLfs');
     this.bar = element('div', { class: 'bar', role: 'img' }); this.legend = element('div', { class: 'legend' });
     this.copiesInput = element('input', { type: 'number', min: '1', step: '1' }); this.copiesInput.addEventListener('input', () => { this.draft.copies = Number(this.copiesInput.value); this.touch(); });
     this.copiesHelp = element('p', { class: 'meta' }); this.copiesWarningNode = element('p', { class: 'notice', role: 'note' }); this.granularity = element('p', { class: 'meta' });
     this.rulesHeading = element('h3'); this.rulesHelp = element('p', { class: 'meta' }); this.ruleList = element('ul', { class: 'rules' }); this.addRuleButton = button('addRule');
     this.mirrorHeading = element('h3'); this.mirrorIntro = element('p', { class: 'meta' }); this.mirrorList = element('ul', { class: 'locations' }); this.mirrorEmpty = element('p', { class: 'meta' }); this.mirrorRestore = element('p', { class: 'meta' });
-    this.addMirrorFolderButton = button('addMirrorFolder'); this.addMirrorRegistryButton = button('addMirrorRegistry'); this.updateMirrorsButton = button('updateMirrors', 'md-filled-button'); this.openMirrorButton = button('openMirrorDrive', 'md-text-button');
+    this.addMirrorFolderButton = button('addMirrorFolder'); this.addMirrorRegistryButton = button('addMirrorRegistry'); this.addMirrorCheapLfsButton = button('addMirrorCheapLfs'); this.updateMirrorsButton = button('updateMirrors', 'md-filled-button'); this.openMirrorButton = button('openMirrorDrive', 'md-text-button');
     this.safetySwitch = element('md-switch', { id: 'split-safety' }); this.safetySwitch.selected = true;
     this.safetySwitch.addEventListener('change', () => void this.setSafety(this.safetySwitch.selected === true));
     this.safetyLabel = element('label', { for: 'split-safety' });
@@ -102,10 +102,10 @@ export class SplitStoragePanel extends SurfaceElement {
       this.buttons[key] = button(key === 'cancel' ? 'cancelJob' : key === 'refresh' ? 'load' : key === 'bringBack' ? 'bringBack' : key, tag);
     }
     const safetyRow = element('div', { class: 'safety' }, [this.safetyLabel, this.safetySwitch]);
-    this.body.append(this.locationHeading, this.locationList, element('div', { class: 'actions' }, [this.addFolderButton, this.addRegistryButton]), this.labelHint,
+    this.body.append(this.locationHeading, this.locationList, element('div', { class: 'actions' }, [this.addFolderButton, this.addRegistryButton, this.addCheapLfsButton]), this.labelHint,
       this.bar, this.legend, element('div', { class: 'check' }, [this.copiesInput]), this.copiesHelp, this.copiesWarningNode, this.granularity,
       this.rulesHeading, this.rulesHelp, this.ruleList, this.addRuleButton,
-      this.mirrorHeading, this.mirrorIntro, this.mirrorList, this.mirrorEmpty, element('div', { class: 'actions' }, [this.addMirrorFolderButton, this.addMirrorRegistryButton, this.updateMirrorsButton]), this.mirrorRestore, this.openMirrorButton, safetyRow, this.safetyHelp,
+      this.mirrorHeading, this.mirrorIntro, this.mirrorList, this.mirrorEmpty, element('div', { class: 'actions' }, [this.addMirrorFolderButton, this.addMirrorRegistryButton, this.addMirrorCheapLfsButton, this.updateMirrorsButton]), this.mirrorRestore, this.openMirrorButton, safetyRow, this.safetyHelp,
       this.planHeading, this.planText, this.planUnavailable, this.planFiles, this.planStale,
       this.heldBox, this.jobHeading, this.phaseList, this.progress, this.jobText,
       element('div', { class: 'actions' }, Object.values(this.buttons)), this.busyNode, this.messageNode, this.errorNode, this.securityNode);
@@ -148,8 +148,17 @@ export class SplitStoragePanel extends SurfaceElement {
     const refs = {};
     refs.name = element('span', { class: 'name' }); refs.kind = element('span', { class: 'badge' }); refs.state = element('span', { class: 'badge' }); refs.removable = element('span', { class: 'badge' });
     refs.label = element('input', { type: 'text', value: loc.label, maxLength: 80 }); refs.label.addEventListener('input', () => { loc.label = refs.label.value; this.touch(); });
-    refs.target = isMain ? null : element('input', { type: 'text', value: loc.kind === 'registry' ? loc.repository : loc.path });
-    refs.target?.addEventListener('input', () => { if (loc.kind === 'registry') loc.repository = refs.target.value; else loc.path = refs.target.value; this.touch(); });
+    const remote = loc.kind === 'registry' || loc.kind === 'cheaplfs';
+    refs.target = isMain ? null : element('input', { type: 'text', value: remote ? loc.repository : loc.path });
+    refs.target?.addEventListener('input', () => { if (remote) loc.repository = refs.target.value; else loc.path = refs.target.value; this.touch(); });
+    // Cheap LFS: optional release name, the 1.5 GB per-file note, and real-time sync for mirrors.
+    refs.tag = loc.kind === 'cheaplfs' ? element('input', { type: 'text', value: loc.tag || '', maxLength: 64 }) : null;
+    refs.tag?.addEventListener('input', () => { loc.tag = refs.tag.value; this.touch(); });
+    refs.cheapNote = loc.kind === 'cheaplfs' ? element('p', { class: 'meta' }) : null;
+    refs.realtime = loc.kind === 'cheaplfs' && mirror ? element('input', { type: 'checkbox', checked: loc.realtime !== false }) : null;
+    refs.realtime?.addEventListener('change', () => { loc.realtime = refs.realtime.checked === true; this.touch(); });
+    refs.realtimeLabel = refs.realtime ? element('label', {}, [refs.realtime, element('span', {})]) : null;
+    refs.syncing = loc.kind === 'cheaplfs' && mirror ? element('p', { class: 'meta', role: 'status', 'aria-live': 'polite' }) : null;
     refs.choose = !isMain && loc.kind === 'folder' ? withIcon(element('md-outlined-button', { type: 'button' }), 'folder') : null;
     refs.choose?.addEventListener('click', () => void this.chooseFolder(loc));
     refs.weight = mirror ? null : element('input', { type: 'number', min: '1', step: 'any', value: String(loc.weight) }); refs.weight?.addEventListener('input', () => { loc.weight = Number(refs.weight.value); this.touch(); });
@@ -162,8 +171,8 @@ export class SplitStoragePanel extends SurfaceElement {
     refs.path = isMain ? element('p', { class: 'meta' }) : null;
     const item = element('li', { class: 'loc', 'data-id': loc.id }, [
       element('div', { class: 'head' }, [refs.name, refs.kind, refs.state, refs.removable, ...(refs.percent ? [refs.percent] : [])]),
-      element('div', { class: 'grid' }, [refs.label, ...(refs.target ? [refs.target] : []), ...(refs.choose ? [refs.choose] : []), ...(refs.weight ? [refs.weight, refs.capacity] : []), ...(refs.enabled ? [refs.enabled] : [])]),
-      ...(refs.path ? [refs.path] : []), refs.meta, ...(refs.mirrorState ? [refs.mirrorState, refs.sameDisk] : []), refs.errorText, ...(refs.verify ? [element('div', { class: 'actions' }, [refs.verify, ...(refs.remove ? [refs.remove] : [])])] : refs.remove ? [refs.remove] : [])]);
+      element('div', { class: 'grid' }, [refs.label, ...(refs.target ? [refs.target] : []), ...(refs.tag ? [refs.tag] : []), ...(refs.realtimeLabel ? [refs.realtimeLabel] : []), ...(refs.choose ? [refs.choose] : []), ...(refs.weight ? [refs.weight, refs.capacity] : []), ...(refs.enabled ? [refs.enabled] : [])]),
+      ...(refs.path ? [refs.path] : []), ...(refs.cheapNote ? [refs.cheapNote] : []), ...(refs.syncing ? [refs.syncing] : []), refs.meta, ...(refs.mirrorState ? [refs.mirrorState, refs.sameDisk] : []), refs.errorText, ...(refs.verify ? [element('div', { class: 'actions' }, [refs.verify, ...(refs.remove ? [refs.remove] : [])])] : refs.remove ? [refs.remove] : [])]);
     refs.item = item; this.rows.set(loc.id, refs);
     return item;
   }
@@ -184,11 +193,11 @@ export class SplitStoragePanel extends SurfaceElement {
     const ready = !unavailable && !locked && this.status && this.draft;
     this.body.hidden = !ready;
     if (!ready) { if (this.available() && !locked && this.failed) this.buttons.refresh.hidden = false; return; }
-    this.locationHeading.textContent = this.t('locations'); this.addFolderButton.textContent = this.t('addFolder'); this.addRegistryButton.textContent = this.t('addRegistry');
+    this.locationHeading.textContent = this.t('locations'); this.addFolderButton.textContent = this.t('addFolder'); this.addRegistryButton.textContent = this.t('addRegistry'); this.addCheapLfsButton.textContent = this.t('addCheapLfs');
     this.labelHint.textContent = this.t('labelHint');
     this.copiesInput.label = this.t('copies'); this.copiesInput.setAttribute('aria-label', this.t('copies')); this.copiesHelp.textContent = this.t('copiesHelp'); this.granularity.textContent = this.t('granularity');
     this.mirrorHeading.textContent = this.t('mirrors'); this.mirrorIntro.textContent = this.t('mirrorsIntro'); this.mirrorRestore.textContent = this.t('mirrorRestore'); this.mirrorEmpty.textContent = this.t('mirrorsNone');
-    this.addMirrorFolderButton.textContent = this.t('addMirrorFolder'); this.addMirrorRegistryButton.textContent = this.t('addMirrorRegistry'); this.updateMirrorsButton.textContent = this.t('updateMirrors'); this.openMirrorButton.textContent = this.t('openMirrorDrive');
+    this.addMirrorFolderButton.textContent = this.t('addMirrorFolder'); this.addMirrorRegistryButton.textContent = this.t('addMirrorRegistry'); this.addMirrorCheapLfsButton.textContent = this.t('addMirrorCheapLfs'); this.updateMirrorsButton.textContent = this.t('updateMirrors'); this.openMirrorButton.textContent = this.t('openMirrorDrive');
     this.rulesHeading.textContent = this.t('rules'); this.rulesHelp.textContent = this.t('rulesHelp'); this.addRuleButton.textContent = this.t('addRule');
     this.safetyLabel.textContent = this.t('safety'); this.safetySwitch.setAttribute('aria-label', this.t('safety')); this.safetySwitch.selected = this.draft.safetyBackup !== false;
     this.safetyHelp.textContent = this.t('safetyHelp');
@@ -207,12 +216,17 @@ export class SplitStoragePanel extends SurfaceElement {
     for (const loc of this.draft.locations) {
       const refs = this.rows.get(loc.id); if (!refs) continue;
       const live = byId.get(loc.id) || loc, isMain = loc.id === 'main';
-      refs.name.textContent = isMain ? this.t('main') : loc.label || (loc.kind === 'registry' ? this.t('registryKind') : this.t('folderKind'));
-      refs.kind.textContent = loc.kind === 'registry' ? this.t('registryKind') : this.t('folderKind');
+      const kindText = loc.kind === 'registry' ? this.t('registryKind') : loc.kind === 'cheaplfs' ? this.t('cheapLfsKind') : this.t('folderKind');
+      refs.name.textContent = isMain ? this.t('main') : loc.label || kindText;
+      refs.kind.textContent = kindText;
       refs.state.textContent = live.connected === false ? this.t('disconnected') : this.t('connected'); refs.state.dataset.ok = String(live.connected !== false);
       refs.removable.textContent = this.t('removable'); refs.removable.hidden = !live.removable;
       refs.label.label = this.t('label'); refs.label.setAttribute('aria-label', this.t('label'));
-      if (refs.target) { const text = this.t(loc.kind === 'registry' ? 'repository' : 'path'); refs.target.label = text; refs.target.setAttribute('aria-label', text); }
+      if (refs.target) { const text = this.t(loc.kind === 'registry' ? 'repository' : loc.kind === 'cheaplfs' ? 'cheapLfsRepository' : 'path'); refs.target.label = text; refs.target.setAttribute('aria-label', text); }
+      if (refs.tag) { refs.tag.label = this.t('cheapLfsTag'); refs.tag.setAttribute('aria-label', this.t('cheapLfsTag')); }
+      if (refs.cheapNote) refs.cheapNote.textContent = this.t('cheapLfsLimit', { tag: live.tag || loc.tag || '-' }) + ' ' + this.t('cheapLfsSignIn') + (refs.realtime ? ' ' + this.t('realtimeHint') : '');
+      if (refs.realtime) { refs.realtimeLabel.lastChild.textContent = this.t('realtime'); refs.realtime.setAttribute('aria-label', this.t('realtime') + ': ' + (loc.label || loc.id)); }
+      if (refs.syncing) { const p = live.progress; refs.syncing.textContent = live.syncing && p ? this.t('syncing', { done: p.uploadedFiles, total: p.totalFiles, size: formatBytes(p.uploadedBytes) }) : ''; refs.syncing.hidden = !(live.syncing && p); }
       if (refs.choose) refs.choose.textContent = this.t('choose');
       if (refs.weight) { refs.weight.label = this.t('weight'); refs.weight.setAttribute('aria-label', this.t('weight')); refs.capacity.label = this.t('capacity'); refs.capacity.setAttribute('aria-label', this.t('capacity')); }
       if (refs.enabled) { refs.enabled.setAttribute('aria-label', this.t('enabled') + ': ' + (loc.label || loc.id)); }
@@ -274,12 +288,12 @@ export class SplitStoragePanel extends SurfaceElement {
     this.progress.value = jobPercent(job) / 100; this.progress.setAttribute('aria-label', this.t('job'));
     const unavailable = !this.available(), idle = !running && !this.pending, disabled = this.pending || this.loading;
     this.buttons.cancel.hidden = !running; this.buttons.cancel.disabled = this.pending;
-    for (const key of ['preview', 'save', 'apply', 'verify', 'bringBack', 'addFolder', 'addRegistry', 'addRule']) { const node = this.buttons[key] || this[key + 'Button']; if (node) node.disabled = unavailable || disabled || !idle; }
+    for (const key of ['preview', 'save', 'apply', 'verify', 'bringBack', 'addFolder', 'addRegistry', 'addCheapLfs', 'addRule']) { const node = this.buttons[key] || this[key + 'Button']; if (node) node.disabled = unavailable || disabled || !idle; }
     this.buttons.bringBack.disabled ||= !(this.status.enabled || this.status.locations.some(row => row.id !== 'main' && row.storedParts > 0));
     this.retryButton.disabled = disabled || running;
     const mirrors = this.draft.locations.filter(loc => loc.role === 'mirror');
     this.mirrorEmpty.hidden = mirrors.length > 0;
-    this.addMirrorFolderButton.disabled = this.addMirrorRegistryButton.disabled = unavailable || disabled || !idle;
+    this.addMirrorFolderButton.disabled = this.addMirrorRegistryButton.disabled = this.addMirrorCheapLfsButton.disabled = unavailable || disabled || !idle;
     this.updateMirrorsButton.disabled = unavailable || disabled || !idle || !mirrors.length || typeof this.services.updateMirrors !== 'function';
     this.openMirrorButton.hidden = typeof this.services.openExistingDrive !== 'function';
     this.busyNode.textContent = running ? this.t('busyNote') : '';
@@ -289,10 +303,12 @@ export class SplitStoragePanel extends SurfaceElement {
 
   addFolder() { this.draft.locations.push({ id: newId(), role: 'share', kind: 'folder', label: '', path: '', repository: '', weight: 1, capacityBytes: 0, enabled: true, connected: true, removable: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: '' }); this.afterStructure(); }
   addRegistry() { this.draft.locations.push({ id: newId(), role: 'share', kind: 'registry', label: '', path: '', repository: '', weight: 1, capacityBytes: 0, enabled: true, connected: true, removable: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: '' }); this.afterStructure(); }
+  addCheapLfs() { this.draft.locations.push({ id: newId(), role: 'share', kind: 'cheaplfs', label: '', path: '', repository: '', tag: '', realtime: true, weight: 1, capacityBytes: 0, enabled: true, connected: true, removable: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: '' }); this.afterStructure(); }
   removeLocation(id) { this.draft.locations = this.draft.locations.filter(loc => loc.id !== id); for (const rule of this.draft.rules) if (rule.location === id) rule.location = 'spread'; this.afterStructure(); }
-  addMirror(kind) { this.draft.locations.push({ id: newId(), role: 'mirror', kind, label: '', path: '', repository: '', weight: 1, capacityBytes: 0, enabled: true, connected: true, removable: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: '' }); this.afterStructure(); }
+  addMirror(kind) { this.draft.locations.push({ id: newId(), role: 'mirror', kind, label: '', path: '', repository: '', tag: '', realtime: true, weight: 1, capacityBytes: 0, enabled: true, connected: true, removable: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: '' }); this.afterStructure(); }
   addMirrorFolder() { this.addMirror('folder'); }
   addMirrorRegistry() { this.addMirror('registry'); }
+  addMirrorCheapLfs() { this.addMirror('cheaplfs'); }
   openMirrorDrive() { this.services.openExistingDrive?.(); }
   async updateMirrors() {
     if (this.dirty && !await this.save()) return;
