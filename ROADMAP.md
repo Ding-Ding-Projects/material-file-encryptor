@@ -10,6 +10,24 @@
 - [ ] Drive cards with banners, backup lane, share sliders, tool cards and header actions from the design boards.
 - [ ] Remove the remaining duplicate titles inside feature panels such as Split storage.
 
+## Required features without an inventory row, 2026-12-01
+
+Ten required features had no row in `contracts/feature-delivery.json`. Nothing here is claimed before it is verified in a built app.
+
+- [ ] Reminder "Did you clean the mess yet?" (in progress).
+- [ ] Update coming soon, with detailed progress (in progress).
+- [ ] Quick add beside every Settings pointer (in progress).
+- [ ] Choose the profile folder and the save folder (in progress).
+- [ ] The installer puts the command on PATH (in progress).
+- [ ] Layout matrix for every built surface: a development-mode probe exists, the packaged matrix does not.
+- [ ] First account becomes the owner: not assessed for the hosted file server.
+- [ ] Docked workspaces on the private docking component: blocked, because this repository is public and the component's source is private. Needs an owner decision.
+- [ ] One rich text editor for every rich text box: no rich text box was found in the desktop renderer; the other surfaces are not assessed.
+- [ ] One-command setup for the hosted server: not assessed.
+- [x] Extension action sounds and activity chart built and tested with fakes.
+- [ ] Extension action sounds and chart verified in an installed extension.
+- [ ] Re-assess the inventory's source baseline so new rows and references can be bound; two surface-registry tests were already failing on main because new articles are not registered.
+
 ## Cheap LFS storage location, 2026-12-01
 
 - [x] Cheap LFS (GitHub release files) as a Split storage share or mirror, with a 1.5 GB limit per file enforced before upload and in the planner.
