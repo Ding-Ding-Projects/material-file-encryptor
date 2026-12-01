@@ -9,7 +9,7 @@
 //    most MAX_ANIMATED_NODES nodes. The page forbids inline styles, so layout comes from moments.css and CSSOM.
 //  - Reduced motion, the master motion switch, a disabled kind and the Dramatic moments switch all mean nothing
 //    animates, and the existing plain result is the only result.
-import {renderDriveArt} from '../../../shared/drive-art.js';
+import {driveArt, renderDriveArt} from '../../../shared/drive-art.js';
 import {effectiveKind} from '../../motion/motion-tokens.js';
 
 export const MAX_ANIMATED_NODES = 60;
@@ -70,7 +70,8 @@ export function createMomentStage({
     const origin = originOf(opts.anchor);
     const duration = clamp(values.duration, MIN_MS, MAX_MS);
     const stagger = Math.min(values.stagger, 80);
-    const reach = Math.max(24, values.distance);
+    // Distances grow with the window, so a moment fills a large window and still fits the smallest one.
+    const reach = Math.max(24, Math.round(values.distance * Math.min(origin.width, origin.height) / 360));
     const overlay = el('div', `moment-stage moment-stage--${kind}`);
     overlay.setAttribute('aria-hidden', 'true');
     overlay.dataset.moment = kind;
@@ -84,16 +85,40 @@ export function createMomentStage({
       return animation;
     };
     const failing = kind === 'unlock-refused';
+    const alpha = peak => [{opacity: 0}, {opacity: peak, offset: 0.18}, {opacity: peak, offset: 0.7}, {opacity: 0}];
+    if (opts.driveId) { const [a, b] = driveArt(String(opts.driveId)).hues; overlay.style.setProperty('--moment-hue-a', String(a)); overlay.style.setProperty('--moment-hue-b', String(b)); }
+    const veil = el('span', 'moment-veil');
+    overlay.append(veil);
+    run(veil, alpha(1), {duration, delay: values.delay, easing: 'linear'});
     const stage = el('div', 'moment-stage__origin');
     stage.style.setProperty('left', `${origin.x}px`);
     stage.style.setProperty('top', `${origin.y}px`);
     overlay.append(stage);
+    // A wash in the drive's colours opens or closes behind the picture; a refusal washes in the error colour.
+    const flood = el('span', failing ? 'moment-flood moment-flood--refused' : 'moment-flood');
+    stage.append(flood);
+    const closing = kind === 'lock' || kind === 'delete';
+    run(flood, closing ? [{transform: 'scale(7)', opacity: 0.9}, {transform: 'scale(0)', opacity: 0.9}] : failing ? [{transform: 'scale(0)', opacity: 0.8}, {transform: 'scale(2.4)', opacity: 0.6, offset: 0.4}, {transform: 'scale(2)', opacity: 0}] : [{transform: 'scale(0)', opacity: 0.95}, {transform: 'scale(5)', opacity: 0.9, offset: 0.6}, {transform: 'scale(8)', opacity: 0}], {duration, delay: values.delay});
+    // Three vault dials: they line up when a drive opens, spin shut when it locks, and one slips when it is refused.
+    if (kind === 'unlock' || kind === 'lock' || failing || kind === 'create' || kind === 'restore') for (let i = 0; i < 3; i++) {
+      const dial = el('span', `moment-dial moment-dial--${i}`), turn = (i % 2 ? -1 : 1) * (150 + i * 70);
+      stage.append(dial);
+      run(dial, closing ? [{transform: 'scale(1.5) rotate(0deg)', opacity: 0}, {transform: 'scale(1) rotate(0deg)', opacity: 1, offset: 0.35}, {transform: `scale(1) rotate(${turn}deg)`, opacity: 1, offset: 0.8}, {transform: `scale(.6) rotate(${turn}deg)`, opacity: 0}]
+        : failing ? [{transform: 'rotate(0deg)', opacity: 0}, {transform: `rotate(${i === 1 ? -40 : turn / 3}deg)`, opacity: 1, offset: 0.4}, {transform: `rotate(${i === 1 ? 34 : turn / 3}deg)`, opacity: 1, offset: 0.65}, {transform: `rotate(${i === 1 ? 18 : turn / 3}deg)`, opacity: 0}]
+        : [{transform: `scale(.7) rotate(${turn}deg)`, opacity: 0}, {transform: 'scale(1) rotate(0deg)', opacity: 1, offset: 0.4}, {transform: 'scale(1.06) rotate(0deg)', opacity: 1, offset: 0.55}, {transform: `scale(${2.2 + i * 0.5}) rotate(0deg)`, opacity: 0}], {duration, delay: values.delay + i * stagger});
+    }
+    // Shockwaves mark the instant something really finished.
+    if (kind === 'unlock' || kind === 'create' || kind === 'backup-done' || kind === 'split-done' || kind === 'restore') for (let i = 0; i < 3; i++) {
+      const wave = el('span', 'moment-wave');
+      stage.append(wave);
+      run(wave, [{transform: 'scale(.2)', opacity: 0}, {transform: 'scale(.5)', opacity: 0.9, offset: 0.1}, {transform: `scale(${4 + i})`, opacity: 0}], {duration: duration * 0.6, delay: values.delay + duration * (0.38 + i * 0.08)});
+    }
 
     const wrap = el('div', failing ? 'moment-art moment-art--refused' : 'moment-art');
     if (opts.driveId) { try { wrap.append(renderDriveArt(doc, String(opts.driveId), {animated: false})); } catch { /* the plain disc still plays */ } }
     stage.append(wrap);
 
-    const partCount = kind === 'delete' || kind === 'undo' ? 10 : kind === 'backup-start' ? 10 : 16;
+    const partCount = failing ? 0 : kind === 'delete' || kind === 'undo' ? 10 : kind === 'backup-start' ? 18 : 26;
     const parts = Array.from({length: partCount}, (_, index) => {
       const part = el('span', `moment-part moment-part--${index % 3}`);
       stage.append(part);
@@ -101,13 +126,14 @@ export function createMomentStage({
     });
     const angle = index => (index / partCount) * Math.PI * 2;
     const radial = (index, scale = 1) => ({x: Math.round(Math.cos(angle(index)) * reach * scale), y: Math.round(Math.sin(angle(index)) * reach * scale)});
-    const slot = index => ({x: Math.round((index - (partCount - 1) / 2) * 14), y: Math.round(reach * 0.9)});
+    // Parts settle into rows of tiles, the shape of the file list they become.
+    const columns = 9, slot = index => ({x: Math.round((index % columns - (columns - 1) / 2) * Math.min(64, reach / 3)), y: Math.round(reach * 0.75 + Math.floor(index / columns) * 40)});
     const wait = index => ({delay: values.delay + index * stagger * 0.5});
     const at = p => `translate(${p.x}px, ${p.y}px)`;
 
     switch (kind) {
       case 'unlock':
-        run(wrap, [{clipPath: 'circle(0% at 50% 50%)', opacity: 0.2}, {clipPath: 'circle(75% at 50% 50%)', opacity: 1}], {duration, delay: values.delay});
+        run(wrap, [{clipPath: 'circle(0% at 50% 50%)', transform: 'scale(.6) rotate(-40deg)', opacity: 0.2}, {clipPath: 'circle(75% at 50% 50%)', transform: 'scale(1.12) rotate(4deg)', opacity: 1, offset: 0.45}, {clipPath: 'circle(75% at 50% 50%)', transform: 'scale(1) rotate(0deg)', opacity: 1}], {duration, delay: values.delay});
         parts.forEach((part, i) => run(part, [
           {transform: 'translate(0, 0) scale(0)', opacity: 0},
           {transform: `${at(radial(i))} scale(1)`, opacity: 1, offset: 0.45},
@@ -140,7 +166,7 @@ export function createMomentStage({
       }
       case 'backup-start':
         run(wrap, [{transform: 'scale(1)', opacity: 1}, {transform: 'scale(0.9) translateY(-6px)', opacity: 0.85}], {duration, delay: values.delay});
-        parts.forEach((part, i) => run(part, [{transform: `translate(${(i - partCount / 2) * 6}px, 8px) scale(0.6)`, opacity: 0}, {transform: `translate(${(i - partCount / 2) * 10}px, ${-reach}px) scale(1)`, opacity: 1, offset: 0.7}, {transform: `translate(${(i - partCount / 2) * 12}px, ${-reach * 1.4}px) scale(0)`, opacity: 0}], {duration, ...wait(i)}));
+        parts.forEach((part, i) => run(part, [{transform: `translate(${(i - partCount / 2) * 8}px, 20px) scale(0.4)`, opacity: 0}, {transform: `translate(${(i - partCount / 2) * 18}px, ${Math.round(-reach * 0.9)}px) scale(1.3)`, opacity: 1, offset: 0.65}, {transform: `translate(${Math.round((i - partCount / 2) * 5)}px, ${Math.round(-reach * 1.8)}px) scale(0.2)`, opacity: 0}], {duration, ...wait(i)}));
         break;
       case 'backup-done': {
         const ring = el('span', 'moment-ring'); stage.append(ring);

@@ -5,7 +5,7 @@
 .page-intro{flex:none;padding:16px 24px 12px;border-bottom:1px solid var(--m3-outline-variant);background:var(--m3-surface-low)}
 .page-intro-title{margin:0;font-size:calc(24px*var(--mfe-text-scale,1));line-height:1.3;font-weight:500;letter-spacing:0;color:var(--m3-on-surface);overflow-wrap:anywhere}
 .page-intro-purpose{margin:2px 0 0;font-size:calc(14px*var(--mfe-text-scale,1));line-height:1.4;color:var(--m3-on-surface-variant)}
-.page-intro.is-entering>*{animation:page-intro-enter 220ms cubic-bezier(.2,0,0,1) both}
+.page-intro.is-entering>*{animation:page-intro-enter var(--motion-page-duration,220ms) var(--motion-page-easing) both}
 .page-intro.is-entering>.page-intro-purpose{animation-delay:40ms}
 @keyframes page-intro-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.page-intro.is-entering>*{animation:none}}

@@ -21,12 +21,12 @@ export const MOTION_KINDS = Object.freeze([
   {id: 'unlock', name: 'Unlock burst', yue: '解鎖爆發', duration: 900, delay: 0, stagger: 40, easing: 'emphasized', distance: 8, scale: 3},
   {id: 'takeover', name: 'Installation takeover', yue: '安裝全螢幕提示', duration: 640, delay: 0, stagger: 60, easing: 'emphasized', distance: 32, scale: 0.9},
   // Dramatic moments: the action stage that plays short animations for real actions (group "moments").
-  {id: 'moment-unlock', group: 'moments', name: 'Unlock stage', yue: '解鎖舞台', duration: 1200, delay: 0, stagger: 40, easing: 'emphasized', distance: 120, scale: 1},
-  {id: 'moment-lock', group: 'moments', name: 'Lock stage', yue: '上鎖舞台', duration: 1000, delay: 0, stagger: 30, easing: 'emphasized', distance: 110, scale: 1},
-  {id: 'moment-create', group: 'moments', name: 'Create stage', yue: '建立舞台', duration: 1300, delay: 0, stagger: 40, easing: 'spring', distance: 100, scale: 0.6},
-  {id: 'moment-backup', group: 'moments', name: 'Backup stage', yue: '備份舞台', duration: 900, delay: 0, stagger: 25, easing: 'emphasized', distance: 120, scale: 1},
-  {id: 'moment-restore', group: 'moments', name: 'Restore stage', yue: '還原舞台', duration: 1100, delay: 0, stagger: 30, easing: 'emphasized', distance: 110, scale: 1},
-  {id: 'moment-delete', group: 'moments', name: 'Delete stage', yue: '刪除舞台', duration: 800, delay: 0, stagger: 25, easing: 'emphasized', distance: 140, scale: 0.2},
+  {id: 'moment-unlock', group: 'moments', name: 'Unlock stage', yue: '解鎖舞台', duration: 1900, delay: 0, stagger: 40, easing: 'emphasized', distance: 120, scale: 1},
+  {id: 'moment-lock', group: 'moments', name: 'Lock stage', yue: '上鎖舞台', duration: 1500, delay: 0, stagger: 30, easing: 'emphasized', distance: 110, scale: 1},
+  {id: 'moment-create', group: 'moments', name: 'Create stage', yue: '建立舞台', duration: 1900, delay: 0, stagger: 40, easing: 'spring', distance: 100, scale: 0.6},
+  {id: 'moment-backup', group: 'moments', name: 'Backup stage', yue: '備份舞台', duration: 1500, delay: 0, stagger: 25, easing: 'emphasized', distance: 120, scale: 1},
+  {id: 'moment-restore', group: 'moments', name: 'Restore stage', yue: '還原舞台', duration: 1600, delay: 0, stagger: 30, easing: 'emphasized', distance: 110, scale: 1},
+  {id: 'moment-delete', group: 'moments', name: 'Delete stage', yue: '刪除舞台', duration: 1100, delay: 0, stagger: 25, easing: 'emphasized', distance: 140, scale: 0.2},
   {id: 'moment-alarm', group: 'moments', name: 'Alarm stage', yue: '警報舞台', duration: 480, delay: 0, stagger: 0, easing: 'standard', distance: 10, scale: 1}
 ]);
 

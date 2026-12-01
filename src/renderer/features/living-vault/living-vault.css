@@ -1,7 +1,7 @@
 /* Living vault. Loaded last. Expressive Material shapes and springs, a picture for every drive, drawn empty scenes.
    Everything that moves reads the motion tokens and stops with them; every still state is complete on its own. */
 :root{
-  --lv-spring:cubic-bezier(.34,1.56,.64,1);--lv-emphasized:cubic-bezier(.05,.7,.1,1);
+  --lv-spring:cubic-bezier(.34,1.56,.64,1);--lv-emphasized:cubic-bezier(.05,.7,.1,1);--lv-calm:cubic-bezier(.45,.05,.55,.95);
   --lv-fast:180ms;--lv-medium:320ms;--lv-slow:620ms;
   --lv-hue-a:var(--drive-hue-a,160);--lv-hue-b:var(--drive-hue-b,210);
   --lv-ground:oklch(.90 .05 var(--lv-hue-a));--lv-tone-0:oklch(.66 .13 var(--lv-hue-a));--lv-tone-1:oklch(.50 .13 var(--lv-hue-b));
@@ -55,7 +55,7 @@ md-filled-button{--md-filled-button-container-shape:18px}md-filled-button:hover{
 .home-panel-head{min-height:52px;padding:0 20px;border:0}.home-panel-head h2{font-size:16px;font-weight:600}
 .home-drive-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px;list-style:none;margin:0;padding:0}
 .home-drive-card{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:28px;overflow:hidden;background:var(--m3-surface-container);transition:border-radius var(--lv-medium) var(--lv-spring),transform var(--lv-medium) var(--lv-spring)}
-.home-drive-card:is(:hover,:focus-within){border-radius:36px 36px 20px 20px;transform:translateY(-4px)}
+.home-drive-card:hover,.home-drive-card:focus-within{border-radius:36px 36px 20px 20px;transform:translateY(-4px)}
 .home-drive-banner{height:132px;overflow:hidden;background:var(--m3-surface-high)}
 .home-drive-banner>*{width:100%;height:100%;object-fit:cover;transition:transform 700ms var(--lv-emphasized),filter var(--lv-slow) linear}
 .home-drive-card:is(:hover,:focus-within) .home-drive-banner>*{transform:scale(1.07) rotate(.6deg)}
@@ -98,9 +98,9 @@ md-filled-button{--md-filled-button-container-shape:18px}md-filled-button:hover{
 .drive-art.is-drawing .art-shape:not(.art-fill),.empty-scene :is(.scene-draw,.scene-line){stroke-dasharray:1;animation:lv-draw 900ms var(--lv-emphasized) both}
 .drive-art.is-drawing .art-fill{animation:lv-bloom 620ms linear both}
 .drive-art.is-drawing [data-step="1"],.drive-art.is-drawing [data-step="2"]{animation-delay:70ms}.drive-art.is-drawing [data-step="3"],.drive-art.is-drawing [data-step="4"]{animation-delay:140ms}.drive-art.is-drawing [data-step="5"],.drive-art.is-drawing [data-step="6"]{animation-delay:210ms}.drive-art.is-drawing :is([data-step="7"],[data-step="8"],[data-step="9"],[data-step="10"],[data-step="11"]){animation-delay:280ms}
-.empty-scene .scene-float{animation:lv-float 4.2s ease-in-out infinite}
-.empty-scene .scene-spark{animation:lv-twinkle 3s ease-in-out infinite}
-.page-intro-drift{animation:lv-drift 22s ease-in-out infinite}.page-intro-drift+.page-intro-drift{animation-duration:28s;animation-direction:reverse}
+.empty-scene .scene-float{animation:lv-float 4.2s var(--lv-calm) infinite}
+.empty-scene .scene-spark{animation:lv-twinkle 3s var(--lv-calm) infinite}
+.page-intro-drift{animation:lv-drift 22s var(--lv-calm) infinite}.page-intro-drift+.page-intro-drift{animation-duration:28s;animation-direction:reverse}
 .home-drive-card{animation:lv-rise var(--motion-card-duration) var(--lv-spring) both}
 .home-drive-card:nth-child(2){animation-delay:70ms}.home-drive-card:nth-child(3){animation-delay:140ms}.home-drive-card:nth-child(n+4){animation-delay:210ms}
 .page-intro.is-entering .page-intro-art{animation:lv-bloom 620ms linear both}
@@ -122,6 +122,7 @@ md-filled-button{--md-filled-button-container-shape:18px}md-filled-button:hover{
 .home-panel .home-scene-row{display:flex;align-items:center;gap:20px;padding:4px 20px 20px}.home-scene-row .empty-scene{width:132px;flex:none}.home-scene-row p{margin:0;color:var(--m3-on-surface-variant)}
 .hub-btn{transition:transform var(--lv-fast) var(--lv-spring),border-radius var(--lv-medium) var(--lv-spring)}
 .hub-btn:hover{border-radius:16px}.hub-btn:active{transform:scale(.95)}
+.local-tools-row td.name{transition:color var(--lv-fast) linear}
 .local-tools-row:hover td.name{color:var(--m3-primary)}
 :root[data-max560] .local-tools-row{border-radius:20px;border:0;background:var(--m3-surface-container);transition:border-radius var(--lv-medium) var(--lv-spring)}
 :root[data-max560] .local-tools-row[aria-selected=true]{border-radius:28px;box-shadow:none;background:var(--m3-secondary-container)}
