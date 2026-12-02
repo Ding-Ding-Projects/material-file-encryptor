@@ -8,6 +8,21 @@ const STEP_CHIPS = Object.freeze({welcome: 'Welcome', look: 'Look and language',
 const ONBOARDING_BUTTON_ICONS = Object.freeze({check: 'refresh', install: 'download', 'create-drive': 'add', 'unlock-drive': 'lock_open', back: 'back', 'skip-step': 'next', finish: 'check', next: 'next', 'save-close': 'save', 'skip-setup': 'close', restart: 'restore'});
 const STEP_ICONS = Object.freeze({welcome: 'info', look: 'palette', requirements: 'check', drive: 'drive', browser: 'link', done: 'check'});
 const STATE_LABELS = Object.freeze({current: 'Current', done: 'Done', skipped: 'Skipped', pending: 'Not started'});
+const SVG = 'http://www.w3.org/2000/svg';
+const WAVE_PATH = 'M2 7 Q 12 1 22 7 T 42 7 T 62 7 T 82 7 T 102 7 T 122 7 T 142 7 T 162 7 T 182 7 T 202 7 T 222 7 T 242 7 T 262 7 T 282 7 T 302 7 T 322 7 T 342 7 T 362 7 T 382 7';
+const svgNode = (doc, tag, attrs = {}, children = []) => {
+  const node = typeof doc.createElementNS === 'function' ? doc.createElementNS(SVG, tag) : doc.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+  node.append(...children);
+  return node;
+};
+/** Motion is allowed unless the person, the platform or low stimulation asked for stillness. */
+const motionAllowed = doc => {
+  const root = doc.documentElement, view = doc.defaultView;
+  if (!root || !view || typeof view.matchMedia !== 'function') return false;
+  if (['off', 'reduced'].includes(root.dataset?.motion) || root.dataset?.lowStimulation === 'true') return false;
+  try { return !view.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+};
 
 /**
  * The setup guide view. Every action is a real one and goes through the session's services; the view only
@@ -32,7 +47,7 @@ export function mountOnboarding(host, {session, translate = value => value, subs
   const fill = (source, values) => t(source).replace(/\{(\w+)\}/g, (match, key) => Object.hasOwn(values, key) ? String(values[key]) : match);
 
   const draft = {driveName: session.progress.choices.driveName || '', storageDir: '', cacheDir: ''};
-  let disposed = false, lastStep = null, direction = 'none', pairing = null, focusKey = null;
+  let disposed = false, lastStep = null, direction = 'none', pairing = null, focusKey = null, lastFraction = null;
   // Listeners belong to the nodes of one render and are removed before the next render replaces them.
   const listeners = [];
   let browserResult = null;
@@ -87,8 +102,21 @@ export function mountOnboarding(host, {session, translate = value => value, subs
     return row;
   }
 
+  // A drawn lock on a soft tile with a few dots drifting around it. Decorative only: the words carry the meaning.
+  const welcomeArt = () => {
+    const dot = (cx, cy, r, i) => svgNode(doc, 'circle', {cx, cy, r, class: 'onboarding-dot', 'data-i': i});
+    return svgNode(doc, 'svg', {class: 'onboarding-art', viewBox: '0 0 280 140', 'aria-hidden': 'true', focusable: 'false'}, [
+      dot(60, 96, 6, 0), dot(86, 36, 9, 1), dot(206, 28, 7, 2), dot(236, 100, 12, 3), dot(30, 50, 5, 4),
+      svgNode(doc, 'rect', {class: 'onboarding-tile', x: 84, y: 22, width: 112, height: 80, rx: 28}),
+      svgNode(doc, 'path', {class: 'onboarding-shackle', d: 'M120 58 V50 a20 20 0 0 1 40 0 V58', pathLength: 1}),
+      svgNode(doc, 'rect', {class: 'onboarding-body', x: 112, y: 56, width: 56, height: 36, rx: 12}),
+      svgNode(doc, 'circle', {class: 'onboarding-keyhole', cx: 140, cy: 72, r: 5})
+    ]);
+  };
+
   const builders = {
     welcome(panel) {
+      panel.append(welcomeArt());
       panel.append(paragraph('This short guide sets the app up in a few steps. Each step does a real setup action and shows its result.'));
       panel.append(paragraph('Every step except the first and the last can be skipped. Your progress is saved, and you can return at any time from Help or the command palette.'));
       const list = make('ol', {class: 'onboarding-overview'});
@@ -176,7 +204,15 @@ export function mountOnboarding(host, {session, translate = value => value, subs
     const progress = control('progress', {}, [], doc);
     progress.max = 1; progress.value = index / (total - 1);
     progress.setAttribute('aria-label', t('Setup progress'));
-    header.append(progress, make('p', {class: 'onboarding-count', text: fill('Step {n} of {total}', {n: index + 1, total})}));
+    // The bar is drawn as a wave that fills as the steps are finished. The real progress control stays beside it for assistive technology.
+    const fraction = Math.max(0, Math.min(1, progress.value));
+    const waveFill = svgNode(doc, 'path', {class: 'onboarding-wave-fill', d: WAVE_PATH, pathLength: 1, 'stroke-dasharray': `${fraction} 2`, 'stroke-opacity': fraction > 0 ? 1 : 0});
+    const wave = svgNode(doc, 'svg', {class: 'onboarding-wave', viewBox: '0 0 384 14', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false'}, [svgNode(doc, 'path', {class: 'onboarding-wave-track', d: WAVE_PATH, pathLength: 1}), waveFill]);
+    if (lastFraction !== null && lastFraction !== fraction && motionAllowed(doc) && typeof waveFill.animate === 'function') {
+      try { waveFill.animate([{strokeDasharray: `${lastFraction} 2`, strokeOpacity: 1}, {strokeDasharray: `${fraction} 2`, strokeOpacity: 1}], {duration: 520, easing: doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--motion-tab-easing').trim() || 'ease-out'}); } catch { /* the bar is already at its final length */ }
+    }
+    lastFraction = fraction;
+    header.append(wave, progress, make('p', {class: 'onboarding-count', text: fill('Step {n} of {total}', {n: index + 1, total})}));
     const chips = make('ol', {class: 'onboarding-steps', 'aria-label': t('Setup steps')});
     for (const step of session.steps()) {
       const chip = withIcon(control('button', {text: t(STEP_CHIPS[step.id]), class: 'onboarding-step-chip'}, [], doc), STEP_ICONS[step.id] || 'check');
@@ -188,16 +224,17 @@ export function mountOnboarding(host, {session, translate = value => value, subs
       listen(chip, 'click', () => { session.goTo(step.id); });
       chips.append(make('li', {}, [chip]));
     }
-    header.append(chips);
-    root.append(header);
+    const rail = make('aside', {class: 'onboarding-rail'}, [chips]);
+    const main = make('div', {class: 'onboarding-main'}, [header]);
+    root.append(rail, main);
 
     const panel = make('div', {class: 'onboarding-panel', dataset: {direction, step: stepId}});
     builders[stepId](panel);
     panel.append(busyNote());
-    root.append(panel);
+    main.append(panel);
 
-    root.append(make('p', {class: 'onboarding-persistence', role: 'status', text: session.loadState === 'invalid' ? t('Saved progress was not usable, so the guide started again.') : session.persistence === 'saved' ? t('Your progress is saved on this device.') : t('Progress cannot be saved on this device, so it is lost when the app closes.')}));
-    root.append(make('p', {class: 'onboarding-help', text: t('Alt+Left goes back and Alt+Right goes forward.')}));
+    main.append(make('p', {class: 'onboarding-persistence', role: 'status', text: session.loadState === 'invalid' ? t('Saved progress was not usable, so the guide started again.') : session.persistence === 'saved' ? t('Your progress is saved on this device.') : t('Progress cannot be saved on this device, so it is lost when the app closes.')}));
+    main.append(make('p', {class: 'onboarding-help', text: t('Alt+Left goes back and Alt+Right goes forward.')}));
 
     const footer = make('footer', {class: 'onboarding-actions'});
     footer.append(button('back', 'Back', 'outlined', () => { session.back(); }, {disabled: !session.canGoBack()}));
@@ -207,7 +244,7 @@ export function mountOnboarding(host, {session, translate = value => value, subs
     footer.append(button('save-close', 'Save and close', '', () => { session.saveAndClose(); }));
     footer.append(button('skip-setup', 'Skip setup', '', () => { session.dismiss(); }, {hidden: stepId === 'done'}));
     footer.append(button('restart', 'Start over', '', () => { session.restart(); direction = 'none'; }, {hidden: stepId !== 'done'}));
-    root.append(footer);
+    main.append(footer);
 
     if (lastStep !== stepId) { title.focus?.(); }
     else if (focusKey) { const again = findByKey(root, focusKey); again?.focus?.(); }

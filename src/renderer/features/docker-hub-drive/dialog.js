@@ -7,6 +7,7 @@ let infoIconFactory = createInfoIconController;
 export const setInfoIconFactory = factory => { infoIconFactory = factory; };
 import { HUB_DRIVE_INFO_ICON_INVENTORY } from '../../../shared/local-ux/info-icon-docker-hub-drive.js';
 import { HUB_DRIVE_COPY } from './copy.js';
+import { renderDriveArt } from '../../../shared/drive-art.js';
 import './picker.js';
 import { withKeyIcon } from '../../icons.js';
 import { runCreateFlow, runOpenFlow, validateNewDrive, validateOpenDrive, suggestedRepository, errorKey, unlockFailure, normalizeDriveName, formatBytes, formatTime, fill, CREATE_STEPS, OPEN_STEPS, RESTORE_PHASES, restoreView, formatCount, formatDuration } from './model.js';
@@ -15,8 +16,8 @@ const PHASE_KEYS = Object.freeze({ reading: 'phaseReading', downloading: 'phaseD
 const KIND_KEYS = Object.freeze({ parts: 'kindParts', commits: 'kindCommits', activity: 'kindActivity', description: 'kindDescription' });
 
 const STYLE = `
-dialog,mfe-dialog{--md-dialog-container-shape:20px}
-.frame{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0;min-width:min(900px,92vw);max-width:96vw;min-height:520px}
+dialog,mfe-dialog{--md-dialog-container-shape:32px;--md-dialog-container-color:var(--m3-surface-high,var(--md-sys-color-surface-container-high))}
+.frame{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;min-width:min(900px,92vw);max-width:96vw;min-height:520px}
 .frame.direct{grid-template-columns:minmax(0,1fr);min-width:min(640px,92vw);min-height:0}
 .steps{margin:0;padding:12px 8px;list-style:none;display:flex;flex-direction:column;gap:4px;background:var(--md-sys-color-surface-container-low,#f7f8fb);border-radius:14px}
 .steps li{padding:10px 12px;border-radius:10px;color:var(--md-sys-color-on-surface-variant,#4a4c5c)}
@@ -65,6 +66,47 @@ md-list-item.snap[aria-pressed=true]{border-color:var(--md-sys-color-primary,#4b
 details{border:1px solid var(--md-sys-color-outline-variant,#c6c8d8);border-radius:12px;padding:10px 12px}
 summary{cursor:pointer;font-weight:600;min-height:32px}
 @media(max-width:700px){.frame{grid-template-columns:minmax(0,1fr);min-width:0}.steps{flex-direction:row;overflow:auto}}
+
+.rail{display:grid;gap:12px;align-content:start;min-width:0}
+.steps{counter-reset:step;padding:0;background:transparent;gap:6px}
+.steps li{counter-increment:step;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:24px;background:var(--m3-surface-container,#232825);transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out),background-color var(--lv-fast,180ms) var(--lv-emphasized,ease-out)}
+.steps li::before{content:counter(step);flex:none;display:grid;place-items:center;inline-size:28px;block-size:28px;border-radius:50%;background:var(--m3-surface-highest,#383d3a);font-weight:700;font-size:13px;transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out),background-color var(--lv-fast,180ms) var(--lv-emphasized,ease-out)}
+.steps li:hover{border-radius:14px 30px 14px 30px}
+.steps li[aria-current=step]{background:var(--m3-primary-container,#00513a);color:var(--m3-on-primary-container,#b4f1d4)}
+.steps li[aria-current=step]::before{background:var(--m3-primary,#7fd8a8);color:var(--m3-on-primary,#00391f);border-radius:10px}
+.steps li[data-done=true]::before{content:"\\2713";background:var(--m3-tertiary-container,#254b3b);color:var(--m3-on-tertiary-container,#c8ecd9)}
+.head{flex-wrap:wrap}
+.head h2{flex:1 1 200px;min-width:0;font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.005em}
+.body{grid-template-columns:minmax(0,1fr)}
+.steps{scrollbar-width:thin}
+.body md-outlined-button,.body md-filled-button{max-width:100%;height:auto;min-height:40px;white-space:normal;text-wrap:wrap;--md-outlined-button-container-height:auto;--md-filled-button-container-height:auto}
+.pill{border-radius:14px}
+md-list-item.choice{border:0;border-radius:24px;background:var(--m3-surface-container,#232825);box-shadow:inset 0 0 0 2px transparent;transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out),box-shadow var(--lv-fast,180ms) var(--lv-emphasized,ease-out),transform var(--lv-fast,180ms) var(--lv-spring,ease-out)}
+md-list-item.choice:hover{border-radius:14px 34px 14px 34px;transform:translateY(-3px)}
+md-list-item.choice:active{transform:scale(.97)}
+md-list-item.choice[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--m3-primary,#7fd8a8)}
+md-list-item.snap{border:0;border-radius:18px;background:var(--m3-surface-container,#232825)}
+md-list-item.snap[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--m3-primary,#7fd8a8)}
+.ok,.warn,.note,.bad,.stat,.tasks li{border-radius:18px}
+.body>*{animation:rise var(--motion-list-duration,300ms) var(--lv-spring,ease-out) calc(var(--i,0) * var(--motion-list-stagger,40ms)) both}
+.body>:nth-child(1){--i:0}.body>:nth-child(2){--i:1}.body>:nth-child(3){--i:2}.body>:nth-child(4){--i:3}.body>:nth-child(n+5){--i:4}
+@keyframes rise{from{opacity:0;transform:translateY(var(--motion-list-distance,12px))}to{opacity:1;transform:none}}
+.making{display:grid;gap:10px;padding:14px;border-radius:28px;background:var(--m3-surface-container,#232825)}
+.making[hidden]{display:none}
+.making h3{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--m3-on-surface-variant,#bfc9c2)}
+.making-name{display:flex;align-items:center;gap:12px;min-width:0}
+.making-name b{font-size:16px;overflow-wrap:anywhere}
+.making-art{flex:none;inline-size:64px;block-size:64px;border-radius:22px;overflow:hidden;transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out)}
+.making:hover .making-art{border-radius:50%}
+.making dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:13px}
+.making dt{color:var(--m3-on-surface-variant,#bfc9c2)}.making dd{margin:0;text-align:end;overflow-wrap:anywhere}
+.making .caption{font-size:12px;color:var(--m3-on-surface-variant,#bfc9c2)}
+.drive-art{--a-ground:oklch(.90 .05 var(--art-hue-a));--a-0:oklch(.66 .13 var(--art-hue-a));--a-1:oklch(.50 .13 var(--art-hue-b));display:block;inline-size:100%;block-size:100%}
+:host-context([data-theme=dark]) .drive-art{--a-ground:oklch(.30 .055 var(--art-hue-a));--a-0:oklch(.62 .12 var(--art-hue-a));--a-1:oklch(.78 .12 var(--art-hue-b))}
+.art-ground{fill:var(--a-ground)}.art-shape{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.art-tone-0{stroke:var(--a-0)}.art-tone-1{stroke:var(--a-1)}.art-fill.art-tone-0{fill:var(--a-0);stroke:none}.art-fill.art-tone-1{fill:var(--a-1);stroke:none}
+@media(max-width:700px){.rail{gap:8px}.making{display:none}}
+:host-context([data-motion=off]) *,:host-context([data-low-stimulation=true]) *{animation:none!important;transition:none!important}
 :host-context([data-motion=reduced]) *,:host-context([data-low-stimulation=true]) *{animation:none!important;transition:none!important}`;
 
 const DRIVE_LETTERS = 'DEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -164,14 +206,30 @@ export class HubDriveDialog extends SurfaceElement {
   }
   field(id, label, value, onInput, props = {}) { const node = element('input', { id, label, value, ...props }); node.addEventListener('input', () => onInput(node.value)); return element('div', { class: 'with-info' }, [node]); }
   button(text, onClick, { filled = false, disabled = false } = {}) { const node = element(filled ? 'md-filled-button' : 'md-outlined-button', { text }); node.disabled = disabled; withKeyIcon(node, text, key => this.t(key)); node.addEventListener('click', () => { if (!node.disabled) onClick(); }); return node; }
+  /** A preview of the drive being made. The real picture is drawn once the drive exists, so this is labelled as a preview. */
+  makingCard() {
+    const shown = this.mode === 'create' && !this.direct;
+    const name = String(this.draft.driveName || '').trim();
+    // The picture is decoration; a host without SVG support simply shows the card without it.
+    let art = null;
+    try { art = renderDriveArt(document, name || 'new drive', { animated: false }); } catch { art = null; }
+    const place = this.where === 'pc' ? this.t('makingPc') : this.t('makingHub');
+    return element('aside', { class: 'making', hidden: !shown, 'aria-label': this.t('makingTitle') }, [
+      element('h3', { text: this.t('makingTitle') }),
+      element('div', { class: 'making-name' }, [element('span', { class: 'making-art' }, art ? [art] : []), element('b', { text: name || this.t('makingPlaceholder') })]),
+      element('dl', {}, [element('dt', { text: this.t('makingPlace') }), element('dd', { text: place }), element('dt', { text: this.t('makingEncryption') }), element('dd', { text: 'AES-GCM' })]),
+      element('p', { class: 'caption', text: this.t('makingCaption') })
+    ]);
+  }
   render() {
     const items = this.steps(), at = this.stageIndex();
     const title = this.t(this.mode === 'open' ? 'openTitle' : 'createTitle');
     const close = element('md-icon-button', { 'aria-label': this.t('close'), text: '×' }); close.addEventListener('click', () => { if (!this.running) this.close(); });
     const head = element('div', { class: 'head' }, [element('h2', { id: 'hub-drive-title', text: title }), element('span', { class: 'pill', text: this.t('stepCount', { n: at + 1, total: items.length }) }), close]);
-    const list = element('ol', { class: 'steps', hidden: this.direct === true, 'aria-label': title }, items.map(([key, label], index) => element('li', { 'aria-current': index === at ? 'step' : 'false', 'data-done': String(index < at), text: `${index + 1} ${this.t(label)}` })));
+    const list = element('ol', { class: 'steps', hidden: this.direct === true, 'aria-label': title }, items.map(([key, label], index) => element('li', { 'aria-current': index === at ? 'step' : 'false', 'data-done': String(index < at), 'aria-label': `${index + 1}. ${this.t(label)}`, text: this.t(label) })));
     const body = element('div', { class: 'body' }, this[`stage_${this.stage}`]?.() ?? []);
-    this.dialog.replaceChildren(element('div', {}, [head, element('div', { class: this.direct ? 'frame direct' : 'frame' }, [list, body])]));
+    const rail = element('div', { class: 'rail' }, [list, this.makingCard()]);
+    this.dialog.replaceChildren(element('div', {}, [head, element('div', { class: this.direct ? 'frame direct' : 'frame' }, [rail, body])]));
     // A new step starts at its top, whatever the previous step was scrolled to.
     if (this.lastStage !== this.stage) { this.lastStage = this.stage; const scroller = this.shadowRoot.querySelector?.('.body'); if (scroller) scroller.scrollTop = 0; }
   }
