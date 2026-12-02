@@ -25,7 +25,8 @@ const ALLOW = [
   ['local-tools/index.js', "el('button', {type: 'button', role: 'radio'", 'Compact 26 px segmented "Group by" radio choice (Category / Name); it is a selection state, not an action, and an icon would break the segmented layout.'],
   ['local-tools/index.js', "el('button', {type: 'button', class: 'tool-open'", 'Whole-card control: its drawn tool glyph and its name are the content, and the glyph is its icon.'],
   ['screen-recording/index.js', "el('button', { type: 'button', class: 'toolbox-card'", 'Source picker card whose content is a live thumbnail plus its name; the thumbnail is its icon.'],
-  ['personalization/motion-profiles.js', "el('button', 'motion-profiles-kind')", 'Row in the list of animated element kinds; a selectable list item, not an action button.']
+  ['personalization/motion-profiles.js', "el('button', 'motion-profiles-kind')", 'Row in the list of animated element kinds; a selectable list item, not an action button.'],
+  ['personalization/index.js', "node('button','',{type:'button',class:'local-ux-swatch'", 'Accent colour swatch: the colour itself is the content and the label, and an icon would hide the colour; it is a selection chip with the hex value as its accessible name.']
 ];
 
 function walk(dir) {

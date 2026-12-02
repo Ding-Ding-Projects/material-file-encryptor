@@ -61,3 +61,51 @@ test('the folder move drawing is decoration only', () => {
   assert.match(folders, /'aria-hidden': 'true'/);
   assert.match(folders, /moveArt\(\)/);
 });
+
+const personalization = read('src/renderer/features/personalization/index.js');
+const motionProfiles = read('src/renderer/features/personalization/motion-profiles.js');
+const access = read('src/renderer/features/access/index.js');
+const wrap = read('src/renderer/features/settings-layout/tab-wrap.js');
+
+test('the settings search and Quick add button are one header action that the page header claims', () => {
+  assert.match(layout, /class: 'settings-header-tools', 'data-header-action': ''/);
+  assert.match(layout, /if \(search\) tools\.append\(search\)/);
+  assert.match(layout, /settings-quick-add-open/);
+  assert.match(layout, /mfe:header-action/);
+});
+
+test('rows that point elsewhere get an Open button and an inline add form that calls the existing actions', () => {
+  for (const id of ['settings-locations', 'settings-datafolders', 'settings-voices']) assert.ok(layout.includes(`id: '${id}'`), id);
+  for (const method of ['addFolder', 'addRegistry', 'addCheapLfs']) assert.ok(layout.includes(`'${method}'`), method);
+  assert.match(layout, /foldersService\.dataFoldersChoose/);
+  assert.match(layout, /foldersService\.dataFoldersSet/);
+});
+
+test('the easing curve has two draggable handles with keyboard nudging bound to the real setting', () => {
+  assert.match(motionProfiles, /curve-knob/);
+  for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) assert.ok(motionProfiles.includes(key), key);
+  assert.match(motionProfiles, /setPointerCapture/);
+  assert.match(motionProfiles, /controller\.setKind\(selected, \{easing: validateEasing/);
+});
+
+test('the appearance tab is split into the Colour and density, Type and Name and logo cards', () => {
+  for (const title of ["section('Colour and density')", "section('Type')", "section('Name and logo')", 'local-ux-swatches']) assert.ok(personalization.includes(title), title);
+});
+
+test('tab strips wrap through a constructed style sheet and are used by Personalization and Local access', () => {
+  assert.match(wrap, /new CSSStyleSheet/);
+  assert.match(personalization, /wrapTabs\(tabs\)/);
+  assert.match(read('src/renderer/features/access/surface.js'), /wrapTabs\(tabs\)/);
+});
+
+test('Local access has the side card and Updates shows this installation with the real last check', () => {
+  assert.match(access, /access-side/);
+  assert.match(updates, /s\.checkedAt/);
+  assert.match(updates, /class:'install'/);
+});
+
+test('the folder move card reads the real pending status and offers the cancel action', () => {
+  assert.match(folders, /function moveCard\(info\)/);
+  assert.match(folders, /info\.pending\?\.to/);
+  assert.match(folders, /dataFoldersCancelPending/);
+});

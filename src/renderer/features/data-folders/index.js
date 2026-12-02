@@ -83,6 +83,24 @@ export function mountDataFolders(section, {service = {}, getLanguage = () => 'en
     return svg;
   }
 
+  // The move as the real status reports it: where from and to, a bar, and the way to cancel. A determinate bar needs
+  // status.profile.moving ({files, totalFiles}); the main process only reports a pending move today, so until it
+  // reports counts the bar stays indeterminate and says the move happens when the application restarts.
+  function moveCard(info) {
+    const from = info.current || '-', to = info.pending?.to || info.moving?.to || '-';
+    const moving = info.moving && Number.isFinite(info.moving.files) && Number.isFinite(info.moving.totalFiles) && info.moving.totalFiles > 0 ? info.moving : null;
+    const bar = el('md-linear-progress', {'aria-label': L('Folder move progress'), id: 'settings-folders-profile-progress'});
+    if (moving) bar.value = moving.files / moving.totalFiles; else bar.indeterminate = true;
+    const line = moving ? L('{done} of {total} files').replaceAll('{done}', moving.files).replaceAll('{total}', moving.totalFiles) : L('Waiting for restart: {path}').replaceAll('{path}', to);
+    const cancel = button('md-outlined-button', L('Cancel the pending change'), 'settings-folders-profile-cancel-pending', async () => { try { await service.dataFoldersCancelPending(); } catch { /* shown by the next refresh */ } await refresh(); });
+    return el('div', {class: 'folder-move-card', role: 'group', 'aria-label': L('Profile folder move')}, [
+      el('div', {class: 'folder-move-paths'}, [el('div', {}, [el('span', {class: 'setting-description', text: L('Now')}), el('code', {class: 'setting-value', text: from})]), moveArt(), el('div', {}, [el('span', {class: 'setting-description', text: L('New place')}), el('code', {class: 'setting-value', text: to})])]),
+      el('div', {class: 'folder-move-bar'}, [bar, cancel]),
+      el('p', {class: 'setting-description', role: 'status', text: line}),
+      el('p', {class: 'setting-description', text: L('The change is saved. Restart the application to apply it: the data is copied and checked before the new folder is used, and the old folder stays live if anything goes wrong.')}),
+      el('div', {class: 'setting-inline'}, [button('md-text-button', L('Quit now'), 'settings-folders-profile-quit', () => void service.quit?.())])]);
+  }
+
   function folderRow(which, label, description) {
     const info = status?.[which];
     const current = el('code', {class: 'setting-value', id: `settings-folders-${which}-current`, text: info?.current || '-'});
@@ -97,12 +115,7 @@ export function mountDataFolders(section, {service = {}, getLanguage = () => 'en
       if (which === 'save' ? info?.custom : true) parts.push(modeSelect(which));
       parts.push(el('div', {class: 'setting-inline'}, [button('md-filled-button', L('Apply'), `settings-folders-${which}-apply`, () => void apply(which)), button('md-text-button', L('Cancel'), `settings-folders-${which}-cancel`, () => { draft[which] = null; render(); })]));
     }
-    if (which === 'profile' && info?.pending) {
-      parts.push(el('p', {class: 'setting-description', role: 'status', text: L('Waiting for restart: {path}').replaceAll('{path}', info.pending.to)}),
-        el('p', {class: 'setting-description', text: L('The change is saved. Restart the application to apply it: the data is copied and checked before the new folder is used, and the old folder stays live if anything goes wrong.')}),
-        el('div', {class: 'setting-inline'}, [button('md-outlined-button', L('Cancel the pending change'), 'settings-folders-profile-cancel-pending', async () => { try { await service.dataFoldersCancelPending(); } catch { /* shown by the next refresh */ } await refresh(); }),
-          button('md-text-button', L('Quit now'), 'settings-folders-profile-quit', () => void service.quit?.())]));
-    }
+    if (which === 'profile' && (info?.pending || info?.moving)) parts.push(moveCard(info));
     parts.push(live(which));
     return row(label, description, el('div', {class: 'setting-stack'}, parts));
   }
