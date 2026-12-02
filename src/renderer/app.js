@@ -53,7 +53,7 @@ import {createHistorySelection} from './features/shell/history-selection.js';
 import {createPrivateHistory} from '../shared/local-ux/history.js';
 import {requestSuperConfirmation,confirmDestructiveAction} from '../shared/surface/workflow-confirm.js';
 import { createPrivateWordingView } from '../shared/surface/private-wording-view.js';
-import { operationNotification } from './operation-notifications.js';
+import { operationNotification, operationLabel } from './operation-notifications.js';
 import { installWordingDrop, createCelebration } from './wording-drop.js';
 import { createActionSounds, ACTION_CUE_EVENT } from '../shared/surface/action-sounds.js';
 import {vaultSessionChoices,vaultSessionAvailability} from './vault-sessions.js';
@@ -468,7 +468,7 @@ function render() {
  foundation?.setProvenance(state.build||state.provenance||{});
  renderOperations();renderFiles(); renderAvailability();foundation?.updateChrome?.();
 }
-function formatDate(date) { const d = new Date(date); return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(preferences.language === 'yue' ? 'zh-HK' : 'en', { month:'short',day:'numeric',hour:'2-digit',minute:'2-digit' }).format(d); }
+function formatDate(date) { const d = new Date(date); return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(preferences.language === 'yue' ? 'zh-HK' : 'en', { month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23' }).format(d); }
 function formatBytes(bytes) { if (!Number.isFinite(bytes)) return ''; if (bytes < 1024) return `${bytes} B`; for (const [unit, size] of [['GB',1024**3],['MB',1024**2],['KB',1024]]) if (bytes >= size) return `${new Intl.NumberFormat('en',{maximumFractionDigits:1}).format(bytes/size)} ${unit}`; }
 async function renderFiles() {
  const files = currentFiles(), query = $('file-search').value.toLocaleLowerCase();
@@ -1198,7 +1198,7 @@ function feedToolboxCharts(){const charts=featureMounts.get('live-charts');if(!c
 function renderOperations() {
  const host=$('active-operations');if(!host)return;const operations=state?.operations||[];const rows=Array.isArray(operations)?operations:Object.values(operations);featureMounts.get('live-charts')?.reportOperations(rows);feedToolboxCharts();const signature=JSON.stringify(rows);
  if(host.dataset.signature===signature)return;host.dataset.signature=signature;host.replaceChildren();
- for(const operation of rows){const id=operation.operationId||operation.id,known=operationNotifications.has(id);const notification=operationNotification(operation,{known});if(notification&&foundation){if(known)foundation.updateNotification(operationNotifications.get(id),notification);else operationNotifications.set(id,foundation.notify(notification));}const row=document.createElement('div');row.className='active-operation';const label=document.createElement('span');label.textContent=`${operation.label||operation.type||operation.operationId||operation.id}: ${operation.state||operation.status||''}${Number.isFinite(operation.progress)?` · ${operation.progress}%`:''}${operation.error?` · ${operation.error}`:''}`;row.append(label);
+ for(const operation of rows){const id=operation.operationId||operation.id,known=operationNotifications.has(id);const notification=operationNotification(operation,{known});if(notification&&foundation){if(known)foundation.updateNotification(operationNotifications.get(id),notification);else operationNotifications.set(id,foundation.notify(notification));}const row=document.createElement('div');row.className='active-operation';const label=document.createElement('span');label.textContent=operationLabel(operation,text=>t(text));row.append(label);
  if(!['completed','cancelled','failed'].includes(operation.state||operation.status)&&api?.cancelOperation){const cancel=document.createElement('md-text-button');cancel.textContent=t('Cancel operation');cancel.onclick=()=>api.cancelOperation(operation.operationId||operation.id).catch(showError);row.append(cancel);}host.append(row);}for(const id of operationNotifications.keys())if(!rows.some(row=>(row.operationId||row.id)===id))operationNotifications.delete(id);
 }
 // Automatic backup commands for the palette and the New tab catalog: the backup page, its settings and Back up all now.
