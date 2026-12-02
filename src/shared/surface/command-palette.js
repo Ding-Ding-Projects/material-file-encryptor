@@ -2,6 +2,7 @@ import { SurfaceElement, element, register, localized } from './registry.js';
 import './search.js';
 import {commandSearchText} from './command-search.js';
 import {openContextMenu,closeContextMenu} from './overlay.js';
+import {paletteCss} from './overlay-styles.js';
 export class CommandPalette extends SurfaceElement {
   constructor(){super();this.commands=[];this.full=false;}
   connectedCallback(){this.render();}
@@ -47,7 +48,7 @@ export class CommandPalette extends SurfaceElement {
     this.dialog.close();
     this.returnFocus?.focus();
   }
-  render(){this.resultGeneration=(this.resultGeneration||0)+1;this.style(`md-dialog{width:min(760px,calc(100vw - 32px));max-height:90vh;--md-dialog-container-color:var(--md-sys-color-surface-container,#f0f1f7)}md-dialog.full{width:calc(100vw - 24px);height:calc(100vh - 24px)}.result{padding:8px 0;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--md-sys-color-outline-variant,#ccc)}.label{flex:1;min-width:0;overflow-wrap:anywhere}.list{overflow:auto;max-height:55vh}.head{display:flex;justify-content:space-between}`);
+  render(){this.resultGeneration=(this.resultGeneration||0)+1;this.style(paletteCss);
     this.dialog=element('md-dialog',{'aria-label':this.t('Command palette','指令面板')});
     const dialog = this.dialog;
     dialog.addEventListener('open', () => {
@@ -61,10 +62,10 @@ export class CommandPalette extends SurfaceElement {
       if (this.dialog === dialog && this.openingDialog !== dialog) this.renderResults();
     });
     this.search=element('mfe-search',{label:this.t('Search commands and settings','搜尋指令及設定'),scope:'command-palette'});this.search.language=this.language;
-    this.results=element('div',{class:'list','aria-live':'polite'});
+    this.results=element('div',{class:'list stagger','aria-live':'polite'});
     const size=element('md-text-button',{text:this.t('Change size','更改大小'),onclick:()=>{this.full=!this.full;this.dialog.classList.toggle('full',this.full);try{this.storage?.setItem('mfe.palette.size',this.full?'full':'card');}catch{}}});
     try{this.full=this.storage?.getItem('mfe.palette.size')==='full';}catch{}this.dialog.classList.toggle('full',this.full);
-    this.dialog.append(element('div',{slot:'headline',class:'head'},[element('span',{text:this.t('Command palette','指令面板')}),size]),element('div',{slot:'content',class:'stack'},[this.search,this.results]),element('md-text-button',{slot:'actions',text:this.t('Close','關閉'),onclick:()=>this.close()}));
+    this.dialog.append(element('div',{slot:'headline',class:'head'},[element('span',{text:this.t('Command palette','指令面板')}),size]),element('div',{slot:'content',class:'stack'},[this.search,this.results]),element('div',{slot:'actions',class:'hint-row'},[element('p',{class:'hint',text:this.t('Arrow keys move, Enter runs, Escape closes.','方向鍵移動，Enter 執行，Escape 關閉。')}),element('md-text-button',{text:this.t('Close','關閉'),onclick:()=>this.close()})]));
     this.shadowRoot.append(this.dialog);this.search.addEventListener('search-change',()=>this.renderResults());
     this.dialog.addEventListener('keydown',event=>{if(!['ArrowDown','ArrowUp'].includes(event.key))return;const controls=[...this.results.querySelectorAll('md-text-button,md-switch,md-slider,md-outlined-text-field')].filter(c=>!c.disabled);if(!controls.length)return;const active=event.composedPath().find(node=>controls.includes(node));const index=controls.indexOf(active);controls[(index+(event.key==='ArrowDown'?1:controls.length-1))%controls.length].focus();event.preventDefault();});this.renderResults();
   }

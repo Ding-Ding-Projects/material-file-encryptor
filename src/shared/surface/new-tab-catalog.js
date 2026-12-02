@@ -6,6 +6,7 @@ import { SurfaceElement, element, register, localized } from './registry.js';
 import './search.js';
 import { homeGlyph } from './home.js';
 import { catalogRows, groupCatalog } from './new-tab-catalog-model.js';
+import { catalogCss } from './overlay-styles.js';
 
 export class NewTabCatalog extends SurfaceElement {
   constructor() { super(); this.entries = []; this.generation = 0; }
@@ -28,7 +29,7 @@ export class NewTabCatalog extends SurfaceElement {
   setLanguage(language) { this.language = language; if (this.dialog) { const open = this.dialog.open; this.render(); if (open) { this.dialog.show(); this.refresh(); } } }
 
   render() {
-    this.style('md-dialog{width:min(720px,calc(100vw - 24px));max-height:90vh}.catalog{display:grid;gap:12px;min-width:0}h3{margin:12px 0 4px;font:500 14px/20px var(--mfe-font,system-ui);color:var(--md-sys-color-on-surface-variant,#555)}md-list{background:transparent;padding:0}.icon{display:inline-flex;inline-size:24px;block-size:24px;color:var(--md-sys-color-primary,#5466a8)}.badge{font-size:12px;color:var(--md-sys-color-on-surface-variant,#555)}.empty{margin:16px 0}.count{margin:0}md-list-item{--md-list-item-one-line-container-height:56px}');
+    this.style(catalogCss);
     this.dialog = element('md-dialog', { 'aria-label': this.t('New tab catalog', '新分頁目錄') });
     this.search = element('mfe-search', { label: this.t('Search every page, tool and setting', '搜尋所有頁面、工具同設定'), scope: 'new-tab-catalog' });
     this.search.language = this.language;

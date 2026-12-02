@@ -1,9 +1,10 @@
 import {SurfaceElement,element,register} from './registry.js';
 import './search.js';
+import {groupsCss} from './overlay-styles.js';
 export class GroupManager extends SurfaceElement {
  connectedCallback(){this.render();}
  open(){this.render();this.dialog.show();}
- render(){this.style('md-dialog{width:min(660px,calc(100vw - 24px));max-height:90vh}.groups{display:grid;gap:12px}.group{padding:12px;border:1px solid var(--md-sys-color-outline-variant,#bbb);border-radius:12px}');
+ render(){this.style(groupsCss);
   this.dialog=element('md-dialog',{'aria-label':this.t('Manage tab groups','管理分頁群組')});
   this.search=element('mfe-search',{label:this.t('Search tab groups','搜尋分頁群組'),scope:'tab-groups'});this.search.language=this.language;
   const name=element('md-outlined-text-field',{label:this.t('New group name','新群組名稱'),maxLength:128});

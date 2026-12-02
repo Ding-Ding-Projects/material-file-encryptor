@@ -297,7 +297,8 @@ function mountView({language = 'en', storage = memoryStorage(), overrides = {}, 
   });
   return {document, host, s, model, view, requested, storage};
 }
-const heading = ui => ui.host.children[0].children[0].children[1];
+// The view is a step rail beside one main card whose first child is the header (eyebrow, heading, wave, progress, count).
+const heading = ui => ui.host.children[0].children[1].children[0].children[1];
 const status = ui => walk(ui.host).filter(node => node.className === 'onboarding-result').map(node => node.textContent);
 
 test('the view starts on the welcome step with progress, step list and a disabled Back', () => {
