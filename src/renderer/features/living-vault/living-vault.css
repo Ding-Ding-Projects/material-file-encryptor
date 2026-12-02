@@ -305,7 +305,8 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 :root[data-max560] #drive-content .path-bar>#breadcrumb,:root[data-max560] #drive-content .path-bar>#file-count{display:none}
 :root[data-max560] #drive-content .path-bar .toolbar-actions{display:flex;flex:1 1 auto;flex-wrap:nowrap;align-items:center;gap:2px;min-width:0}
 :root[data-max560] #drive-content .path-bar .toolbar-actions>mfe-search{flex:1 1 auto;min-width:140px;width:auto}
-:root[data-max560] #drive-content .path-bar .toolbar-actions>md-text-button{flex:none;min-width:48px;min-height:48px;--md-text-button-leading-space:12px;--md-text-button-trailing-space:12px;--md-text-button-with-leading-icon-leading-space:12px;--md-text-button-with-leading-icon-trailing-space:12px;--md-text-button-icon-label-space:0px}
+/* Material text buttons keep a 64 px minimum of their own; at 48 px three icons and the search fit a 360 px window */
+:root[data-max560] #drive-content .path-bar .toolbar-actions>md-text-button{flex:none;inline-size:48px;min-width:48px;min-height:48px;--md-text-button-leading-space:12px;--md-text-button-trailing-space:12px;--md-text-button-with-leading-icon-leading-space:12px;--md-text-button-with-leading-icon-trailing-space:12px;--md-text-button-icon-label-space:0px}
 :root[data-max560] #drive-content .path-bar .toolbar-actions>md-text-button>span:not([slot]):not(:has(svg)){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- Text tools and Care tools as their boards: chip tabs that read as chips, the tool in a card, pill actions ---------- */
