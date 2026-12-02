@@ -1,4 +1,8 @@
 import {createKit, errorText} from '../studio-kit.js';
+import {emptyScene} from '../living-vault/scenes.js';
+
+/** The generator component ships separately; when it is absent the page says so plainly instead of printing a module error. */
+export const isComponentMissing = message => /ERR_MODULE_NOT_FOUND|Cannot find package ['"]?quicktype-core/i.test(String(message || ''));
 
 const SOURCE_KINDS = ['json', 'schema'];
 const DEBOUNCE_MS = 350;
@@ -76,6 +80,16 @@ export function mountQuicktype(root, {request, onExport, getLanguage = () => 'en
     section.replaceChildren();
     section.setAttribute('aria-label', tr('Type generator', '型別產生器'));
     section.append(plain('h2', '', tr('Type generator', '型別產生器')), plain('p', 'studio-lede', tr('Paste JSON samples or a JSON Schema and get typed code. Everything runs on this computer, and nothing is sent anywhere.', '貼上 JSON 樣本或者 JSON Schema，即可得到有型別嘅程式碼。全部喺呢部電腦運行，唔會傳送去任何地方。')));
+    if (!state.languages && isComponentMissing(state.message)) {
+      const card = plain('div', 'bt-unavailable');
+      card.setAttribute('role', 'status');
+      const art = plain('figure', 'bt-scene'); art.dataset.tone = 'error'; art.setAttribute('aria-hidden', 'true'); art.append(emptyScene(root.ownerDocument || document, 'calm'));
+      const detail = plain('details', 'bt-unavailable-detail');
+      detail.append(plain('summary', '', tr('Technical detail', '技術詳情')), plain('pre', '', state.message));
+      card.append(art, plain('h3', '', tr('The type generator is not available in this build', '呢個版本冇型別產生器')), plain('p', '', tr('The component that turns samples into typed code is missing, so nothing can be generated. Nothing was sent anywhere. Install the full build to use it.', '缺少將樣本轉成型別代碼嘅元件，所以暫時生成唔到。冇任何資料送出去。請安裝完整版本再用。')), detail);
+      section.append(card);
+      return;
+    }
     if (!state.languages) { section.append(plain('p', '', state.message || tr('Loading languages…', '載入語言中…'))); return; }
     const grid = plain('div', 'studio-grid');
     const left = plain('div', 'studio-col'), right = plain('div', 'studio-col');

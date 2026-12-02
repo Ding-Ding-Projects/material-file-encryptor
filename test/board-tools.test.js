@@ -65,3 +65,42 @@ test('scene decoration adds a drawn scene once, before the page text, and remove
   decorateToolPages({doc}).destroy();
   assert.equal(scene.length, 1);
 });
+
+test('empty and done scenes follow the entries a list really holds, and a lone message line is not an entry', async () => {
+  const {sceneActive} = await import('../src/renderer/features/toolbox/board-tools.js');
+  const node = (tag, extra = {}) => ({tagName: tag, classList: {contains: () => false}, children: [], textContent: '', ...extra});
+  const message = node('DIV', {children: [node('P')], textContent: 'No conversion jobs on this page.'});
+  const filled = node('DIV', {children: [node('ARTICLE')], textContent: 'report'});
+  assert.equal(sceneActive('empty', message), true);
+  assert.equal(sceneActive('done', message), false);
+  assert.equal(sceneActive('empty', filled), false);
+  assert.equal(sceneActive('done', filled), true);
+  assert.equal(sceneActive('always', node('PRE')), true);
+  assert.equal(sceneActive('always', node('PRE', {textContent: 'a.pdf'})), false);
+});
+
+test('the converter side card lists only the categories the catalogue loaded and follows the language mode', async () => {
+  const {decorateConverterSide, modeOf, words} = await import('../src/renderer/features/toolbox/board-tools.js');
+  const make = tag => { const n = {tagName: tag, dataset: {}, children: [], textContent: '', className: '', remove() { n.removed = true; }, append(c) { n.children.push(c); }, replaceChildren(...c) { n.children = c; }}; return n; };
+  const names = ['Images', 'Audio'].map(text => ({textContent: text}));
+  let title = 'Converter';
+  const suite = {querySelectorAll: () => names, querySelector: () => side};
+  let side = null;
+  const doc = {documentElement: {lang: 'en'}, querySelector: selector => selector === '.page-intro-title' ? {textContent: title} : suite, createElement: make};
+  suite.append = node => { side = node; };
+  decorateConverterSide(doc);
+  assert.equal(side.children[1].children.length, 2);
+  assert.equal(side.children[0].textContent, 'What it can change');
+  title = 'Converter \u00b7 \u8f49\u63db\u5de5\u5177';
+  assert.equal(modeOf(doc), 'bilingual');
+  assert.match(words(doc, 'a', 'b'), /^a \u00b7 b$/);
+  names.length = 0; decorateConverterSide(doc);
+  assert.equal(side.removed, true);
+});
+
+test('a missing type generator component gets a plain unavailable state, not a raw module error', async () => {
+  const source = fs.readFileSync(new URL('../src/renderer/features/quicktype/index.js', import.meta.url), 'utf8');
+  assert.match(source, /export const isComponentMissing/);
+  assert.match(source, /bt-unavailable/);
+  assert.match(source, /Technical detail/);
+});

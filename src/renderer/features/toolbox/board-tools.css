@@ -83,7 +83,7 @@
   progress{width:100%;accent-color:var(--m3-primary);border-radius:8px}
 
   /* ---------- drawn empty and error scenes (added by board-tools.js) ---------- */
-  .bt-scene{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0;color:var(--m3-on-surface-variant);text-align:center}
+  .bt-scene{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0;color:var(--m3-on-surface-variant);text-align:center}
   .bt-scene .empty-scene{width:min(180px,60%)}
   .bt-scene[data-tone=error] .empty-scene path:not(.scene-soft){stroke:var(--m3-error)}
 
@@ -99,6 +99,35 @@
 }
 @keyframes bt-rise{from{opacity:0;transform:translateY(var(--motion-card-distance,16px)) scale(var(--motion-card-scale,.97))}to{opacity:1;transform:none}}
 @keyframes bt-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+/* ---------- Converter: numbered steps, a side card with the real categories, drawn empty and done scenes ---------- */
+#view-converter{
+  .converter-suite{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,320px);gap:16px;align-items:start}
+  .converter-suite>:not(.bt-side){grid-column:1}
+  .converter-suite>.bt-side{grid-column:2;grid-row:1/span 6;box-sizing:border-box;padding:16px 20px;border-radius:var(--bt-card-radius);background:var(--bt-card);display:grid;gap:8px;align-content:start;animation:bt-rise var(--motion-card-duration,420ms) var(--motion-card-easing,cubic-bezier(.05,.7,.1,1)) calc(var(--motion-card-delay,0ms) + 2*var(--motion-card-stagger,50ms)) both}
+  .bt-side h3{margin:0 0 4px}
+  .bt-side ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .bt-side-item{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 12px;border-radius:16px;background:var(--bt-card-high);font-weight:600;color:var(--m3-on-surface);overflow-wrap:anywhere;transition:border-radius var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear}
+  .bt-side-item::before{content:attr(data-index);flex:none;display:grid;place-items:center;inline-size:32px;block-size:32px;border-radius:12px;background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);font-size:.85em}
+  .bt-side-item:hover{border-radius:10px;background:color-mix(in srgb,var(--m3-primary) 12%,var(--bt-card-high))}
+  /* numbered steps: the four tabs are steps 1 to 4 */
+  md-tabs{counter-reset:bt-step}
+  md-primary-tab{counter-increment:bt-step}
+  md-primary-tab::before{content:counter(bt-step);display:inline-grid;place-items:center;inline-size:26px;block-size:26px;margin-inline-end:8px;border-radius:10px;background:var(--bt-card-high);color:var(--m3-on-surface);font-size:.8em;font-weight:700;transition:border-radius var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear}
+  md-primary-tab[active]::before{background:var(--m3-primary);color:var(--m3-on-primary);border-radius:50%}
+  .bt-scene[data-active=false]{display:none}
+  .bt-scene[data-state=done] .empty-scene{width:min(120px,50%)}
+}
+:root[data-max839] #view-converter .converter-suite{grid-template-columns:minmax(0,1fr)}
+:root[data-max839] #view-converter .converter-suite>.bt-side{grid-column:1;grid-row:auto;order:5}
+
+#view-quicktype .bt-unavailable{display:grid;justify-items:center;gap:8px;text-align:center;padding:24px 20px;border-radius:var(--bt-card-radius);background:var(--bt-card);color:var(--m3-on-surface);animation:bt-rise var(--motion-card-duration,420ms) var(--motion-card-easing,cubic-bezier(.05,.7,.1,1)) both}
+#view-quicktype .bt-unavailable p{max-width:60ch}
+#view-quicktype .bt-unavailable-detail{justify-self:stretch;text-align:start}
+#view-quicktype .bt-unavailable-detail summary{cursor:pointer;color:var(--m3-primary);font-weight:600;transition:color var(--motion-hover-duration,150ms) linear}
+#view-quicktype .bt-unavailable-detail summary:hover{color:var(--m3-on-surface)}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #view-quicktype .bt-unavailable{animation:none!important}
+@media (prefers-reduced-motion:reduce){#view-quicktype .bt-unavailable{animation:none!important}}
 
 /* ---------- narrow windows: one column, nothing wider than the window ---------- */
 :root[data-max839] :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(.studio-col,.server-targets-form,.server-list,.studio-fieldset,fieldset,[role=tabpanel],.ollama-runtime,.ollama-detail,.browser-pairing-display){padding:12px 14px;border-radius:24px}
