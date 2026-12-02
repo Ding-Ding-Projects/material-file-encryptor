@@ -104,3 +104,14 @@ test('a missing type generator component gets a plain unavailable state, not a r
   assert.match(source, /bt-unavailable/);
   assert.match(source, /Technical detail/);
 });
+
+test('section tabs are written once per page, keep every part in the page and are driven by an attribute the sheet reads', async () => {
+  const {SECTION_TABS} = await import('../src/renderer/features/toolbox/board-tools.js');
+  assert.deepEqual(SECTION_TABS.map(spec => spec.id), ['virtual-disks', 'servers']);
+  for (const spec of SECTION_TABS) {
+    assert.ok(spec.tabs.length >= 3);
+    for (const [id, label] of spec.tabs) { assert.match(css, new RegExp('data-bt-tab=' + id)); assert.equal(label.length, 2); }
+  }
+  // Folding is done with display only: no part is removed from the page, so every control stays in the tree.
+  assert.doesNotMatch(css, /\[data-bt-tab[^{]*\{[^}]*(visibility:hidden|content-visibility)/);
+});

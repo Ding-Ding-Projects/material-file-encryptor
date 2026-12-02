@@ -7,7 +7,7 @@ import {emptyScene} from '../living-vault/scenes.js';
  */
 export const TOOL_SCENES = Object.freeze([
   // [selector inside the page, scene kind, tone]
-  ['#view-virtual-disks .studio-col p:only-child:not([class])', 'drives', ''],
+  ['#view-virtual-disks .studio-col>div>p:not(.studio-lede):not(.studio-status)', 'drives', ''],
   ['#view-ollama .ollama-cart>p', 'recycle', ''],
   ['#view-server-manager .server-list>p', 'drives', ''],
   ['#view-converter #converter-panel-0>pre', 'files', '', 'always'],
@@ -26,23 +26,102 @@ export function modeOf(doc) {
 export function words(doc, en, yue) { const mode = modeOf(doc); return mode === 'yue' ? yue : mode === 'bilingual' ? en + ' · ' + yue : en; }
 
 /**
- * The converter's side card lists the real catalogue categories the Formats tab holds, so it never claims a format the
- * converter does not offer. It appears once the catalogue has loaded and follows language changes.
+ * Side cards. Each page that has one names its host element and where the list comes from: the converter lists the
+ * categories its loaded catalogue really holds, so the card never claims a format the converter does not offer; the
+ * pairing page lists what the extension really does. A card is added once, follows language changes and is removed
+ * again when its list is empty.
  */
-export function decorateConverterSide(doc) {
-  const suite = doc.querySelector?.('#view-converter .converter-suite');
-  if (!suite) return;
-  const names = [...suite.querySelectorAll('#converter-panel-1 section>h3')].map(node => node.textContent.trim()).filter(Boolean);
-  let side = suite.querySelector(':scope>.bt-side');
-  if (!names.length) { side?.remove(); return; }
-  if (!side) { side = doc.createElement('aside'); side.className = 'bt-side'; suite.append(side); }
-  const key = words(doc, 'x', 'y') + names.join('|');
+export const SIDE_CARDS = Object.freeze([
+  {host: '#view-converter .converter-suite', title: ['What it can change', '可以轉換咩'],
+    items: suite => [...suite.querySelectorAll('#converter-panel-1 section>h3')].map(node => [node.textContent.trim(), '']).filter(item => item[0])},
+  {host: '#view-browser-pairing .feature-content', title: ['What pairing allows', '配對可以做咩'],
+    items: () => [
+      [['Download handoff', '下載交接'], ['Right-click a public HTTPS link and choose Download with Material File Encryptor.', '喺公開 HTTPS 連結按右鍵，揀用 Material File Encryptor 下載。']],
+      [['File conversion requests', '檔案轉換要求'], ['You choose the file on the desktop.', '檔案由你喺桌面揀。']],
+      [['Status', '狀態'], ['Version, desktop status, locks and feature coverage.', '版本、桌面狀態、鎖同功能涵蓋。']]
+    ]}
+]);
+
+export function decorateSideCard(doc, spec) {
+  const host = doc.querySelector?.(spec.host);
+  if (!host) return;
+  const entries = spec.items(host);
+  let side = host.querySelector(':scope>.bt-side');
+  if (!entries.length) { side?.remove(); return; }
+  const pick = value => Array.isArray(value) ? words(doc, value[0], value[1]) : value;
+  const key = words(doc, 'x', 'y') + entries.map(entry => JSON.stringify(entry)).join('|');
+  if (!side) { side = doc.createElement('aside'); side.className = 'bt-side'; host.append(side); }
   if (side.dataset.key === key) return;
   side.dataset.key = key;
-  const heading = doc.createElement('h3'); heading.textContent = words(doc, 'What it can change', '可以轉換咩');
+  const heading = doc.createElement('h3'); heading.textContent = pick(spec.title);
   const list = doc.createElement('ul');
-  names.forEach((name, index) => { const item = doc.createElement('li'); item.className = 'bt-side-item'; item.dataset.index = String(index + 1); item.textContent = name; list.append(item); });
+  entries.forEach(([name, detail], index) => {
+    const item = doc.createElement('li'); item.className = 'bt-side-item'; item.dataset.index = String(index + 1);
+    const copy = doc.createElement('span'); copy.className = 'bt-side-copy';
+    const label = doc.createElement('strong'); label.textContent = pick(name); copy.append(label);
+    if (detail) { const note = doc.createElement('span'); note.textContent = pick(detail); copy.append(note); }
+    item.append(copy); list.append(item);
+  });
   side.replaceChildren(heading, list);
+}
+export function decorateConverterSide(doc) { decorateSideCard(doc, SIDE_CARDS[0]); }
+
+/** A drawn computer, a dotted link and a browser window: the pairing page's picture. Decoration only. */
+export function pairScene(doc) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = doc.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 360 120'); svg.setAttribute('class', 'empty-scene bt-pair-art'); svg.setAttribute('aria-hidden', 'true');
+  const shapes = [['line', 'M20 20h92v64H20z'], ['line', 'M46 98h40M66 84v14'], ['dots', 'M130 52h100'], ['line', 'M248 28h92v64h-92z'], ['line', 'M248 46h92'], ['dot', 'M258 37h.01'], ['dot', 'M270 37h.01'], ['line', 'M286 60v14a8 8 0 0 0 16 0V60']];
+  for (const [role, d] of shapes) {
+    const path = doc.createElementNS(NS, 'path');
+    path.setAttribute('d', d); path.setAttribute('class', 'scene-' + role); if (role === 'line') path.setAttribute('pathLength', '1');
+    svg.append(path);
+  }
+  return svg;
+}
+export function decoratePairScene(doc) {
+  const host = doc.querySelector?.('#view-browser-pairing .feature-content');
+  if (!host || host.querySelector(':scope>.bt-pair-scene')) return;
+  const figure = doc.createElement('figure'); figure.className = 'bt-scene bt-pair-scene'; figure.setAttribute('aria-hidden', 'true');
+  figure.append(pairScene(doc)); host.prepend(figure);
+}
+
+/**
+ * Section tabs. A long page with several parts gets one pill track; the page's parts stay in the page, and the chosen tab
+ * is a data attribute on the host that the stylesheet reads, so a page that redraws its markup keeps its tab and no control
+ * is ever removed, only folded away until its tab is chosen.
+ */
+export const SECTION_TABS = Object.freeze([
+  {host: '#view-virtual-disks .studio-suite', id: 'virtual-disks', label: ['Virtual disk sections', '虛擬磁碟分頁'], tabs: [['attached', ['Attached disks', '已連接磁碟']], ['file', ['A selected file', '所選檔案']], ['create', ['Create', '建立']]]},
+  {host: '#view-server-manager .feature-content', id: 'servers', label: ['Server sections', '伺服器分頁'], tabs: [['servers', ['Servers', '伺服器']], ['create', ['Create server', '建立伺服器']], ['world', ['World generator', '世界產生器']]]}
+]);
+const chosenTabs = new Map();
+
+export function decorateSectionTabs(doc, spec) {
+  const host = doc.querySelector?.(spec.host);
+  if (!host) return;
+  const current = chosenTabs.get(spec.id) || spec.tabs[0][0];
+  host.dataset.btTab = current;
+  let bar = host.querySelector(':scope>.bt-tabs');
+  const key = words(doc, 'x', 'y') + current;
+  if (bar && bar.dataset.key === key) return;
+  if (!bar) { bar = doc.createElement('div'); bar.className = 'bt-tabs'; bar.setAttribute('role', 'tablist'); host.prepend(bar); }
+  bar.dataset.key = key; bar.setAttribute('aria-label', words(doc, spec.label[0], spec.label[1]));
+  const select = id => { chosenTabs.set(spec.id, id); host.dataset.btTab = id; for (const tab of bar.querySelectorAll('[role=tab]')) { const on = tab.dataset.tab === id; tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1; } };
+  const tabs = spec.tabs.map(([id, label], index) => {
+    const tab = doc.createElement('button'); tab.type = 'button'; tab.className = 'bt-tab'; tab.setAttribute('role', 'tab'); tab.dataset.tab = id;
+    tab.setAttribute('aria-selected', String(id === current)); tab.tabIndex = id === current ? 0 : -1; tab.textContent = words(doc, label[0], label[1]);
+    tab.addEventListener('click', () => select(id));
+    tab.addEventListener('keydown', event => {
+      const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      event.preventDefault();
+      const next = (index + step + spec.tabs.length) % spec.tabs.length;
+      select(spec.tabs[next][0]); bar.querySelectorAll('[role=tab]')[next]?.focus();
+    });
+    return tab;
+  });
+  bar.replaceChildren(...tabs);
 }
 
 /** Whether the scene for a state is the one to show: empty means no entries (a lone message line does not count), done means entries exist. */
@@ -57,7 +136,9 @@ export function sceneActive(state, target) {
 export function decorateToolPages({doc = globalThis.document, scenes = TOOL_SCENES} = {}) {
   if (!doc?.body) return {destroy() {}};
   const apply = () => {
-    decorateConverterSide(doc);
+    for (const spec of SIDE_CARDS) decorateSideCard(doc, spec);
+    decoratePairScene(doc);
+    for (const spec of SECTION_TABS) decorateSectionTabs(doc, spec);
     for (const [selector, kind, tone, state] of scenes) {
       for (const target of doc.querySelectorAll(selector)) {
         if (target.hidden || target.classList?.contains('bt-scene')) continue;
