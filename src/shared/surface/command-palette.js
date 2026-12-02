@@ -3,6 +3,7 @@ import './search.js';
 import {commandSearchText} from './command-search.js';
 import {openContextMenu,closeContextMenu} from './overlay.js';
 import {paletteCss} from './overlay-styles.js';
+import {noMatchScene} from './overlay-scenes.js';
 export class CommandPalette extends SurfaceElement {
   constructor(){super();this.commands=[];this.full=false;}
   connectedCallback(){this.render();}
@@ -82,7 +83,13 @@ export class CommandPalette extends SurfaceElement {
     // Closing or replacing a surface invalidates output already being filtered.
     if (!rows || this.closing || !this.dialog?.open || generation !== this.resultGeneration ||
         results !== this.results || search !== this.search) return;
-    this.results.replaceChildren();for(const row of rows){const command=commands.find(item=>item.id===row.id);if(!command)continue;const title=localized(command.label,this.language);const label=element('span',{class:'label'},[element('strong',{text:title}),element('span',{text:localized(command.description,this.language)})]);let control;
+    this.results.replaceChildren();
+    // Results are grouped by where they live (pages, tools, settings), each group in the order it first matched.
+    const groupOf=row=>{const found=commands.find(item=>item.id===row.id);const name=found?.group?localized(found.group,this.language):'';return name||this.t('Commands','指令');};
+    const order=[...new Set(rows.map(groupOf))];rows.sort((a,b)=>order.indexOf(groupOf(a))-order.indexOf(groupOf(b)));
+    if(rows.length)this.results.append(element('p',{class:'hint count',role:'status',text:this.t(`${rows.length} results in ${order.length} groups`,`${order.length} 組共 ${rows.length} 項結果`)}));
+    let lastGroup=null;
+    for(const row of rows){const command=commands.find(item=>item.id===row.id);if(!command)continue;const groupName=groupOf(row);if(groupName!==lastGroup){lastGroup=groupName;this.results.append(element('h3',{class:'group',text:groupName}));}const title=localized(command.label,this.language);const label=element('span',{class:'label'},[element('strong',{text:title}),element('span',{text:localized(command.description,this.language)})]);let control;
       if(command.control?.type==='switch'){control=element('md-switch',{'aria-label':title,selected:!!command.control.get(),onchange:()=>this.change(command,control.selected)});}
       else if(command.control?.type==='checkbox'){control=element('md-checkbox',{'aria-label':title,checked:!!command.control.get(),onchange:()=>this.change(command,control.checked)});}
       else if(command.control?.type==='range'){control=element('md-slider',{'aria-label':row.text,min:command.control.min??0,max:command.control.max??100,value:command.control.get(),onchange:()=>this.change(command,control.value)});}
@@ -93,7 +100,7 @@ export class CommandPalette extends SurfaceElement {
       control.disabled=!!command.disabled;
       const content=[label,control];if(command.reveal)content.push(element('md-text-button',{text:this.t('Show in page','在頁面中顯示'),onclick:()=>{this.close();command.reveal();}}));
       this.results.append(element('div',{class:'result'},content));
-    }if(!rows.length)this.results.append(element('p',{role:'status',text:this.t('No matching commands','沒有相符指令')}));}
+    }if(!rows.length){const scene=noMatchScene(document);if(scene)this.results.append(scene);this.results.append(element('p',{role:'status',class:'empty',text:this.t('No matching commands','沒有相符指令')}));}}
   async change(command,value){try{await command.control.set(value);}catch(error){this.emit('command-error',{error});}this.renderResults();}
 }
 register('mfe-command-palette',CommandPalette);

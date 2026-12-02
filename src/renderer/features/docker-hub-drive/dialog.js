@@ -75,7 +75,11 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 .steps li[aria-current=step]{background:var(--m3-primary-container,#00513a);color:var(--m3-on-primary-container,#b4f1d4)}
 .steps li[aria-current=step]::before{background:var(--m3-primary,#7fd8a8);color:var(--m3-on-primary,#00391f);border-radius:10px}
 .steps li[data-done=true]::before{content:"\\2713";background:var(--m3-tertiary-container,#254b3b);color:var(--m3-on-tertiary-container,#c8ecd9)}
-.head h2{font-size:24px;font-weight:600;letter-spacing:-.005em}
+.head{flex-wrap:wrap}
+.head h2{flex:1 1 200px;min-width:0;font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.005em}
+.body{grid-template-columns:minmax(0,1fr)}
+.steps{scrollbar-width:thin}
+.body md-outlined-button,.body md-filled-button{max-width:100%;height:auto;min-height:40px;white-space:normal;text-wrap:wrap;--md-outlined-button-container-height:auto;--md-filled-button-container-height:auto}
 .pill{border-radius:14px}
 md-list-item.choice{border:0;border-radius:24px;background:var(--m3-surface-container,#232825);box-shadow:inset 0 0 0 2px transparent;transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out),box-shadow var(--lv-fast,180ms) var(--lv-emphasized,ease-out),transform var(--lv-fast,180ms) var(--lv-spring,ease-out)}
 md-list-item.choice:hover{border-radius:14px 34px 14px 34px;transform:translateY(-3px)}

@@ -8,19 +8,37 @@ const STILL = `
 
 const ROW_STAGGER = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `.stagger>:nth-child(${n}){--i:${n - 1}}`).join('') + '.stagger>:nth-child(n+9){--i:8}';
 
+const SCENE = `
+.scene{display:block;inline-size:min(220px,70%);block-size:auto;margin:16px auto 4px}
+.scene-tile{fill:var(--m3-secondary-container,#2e4a3a);transform-box:fill-box;transform-origin:center;animation:overlay-pop-in var(--motion-card-duration,420ms) var(--lv-spring,ease-out) both}
+.scene-trail{fill:none;stroke:var(--m3-primary,#7fd8a8);stroke-width:4;stroke-linecap:round;stroke-dasharray:.04 .06;opacity:.7}
+.scene-lens{fill:var(--m3-surface-high,#2c312e);stroke:var(--m3-primary,#7fd8a8);stroke-width:6;transform-box:fill-box;transform-origin:center;animation:scene-look var(--motion-pulse-duration,2400ms) var(--motion-pulse-easing,ease-in-out) infinite alternate}
+.scene-handle{fill:none;stroke:var(--m3-primary,#7fd8a8);stroke-width:8;stroke-linecap:round}
+.scene-dash{fill:none;stroke:var(--m3-on-surface-variant,#bfc9c2);stroke-width:4;stroke-linecap:round}
+.scene-dot{fill:var(--m3-primary,#7fd8a8)}
+.empty{text-align:center;margin:0 0 12px;color:var(--m3-on-surface-variant,#bfc9c2)}
+@keyframes scene-look{from{transform:translate(-4px,2px) rotate(-4deg)}to{transform:translate(4px,-2px) rotate(4deg)}}
+`;
+
 const SHARED = `
 @keyframes overlay-row-in{from{opacity:0;transform:translateY(var(--motion-list-distance,12px))}to{opacity:1;transform:none}}
 @keyframes overlay-pop-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 .stagger>*{animation:overlay-row-in var(--motion-list-duration,300ms) var(--lv-spring,ease-out) calc(var(--i,0) * var(--motion-list-stagger,40ms)) both}
 ${ROW_STAGGER}
+${SCENE}
 md-dialog{--md-dialog-container-shape:32px;--md-dialog-container-color:var(--m3-surface-high,#2c312e);--md-dialog-headline-size:22px;--md-dialog-headline-weight:600}
 md-text-button,md-outlined-button,md-filled-button{--md-text-button-container-shape:20px;--md-outlined-button-container-shape:20px;--md-filled-button-container-shape:20px}
+.stack,.catalog,.groups,.list{grid-template-columns:minmax(0,1fr);min-width:0}
+.hint,.empty,.label,.entry,.group{overflow-wrap:anywhere}
 .hint{margin:0;font-size:13px;line-height:1.4;color:var(--m3-on-surface-variant,#bfc9c2)}
 `;
 
 /** Command palette: one tall rounded card, rows that change shape on hover, a hint line for the keys. */
 export const paletteCss = `${SHARED}
 md-dialog{width:min(760px,calc(100vw - 32px));max-height:90vh}
+.group{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font:600 13px/20px var(--mfe-font,system-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--m3-on-surface-variant,#bfc9c2)}
+.group::after{content:"";flex:1;block-size:2px;border-radius:2px;background:linear-gradient(90deg,var(--m3-primary,#7fd8a8),transparent)}
+.count{margin:4px 4px 0}
 .result{position:relative;display:flex;flex-wrap:wrap;align-items:center;min-height:56px;padding:8px 12px 8px 16px;gap:12px;border:0;border-radius:20px;background:transparent;transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out),background-color var(--lv-fast,180ms) var(--lv-emphasized,ease-out),transform var(--lv-fast,180ms) var(--lv-spring,ease-out)}
 .result::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--m3-primary,#7fd8a8);transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out),background-color var(--lv-fast,180ms) var(--lv-emphasized,ease-out)}
 .result:hover,.result:focus-within{background:color-mix(in srgb,var(--m3-secondary-container,#2e4a3a) 70%,transparent);border-radius:14px 30px 14px 30px}
@@ -100,8 +118,15 @@ export const builderCss = `
 .builder>p.muted{font-size:13px}
 .builder>.stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px 20px;align-items:start}
 .builder>.stack>*{grid-column:1;min-width:0}
-.builder>.stack>md-tabs{grid-column:2;grid-row:1;--md-primary-tab-container-shape:20px;--md-primary-tab-container-color:transparent;--md-primary-tab-active-indicator-height:0;--md-primary-tab-container-height:44px;border-radius:24px;background:var(--m3-surface,#232825);padding:4px}
-.builder>.stack>.tabpanel{grid-column:2;grid-row:2 / span 8;padding:16px;border-radius:24px;background:var(--m3-surface,#232825)}
+.builder>.stack>.tab-bar{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;border-radius:24px;background:var(--m3-surface,#232825);padding:4px}
+.tab-bar md-tabs{flex:1;min-width:0;--md-primary-tab-container-shape:20px;--md-primary-tab-container-color:transparent;--md-primary-tab-active-indicator-height:0;--md-primary-tab-container-height:44px}
+.section-step{flex:none;--md-icon-button-state-layer-shape:50%;font-size:22px;transition:transform var(--lv-fast,180ms) var(--lv-spring,ease-out)}
+.section-step:active{transform:scale(.9)}
+.builder>.stack>.section-count{grid-column:2;grid-row:2;margin:0;padding-inline:12px;font-size:13px}
+.flag-chips{display:flex;flex-wrap:wrap;gap:6px}
+.flag-chips md-filter-chip{--md-filter-chip-container-shape:14px;transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out)}
+.flag-chips md-filter-chip:hover{--md-filter-chip-container-shape:8px 18px 8px 18px}
+.builder>.stack>.tabpanel{grid-column:2;grid-row:3 / span 8;padding:16px;border-radius:24px;background:var(--m3-surface,#232825)}
 md-primary-tab{border-radius:20px;transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out)}
 md-primary-tab:hover{border-radius:12px 22px 12px 22px}
 .token-row md-outlined-button{--md-outlined-button-container-shape:18px;transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out)}
@@ -110,5 +135,5 @@ md-primary-tab:hover{border-radius:12px 22px 12px 22px}
 .flavor-card{border:0;border-radius:20px;background:var(--m3-surface-highest,#383d3a)}
 .notice{border-radius:20px}
 details{padding:6px 12px;border-radius:18px;background:var(--m3-surface,#232825)}
-@media(max-width:820px){.builder{padding:16px;border-radius:28px;grid-template-columns:minmax(0,1fr)}.builder>*{grid-column:1 / -1}.builder>.stack{grid-template-columns:minmax(0,1fr)}.builder>.stack>md-tabs,.builder>.stack>.tabpanel{grid-column:1;grid-row:auto}}
+@media(max-width:820px){.builder{padding:16px;border-radius:28px;grid-template-columns:minmax(0,1fr)}.builder>*{grid-column:1 / -1}.builder>.stack{grid-template-columns:minmax(0,1fr)}.builder>.stack>.tab-bar,.builder>.stack>.section-count,.builder>.stack>.tabpanel{grid-column:1;grid-row:auto}}
 ${STILL}`;

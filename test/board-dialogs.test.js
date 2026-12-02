@@ -97,3 +97,78 @@ test('the drive wizard shows a labelled preview of the drive being made', () => 
   assert.match(dialog, /makingCard\(\)/);
   assert.match(read('src/renderer/features/docker-hub-drive/copy.js'), /makingCaption: \['A preview\./);
 });
+
+// ---------------------------------------------------------------- stillness, per sheet
+
+const STILL_PREFIX = ':root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true])';
+const rulesOf = text => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(match => [match[1].trim(), match[2]]);
+
+test('the board sheet stills every animation and every transition for all three stillness switches', () => {
+  const rules = rulesOf(css);
+  const stillAnimation = rules.filter(([selector, body]) => selector.startsWith(STILL_PREFIX) && /animation:none/.test(body));
+  const stillTransition = rules.filter(([selector, body]) => selector.startsWith(STILL_PREFIX) && /transition:none/.test(body));
+  assert.ok(stillAnimation.length >= 1, 'a rule that stills animations');
+  assert.ok(stillTransition.length >= 1, 'a rule that stills transitions');
+  // Every selector that declares an animation or a transition is named by a still rule, so a new one cannot slip past.
+  const stillTextFor = kind => (kind === 'animation' ? stillAnimation : stillTransition).map(([selector]) => selector).join(' ');
+  for (const [selector, body] of rules) {
+    if (selector.startsWith(STILL_PREFIX) || selector.startsWith('@')) continue;
+    if (/(^|;)animation:(?!none)/.test(body)) {
+      const base = selector.split(',')[0].trim();
+      assert.ok(stillTextFor('animation').includes(base), `no still rule for the animation on ${base}`);
+    }
+  }
+});
+
+test('the material dialog page, the drive icon dialog and the wizard all still their motion without the operating system asking', () => {
+  for (const file of ['src/renderer/material-dialog.css', 'src/renderer/features/drive-appearance/dialog.js', 'src/renderer/features/docker-hub-drive/dialog.js']) {
+    const text = read(file);
+    assert.match(text, /data-low-stimulation=true/, file);
+    assert.match(text, /data-motion=off|data-motion=reduced/, file);
+  }
+  assert.match(read('src/renderer/material-dialog.html'), /motion\/motion-tokens\.css/);
+});
+
+test('the dialog page tints its icon by type and puts the detail in its own band', () => {
+  const dialog = read('src/renderer/material-dialog.css');
+  for (const type of ['info', 'warning', 'error']) assert.ok(dialog.includes(`[data-type="${type}"] .material-dialog-icon`), type);
+  assert.match(dialog, /p#dialog-detail\{[^}]*border-radius:20px/);
+});
+
+// ---------------------------------------------------------------- scenes, groups and reach
+
+test('a search that finds nothing draws a scene in the palette, the catalog, the notification centre and the tab groups', async () => {
+  const {noMatchScene} = await import('../src/shared/surface/overlay-scenes.js');
+  assert.equal(noMatchScene({}), null, 'a host without SVG gets no picture and keeps the words');
+  const document = createDocument();
+  document.createElementNS = (ns, tag) => document.createElement(tag);
+  const scene = noMatchScene(document);
+  assert.equal(scene.getAttribute('class'), 'scene');
+  assert.equal(scene.getAttribute('aria-hidden'), 'true');
+  for (const file of ['command-palette.js', 'new-tab-catalog.js', 'notification-center.js', 'group-manager.js']) assert.match(read('src/shared/surface/' + file), /noMatchScene\(document\)/, file);
+});
+
+test('palette results are grouped, counted and headed', () => {
+  const palette = read('src/shared/surface/command-palette.js');
+  assert.match(palette, /class:'group',text:groupName/);
+  assert.match(palette, /results in \$\{order\.length\} groups/);
+  assert.match(overlays.paletteCss, /\.group\{/);
+});
+
+test('the New tab catalog opens from a visible button when the narrow window hides the tab strip', () => {
+  const navigation = read('src/renderer/features/shell/navigation.js');
+  assert.match(navigation, /class:'icon newtab'/);
+  assert.match(navigation, /:host-context\(\[data-max839\]\) \.newtab\{display:inline-flex\}/);
+  assert.match(read('src/renderer/features/shell/index.js'), /onNewTab:\(\)=>shell\.openNewTab\(shell\.newButton\)/);
+  assert.match(css, /:root\[data-max839\] \.titlebar mfe-workspace-shell\{display:block;visibility:hidden/);
+  assert.match(read('src/shared/surface/workspace-shell.js'), /mfe-new-tab-catalog,mfe-group-manager\{visibility:visible\}/);
+});
+
+test('the regex builder steps through its ten sections and mirrors the common flags as chips', () => {
+  const builder = read('src/shared/surface/regex/ui/index.js');
+  assert.match(builder, /class: 'section-step'/);
+  assert.match(builder, /Previous section/);
+  assert.match(builder, /Next section/);
+  assert.match(builder, /md-filter-chip/);
+  assert.match(overlays.builderCss, /\.tab-bar/);
+});

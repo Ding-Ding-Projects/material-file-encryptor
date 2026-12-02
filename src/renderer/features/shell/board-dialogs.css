@@ -63,6 +63,10 @@ md-dialog[data-destructive-id] md-switch:active{transform:scale(var(--motion-swi
 :root[data-max560] .onboarding-main{padding:16px;border-radius:28px}
 :root[data-max560] .onboarding-steps li::before{inline-size:24px;block-size:24px}
 
+/* ---------- the New tab catalog stays openable when the tab strip is hidden at narrow widths ---------- */
+/* The strip is taken out of sight and out of the tab order, but not out of the page, so its catalog dialog can still open. */
+:root[data-max839] .titlebar mfe-workspace-shell{display:block;visibility:hidden;position:absolute;inline-size:0;block-size:0;overflow:visible}
+
 /* ---------- still states ---------- */
 @media (prefers-reduced-motion:reduce){.dialog-body>*,.onboarding-steps li,.onboarding-main,.onboarding-tile,.onboarding-shackle,.onboarding-dot{animation:none!important}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.dialog-body>*,.onboarding-steps li,.onboarding-main,.onboarding-tile,.onboarding-shackle,.onboarding-dot){animation:none!important}

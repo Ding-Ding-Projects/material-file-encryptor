@@ -7,6 +7,7 @@ import './search.js';
 import { homeGlyph } from './home.js';
 import { catalogRows, groupCatalog } from './new-tab-catalog-model.js';
 import { catalogCss } from './overlay-styles.js';
+import { noMatchScene } from './overlay-scenes.js';
 
 export class NewTabCatalog extends SurfaceElement {
   constructor() { super(); this.entries = []; this.generation = 0; }
@@ -65,6 +66,7 @@ export class NewTabCatalog extends SurfaceElement {
       for (const entry of group.entries) list.append(this.row(entry));
       nodes.push(list);
     }
+    if (!shown) { const scene = noMatchScene(document); if (scene) nodes.push(scene); }
     this.list.replaceChildren(...nodes);
   }
 
