@@ -49,7 +49,7 @@ test('dialog has the drive name field, its default, bilingual copy and a live co
   assert.match(html, /id="drive-name-error" role="alert" hidden/);
   const app = await readFile(new URL('../src/renderer/app.js', import.meta.url), 'utf8');
   assert.match(app, /options\.driveName = driveName;/);
-  assert.match(app, /if \(driveName === null\) return showError/);
+  assert.match(app, /if \(driveName === null\) \{ \$\('drive-name'\)\.dataset\.touched = 'true'; renderAvailability\(\); return showError/);
   assert.match(app, /DRIVE_NAME_MAX_LENGTH/);
   for (const key of ['Drive name', 'Shown in File Explorer.', 'Use 1 to 32 characters. Slashes, colons, asterisks, question marks, quotes, angle brackets, vertical bars and control characters are not allowed.']) {
     assert.ok(cantonese[key], key);

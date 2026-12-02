@@ -422,7 +422,8 @@ function renderAvailability() {
  $('drive-letter').setCustomValidity(validLetter ? '' : t('Choose an available drive letter'));
  const validName = normalizeDriveName($('drive-name').value) !== null;
  $('drive-name').setCustomValidity(validName ? '' : t(DRIVE_NAME_ERROR));
- $('drive-name-error').hidden = validName; setText('drive-name-error',DRIVE_NAME_ERROR);
+ // The name rule shows once the person has typed in or left the field, or tried to create; never on a fresh empty form.
+ $('drive-name-error').hidden = validName || $('drive-name').dataset.touched !== 'true'; setText('drive-name-error',DRIVE_NAME_ERROR);
  $('drive-name-count').textContent = `${$('drive-name').value.trim().length} / ${DRIVE_NAME_MAX_LENGTH}`;
  $('dialog-submit').disabled = busy || !validLetter || !validName;
  for (const id of ['save-version','empty-recycle','restore-recycled','history-retention-apply']) if ($(id)) $(id).disabled = busy || !unlocked;
@@ -624,6 +625,7 @@ function prepareVaultForm(mode) {
  updateDriveLetters(false);
  // A new drive starts unnamed, so it is named on purpose instead of every drive becoming the default name.
  $('drive-name').value = mode === 'create' ? '' : normalizeDriveName(state?.driveName) || normalizeDriveName(state?.defaults?.driveName) || DEFAULT_DRIVE_NAME;
+ delete $('drive-name').dataset.touched;
  updateDialog(); renderAvailability();
 }
 let hubDriveView = null;
@@ -776,7 +778,8 @@ listen('drive-letter','input',() => {
  driveLetterEdited = true; $('drive-letter').value = $('drive-letter').value.toUpperCase();
  activeDriveLetter = normalizedDriveLetter($('drive-letter').value); markDriveOption(); renderAvailability();
 });
-listen('drive-name','input',() => renderAvailability());
+listen('drive-name','input',() => { $('drive-name').dataset.touched = 'true'; renderAvailability(); });
+listen('drive-name','blur',() => { $('drive-name').dataset.touched = 'true'; renderAvailability(); });
 listen('drive-letter-toggle','click',() => { if ($('drive-letter-options').hidden) openDrivePicker(); else { closeDrivePicker(); $('drive-letter').focus(); } });
 $('drive-letter-options').addEventListener('mousedown',event => event.preventDefault());
 listen('drive-letter-options','click',event => { const option = event.target.closest('[data-letter]'); if (option) chooseDriveLetter(option.dataset.letter); });
@@ -802,7 +805,7 @@ listen('vault-form','submit',async event => {
  if (!isKey && dialogMode !== 'unlock' && $('password-input').value !== $('confirm-password').value) return showError('The passwords do not match.',true);
  const options = {transport:$('transport-mode').value,storageDir:$('storage-input').value,cacheDir:$('cache-input').value,driveLetter:`${normalizedDriveLetter($('drive-letter').value)}:`};
  const driveName = normalizeDriveName($('drive-name').value);
- if (driveName === null) return showError(t(DRIVE_NAME_ERROR),true);
+ if (driveName === null) { $('drive-name').dataset.touched = 'true'; renderAvailability(); return showError(t(DRIVE_NAME_ERROR),true); }
  options.driveName = driveName;
  if (options.transport === 'privateGit') { options.remoteRepository = $('remote-repository').value.trim(); if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}$/.test(options.remoteRepository)) return showError(t('Enter owner/repository.'),true); }
  const cheapLfsRepository = dialogMode === 'create' && $('cheap-lfs-enable').checked ? $('cheap-lfs-repository').value.trim() : '';
