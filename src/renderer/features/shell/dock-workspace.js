@@ -1,4 +1,5 @@
 import {createMaterialDockview, MATERIAL_TAB_GROUP_COLORS, revealActiveTabs} from '../../vendor/dockview/dockview-core.mjs';
+import {tabOverhang} from './tab-overhang.js';
 import {element, localized, text} from '../../../shared/surface/registry.js';
 import {createDockStore, DETAILS_PANEL, VIEW_COMPONENT, FIRST_GROUP, FIRST_TABS, dropCell, layoutPanels, readLayout, wantedPanels} from './dock-layouts.js';
 import {createDockDialogs} from './dock-dialogs.js';
@@ -289,6 +290,22 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     });
     refresh();
   }
+  /**
+   * The active tab grows once its Close label is drawn, after dockview has already scrolled the strip, so it could be
+   * left cut at the strip's edge (its close button half hidden). Two frames later, with the label in place, the
+   * strip is nudged by the measured overhang on either side.
+   */
+  function settleActiveTabs() {
+    const nudge = () => {
+      if (disposed || !api) return;
+      for (const group of api.groups) {
+        const strip = group.element?.querySelector?.('.dv-tabs-container'), tab = strip?.querySelector?.('.dv-tab.dv-active-tab');
+        if (!strip || !tab || !strip.clientWidth) continue;
+        strip.scrollLeft += tabOverhang(tab.getBoundingClientRect(), strip.getBoundingClientRect());
+      }
+    };
+    if (typeof win?.requestAnimationFrame === 'function') win.requestAnimationFrame(() => win.requestAnimationFrame(nudge)); else nudge();
+  }
   function refresh() {
     place();
     for (const entry of tabs) entry.render();
@@ -296,6 +313,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     for (const panel of api.panels) { const spot = panel.view?.content?.element; if (spot) paintPlace(panel.id, spot); }
     dockRoot.setAttribute('aria-label', t('Workspace pages', '工作區頁面'));
     revealActiveTabs(api);
+    settleActiveTabs();
     renderTools();
     dialogs.refresh();
   }
