@@ -41,6 +41,7 @@ import { serializeVocabulary } from '../shared/personal-vocabulary.js';
 import { icon, initializeIcons } from './icons.js';
 import { cantonese } from './i18n.js';
 import { mountSurfaceFoundation } from './features/shell/index.js';
+import { mountDockWorkspace } from './features/shell/dock-workspace.js';
 import { mountFileDetails } from './features/file-details/index.js';
 import { createTranslator } from '../shared/local-ux/language.js';
 import { DEFAULTS as LOCAL_DEFAULTS } from '../shared/local-ux/store.js';
@@ -352,7 +353,7 @@ function acceptVaultState(next) {
  const changed=state && state.sessionId!==next.sessionId;
  if(changed)resetVaultPresentation();
  state=next;render();
- if(changed&&['history','recycle'].includes(view))void loadArchive(view);
+ if(changed)for(const kind of ['history','recycle'])if(view===kind||foundation?.dock?.shows(kind))void loadArchive(kind);
 }
 function renderVaultSessions() {
  const picker=$('vault-session'),choices=vaultSessionChoices(state,t),signature=JSON.stringify(choices);
@@ -468,7 +469,7 @@ async function renderFiles() {
  const key=JSON.stringify([state?.sessionId,filePageRevision,view,query,shellScope?.scopeKey(),fileSearch?.regex,fileSearch?.flags,preferences.language,files.map(f=>[f.id,f.path,f.size,f.offline,f.modified])]);
  if(key===renderedFilesKey){updateSelectedFileRows();return;}
  renderedFilesKey=key;
- const candidates=(shellScope?shellScope.sortFiles(shellScope.scopeFiles(files)):files).filter(file=>view!=='offline'||file.offline);const searched=fileSearch?await fileSearch.filter(candidates.map(file=>({id:file.id,text:String(file.path)})),{reportOutcome:true}):null;
+ const candidates=(shellScope?shellScope.sortFiles(shellScope.scopeFiles(files)):files).filter(file=>fileView()!=='offline'||file.offline);const searched=fileSearch?await fileSearch.filter(candidates.map(file=>({id:file.id,text:String(file.path)})),{reportOutcome:true}):null;
  const searchFailed=searched!==null&&(searched.outcome==='failed'||searched.outcome==='unavailable');
  const rows=fileSearch?(searched.outcome==='superseded'?null:searched.rows):candidates.filter(file=>String(file.path).toLocaleLowerCase().includes(query)).map(file=>({id:file.id}));
  if(rows===null||key!==renderedFilesKey)return;
@@ -497,8 +498,8 @@ async function renderFiles() {
  boardPanels?.updateOffline({view,files,space:driveSpaces[state?.sessionId]||null});
  updateSelectedFileRows();
  $('empty-files').hidden = filtered.length > 0; $('empty-import-button').hidden = Boolean(query) || view === 'offline';
- setText('empty-title',searchFailed ? 'The search could not finish' : query ? 'No matching files' : view === 'offline' ? 'No offline files yet' : 'Room for your first file');
- setText('empty-description',searchFailed ? 'The file list is not filtered. Simplify the expression or switch off regular expressions, then search again.' : query ? 'Try a different search.' : view === 'offline' ? 'Select a file in My drive and choose Keep offline.' : 'Add files in Explorer or import them here.');
+ setText('empty-title',searchFailed ? 'The search could not finish' : query ? 'No matching files' : fileView() === 'offline' ? 'No offline files yet' : 'Room for your first file');
+ setText('empty-description',searchFailed ? 'The file list is not filtered. Simplify the expression or switch off regular expressions, then search again.' : query ? 'Try a different search.' : fileView() === 'offline' ? 'Select a file in My drive and choose Keep offline.' : 'Add files in Explorer or import them here.');
 }
 function visibleFileIds(){return [...$('file-list').rows].map(row=>row.dataset.fileId);}
 function selectedFiles(){const byId=new Map(currentFiles().map(file=>[file.id,file]));return fileSelection.list(visibleFileIds()).map(id=>byId.get(id)).filter(Boolean);}
@@ -516,11 +517,14 @@ async function loadFilePage(append=false){if(!api?.listFiles||state?.locked)retu
  // While a backup holds the drive the last known listing stays on screen and is refreshed shortly after.
  if(isBackupBusyRefusal(error)){if(!append){pagedFiles=lastKnown;renderedFilesKey='';renderFiles();}filePageRevision=null;noteBackupBusy();setTimeout(()=>{if(request===filePageRequest)void loadFilePage();},BACKUP_BUSY_RETRY_MS);return;}
  showError(error);}}
+// The drive page can stay on screen beside another page; it then keeps the list its own tab names.
+function fileView(){return foundation?.dock?.fileView(view)??view;}
+document.addEventListener('mfe:dock-reveal',event=>{const id=event.detail?.id;if(['history','recycle'].includes(id))void loadArchive(id);else if(state&&['drive','offline'].includes(id))renderFiles();});
 function changeView(next) {
  try{navigationTiming=rendererTiming.begin('navigation',next);}catch{navigationTiming=null;}
  foundation?.closeContextMenu('navigation',{restoreFocus:false});
  view = next; clearMainError();
- document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== `view-${next === 'offline' ? 'drive' : next}`; });
+ if(!foundation?.dock?.place())document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== `view-${next === 'offline' ? 'drive' : next}`; });
  document.querySelectorAll('[data-view]').forEach(el => { const active = el.dataset.view === next; el.classList.toggle('active',active); active ? el.setAttribute('aria-current','page') : el.removeAttribute('aria-current'); });
  setText('files-heading',next === 'offline' ? 'Available offline' : 'All files');
  if (state) { renderFiles(); renderAvailability(); }
@@ -1187,7 +1191,7 @@ async function homeActivityRows() {
  return rows.filter(row=>!Number.isNaN(new Date(row.time).getTime())).sort((a,b)=>new Date(b.time)-new Date(a.time)).slice(0,6);
 }
 function setupEnhancedWorkspace() {
- const main=document.querySelector('mfe-main-workspace');foundation=mountSurfaceFoundation({host:main,before:main.firstChild,storage:localStorage,sounds,language:preferences.language,tabs:[{id:'drive',label:'My drive',labelYue:'我嘅磁碟'},{id:'offline',label:'Available offline',labelYue:'可離線使用'},{id:'history',label:'History',labelYue:'歷史記錄'},{id:'recycle',label:'Recycle Bin',labelYue:'資源回收筒'},{id:'settings',label:'Settings',labelYue:'設定'},{id:'help',label:'How it works',labelYue:'使用方法'}],onActivate:changeView,homeStatus:homeStatusRows,homeActivity:homeActivityRows,commands:workspaceCommands(),onExport:exportText,renderText:t,onNotification:(record,options)=>narrationEvents.notify(record,options),onQuit:()=>quitApplication(),onAddDrive:()=>changeVaultSession('add'),onNewDrive:(anchor,event)=>openNewDriveMenu(anchor,event),homeDashboard:{state:()=>state,mount:root=>mountHomeDashboard(root,{hooks:{driveAppearance:id=>driveAppearances[id]||null,driveSpace:id=>driveSpaces[id]||null,appearanceVersion:()=>appearanceVersion,openFolder:api?.openStorageFolder?(id,which)=>void openStorageFolder(id,which):null,newOnThisPc:()=>openVaultDialog('create'),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),backupAll:()=>{foundation.model.openTab({id:'storage',label:'Docker Hub storage'});foundation.shell.activate('storage');},openView:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.shell.activate(id);},openDrive:id=>{if(id&&id!==state?.sessionId){const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));}foundation.model.openTab({id:'drive',label:canonicalViewLabels.drive||'My drive'});foundation.shell.activate('drive');}}})},onNotificationAction:async action=>{if(cleanMess?.handleAction(action)||quickAdd?.handleAction(action))return;if(action==='retry-files'){filePageRevision=null;return loadFilePage();}if(action.startsWith('cancel-operation:'))return api.cancelOperation(action.slice('cancel-operation:'.length));if(action==='open-operations'){foundation.shell.activate('drive');$('active-operations').scrollIntoView({block:'center'});return;}throw Error('This recovery action is no longer available.');}});
+ const main=document.querySelector('mfe-main-workspace');foundation=mountSurfaceFoundation({host:main,dockWorkspace:mountDockWorkspace,before:main.firstChild,storage:localStorage,sounds,language:preferences.language,tabs:[{id:'drive',label:'My drive',labelYue:'我嘅磁碟'},{id:'offline',label:'Available offline',labelYue:'可離線使用'},{id:'history',label:'History',labelYue:'歷史記錄'},{id:'recycle',label:'Recycle Bin',labelYue:'資源回收筒'},{id:'settings',label:'Settings',labelYue:'設定'},{id:'help',label:'How it works',labelYue:'使用方法'}],onActivate:changeView,homeStatus:homeStatusRows,homeActivity:homeActivityRows,commands:workspaceCommands(),onExport:exportText,renderText:t,onNotification:(record,options)=>narrationEvents.notify(record,options),onQuit:()=>quitApplication(),onAddDrive:()=>changeVaultSession('add'),onNewDrive:(anchor,event)=>openNewDriveMenu(anchor,event),homeDashboard:{state:()=>state,mount:root=>mountHomeDashboard(root,{hooks:{driveAppearance:id=>driveAppearances[id]||null,driveSpace:id=>driveSpaces[id]||null,appearanceVersion:()=>appearanceVersion,openFolder:api?.openStorageFolder?(id,which)=>void openStorageFolder(id,which):null,newOnThisPc:()=>openVaultDialog('create'),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),backupAll:()=>{foundation.model.openTab({id:'storage',label:'Docker Hub storage'});foundation.shell.activate('storage');},openView:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.shell.activate(id);},openDrive:id=>{if(id&&id!==state?.sessionId){const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));}foundation.model.openTab({id:'drive',label:canonicalViewLabels.drive||'My drive'});foundation.shell.activate('drive');}}})},onNotificationAction:async action=>{if(cleanMess?.handleAction(action)||quickAdd?.handleAction(action))return;if(action==='retry-files'){filePageRevision=null;return loadFilePage();}if(action.startsWith('cancel-operation:'))return api.cancelOperation(action.slice('cancel-operation:'.length));if(action==='open-operations'){foundation.shell.activate('drive');$('active-operations').scrollIntoView({block:'center'});return;}throw Error('This recovery action is no longer available.');}});
  // Offline filtering reuses the drive panel and its persisted layout.
  for(const id of ['drive','history','recycle','settings','help'])foundation.registerPanel(id,$(`view-${id}`));
  for(const [id,label]of Object.entries(canonicalViewLabels))foundation.model.registerCanonicalTab(id,label);

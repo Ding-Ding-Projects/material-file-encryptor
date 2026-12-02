@@ -168,6 +168,8 @@ const auditPage = page => {
   const transitioned = new Set(sheetRules.filter(r => hasTransition(r.decls) && !isReduced(r)).flatMap(r => r.selectors.map(stateBase)));
   const seen = new Set();
   for (const css of page.css) for (const r of cssRules(css)) {
+    // Pinned third-party sheets are byte-locked; the app's own sheets restyle their states and are audited.
+    if (rel(css).split('/').includes('vendor')) break;
     if (!r.selectors || isReduced(r)) continue;
     for (const sel of r.selectors) {
       const interactive = STATE_PSEUDO.test(sel) || r.decls.cursor === 'pointer';

@@ -48,10 +48,11 @@ export function createSurfaceModel({ storage, storageKey = 'surface-state', tabs
     return values.filter(tab => tab && typeof tab.id === 'string' && tab.id && tab.id.length <= 128 && !seen.has(tab.id) && seen.add(tab.id)).slice(0, 100).map(sanitizeTab);
   };
   const validId = id => typeof id === 'string' && id.length > 0 && id.length <= 128;
+  const groupColor = value => typeof value === 'string' && /^[a-z]{1,20}$/.test(value) ? { color: value } : {};
   const sanitizeNotification = item => ({ progress: item.progress && Number.isFinite(Number(item.progress.value)) ? {value:Math.max(0,Math.min(100,Number(item.progress.value))),label:notificationText(item.progress.label,256)} : null, recovery: (Array.isArray(item.recovery)?item.recovery:[]).filter(action=>action&&/^[a-zA-Z0-9:_-]{1,128}$/.test(action.id)).slice(0,4).map(action=>({id:action.id,label:notificationText(action.label,256)})), id: item.id, title: notificationText(item.title, 256), message: notificationText(item.message, 4096), level: ['info', 'success', 'warning', 'error'].includes(item.level) ? item.level : 'info', read: item.read === true, createdAt: new Date(item.createdAt).toISOString() });
   const defaults = uniqueTabs(tabs);
   if (!defaults.length) defaults.push({ id: 'home', label: 'Home', group: '', pinned: false });
-  let state = { notificationFormat: 2, notificationAudio: false, droppedLegacyNotifications: 0, version: VERSION, tabs: defaults, activeTabId: defaults[0].id, closedTabs: [], closedTabIds: [], offeredTabIds: [], stripTabIds: [], groups: [], notifications: [] };
+  let state = { notificationFormat: 2, notificationAudio: false, droppedLegacyNotifications: 0, version: VERSION, tabs: defaults, activeTabId: defaults[0].id, closedTabs: [], closedTabIds: [], offeredTabIds: [], stripTabIds: [], lockedTabIds: [], groups: [], notifications: [] };
   try {
     const raw = storage?.getItem(storageKey);
     if (raw && raw.length <= 2097152) {
@@ -68,8 +69,10 @@ export function createSurfaceModel({ storage, storageKey = 'surface-state', tabs
           state.offeredTabIds = [...new Set(Array.isArray(saved.offeredTabIds) ? saved.offeredTabIds : [])].filter(validId).slice(-500);
           // Pages the person opened as tabs in the title bar. Every page stays reachable from the navigation tree either way.
           state.stripTabIds = [...new Set(Array.isArray(saved.stripTabIds) ? saved.stripTabIds : [])].filter(id => validId(id) && restored.some(tab => tab.id === id)).slice(0, 100);
+          // A locked tab stays where it is and refuses to close until it is unlocked.
+          state.lockedTabIds = [...new Set(Array.isArray(saved.lockedTabIds) ? saved.lockedTabIds : [])].filter(id => validId(id) && restored.some(tab => tab.id === id)).slice(0, 100);
           const groupIds = new Set();
-          state.groups = (Array.isArray(saved.groups) ? saved.groups : []).filter(group => group && validId(group.id) && !groupIds.has(group.id) && groupIds.add(group.id)).slice(0, 100).map(group => ({ id: group.id, label: text(group.label), collapsed: group.collapsed === true }));
+          state.groups = (Array.isArray(saved.groups) ? saved.groups : []).filter(group => group && validId(group.id) && !groupIds.has(group.id) && groupIds.add(group.id)).slice(0, 100).map(group => ({ id: group.id, label: text(group.label), collapsed: group.collapsed === true, ...groupColor(group.color) }));
           const notificationIds = new Set();
           state.droppedLegacyNotifications = saved.notificationFormat === 2 ? 0 : (Array.isArray(saved.notifications) ? saved.notifications.length : 0);
           state.notifications = (saved.notificationFormat === 2 && Array.isArray(saved.notifications) ? saved.notifications : []).filter(item => item && validId(item.id) && typeof item.createdAt === 'string' && Number.isFinite(Date.parse(item.createdAt)) && !notificationIds.has(item.id) && notificationIds.add(item.id)).slice(-200).map(sanitizeNotification);
@@ -97,7 +100,7 @@ export function createSurfaceModel({ storage, storageKey = 'surface-state', tabs
   };
   const closeTab = id => {
     const index = state.tabs.findIndex(tab => tab.id === id);
-    if (index < 0 || state.tabs.length === 1 || state.tabs[index].pinned) return false;
+    if (index < 0 || state.tabs.length === 1 || state.tabs[index].pinned || state.lockedTabIds.includes(id)) return false;
     state.closedTabs.push(state.tabs.splice(index, 1)[0]);
     state.closedTabIds = [...state.closedTabIds.filter(closed=>closed!==id),id].slice(-100);
     state.stripTabIds = state.stripTabIds.filter(item => item !== id);
@@ -127,7 +130,22 @@ export function createSurfaceModel({ storage, storageKey = 'surface-state', tabs
       persist(); return [...state.stripTabIds];
     },
     /** Removes a page from the title bar strip. The page itself stays open and reachable from the navigation tree. */
-    removeFromStrip(id) { const before = state.stripTabIds.length; state.stripTabIds = state.stripTabIds.filter(item => item !== id); if (before === state.stripTabIds.length) return false; persist(); return true; },
+    removeFromStrip(id) { if (state.lockedTabIds.includes(id)) return false; const before = state.stripTabIds.length; state.stripTabIds = state.stripTabIds.filter(item => item !== id); if (before === state.stripTabIds.length) return false; persist(); return true; },
+    /** Locks or unlocks an open page. A locked page refuses every close route. */
+    lockTab(id, locked = true) {
+      if (!tabById(id) || state.lockedTabIds.includes(id) === !!locked) return false;
+      state.lockedTabIds = locked ? [...state.lockedTabIds, id] : state.lockedTabIds.filter(item => item !== id);
+      persist(); return true;
+    },
+    /** Puts the named open pages into this order, using the places they already take. Other pages keep theirs. */
+    orderTabs(ids) {
+      const wanted = [...new Set(Array.isArray(ids) ? ids : [])].filter(tabById), places = [];
+      state.tabs.forEach((tab, index) => { if (wanted.includes(tab.id)) places.push(index); });
+      const rows = wanted.map(tabById);
+      if (places.every((place, index) => state.tabs[place] === rows[index])) return false;
+      places.forEach((place, index) => { state.tabs[place] = rows[index]; });
+      persist(); return true;
+    },
     /** Records destinations as offered, so a later load opens only destinations that are new. Returns the newly recorded ids. */
     markTabsOffered(ids) {
       const added = [...new Set(Array.isArray(ids) ? ids : [])].filter(id => validId(id) && !state.offeredTabIds.includes(id));
@@ -155,7 +173,9 @@ export function createSurfaceModel({ storage, storageKey = 'surface-state', tabs
     restoreTab() { if (state.tabs.length >= 100) return null; const tab = state.closedTabs.pop(); if (!tab) return null; state.closedTabIds=state.closedTabIds.filter(id=>id!==tab.id);state.tabs.push(tab); state.activeTabId = tab.id; persist(); return tab.id; },
     pinTab(id, pinned = true) { const tab = tabById(id); if (!tab) return false; tab.pinned = !!pinned; persist(); return true; },
     groupTab(id, group) { const tab = tabById(id); const groupId = text(group, 128); if (!tab || !ensureGroup(groupId)) return false; tab.group = groupId; persist(); return true; },
-    createGroup(group) { if (!group || !validId(group.id) || state.groups.some(item => item.id === group.id) || state.groups.length >= 100) return null; state.groups.push({ id: group.id, label: text(group.label), collapsed: false }); persist(); return group.id; },
+    createGroup(group) { if (!group || !validId(group.id) || state.groups.some(item => item.id === group.id) || state.groups.length >= 100) return null; state.groups.push({ id: group.id, label: text(group.label), collapsed: group.collapsed === true, ...groupColor(group.color) }); persist(); return group.id; },
+    /** Gives a group one of the named colours, or none. */
+    colorGroup(id, color) { const group = state.groups.find(item => item.id === id); if (!group) return false; delete group.color; Object.assign(group, groupColor(color)); persist(); return true; },
     renameGroup(id, label) { const group = state.groups.find(item => item.id === id); if (!group) return false; group.label = text(label); persist(); return true; },
     collapseGroup(id, collapsed = true) { const group = state.groups.find(item => item.id === id); if (!group) return false; group.collapsed = !!collapsed; persist(); return true; },
     removeGroup(id, { ungroup = true } = {}) { if (!state.groups.some(group => group.id === id)) return false; const members = [...state.tabs, ...state.closedTabs].filter(tab => tab.group === id); if (members.length && !ungroup) return false; for (const tab of members) tab.group = ''; state.groups = state.groups.filter(group => group.id !== id); persist(); return true; },

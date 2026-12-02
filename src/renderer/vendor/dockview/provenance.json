@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "name": "dockview-core",
+  "version": "8.9.1",
+  "licence": "MIT",
+  "repository": "https://github.com/Ding-Ding-Projects/dockview-material",
+  "branch": "material",
+  "commit": "020974734536782fcd1b5cf2d4b1d5200360e303",
+  "upstream": "https://github.com/dockview/dockview",
+  "build": "yarn install --frozen-lockfile; nx run dockview-core:build; yarn build:bundle (dist/package/main.esm.min.mjs and dist/styles/dockview.css)",
+  "excluded": "dockview-enterprise is proprietary and is never imported or copied.",
+  "sha256": {
+    "dockview-core.mjs": "ed1a1183aaa055753490df904f9af04264353eeac6aec46ff39f25a8e8af6094",
+    "dockview.css": "f8d55092f8a8f8a73386f41f228bfe7f322ef0e7950bd43d47f1e723f089a411",
+    "LICENCE.md": "1d56757fdc06c9b33c0f80821efe4f4b11960dd7fb6544232cff61752101f513"
+  },
+  "normalization": "LF line endings"
+}
