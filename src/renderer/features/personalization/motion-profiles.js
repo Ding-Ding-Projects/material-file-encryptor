@@ -2,7 +2,7 @@
 // preview and tunes duration, delay, stagger, easing, distance and scale for each. It edits the shared motion
 // controller, so every change is visible across the whole app at once. The advanced keyframe editor stays one
 // button away for authoring per-element tracks.
-import {withIcon} from '../../icons.js';
+import {withIcon, icon as iconNode} from '../../icons.js';
 import {control as materialControl} from '../../../shared/surface/controls.js';
 import {createSettingsControl} from './settings-controls.js';
 import {motionKindName, motionText} from './motion-profiles-copy.js';
@@ -68,7 +68,13 @@ export function mountMotionProfiles(host, {controller, getLanguage = () => 'en',
     const head = el('header', 'motion-profiles-head');
     const title = el('h3', '', L('Animation and transitions'));
     title.id = 'motion-profiles-title';
-    head.append(title, el('p', 'motion-profiles-intro', L('Tune every moving part. Changes apply live across the app.')));
+    const mark = el('span', 'local-ux-card-icon');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.append(iconNode('curve'));
+    const words = el('div', 'local-ux-card-words');
+    words.append(title, el('p', 'motion-profiles-intro local-ux-card-sub', L('Tune every moving part. Changes apply live across the app.')));
+    head.classList.add('local-ux-card-head');
+    head.append(mark, words);
     root.append(head);
 
     // Reduced motion always wins, and this panel says so.
@@ -219,13 +225,48 @@ export function mountMotionProfiles(host, {controller, getLanguage = () => 'en',
     const points = easingPoints(easing);
     const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 200 120');
-    svg.setAttribute('role', 'img');
+    svg.setAttribute('role', 'group');
     svg.setAttribute('aria-label', `${L('Easing curve')}: ${typeof easing === 'string' ? easing : easingCss(easing)}`);
     const x = value => 16 + value * 168, y = value => 104 - value * 88;
     const path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', `M ${x(0)} ${y(0)} C ${x(points[0])} ${y(points[1])}, ${x(points[2])} ${y(points[3])}, ${x(1)} ${y(1)}`);
     path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'currentColor'); path.setAttribute('stroke-width', '3');
     svg.append(path);
+    // Two draggable control points, bound to the same setting as the four fields below. Dragging redraws live and saves on
+    // release; the arrow keys nudge by 0.01 (0.1 with Shift) and save at once. Nothing animates while it is dragged.
+    const live = points.slice();
+    const mk = (tag, attrs) => { const node = doc.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v)); return node; };
+    const redraw = () => {
+      path.setAttribute('d', `M ${x(0)} ${y(0)} C ${x(live[0])} ${y(live[1])}, ${x(live[2])} ${y(live[3])}, ${x(1)} ${y(1)}`);
+      stems.forEach((stem, i) => { const [ax, ay] = i ? [x(1), y(1)] : [x(0), y(0)]; stem.setAttribute('x1', ax); stem.setAttribute('y1', ay); stem.setAttribute('x2', x(live[i * 2])); stem.setAttribute('y2', y(live[i * 2 + 1])); });
+      knobs.forEach((knob, i) => { knob.setAttribute('cx', x(live[i * 2])); knob.setAttribute('cy', y(live[i * 2 + 1])); knob.setAttribute('aria-valuetext', `x ${live[i * 2].toFixed(2)}, y ${live[i * 2 + 1].toFixed(2)}`); });
+    };
+    const stems = [0, 1].map(() => mk('line', {class: 'curve-stem'}));
+    const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+    const commit = index => {
+      try { controller.setKind(selected, {easing: validateEasing(live.map(v => Number(v.toFixed(3))))}); }
+      catch (error) { notify(error.message); render(); }
+      root.querySelector(`.curve-knob[data-knob="${index}"]`)?.focus?.();
+    };
+    const knobs = [0, 1].map(index => {
+      const knob = mk('circle', {class: 'curve-knob', r: 7, tabindex: 0, role: 'slider', 'data-knob': index, 'aria-label': `${L('Control point')} ${index + 1}: ${L('arrow keys move it, Shift moves it faster')}`, 'aria-valuemin': 0, 'aria-valuemax': 1, 'aria-valuenow': live[index * 2]});
+      knob.addEventListener('pointerdown', event => { knob.setPointerCapture?.(event.pointerId); knob.dataset.dragging = ''; event.preventDefault(); });
+      knob.addEventListener('pointermove', event => {
+        if (!('dragging' in knob.dataset)) return;
+        const box2 = svg.getBoundingClientRect(); if (!box2.width) return;
+        const px = (event.clientX - box2.left) / box2.width * 200, py = (event.clientY - box2.top) / box2.height * 120;
+        live[index * 2] = clamp((px - 16) / 168, 0, 1); live[index * 2 + 1] = clamp((104 - py) / 88, -0.5, 1.5); redraw();
+      });
+      const finish = () => { if (!('dragging' in knob.dataset)) return; delete knob.dataset.dragging; commit(index); };
+      knob.addEventListener('pointerup', finish); knob.addEventListener('pointercancel', finish);
+      knob.addEventListener('keydown', event => {
+        const step = event.shiftKey ? 0.1 : 0.01, move = {ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step]}[event.key];
+        if (!move) return; event.preventDefault();
+        live[index * 2] = clamp(live[index * 2] + move[0], 0, 1); live[index * 2 + 1] = clamp(live[index * 2 + 1] + move[1], -0.5, 1.5); redraw(); commit(index);
+      });
+      return knob;
+    });
+    svg.append(...stems, ...knobs); redraw();
     box.append(svg);
     const chips = el('div', 'motion-profiles-chips');
     for (const name of EASING_NAMES) {

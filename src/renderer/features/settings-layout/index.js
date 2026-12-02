@@ -18,7 +18,7 @@ const CATEGORY_ICONS = {'section-0': 'lock', 'storage-settings': 'drive', 'secti
  */
 const IDLE = [30, 60, 120, 300, 600, 1800];
 const INTERVALS = [15, 30, 60, 120, 360, 720, 1440];
-export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = () => {}, getBackupStatus = async () => null, backupService = {}, embedUpdates = false, foldersService = null} = {}) {
+export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = () => {}, getBackupStatus = async () => null, backupService = {}, embedUpdates = false, foldersService = null, quickAdd = null} = {}) {
   let backupMessage = '';
   const doc = view.ownerDocument;
   const L = key => localized(text(key, C[key] ?? key), getLanguage());
@@ -37,12 +37,19 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
   const list = el('div', {class: 'settings-category-list', role: 'tablist', 'aria-orientation': 'vertical'});
   const content = el('div', {class: 'settings-content'});
   const layout = el('div', {class: 'settings-layout'}, [nav, content]);
-  if (search) nav.append(search);
+  // The search and the Quick add button live in the page header (one instance, moved there and handed back by the header).
+  const tools = el('div', {class: 'settings-header-tools', 'data-header-action': ''});
+  const quickButton = withIcon(el('md-filled-tonal-button', {type: 'button', id: 'settings-quick-add-open', 'aria-expanded': 'false', 'aria-controls': 'settings-quick-panel'}, [el('span', {text: L('Quick add')})]), 'add');
+  if (search) tools.append(search);
+  if (quickAdd) tools.append(quickButton);
   nav.append(list);
   view.insertBefore(layout, header?.nextSibling || view.firstChild);
+  view.insertBefore(tools, layout);
+  doc.dispatchEvent(new (doc.defaultView?.Event || Event)('mfe:header-action'));
   // The settings page heading moves into the content column, above the selected category.
   const categoryTitle = el('h2', {class: 'settings-category-title'});
-  content.append(categoryTitle, ...sections, folders, backup, updates);
+  const quickPanel = el('section', {class: 'settings-quick-panel', id: 'settings-quick-panel', 'aria-label': L('Quick add'), hidden: ''});
+  content.append(quickPanel, categoryTitle, ...sections, folders, backup, updates);
   if (header) header.classList.add('settings-page-header');
   sections.forEach((section, index) => { if (!section.dataset.settingsCategory) section.dataset.settingsCategory = section.id || `section-${index}`; });
 
@@ -102,6 +109,77 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
       el('span', {class: 'chip', text: L('{count} max per drive').replaceAll('{count}', total)}));
     return wrap;
   }
+  // A row that points to another place: Open goes there, and the add control opens a small inline form here that uses the
+  // same actions that place offers. Nothing is saved or changed until that form's own action is used.
+  function inlineRow({id, label, description, open, fill}) {
+    const openButton = el('md-outlined-button', {type: 'button', id: `${id}-open`}, [el('span', {text: L('Open')})]);
+    openButton.addEventListener('click', open);
+    const toggle = withIcon(el('md-filled-tonal-button', {type: 'button', id: `${id}-add`, class: 'quick-add-toggle', 'aria-label': `${L('Add')}: ${label}`, 'aria-expanded': 'false', 'aria-controls': `${id}-form`}, [el('span', {text: L('Add')})]), 'add');
+    const form = el('div', {class: 'setting-quick-form', id: `${id}-form`, hidden: ''});
+    toggle.addEventListener('click', () => {
+      const show = form.hidden;
+      if (show) form.replaceChildren(...fill());
+      form.hidden = !show; toggle.setAttribute('aria-expanded', String(show));
+      if (show) form.querySelector('md-outlined-text-field,md-outlined-select,md-outlined-button,md-filled-tonal-button')?.focus?.({preventScroll: true});
+    });
+    const node = row(label, description, el('div', {class: 'setting-quick-add'}, [openButton, toggle]));
+    node.id = `${id}-row`; node.append(form);
+    return node;
+  }
+  const voiceFill = () => ['narration-voice', 'narration-voice-yue'].map(id => quickAdd.build(id)?.element).filter(Boolean);
+  function voiceRow() {
+    return inlineRow({id: 'settings-voices', label: L('Voices'), description: L('English and Cantonese narration voices. Chosen in Personalization, Language and voice.'), open: () => openView('personalization'), fill: voiceFill});
+  }
+  // Split storage: the page's own add actions are called on its panel, so a new entry is ready there and nothing is saved yet.
+  function addSplitLocation(method, note) {
+    openView('split-storage');
+    let tries = 0;
+    const attempt = () => { const panel = doc.querySelector('mfe-split-storage-panel'); if (panel && typeof panel[method] === 'function') { panel[method](); note.textContent = L('A new entry is ready in Split storage. Nothing is saved until you save there.'); } else if (++tries < 20) (doc.defaultView || globalThis).setTimeout(attempt, 100); else note.textContent = L('Split storage did not open. Use the Open button.'); };
+    attempt();
+  }
+  function storageLocationsRow() {
+    return inlineRow({id: 'settings-locations', label: L('Storage locations'), description: L('Folders, registries and Cheap LFS places that hold encrypted parts. Managed in Split storage.'), open: () => openView('split-storage'), fill: () => {
+      const note = el('p', {class: 'quick-add-status', role: 'status', 'aria-live': 'polite'});
+      const make = (method, text) => { const b = withIcon(el('md-outlined-button', {type: 'button', id: `settings-locations-${method}`}, [el('span', {text: L(text)})]), method === 'addFolder' ? 'folder' : 'cloud'); b.addEventListener('click', () => addSplitLocation(method, note)); return b; };
+      return [make('addFolder', 'Add a folder'), make('addRegistry', 'Add a registry'), make('addCheapLfs', 'Add Cheap LFS'), note];
+    }});
+  }
+  // Data folders: choose a folder with the native picker and apply it through the same service as the Folders category.
+  function dataFoldersRow() {
+    return inlineRow({id: 'settings-datafolders', label: L('Data folders'), description: L('Profile folder and save folder.'), open: () => select('folders'), fill: () => {
+      const note = el('p', {class: 'quick-add-status', role: 'status', 'aria-live': 'polite'});
+      const which = el('md-outlined-select', {'aria-label': L('Which folder'), id: 'settings-datafolders-which'});
+      for (const [value, text] of [['save', 'Save folder'], ['profile', 'Profile folder']]) { const option = el('md-select-option', {value}, [el('div', {slot: 'headline', text: L(text)})]); option.selected = value === 'save'; which.append(option); }
+      let picked = null;
+      const apply = withIcon(el('md-filled-tonal-button', {type: 'button', id: 'settings-datafolders-apply', disabled: ''}, [el('span', {text: L('Apply')})]), 'check'); apply.disabled = true;
+      const choose = withIcon(el('md-outlined-button', {type: 'button', id: 'settings-datafolders-choose'}, [el('span', {text: L('Choose folder…')})]), 'folder');
+      choose.addEventListener('click', async () => {
+        try {
+          const result = await foldersService.dataFoldersChoose(which.value || 'save');
+          if (!result?.picked) { note.textContent = ''; return; }
+          if (!result.validation?.ok) { picked = null; apply.disabled = true; note.textContent = result.validation?.message || L('That folder cannot be used.'); return; }
+          picked = result.validation.path; apply.disabled = false; note.textContent = `${L('The new folder')}: ${picked}`;
+        } catch { note.textContent = L('The folder could not be changed.'); }
+      });
+      apply.addEventListener('click', async () => {
+        if (!picked) return;
+        try { const result = await foldersService.dataFoldersSet(which.value || 'save', picked, 'move'); note.textContent = result?.ok ? (result.restartRequired ? L('Restart needed') : L('Applied.')) : (result?.message || L('That folder cannot be used.')); if (result?.ok) { picked = null; apply.disabled = true; void foldersHandle?.refresh(); } }
+        catch { note.textContent = L('The folder could not be changed.'); }
+      });
+      return [which, choose, apply, note];
+    }});
+  }
+  function renderQuickPanel() {
+    if (!quickAdd) { quickPanel.replaceChildren(); return; }
+    const title = el('h2', {text: L('Quick add')});
+    quickPanel.replaceChildren(title, el('p', {class: 'setting-description', text: L('Fix a setting here without leaving the page. Each one saves exactly like its own row.')}), ...['narration-voice', 'narration-voice-yue', 'clean-mess-turned-off'].map(id => quickAdd.build(id)?.element).filter(Boolean));
+  }
+  quickButton.addEventListener('click', () => {
+    const show = quickPanel.hidden; if (show) renderQuickPanel();
+    quickPanel.hidden = !show; quickButton.setAttribute('aria-expanded', String(show));
+    if (show) quickPanel.querySelector('md-outlined-select,md-outlined-text-field,md-switch')?.focus?.({preventScroll: true});
+  });
+  quickPanel.addEventListener('keydown', event => { if (event.key === 'Escape' && !quickPanel.hidden) { quickPanel.hidden = true; quickButton.setAttribute('aria-expanded', 'false'); quickButton.focus?.(); } });
   function renderBackup() {
     const signedIn = Boolean(status?.signedIn ?? status?.account);
     const account = status?.account || status?.username || '';
@@ -142,6 +220,13 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
       row(L('Signature'), L('This app is not code-signed, so Windows may ask before the first launch of an update.'), el('span', {class: 'setting-value muted', text: L('Unsigned')}))
     );
   }
+  function renderInlineRows() {
+    for (const node of view.querySelectorAll('[data-settings-inline]')) node.remove();
+    const add = (host, node) => { if (!host || !node) return; node.dataset.settingsInline = ''; host.append(node); };
+    add(sections[1], storageLocationsRow());
+    if (foldersService) add(sections[1], dataFoldersRow());
+    if (quickAdd) add(sections[2], voiceRow());
+  }
   function renderNav() {
     list.replaceChildren(...categories().map(category => {
       const button = el('md-text-button', {type: 'button', role: 'tab', class: 'settings-category', 'data-category': category.id, 'aria-selected': String(!searching && category.id === active)});
@@ -171,7 +256,14 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
   search?.addEventListener('search-change', () => { searching = Boolean(search.query); apply(); });
   function render() {
     if (foldersService) { if (!foldersHandle) foldersHandle = mountDataFolders(folders, {service: foldersService, getLanguage}); else foldersHandle.setLanguage(); } else folders.hidden = true;
-    renderBackup(); renderUpdates(); renderNav(); apply();
+    renderBackup(); renderUpdates(); renderInlineRows(); renderNav(); apply();
+    // Header and panel text follow a language switch too, not only the rows.
+    const quickLabel = [...(quickButton.children || [])].find(node => node.localName === 'span' && !node.getAttribute?.('slot'));
+    if (quickLabel) quickLabel.textContent = L('Quick add');
+    quickPanel.setAttribute('aria-label', L('Quick add'));
+    if (!quickPanel.hidden) renderQuickPanel();
+    // A select keeps showing the old language for its chosen option until told; its options are translated already.
+    Promise.resolve().then(() => { for (const select of view.querySelectorAll?.('md-outlined-select') || []) { const option = select.selectedOptions?.[0]; if (option) select.displayText = option.displayText ?? option.textContent; } });
   }
   render();
   void refreshBackup();
