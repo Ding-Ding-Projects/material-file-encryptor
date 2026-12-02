@@ -94,7 +94,8 @@
 .local-ux :is(md-outlined-button,md-text-button,md-filled-tonal-button){--md-outlined-button-container-shape:var(--bs-rest);--md-text-button-container-shape:var(--bs-rest);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
 .local-ux :is(md-outlined-button,md-text-button,md-filled-tonal-button):hover{--md-outlined-button-container-shape:var(--bs-hover);--md-text-button-container-shape:var(--bs-hover)}
 .local-ux :is(md-outlined-button,md-text-button,md-filled-tonal-button):active{transform:scale(.96);--md-outlined-button-container-shape:var(--bs-press);--md-text-button-container-shape:var(--bs-press)}
-@media(min-width:1100px){.local-ux-section.motion-profiles{grid-column:1/-1}.local-ux #personalization-1-panel>div,.local-ux [id$=-panel]>div:has(>.local-ux-section){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.local-ux [id$=-panel]>div>.local-ux-section{margin:0}}
+#view-personalization .feature-content{container-type:inline-size}
+@container (min-width:1000px){.local-ux-section.motion-profiles{grid-column:1/-1}.local-ux [id$=-panel]>div:has(>.local-ux-section){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.local-ux [id$=-panel]>div>.local-ux-section{margin:0}}
 
 /* ---------- Animation and transition editor ---------- */
 .motion-profiles-global,.motion-profiles-profiles,.motion-profiles-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
@@ -159,9 +160,11 @@ mfe-updates-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,
 .settings-header-tools>mfe-search{display:block;flex:1 1 220px;min-width:0}
 .page-intro-action:has(>.settings-header-tools){max-width:min(60%,520px);width:100%}
 .page-intro[data-has-action=true]:has(.settings-header-tools) :is(.page-intro-title,.page-intro-purpose){max-width:calc(100% - min(60%,520px) - 16px)}
-:root[data-max839] .page-intro-action:has(>.settings-header-tools){max-width:min(70%,420px)}
+:root[data-max839] .page-intro-action:has(>.settings-header-tools){position:static;translate:none;max-width:none;justify-content:flex-start;margin-top:10px}
+:root[data-max839] .page-intro[data-has-action=true]:has(.settings-header-tools) :is(.page-intro-title,.page-intro-purpose){max-width:none}
 :root[data-max560] .page-intro-action:has(>.settings-header-tools){max-width:none}
 :root[data-max560] .settings-header-tools{flex-wrap:wrap}
+:root #view-settings .settings-section-actions{margin:0 0 12px;justify-content:flex-start}
 .settings-quick-panel{display:grid;gap:10px;padding:20px;margin:0 0 16px;border-radius:28px;background:var(--m3-primary-container);color:var(--m3-on-primary-container);animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
 .settings-quick-panel[hidden]{display:none}
 .settings-quick-panel>h2{margin:0;font-size:18px}
@@ -174,7 +177,7 @@ mfe-updates-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,
 :root[data-max839] #view-settings .settings-categories{position:static;max-height:none;overflow:visible}
 
 /* ---------- Select fields keep their floating label clear of the value ---------- */
-.local-ux-field md-outlined-select,.access-workspace md-outlined-select{--md-outlined-select-text-field-top-space:20px;--md-outlined-select-text-field-bottom-space:12px;--md-outlined-select-text-field-input-text-line-height:24px}
+.local-ux-field md-outlined-select,.access-workspace md-outlined-select{--md-outlined-select-text-field-top-space:26px;--md-outlined-select-text-field-bottom-space:14px;--md-outlined-select-text-field-input-text-line-height:24px}
 
 /* ---------- Folder move card ---------- */
 .folder-move-card{display:grid;gap:12px;padding:16px;border-radius:var(--bs-rest);background:var(--m3-primary-container);color:var(--m3-on-primary-container);animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
@@ -223,3 +226,5 @@ mfe-updates-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,
 :root:is([data-motion=off],[data-low-stimulation=true]) :is(#view-settings .settings-category,#view-settings .setting-row,.local-ux-field,.motion-profiles-kind,.access-side li,.motion-profiles-curve .curve-knob,.local-ux-swatch,.local-ux .local-ux-navigation md-primary-tab,.access-tabs md-primary-tab,.setting-quick-add>.quick-add-toggle){transition:none!important}
 .settings-header-tools mfe-search{--md-outlined-text-field-container-shape:var(--bs-rest);--md-outlined-field-container-shape:var(--bs-rest)}
 .motion-profiles-kind{border:0!important;box-shadow:none}
+/* Text fields outside a field row (Private local history) fill their card so a long bilingual label is not cut. */
+.local-ux-history md-outlined-text-field{display:flex;inline-size:min(100%,480px)}

@@ -120,7 +120,7 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
       const show = form.hidden;
       if (show) form.replaceChildren(...fill());
       form.hidden = !show; toggle.setAttribute('aria-expanded', String(show));
-      if (show) form.querySelector('md-outlined-text-field,md-outlined-select,md-outlined-button,md-filled-tonal-button')?.focus?.();
+      if (show) form.querySelector('md-outlined-text-field,md-outlined-select,md-outlined-button,md-filled-tonal-button')?.focus?.({preventScroll: true});
     });
     const node = row(label, description, el('div', {class: 'setting-quick-add'}, [openButton, toggle]));
     node.id = `${id}-row`; node.append(form);
@@ -177,7 +177,7 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
   quickButton.addEventListener('click', () => {
     const show = quickPanel.hidden; if (show) renderQuickPanel();
     quickPanel.hidden = !show; quickButton.setAttribute('aria-expanded', String(show));
-    if (show) quickPanel.querySelector('md-outlined-select,md-outlined-text-field,md-switch')?.focus?.();
+    if (show) quickPanel.querySelector('md-outlined-select,md-outlined-text-field,md-switch')?.focus?.({preventScroll: true});
   });
   quickPanel.addEventListener('keydown', event => { if (event.key === 'Escape' && !quickPanel.hidden) { quickPanel.hidden = true; quickButton.setAttribute('aria-expanded', 'false'); quickButton.focus?.(); } });
   function renderBackup() {
