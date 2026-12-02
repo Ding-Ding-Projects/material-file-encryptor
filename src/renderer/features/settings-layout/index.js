@@ -257,6 +257,13 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
   function render() {
     if (foldersService) { if (!foldersHandle) foldersHandle = mountDataFolders(folders, {service: foldersService, getLanguage}); else foldersHandle.setLanguage(); } else folders.hidden = true;
     renderBackup(); renderUpdates(); renderInlineRows(); renderNav(); apply();
+    // Header and panel text follow a language switch too, not only the rows.
+    const quickLabel = [...(quickButton.children || [])].find(node => node.localName === 'span' && !node.getAttribute?.('slot'));
+    if (quickLabel) quickLabel.textContent = L('Quick add');
+    quickPanel.setAttribute('aria-label', L('Quick add'));
+    if (!quickPanel.hidden) renderQuickPanel();
+    // A select keeps showing the old language for its chosen option until told; its options are translated already.
+    Promise.resolve().then(() => { for (const select of view.querySelectorAll?.('md-outlined-select') || []) { const option = select.selectedOptions?.[0]; if (option) select.displayText = option.displayText ?? option.textContent; } });
   }
   render();
   void refreshBackup();

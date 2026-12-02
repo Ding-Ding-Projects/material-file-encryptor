@@ -207,7 +207,13 @@ mfe-updates-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,
 .access-side li:hover{border-radius:var(--bs-hover)}
 .access-side li>span{font-size:13px;color:var(--m3-on-surface-variant)}
 #view-access .feature-content{container-type:inline-size}
-@container (min-width:900px){.access-workspace{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:16px;align-items:start}.access-workspace>*{grid-column:1}.access-workspace>.access-side{grid-column:2;grid-row:2/span 4}.access-workspace>p:first-of-type{grid-column:1/-1}}
+/* Narrow: the side card is extra reading, so it comes after the open panel instead of between the tabs and the panel. */
+.access-workspace{display:flex;flex-direction:column}
+.access-workspace>.access-side{order:99;margin-top:16px}
+/* Wide: the side card sits beside the tabs and the open panel. The banner owns row 1 and the tabs row 2; everything else
+   flows on in column 1, so the side card spans the tabs and the panel below them and never stretches the tab row. */
+@container (min-width:900px){.access-workspace{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:16px;align-items:start;align-content:start}.access-workspace>*{grid-column:1}.access-workspace>p:first-of-type{grid-column:1/-1;grid-row:1}.access-workspace>.access-tabs{grid-row:2}.access-workspace>.access-side{grid-column:2;grid-row:2/span 3;align-self:start;margin-top:0}}
+#view-access .feature-content.access-workspace{background:none}
 
 
 /* ---------- Appearance cards: accent swatches and the type preview ---------- */
@@ -262,7 +268,7 @@ mfe-updates-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,
 .local-ux-color-details{border:0;border-radius:var(--bs-rest);background:var(--m3-surface-lowest);padding:8px 14px}
 .local-ux-color-details>summary{display:flex;align-items:center;min-block-size:40px;font-weight:600;cursor:pointer;border-radius:var(--bs-hover);transition:color var(--motion-hover-duration) var(--motion-hover-easing)}
 .local-ux-color-details>summary:hover{color:var(--m3-primary)}
-@container (min-width:700px){.local-ux [id$=-panel]>div:has(>.local-ux-section){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.local-ux [id$=-panel]>div>.local-ux-section{margin:0}.local-ux-section.motion-profiles{grid-column:1/-1}}
+@container (min-width:700px){.local-ux [id$=-panel]>div:has(>.local-ux-section){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}.local-ux [id$=-panel]>div>.local-ux-section{margin:0}.local-ux-section.motion-profiles{grid-column:1/-1}}
 :root:is([data-motion=off],[data-low-stimulation=true]) :is(.local-ux .local-ux-segment,.local-ux-card-icon,.local-ux-section,.local-ux-color-details>summary){transition:none!important}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .local-ux-card-icon{transform:none!important}
 .local-ux .local-ux-section{border:0;background:var(--m3-surface-container)}
@@ -302,3 +308,24 @@ section.appearance-editor>h2{margin:0 0 8px;font-size:20px;font-weight:600}
 .local-ux-segment-check svg{inline-size:18px;block-size:18px}
 .local-ux .local-ux-segment[aria-checked=true] .local-ux-segment-check{inline-size:18px;opacity:1}
 :root:is([data-motion=off],[data-low-stimulation=true]) .local-ux-segment-check{transition:none!important}
+
+/* ---------- The page scrolls below the header, never under it ----------
+   The views are the scroll containers and sat flush against the header band, so scrolled cards slid straight up into its
+   bottom edge. A margin outside the scroller leaves a clear strip, and the scroller's top edge fades content out as it
+   leaves, so nothing is cut by a hard line under the header. */
+#view-settings:not([hidden]),#view-personalization:not([hidden]),#view-access:not([hidden]),#view-updates:not([hidden]){margin-block-start:8px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px);mask-image:linear-gradient(to bottom,transparent 0,#000 16px)}
+#view-personalization:not([hidden]),#view-access:not([hidden]),#view-updates:not([hidden]){padding-block-start:12px!important}
+#view-settings .settings-layout{padding-block-start:12px}
+/* An empty status line keeps its live region but takes no space between the tabs and the panel. */
+.access-workspace>p:not(:first-of-type):empty{margin:0}
+.access-workspace>.access-tabs{margin-block:4px 12px}
+/* Private local history is one card like the others. */
+.local-ux .local-ux-history{display:grid;gap:12px;padding:20px;border-radius:28px;background:var(--m3-surface-container);animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+.local-ux .local-ux-history>:is(h3,h4){margin:0;font-size:18px;font-weight:600}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .local-ux .local-ux-history{animation:none!important}
+@media (prefers-reduced-motion:reduce){.local-ux .local-ux-history{animation:none!important}}
+/* Narrow windows: the categories become a wrapping row of chips so the chosen category's rows are reachable at once. */
+:root[data-max839] #view-settings .settings-category-list{gap:6px}
+:root[data-max839] #view-settings .settings-category{--md-text-button-container-height:36px;background:var(--m3-surface-container);flex:0 0 auto}
+:root[data-max839] #view-settings .settings-category[aria-selected=true]{background:var(--m3-secondary-container)}
+:root[data-max839] #view-settings .settings-category>span:not([slot]){width:auto;white-space:nowrap}
