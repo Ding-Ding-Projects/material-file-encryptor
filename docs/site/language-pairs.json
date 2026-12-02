@@ -419,6 +419,12 @@
       "translationSha256": "62a9c4289b5b18df449513d9282904fe339ad5094b1815cb6ee5b793bad9b6ba"
     },
     {
+      "source": "docs/features/interface/workspace-panes.md",
+      "translation": "docs/features/interface/workspace-panes.zh-HK.md",
+      "sourceSha256": "0dee419f8dc6d87a9a680e759f825c290b6c3abb7fa6360f6e5d89cf3df9a3a5",
+      "translationSha256": "8aed12f5451ace3aa4e44d2488c726df755131c73617037bd1ef0917907f2c53"
+    },
+    {
       "source": "docs/features/local-personalization.md",
       "translation": "docs/features/local-personalization.zh-HK.md",
       "sourceSha256": "4c3f5a546890cc89b503416e96a1bd491257bfe87b7b0c6b5f25fe8bb284b0d1",

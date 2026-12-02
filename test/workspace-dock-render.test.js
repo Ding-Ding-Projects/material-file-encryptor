@@ -65,3 +65,42 @@ test('actual panes draw separately, resize and float, retain narrow preference, 
  assert.equal(await host.getAttribute('data-workspace-dock'),null);
  assert.deepEqual(errors,[]);
 });
+
+test('three live panes tile without overlap and retain their arrangement through resize and lock',async t=>{
+ const executablePath=process.env.MFE_TEST_BROWSER_EXECUTABLE;
+ const browser=executablePath?await (await import('playwright')).chromium.launch({executablePath}):await launchBrowser();
+ if(!browser){t.skip('no Chromium-family browser could be launched');return;}
+ const server=await startShellServer();
+ t.after(async()=>{await browser.close();await server.close();});
+ const {page,errors,close}=await openShellPage({browser,origin:server.origin,width:1600,height:900});
+ t.after(close);page.setDefaultTimeout(8000);
+ const controls=page.locator('.workspace-dock-controls');
+ await controls.locator('select').selectOption('help');
+ await controls.locator('[data-mode="right"]').click();
+ await controls.getByRole('button',{name:'Add another pane'}).click();
+ const host=page.locator('mfe-main-workspace');
+ const paneIds=()=>host.locator('[data-workspace-rect][id]:visible').evaluateAll(nodes=>nodes.map(n=>n.id));
+ await page.waitForFunction(()=>document.querySelector('mfe-main-workspace')?.hasAttribute('data-workspace-many'));
+ const ids=await paneIds();
+ assert.equal(ids.length,3,JSON.stringify(ids));assert.ok(ids.includes('view-help'));assert.ok(ids.includes('view-drive'));
+ const box=await Promise.all(ids.map(id=>page.locator('#'+id).boundingBox()));
+ const overlap=(a,b)=>Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>2&&Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>2;
+ for(let i=0;i<box.length;i++)for(let j=i+1;j<box.length;j++)assert.equal(overlap(box[i],box[j]),false,JSON.stringify(box));
+ assert.equal(await page.locator('#view-help').evaluate(e=>e.inert),true);
+ const tools=host.locator('.workspace-dock-secondary-tools:not(.workspace-dock-additional-tools)');
+ await tools.getByRole('button',{name:'Maximize'}).click();
+ assert.equal((await paneIds()).length,2);
+ await tools.getByRole('button',{name:'Restore size'}).click();
+ assert.deepEqual(await paneIds(),ids);
+ await page.setViewportSize({width:650,height:900});
+ await page.waitForFunction(()=>!document.querySelector('mfe-main-workspace')?.hasAttribute('data-workspace-many'));
+ assert.equal(await page.locator('#view-help').isVisible(),false);
+ await page.setViewportSize({width:1600,height:900});
+ await page.waitForFunction(()=>document.querySelector('mfe-main-workspace')?.hasAttribute('data-workspace-many'));
+ assert.deepEqual(await paneIds(),ids);
+ await controls.locator('select').selectOption('history');
+ await page.locator('#view-history').waitFor({state:'visible'});
+ await page.evaluate(()=>window.pushState({locked:true,mounted:false,files:[]}));
+ await page.locator('#view-history').waitFor({state:'hidden'});
+ assert.deepEqual(errors,[]);
+});
