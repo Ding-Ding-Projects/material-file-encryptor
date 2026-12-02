@@ -1160,7 +1160,8 @@ function setArchiveMessage(kind,source) {const message=$(kind+'-message');messag
 
 function featureRequest(feature,action,payload={}) {
  if(!api?.featureRequest)return Promise.reject(new Error('The desktop feature bridge is unavailable. Update and reopen the application.'));
- return api.featureRequest(feature,action,payload);
+ // Pages show error.message as it is, so drop Electron's "Error invoking remote method" wrapper here, once for all.
+ return Promise.resolve(api.featureRequest(feature,action,payload)).catch(error=>{throw new Error(plainErrorMessage(error));});
 }
 function exportText({name,mime,content,text}) {
  const value=content??text??'';
