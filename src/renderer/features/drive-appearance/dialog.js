@@ -16,10 +16,10 @@ export const APPEARANCE_COPY = {
 const fill = (text, values = {}) => String(text).replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
 
 const STYLE = `
-dialog{--md-dialog-container-shape:24px}
+dialog{--md-dialog-container-shape:32px;--md-dialog-container-color:var(--m3-surface-high,var(--md-sys-color-surface-container-high))}
 .frame{display:grid;gap:16px;width:min(880px,94vw);max-height:84vh;overflow:auto;padding:0 6px 6px 0}
 h2,p{margin:0;overflow-wrap:anywhere}
-.hero{position:relative;height:160px;border-radius:20px;background:var(--md-sys-color-surface-container-high,#2a2b33) center/cover no-repeat;margin-bottom:36px}
+.hero{position:relative;height:160px;border-radius:20px;background:var(--md-sys-color-surface-container-high,#2a2b33) center/cover no-repeat;margin-bottom:36px;border-radius:28px;overflow:visible}
 .hero .icon{position:absolute;left:24px;bottom:-36px;width:88px;height:88px;border-radius:22px;border:4px solid var(--md-sys-color-surface,#1e1f26);background:var(--md-sys-color-primary-container,#2d3768) center/cover no-repeat;display:grid;place-items:center;font-size:36px;font-weight:700}
 .hero md-icon-button{position:absolute;right:12px;top:12px;width:48px;height:48px;background:rgba(0,0,0,.35);border-radius:24px;color:#fff}
 .warn{display:flex;gap:12px;padding:14px 16px;border-radius:14px;background:var(--md-sys-color-error-container,#5c1a15);color:var(--md-sys-color-on-error-container,#ffdad6);line-height:1.5}
@@ -30,6 +30,17 @@ h2,p{margin:0;overflow-wrap:anywhere}
 .error{color:var(--md-sys-color-error,#ffb4ab);font-weight:600}
 label.check{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600}
 .actions{display:flex;justify-content:flex-end;gap:8px}
+
+.hero .icon{border-radius:26px;transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out),transform var(--lv-medium,320ms) var(--lv-spring,ease-out)}
+.hero:hover .icon{border-radius:50%;transform:rotate(-4deg)}
+.warn{border-radius:22px}
+.card{border-radius:24px;transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out),transform var(--lv-fast,180ms) var(--lv-spring,ease-out)}
+.card:hover{border-radius:16px 32px 16px 32px;transform:translateY(-3px)}
+.ok{border-radius:18px}
+.frame>*{animation:rise var(--motion-list-duration,300ms) var(--lv-spring,ease-out) calc(var(--i,0) * var(--motion-list-stagger,40ms)) both}
+.frame>:nth-child(1){--i:0}.frame>:nth-child(2){--i:1}.frame>:nth-child(3){--i:2}.frame>:nth-child(4){--i:3}.frame>:nth-child(n+5){--i:4}
+@keyframes rise{from{opacity:0;transform:translateY(var(--motion-list-distance,12px))}to{opacity:1;transform:none}}
+:host-context([data-motion=off]) *,:host-context([data-motion=reduced]) *,:host-context([data-low-stimulation=true]) *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
 
 export class DriveAppearanceDialog extends SurfaceElement {

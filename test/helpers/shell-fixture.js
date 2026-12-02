@@ -54,8 +54,8 @@ export async function launchBrowser() {
 }
 
 /** Opens the renderer at a viewport with the stubbed bridge. `state` is the vault state the stub reports. */
-export async function openShellPage({browser, origin, width, height, state = shellState(), colorScheme = 'light', preferences = null, forcedColors = 'none', contrast = 'no-preference'}) {
-  const context = await browser.newContext({viewport: {width, height}, colorScheme, forcedColors, contrast});
+export async function openShellPage({browser, origin, width, height, state = shellState(), colorScheme = 'light', preferences = null, forcedColors = 'none', contrast = 'no-preference', init = '', context: given = null}) {
+  const context = given ?? await browser.newContext({viewport: {width, height}, colorScheme, forcedColors, contrast});
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(String(error.message || error)));
@@ -90,6 +90,7 @@ export async function openShellPage({browser, origin, width, height, state = she
   await page.addInitScript(`window.__shellState=${JSON.stringify(state)};window.__recordRendererFixture=async()=>{};${stub}`);
   // A finished setup guide keeps the first-run wizard from opening over the workspace.
   await page.addInitScript(`try{localStorage.setItem('mfe.startup.completed.v1','1');localStorage.setItem('mfe.onboarding.v1',JSON.stringify({version:1,status:'skipped',step:'welcome',done:[],skipped:[],choices:{},updatedAt:1}))}catch{}`);
+  if (init) await page.addInitScript(init);
   if (preferences) await page.addInitScript(`try{localStorage.setItem('mfe.shell.v1',${JSON.stringify(JSON.stringify(preferences))})}catch{}`);
   await page.goto(origin);
   await page.waitForSelector('#drive-tabs [role=tab]', {state: 'attached', timeout: 15000});

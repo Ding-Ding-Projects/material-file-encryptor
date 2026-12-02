@@ -4,6 +4,8 @@ import { SPLIT_COPY } from './copy.js';
 import { SPLIT_METHODS, PHASES, normalizeSplitStatus, draftFromStatus, sharePercents, copiesWarning, draftProblem, buildConfig, formatBytes, formatTime, jobPercent, newId, fill } from './model.js';
 import { mountSplitInfoIcons } from './info-icons.js';
 import { GithubSignInPanel } from './github-sign-in-panel.js';
+import { GITHUB_SIGN_IN_STYLE } from './github-sign-in-style.js';
+import { SPLIT_SETUP_STYLE, iconTile, cheapLfsLocation, githubVerified, planPreviewRows } from './split-setup-view.js';
 import { mapLayout, mirrorSummary, weightForPercent } from './map-model.js';
 import { createLocationMap, createMirrorLane } from './map-view.js';
 import { MAP_STYLE } from './map-style.js';
@@ -65,13 +67,16 @@ export class SplitStoragePanel extends SurfaceElement {
     this.pollMs = POLL_MS; this.services = {}; this.translateText = value => value; this.getVaultState = () => null; this.disposed = false;
     this.status = null; this.draft = null; this.previewPlan = null; this.previewStale = false; this.error = ''; this.message = ''; this.pending = false; this.loading = false; this.failed = false;
     this.timer = null; this.rows = new Map(); this.ruleRows = []; this.infoIcons = null;
-    this.style(STYLE + MAP_STYLE);
+    this.style(STYLE + MAP_STYLE + GITHUB_SIGN_IN_STYLE + SPLIT_SETUP_STYLE);
     this.heading = element('h2', { id: 'split-title' }); this.intro = element('p', { class: 'meta' });
     this.unavailableText = element('p', { role: 'status', 'aria-live': 'polite' });
     this.body = element('div', { class: 'stack protect' });
     // Signing in to GitHub does not need an open drive, so it is always here.
     this.github = new GithubSignInPanel();
-    this.shadowRoot.append(element('section', { 'aria-labelledby': 'split-title' }, [this.heading, this.intro, this.github.root, this.unavailableText, this.body]));
+    this.cheapCard = element('section', { class: 'card cheap-card', 'aria-label': 'Cheap LFS' }); this.cheapCard.hidden = true; this.cheapFor = null;
+    this.ghCols = element('div', { class: 'gh-cols' }, [this.github.root, this.cheapCard]);
+    this.github.onChange = () => this.renderCheap();
+    this.shadowRoot.append(element('section', { 'aria-labelledby': 'split-title' }, [this.heading, this.intro, this.ghCols, this.unavailableText, this.body]));
     this.build();
     this.render();
   }
@@ -124,11 +129,13 @@ export class SplitStoragePanel extends SurfaceElement {
     const mirrorCard = element('section', { class: 'card mirror-card' }, [element('div', { class: 'card-head' }, [this.mirrorHeading, this.mirrorBadge]), ...(this.lane ? [this.lane.element] : []), this.mirrorLine, this.mirrorIntro, this.mirrorList, this.mirrorEmpty,
       element('div', { class: 'actions' }, [this.addMirrorFolderButton, this.addMirrorRegistryButton, this.addMirrorCheapLfsButton, this.updateMirrorsButton]), this.mirrorRestore, this.openMirrorButton]);
     const settingsCard = element('section', { class: 'card settings-card' }, [element('div', { class: 'check' }, [this.copiesInput]), this.copiesHelp, this.copiesWarningNode, this.granularity, safetyRow, this.safetyHelp]);
+    this.planRows = element('ul', { class: 'sp-rows', 'aria-label': 'Plan' });
+    const planCard = element('section', { class: 'card plan-card' }, [element('div', { class: 'sp-head' }, [iconTile('eye'), this.planHeading]), this.planRows, this.planText, this.planUnavailable, this.planFiles, this.planStale, element('div', { class: 'actions' }, [this.buttons.preview, this.buttons.save])]);
     this.body.append(element('div', { class: 'protect-grid' }, [mapCard, element('div', { class: 'protect-side' }, [mirrorCard, settingsCard])]), this.locationList,
       this.rulesHeading, this.rulesHelp, this.ruleList, this.addRuleButton,
-      this.planHeading, this.planText, this.planUnavailable, this.planFiles, this.planStale,
+      planCard,
       this.heldBox, this.jobHeading, this.phaseList, this.progress, this.jobText,
-      element('div', { class: 'actions' }, Object.values(this.buttons)), this.busyNode, this.messageNode, this.errorNode, this.securityNode);
+      element('div', { class: 'actions' }, Object.entries(this.buttons).filter(([key]) => key !== 'preview' && key !== 'save').map(([, node]) => node)), this.busyNode, this.messageNode, this.errorNode, this.securityNode);
   }
 
   async load() {
@@ -305,6 +312,7 @@ export class SplitStoragePanel extends SurfaceElement {
     const more = plan.unavailableCount - plan.unavailableFiles.length;
     this.planFiles.replaceChildren(...plan.unavailableFiles.map(path => element('li', { text: path })), ...(more > 0 ? [element('li', { text: this.t('planMore', { count: more }) })] : []));
     this.planFiles.hidden = !plan.unavailableFiles.length; this.planStale.textContent = this.t('planStale'); this.planStale.hidden = !this.previewStale;
+    this.renderPlanRows(plan, percents);
     const job = this.status.job, held = this.status.safetyHeld;
     this.heldBox.hidden = !held; this.heldTitle.textContent = this.t('held');
     this.heldReason.textContent = this.status.heldReason ? this.t('heldReason', { reason: this.status.heldReason }) : this.t('heldNoReason');
@@ -323,7 +331,58 @@ export class SplitStoragePanel extends SurfaceElement {
     this.updateMirrorsButton.disabled = unavailable || disabled || !idle || !mirrors.length || typeof this.services.updateMirrors !== 'function';
     this.openMirrorButton.hidden = typeof this.services.openExistingDrive !== 'function';
     this.busyNode.textContent = running ? this.t('busyNote') : '';
+    this.renderCheap();
     this.messageNode.textContent = this.message; this.errorNode.textContent = this.error ? (SPLIT_COPY[this.error] ? this.t(this.error) : this.error) : ''; this.errorNode.hidden = !this.error;
+  }
+  /** The plan preview rows with icon tiles: summary rows from the plan, then one row per place with its share and stored parts. */
+  renderPlanRows(plan, percents) {
+    const rows = planPreviewRows(plan, this.draft.locations, percents, { moves: this.t('planMovesLabel'), bytes: this.t('planBytesLabel'), bytesValue: formatBytes(plan.bytesToMove), risk: this.t('planRiskLabel'), name: loc => (loc.id === 'main' ? this.t('main') : loc.label || loc.id) });
+    const signature = JSON.stringify(rows); if (this.planSignature === signature) return; this.planSignature = signature;
+    this.planRows.replaceChildren(...rows.map((row, index) => {
+      const item = element('li', { class: 'sp-row', 'data-warn': String(row.warn === true) }, [iconTile(row.icon), element('span', { class: 'sp-label', text: row.label }), element('span', { class: 'sp-value', text: row.value })]);
+      item.style?.setProperty?.('--sp-i', String(index)); return item;
+    }));
+  }
+  /** The Cheap LFS settings beside the GitHub sign-in, bound to the real draft location. Save needs a verified sign-in. */
+  renderCheap() {
+    const ready = Boolean(this.draft && this.status) && !this.body.hidden, loc = ready ? cheapLfsLocation(this.draft) : null;
+    this.cheapCard.hidden = !ready; this.ghCols.dataset.two = String(ready);
+    if (!ready) { this.cheapFor = null; return; }
+    const signedIn = githubVerified(this.github.view), live = (this.status.locations || []).find(row => row.id === loc?.id);
+    if (this.cheapFor !== (loc?.id ?? 'none') || this.cheapLoc !== loc) this.buildCheapCard(loc);
+    const c = this.cheap; c.title.textContent = this.t('cheapCardTitle');
+    c.chip.textContent = signedIn && live?.connected !== false && loc ? this.t('connected') : this.t('disconnected'); c.chip.dataset.ok = String(signedIn && live?.connected !== false && Boolean(loc));
+    if (!loc) { c.none.textContent = this.t('cheapNone'); c.addButton.textContent = this.t('addCheapLfs'); c.addButton.disabled = this.busy; return; }
+    c.intro.textContent = this.t('cheapLfsSignIn');
+    for (const [field, node, label] of [['repository', c.repo, 'cheapLfsRepository'], ['label', c.label, 'label'], ['weight', c.weight, 'weight']]) {
+      node.label = this.t(label); node.setAttribute('aria-label', this.t(label));
+      if (node.dataset?.focused !== 'true' && this.shadowRoot.activeElement !== node && String(node.value) !== String(loc[field] ?? '')) node.value = String(loc[field] ?? '');
+    }
+    c.note.textContent = this.t('cheapLfsLimit', { tag: live?.tag || loc.tag || '-' });
+    c.switchLabel.textContent = this.t('enabled'); c.switchNode.setAttribute('aria-label', this.t('enabled')); c.switchNode.selected = loc.enabled !== false;
+    c.save.textContent = this.t('save'); c.save.disabled = !signedIn || this.busy || this.pending; c.reason.textContent = this.t('cheapNeedsSignIn'); c.reason.hidden = signedIn;
+    if (signedIn) c.save.removeAttribute('title'); else c.save.setAttribute('title', this.t('cheapNeedsSignIn'));
+  }
+  buildCheapCard(loc) {
+    this.cheapFor = loc?.id ?? 'none'; this.cheapLoc = loc;
+    const c = this.cheap = { title: element('h3'), chip: element('span', { class: 'sp-chip' }), none: element('p', { class: 'meta' }), intro: element('p', { class: 'meta' }), note: element('p', { class: 'meta' }), reason: element('p', { class: 'sp-reason', id: 'cheap-save-reason' }) };
+    c.addButton = withIcon(element('md-filled-button', { type: 'button' }), 'cloud_upload'); c.addButton.addEventListener('click', () => { if (!c.addButton.disabled) this.addCheapLfs(); });
+    const head = element('div', { class: 'sp-head' }, [iconTile('cloud'), c.title, c.chip]);
+    if (!loc) { this.cheapCard.replaceChildren(head, c.none, element('div', { class: 'actions' }, [c.addButton])); return; }
+    const bind = (field, type) => {
+      const node = element('input', { type, value: String(loc[field] ?? '') }); if (type === 'number') { node.min = '1'; node.step = 'any'; } else node.spellcheck = false;
+      node.addEventListener('input', () => {
+        loc[field] = type === 'number' ? Number(node.value) : node.value;
+        const refs = this.rows.get(loc.id), mirror = field === 'repository' ? refs?.target : field === 'label' ? refs?.label : refs?.weight; if (mirror) mirror.value = node.value;
+        this.touch();
+      });
+      return node;
+    };
+    c.repo = bind('repository', 'text'); c.label = bind('label', 'text'); c.weight = bind('weight', 'number');
+    c.switchLabel = element('label', { for: 'cheap-use-location' }); c.switchNode = element('md-switch', { id: 'cheap-use-location' });
+    c.switchNode.addEventListener('change', () => { loc.enabled = c.switchNode.selected === true; const refs = this.rows.get(loc.id); if (refs?.enabled) refs.enabled.checked = loc.enabled; this.touch(); });
+    c.save = withIcon(element('md-filled-button', { type: 'button', 'aria-describedby': 'cheap-save-reason' }), 'check'); c.save.addEventListener('click', () => { if (!c.save.disabled) void this.save(); });
+    this.cheapCard.replaceChildren(head, c.intro, c.repo, element('div', { class: 'sp-fields' }, [c.label, c.weight]), c.note, element('div', { class: 'sp-switch' }, [c.switchLabel, c.switchNode]), element('div', { class: 'actions' }, [c.save]), c.reason);
   }
   /** The map, the mirror lane and the per-location sliders, drawn from the draft (shares) and the status (what is copying). */
   renderProtect(percents) {

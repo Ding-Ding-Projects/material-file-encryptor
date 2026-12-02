@@ -1,6 +1,7 @@
 // Copy for file hosting: deploying the download server, managing it, and creating links. Pairs are [English, Cantonese].
 export const HOSTING_COPY = {
   title: ['File hosting', '檔案寄存'],
+  tabInstances: ['Instances', '實例'], tabSetup: ['Set up', '設定'], tabLink: ['Create a link', '建立連結'], tabLabel: ['File hosting sections', '檔案寄存分頁'],
   setupTitle: ['Set up file hosting', '設定檔案寄存'],
   linkTitle: ['Create a download link', '建立下載連結'],
   close: ['Close', '關閉'], cancel: ['Cancel', '取消'], back: ['Back', '返回'], next: ['Next', '下一步'], done: ['Done', '完成'], refresh: ['Refresh', '重新整理'],

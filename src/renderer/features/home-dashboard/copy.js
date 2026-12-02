@@ -1,6 +1,7 @@
 /** Cantonese wording for the Home dashboard. English source strings are the keys. */
 export const HOME_DASHBOARD_COPY = Object.freeze({
   'Home commands': '首頁指令',
+  'Disk holding the storage': '存放加密資料嘅磁碟',
   'New': '新增',
   'Back up drives': '備份磁碟',
   'Open history': '開啟歷史',

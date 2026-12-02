@@ -41,6 +41,7 @@ import { serializeVocabulary } from '../shared/personal-vocabulary.js';
 import { icon, initializeIcons } from './icons.js';
 import { cantonese } from './i18n.js';
 import { mountSurfaceFoundation } from './features/shell/index.js';
+import { mountDockWorkspace } from './features/shell/dock-workspace.js';
 import { mountFileDetails } from './features/file-details/index.js';
 import { createTranslator } from '../shared/local-ux/language.js';
 import { DEFAULTS as LOCAL_DEFAULTS } from '../shared/local-ux/store.js';
@@ -60,6 +61,8 @@ import {createRendererTiming,observeTaskPresentation} from './performance-timing
 import {mountWorkspaceChrome} from './features/shell/workspace-chrome.js';
 import {mountUnlockCard} from './features/shell/unlock-card.js';
 import {mountDriveList} from './features/shell/drive-list.js';
+import {mountBoardWorkspace} from './features/shell/board-workspace.js';
+import {mountBoardPanels} from './features/shell/board-panels.js';
 import {DRIVE_FOLDERS} from './features/shell/drive-folders.js';
 import {mountHomeDashboard} from './features/home-dashboard/index.js';
 import {mountSettingsLayout} from './features/settings-layout/index.js';
@@ -146,7 +149,7 @@ render = (baseRender => function (...args) { if (state) reportDriverInstalled();
 let cleanMess=null,quickAdd=null;
 const getInstallTakeover=()=>installTakeover??=createInstallationTakeover({doc:document,translate:(source,options)=>t(source,options),preference:takeoverPreference,notify:input=>foundation?.notify(input),playCue:kind=>foundation?.playCue?.(kind)});
 const sinceMs=started=>started>0?Math.max(0,Date.now()-started):undefined;
-let chrome=null,unlockCard=null,driveList=null,shellPreferences=loadShellPreferences(localStorage),shellPersisted=true;
+let chrome=null,unlockCard=null,driveList=null,boardWorkspace=null,boardPanels=null,shellPreferences=loadShellPreferences(localStorage),shellPersisted=true;
 let settingsLayoutHandle=null;
 /** Opens Settings on its Updates category, the one place that checks for and installs updates. */
 function openUpdatesSettings(){if(!foundation)return false;foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});const shown=foundation.shell.activate('settings');settingsLayoutHandle?.select('updates');document.querySelector('.settings-category[data-category="updates"]')?.focus?.();return shown;}
@@ -272,11 +275,11 @@ function applyPreferences() {
  $('theme-setting').value = preferences.theme; $('language-setting').value = preferences.language; $('emoji-setting').checked = preferences.emoji;
  for (const key of ['funnyEnglish','funnyCantonese']) { $(`${key}-setting`).value = preferences[key]; $(`${key}-output`).textContent = preferences[key]; $(`${key}-setting`).style.setProperty('--range-progress', `${(preferences[key]-1)*25}%`); }
  updateVocabularySummary();
- historySearch?.refresh(); recycleSearch?.refresh();historySelection?.refresh();
+ historySearch?.refresh(); recycleSearch?.refresh();historySelection?.refresh();archiveBulk.history?.refresh();archiveBulk.recycle?.refresh();
  if($('history-retention'))$('history-retention').label=t('Show history');$('history-retention')?.setAttribute('aria-label',t('Show history'));
  $('history-days')?.setAttribute('aria-label',t('Custom days'));
  clearFields.refresh();
- foundation?.setLanguage(preferences.language);shellInfoIcons?.setLanguage(preferences.language);fileSearch?.setLanguage(preferences.language);fileDetails?.setLanguage?.(preferences.language);renderedFilesKey='';
+ foundation?.setLanguage(preferences.language);shellInfoIcons?.setLanguage(preferences.language);fileSearch?.setAttribute('label',t('Search files'));fileSearch?.setLanguage(preferences.language);fileDetails?.setLanguage?.(preferences.language);renderedFilesKey='';
  for(const module of featureMounts.values()){module.setLanguage?.(preferences.language);module.refresh?.();}
  if (state) { render(); changeView(view); }
  if ($('vault-dialog').open) updateDialog();
@@ -336,7 +339,7 @@ function resetVaultPresentation() {
  selected=null; fileSelection.clear(); fileDetails?.selectEntry(null,{resetFilters:true}); historySelection?.clear();historyBulk.clear(); recycledSelection.clear();
  $('file-list').replaceChildren(); $('file-search').value='';
  for(const search of [fileSearch,historySearch?.input,recycleSearch?.input])if(search){search.query='';search.regex=false;search.flags='iu';search.render();}
- for(const kind of ['history','recycle']) { archiveRequests[kind]++;archiveRenders[kind]++;archiveRows[kind]=[];$(kind+'-list').replaceChildren();$('view-'+kind).setAttribute('aria-busy','false');setArchiveMessage(kind,''); }
+ for(const kind of ['history','recycle']) { archiveRequests[kind]++;archiveRenders[kind]++;archiveRows[kind]=[];boardPanels?.updateArchive(kind,[]);$(kind+'-list').replaceChildren();$('view-'+kind).setAttribute('aria-busy','false');setArchiveMessage(kind,''); }
  historyRetentionDraft=false;historyRetentionRevision++;
  $('history-retention').value='forever';$('history-days').value='';$('history-days').hidden=true;
  for(const dialog of document.querySelectorAll('mfe-dialog[open],md-dialog[open],dialog[open]'))dialog.close('cancel');
@@ -351,7 +354,7 @@ function acceptVaultState(next) {
  const changed=state && state.sessionId!==next.sessionId;
  if(changed)resetVaultPresentation();
  state=next;render();
- if(changed&&['history','recycle'].includes(view))void loadArchive(view);
+ if(changed)for(const kind of ['history','recycle'])if(view===kind||foundation?.dock?.shows(kind))void loadArchive(kind);
 }
 function renderVaultSessions() {
  const picker=$('vault-session'),choices=vaultSessionChoices(state,t),signature=JSON.stringify(choices);
@@ -427,7 +430,7 @@ function renderAvailability() {
 function currentFiles(){return pagedFiles??state?.files??[];}
 function render() {
  if (!state) return;
- if(state.locked) {historySelection?.clear();historyBulk.clear();filePageRequest++;pagedFiles=null;filePageRevision=null;selected=null;fileSelection.clear();fileDetails?.selectEntry(null);for(const kind of ['history','recycle']) {archiveRequests[kind]++;archiveRenders[kind]++;archiveRows[kind]=[];$(kind+'-list').replaceChildren();setArchiveMessage(kind,'Unlock a drive to view its history and recycle bin.');}recycledSelection.clear();}
+ if(state.locked) {historySelection?.clear();historyBulk.clear();filePageRequest++;pagedFiles=null;filePageRevision=null;selected=null;fileSelection.clear();fileDetails?.selectEntry(null);for(const kind of ['history','recycle']) {archiveRequests[kind]++;archiveRenders[kind]++;archiveRows[kind]=[];boardPanels?.updateArchive(kind,[]);$(kind+'-list').replaceChildren();setArchiveMessage(kind,'Unlock a drive to view its history and recycle bin.');}recycledSelection.clear();}
  const status = mountState(); setText('vault-badge',status); $('vault-badge').dataset.state = state.mounted ? 'mounted' : 'locked';
  $('locked-state').hidden = !state.locked; $('drive-content').hidden = state.locked; $('lock-button').hidden = state.locked;
  $('driver-notice').hidden = state.driver?.checking || state.driver?.available !== false;
@@ -467,7 +470,7 @@ async function renderFiles() {
  const key=JSON.stringify([state?.sessionId,filePageRevision,view,query,shellScope?.scopeKey(),fileSearch?.regex,fileSearch?.flags,preferences.language,files.map(f=>[f.id,f.path,f.size,f.offline,f.modified])]);
  if(key===renderedFilesKey){updateSelectedFileRows();return;}
  renderedFilesKey=key;
- const candidates=(shellScope?shellScope.sortFiles(shellScope.scopeFiles(files)):files).filter(file=>view!=='offline'||file.offline);const searched=fileSearch?await fileSearch.filter(candidates.map(file=>({id:file.id,text:String(file.path)})),{reportOutcome:true}):null;
+ const candidates=(shellScope?shellScope.sortFiles(shellScope.scopeFiles(files)):files).filter(file=>fileView()!=='offline'||file.offline);const searched=fileSearch?await fileSearch.filter(candidates.map(file=>({id:file.id,text:String(file.path)})),{reportOutcome:true}):null;
  const searchFailed=searched!==null&&(searched.outcome==='failed'||searched.outcome==='unavailable');
  const rows=fileSearch?(searched.outcome==='superseded'?null:searched.rows):candidates.filter(file=>String(file.path).toLocaleLowerCase().includes(query)).map(file=>({id:file.id}));
  if(rows===null||key!==renderedFilesKey)return;
@@ -493,10 +496,11 @@ async function renderFiles() {
   return row;
  });
  $('file-count').textContent = `(${filtered.length})`;
+ boardPanels?.updateOffline({view,files,space:driveSpaces[state?.sessionId]||null});
  updateSelectedFileRows();
  $('empty-files').hidden = filtered.length > 0; $('empty-import-button').hidden = Boolean(query) || view === 'offline';
- setText('empty-title',searchFailed ? 'The search could not finish' : query ? 'No matching files' : view === 'offline' ? 'No offline files yet' : 'Room for your first file');
- setText('empty-description',searchFailed ? 'The file list is not filtered. Simplify the expression or switch off regular expressions, then search again.' : query ? 'Try a different search.' : view === 'offline' ? 'Select a file in My drive and choose Keep offline.' : 'Add files in Explorer or import them here.');
+ setText('empty-title',searchFailed ? 'The search could not finish' : query ? 'No matching files' : fileView() === 'offline' ? 'No offline files yet' : 'Room for your first file');
+ setText('empty-description',searchFailed ? 'The file list is not filtered. Simplify the expression or switch off regular expressions, then search again.' : query ? 'Try a different search.' : fileView() === 'offline' ? 'Select a file in My drive and choose Keep offline.' : 'Add files in Explorer or import them here.');
 }
 function visibleFileIds(){return [...$('file-list').rows].map(row=>row.dataset.fileId);}
 function selectedFiles(){const byId=new Map(currentFiles().map(file=>[file.id,file]));return fileSelection.list(visibleFileIds()).map(id=>byId.get(id)).filter(Boolean);}
@@ -514,11 +518,14 @@ async function loadFilePage(append=false){if(!api?.listFiles||state?.locked)retu
  // While a backup holds the drive the last known listing stays on screen and is refreshed shortly after.
  if(isBackupBusyRefusal(error)){if(!append){pagedFiles=lastKnown;renderedFilesKey='';renderFiles();}filePageRevision=null;noteBackupBusy();setTimeout(()=>{if(request===filePageRequest)void loadFilePage();},BACKUP_BUSY_RETRY_MS);return;}
  showError(error);}}
+// The drive page can stay on screen beside another page; it then keeps the list its own tab names.
+function fileView(){return foundation?.dock?.fileView(view)??view;}
+document.addEventListener('mfe:dock-reveal',event=>{const id=event.detail?.id;if(['history','recycle'].includes(id))void loadArchive(id);else if(state&&['drive','offline'].includes(id))renderFiles();});
 function changeView(next) {
  try{navigationTiming=rendererTiming.begin('navigation',next);}catch{navigationTiming=null;}
  foundation?.closeContextMenu('navigation',{restoreFocus:false});
  view = next; clearMainError();
- document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== `view-${next === 'offline' ? 'drive' : next}`; });
+ if(!foundation?.dock?.place())document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== `view-${next === 'offline' ? 'drive' : next}`; });
  document.querySelectorAll('[data-view]').forEach(el => { const active = el.dataset.view === next; el.classList.toggle('active',active); active ? el.setAttribute('aria-current','page') : el.removeAttribute('aria-current'); });
  setText('files-heading',next === 'offline' ? 'Available offline' : 'All files');
  if (state) { renderFiles(); renderAvailability(); }
@@ -637,13 +644,21 @@ async function openHubDrive(mode) {
 let shareView = null;
 /** The share dialog is loaded the first time it is needed: share the selected file, receive one, or list shares. */
 // Each drive's icon and banner as small data: URLs, refreshed when the drive set changes or an image is chosen.
-let driveAppearances = {}, appearanceVersion = 0, appearanceSessions = '';
+let driveAppearances = {}, driveSpaces = {}, appearanceVersion = 0, appearanceSessions = '';
+/** Real disk numbers for each drive's storage folder, from the main process; a drive it cannot read has none. */
+async function refreshDriveSpaces() {
+ if (!api?.driveStorageSpace) return;
+ const next = {};
+ for (const session of state?.sessions || []) { try { const value = await api.driveStorageSpace(session.sessionId); next[session.sessionId] = value?.available ? value : null; } catch { next[session.sessionId] = null; } }
+ driveSpaces = next;
+ boardPanels?.updateOffline({view,files:currentFiles(),space:driveSpaces[state?.sessionId]||null});
+}
 async function refreshDriveAppearances(force = false) {
  if (!api?.driveAppearanceList) return;
- const key = JSON.stringify((state?.sessions || []).map(session => [session.sessionId, session.locked]));
+ const key = JSON.stringify([Math.floor(Date.now() / 60000), (state?.sessions || []).map(session => [session.sessionId, session.locked])]);
  if (!force && key === appearanceSessions) return;
  appearanceSessions = key;
- try { driveAppearances = await api.driveAppearanceList() || {}; appearanceVersion++; foundation?.updateChrome?.(); driveList?.update(state); } catch { /* images are optional */ }
+ try { driveAppearances = await api.driveAppearanceList() || {}; await refreshDriveSpaces(); appearanceVersion++; foundation?.updateChrome?.(); driveList?.update(state); } catch { /* images are optional */ }
 }
 let appearanceView = null;
 async function openDriveAppearance(sessionId = state?.sessionId) {
@@ -945,18 +960,18 @@ function initializeArchive() {
 async function archiveMutation(kind,task,moment) {const result=await run('Working…',task,'Saved.');if(result?.ok){if(moment)moments[moment]();recycledSelection.clear();await loadArchive(kind);}}
 async function loadArchive(kind) {
  const surface=$('view-'+kind);
- const request=++archiveRequests[kind]; archiveRows[kind]=[];$(kind+'-list').replaceChildren();
+ const request=++archiveRequests[kind]; archiveRows[kind]=[];boardPanels?.updateArchive(kind,[]);$(kind+'-list').replaceChildren();
  surface.dataset.archiveRequest=String(request);surface.dataset.archiveState='loading';surface.setAttribute('aria-busy','true');if(kind==='history')historySelection.refresh();
  if(!state || state.locked) {setArchiveMessage(kind,'Unlock a drive to view its history and recycle bin.');surface.dataset.archiveState='locked';surface.dataset.archiveCompletedRequest=String(request);surface.setAttribute('aria-busy','false');if(view===kind)void observeViewReady(kind,'unavailable');return;}
  setArchiveMessage(kind,'Loading…');
- try {const rows=await (kind==='history'?api.history():api.recycled());if(request!==archiveRequests[kind])return;if(!Array.isArray(rows))throw new Error(t('History is unavailable.'));archiveRows[kind]=rows;if(kind==='history')historySelection.setRecords(rows);const renderOutcome=await renderArchive(kind);
+ try {const rows=await (kind==='history'?api.history():api.recycled());if(request!==archiveRequests[kind])return;if(!Array.isArray(rows))throw new Error(t('History is unavailable.'));archiveRows[kind]=rows;boardPanels?.updateArchive(kind,rows);if(kind==='history')historySelection.setRecords(rows);const renderOutcome=await renderArchive(kind);
  if(request!==archiveRequests[kind])return;
  const value=state.preferences?.historyRetentionDays ?? state.history?.retentionDays ?? null; if(kind==='history'&&!historyRetentionDraft) {$('history-retention').value=value===null?'forever':[30,90].includes(value)?String(value):'custom';$('history-days').hidden=$('history-retention').value!=='custom';if(value!==null)$('history-days').value=value;}
  surface.dataset.archiveCompletedRequest=String(request);surface.dataset.archiveState='ready';surface.setAttribute('aria-busy','false');if(kind==='history')historySelection.refresh();if(view===kind)void observeViewReady(kind,renderOutcome||'superseded',()=>request===archiveRequests[kind]);}
  catch(error){if(request===archiveRequests[kind]){surface.dataset.archiveState='error';surface.setAttribute('aria-busy','false');setArchiveMessage(kind,'History is unavailable.');showError(error);if(view===kind)void observeViewReady(kind,'failed');}}
 }
 async function renderArchive(kind) {
- const generation=++archiveRenders[kind];$('view-'+kind).dataset.archiveRender=String(generation);const result=await (kind==='history'?historySearch:recycleSearch).filterWithOutcome(archiveRows[kind]);if(generation!==archiveRenders[kind]||result.outcome==='superseded')return 'superseded';const rows=result.rows;const fragment=document.createDocumentFragment();
+ const generation=++archiveRenders[kind];$('view-'+kind).dataset.archiveRender=String(generation);const result=await (kind==='history'?historySearch:recycleSearch).filterWithOutcome(archiveRows[kind]);if(generation!==archiveRenders[kind]||result.outcome==='superseded')return 'superseded';const rows=boardPanels?boardPanels.filterRows(kind,result.rows):result.rows;const fragment=document.createDocumentFragment();
  if(kind==='history')historySelection.beginRows(rows);
  for(const version of rows) {const row=document.createElement('tr');const cell=text=>{const el=document.createElement('td');el.textContent=text;row.append(el);return el;};
  const selection=cell('');if(kind==='history')historySelection.bindRow(row,version,selection);if(kind==='history'){const check=control('input',{type:'checkbox'});check.type='checkbox';check.value=version.id;check.checked=historyBulk.has(version.id);check.setAttribute('aria-label',t('Select')+' '+version.path);bindBulkCheckbox(check,'history');selection.append(check);}if(kind==='recycle'){const check=control('input',{type:'checkbox'});check.type='checkbox';check.value=version.id;check.checked=recycledSelection.has(version.id);check.disabled=!version.isAvailable;check.setAttribute('aria-label',t('Select')+' '+version.path);bindBulkCheckbox(check,'recycle');selection.append(check);}
@@ -975,9 +990,11 @@ function mountArchiveChrome(){
   filters.root.after(stats.root);dictionary.set(stats.toggle,'Statistics');archiveFilters[kind]=filters;archiveStats[kind]=stats;
   // Select shown, invert, clear and an exact count, with Export selected for what is ticked.
   const bulkHost=document.createElement('div');bulkHost.className='bulk-host';$(kind+'-actions').after(bulkHost);
-  archiveBulk[kind]=mountBulkBar({doc:document,host:bulkHost,labels:bulkLabels(en=>t(en)),noun:t(kind==='history'?'versions':'deleted entries'),selection:bulkSelectionFor(kind),getShown:()=>bulkOrderedIds(kind),onChange:()=>syncBulkChecks(kind),actions:[{label:t('Export selected'),run:()=>exportSelectedArchive(kind)}]});
+  archiveBulk[kind]=mountBulkBar({doc:document,host:bulkHost,labels:()=>bulkLabels(en=>t(en)),noun:()=>t(kind==='history'?'versions':'deleted entries'),selection:bulkSelectionFor(kind),getShown:()=>bulkOrderedIds(kind),onChange:()=>syncBulkChecks(kind),actions:[{label:t('Export selected'),run:()=>exportSelectedArchive(kind)}]});
  }
  mountVaultBulk();
+ boardPanels=mountBoardPanels({doc:document,getLanguage:()=>preferences.language,formatDate,formatBytes,onFilter:kind=>void renderArchive(kind)});
+ for(const kind of ['history','recycle'])boardPanels.mountArchive(kind,{actions:$(kind+'-actions'),stats:archiveStats[kind]?.root});
 }
 
 /** Ids of the checkboxes a list shows right now, in display order. */
@@ -1176,7 +1193,7 @@ async function homeActivityRows() {
  return rows.filter(row=>!Number.isNaN(new Date(row.time).getTime())).sort((a,b)=>new Date(b.time)-new Date(a.time)).slice(0,6);
 }
 function setupEnhancedWorkspace() {
- const main=document.querySelector('mfe-main-workspace');foundation=mountSurfaceFoundation({host:main,before:main.firstChild,storage:localStorage,sounds,language:preferences.language,tabs:[{id:'drive',label:'My drive',labelYue:'我嘅磁碟'},{id:'offline',label:'Available offline',labelYue:'可離線使用'},{id:'history',label:'History',labelYue:'歷史記錄'},{id:'recycle',label:'Recycle Bin',labelYue:'資源回收筒'},{id:'settings',label:'Settings',labelYue:'設定'},{id:'help',label:'How it works',labelYue:'使用方法'}],onActivate:changeView,homeStatus:homeStatusRows,homeActivity:homeActivityRows,commands:workspaceCommands(),onExport:exportText,renderText:t,onNotification:(record,options)=>narrationEvents.notify(record,options),onQuit:()=>quitApplication(),onAddDrive:()=>changeVaultSession('add'),onNewDrive:(anchor,event)=>openNewDriveMenu(anchor,event),homeDashboard:{state:()=>state,mount:root=>mountHomeDashboard(root,{hooks:{driveAppearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion,openFolder:api?.openStorageFolder?(id,which)=>void openStorageFolder(id,which):null,newOnThisPc:()=>openVaultDialog('create'),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),backupAll:()=>{foundation.model.openTab({id:'storage',label:'Docker Hub storage'});foundation.shell.activate('storage');},openView:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.shell.activate(id);},openDrive:id=>{if(id&&id!==state?.sessionId){const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));}foundation.model.openTab({id:'drive',label:canonicalViewLabels.drive||'My drive'});foundation.shell.activate('drive');}}})},onNotificationAction:async action=>{if(cleanMess?.handleAction(action)||quickAdd?.handleAction(action))return;if(action==='retry-files'){filePageRevision=null;return loadFilePage();}if(action.startsWith('cancel-operation:'))return api.cancelOperation(action.slice('cancel-operation:'.length));if(action==='open-operations'){foundation.shell.activate('drive');$('active-operations').scrollIntoView({block:'center'});return;}throw Error('This recovery action is no longer available.');}});
+ const main=document.querySelector('mfe-main-workspace');foundation=mountSurfaceFoundation({host:main,dockWorkspace:mountDockWorkspace,before:main.firstChild,storage:localStorage,sounds,language:preferences.language,tabs:[{id:'drive',label:'My drive',labelYue:'我嘅磁碟'},{id:'offline',label:'Available offline',labelYue:'可離線使用'},{id:'history',label:'History',labelYue:'歷史記錄'},{id:'recycle',label:'Recycle Bin',labelYue:'資源回收筒'},{id:'settings',label:'Settings',labelYue:'設定'},{id:'help',label:'How it works',labelYue:'使用方法'}],onActivate:changeView,homeStatus:homeStatusRows,homeActivity:homeActivityRows,commands:workspaceCommands(),onExport:exportText,renderText:t,onNotification:(record,options)=>narrationEvents.notify(record,options),onQuit:()=>quitApplication(),onAddDrive:()=>changeVaultSession('add'),onNewDrive:(anchor,event)=>openNewDriveMenu(anchor,event),homeDashboard:{state:()=>state,mount:root=>mountHomeDashboard(root,{hooks:{driveAppearance:id=>driveAppearances[id]||null,driveSpace:id=>driveSpaces[id]||null,appearanceVersion:()=>appearanceVersion,openFolder:api?.openStorageFolder?(id,which)=>void openStorageFolder(id,which):null,newOnThisPc:()=>openVaultDialog('create'),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),backupAll:()=>{foundation.model.openTab({id:'storage',label:'Docker Hub storage'});foundation.shell.activate('storage');},openView:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.shell.activate(id);},openDrive:id=>{if(id&&id!==state?.sessionId){const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));}foundation.model.openTab({id:'drive',label:canonicalViewLabels.drive||'My drive'});foundation.shell.activate('drive');}}})},onNotificationAction:async action=>{if(cleanMess?.handleAction(action)||quickAdd?.handleAction(action))return;if(action==='retry-files'){filePageRevision=null;return loadFilePage();}if(action.startsWith('cancel-operation:'))return api.cancelOperation(action.slice('cancel-operation:'.length));if(action==='open-operations'){foundation.shell.activate('drive');$('active-operations').scrollIntoView({block:'center'});return;}throw Error('This recovery action is no longer available.');}});
  // Offline filtering reuses the drive panel and its persisted layout.
  for(const id of ['drive','history','recycle','settings','help'])foundation.registerPanel(id,$(`view-${id}`));
  for(const [id,label]of Object.entries(canonicalViewLabels))foundation.model.registerCanonicalTab(id,label);
@@ -1214,15 +1231,16 @@ function setupEnhancedWorkspace() {
   backupStatus:()=>api?.registryStorageStatus?api.registryStorageStatus():Promise.resolve(null),
   autoBackupStatus:api?.autoBackupStatus?()=>api.autoBackupStatus():null,
   formatBytes,backingUp:()=>Date.now()<backupBusyUntil,getTextScale:()=>shellPreferences.textScale/100,
-  driveAppearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion
+  driveAppearance:id=>driveAppearances[id]||null,driveSpace:id=>driveSpaces[id]||null,appearanceVersion:()=>appearanceVersion
  }});
  unlockCard=mountUnlockCard({doc:document,translate:t,hooks:{isBusy:()=>busy,chooseKeyFile:()=>api.chooseKeyFile(),unlock:unlockInline}});
  driveList=mountDriveList({doc:document,translate:t,getLanguage:()=>preferences.language,hooks:{removeDrive:id=>void removeDriveFromList(id),openStorage:(id,which)=>void openStorageFolder(id,which),appearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion,openAppearance:id=>void openDriveAppearance(id),selectSession:id=>{const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));},newOnThisPc:()=>openVaultDialog('create'),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),openSettings:()=>{foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});foundation.shell.activate('settings');}}});driveList.update(state);
+ boardWorkspace=mountBoardWorkspace({doc:document,getLanguage:()=>preferences.language});
  foundation.chrome=chrome;foundation.updateChrome=updateChrome;foundation.refreshChrome=()=>{unlockCard?.update(state);driveList?.update(state);chrome?.refreshOverflow();};
  workspaceDisposers.push(subscribeLanguage(()=>{updateChrome();syncShellControls();}));
  applyShellPreferences(document.documentElement,shellPreferences);syncShellControls();chrome.refreshViewport();
- workspaceDisposers.push(()=>{chrome?.destroy();unlockCard?.destroy();driveList?.destroy();});
- workspaceDisposers.push(subscribeLanguage(()=>driveList?.setLanguage()));
+ workspaceDisposers.push(()=>{chrome?.destroy();unlockCard?.destroy();driveList?.destroy();boardWorkspace?.destroy();});
+ workspaceDisposers.push(subscribeLanguage(()=>driveList?.setLanguage()));workspaceDisposers.push(subscribeLanguage(()=>boardWorkspace?.setLanguage()));workspaceDisposers.push(subscribeLanguage(()=>boardPanels?.setLanguage()));
  const forceLockButton=document.createElement('md-outlined-button');forceLockButton.id='force-lock-button';forceLockButton.textContent=t('Force lock');forceLockButton.onclick=async()=>{if(await superConfirm('desktop.force-lock'))return run('Locking drive…',()=>api.forceLock(forceLockOptions()));};$('lock-button').after(forceLockButton);
  const fileHost=document.createElement('mfe-search');fileHost.setAttribute('data-compact','');fileHost.setAttribute('label',t('Search files'));fileHost.setAttribute('scope','drive-files');fileHost.language=preferences.language;const old=$('file-search');old.closest('.search-box').hidden=true;old.closest('.search-box').after(fileHost);fileSearch=fileHost;fileHost.addEventListener('search-change',()=>{old.value=fileHost.query;renderFiles();});
  const pager=document.createElement('div');pager.className='file-page-actions';const more=document.createElement('md-outlined-button');more.id='load-more-files';more.textContent=t('Load more files');more.hidden=true;more.onclick=()=>loadFilePage(true);const retry=document.createElement('md-text-button');retry.id='retry-files';retry.textContent=t('Retry loading files');retry.onclick=()=>{filePageRevision=null;loadFilePage();};pager.append(more,retry);$('file-list').closest('.table-scroll').after(pager);
