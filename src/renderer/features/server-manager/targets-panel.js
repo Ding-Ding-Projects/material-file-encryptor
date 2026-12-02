@@ -160,7 +160,9 @@ export function mountServerTargets(host, services = {}) {
     const ctx = state(server.serverId), live = LIVE.has(server.state);
     const card = el('article', '', 'server-card'); card.dataset.state = server.state;
     const head = el('div', '', 'server-card-head');
-    head.append(el('h3', server.name), chip(server.state, server.state));
+    const title = el('div', '', 'server-card-title');
+    title.append(el('h3', server.name), el('p', t(TARGET_LABEL[server.target] ?? server.target) + ' · ' + server.flavor + ' ' + server.version, 'server-card-sub'));
+    head.append(title, chip(server.state, server.state));
     if (server.state === 'failed') { const reason = chip(reasonLabel(server), 'failed'); reason.dataset.kind = 'reason'; head.append(reason); }
     head.append(chip(server.licenseAccepted ? 'License accepted' : 'License not accepted', server.licenseAccepted ? 'accepted' : 'pending'));
     card.append(head);
@@ -170,6 +172,9 @@ export function mountServerTargets(host, services = {}) {
     button(actions, 'Start', async () => { await request('startServer', {serverId: server.serverId}); await reloadServers(); }, {kind: 'primary', disabled: !server.licenseAccepted || !['prepared', 'stopped', 'failed'].includes(server.state)});
     button(actions, 'Stop', async () => { if (!await confirmed('desktop.server-stop', server.name)) return; await request('stopServer', {serverId: server.serverId}); await reloadServers(); }, {disabled: !live && server.state !== 'failed'});
     button(actions, 'Restart', async () => { if (!await confirmed('desktop.server-restart', server.name)) return; await request('restartServer', {serverId: server.serverId}); await reloadServers(); }, {disabled: server.state !== 'running'});
+    // Shortcuts to the card's own Settings and Plugins tabs, the board's Change setting and Install plugin actions.
+    button(actions, 'Change setting', async () => { ctx.tab = 'settings'; ctx.settings = await request('serverSettings', {serverId: server.serverId}); }, {disabled: server.state === 'preparing'});
+    button(actions, 'Install plugin', async () => { ctx.tab = 'plugins'; }, {disabled: server.flavor === 'vanilla', title: server.flavor === 'vanilla' ? 'This flavor has no plugins or mods.' : ''});
     button(actions, 'Refresh state', async () => { await request('serverStatus', {serverId: server.serverId}); await reloadServers(); }, {kind: 'text', disabled: server.state === 'preparing'});
     card.append(actions);
     if (server.state === 'preparing') { const bar = control('progress', {}, [], doc); bar.setAttribute('indeterminate', ''); bar.setAttribute('aria-label', server.name + ' ' + t('preparing')); card.append(bar); }
@@ -242,13 +247,26 @@ export function mountServerTargets(host, services = {}) {
     if (ctx.tab === 'logs' && !ctx.logs && server.state !== 'preparing') await attempt(async () => { ctx.logs = (await request('serverLogs', {serverId: server.serverId, lines: 100})).lines; });
   }
 
-  let listBox = null;
+  let listBox = null, targetFilter = 'all';
   function renderList() {
     if (!listBox) return;
     listBox.replaceChildren();
     listBox.append(el('h3', t('Servers')));
     if (!overview || !overview.servers.length) { listBox.append(el('p', t('No servers yet.'))); return; }
-    for (const server of overview.servers) renderServer(listBox, server);
+    // A target filter appears once servers live on more than one target; it only narrows what is shown.
+    const targets = [...new Set(overview.servers.map(server => server.target))];
+    if (!targets.includes(targetFilter)) targetFilter = 'all';
+    if (targets.length > 1) {
+      const filters = el('div', '', 'server-target-filter'); filters.setAttribute('role', 'radiogroup'); filters.setAttribute('aria-label', t('Show servers on'));
+      for (const id of ['all', ...targets]) {
+        const option = el('button', id === 'all' ? t('All targets') : t(TARGET_LABEL[id] ?? id), 'server-target-option');
+        option.type = 'button'; option.setAttribute('role', 'radio'); option.setAttribute('aria-checked', String(targetFilter === id));
+        option.addEventListener('click', () => { targetFilter = id; renderList(); });
+        filters.append(option);
+      }
+      listBox.append(filters);
+    }
+    for (const server of overview.servers) if (targetFilter === 'all' || server.target === targetFilter) renderServer(listBox, server);
   }
   function render() {
     if (!available()) return;

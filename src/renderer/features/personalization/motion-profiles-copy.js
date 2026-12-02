@@ -21,6 +21,7 @@ export const MOTION_PROFILES_COPY = Object.freeze({
   'Easing': '緩動',
   'Easing curve': '緩動曲線',
   'Control point': '控制點',
+  'arrow keys move it, Shift moves it faster': '用方向鍵移動，按住 Shift 會快啲',
   'Preview': '預覽',
   'Off': '關閉',
   'Advanced keyframe editor': '進階關鍵影格編輯器',

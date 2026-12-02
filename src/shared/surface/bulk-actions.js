@@ -126,8 +126,15 @@ export function selectionStatus(selected, shown, {noun = 'items', labels = bulkL
  * `actions` are extra buttons (restore, export, remove) the caller owns; the toolbar only enables them while
  * something is selected and reports their label with the exact count, so a preview of the batch size is always visible.
  */
-export function mountBulkBar({doc = globalThis.document, host, labels = bulkLabels((en) => en), noun = 'items', ariaLabel, selection, getShown, onChange = () => {}, actions = [], controlTag = 'md-text-button'} = {}) {
+/**
+ * `labels` and `noun` may be functions, read again at every refresh, so a bar mounted in one language follows a later
+ * language change without being rebuilt.
+ */
+export function mountBulkBar({doc = globalThis.document, host, labels: labelSource = bulkLabels((en) => en), noun: nounSource = 'items', ariaLabel, selection, getShown, onChange = () => {}, actions = [], controlTag = 'md-text-button'} = {}) {
   if (!doc || !host || !selection || typeof getShown !== 'function') throw Error('A bulk bar needs a document, host, selection and shown-list reader.');
+  const readLabels = () => (typeof labelSource === 'function' ? labelSource() : labelSource);
+  const readNoun = () => (typeof nounSource === 'function' ? nounSource() : nounSource);
+  let labels = readLabels(), noun = readNoun();
   const bar = doc.createElement('div');
   bar.setAttribute('role', 'toolbar');
   bar.setAttribute('aria-label', ariaLabel || labels.toolbar);
@@ -154,6 +161,9 @@ export function mountBulkBar({doc = globalThis.document, host, labels = bulkLabe
   bar.append(status, selectShown, invert, clear, ...extra.map(row => row.node));
   host.append(bar, report);
   function refresh() {
+    labels = readLabels(); noun = readNoun();
+    if (!ariaLabel) bar.setAttribute('aria-label', labels.toolbar);
+    selectShown.textContent = labels.selectShown; invert.textContent = labels.invert; clear.textContent = labels.clear;
     const shown = getShown(), picked = selection.list(shown).length;
     status.textContent = selectionStatus(picked, shown.length, {noun, labels});
     selectShown.disabled = shown.length === 0;

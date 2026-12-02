@@ -45,37 +45,3 @@
 .retention-fields .retention-field{width:132px;min-width:132px}
 .retention-fields .chip,.setting-inline .chip{font-size:11px;padding:2px 6px;border-radius:3px;background:var(--v2-line2);color:var(--v2-text2)}
 #settings-backup-message:empty{display:none}
-
-/* Settings artboard: one live search in the page band, expressive category buttons,
-   and tonal cards framing the existing settings controls. */
-.settings-search-fallback:empty{display:none}
-.settings-search-fallback{padding:0 clamp(12px,2vw,24px) 12px}
-.settings-band-search{width:min(300px,100%);min-width:0}
-.settings-band-search>mfe-search{display:block;width:100%;--md-outlined-text-field-container-shape:28px}
-#page-intro[data-page=settings] .page-intro-action{width:min(46%,300px)}
-#view-settings .settings-layout{gap:16px;align-items:start;min-height:0;padding:10px clamp(12px,2vw,24px) 24px}
-:root:not([data-max839]) #view-settings .settings-layout{grid-template-columns:minmax(208px,248px) minmax(0,1fr)}
-#view-settings .settings-categories{min-height:0;padding:0;border:0;background:transparent}
-#view-settings .settings-category-list{gap:4px}
-#view-settings .settings-category{min-height:54px;--md-text-button-container-height:54px;--md-text-button-container-shape:28px;--md-text-button-leading-space:12px;--md-text-button-trailing-space:12px}
-#view-settings .settings-category[aria-selected=true]{border-radius:16px;background:var(--m3-primary-container,var(--md-sys-color-primary-container));--md-text-button-label-text-color:var(--m3-on-primary-container,var(--md-sys-color-on-primary-container));--md-text-button-hover-label-text-color:var(--m3-on-primary-container,var(--md-sys-color-on-primary-container))}
-#view-settings .settings-category>span[slot=icon]{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--m3-on-secondary-container,var(--md-sys-color-on-secondary-container));background:var(--m3-secondary-container,var(--md-sys-color-secondary-container))}
-#view-settings .settings-category[aria-selected=true]>span[slot=icon]{border-radius:10px;color:var(--m3-primary-container,var(--md-sys-color-primary-container));background:var(--m3-on-primary-container,var(--md-sys-color-on-primary-container))}
-#view-settings .settings-content{padding:0;max-width:none}
-#view-settings .settings-content>.settings-section{padding:8px;margin:0 0 12px;border-radius:28px;background:var(--m3-surface-container,var(--md-sys-color-surface-container));border:1px solid var(--m3-outline-variant,var(--md-sys-color-outline-variant))}
-#view-settings .settings-content>.settings-section>h2{padding:9px 12px 6px;margin:0;font-size:calc(18px * var(--mfe-text-scale,1));color:var(--m3-on-surface,var(--md-sys-color-on-surface))}
-#view-settings .settings-content .setting-row{grid-template-columns:minmax(0,1fr) minmax(0,auto);min-height:68px;margin-block:3px 0;padding:10px 14px;border:0;border-radius:12px;background:var(--m3-surface-low,var(--md-sys-color-surface-container-low))}
-#view-settings .settings-content .setting-row>:not(:first-child){justify-self:end}
-#view-settings .settings-content .setting-row:last-child{border-end-start-radius:20px;border-end-end-radius:20px}
-#view-settings .settings-content .setting-row:focus-within{outline:1px solid var(--m3-primary,var(--md-sys-color-primary));outline-offset:-1px}
-:root[data-max839] #view-settings .settings-layout{gap:10px}
-:root[data-max839] #view-settings .settings-category{min-height:48px;--md-text-button-container-height:48px}
-:root[data-max560] #page-intro[data-page=settings] .page-intro-action{width:100%}
-:root[data-max560] #view-settings .settings-content .setting-row{grid-template-columns:minmax(0,1fr)}
-:root[data-max560] #view-settings .settings-content .setting-row>:not(:first-child){justify-self:start}
-/* In a phone-width pane the category rail must not push the actual settings below the screen. */
-:root[data-max839] #view-settings .settings-categories{min-width:0;container-type:normal}
-:root[data-max839] #view-settings .settings-category-list{display:flex;flex-wrap:nowrap;overflow-x:auto;padding:3px 4px 8px;scroll-padding-inline:4px}
-:root[data-max839] #view-settings .settings-category{flex:0 0 auto;width:auto;max-width:none;border-radius:24px}
-:root[data-max839] #view-settings .settings-category>span:not([slot]){width:auto;white-space:nowrap}
-:root[data-max839] #view-settings .settings-category>span[slot=icon]{width:28px;height:28px}

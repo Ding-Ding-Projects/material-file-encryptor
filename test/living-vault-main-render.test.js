@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {openRendererBrowser,serveRendererFixture} from '../scripts/test-renderer-browser.mjs';
 import {rendererFeatureFixtureScript} from './helpers/renderer-feature-fixture.js';
 
-test('active drive band follows session metadata and guarded Add files uses the real import workflow',{timeout:60000},async t=>{
+test('active drive header follows session metadata and Upload uses the real import workflow',{timeout:60000},async t=>{
  const executable=process.env.CHROMIUM_PATH||(process.platform==='linux'?'/usr/bin/chromium':null);
  if(executable)try{await fs.access(executable);}catch{return t.skip('Set CHROMIUM_PATH to an installed Chromium executable.');}
  const server=createServer(serveRendererFixture);
@@ -35,11 +35,10 @@ test('active drive band follows session metadata and guarded Add files uses the 
   await skip.waitFor();await skip.click();await skip.waitFor({state:'hidden'});
   await page.locator('mfe-navigation-rail [data-destination="drive"]').click();
   const intro=page.locator('#page-intro');
-  const avatar=intro.locator('.page-intro-drive-avatar');
-  const add=intro.getByRole('button',{name:'Add files',exact:true});
+  const avatar=intro.locator('.page-intro-avatar');
+  const add=page.locator('#import-button');
   await intro.getByRole('heading',{name:'Design vault',exact:true}).waitFor();
   const firstArt=await avatar.locator('svg').evaluate(node=>node.outerHTML);
-  assert.equal(await intro.getAttribute('data-drive-locked'),null);
   assert.equal(await page.locator('#import-button').count(),1,'original import remains registered');
   await add.click();
   await page.waitForFunction(()=>window.mainFixtureCalls.length===2);
@@ -48,15 +47,13 @@ test('active drive band follows session metadata and guarded Add files uses the 
   await intro.getByRole('heading',{name:'Archive vault',exact:true}).waitFor();
   await intro.getByText('Locked. Unlock it to see what is inside.',{exact:true}).waitFor();
   assert.equal(await avatar.locator('svg').evaluate(node=>node.outerHTML)===firstArt,false);
-  assert.equal(await add.isVisible(),false);
   assert.equal(await page.locator('#import-button').evaluate(node=>node.disabled),true);
   await page.setViewportSize({width:390,height:820});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.locator('mfe-top-bar .drawer').click();
   await page.locator('mfe-navigation-rail [data-destination="home"]').click();
-  await page.locator('.home-dashboard').getByRole('heading',{name:'All drives',exact:true}).waitFor();
-  assert.equal(await avatar.isVisible(),false);
-  assert.equal(await add.isVisible(),false);
+  await page.locator('.home-dashboard').waitFor();
+  await intro.getByRole('heading',{name:'Home',exact:true}).waitFor();
   assert.deepEqual(errors,[]);
  }finally{await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 });

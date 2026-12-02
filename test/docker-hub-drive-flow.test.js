@@ -4,7 +4,7 @@ import path from 'node:path';
 import { HUB_DRIVE_COPY } from '../src/renderer/features/docker-hub-drive/copy.js';
 import {
   runCreateFlow, runOpenFlow, validateNewDrive, validateOpenDrive, suggestedRepository, CHIPS, chipMatches, chipCounts, searchRows, visibleRepositories,
-  plainMatcher, regexMatcher, catalogProblem, repositoryProblemKey, errorKey, NEW_DRIVE_SCHEDULE, RESTORED_DRIVE_SCHEDULE, normalizeDriveName, DEFAULT_PART_SIZE_BYTES, allDrives
+  plainMatcher, regexMatcher, catalogProblem, repositoryProblemKey, errorKey, unlockFailure, NEW_DRIVE_SCHEDULE, RESTORED_DRIVE_SCHEDULE, normalizeDriveName, DEFAULT_PART_SIZE_BYTES, allDrives
 } from '../src/renderer/features/docker-hub-drive/model.js';
 
 const DATA_ROOT = path.resolve('C:\\Users\\you\\AppData\\Roaming\\App\\Drives');
@@ -198,4 +198,37 @@ test('every message key used by the model exists in English and Cantonese', () =
     assert.ok(Array.isArray(HUB_DRIVE_COPY[key]) && HUB_DRIVE_COPY[key].length === 2 && HUB_DRIVE_COPY[key].every(text => text && typeof text === 'string'), key);
   }
   for (const [key, [en, yue]] of Object.entries(HUB_DRIVE_COPY)) { assert.ok(en && yue, key); assert.ok([...en.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort().join() === [...yue.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort().join(), `placeholders match in ${key}`); }
+});
+
+const WRAP = message => Error(`Error invoking remote method 'vault:request': Error: ${message}`);
+test('only a wrong password or key file is reported as one', () => {
+  assert.equal(unlockFailure(WRAP('Unlock failed. Check your password or key file.')).key, 'unlockWrong');
+  assert.equal(unlockFailure(WRAP('This vault requires a different credential type.')).key, 'unlockWrong');
+  const others = { 'That drive letter is already in use.': 'unlockLetter', 'WinFsp could not reserve the selected drive letter.': 'unlockLetter', 'That drive letter is reserved by another vault session.': 'unlockLetter',
+    'WinFsp could not mount the encrypted drive. Check the driver installation and drive letter.': 'unlockDriver', 'The mounted drive is available on Windows.': 'unlockDriver',
+    'Lock the current vault before opening another.': 'unlockOtherOpen', 'Wait for the current drive operation to finish.': 'unlockBusy', 'Previous synchronization is stopping. Wait before opening another vault.': 'unlockBusy',
+    'Some encrypted data could not be verified. It may be damaged or incomplete.': 'unlockDamaged', 'The encrypted vault or saved unlock data is invalid or damaged.': 'unlockDamaged',
+    'Access was denied. Check folder and file permissions.': 'unlockFolder', 'Something else entirely.': 'unlockOther' };
+  for (const [message, key] of Object.entries(others)) {
+    const found = unlockFailure(WRAP(message)); assert.equal(found.key, key, message);
+    assert.doesNotMatch(HUB_DRIVE_COPY[key][0], /check the password|wrong password/i);
+  }
+  assert.equal(unlockFailure(WRAP('Something else entirely.')).reason, 'Something else entirely.');
+});
+
+test('a restored drive opens beside a drive that is already open', async () => {
+  const added = [];
+  const api = fakeApi({ status: async () => ({ locked: false, storageDir: 'D:\other' }), addSession: async () => { added.push('session'); return {}; } });
+  const input = { repository: 'pat/mfe-storage', digest: 'sha256:' + 'c'.repeat(64), driveLetter: 'N:', credentialMode: 'password', password: 'pw' };
+  assert.equal((await runOpenFlow({ api, draft: input })).ok, true); assert.equal(added.length, 1);
+  const locked = []; const free = fakeApi({ status: async () => ({ locked: true, storageDir: 'D:\other' }), addSession: async () => locked.push(1) });
+  await runOpenFlow({ api: free, draft: input }); assert.equal(locked.length, 0, 'a locked place is used as it is');
+});
+
+test('the main process mounts an already unlocked drive instead of refusing it, and tuning never stops the mount', async () => {
+  const main = (await import('node:fs')).readFileSync(new URL('../src/main/main.js', import.meta.url), 'utf8');
+  const block = main.slice(main.indexOf("method === 'createVault' || method === 'unlockVault' || method === 'upgradeVault') {"));
+  assert.match(block.slice(0, 2600), /if \(!alreadyOpen\) await backend\(/);
+  assert.match(block.slice(0, 2600), /try \{ await step\(\); \} catch/);
+  assert.ok(block.indexOf('catch (error) { console.warn') < block.indexOf("backend('mount'"));
 });

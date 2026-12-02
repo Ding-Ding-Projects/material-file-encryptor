@@ -67,6 +67,7 @@ import { createHostingStore } from './file-hosting/hosting-store.js';
 import { HOSTING_METHODS, dispatchHosting } from './file-hosting/ipc.js';
 import { createDriveAppearanceStore, readVaultId, validateAppearanceImage, APPEARANCE_LIMITS } from './drive-appearance/appearance-store.js';
 import { APPEARANCE_METHODS } from './drive-appearance/ipc.js';
+import { driveStorageSpace } from './drive-storage-space.js';
 import { execFile as execFileCallback, spawn as spawnProcess } from 'node:child_process';
 import { promisify } from 'node:util';
 import { networkInterfaces } from 'node:os';
@@ -292,6 +293,11 @@ async function driveVaultId(sessionId) {
   return id;
 }
 async function driveAppearanceRequest(method, params) {
+  if (method === 'driveStorageSpace') {
+    // Disk numbers for the drive's storage folder only; no path is returned.
+    const row = vaultSessions.rows.get(params.sessionId);
+    return driveStorageSpace(row?.state?.storageDir || row?.preferences?.storageDir);
+  }
   if (method === 'openStorageFolder') {
     // Opens the drive's encrypted storage folder in Explorer. It only holds ciphertext, so nothing readable is exposed.
     const row = vaultSessions.rows.get(params.sessionId);
@@ -655,11 +661,15 @@ async function dispatchRequest(method, params, context) {
     return perform(method === 'upgradeVault' ? 'upgrading' : 'mounting', async () => {
       await vaultImages.discard(vaultSessions.selectedId);
       if (params.keyFilePath) await safeDestination(params.keyFilePath, [params.storageDir, params.cacheDir]);
-      await backend(method === 'upgradeVault' ? 'copyUpgrade' : method === 'createVault' ? 'create' : 'unlock', params);
+      // A drive that is already unlocked here (an earlier attempt stopped at the drive letter) only needs mounting.
+      const sameFolder = value => typeof value === 'string' && path.resolve(value).toLowerCase() === path.resolve(params.storageDir).toLowerCase();
+      const alreadyOpen = method === 'unlockVault' && state.locked === false && sameFolder(state.storageDir);
+      if (!alreadyOpen) await backend(method === 'upgradeVault' ? 'copyUpgrade' : method === 'createVault' ? 'create' : 'unlock', params);
       preferences = { ...preferences, storageDir: params.storageDir, cacheDir: params.cacheDir, driveLetter: params.driveLetter, driveName: params.driveName ?? preferences.driveName ?? DEFAULT_DRIVE_NAME, autoUnlock: Boolean(params.autoUnlock), transport: params.transport || 'folder', remoteRepository: params.remoteRepository };
-      await savePreferences();
-      await backend('setPerformanceMode', { mode: preferences.performanceMode || 'responsive' });
-      await backend('setHistoryRetention', { days: preferences.historyRetentionDays });
+      // The password is accepted at this point. Remembering the folders and tuning the drive are retried on later
+      // unlocks, so a problem there never stops a correct password from opening the drive.
+      for (const step of [() => savePreferences(), () => backend('setPerformanceMode', { mode: preferences.performanceMode || 'responsive' }), () => backend('setHistoryRetention', { days: preferences.historyRetentionDays })])
+        try { await step(); } catch (error) { console.warn('A setting was not applied after unlock.', error?.message); }
       const response = await backend('mount', { driveLetter: params.driveLetter, driveName: preferences.driveName });
       void ensureStandardPartSize();
       return { ...response, preferences: { ...preferences } };

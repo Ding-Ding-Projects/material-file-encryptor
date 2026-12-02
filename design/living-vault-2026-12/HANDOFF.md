@@ -1,17 +1,17 @@
 # Living vault, December 2026: design handoff
 
-The full redesign. Checked-in copy of the design canvas, fifty boards on ten pages. A board is a design, not shipped behaviour. It replaces the first pass in `../clear-layouts-2026-12`, which stays as it was.
+The full redesign. Checked-in copy of the design canvas, 51 boards on ten pages. A board is a design, not shipped behaviour. It replaces the first pass in `../clear-layouts-2026-12`, which stays as it was.
 
 - `project/canvas.json` and `project/*.dc.html`: the boards, each with its own sticky note and the Tweaks accent, motion and dark.
 - `frames/`: local renders of the main stages, filmed with a stand-in runtime in headless Chromium, not in the canvas viewer.
-- `INVENTORY.md`: 121 pages, dialogs and states of the app, 119 with a board and two with a reason.
+- `INVENTORY.md`: 128 pages, dialogs and states of the app, 126 with a board and two with a reason.
 - `REHEARSAL.md`: what was read, filmed, found, fixed and not checked.
 
 ## Pages
 
 | Page | Boards |
 | --- | --- |
-| Workspace | Main, Home, OpenFolder, Offline, History, RecycleBin, FileDetails |
+| Workspace | Main, Home, OpenFolder, Offline, History, RecycleBin, FileDetails, DockWorkspace |
 | Shell and dialogs | Dialogs, DriveWizard, Search, RegexBuilder, Onboarding |
 | Protect | Backup, SplitStorage, CheapLfs, SplitSetup, BackupAdvanced, Share, FileHosting |
 | Settings | Settings, DataFolders, SettingsAll, Personalization, MotionEditor, LocalAccess, Updates |
@@ -52,3 +52,22 @@ Added to the Files and Narrow boards: a search with its regex builder above the 
 Thirty boards were added and the older ones brought into line. In the app already: the folder button on every drive and the guided GitHub sign-in for Cheap LFS, both simpler than the boards (a folder menu instead of a split button; no drawn tiles for the code; no Sign out). Most other new boards are proposals for pages that exist with an older look. The deep Personalization inspectors are cards, not drawn panel by panel.
 
 Checked in a headless stand-in: 180 board stages, 2,555 button presses, no overflow, no cut text, contrast at least 4.5:1 with the default and blue accents. Not checked: the real canvas viewer, touch, a screen reader, the other two accents.
+
+## Built status, 2026-12-02
+
+All 51 boards now have a built counterpart in the app on the integration branch; the packaged captures of 2026-12-02 (`docs/images/captures/packaged-20261202/`, source `f1900c52`) show the built pages. The paragraph "Not built yet" above describes the state before the parity passes. Each page was compared with its board by eye only; no pixel or measurement comparison was made.
+
+Named exceptions, where the built page departs from its board:
+
+| Board | What differs | Reason |
+| --- | --- | --- |
+| `DriveWizard` | Built as a five-step dialog (Where, Backup, Details, Unlock, Review) over the current page, not as a page; the Backup step offers Cheap LFS instead of the board's Sign in and Repository steps. | Built this way in `3e7844fb`; no design reason is recorded. The commit covers creating a drive on this PC. |
+| `CheapLfs` | The guided GitHub sign-in shows the one-time code as text, without the drawn code tiles, and has no Sign out. | Built simpler than the board, as noted under "Full pass over every page". |
+| `Personalization` | The deep inspectors (type, keyframes, transition properties, image transforms, logo) are cards, not drawn panel by panel. | Recorded in `INVENTORY.md` under "Counted loosely". |
+| Every board with drive art | The app draws each drive's picture from its vault id, then its storage folder, so pictures differ from the boards. | Open decision above. |
+| `FileDetails`, `Main` | Per-file status chips drawn on the boards are not built. | Excluded from this pass by decision; open in `ROADMAP.md`. |
+| `Home`, page headers | The card-to-header transition is not confirmed in the built app. | Listed as still to bring in `ROADMAP.md`. |
+
+## Docking component source
+
+The docked workspace uses the MIT dockview core built from the clean public fork `Ding-Ding-Projects/dockview-material` (branch `material`, commit `020974734536782fcd1b5cf2d4b1d5200360e303`, upstream 8.9.1). The built files, licence and hashes are in `src/renderer/vendor/dockview/` and `test/dockview-vendor.test.js` fails on any changed byte. The proprietary enterprise package is never imported, and no private fork is used by this public repository.

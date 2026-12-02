@@ -1,0 +1,1240 @@
+{
+ "schemaVersion": 1,
+ "capturedOn": "2026-12-02T09:40:55.783Z",
+ "timezone": "America/Toronto",
+ "sourceCommit": "f1900c52721eaa46d6b5207e21ad8e225800c5b6",
+ "build": {
+  "entrypoint": "build.bat /s",
+  "artifact": "out/material-file-encryptor-win32-x64 (unpacked packaged application)",
+  "executableSha256": "6caa656b5d86712a29a1fa5ca8465b4ef5b92a08e40b045428eba3d72c00a58f",
+  "appAsarSha256": "1f244d6fbe11c7dbacb91e187dde46b45813ce122445b4fa0502758a37248fd2"
+ },
+ "route": "packaged application on a hidden Windows desktop, isolated --verification-profile, driven and captured over loopback Chrome DevTools Protocol (Page.captureScreenshot with device metrics emulation)",
+ "verificationModeLimits": [
+  "GitHub sign-in is refused in verification runs, so Cheap LFS shows its not-signed-in state.",
+  "Docker Hub backup and registry requests are refused in verification runs, so the Docker Hub backup page shows \"Backup status could not be read\"."
+ ],
+ "withheld": [
+  {
+   "file": "wizard-1-where-dark-en-1280.png",
+   "reason": "the prefilled cache folder shows a local user path"
+  },
+  {
+   "file": "wizard-5-review-dark-en-1280.png",
+   "reason": "the review lists local storage and cache paths"
+  },
+  {
+   "file": "unlock-wrong-password-dark-en-1280.png",
+   "reason": "the dialog showed local storage paths (and the create review fixed later in eb50af63); the exact message was verified as text: \"Unlock failed. Check your password or key file.\""
+  },
+  {
+   "file": "drive-*-1280.png at 800 px height",
+   "reason": "the details pane showed the storage path at the bottom edge; replaced by 1280 x 720 captures where it is out of view"
+  }
+ ],
+ "knownInCaptures": [
+  "The active tab can appear cut at the tab strip edge; fixed after this build in e626b31c (verified by running the same correction in the packaged app, not by a new capture)."
+ ],
+ "captures": [
+  {
+   "file": "access-dark-en-1280.png",
+   "sha256": "6fae63f9b8da6b60990976f526d51e0c8b370ffeed5efbe63e347e5dc0288421",
+   "page": "access",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "viewed by eye",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "access-light-en-1280.png",
+   "sha256": "bc4f30846e2ee4a50eacbbeecd35266249fe8c43135a13e41249c189caedba3a",
+   "page": "access",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "base64-toolkit-dark-en-1280.png",
+   "sha256": "5f22177e3edab06e58a9b4b41d370140f8125317b234ceb5e9384ab700573143",
+   "page": "base64-toolkit",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "catalog-dark-en-1280.png",
+   "sha256": "6e683a066e1a14414401ec12eb8a0ddbc121ef993b3c4d46831aaeb44858de6f",
+   "page": "catalog",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "catalog-light-en-1280.png",
+   "sha256": "b1c47fd7e1730ed7831601eecd9d5afe61c3e5e7d0e70fc491fad8fbb84cb140",
+   "page": "catalog",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "viewed by eye",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "changelog-dark-en-1280.png",
+   "sha256": "6f25c10d9ebf4f8fd00cb669f9e807bcf4eb38752dbcc942755df04e0570cd60",
+   "page": "changelog",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "changelog-light-en-1280.png",
+   "sha256": "c596f2164a5dfb3f2af0de5c03f83c281f68817ba0ef4ac5c3113360edec3ff0",
+   "page": "changelog",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "converter-dark-en-1280.png",
+   "sha256": "c160747a9fe386985cb44da7b0d149e5627bd5e14a38f4b94d2e17a3a274658e",
+   "page": "converter",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "converter-light-en-1280.png",
+   "sha256": "d362c17b18a5110cfe43d4890a1e282ac3b72bc14a268e7d1675dc94195c489e",
+   "page": "converter",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "dim-sum-dark-en-1280.png",
+   "sha256": "eb005b172eeaabb70f1d90b511fb26c6cd11ffcee441f2977539598835db5abc",
+   "page": "dim-sum",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "documentation-dark-en-1280.png",
+   "sha256": "5e8e048332cd94a6f81784ad2edcbe1555d7cfdffba14135561a01c4d27e02a3",
+   "page": "documentation",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "documentation-light-en-1280.png",
+   "sha256": "ad6627249cb5d20c7ba2b0588cee2706a79b16b85d98edacc5db13f1ebd7e338",
+   "page": "documentation",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "documents-and-downloads-dark-en-1280.png",
+   "sha256": "8ca3e46e37da2a35caadc7478983bb9dfae5a4150a895742ca346909f17b623a",
+   "page": "documents-and-downloads",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "drive-created-notice-dark-en-1280.png",
+   "sha256": "baa9bccbd83fa75dab1c9a23f704e141f11431fafdc562f7bb2c3e56dcf3413b",
+   "page": "drive-created-notice",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "viewed by eye",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "drive-dark-en-1280.png",
+   "sha256": "145c8618b52ad6bf5bf1a95d8397b79cd130ed69dd5bf832bf4694a80cbf5fe0",
+   "page": "drive",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 720,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "viewed by eye",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "drive-dark-en-360.png",
+   "sha256": "d5f0d243c0c835ca197ef1d4fbb8195179e6ebd2da5afacae7044dad6346c41e",
+   "page": "drive",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "drive-dark-yue-1280.png",
+   "sha256": "688c213dd3676bea699f6c98ed3f1573e4f46b00d1afd3cc7579caaf1fe6bb6d",
+   "page": "drive",
+   "theme": "dark",
+   "language": "yue",
+   "viewport": {
+    "width": 1280,
+    "height": 720,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "drive-light-en-1280.png",
+   "sha256": "eeba87fa89d9b080470fc914884f03fc365ed62ae46d0e575948030c69ed11a9",
+   "page": "drive",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 720,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "drive-light-en-360.png",
+   "sha256": "e6839e2e62a57f11e91abf3aa6cf02dffbb85dbf13322f444d04706c16745cf7",
+   "page": "drive",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "file-details-dark-en-1280.png",
+   "sha256": "2b786480f8a3b9d2429c05826405a0eee0b4b88d203e8797741d6960158a01b3",
+   "page": "file-details",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "file-hosting-dark-en-1280.png",
+   "sha256": "977270c98757dc6e7a1620f70b386fd8d204191f546ec742da536f8c3cf14d47",
+   "page": "file-hosting",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "viewed by eye",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "file-hosting-light-en-1280.png",
+   "sha256": "11d903131b8fcecdae0322032e916a53fec782e9035ac50c5bc2490ed999d374",
+   "page": "file-hosting",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "force-lock-confirmation-dark-en-839.png",
+   "sha256": "5f0f4c0bbfc419da453bc92c033421ce4af3d6e1f9d6ad75a89094cf4e77ccd5",
+   "page": "force-lock-confirmation",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 839,
+    "height": 515,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Win32 PrintWindow of the main-process Force Lock message box on the hidden desktop",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "help-dark-en-1280.png",
+   "sha256": "c42ff5eef09ee03fff95e79306ff4e128aedd8328e0d54a31147d15709d889c9",
+   "page": "help",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "help-dark-en-360.png",
+   "sha256": "4c4c2e287e37f7234746c80366ee692398fbed86605c5ae777c3cbc4915433bb",
+   "page": "help",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "help-dark-yue-1280.png",
+   "sha256": "b608c2e1531b2a09f5af9a4a010f15ca4c90ba22491a861873be019ddfbceabb",
+   "page": "help",
+   "theme": "dark",
+   "language": "yue",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "help-light-en-1280.png",
+   "sha256": "4aea59e894ef10ea9eaf7382a729928580beddd421a1995bed01a2846294944c",
+   "page": "help",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "history-dark-en-1280.png",
+   "sha256": "220b045ab50099386bca0854c23028457e49662a8e1cd6261a6620cc497c33d4",
+   "page": "history",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "history-dark-en-360.png",
+   "sha256": "147ac0a637621e8e145cb10b8675790b22bf9f46ce0b7f04bd3c26497bf2aedf",
+   "page": "history",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "history-light-en-1280.png",
+   "sha256": "92ee60d1ffd0e20294bc4fec89722a2d5275827dae9dcc04761964cae7b8d2bc",
+   "page": "history",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "viewed by eye",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "home-dark-en-1280.png",
+   "sha256": "ee8da757da74d45c245109f32560a72d15394ba3b9aed463278fe8ef80e93d09",
+   "page": "home",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "home-dark-en-360.png",
+   "sha256": "026989c8d0ba8cb300dd9f080b433c1462de6f2cd6fde2e15769aa118b953185",
+   "page": "home",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "viewed by eye",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "home-dark-yue-1280.png",
+   "sha256": "4ffa4019bde95e1a61b94349eb923c7c0e32ee7b831eabb52f61dbcc6a34c1a8",
+   "page": "home",
+   "theme": "dark",
+   "language": "yue",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "home-light-en-1280.png",
+   "sha256": "3514ea42e1fb440d8257bd58ff814527a17dadcd5f07e40719eb8441d56b1524",
+   "page": "home",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "home-light-en-360.png",
+   "sha256": "6770958b3d7e8c70a575a1df15fe13b85a1c9abb9bf421f290c827b4911188ab",
+   "page": "home",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "how-it-works-dark-en-1280.png",
+   "sha256": "df07d4356e59804e0fdc171aa901bfafaf27240172b42be75922451d7bd2420e",
+   "page": "how-it-works",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "live-charts-dark-en-1280.png",
+   "sha256": "408c0a693355470ffb56961d7a2861fda06fc4cea7114157fd4445b0f6c09170",
+   "page": "live-charts",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "local-models-dark-en-1280.png",
+   "sha256": "c3c925fcb651790c19e06280b2372067d9ad755d23c031e2c1d3a06b3f1b36fc",
+   "page": "local-models",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "viewed by eye",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "local-models-light-en-1280.png",
+   "sha256": "eb68307916cd6c747f9cb5ceec604147ff2862262c774c0748de3a70c811eda6",
+   "page": "local-models",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "offline-dark-en-1280.png",
+   "sha256": "b946f8c0c2b24dc38bd0675cc57e2ec259ad59427878ec97f3c57f674f4440b8",
+   "page": "offline",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "offline-dark-en-360.png",
+   "sha256": "6731e62cc23abd5682413f398044832ac84baff8ebfb3984dee2644237f012b1",
+   "page": "offline",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "offline-light-en-1280.png",
+   "sha256": "0b7fd4e259154ed79acc1ddad7812d20ec620a15021156e0bcd6f208ee1557d0",
+   "page": "offline",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "pair-a-browser-dark-en-1280.png",
+   "sha256": "2ff663292659e4e9c167894058d7613fbe3d08c2b04cea9f836094a90883ba79",
+   "page": "pair-a-browser",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "personalization-dark-en-1280.png",
+   "sha256": "c5b740a9e1902da140cdc8bc870d143782eb4704bfb1a7c13591e43ce1c77ffd",
+   "page": "personalization",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "personalization-light-en-1280.png",
+   "sha256": "e4811634465cb3ce17bd705bc494f718eac61fff444d9f7e76bc1c8e8ac86a7c",
+   "page": "personalization",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "recycle-dark-en-1280.png",
+   "sha256": "dc7e087b0a508355339c6b675b920daa929011a985f7c9f90fc9f187f17d2470",
+   "page": "recycle",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "recycle-dark-en-360.png",
+   "sha256": "8959c1c0674467f53948072ed94095792c12080087a0c2032b5ef08da40c1255",
+   "page": "recycle",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "recycle-light-en-1280.png",
+   "sha256": "b9cada82ef4c73f2710da3cdf185db2d2ed58f7376aeed05dcfb78e0d05d9ac1",
+   "page": "recycle",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "screen-recording-dark-en-1280.png",
+   "sha256": "9347a5ffbfa340ea9f1753ee80a9c2c499f7f50213687e78143a65deb0937fae",
+   "page": "screen-recording",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "server-preparation-dark-en-1280.png",
+   "sha256": "e5b8302b3f363c83ef3c08f52d97acf413d61d3d855b6510318c040a97a1299e",
+   "page": "server-preparation",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "settings-dark-en-1280.png",
+   "sha256": "ddc4aa0c260f1937d9cbbcca53386de3a1fa04fb6240d95d59975a856b8e3a31",
+   "page": "settings",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "settings-dark-en-360.png",
+   "sha256": "b3df8e3c15ff993d9bd1e902ceda5be853b0304abda1d0d6b24b60665378b784",
+   "page": "settings",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "settings-dark-yue-1280.png",
+   "sha256": "4ce26769d7b605cc88bd1194344f6c89a13600594112487d6d419878af6aa60e",
+   "page": "settings",
+   "theme": "dark",
+   "language": "yue",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "viewed by eye",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "settings-light-en-1280.png",
+   "sha256": "ae53ee1484582683eebd7ec97422f069aeb37aeedbb792d78a8467507ed89c83",
+   "page": "settings",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "settings-light-en-360.png",
+   "sha256": "f85240f58def45e101ae532768f8619e4293fa131750b4cb972707e1fdae0f49",
+   "page": "settings",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "setup-guide-dark-en-1280.png",
+   "sha256": "27175b589d25a848986c70a33c3c915e24d5fbd67552b6eee98fe8e4281b2e77",
+   "page": "setup-guide",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "setup-guide-light-en-1280.png",
+   "sha256": "7078adc008e4191c3fda4ffff0b1313977b9a04151f12c20eeb0399fbbefc93f",
+   "page": "setup-guide",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "shared-dark-en-1280.png",
+   "sha256": "5c9361b380566a76db30d911f27a352cfc9770652dc319cc0768acac04869b2a",
+   "page": "shared",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "shared-dark-en-360.png",
+   "sha256": "688ac025a18444b3fd329334470c7f1dd40f39ea77925e8d91c4d4cbdd46941e",
+   "page": "shared",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "shared-light-en-1280.png",
+   "sha256": "e81c3a5c6566af8e1ede513829b45f06b5097d67063c2071a8acf2fb50b6bf02",
+   "page": "shared",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "sketch-board-dark-en-1280.png",
+   "sha256": "97703e61aa479db4c143ae4c5cc12726ed5c1c8acc0f7539f85e2b562cce7188",
+   "page": "sketch-board",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "split-storage-dark-en-1280.png",
+   "sha256": "537fc874b3000a6968a85b95ff38ea932efdb890d5ac9561629a1d1e1935df47",
+   "page": "split-storage",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "split-storage-dark-en-360.png",
+   "sha256": "8967acbf93d5b19cbcdf0e6a8fd714330365dc0d8e9b7011b615dff4f545452b",
+   "page": "split-storage",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "split-storage-light-en-1280.png",
+   "sha256": "63b5f378c0b061a246483161ba610079aca12a845352ef99a8d67114e6ae7fd5",
+   "page": "split-storage",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "status-dark-en-1280.png",
+   "sha256": "b181413df70484cb5704259d07d186a90071ededc7cf1b5969b627c8d8f4b093",
+   "page": "status",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "storage-dark-en-1280.png",
+   "sha256": "944ef5ec53f4aeeedc5e2772f8ee3af492aab5d876693774e022cebab14b2c89",
+   "page": "storage",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "viewed by eye",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "storage-dark-en-360.png",
+   "sha256": "4fe3f19295dfb35fd5b20da84b40999f7a5108fca78dc5f7cc10639ab6d74998",
+   "page": "storage",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "storage-dark-yue-1280.png",
+   "sha256": "8f805d5202ecca4ee8e0a5025d2fb4b4575fafee4878ed616b91aec76998a25c",
+   "page": "storage",
+   "theme": "dark",
+   "language": "yue",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "storage-light-en-1280.png",
+   "sha256": "f9835721ec805c9b574df9f210f2706528723b939ed03028f4e9137c0fb6bd47",
+   "page": "storage",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "tools-dark-en-1280.png",
+   "sha256": "a4805dd73f28a95e8728e11639857c84ee053023ced0a1df92e4e0c3522e055d",
+   "page": "tools",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "tools-dark-en-360.png",
+   "sha256": "41578f124ee982706cce5500dfd4d88a4ba3ef71a2f2a2ce8d821e1bbd9549ac",
+   "page": "tools",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 360,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "tools-light-en-1280.png",
+   "sha256": "c523ad2353cbfb81dc22d2564394ccc58cb2d9c732d5b6c7576e654bbffc7bdb",
+   "page": "tools",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "type-generator-dark-en-1280.png",
+   "sha256": "dd633da4f1107729faf6ccb8b9ff8d87a0c9b18e4a3a1fd6c019be91365e414b",
+   "page": "type-generator",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "unlocked-again-dark-en-1280.png",
+   "sha256": "febad72fa1414c148e4f6c1b898fbd68796927bc111cad9f9e354fe0addc3dd6",
+   "page": "unlocked-again",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "viewed by eye",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "updates-dark-en-1280.png",
+   "sha256": "87346ca836f795f1b10dd7037d82b72b91521071aa4bf86beecc95a5098c7664",
+   "page": "updates",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "updates-light-en-1280.png",
+   "sha256": "526b214a3eb37c11a409301fb2abe7c2aecd67e345446a199ce17e52271baf11",
+   "page": "updates",
+   "theme": "light",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "virtual-disks-dark-en-1280.png",
+   "sha256": "d3d8dd9e05cf2b935ab916bdd081193a7b11e5d87dfeefb6680a8ab9b7ac827b",
+   "page": "virtual-disks",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "wizard-2-backup-dark-en-1280.png",
+   "sha256": "3c1efb5ecbbe83e4348e19572006a19949f903a8d8271083a45528230224cf75",
+   "page": "wizard-2-backup",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "viewed by eye",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "wizard-3-details-dark-en-1280.png",
+   "sha256": "cb15e9ac76d11b0c3d41fff603b239963f7934f6268a270b27e93fcaeeb76f67",
+   "page": "wizard-3-details",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  },
+  {
+   "file": "wizard-4-unlock-dark-en-1280.png",
+   "sha256": "20338071151657a44feccd3d0d3176471f0a0d66c87fb5df8301c0841a466297",
+   "page": "wizard-4-unlock",
+   "theme": "dark",
+   "language": "en",
+   "viewport": {
+    "width": 1280,
+    "height": 800,
+    "deviceScaleFactor": 1
+   },
+   "capture": "Chrome DevTools Protocol Page.captureScreenshot",
+   "inspected": "automated: no console errors, no horizontal page scroll, no machine path in visible text (the same page state was scanned); not viewed one by one",
+   "privacy": "passed: throwaway verification profile and scratch drive; visible text scanned for the user name and scratch paths; only made-up sample files and a made-up repository name appear"
+  }
+ ]
+}

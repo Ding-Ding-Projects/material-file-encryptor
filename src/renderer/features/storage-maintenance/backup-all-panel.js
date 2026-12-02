@@ -1,4 +1,5 @@
 import { SurfaceElement, element, localized, register } from '../../../shared/surface/registry.js';
+import {BACKUP_ADVANCED_LOOK} from './backup-advanced-look.js';
 import { reducedMotionRequested } from '../../../shared/surface/reduced-motion.js';
 import { BACKUP_ALL_COPY } from './backup-all-copy.js';
 import { REGISTRY_LOGIN_COPY } from './registry-login-copy.js';
@@ -41,7 +42,7 @@ export class BackupAllPanel extends SurfaceElement {
     this.pollMs = POLL_MS; this.services = {}; this.login = null; this.translateText = value => value; this.disposed = false;
     this.plan = null; this.status = null; this.selected = new Set(); this.names = {}; this.known = new Set();
     this.loading = false; this.pending = null; this.error = ''; this.message = ''; this.timer = null; this.waitingSignIn = false; this.hasRun = false; this.rows = new Map(); this.stopLogin = null;
-    this.style(STYLE);
+    this.style(STYLE+BACKUP_ADVANCED_LOOK);
     this.heading = element('h3', { id: 'backup-all-title' }); this.intro = element('p');
     this.account = element('p', { class: 'account', role: 'status', 'aria-live': 'polite' });
     this.driveHeading = element('h3'); this.list = element('ul', { class: 'drives', 'aria-label': '' });

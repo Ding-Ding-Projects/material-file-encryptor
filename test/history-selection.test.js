@@ -13,7 +13,8 @@ test('history selection column remains rendered while recycle action hiding stay
  const css=await fs.readFile(new URL('../src/renderer/style.css',import.meta.url),'utf8');
  const hiddenRules=[...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([,selectors,body])=>/display\s*:\s*none\b/.test(body)&&selectors.split(',').some(selector=>/^#view-history\s+(?:th|td):first-child$/.test(selector.trim())));
  assert.equal(hiddenRules.length,0,'The actual history radio occupies the first cell and must not be hidden');
- assert.match(css,/#view-recycle th:last-child,#view-recycle td:last-child\{display:none\}/);
+ // Recycle Bin rows carry their own Restore action, so its last column stays visible.
+ assert.doesNotMatch(css,/#view-recycle th:last-child,#view-recycle td:last-child\{display:none\}/);
  assert.match(css,/#view-history th:first-child,#view-recycle th:first-child\{white-space:nowrap;overflow-wrap:normal\}/);
  const html=await fs.readFile(new URL('../src/renderer/index.html',import.meta.url),'utf8');assert.match(html,/<th data-i18n>Select<\/th>/);
  const source=await fs.readFile(new URL('../src/renderer/app.js',import.meta.url),'utf8');assert.match(source,/if\(kind==='history'\)historySelection\.bindRow\(row,version,selection\)/);

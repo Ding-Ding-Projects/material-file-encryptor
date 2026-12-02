@@ -1,0 +1,90 @@
+/* Dialogs, setup guide, drive wizard shell and overlays: the shapes and motion of the Dialogs, Search and Onboarding
+   boards. Loaded before clear-layout.css. Every curve and duration is a shared token, nothing is set inline, and each
+   moving part has a still state for reduced motion, motion off and low stimulation. */
+
+/* ---------- dialogs: bigger corners, a stagger inside, a red banner for what cannot be undone ---------- */
+md-dialog,mfe-dialog{--md-dialog-container-shape:32px;--md-dialog-container-color:var(--m3-surface-high);--md-dialog-headline-size:22px;--md-dialog-headline-weight:600}
+.dialog-heading{padding:8px 0 12px}
+.dialog-heading h2{font-size:calc(24px*var(--mfe-text-scale,1));font-weight:600;line-height:1.25;letter-spacing:-.005em}
+.dialog-actions{background:var(--m3-surface-high);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding-top:12px}
+.dialog-body>*{animation:board-rise var(--motion-list-duration,300ms) var(--lv-spring) calc(var(--i,0) * var(--motion-list-stagger,40ms)) both}
+.dialog-body>:nth-child(1){--i:0}.dialog-body>:nth-child(2){--i:1}.dialog-body>:nth-child(3){--i:2}.dialog-body>:nth-child(4){--i:3}.dialog-body>:nth-child(5){--i:4}.dialog-body>:nth-child(n+6){--i:5}
+.dialog-actions :is(md-filled-button,md-outlined-button,md-text-button,md-filled-tonal-button){--md-filled-button-container-shape:20px;--md-outlined-button-container-shape:20px;--md-text-button-container-shape:20px;--md-filled-tonal-button-container-shape:20px}
+.dialog-actions :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button):active{transform:scale(.96)}
+.dialog-actions :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button){transition:transform var(--lv-fast) var(--lv-spring)}
+/* A destructive confirmation opens with its warning as a red band, so the consequence is the first thing read. */
+md-dialog[data-destructive-id] [slot=content]>p:first-child,[data-super-confirmation][data-destructive-id]>div>p:first-child{margin:0 0 12px;padding:12px 16px;border-radius:20px;background:var(--m3-error-container);color:var(--m3-on-error-container);font-weight:600;overflow-wrap:anywhere}
+md-dialog[data-destructive-id] [slot=content]>p:not(:first-child){color:var(--m3-on-surface-variant)}
+[data-super-confirmation]{border-radius:32px;background:var(--m3-surface-high);box-shadow:0 24px 60px color-mix(in srgb,#000 45%,transparent)}
+md-dialog[data-destructive-id]>:is(md-filled-button,md-text-button){--md-filled-button-container-shape:20px;--md-text-button-container-shape:20px}
+md-dialog[data-destructive-id] md-switch{transition:transform var(--motion-switch-duration) var(--lv-spring)}
+md-dialog[data-destructive-id] md-switch:active{transform:scale(var(--motion-switch-scale))}
+@keyframes board-rise{from{opacity:0;transform:translateY(var(--motion-list-distance,12px))}to{opacity:1;transform:none}}
+
+/* ---------- setup guide: a step rail beside one big rounded card ---------- */
+.feature-content .onboarding{inline-size:100%;box-sizing:border-box;max-inline-size:1000px;margin-inline:auto;grid-template-columns:minmax(200px,260px) minmax(0,1fr);align-items:start;gap:20px;padding:20px 8px}
+.onboarding-rail{min-inline-size:0}
+.onboarding-rail .onboarding-steps{flex-direction:column;flex-wrap:nowrap;gap:8px;counter-reset:onboarding-step}
+.onboarding-steps li{counter-increment:onboarding-step;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:24px;background:var(--m3-surface-container);transition:border-radius var(--lv-medium) var(--lv-spring),background-color var(--lv-fast) var(--lv-emphasized),transform var(--lv-fast) var(--lv-spring);animation:board-rise var(--motion-list-duration,300ms) var(--lv-spring) calc(var(--i,0) * var(--motion-list-stagger,40ms)) both}
+.onboarding-steps li:nth-child(1){--i:0}.onboarding-steps li:nth-child(2){--i:1}.onboarding-steps li:nth-child(3){--i:2}.onboarding-steps li:nth-child(4){--i:3}.onboarding-steps li:nth-child(5){--i:4}.onboarding-steps li:nth-child(n+6){--i:5}
+.onboarding-steps li::before{content:counter(onboarding-step);flex:none;display:grid;place-items:center;inline-size:28px;block-size:28px;border-radius:50%;background:var(--m3-surface-highest);color:var(--m3-on-surface-variant);font-weight:700;font-size:13px;transition:border-radius var(--lv-medium) var(--lv-spring),background-color var(--lv-fast) var(--lv-emphasized)}
+.onboarding-steps li:hover{border-radius:14px 30px 14px 30px}
+.onboarding-steps li:has(>[data-state=current]){background:var(--m3-primary-container);color:var(--m3-on-primary-container)}
+.onboarding-steps li:has(>[data-state=current])::before{background:var(--m3-primary);color:var(--m3-on-primary);border-radius:10px}
+.onboarding-steps li:has(>[data-state=done])::before{content:"\2713";background:var(--m3-tertiary-container);color:var(--m3-on-tertiary-container)}
+.onboarding-steps li:has(>[data-state=skipped])::before{content:"\2013"}
+.onboarding-step-chip{flex:0 1 auto;min-inline-size:0;--md-text-button-container-shape:20px}
+.onboarding-step-chip[data-state=current]{background:transparent;border-radius:20px;--md-text-button-label-text-color:var(--m3-on-primary-container);--md-text-button-icon-color:var(--m3-on-primary-container);--md-text-button-hover-label-text-color:var(--m3-on-primary-container);--md-text-button-focus-label-text-color:var(--m3-on-primary-container);--md-text-button-pressed-label-text-color:var(--m3-on-primary-container)}
+.onboarding-step-chip{--md-text-button-disabled-label-text-opacity:.72;--md-text-button-disabled-icon-opacity:.72;--md-text-button-disabled-label-text-color:var(--m3-on-surface-variant);--md-text-button-disabled-icon-color:var(--m3-on-surface-variant)}
+.onboarding-main{display:grid;gap:14px;min-inline-size:0;padding:24px;border-radius:32px;background:var(--m3-surface-container);animation:board-rise var(--motion-card-duration,420ms) var(--lv-spring) both}
+.onboarding-main>*{min-inline-size:0}
+.onboarding-header h2{inline-size:fit-content;max-inline-size:100%;border-radius:12px;font-size:calc(26px*var(--mfe-text-scale,1));font-weight:600;line-height:1.2;letter-spacing:-.01em}
+.onboarding-header .eyebrow{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--m3-on-surface-variant)}
+.onboarding-header>md-linear-progress,.onboarding-header>progress{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.onboarding-wave{display:block;inline-size:100%;block-size:14px;overflow:visible}
+.onboarding-wave path{fill:none;stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.onboarding-wave-track{stroke:var(--m3-outline-variant)}
+.onboarding-wave-fill{stroke:var(--m3-primary)}
+.onboarding .onboarding-panel{padding:0;border:0;background:transparent}
+.onboarding-art{display:block;inline-size:min(280px,100%);block-size:auto;margin:4px auto}
+.onboarding-tile{fill:var(--m3-primary-container);transform-box:fill-box;transform-origin:center;animation:onboarding-tile-in var(--motion-card-duration,420ms) var(--lv-spring) both}
+.onboarding-shackle{fill:none;stroke:var(--m3-primary);stroke-width:8;stroke-linecap:round;stroke-dasharray:1;animation:onboarding-draw var(--motion-chart-duration,1200ms) var(--motion-chart-easing) 180ms both}
+.onboarding-body{fill:var(--m3-primary)}
+.onboarding-body-soft{fill:var(--m3-tertiary-container)}
+.onboarding-tile-alt{fill:var(--m3-secondary-container)}
+.onboarding-tile-round{fill:var(--m3-primary-container)}
+.onboarding-swatch{transform-box:fill-box;transform-origin:center;animation:onboarding-tile-in var(--motion-card-duration,420ms) var(--lv-spring) calc(var(--d,0) * 120ms) both}
+.onboarding-swatch-a{fill:var(--m3-primary);--d:1}.onboarding-swatch-b{fill:var(--m3-on-tertiary-container);--d:2}.onboarding-swatch-c{fill:var(--m3-error);--d:3}
+.onboarding-badge{fill:var(--m3-primary-container)}
+.onboarding-stroke{fill:none;stroke:var(--m3-primary);stroke-width:6;stroke-linecap:round}
+.onboarding-stroke-soft{stroke:var(--m3-outline-variant)}
+.onboarding-check{fill:none;stroke:var(--m3-primary);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:onboarding-draw var(--motion-chart-duration,1200ms) var(--motion-chart-easing) 240ms both}
+.onboarding-check-big{stroke-width:9;stroke:var(--m3-on-primary-container)}
+.onboarding-link{stroke-dasharray:.05 .08;animation:onboarding-march var(--motion-progress-duration,1400ms) linear infinite}
+@keyframes onboarding-march{to{stroke-dashoffset:-.26}}
+.onboarding-keyhole{fill:var(--m3-primary-container)}
+.onboarding-dot{fill:var(--m3-secondary-container);transform-box:fill-box;transform-origin:center;animation:onboarding-float var(--motion-pulse-duration,2400ms) var(--motion-pulse-easing) calc(var(--d,0) * 260ms) infinite alternate}
+.onboarding-dot[data-i="1"]{--d:1}.onboarding-dot[data-i="2"]{--d:2}.onboarding-dot[data-i="3"]{--d:3}.onboarding-dot[data-i="4"]{--d:4}
+.onboarding-actions :is(md-filled-button,md-outlined-button,md-text-button){--md-filled-button-container-shape:20px;--md-outlined-button-container-shape:20px;--md-text-button-container-shape:20px}
+@keyframes onboarding-tile-in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes onboarding-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes onboarding-float{from{transform:translateY(-4px) rotate(-3deg)}to{transform:translateY(5px) rotate(3deg)}}
+:root[data-max839] .feature-content .onboarding{grid-template-columns:minmax(0,1fr);padding-inline:0}
+:root[data-max839] .onboarding-rail .onboarding-steps{flex-direction:row;overflow-x:auto;padding-block-end:4px}
+:root[data-max839] .onboarding-steps li{flex:none}
+:root[data-max560] .onboarding-main{padding:16px;border-radius:28px}
+:root[data-max560] .onboarding-steps li::before{inline-size:24px;block-size:24px}
+
+/* ---------- the New tab catalog stays openable when the tab strip is hidden at narrow widths ---------- */
+/* The strip is taken out of sight and out of the tab order, but not out of the page, so its catalog dialog can still open. */
+:root[data-max839] .titlebar mfe-workspace-shell{display:block;visibility:hidden;position:absolute;inline-size:0;block-size:0;overflow:visible}
+
+/* ---------- still states ---------- */
+@media (prefers-reduced-motion:reduce){.dialog-body>*,.onboarding-steps li,.onboarding-main,.onboarding-tile,.onboarding-shackle,.onboarding-dot,.onboarding-swatch,.onboarding-check,.onboarding-link{animation:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.dialog-body>*,.onboarding-steps li,.onboarding-main,.onboarding-tile,.onboarding-shackle,.onboarding-dot,.onboarding-swatch,.onboarding-check,.onboarding-link){animation:none!important}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.onboarding-steps li,.onboarding-steps li::before,.dialog-actions *){transition:none!important}
+
+/* Drive wizard backup step: the box sits level with its label, and the repository field spans the step so an
+   owner/name of usual length is not cut off */
+#cheap-lfs-fields .check-row{display:flex;align-items:center;gap:12px}
+#cheap-lfs-repository{display:block;inline-size:100%;max-inline-size:520px}

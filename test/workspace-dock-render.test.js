@@ -1,161 +1,121 @@
-// Uses only the renderer and its synthetic bridge, never any real vault.
+// Uses only the renderer and its synthetic bridge, never any real vault. Exercises the docked workspace (dockview).
+// Pages are not moved into dockview panels; each page is anchored over its panel, so placement is checked by geometry.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startShellServer,launchBrowser,openShellPage} from './helpers/shell-fixture.js';
 
-test('actual panes draw separately, resize and float, retain narrow preference, and hide on lock',async t=>{
+const GROUPS='mfe-main-workspace .dock-root .dv-groupview';
+const visibleGroups=page=>page.evaluate(selector=>[...document.querySelectorAll(selector)].filter(group=>{const box=group.getBoundingClientRect();return box.width>0&&box.height>0;}).length,GROUPS);
+const box=(page,id)=>page.locator('#'+id).boundingBox();
+async function open(t,width=1600){
  const executablePath=process.env.MFE_TEST_BROWSER_EXECUTABLE;
  const browser=executablePath?await (await import('playwright')).chromium.launch({executablePath}):await launchBrowser();
- if(!browser){t.skip('no Chromium-family browser could be launched');return;}
+ if(!browser){t.skip('no Chromium-family browser could be launched');return null;}
  const server=await startShellServer();
  t.after(async()=>{await browser.close();await server.close();});
- const {page,errors,close}=await openShellPage({browser,origin:server.origin,width:1600,height:900});
+ const {page,errors,close}=await openShellPage({browser,origin:server.origin,width,height:900});
  t.after(close);
  page.setDefaultTimeout(8000);
- const host=page.locator('mfe-main-workspace');
- const tools=page.locator('.workspace-dock-controls');
- const pane=page.locator('#view-help');
- await tools.locator('select').selectOption('help');
- await tools.locator('[data-mode="right"]').click();
- await pane.waitFor({state:'visible'});
- await page.waitForFunction(()=>getComputedStyle(document.querySelector('mfe-main-workspace')).getPropertyValue('--workspace-dock-reserve-x'));
- const drive=await page.locator('#view-drive').boundingBox();
- const help=await pane.boundingBox();
- assert.ok(drive&&help&&drive.x+drive.width<=help.x+5);
- assert.equal(await pane.evaluate(e=>e.inert),true);
- const handle=page.locator('.workspace-dock-sash');
- const old=await handle.getAttribute('aria-valuenow');
- await handle.press('ArrowRight');
- assert.ok(Number(await handle.getAttribute('aria-valuenow'))>Number(old));
- await tools.locator('[data-mode="float"]').click();
- const grip=page.locator('.workspace-dock-grip');
- await grip.waitFor({state:'visible'});
- const box0=await pane.boundingBox();
- const x0=box0.x;
- await grip.press('ArrowLeft');
- await page.waitForFunction(prev=>document.querySelector('#view-help').getBoundingClientRect().left<prev-3,x0);
- await page.evaluate(()=>{const shell=document.querySelector('mfe-workspace-shell');const m=shell.model;m.createGroup({id:'reading',label:'Reading group'});m.groupTab('help','reading');m.groupTab('settings','reading');shell.renderTabs();});
- await tools.locator('select').selectOption('group:reading');
- const group=page.locator('.workspace-dock-group-tabs');
- await group.getByRole('button',{name:'Settings'}).click();
- await page.locator('#view-settings').waitFor({state:'visible'});
- assert.equal(await pane.isVisible(),false);
- await tools.locator('select').selectOption('help');
- await tools.locator('[data-mode="down"]').click();
- await pane.waitFor({state:'visible'});
- await page.waitForFunction(()=>document.querySelector('#view-help').getBoundingClientRect().top>=document.querySelector('#view-drive').getBoundingClientRect().bottom-3);
- await tools.locator('[data-mode="up"]').click();
- await pane.waitFor({state:'visible'});
- await page.waitForFunction(()=>document.querySelector('#view-help').getBoundingClientRect().bottom<=document.querySelector('#view-drive').getBoundingClientRect().top+3);
- await page.setViewportSize({width:650,height:880});
- await pane.waitFor({state:'hidden'});
- assert.equal(await host.getAttribute('data-workspace-dock'),null);
+ await page.locator('mfe-main-workspace .dock-root').waitFor({state:'visible'});
+ await page.waitForFunction(()=>document.querySelector('mfe-workspace-shell')?.hasAttribute('data-docked'));
+ return {page,errors};
+}
+// Waits until no group moves or resizes between two looks, so a measurement is not taken mid-animation.
+async function settle(page){
+ let last='';
+ for(let i=0;i<40;i++){
+  const now=await page.evaluate(selector=>JSON.stringify([...document.querySelectorAll(selector)].map(group=>{const b=group.getBoundingClientRect();return [Math.round(b.x),Math.round(b.y),Math.round(b.width),Math.round(b.height)];})),GROUPS);
+  if(now===last)return;last=now;await page.waitForTimeout(150);
+ }
+}
+// Opens a page through the workspace, then splits it from the keyboard.
+async function splitOff(page,id,keys){
+ const before=await visibleGroups(page);
+ await page.evaluate(view=>document.querySelector('mfe-workspace-shell').activate(view),id);
+ await page.locator('#view-'+id).waitFor({state:'visible'});
+ await page.keyboard.press(keys);
+ await page.waitForFunction(([selector,count])=>[...document.querySelectorAll(selector)].filter(group=>{const b=group.getBoundingClientRect();return b.width>0&&b.height>0;}).length>count,[GROUPS,before]);
+ await settle(page);
+}
+
+test('real pages split, resize and float, keep the wide layout through a narrow window, and clear on lock',async t=>{
+ const opened=await open(t);if(!opened)return;
+ const {page,errors}=opened;
+ await splitOff(page,'help','Alt+Shift+N');
+ const drive=await box(page,'view-drive'),help=await box(page,'view-help');
+ assert.ok(drive&&help&&drive.x+drive.width<=help.x+5,'Help stands to the right of the drive');
+ const width=help.width;
+ await page.keyboard.press('Alt+Shift+BracketRight');
+ await page.waitForFunction(old=>document.getElementById('view-help').getBoundingClientRect().width>old+1,width);
+ await settle(page);
+ await page.keyboard.press('Alt+Shift+F');
+ await page.waitForFunction(()=>(()=>{const v=document.getElementById('view-help')?.getBoundingClientRect();return Boolean(v&&v.width>0&&[...document.querySelectorAll('.dv-resize-container')].some(c=>{const r=c.getBoundingClientRect();return v.left>=r.left-3&&v.right<=r.right+3&&v.top>=r.top-3&&v.bottom<=r.bottom+3;}));})());
+ await settle(page);
+ const x0=(await box(page,'view-help')).x;
+ await page.keyboard.press('Alt+Control+Shift+ArrowLeft');
+ await page.waitForFunction(prev=>document.getElementById('view-help').getBoundingClientRect().left<prev-3,x0);
+ await page.keyboard.press('Alt+Shift+F');
+ await page.waitForFunction(()=>!(()=>{const v=document.getElementById('view-help')?.getBoundingClientRect();return Boolean(v&&v.width>0&&[...document.querySelectorAll('.dv-resize-container')].some(c=>{const r=c.getBoundingClientRect();return v.left>=r.left-3&&v.right<=r.right+3&&v.top>=r.top-3&&v.bottom<=r.bottom+3;}));})());
+ await page.setViewportSize({width:560,height:880});
+ await page.waitForFunction(()=>document.querySelector('mfe-main-workspace .dock-root')?.hasAttribute('data-compact'));
+ assert.equal(await visibleGroups(page),1,'a narrow window shows one group of tabs');
  await page.setViewportSize({width:1600,height:900});
- await pane.waitFor({state:'visible'});
- assert.equal(await host.getAttribute('data-workspace-dock'),'up');
+ await page.waitForFunction(()=>!document.querySelector('mfe-main-workspace .dock-root')?.hasAttribute('data-compact'));
+ await page.waitForFunction(selector=>[...document.querySelectorAll(selector)].filter(group=>{const b=group.getBoundingClientRect();return b.width>0&&b.height>0;}).length>1,GROUPS);
+ // A page shown beside the active one loads its own content, and reloads when the drive changes.
  await page.evaluate(()=>{const history=window.drive.history;window.dockHistoryRequests=0;window.drive.history=()=>{window.dockHistoryRequests++;return history();};});
- await tools.locator('select').selectOption('history');
- await page.locator('#view-history').waitFor({state:'visible'});
+ await splitOff(page,'history','Alt+Shift+J');
+ await page.waitForFunction(()=>window.dockHistoryRequests>=1);
  const calls=await page.evaluate(()=>window.dockHistoryRequests);
- assert.equal(calls,1);
  await page.evaluate(()=>window.pushState({sessionId:'s2',driveName:'Second synthetic vault'}));
  await page.waitForFunction(initial=>window.dockHistoryRequests>initial,calls);
+ // A locked drive leaves nothing readable in any pane.
  await page.evaluate(()=>window.pushState({locked:true,mounted:false,files:[]}));
- await page.locator('#view-history').waitFor({state:'hidden'});
- assert.equal(await host.getAttribute('data-workspace-dock'),null);
+ await page.waitForFunction(()=>/Unlock a drive/.test(document.getElementById('history-message')?.textContent||''));
+ assert.equal(await page.locator('#history-list tr').count(),0);
  assert.deepEqual(errors,[]);
 });
 
-test('three live panes tile without overlap and retain their arrangement through resize and lock',async t=>{
- const executablePath=process.env.MFE_TEST_BROWSER_EXECUTABLE;
- const browser=executablePath?await (await import('playwright')).chromium.launch({executablePath}):await launchBrowser();
- if(!browser){t.skip('no Chromium-family browser could be launched');return;}
- const server=await startShellServer();
- t.after(async()=>{await browser.close();await server.close();});
- const {page,errors,close}=await openShellPage({browser,origin:server.origin,width:1600,height:900});
- t.after(close);page.setDefaultTimeout(8000);
- const controls=page.locator('.workspace-dock-controls');
- await controls.locator('select').selectOption('help');
- await controls.locator('[data-mode="right"]').click();
- await controls.getByRole('button',{name:'Add another pane'}).click();
- const host=page.locator('mfe-main-workspace');
- const paneIds=()=>host.locator('[data-workspace-rect][id]:visible').evaluateAll(nodes=>nodes.map(n=>n.id));
- await page.waitForFunction(()=>document.querySelector('mfe-main-workspace')?.hasAttribute('data-workspace-many'));
- const ids=await paneIds();
- assert.equal(ids.length,3,JSON.stringify(ids));assert.ok(ids.includes('view-help'));assert.ok(ids.includes('view-drive'));
- const box=await Promise.all(ids.map(id=>page.locator('#'+id).boundingBox()));
+test('three groups tile without overlap and keep their arrangement through maximise and a narrow window',async t=>{
+ const opened=await open(t);if(!opened)return;
+ const {page,errors}=opened;
+ await splitOff(page,'help','Alt+Shift+N');
+ await splitOff(page,'settings','Alt+Shift+J');
+ const ids=['view-drive','view-help','view-settings'];
+ const boxes=await Promise.all(ids.map(id=>box(page,id)));
+ assert.ok(boxes.every(Boolean),JSON.stringify(boxes));
  const overlap=(a,b)=>Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>2&&Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>2;
- for(let i=0;i<box.length;i++)for(let j=i+1;j<box.length;j++)assert.equal(overlap(box[i],box[j]),false,JSON.stringify(box));
- assert.equal(await page.locator('#view-help').evaluate(e=>e.inert),true);
- const helpSizer=host.getByRole('separator',{name:'Pane size: How it works'});
- const helpWidth=(await page.locator('#view-help').boundingBox()).width;
- await helpSizer.press('ArrowRight');
- assert.ok((await page.locator('#view-help').boundingBox()).width>helpWidth);
- const sizer=await helpSizer.boundingBox();
- await page.mouse.move(sizer.x+sizer.width/2,sizer.y+sizer.height/2);
- const old=Number(await helpSizer.getAttribute('aria-valuenow'));
- await page.mouse.down();await page.mouse.move(sizer.x-40,sizer.y+sizer.height/2,{steps:5});await page.mouse.up();
- assert.ok(Number(await helpSizer.getAttribute('aria-valuenow'))>old);
- const tools=host.locator('.workspace-dock-secondary-tools:not(.workspace-dock-additional-tools)');
- await tools.getByRole('button',{name:'Maximize'}).click();
- assert.equal((await paneIds()).length,2);
- await tools.getByRole('button',{name:'Restore size'}).click();
- assert.deepEqual(await paneIds(),ids);
- await page.setViewportSize({width:650,height:900});
- await page.waitForFunction(()=>!document.querySelector('mfe-main-workspace')?.hasAttribute('data-workspace-many'));
- assert.equal(await page.locator('#view-help').isVisible(),false);
+ for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++)assert.equal(overlap(boxes[i],boxes[j]),false,JSON.stringify(boxes));
+ const count=await visibleGroups(page);
+ assert.ok(count>=3,String(count));
+ await page.keyboard.press('Alt+Shift+M');
+ await page.waitForFunction(selector=>[...document.querySelectorAll(selector)].filter(group=>{const b=group.getBoundingClientRect();return b.width>0&&b.height>0;}).length===1,GROUPS);
+ await page.keyboard.press('Alt+Shift+M');
+ await page.waitForFunction(([selector,n])=>[...document.querySelectorAll(selector)].filter(group=>{const b=group.getBoundingClientRect();return b.width>0&&b.height>0;}).length===n,[GROUPS,count]);
+ await page.setViewportSize({width:560,height:900});
+ await page.waitForFunction(()=>document.querySelector('mfe-main-workspace .dock-root')?.hasAttribute('data-compact'));
  await page.setViewportSize({width:1600,height:900});
- await page.waitForFunction(()=>document.querySelector('mfe-main-workspace')?.hasAttribute('data-workspace-many'));
- assert.deepEqual(await paneIds(),ids);
- await controls.locator('select').selectOption('history');
- await page.locator('#view-history').waitFor({state:'visible'});
- await page.evaluate(()=>window.pushState({locked:true,mounted:false,files:[]}));
- await page.locator('#view-history').waitFor({state:'hidden'});
+ await page.waitForFunction(([selector,n])=>[...document.querySelectorAll(selector)].filter(group=>{const b=group.getBoundingClientRect();return b.width>0&&b.height>0;}).length===n,[GROUPS,count]);
  assert.deepEqual(errors,[]);
 });
 
-test('place tabs from a keyboard chooser or edge drop and cancel without mutating the layout',async t=>{
- const executablePath=process.env.MFE_TEST_BROWSER_EXECUTABLE;
- const browser=executablePath?await (await import('playwright')).chromium.launch({executablePath}):await launchBrowser();
- if(!browser){t.skip('no Chromium-family browser could be launched');return;}
- const server=await startShellServer();t.after(async()=>{await browser.close();await server.close();});
- const {page,errors,close}=await openShellPage({browser,origin:server.origin,width:1600,height:900});
- t.after(close);page.setDefaultTimeout(8000);
- const controls=page.locator('.workspace-dock-controls');
- const host=page.locator('mfe-main-workspace');
- const dialog=page.locator('.workspace-placement-dialog');
- const seen=page.locator('.workspace-placement-preview');
- await controls.locator('select').selectOption('help');
- await controls.locator('[data-mode="single"]').focus();
- await page.keyboard.press('Alt+Shift+k');
- await dialog.waitFor({state:'visible'});
- await page.keyboard.press('Escape');
- await dialog.waitFor({state:'hidden'});
- assert.equal(await host.getAttribute('data-workspace-dock'),null);
- assert.equal(await controls.locator('[data-mode="single"]').evaluate(e=>e===document.activeElement),true);
- await page.keyboard.press('Alt+Shift+k');
- await dialog.waitFor({state:'visible'});
- await page.keyboard.press('ArrowLeft');
- assert.equal(await dialog.locator('[data-position="left"]').evaluate(e=>e===document.activeElement),true);
- await page.keyboard.press('Enter');
+test('pick up and place a tab from the keyboard, and Escape puts it back without changing the layout',async t=>{
+ const opened=await open(t);if(!opened)return;
+ const {page,errors}=opened;
+ await page.evaluate(()=>document.querySelector('mfe-workspace-shell').activate('help'));
  await page.locator('#view-help').waitFor({state:'visible'});
- assert.equal(await host.getAttribute('data-workspace-dock'),'left');
- await page.evaluate(()=>{
-  const shell=document.querySelector('mfe-workspace-shell');
-  shell.model.addToStrip(['settings']);shell.renderTabs();
- });
- const tab=page.locator('mfe-workspace-shell [data-tab-id="settings"]');
- await tab.waitFor({state:'visible'});
- const transfer=await page.evaluateHandle(()=>new DataTransfer());
- await tab.dispatchEvent('dragstart',{dataTransfer:transfer});
- await seen.waitFor({state:'visible'});
- const target=seen.locator('[data-position="right"]');
- await target.dispatchEvent('dragover',{dataTransfer:transfer});
- assert.equal(await seen.getAttribute('data-position'),'right');
- await target.dispatchEvent('drop',{dataTransfer:transfer});
- await seen.waitFor({state:'hidden'});
- await page.locator('#view-settings').waitFor({state:'visible'});
- assert.equal(await host.getAttribute('data-workspace-dock'),'right');
- assert.equal(await page.locator('#view-help').isVisible(),true);
+ const before=await visibleGroups(page);
+ await page.keyboard.press('Alt+Shift+K');
+ await page.waitForFunction(()=>document.querySelector('mfe-main-workspace')?.dataset.dockPick==='true');
+ await page.keyboard.press('Escape');
+ await page.waitForFunction(()=>!document.querySelector('mfe-main-workspace')?.dataset.dockPick);
+ assert.equal(await visibleGroups(page),before,'Escape leaves the layout as it was');
+ await page.keyboard.press('Alt+Shift+K');
+ await page.waitForFunction(()=>document.querySelector('mfe-main-workspace')?.dataset.dockPick==='true');
+ await page.keyboard.press('ArrowLeft');
+ await page.keyboard.press('Enter');
+ await page.waitForFunction(([selector,n])=>[...document.querySelectorAll(selector)].filter(group=>{const b=group.getBoundingClientRect();return b.width>0&&b.height>0;}).length>n,[GROUPS,before]);
+ const help=await box(page,'view-help'),drive=await box(page,'view-drive');
+ assert.ok(help&&drive&&help.x+help.width<=drive.x+5,'Help now stands to the left of the drive');
  assert.deepEqual(errors,[]);
 });

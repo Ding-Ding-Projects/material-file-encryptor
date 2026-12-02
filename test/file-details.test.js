@@ -50,3 +50,14 @@ test('new filters cancel stale work and search inputs are bounded', async () => 
  await assert.rejects(bounded.filter([{ path:'a'.repeat(VERSION_SEARCH_LIMITS.rowText + 1) }], 'a'), /supported limit/);
  bounded.dispose();
 });
+
+test('version rows read as the All versions board: a numbered name, a short time and a readable size', async () => {
+  const { readableSize } = await import('../src/renderer/features/file-details/index.js');
+  assert.equal(readableSize(4400000), '4.2 MB');
+  assert.equal(readableSize(12000), '12 KB');
+  assert.equal(readableSize(900), '900 bytes');
+  assert.equal(readableSize(-1), '');
+  const source = (await import('node:fs')).readFileSync(new URL('../src/renderer/features/file-details/index.js', import.meta.url), 'utf8');
+  assert.match(source, /byTime\.indexOf\(row\) \+ 1/, 'versions are numbered from the oldest by time');
+  assert.match(source, /row\.label \|\| `\$\{translate\('Version'\)\} \$\{number\}`/, 'a saved label replaces the number');
+});

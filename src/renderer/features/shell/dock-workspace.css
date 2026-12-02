@@ -1,0 +1,167 @@
+/* Docked workspace: the dock's groups, tabs and drop places, themed from the app's own colour roles.
+   Pages are laid over their panels with anchor positioning, so the existing page elements never move in the document. */
+mfe-main-workspace[data-docked]{--dock-gap:8px;--dock-radius:var(--m3-shape-xl,24px);--dock-radius-inner:calc(var(--dock-radius) - 6px)}
+.dock-root{position:relative;flex:1 1 0;min-width:0;min-height:0;contain:none;padding:var(--dock-gap);box-sizing:border-box}
+mfe-main-workspace[data-docked]>:is(.view,.home-view).dock-view:not([hidden]),.dock-details:not([hidden]){position:absolute;top:anchor(top);right:anchor(right);bottom:anchor(bottom);left:anchor(left);margin:0;max-width:none;min-width:0;min-height:0;box-sizing:border-box;overflow:auto;border-radius:0 0 var(--dock-radius-inner) var(--dock-radius-inner)}
+mfe-main-workspace[data-docked]>#view-drive.dock-view{overflow:hidden}
+/* In a narrow window Details is a sheet inside the drive page; it may rise above the page's own panel. */
+:root[data-max839] mfe-main-workspace[data-docked]>#view-drive.dock-view{overflow:visible}
+mfe-main-workspace[data-docked]>:is(.view,.home-view):not(.dock-view){display:none}
+mfe-main-workspace[data-docked][data-dock-dragging]>:is(.view,.home-view,.dock-details){pointer-events:none}
+mfe-main-workspace[data-docked][data-dock-dragging]>:is(.view,.home-view,.dock-details):not(.dock-view-floating){opacity:.18;transition:opacity var(--motion-hover-duration,220ms) var(--motion-hover-easing)}
+.dock-view-floating{border-radius:0 0 var(--dock-radius-inner) var(--dock-radius-inner)}
+
+/* Details: the existing inspector, docked in its own panel. */
+.dock-details{background:var(--m3-surface-container)}
+.dock-details>.inspector{display:block;position:static;flex:none;width:auto;max-height:none;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;transform:none;visibility:visible}
+.dock-details>.inspector .inspector-close{display:none}
+.dock-details[data-empty=true]>.inspector{display:none}
+.dock-details-note{margin:24px 20px;color:var(--m3-on-surface-variant);font-size:calc(14px*var(--mfe-text-scale,1))}
+:root[data-dock-details=closed]:not([data-max839]) .toolbar-actions .inspector-toggle{display:inline-flex}
+:root[data-dock-details=closed]:not([data-max839]) #drive-content .inspector{display:none}
+
+/* The dock itself. */
+#workspace-dock :is(.dockview-theme-light.dockview-theme-material,.dv-dockview){
+  --dv-material-surface:var(--m3-surface-low);--dv-material-surface-container:var(--m3-surface-container);--dv-material-surface-container-high:var(--m3-surface-high);
+  --dv-material-on-surface:var(--m3-on-surface);--dv-material-on-surface-variant:var(--m3-on-surface-variant);--dv-material-primary:var(--m3-primary);
+  --dv-material-secondary-container:var(--m3-secondary-container);--dv-material-on-secondary-container:var(--m3-on-secondary-container);--dv-material-outline-variant:var(--m3-outline-variant);
+  --dv-group-view-background-color:var(--m3-surface-container);--dv-tabs-and-actions-container-background-color:var(--m3-surface-container);
+  --dv-tabs-and-actions-container-height:52px;--dv-tab-font-size:calc(14px*var(--mfe-text-scale,1));--dv-tabs-and-actions-container-font-size:calc(14px*var(--mfe-text-scale,1));
+  --dv-activegroup-visiblepanel-tab-background-color:var(--m3-secondary-container);--dv-activegroup-visiblepanel-tab-color:var(--m3-on-secondary-container);
+  --dv-inactivegroup-visiblepanel-tab-background-color:color-mix(in srgb,var(--m3-secondary-container) 55%,transparent);--dv-inactivegroup-visiblepanel-tab-color:var(--m3-on-surface);
+  --dv-activegroup-hiddenpanel-tab-color:var(--m3-on-surface-variant);--dv-inactivegroup-hiddenpanel-tab-color:var(--m3-on-surface-variant);
+  --dv-tab-divider-color:transparent;--dv-separator-border:transparent;--dv-sash-color:transparent;--dv-active-sash-color:var(--m3-primary);
+  --dv-drag-over-background-color:color-mix(in srgb,var(--m3-primary) 18%,transparent);--dv-drag-over-border-color:var(--m3-primary);
+  --dv-icon-hover-background-color:color-mix(in srgb,var(--m3-on-surface) 8%,transparent);--dv-floating-border:1px solid var(--m3-outline-variant);
+  --dv-floating-box-shadow:0 12px 36px color-mix(in srgb,var(--m3-shadow,#000) 34%,transparent);--dv-border-radius:var(--dock-radius);--dv-tab-border-radius:18px;
+  --dv-context-menu-background-color:var(--m3-surface-high);--dv-context-menu-color:var(--m3-on-surface);
+  --dv-material-motion-duration:var(--motion-hover-duration,220ms);--dv-material-motion-easing:var(--motion-hover-easing);
+  color:var(--m3-on-surface);font-family:inherit;background:transparent}
+#workspace-dock .dv-groupview{border-radius:var(--dock-radius-inner);overflow:hidden;background:var(--m3-surface-container);animation:dock-group-in var(--motion-card-duration,420ms) var(--motion-card-easing) both}
+@keyframes dock-group-in{from{opacity:0}to{opacity:1}}
+#workspace-dock .dv-tabs-and-actions-container{padding-inline:6px 4px;gap:2px;border-bottom:0}
+#workspace-dock .dv-tabs-container{gap:4px;align-items:center;padding-block:6px}
+#workspace-dock .dv-tab{height:40px;padding:0;border-radius:20px;transition:background-color var(--motion-hover-duration,220ms) var(--motion-hover-easing),border-radius var(--motion-hover-duration,220ms) var(--motion-hover-easing)}
+#workspace-dock .dv-tab:hover{border-radius:14px}
+#workspace-dock .dv-tab:focus-visible{outline:3px solid var(--m3-primary);outline-offset:-3px}
+#workspace-dock .dv-void-container{min-width:8px}
+#workspace-dock .dv-resize-container{border-radius:var(--dock-radius);overflow:hidden}
+
+/* One tab: a group colour bar, a pin or lock badge, the page name and a close button with its word. */
+.dock-tab{display:flex;align-items:center;gap:6px;height:100%;min-width:0;max-width:260px;padding:0 6px 0 14px;font-weight:600;white-space:nowrap}
+.dock-tab-title{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dock-tab-bar{width:4px;height:18px;flex:none;border-radius:2px;background:var(--dock-tone,var(--m3-tertiary,var(--m3-primary)))}
+.dock-tab-bar[hidden],.dock-tab-badge[hidden],.dock-tab-close[hidden]{display:none}
+.dock-tab-badge{display:inline-flex;flex:none;color:var(--m3-primary)}
+.dock-tab-badge .dock-icon{width:16px;height:16px}
+.dock-tab[data-passing] .dock-tab-title{font-style:italic;font-weight:500}
+.dock-tab[data-selected]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.dock-tab-close{min-width:0;flex:none;--md-text-button-container-height:28px;--md-text-button-leading-space:6px;--md-text-button-trailing-space:6px;--md-text-button-with-leading-icon-leading-space:6px;--md-text-button-with-leading-icon-trailing-space:8px;--md-text-button-icon-size:16px;--md-text-button-label-text-size:calc(12.5px*var(--mfe-text-scale,1));--md-text-button-label-text-color:currentColor;--md-text-button-icon-color:currentColor;--md-text-button-hover-label-text-color:currentColor;--md-text-button-focus-label-text-color:currentColor;--md-text-button-pressed-label-text-color:currentColor;--md-text-button-hover-icon-color:currentColor;--md-text-button-focus-icon-color:currentColor;--md-text-button-pressed-icon-color:currentColor;--md-text-button-container-shape:14px}
+.dv-tab:not(.dv-active-tab) .dock-tab-close-text{display:none}
+.dv-tab:not(.dv-active-tab) .dock-tab-close{width:28px;overflow:hidden;--md-text-button-with-leading-icon-leading-space:6px;--md-text-button-with-leading-icon-trailing-space:6px}
+.dock-icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+[data-color=primary]{--dock-tone:var(--m3-primary)}[data-color=secondary]{--dock-tone:var(--m3-secondary,var(--m3-primary))}[data-color=tertiary]{--dock-tone:var(--m3-tertiary,var(--m3-primary))}[data-color=error]{--dock-tone:var(--m3-error)}[data-color=green]{--dock-tone:#3f8a56}[data-color=blue]{--dock-tone:#2f6fb0}[data-color=amber]{--dock-tone:#9a6a00}[data-color=teal]{--dock-tone:#1b7a7a}[data-color=outline]{--dock-tone:var(--m3-outline)}
+:root[data-theme=dark] [data-color=green]{--dock-tone:#8fd3a3}:root[data-theme=dark] [data-color=blue]{--dock-tone:#9ccaff}:root[data-theme=dark] [data-color=amber]{--dock-tone:#f3c46c}:root[data-theme=dark] [data-color=teal]{--dock-tone:#82d5d5}
+
+/* A named group of tabs, folded into a chip. */
+.dock-chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 14px;border-radius:18px;background:color-mix(in srgb,var(--dock-tone) 26%,var(--m3-surface-container));color:var(--m3-on-surface);font-weight:700;font-size:calc(13px*var(--mfe-text-scale,1));cursor:pointer;white-space:nowrap;transition:border-radius var(--motion-hover-duration,220ms) var(--motion-hover-easing),background-color var(--motion-hover-duration,220ms) var(--motion-hover-easing)}
+.dock-chip:hover{border-radius:12px}
+.dock-chip:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+.dock-chip .dock-icon{width:16px;height:16px;transition:transform var(--motion-hover-duration,220ms) var(--motion-hover-easing)}
+.dock-chip[aria-expanded=true] .dock-icon{transform:rotate(180deg)}
+.dock-chip-count{font-variant-numeric:tabular-nums}
+
+/* Header actions. */
+.dock-header{display:flex;align-items:center;gap:2px;height:100%}
+.dock-action{--md-icon-button-icon-size:20px;color:var(--m3-on-surface-variant)}
+.dock-action[hidden],.dock-switch{display:none}
+.dock-switch{min-width:0;max-width:100%;--md-text-button-container-height:40px;--md-text-button-label-text-color:var(--m3-on-surface);--md-text-button-hover-label-text-color:var(--m3-on-surface);--md-text-button-focus-label-text-color:var(--m3-on-surface);--md-text-button-pressed-label-text-color:var(--m3-on-surface)}
+.dock-switch-label{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock-switch-place{margin-inline:8px 4px;color:var(--m3-on-surface-variant);font-size:calc(12px*var(--mfe-text-scale,1));white-space:nowrap}
+.dock-switch .dock-icon{width:18px;height:18px}
+#workspace-dock[data-compact] .dock-switch{display:inline-flex}
+#workspace-dock[data-compact] :is(.dv-tabs-container,.dv-tabs-overflow-handle,.dv-tabs-overflow-dropdown-default){display:none}
+#workspace-dock[data-compact] .dv-tabs-and-actions-container>.dv-pre-actions-container{flex:1 1 auto;min-width:0}
+#workspace-dock[data-compact] .dv-void-container{flex:0 0 8px;min-width:8px}
+#workspace-dock[data-compact] .dock-header-prefix{width:100%;min-width:0}
+
+/* An empty place: the page it holds is shown elsewhere or is still loading. */
+.dock-place{position:relative;width:100%;height:100%;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;box-sizing:border-box;text-align:center}
+.dock-place[data-filled=true]>*{visibility:hidden}
+.dock-place-note{max-width:34ch;margin:0;color:var(--m3-on-surface-variant)}
+.dock-empty{display:grid;place-content:center;justify-items:center;gap:12px;height:100%;color:var(--m3-on-surface-variant)}
+.dock-empty>.dock-icon{width:48px;height:48px;stroke-width:1.4}
+
+/* The five drop places: each side splits, the middle joins the group. */
+.dock-zones{position:absolute;top:anchor(top);right:anchor(right);bottom:anchor(bottom);left:anchor(left);z-index:1990;display:grid;grid-template:"t t t" 22% "l c r" 1fr "b b b" 22%/25% 1fr 25%;gap:10px;padding:10px;box-sizing:border-box;pointer-events:none}
+.dock-zones[hidden]{display:none}
+.dock-zones[data-only=true]{grid-template:"c" 1fr/1fr}
+.dock-zone{display:grid;place-content:center;justify-items:center;gap:6px;border:2px dashed color-mix(in srgb,var(--m3-primary) 70%,transparent);border-radius:var(--dock-radius-inner);background:color-mix(in srgb,var(--m3-surface-container) 86%,transparent);color:var(--m3-on-surface);font-weight:700;transition:background-color var(--motion-hover-duration,220ms) var(--motion-hover-easing),transform var(--motion-hover-duration,220ms) var(--motion-hover-easing)}
+.dock-zone[hidden]{display:none}
+.dock-zone[data-cell=top]{grid-area:t}.dock-zone[data-cell=left]{grid-area:l}.dock-zone[data-cell=center]{grid-area:c}.dock-zone[data-cell=right]{grid-area:r}.dock-zone[data-cell=bottom]{grid-area:b}
+.dock-zone[data-hot=true]{border-style:solid;background:var(--m3-primary-container);color:var(--m3-on-primary-container);transform:scale(1.015)}
+.dock-zone:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+mfe-main-workspace[data-dock-pick] .dock-zones{pointer-events:auto}
+mfe-main-workspace[data-dock-pick] .dock-zone{cursor:pointer}
+
+/* Messages, with an undo where one exists. */
+.dock-snack{position:fixed;inset-inline:0;bottom:calc(var(--status-height,28px) + 20px);z-index:2000;width:max-content;max-width:min(680px,calc(100vw - 32px));margin-inline:auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 20px;border-radius:28px;background:var(--m3-inverse-surface);color:var(--m3-inverse-on-surface);box-shadow:0 8px 28px color-mix(in srgb,var(--m3-shadow,#000) 40%,transparent);animation:motion-toast-in var(--motion-toast-duration,320ms) var(--motion-toast-easing) both;font-size:calc(14px*var(--mfe-text-scale,1))}
+.dock-snack[hidden]{display:none}
+.dock-snack-text{overflow-wrap:anywhere}
+.dock-snack-action{flex:none;--md-text-button-label-text-color:var(--m3-inverse-on-surface);--md-text-button-hover-label-text-color:var(--m3-inverse-on-surface);--md-text-button-focus-label-text-color:var(--m3-inverse-on-surface);--md-text-button-pressed-label-text-color:var(--m3-inverse-on-surface);--md-text-button-container-shape:20px;background:color-mix(in srgb,var(--m3-inverse-on-surface) 14%,transparent);border-radius:20px}
+.dock-snack-action .dock-icon{width:18px;height:18px;margin-inline-end:6px}
+
+/* Search tabs and Layouts, beside the page title. */
+.dock-tools{position:absolute;inset-block-start:50%;inset-inline-end:24px;translate:0 -50%;z-index:1;display:flex;gap:8px}
+.dock-tool{--md-text-button-container-height:40px;--md-text-button-container-shape:20px;--md-text-button-label-text-color:var(--m3-on-secondary-container);--md-text-button-hover-label-text-color:var(--m3-on-secondary-container);--md-text-button-focus-label-text-color:var(--m3-on-secondary-container);--md-text-button-pressed-label-text-color:var(--m3-on-secondary-container);--md-text-button-icon-color:var(--m3-on-secondary-container);background:color-mix(in srgb,var(--m3-secondary-container) 88%,transparent);border-radius:20px;transition:border-radius var(--motion-hover-duration,220ms) var(--motion-hover-easing)}
+.dock-tool:hover{border-radius:12px}
+.page-intro:has(>.dock-tools) .page-intro-action{inset-inline-end:136px}
+.page-intro:has(>.dock-tools):not([data-has-action=true]) :is(.page-intro-title,.page-intro-purpose){max-width:calc(100% - 300px)}
+.page-intro:has(>.dock-tools)[data-has-action=true] :is(.page-intro-title,.page-intro-purpose){max-width:calc(100% - min(46%,320px) - 140px)}
+.page-intro[data-has-action=true] .dock-tool-label{display:none}
+.page-intro[data-has-action=true] .dock-tool{--md-text-button-leading-space:10px;--md-text-button-with-leading-icon-leading-space:10px;--md-text-button-with-leading-icon-trailing-space:0px}
+:root[data-max839] .dock-tool-label{display:none}
+:root[data-max839] .dock-tool{--md-text-button-with-leading-icon-leading-space:10px;--md-text-button-with-leading-icon-trailing-space:0px}
+:root[data-max839] .page-intro:has(>.dock-tools):not([data-has-action=true]) :is(.page-intro-title,.page-intro-purpose){max-width:calc(100% - 130px)}
+:root[data-max560] .dock-tools{display:none}
+:root[data-max560] .page-intro:has(>.dock-tools) :is(.page-intro-title,.page-intro-purpose){max-width:none}
+
+/* Dialogs: open tabs and layouts. */
+.dock-dialog{width:min(560px,calc(100vw - 24px));max-height:min(86vh,760px);--md-dialog-container-shape:28px;--md-dialog-container-color:var(--m3-surface-high)}
+.dock-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.dock-dialog-body{display:grid;gap:12px;min-width:0}
+.dock-dialog-hint,.dock-dialog-count{margin:0;color:var(--m3-on-surface-variant);font-size:calc(13px*var(--mfe-text-scale,1))}
+.dock-rows{display:grid;gap:4px}
+.dock-row{display:flex;align-items:center;gap:8px;min-width:0;border-radius:18px;animation:motion-list-in var(--motion-list-duration,300ms) var(--motion-list-easing) both;animation-delay:calc(var(--dock-i,0) * var(--motion-list-stagger,40ms))}
+.dock-row[data-active=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+.dock-row-go{flex:1;min-width:0;display:flex;align-items:center;gap:14px;min-height:60px;padding:6px 10px;border-radius:18px;cursor:pointer;text-align:start;transition:background-color var(--motion-hover-duration,220ms) var(--motion-hover-easing),border-radius var(--motion-hover-duration,220ms) var(--motion-hover-easing)}
+.dock-row-go:hover{background:color-mix(in srgb,var(--m3-on-surface) 8%,transparent);border-radius:12px}
+.dock-row-go:focus-visible{outline:3px solid var(--m3-primary);outline-offset:-3px}
+.dock-row-badge{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:12px;background:color-mix(in srgb,var(--dock-tone,var(--m3-primary)) 22%,var(--m3-surface-container));color:var(--m3-on-surface)}
+.dock-row-words{display:grid;min-width:0;line-height:1.3}
+.dock-row-name{font-weight:700;overflow-wrap:anywhere}
+.dock-row-detail{font-size:calc(12.5px*var(--mfe-text-scale,1));color:var(--m3-on-surface-variant);overflow-wrap:anywhere}
+.dock-row[data-active=true] .dock-row-detail{color:inherit;opacity:.82}
+.dock-row-close{flex:none;--md-text-button-label-text-color:currentColor;--md-text-button-icon-color:currentColor}
+.dock-rows-empty{padding:16px 4px;color:var(--m3-on-surface-variant)}
+.dock-dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.dock-mini{width:92px;height:56px;flex:none;border-radius:10px;background:var(--m3-surface-container)}
+.dock-mini rect{animation:motion-card-in var(--motion-card-duration,420ms) var(--motion-card-easing) both}
+.dock-mini-first{fill:var(--m3-primary)}.dock-mini-group{fill:var(--m3-outline)}.dock-mini-float{fill:var(--m3-primary-container);stroke:var(--m3-on-primary-container);stroke-width:1}
+.dock-layout-now{display:flex;align-items:center;gap:14px;padding:10px;border-radius:18px;background:var(--m3-surface-container)}
+.dock-layout-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dock-layout-name{flex:1 1 220px;min-width:0}
+.dock-layout-title{font-weight:700;margin-top:4px}
+.dock-layout-note{color:var(--m3-on-surface-variant);font-size:calc(13px*var(--mfe-text-scale,1))}
+.dock-layout-note[hidden]{display:none}
+.dock-layout-row{padding:6px 6px 6px 8px;background:var(--m3-surface-container)}
+.dock-layout-row>.dock-row-words{flex:1}
+:root[data-max560] .dock-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 24px)}
+:root[data-max560] .dock-layout-row{flex-wrap:wrap}
+
+@media (prefers-reduced-motion:reduce){#workspace-dock *,.dock-zones,.dock-zones *,.dock-snack,.dock-row,.dock-mini rect,.dock-tool,.dock-chip,.dock-chip .dock-icon,mfe-main-workspace[data-docked]>*{animation:none!important;transition:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#workspace-dock *,.dock-zones,.dock-zones *,.dock-snack,.dock-row,.dock-mini rect,.dock-tool,.dock-chip,.dock-chip .dock-icon){animation:none!important;transition:none!important}
+@media (forced-colors:active){#workspace-dock .dv-groupview,.dock-zone,.dock-snack{border:1px solid CanvasText}.dock-zone[data-hot=true]{background:Highlight;color:HighlightText}}
+/* A locked drive shows its drive details in the panel; the file details step aside until it is unlocked. */
+.dock-details[data-locked=true]>#inspector{display:none}
+.dock-details>.drive-list-details{box-sizing:border-box;height:100%;overflow:auto;margin:0;padding:14px 20px;border:0;border-radius:28px;background:var(--m3-surface-container)}

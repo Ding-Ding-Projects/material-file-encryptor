@@ -46,6 +46,19 @@ test('the type generator loads languages from the host and regenerates from the 
   assert.equal(root.children.length, 0, 'destroy removes the surface');
 });
 
+test('the type generator enables Copy once its first result arrives, and folds language options under the result', async () => {
+  const {root} = scene();
+  const request = async action => action === 'languages'
+    ? {languages: [{id: 'typescript', name: 'TypeScript', extension: 'ts', options: [{name: 'just-types', description: 'Only types', kind: 'boolean', defaultValue: false}]}], inference: [{name: 'inferEnums', defaultValue: true}]}
+    : {code: 'export interface Root {}', extension: 'ts', warnings: []};
+  const mounted = mountQuicktype(root, {request, getLanguage: () => 'en', onExport: () => {}});
+  await flush(); await new Promise(resolve => setTimeout(resolve, 600)); await flush();
+  const copy = buttons(root, 'Copy')[0];
+  assert.equal(copy.disabled, false, 'Copy follows the output instead of staying as it was drawn');
+  assert.ok(root.querySelectorAll('details').some(node => node.className === 'studio-options' && node.textContent.includes('just-types')), 'language options sit in a folded section');
+  mounted.destroy();
+});
+
 test('the type generator shows Cantonese and the host error in the status line', async () => {
   const {root} = scene();
   const request = async action => { if (action === 'languages') return {languages: [{id: 'go', name: 'Go', extension: 'go', options: []}], inference: [], limits: {}}; throw new Error('Source 1 is not valid JSON: boom'); };

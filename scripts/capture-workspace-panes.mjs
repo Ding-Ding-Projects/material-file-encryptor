@@ -37,11 +37,11 @@ try{
  // Wait for the UI in its original document. Reloading app.asar's file URL
  // can abort the initial load and is not necessary to dismiss the setup guide.
  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1410,820));
- await page.locator('.workspace-dock-controls').waitFor({state:'visible'});
+ // The docked workspace (dockview) replaces the plain tab strip once it has started.
+ await page.locator('mfe-main-workspace .dock-root').waitFor({state:'visible'});
  await page.waitForFunction(()=>{
   const sidebar=document.querySelector('mfe-navigation-rail');
-  const dock=document.querySelector('.workspace-dock-controls');
-  return window.drive&&typeof window.drive.status==='function'&&sidebar?.nodes&&dock?.querySelector('select');
+  return window.drive&&typeof window.drive.status==='function'&&sidebar?.nodes&&document.querySelector('mfe-workspace-shell[data-docked]');
  },null,{timeout:30000});
  // The first navigation row can be a tree disclosure on an empty profile.
  // Call the production workspace navigation entry point, which does not change
@@ -71,46 +71,45 @@ try{
  await openDriveView();
  assert.equal(await page.evaluate(async()=>Boolean((await window.drive.status()).locked)),true);
  assert.equal(await page.locator('#file-list tr').count(),0);
- const host=page.locator('mfe-main-workspace');
  const help=page.locator('#view-help');
  const capture=async(name,action)=>{
   const file=name+'.png';
   const bytes=await page.screenshot({path:path.join(out,file),fullPage:false,animations:'disabled'});
   captures.push({file,sha256:sha(bytes),action,viewport:await page.evaluate(()=>({width:innerWidth,height:innerHeight}))});
  };
- await page.locator('.workspace-dock-controls select').selectOption('help');
- await page.locator('.workspace-dock-controls [data-mode="single"]').focus();
- await page.keyboard.press('Alt+Shift+k');
- const guide=page.locator('.workspace-placement-dialog');
- await guide.waitFor({state:'visible'});
- await capture('workspace-keyboard-placement-packaged','Open the placement chooser through its workspace keyboard shortcut.');
+ const groups=()=>page.evaluate(()=>[...document.querySelectorAll('mfe-main-workspace .dock-root .dv-groupview')].filter(group=>group.getBoundingClientRect().width>0).length);
+ const helpBox=()=>help.boundingBox();
+ const before=await groups();
+ // Open Help through the workspace entry point, then split it to the right with the keyboard command.
+ await page.evaluate(()=>document.querySelector('mfe-workspace-shell').activate('help'));
+ await help.waitFor({state:'visible'});
+ await page.keyboard.press('Alt+Shift+N');
+ await page.waitForFunction(count=>[...document.querySelectorAll('mfe-main-workspace .dock-root .dv-groupview')].filter(group=>group.getBoundingClientRect().width>0).length>count,before);
+ const [primary,secondary]=await Promise.all([page.locator('#view-drive').boundingBox(),helpBox()]);
+ assert.ok(primary&&secondary&&primary.x+primary.width<=secondary.x+4,'Help sits to the right of the drive');
+ await capture('workspace-split-packaged','Split right (Alt+Shift+N); the real Help page beside the locked drive');
+ const wideBefore=(await helpBox()).width;
+ await page.keyboard.press('Alt+Shift+BracketRight');
+ await page.waitForFunction(width=>document.getElementById('view-help').getBoundingClientRect().width>width+1,wideBefore);
+ await capture('workspace-resized-packaged','Keyboard resize (Alt+Shift+]) widens the Help group');
+ await page.keyboard.press('Alt+Shift+F');
+ await page.waitForFunction(()=>(()=>{const v=document.getElementById('view-help')?.getBoundingClientRect();return Boolean(v&&v.width>0&&[...document.querySelectorAll('.dv-resize-container')].some(c=>{const r=c.getBoundingClientRect();return v.left>=r.left-3&&v.right<=r.right+3&&v.top>=r.top-3&&v.bottom<=r.bottom+3;}));})());
+ await capture('workspace-floating-packaged','Float the Help group (Alt+Shift+F) over the locked workspace');
+ await page.keyboard.press('Alt+Shift+Y');
+ await page.waitForFunction(()=>document.querySelector('md-dialog.dock-layouts')?.open===true);
+ await capture('workspace-layouts-packaged','The Layouts dialog (Alt+Shift+Y) with the current arrangement drawn');
  await page.keyboard.press('Escape');
- await guide.waitFor({state:'hidden'});
- await page.locator('[data-mode="right"]').click();
- await help.waitFor({state:'visible'});
- await page.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector('mfe-main-workspace')).getPropertyValue('--workspace-dock-reserve-x'))>0);
- const [primary,secondary]=await Promise.all([page.locator('#view-drive').boundingBox(),help.boundingBox()]);
- assert.ok(primary&&secondary&&primary.x+primary.width<=secondary.x+4);
- await capture('workspace-split-packaged','Split right; existing help content rendered beside the locked workspace');
- const sash=page.locator('.workspace-dock-sash');
- const old=Number(await sash.getAttribute('aria-valuenow'));await sash.press('ArrowRight');
- assert.ok(Number(await sash.getAttribute('aria-valuenow'))>old);
- await capture('workspace-resized-packaged','Keyboard resize changes the separator value');
- await page.locator('[data-mode="float"]').click();
- await page.locator('.workspace-dock-grip').waitFor({state:'visible'});
- assert.equal(await host.getAttribute('data-workspace-dock'),'float');
- await capture('workspace-floating-packaged','Float the real help view over the locked workspace');
- await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(700,720));
- await help.waitFor({state:'hidden'});
- assert.equal(await host.getAttribute('data-workspace-dock'),null);
- await capture('workspace-narrow-packaged','Narrow window suppresses the floating pane without erasing layout');
+ await page.waitForFunction(()=>document.querySelector('md-dialog.dock-layouts')?.open!==true);
+ await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(560,720));
+ await page.waitForFunction(()=>document.querySelector('mfe-main-workspace .dock-root')?.hasAttribute('data-compact'));
+ await capture('workspace-narrow-packaged','A narrow window shows one group of tabs and keeps the wide arrangement');
  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1410,820));
- await help.waitFor({state:'visible'});
- assert.equal(await host.getAttribute('data-workspace-dock'),'float');
+ await page.waitForFunction(()=>!document.querySelector('mfe-main-workspace .dock-root')?.hasAttribute('data-compact'));
+ await page.waitForFunction(()=>(()=>{const v=document.getElementById('view-help')?.getBoundingClientRect();return Boolean(v&&v.width>0&&[...document.querySelectorAll('.dv-resize-container')].some(c=>{const r=c.getBoundingClientRect();return v.left>=r.left-3&&v.right<=r.right+3&&v.top>=r.top-3&&v.bottom<=r.bottom+3;}));})());
  assert.deepEqual(errors,[]);
  const closure=await page.evaluate(()=>window.drive.verificationQuit());
  assert.equal(closure?.restored,true);verifiedQuit=true;
- await fs.writeFile(path.join(out,'receipt.json'),JSON.stringify({sourceCommit:commit,packaged:true,asar:true,ownedEmptyProfile:true,verifiedQuit,captures,coverage:'Workspace pane diagnostic subset. Not full design, physical DPI, or a populated native vault acceptance.'},null,2));
+ await fs.writeFile(path.join(out,'receipt.json'),JSON.stringify({sourceCommit:commit,packaged:true,asar:true,ownedEmptyProfile:true,verifiedQuit,captures,coverage:'Docked workspace diagnostic subset (split, keyboard resize, float, layouts, narrow and wide). Not full design, physical DPI, or a populated native vault acceptance.'},null,2));
 }finally{
  if(app)await app.close().catch(()=>{});
  if(verifiedQuit)await fs.rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:150});

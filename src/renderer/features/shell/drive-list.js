@@ -4,10 +4,12 @@ import {icon, withIcon} from '../../icons.js';
 import {SHELL_COPY} from './copy.js';
 import {DRIVE_FOLDERS, openDriveFolderMenu} from './drive-folders.js';
 import {driveLetterLabel, sessionTabState} from './workspace-chrome.js';
+import {driveArt} from '../../../shared/drive-art.js';
+import {driveIdentity} from '../living-vault/identity.js';
 
 /**
- * The drive list shown while the open drive is locked. Every drive stays visible as a table row; the locked drive
- * gets the unlock bar right under its row, so unlocking never hides the other drives. The toolbar carries one filled
+ * The drive list shown while the open drive is locked. The locked drive's unlock form stands first, beside a drawn
+ * iris in the drive's colours, as the Files board draws it; every drive stays visible as a table row beneath it. The toolbar carries one filled
  * primary, New, whose menu offers the three ways to get a drive: on this PC, on Docker Hub, or opened from Docker Hub.
  * It shows only what the session summaries hold; it never reads drive contents.
  */
@@ -51,7 +53,11 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
   const details = node('aside', {class: 'drive-list-details', 'aria-label': t('Details')});
   const main = node('div', {class: 'drive-list-main'}, [summary, node('div', {class: 'drive-list-scroll'}, [table])]);
   const layout = node('div', {class: 'drive-list-layout'}, [main, details]);
-  host.prepend(toolbar, layout);
+  // The locked drive's own hero, as the Files board draws it: a drawn iris in the drive's colours beside the unlock form.
+  const hero = node('section', {class: 'drive-lock-hero', 'aria-labelledby': 'drive-lock-title', hidden: ''});
+  const heroTitle = node('h2', {id: 'drive-lock-title'}), heroText = node('p', {class: 'drive-lock-text'});
+  const heroForm = node('div', {class: 'drive-lock-form'}, [heroTitle, heroText]);
+  host.prepend(toolbar, hero, layout);
   card.classList.add('unlock-bar');
   const missing = node('div', {class: 'unlock-missing', hidden: ''});
   const chooseStorage = node('md-outlined-button', {id: 'unlock-choose-storage', type: 'button'});
@@ -101,17 +107,39 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
         row.lastElementChild.append(folders);
       }
       body.append(row);
-      if (active && session.locked) {
-        const barRow = node('tr', {class: 'unlock-bar-row'});
-        const cell = node('td', {colspan: String(columns.length)});
-        cell.append(card);
-        barRow.append(cell);
-        body.append(barRow);
-      }
     });
-    if (!rows.some(session => session.sessionId === state?.sessionId && session.locked) && card.parentNode !== host) host.append(card);
+    const lockedSession = rows.find(session => session.sessionId === state?.sessionId && session.locked);
+    if (lockedSession) {
+      heroTitle.textContent = t('This drive is locked');
+      heroText.textContent = t('Enter the drive password to see its files. Nothing readable is kept on this PC while it is locked.');
+      if (card.parentNode !== heroForm) heroForm.append(card);
+      hero.replaceChildren(lockIris(lockedSession), heroForm);
+      hero.hidden = false;
+    } else {
+      hero.hidden = true;
+      if (card.parentNode !== host) host.append(card);
+    }
     missing.hidden = Boolean(state?.storageDir) || !state?.locked;
     renderDetails(rows.find(session => session.sessionId === state?.sessionId));
+  }
+  /** Eight overlapping blades in the drive's two colours, clipped to a circle: a closed iris. Decoration only. */
+  function lockIris(session) {
+    const ns = 'http://www.w3.org/2000/svg', svg = doc.createElementNS(ns, 'svg');
+    const make = (tag, attrs) => { const item = doc.createElementNS(ns, tag); for (const [key, value] of Object.entries(attrs)) item.setAttribute(key, String(value)); return item; };
+    svg.setAttribute('viewBox', '-120 -120 240 240'); svg.setAttribute('class', 'drive-lock-iris'); svg.setAttribute('aria-hidden', 'true');
+    const [a, b] = driveArt(driveIdentity(session)).hues;
+    svg.style?.setProperty?.('--art-hue-a', String(a)); svg.style?.setProperty?.('--art-hue-b', String(b));
+    const clipId = 'drive-lock-clip';
+    const clip = make('clipPath', {id: clipId}); clip.append(make('circle', {r: 104}));
+    const defs = make('defs', {}); defs.append(clip);
+    const blades = make('g', {'clip-path': `url(#${clipId})`, class: 'iris-blades'});
+    [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2].forEach((turn, index) => {
+      const group = make('g', {transform: `rotate(${turn * 45})`});
+      group.append(make('path', {d: index > 7 ? 'M0 0H104V104z' : 'M-52 0H104V104H-52z', class: `iris-blade iris-blade-${turn % 2}`}));
+      blades.append(group);
+    });
+    svg.append(defs, make('circle', {r: 104, class: 'iris-ground'}), blades, make('circle', {r: 106, class: 'iris-ring'}));
+    return svg;
   }
   function renderDetails(session) {
     details.replaceChildren(node('p', {class: 'pane-label', text: t('Details')}));
@@ -154,6 +182,7 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
   });
   listen(newButton, 'click', event => openContextMenu({anchor: newButton, event, target: newButton, language: getLanguage(), items: [
     {id: 'new:pc', label: text('New drive on this PC', SHELL_COPY['New drive on this PC']), description: text('Encrypted folder on this computer.', SHELL_COPY['Encrypted folder on this computer.']), run: () => hooks.newOnThisPc()},
+    {id: 'new:cheap-lfs', label: text('New drive with Cheap LFS', SHELL_COPY['New drive with Cheap LFS']), description: text('Encrypted folder here, backed up to GitHub releases.', SHELL_COPY['Encrypted folder here, backed up to GitHub releases.']), run: () => hooks.newCheapLfsDrive()},
     {id: 'new:hub', label: text('New Docker Hub drive', SHELL_COPY['New Docker Hub drive']), description: text('No folder to choose; backed up to Docker Hub.', SHELL_COPY['No folder to choose; backed up to Docker Hub.']), run: () => hooks.newHubDrive()},
     {id: 'new:open', label: text('Open drive from Docker Hub', SHELL_COPY['Open drive from Docker Hub']), description: text('Restore a drive that is already on Docker Hub.', SHELL_COPY['Restore a drive that is already on Docker Hub.']), run: () => hooks.openHubDrive()},
     {id: 'new:existing', label: text('Unlock existing drive', SHELL_COPY['Unlock existing drive'] || '解鎖現有磁碟'), description: text('Choose the encrypted storage folder of a drive made earlier.', SHELL_COPY['Choose the encrypted storage folder of a drive made earlier.']), run: unlockExisting}

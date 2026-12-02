@@ -10,3 +10,26 @@
 html,body.material-dialog-body{height:100%;margin:0;background:var(--md-sys-color-surface-container-high,#e8ece9)}
 .material-dialog-title{grid-column:1 / -1;margin:-8px -8px 12px;padding:4px 8px;font-size:12px;line-height:16px;letter-spacing:.5px;color:var(--md-sys-color-on-surface-variant,#49454f);-webkit-app-region:drag;user-select:none}
 .material-dialog-actions,.material-dialog p{-webkit-app-region:no-drag}
+
+/* ---------- board look: a big rounded card, a tinted icon tile, the detail in its own band ---------- */
+html,body.material-dialog-body{background:var(--md-sys-color-surface-container-high,#e8ece9)}
+.material-dialog{column-gap:18px;padding:24px 24px 20px;border-radius:32px}
+.material-dialog-icon{grid-row:span 2;display:grid;place-items:center;inline-size:56px;block-size:56px;padding:0;border-radius:20px;background:var(--md-sys-color-secondary-container,#e1e6e3);color:var(--md-sys-color-on-secondary-container,#1d1b20);transition:border-radius var(--motion-dialog-duration,360ms) var(--motion-dialog-easing),transform var(--motion-hover-duration,220ms) var(--motion-dialog-easing);animation:dialog-tile-in var(--motion-dialog-duration,360ms) var(--motion-dialog-easing) both}
+.material-dialog-icon:hover{border-radius:50%;transform:rotate(-6deg)}
+.material-dialog-icon svg{inline-size:30px;block-size:30px;fill:currentColor}
+[data-type="info"] .material-dialog-icon,[data-type="question"] .material-dialog-icon{background:var(--md-sys-color-primary-container,#cfe9d9);color:var(--md-sys-color-on-primary-container,#0b1f15)}
+[data-type="warning"] .material-dialog-icon{background:var(--md-sys-color-tertiary-container,#ffddb3);color:var(--md-sys-color-on-tertiary-container,#291800)}
+[data-type="error"] .material-dialog-icon{background:var(--md-sys-color-error-container,#ffdad6);color:var(--md-sys-color-on-error-container,#410002)}
+[data-type="warning"] .material-dialog-icon svg,[data-type="error"] .material-dialog-icon svg{fill:currentColor}
+.material-dialog h1{margin:2px 0 12px;font-size:22px;line-height:1.3;font-weight:600;letter-spacing:-.005em;animation:dialog-rise var(--motion-list-duration,300ms) var(--motion-dialog-easing) 40ms both}
+.material-dialog p#dialog-detail{margin:0 0 20px;padding:12px 16px;border-radius:20px;background:var(--md-sys-color-surface-container,#eef1ee);animation:dialog-rise var(--motion-list-duration,300ms) var(--motion-dialog-easing) 80ms both}
+[data-type="error"] .material-dialog p#dialog-detail{background:var(--md-sys-color-error-container,#ffdad6);color:var(--md-sys-color-on-error-container,#410002)}
+[data-type="warning"] .material-dialog p#dialog-detail{background:var(--md-sys-color-tertiary-container,#ffddb3);color:var(--md-sys-color-on-tertiary-container,#291800)}
+.material-dialog-actions{gap:8px;animation:dialog-rise var(--motion-list-duration,300ms) var(--motion-dialog-easing) 120ms both}
+.material-dialog-actions :is(md-filled-button,md-outlined-button,md-text-button){--md-filled-button-container-shape:20px;--md-outlined-button-container-shape:20px;--md-text-button-container-shape:20px;transition:transform var(--motion-hover-duration,220ms) var(--motion-dialog-easing)}
+.material-dialog-actions :is(md-filled-button,md-outlined-button,md-text-button):active{transform:scale(.96)}
+@keyframes dialog-rise{from{opacity:0;transform:translateY(var(--motion-list-distance,12px))}to{opacity:1;transform:none}}
+@keyframes dialog-tile-in{from{opacity:0;transform:scale(.4) rotate(-12deg)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.material-dialog-icon,.material-dialog h1,.material-dialog p#dialog-detail,.material-dialog-actions{animation:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.material-dialog-icon,.material-dialog h1,.material-dialog p#dialog-detail,.material-dialog-actions){animation:none!important;transition:none!important}
+.material-dialog-title{margin:-4px 0 8px;padding:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}

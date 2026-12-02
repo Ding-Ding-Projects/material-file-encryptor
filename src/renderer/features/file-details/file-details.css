@@ -10,6 +10,7 @@
 .file-details-row label{display:flex;align-items:center;gap:10px;}
 .file-details-filters>*{flex:1 1 180px;min-width:0;}
 
+/* The Files card beside the details (pick another file without leaving the page). */
 #view-details{container:details-board / inline-size}
 .file-details-layout{display:grid;grid-template-columns:minmax(240px,.94fr) minmax(0,1fr);align-items:start;gap:14px;padding-block:6px 14px}
 .file-details-layout :is(.details-file-card,.file-details){background:var(--m3-surface-container);border-radius:28px;padding:17px;min-width:0}
@@ -34,12 +35,25 @@
 .file-details-meta{margin:6px 0 0}
 .file-details-meta:empty,.file-details-preview:empty,.file-details[data-has-entry=false] :is(.file-details-actions,.file-details-filters){display:none}
 .file-details-row{padding:9px 11px;margin-block:6px;border:0;border-radius:15px;background:var(--m3-surface-low)}
-#page-intro[data-page=details]{min-height:96px;margin:0 12px 10px;border-radius:32px;background:var(--m3-primary-container);color:var(--m3-on-primary-container)}
-#page-intro[data-page=details] .page-intro-purpose{color:inherit}
-#page-intro[data-page=details] ~ .workspace-dock-controls:has([data-mode=single][aria-pressed=true]){display:none}
 @container details-board (max-width:850px){.file-details-layout{grid-template-columns:minmax(0,1fr)}.details-file-card table{max-height:30vh;overflow:auto}}
 @container details-board (max-width:460px){.file-details-layout :is(.details-file-card,.file-details){padding:11px;border-radius:20px}.details-file-card th:nth-child(3){width:75px}.details-file-card th:nth-child(2){width:55px}.details-file-symbol{display:none}.details-file-labels{max-width:100%}}
 @media(forced-colors:active){.file-details-layout :is(.details-file-card,.file-details){border:1px solid CanvasText}.details-file-card tbody tr[data-selected=true] td{outline:1px solid Highlight}}
 .details-file-labels :is(strong,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .details-file-card .details-file-select{width:100%}
 .details-file-card .details-file-availability{white-space:normal}
+/* The All versions board: the page in a card, each version a row with a tile, its name and a quieter line. */
+.file-details{padding:20px 24px;border-radius:28px;background:var(--m3-surface-container)}
+.file-details>h2{margin:0 0 4px;font-size:calc(22px*var(--mfe-text-scale,1));font-weight:700}
+.file-details-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:8px 10px;border-bottom:0;border-radius:20px;transition:background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+@media (prefers-reduced-motion:reduce){.file-details-row{transition:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .file-details-row{transition:none}
+.file-details-row:hover{background:var(--m3-surface-high)}
+.file-details-row>label{flex:1 1 240px;min-width:0}
+.file-details-tile{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:color-mix(in oklch,var(--m3-primary) 18%,var(--m3-surface-container))}
+.file-details-tile svg{width:18px;height:18px}
+.file-details-words{display:flex;flex-direction:column;min-width:0}
+.file-details-words>strong{font-weight:700}
+.file-details-sub{color:var(--m3-on-surface-variant);font-size:calc(13px*var(--mfe-text-scale,1))}
+.file-details-chip{padding:3px 10px;border-radius:8px;background:color-mix(in oklch,var(--m3-primary) 22%,var(--m3-surface));font-size:calc(12px*var(--mfe-text-scale,1));font-weight:600}
+.file-details-row>input[type=text]{flex:0 1 180px;min-width:0}
+@media (forced-colors:active){.file-details{border:1px solid CanvasText}}

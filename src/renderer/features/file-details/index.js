@@ -3,6 +3,18 @@ import { control, connectSelectSearch, setControlLanguage } from '../../../share
 import { filterVersions, compareText, selectedVersions } from './model.js';
 import { createVersionSearch } from './version-search.js';
 import {mountDetailsFileList} from './file-list-card.js';
+import { splitFilePath, shortWhen } from '../shell/file-row-text.js';
+
+/** A size as the boards write it: 1024-based, one decimal under 10, the exact byte count below 1 KB. */
+export function readableSize(bytes, translate = value => value) {
+ const value = Number(bytes);
+ if (!Number.isFinite(value) || value < 0) return '';
+ if (value < 1024) return `${value} ${translate('bytes')}`;
+ const units = ['KB', 'MB', 'GB', 'TB'];
+ let size = value / 1024, unit = 0;
+ while (size >= 1024 && unit < units.length - 1) { size /= 1024; unit++; }
+ return `${size >= 10 ? Math.round(size) : size.toFixed(1)} ${units[unit]}`;
+}
 
 export function mountFileDetails(root, { services, translate = value => value, language = 'en', files=null } = {}) {
  if (!root || !services) throw new TypeError('File details requires a root and services.');
@@ -65,7 +77,8 @@ export function mountFileDetails(root, { services, translate = value => value, l
  }
  function render() {
   if (destroyed) return;
-  title.textContent = entry ? (entry.name||String(entry.path||entry.entryId).split(/[\\/]/).at(-1)) : translate('Select a file');
+  title.textContent = entry ? splitFilePath(entry.path || entry.name || entry.entryId).name : translate('Select a file');
+  title.title = entry ? `${translate('File details')}: ${entry.path || entry.name || entry.entryId}` : '';
   metadata.textContent=entry?[files?.formatBytes(entry.size),entry.offline?translate('Available offline'):translate('Online only')].filter(Boolean).join(' · '):'';
   pickList?.select(entry?.id||entry?.entryId||'');
   shell.dataset.hasEntry=String(Boolean(entry));
@@ -82,11 +95,23 @@ export function mountFileDetails(root, { services, translate = value => value, l
    toolbar.append(button('Preview / compare', showPreview, !!services.previewVersion && selected.length > 0 && selected.length <= 2));
    toolbar.append(button('Export selected', async () => { for (const row of selected) await services.exportVersion(row.id); }, !!services.exportVersion && selected.length > 0));
    toolbar.append(button('Restore selected', async () => { for (const row of selected) await services.restoreVersion(row.id); await refresh(); }, !!services.restoreVersion && selected.length > 0));
+   // Version numbers count up from the oldest by time, whatever order the host returned them in.
+   const byTime = [...rows].sort((a, b) => Date.parse(a.timestampUtc) - Date.parse(b.timestampUtc));
    for (const row of rows) {
     const item = element('article', null, { class: 'file-details-row' });
     const label = element('label'), check = element('input', null, { type: 'checkbox' }); check.checked = chosen.has(row.id); check.disabled = busy;
     check.addEventListener('change', () => { if (check.checked) chosen.add(row.id); else chosen.delete(row.id); render(); });
-    label.append(check, doc.createTextNode(`${new Date(row.timestampUtc).toLocaleString()} · ${row.path} · ${files?.formatBytes(row.length)||row.length+' '+translate('bytes')}${row.isAvailable === false ? ` · ${translate('Content unavailable')}` : ''}`)); item.append(label);
+    // As the All versions board draws a row: a tile, "Version 7" (or its label), and the time and size beneath.
+    const number = byTime.indexOf(row) + 1;
+    const tile = doc.createElement('span'); tile.className = 'file-details-tile'; tile.setAttribute('aria-hidden', 'true'); tile.append(icon('history'));
+    const words = doc.createElement('span'); words.className = 'file-details-words';
+    const head = doc.createElement('strong'); head.textContent = row.label || `${translate('Version')} ${number}`;
+    const sub = doc.createElement('span'); sub.className = 'file-details-sub';
+    sub.textContent = [shortWhen(row.timestampUtc, {language}) || new Date(row.timestampUtc).toLocaleString(), readableSize(row.length, translate), row.isAvailable === false ? translate('Content unavailable') : ''].filter(Boolean).join(' · ');
+    sub.title = `${new Date(row.timestampUtc).toLocaleString()} · ${row.path}`;
+    words.append(head, sub);
+    label.append(check, tile, words); item.append(label);
+    if (number === rows.length && row.isAvailable !== false) { const chip = doc.createElement('span'); chip.className = 'file-details-chip'; chip.textContent = translate('Newest'); item.append(chip); }
     if (services.labelVersion) {
      const field = element('input', null, { type: 'text', maxlength: '120', 'aria-label': translate('Version label') }); field.value = row.label || '';
      item.append(field, button('Save label', async () => { await services.labelVersion(row.id, field.value); await refresh(); }));

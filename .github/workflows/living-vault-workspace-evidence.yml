@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/renderer/features/shell/workspace-dock*'
-      - 'src/shared/surface/workspace-dock*'
+      - 'src/renderer/features/shell/dock-*'
+      - 'src/renderer/vendor/dockview/**'
       - 'scripts/capture-workspace-panes.mjs'
       - '.github/workflows/living-vault-workspace-evidence.yml'
 permissions:

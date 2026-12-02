@@ -19,6 +19,15 @@ async function fixture(t, extra = {}) {
   const options = { root: path.join(root, 'work'), now: () => clock, contexts: id => id === undefined ? [['main', {}]] : ({ storageDir: source, transport: 'folder' }),
     nativeRequest: async method => method === 'beginSnapshot' ? { leaseId: 'lease', storageDir: source, storageOnly: true } : method === 'releaseSnapshot' ? { released: true } : {},
     chooseRestore: async () => root, testDestination: { endpoint: 'http://127.0.0.1:15221', testOnly: true }, progressPollMs: 20, ...extra };
+  // A backup packs the drive first. These fakes do not model packing, so they report a finished pack and an empty
+  // operation list; without this the backup stops at packing and never reaches the upload these tests wait for.
+  const inner = options.nativeRequest;
+  options.nativeRequest = async (method, params, id) => {
+    const value = await inner(method, params, id);
+    if (method === 'startPacking' && !value?.operationId) return { operationId: 'pack-fixture' };
+    if (method === 'operations' && !Array.isArray(value)) return [];
+    return value;
+  };
   const service = createRegistrySyncService(options);
   await service.configure('main', { repository: 'test/vault', visibility: 'private', schedule: DEFAULT_REGISTRY_SCHEDULE });
   return { root, source, options, service, advance: ms => { clock += ms; } };
@@ -36,7 +45,9 @@ test('using the drive pauses a running backup at a safe point, releases its leas
       return { digest: 'sha256:' + 'd'.repeat(64), verified: true };
     } }) });
   const running = f.service.sync('main').then(() => null, error => error);
-  await hold;
+  // Wait for the upload, but fail at once if the backup ends before reaching it, so a change upstream cannot hang the run.
+  const early = await Promise.race([hold.then(() => null), running.then(error => error ?? Error('The backup finished before its upload started.'))]);
+  if (early) assert.fail('The backup stopped before the upload: ' + early.message);
   const started = Date.now();
   assert.deepEqual(await f.service.yieldForDrive(), { yielded: true });
   assert.ok(Date.now() - started < 2000, 'the drive did not wait for the upload');

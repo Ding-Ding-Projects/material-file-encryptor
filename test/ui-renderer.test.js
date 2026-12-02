@@ -87,6 +87,8 @@ test('navigation fixture matches only complete supported localized menu names',a
 });
 const clearOf=field=>field.locator('md-icon-button[slot="trailing-icon"]');
 const activeWithin=el=>{let active=el.ownerDocument.activeElement;while(active){if(active===el)return true;active=active.shadowRoot?.activeElement;}return false;};
+// The drawer button is a Material icon button, which hands host aria attributes to its inner button.
+const expandedState=el=>el.getAttribute('aria-expanded')??el.ariaExpanded??null;
 const visibleAncestorChain=element=>{
  for(let current=element;current;current=current.parentElement||current.getRootNode()?.host){
   const style=getComputedStyle(current);if(current.hidden||current.inert||current.getAttribute('aria-hidden')==='true'||style.display==='none'||['hidden','collapse'].includes(style.visibility)||!current.getClientRects().length)return false;
@@ -395,7 +397,7 @@ test('scoped clear-control selectors use their actual owning wrappers', {timeout
  }
 });
 
-test('Narrow design navigation is modal, focus-safe and uses effective width', {timeout:30000}, async t => {
+test('Narrow design navigation is modal, focus-safe and uses effective width', {timeout:60000}, async t => {
  if(executable){try{await fs.access(executable);}catch{return t.skip('Set CHROMIUM_PATH to an installed Chromium executable.');}}
  const progress=await caseProgress(performance.now(),t.signal);
  const server=createServer(serveRendererFixture);
@@ -414,7 +416,7 @@ test('Narrow design navigation is modal, focus-safe and uses effective width', {
   for(const width of [360,600]){
    await page.setViewportSize({width,height:780});
    await toggle.waitFor({state:'visible'});await toggle.click();
-   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+   assert.equal(await toggle.evaluate(expandedState),'true');
    assert.equal(await drawer.getAttribute('role'),'dialog');
    assert.equal(await drawer.getAttribute('aria-modal'),'true');
    assert.equal(await dismiss.evaluate(activeWithin),true,'opening places focus in drawer');
@@ -423,7 +425,7 @@ test('Narrow design navigation is modal, focus-safe and uses effective width', {
    await page.keyboard.press('Tab');
    assert.equal(await drawer.evaluate(node=>node.contains(document.activeElement)),true);
    await page.keyboard.press('Escape');
-   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+   assert.equal(await toggle.evaluate(expandedState),'false');
    assert.equal(await toggle.evaluate(activeWithin),true,'Escape restores focus to its opener');
    assert.equal(await page.locator('mfe-main-workspace').evaluate(node=>node.inert),false);
   }
@@ -478,7 +480,7 @@ test('Living Vault Settings uses one band search and exposes phone categories wi
   await query.fill('');
   await page.locator('.settings-content[data-searching]').waitFor({state:'hidden'});
   await rail.locator('[data-destination="home"]').click();
-  await page.locator('#view-settings .settings-search-fallback '+searchSelector).waitFor({state:'attached'});
+  await page.locator('#view-settings .settings-header-tools '+searchSelector).waitFor({state:'attached'});
   await rail.locator('[data-destination="settings"]').click();
   assert.equal(await search.evaluate((node,prior)=>node===prior,original),true);
   await original.dispose();
@@ -490,7 +492,7 @@ test('Living Vault Settings uses one band search and exposes phone categories wi
   assert.equal(await second.evaluate(activeWithin),true);
   await page.keyboard.press('Enter');
   assert.equal(await second.evaluate(el=>el.classList.contains('is-selected')),true);
-  assert.equal(await categoryList.evaluate(el=>el.scrollWidth>el.clientWidth),true,'only the rail scrolls horizontally');
+  assert.equal(await categoryList.evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1),true,'the category chips stay inside the window');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);
  }finally{

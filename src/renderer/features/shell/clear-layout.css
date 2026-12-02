@@ -59,7 +59,9 @@ mfe-titlebar .window-controls,mfe-titlebar .titlebar-tools{flex:none}
 @media (pointer:coarse){.app-shell>.sidebar{--v2-nav-row:48px}}
 mfe-titlebar .drive-switcher>span{white-space:nowrap}
 :root[data-max839] mfe-titlebar .drive-switcher-name{display:inline-block;vertical-align:bottom;max-width:150px}
-:root[data-max400] mfe-titlebar .drive-switcher-name{max-width:76px}
+/* At 400 px and below the switcher gets about 68 px beside the tools and window controls; the name keeps its
+   ellipsis inside that instead of running past the button edge */
+:root[data-max400] mfe-titlebar .drive-switcher-name{max-width:46px}
 .drive-switcher-caret{margin-inline-start:4px}
 
 /* Detail panes: long button labels fit instead of ending in an ellipsis. */

@@ -31,7 +31,10 @@ test('a chosen icon wins over the drawn picture, and artwork is hidden from assi
 test('the open drive is announced once per change and cleared when none is open', () => {
   const d = doc();
   assert.equal(announceDrive(d, {driveName: 'x'}), true); assert.equal(announceDrive(d, {driveName: 'x'}), false);
-  assert.equal(announceDrive(d, null), true); assert.equal(d.events.length, 2);
+  assert.equal(announceDrive(d, null), true);
+  assert.equal(d.events.filter(event => event.type === 'mfe:drive-identity').length, 2);
+  // The page header hears the drive's name and lock state on every call, so a rename or a lock still reaches it.
+  assert.deepEqual(d.events.filter(event => event.type === 'mfe:drive-heading').map(event => event.detail), [{name: 'x', locked: true}, {name: 'x', locked: true}, {name: '', locked: true}]);
 });
 test('every animated part has a still state for reduced motion and for motion off', () => {
   // Only the animation:none declarations count, each taken to the end of its own line.

@@ -1,0 +1,342 @@
+/* Settings pages, as designed: Settings, Data folders, Personalization, the animation editor, Local access and Updates.
+   Loaded before clear-layout.css. Shapes: 22 at rest, 16 on hover, 10 when pressed. Every curve and duration is a motion
+   token. Every moving part has a still state for reduced motion, motion off and low stimulation. */
+
+:root{--bs-rest:22px;--bs-hover:16px;--bs-press:10px}
+
+@keyframes bs-rise{from{opacity:0;transform:translateY(var(--motion-list-distance,12px))}to{opacity:1;transform:none}}
+@keyframes bs-card{from{opacity:0;transform:translateY(var(--motion-card-distance,16px)) scale(var(--motion-card-scale,.97))}to{opacity:1;transform:none}}
+@keyframes bs-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* ---------- Settings: category list and rows ---------- */
+#view-settings .settings-layout{gap:16px;padding:12px 16px 24px;box-sizing:border-box}
+#view-settings .settings-categories{border:0;background:none;padding:0;gap:8px;min-height:0}
+#view-settings .settings-category-list{gap:4px}
+#view-settings .settings-category{--md-text-button-container-height:48px;--md-text-button-container-shape:var(--bs-rest);--md-text-button-label-text-weight:500;--md-text-button-hover-state-layer-opacity:0;width:100%;border-radius:var(--bs-rest);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+#view-settings .settings-category:hover{border-radius:var(--bs-hover);background:color-mix(in srgb,var(--m3-on-surface) 8%,transparent)}
+#view-settings .settings-category:active{border-radius:var(--bs-press);transform:scale(.97)}
+#view-settings .settings-category:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+#view-settings .settings-category[aria-selected=true]{background:var(--m3-secondary-container);--md-text-button-label-text-color:var(--m3-on-secondary-container);--md-text-button-icon-color:var(--m3-on-secondary-container);border-radius:var(--bs-rest)}
+#view-settings .settings-category[aria-selected=true]::before{display:none}
+#view-settings .settings-category-list{--bs-i:0}
+#view-settings .settings-category{animation:bs-rise var(--motion-list-duration) var(--motion-list-easing) calc(var(--bs-i,0)*var(--motion-list-stagger)) both}
+#view-settings .settings-category:nth-child(2){--bs-i:1}#view-settings .settings-category:nth-child(3){--bs-i:2}#view-settings .settings-category:nth-child(4){--bs-i:3}#view-settings .settings-category:nth-child(5){--bs-i:4}#view-settings .settings-category:nth-child(6){--bs-i:5}#view-settings .settings-category:nth-child(7){--bs-i:6}#view-settings .settings-category:nth-child(8){--bs-i:7}#view-settings .settings-category:nth-child(n+9){--bs-i:8}
+
+#view-settings .settings-content{max-width:none;padding:0}
+#view-settings .settings-content>.settings-section{padding:20px;border-radius:28px;background:var(--m3-surface-container);margin:0 0 16px;animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+#view-settings .settings-content:not([data-searching])>.settings-section>h2{font-size:18px;font-weight:600;margin:0 0 12px}
+#view-settings .settings-content .setting-row{--bs-i:0;grid-template-columns:minmax(0,1fr) auto;padding:12px 16px;margin:0 0 6px;border:0;border-radius:var(--bs-rest);background:var(--m3-surface-high);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing);animation:bs-rise var(--motion-list-duration) var(--motion-list-easing) calc(var(--bs-i)*var(--motion-list-stagger)) both}
+#view-settings .settings-content .setting-row:nth-child(3){--bs-i:1}#view-settings .settings-content .setting-row:nth-child(4){--bs-i:2}#view-settings .settings-content .setting-row:nth-child(5){--bs-i:3}#view-settings .settings-content .setting-row:nth-child(6){--bs-i:4}#view-settings .settings-content .setting-row:nth-child(7){--bs-i:5}#view-settings .settings-content .setting-row:nth-child(8){--bs-i:6}#view-settings .settings-content .setting-row:nth-child(n+9){--bs-i:7}
+#view-settings .settings-content .setting-row:hover{border-radius:var(--bs-hover);background:var(--m3-surface-highest)}
+#view-settings .settings-content .setting-row:active{border-radius:var(--bs-press)}
+#view-settings .settings-content .setting-row:focus-within{outline:2px solid var(--m3-primary);outline-offset:2px}
+#view-settings .settings-content .setting-row>.setting-control,#view-settings .settings-content .setting-row>:last-child:not(:first-child){justify-self:end}
+#view-settings .setting-label{font-size:14px;font-weight:600}
+#view-settings .setting-control{justify-content:flex-end}
+#view-settings .coming-later,#view-settings .retention-fields .chip,#view-settings .setting-inline .chip{border-radius:999px;padding:3px 10px}
+:root[data-max560] #view-settings .settings-content .setting-row{grid-template-columns:minmax(0,1fr)}
+:root[data-max560] #view-settings .settings-content .setting-row>.setting-control,:root[data-max560] #view-settings .settings-content .setting-row>:last-child:not(:first-child){justify-self:start}
+:root[data-max839] #view-settings .settings-layout{padding:8px 8px 16px}
+:root[data-max839] #view-settings .settings-category{--md-text-button-container-height:40px;width:auto}
+
+/* Rows that point to another place: the add control opens the safe inline form there. */
+.setting-quick-add{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.setting-quick-add>.quick-add-toggle{--md-filled-tonal-button-container-shape:var(--bs-rest);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+.setting-quick-add>.quick-add-toggle:hover{--md-filled-tonal-button-container-shape:var(--bs-hover)}
+.setting-quick-add>.quick-add-toggle:active{--md-filled-tonal-button-container-shape:var(--bs-press);transform:scale(.94)}
+.setting-quick-add>.quick-add-toggle:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+.setting-quick-form{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;margin-top:8px;border-radius:var(--bs-hover);background:var(--m3-surface-lowest);animation:bs-rise var(--motion-menu-duration) var(--motion-menu-easing) both}
+.setting-quick-form[hidden]{display:none}
+.setting-quick-form>md-outlined-text-field{flex:1 1 220px;min-width:0}
+.setting-quick-form .quick-add-status{flex:1 0 100%;margin:0;font-size:12px;color:var(--m3-on-surface-variant)}
+.setting-quick-form .quick-add-status:empty{display:none}
+
+/* ---------- Data folders ---------- */
+#view-settings #folders-settings{display:grid;gap:16px;background:none!important;padding:0!important}
+#view-settings #folders-settings.settings-category-hidden{display:none}
+#view-settings #folders-settings>h2{margin:0}
+#view-settings #folders-settings .setting-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:20px;margin:0;border-radius:28px;background:var(--m3-surface-container);transition:background-color var(--motion-hover-duration) var(--motion-hover-easing);animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+#view-settings #folders-settings .setting-row:hover{border-radius:28px;background:var(--m3-surface-container)}
+#view-settings #folders-settings .setting-row .setting-label{font-size:18px;font-weight:600}
+#view-settings #folders-settings .setting-row>.setting-control{justify-self:stretch;display:block}
+#folders-settings .setting-stack{display:grid;gap:12px;min-width:0}
+#folders-settings .setting-value{display:inline-block;padding:8px 12px;border-radius:var(--bs-hover);background:var(--m3-surface-lowest);font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+#folders-settings md-linear-progress{--md-linear-progress-track-shape:999px;--md-linear-progress-active-indicator-height:8px;--md-linear-progress-track-height:8px;width:100%}
+#folders-settings :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button){--md-filled-button-container-shape:var(--bs-rest);--md-outlined-button-container-shape:var(--bs-rest);--md-filled-tonal-button-container-shape:var(--bs-rest);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+#folders-settings :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button):hover{--md-filled-button-container-shape:var(--bs-hover);--md-outlined-button-container-shape:var(--bs-hover);--md-filled-tonal-button-container-shape:var(--bs-hover)}
+#folders-settings :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button):active{transform:scale(.96);--md-filled-button-container-shape:var(--bs-press);--md-outlined-button-container-shape:var(--bs-press);--md-filled-tonal-button-container-shape:var(--bs-press)}
+/* The two folders drawn as two folders with a path between them. */
+.folder-move-art{display:block;width:100%;max-height:120px;margin:4px 0}
+.folder-move-art .fm-folder{fill:currentColor;opacity:.55}
+.folder-move-art .fm-dot{fill:var(--m3-primary);animation:bs-rise var(--motion-chart-duration) var(--motion-chart-easing) calc(var(--fm-i,0)*var(--motion-chart-stagger)) both}
+.folder-move-art .fm-dot:nth-of-type(2){--fm-i:1}.folder-move-art .fm-dot:nth-of-type(3){--fm-i:2}
+
+/* ---------- Personalization ---------- */
+.local-ux{background:none;max-width:none;padding:12px 16px 24px;border-radius:0;box-sizing:border-box}
+.local-ux>h2{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+.local-ux .local-ux-navigation{overflow:visible;margin-bottom:8px}
+.local-ux .local-ux-navigation-strip{width:100%;display:flex;flex-direction:column}
+.local-ux .local-ux-navigation md-tabs{order:-1;display:block;max-width:100%;overflow:visible;--md-primary-tab-active-indicator-height:0px;--md-primary-tab-container-color:transparent;--md-secondary-tab-divider-height:0px;--md-divider-thickness:0px}
+.local-ux .local-ux-navigation md-primary-tab{width:auto;flex:0 0 auto;min-width:max-content;min-height:44px;border-radius:var(--bs-rest);background:var(--m3-surface-container);--md-primary-tab-container-height:44px;--md-primary-tab-container-shape:var(--bs-rest);--md-primary-tab-container-color:transparent;--md-primary-tab-label-text-weight:500;--md-primary-tab-active-label-text-color:var(--m3-on-secondary-container);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.local-ux .local-ux-navigation md-primary-tab:hover{border-radius:var(--bs-hover)}
+.local-ux .local-ux-navigation md-primary-tab:active{border-radius:var(--bs-press);transform:scale(.97)}
+.local-ux .local-ux-navigation md-primary-tab[active],.local-ux .local-ux-navigation md-primary-tab[aria-selected=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+.local-ux .local-ux-navigation md-primary-tab:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+.local-ux .local-ux-tab-label{inline-size:auto;max-inline-size:none;padding:0 18px;white-space:nowrap}
+.local-ux .local-ux-navigation-guidance{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.local-ux-section{border-radius:28px;background:var(--m3-surface-container);border:0;margin:0 0 16px;padding:20px;animation:bs-card var(--motion-card-duration) var(--motion-card-easing) calc(var(--bs-i,0)*var(--motion-card-stagger)) both}
+.local-ux-section>h3{font-size:18px;font-weight:600}
+.local-ux-section:nth-of-type(2){--bs-i:1}.local-ux-section:nth-of-type(3){--bs-i:2}.local-ux-section:nth-of-type(4){--bs-i:3}.local-ux-section:nth-of-type(n+5){--bs-i:4}
+.local-ux-field{--bs-i:0;border:0;border-radius:var(--bs-rest);background:var(--m3-surface-high);padding:12px 16px;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing);animation:bs-rise var(--motion-list-duration) var(--motion-list-easing) calc(var(--bs-i)*var(--motion-list-stagger)) both}
+.local-ux-field:nth-child(3){--bs-i:1}.local-ux-field:nth-child(4){--bs-i:2}.local-ux-field:nth-child(5){--bs-i:3}.local-ux-field:nth-child(n+6){--bs-i:4}
+.local-ux-field:hover{border-radius:var(--bs-hover);background:var(--m3-surface-highest)}
+.local-ux-field:active{border-radius:var(--bs-press)}
+.local-ux :is(md-outlined-button,md-text-button,md-filled-tonal-button){--md-outlined-button-container-shape:var(--bs-rest);--md-text-button-container-shape:var(--bs-rest);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.local-ux :is(md-outlined-button,md-text-button,md-filled-tonal-button):hover{--md-outlined-button-container-shape:var(--bs-hover);--md-text-button-container-shape:var(--bs-hover)}
+.local-ux :is(md-outlined-button,md-text-button,md-filled-tonal-button):active{transform:scale(.96);--md-outlined-button-container-shape:var(--bs-press);--md-text-button-container-shape:var(--bs-press)}
+#view-personalization .feature-content{container-type:inline-size}
+@container (min-width:1000px){.local-ux-section.motion-profiles{grid-column:1/-1}.local-ux [id$=-panel]>div:has(>.local-ux-section){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.local-ux [id$=-panel]>div>.local-ux-section{margin:0}}
+
+/* ---------- Animation and transition editor ---------- */
+.motion-profiles-global,.motion-profiles-profiles,.motion-profiles-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.motion-profiles-inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}
+.motion-profiles-reduced{margin:0;padding:12px 16px;border-radius:var(--bs-hover);background:var(--m3-tertiary-container);color:var(--m3-on-tertiary-container)}
+.motion-profiles :is(md-outlined-button,md-filled-button){--md-outlined-button-container-shape:var(--bs-rest);--md-filled-button-container-shape:var(--bs-rest);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.motion-profiles :is(md-outlined-button,md-filled-button):hover{--md-outlined-button-container-shape:var(--bs-hover);--md-filled-button-container-shape:var(--bs-hover)}
+.motion-profiles :is(md-outlined-button,md-filled-button):active{transform:scale(.96);--md-outlined-button-container-shape:var(--bs-press);--md-filled-button-container-shape:var(--bs-press)}
+.motion-profiles-layout{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
+.motion-profiles-kinds{display:grid;gap:4px;min-width:0}
+.motion-profiles-kind{--bs-i:0;display:flex;align-items:center;gap:12px;width:100%;padding:8px 14px;border:0;border-radius:var(--bs-rest);background:transparent;color:var(--m3-on-surface);font:inherit;text-align:start;cursor:pointer;min-height:44px;box-sizing:border-box;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing);animation:bs-rise var(--motion-list-duration) var(--motion-list-easing) calc(var(--bs-i)*var(--motion-list-stagger)) both}
+.motion-profiles-kind:nth-child(2){--bs-i:1}.motion-profiles-kind:nth-child(3){--bs-i:2}.motion-profiles-kind:nth-child(4){--bs-i:3}.motion-profiles-kind:nth-child(5){--bs-i:4}.motion-profiles-kind:nth-child(6){--bs-i:5}.motion-profiles-kind:nth-child(n+7){--bs-i:6}
+.motion-profiles-kind:hover{border-radius:var(--bs-hover);background:color-mix(in srgb,var(--m3-on-surface) 8%,transparent)}
+.motion-profiles-kind:active{border-radius:var(--bs-press);transform:scale(.97)}
+.motion-profiles-kind[aria-selected=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+.motion-profiles-kind:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+.motion-profiles-kind-summary{display:flex;flex:1;justify-content:space-between;gap:8px;min-width:0}
+.motion-profiles-kind-ms{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--m3-surface-high);white-space:nowrap}
+.motion-profiles-stage{position:relative;flex:none;width:28px;height:20px;overflow:hidden}
+.motion-profiles-dot{position:absolute;inset-block-start:4px;inset-inline-start:0;width:12px;height:12px;border-radius:50%;background:var(--m3-primary)}
+.motion-profiles-detail{display:grid;gap:12px;padding:20px;border-radius:28px;background:var(--m3-surface-high);min-width:0;animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+.motion-profiles-preview{display:grid;place-items:center;min-height:96px;border-radius:var(--bs-rest);background:var(--m3-surface-lowest);overflow:hidden}
+.motion-profiles-sample{padding:12px 20px;border-radius:var(--bs-hover);background:var(--m3-primary-container);color:var(--m3-on-primary-container)}
+.motion-profiles-curve{max-width:100%}
+:root[data-max839] .motion-profiles-layout{grid-template-columns:minmax(0,1fr)}
+:root[data-max839] .motion-profiles-kinds{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+
+/* ---------- Local access ---------- */
+.access-workspace{background:none;padding:12px 16px 24px;box-sizing:border-box}
+.access-workspace>h2{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+.access-workspace>p:first-of-type{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 16px;border-radius:var(--bs-hover);background:var(--m3-tertiary-container);color:var(--m3-on-tertiary-container);animation:bs-rise var(--motion-list-duration) var(--motion-list-easing) both}
+.access-tabs{display:block;max-width:100%;overflow:visible;margin-block:8px 16px;--md-primary-tab-container-color:transparent;--md-primary-tab-active-indicator-height:0px;--md-secondary-tab-divider-height:0px;--md-divider-thickness:0px}
+.access-tabs md-primary-tab{flex:0 0 auto;width:auto;min-width:max-content;border-radius:var(--bs-rest);background:var(--m3-surface-container);--md-primary-tab-container-height:44px;--md-primary-tab-container-shape:var(--bs-rest);--md-primary-tab-container-color:transparent;--md-primary-tab-active-label-text-color:var(--m3-on-secondary-container);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.access-tabs md-primary-tab:hover{border-radius:var(--bs-hover)}
+.access-tabs md-primary-tab:active{border-radius:var(--bs-press);transform:scale(.97)}
+.access-tabs md-primary-tab[active],.access-tabs md-primary-tab[aria-selected=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+.access-tabs md-primary-tab:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+.access-workspace fieldset{border:0;border-radius:28px;background:var(--m3-surface-container);padding:20px;animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+.access-workspace fieldset>legend{font-size:18px;font-weight:600}
+.access-workspace .access-record{border:0;border-radius:var(--bs-rest);background:var(--m3-surface-high);margin-bottom:6px;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing);animation:bs-rise var(--motion-list-duration) var(--motion-list-easing) calc(var(--bs-i,0)*var(--motion-list-stagger)) both}
+.access-workspace .access-record:nth-child(2){--bs-i:1}.access-workspace .access-record:nth-child(3){--bs-i:2}.access-workspace .access-record:nth-child(n+4){--bs-i:3}
+.access-workspace .access-record:hover{border-radius:var(--bs-hover);background:var(--m3-surface-highest)}
+.access-workspace :is(md-filled-button,md-outlined-button,md-text-button,md-filled-tonal-button){--md-filled-button-container-shape:var(--bs-rest);--md-outlined-button-container-shape:var(--bs-rest);--md-text-button-container-shape:var(--bs-rest);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.access-workspace :is(md-filled-button,md-outlined-button,md-text-button,md-filled-tonal-button):hover{--md-filled-button-container-shape:var(--bs-hover);--md-outlined-button-container-shape:var(--bs-hover);--md-text-button-container-shape:var(--bs-hover)}
+.access-workspace :is(md-filled-button,md-outlined-button,md-text-button,md-filled-tonal-button):active{transform:scale(.96);--md-filled-button-container-shape:var(--bs-press);--md-outlined-button-container-shape:var(--bs-press);--md-text-button-container-shape:var(--bs-press)}
+
+/* ---------- Updates ---------- */
+mfe-updates-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,320px);gap:12px 20px;align-items:start;padding:20px;border-radius:28px;background:var(--m3-surface-container);animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+#view-settings #updates-settings{background:none!important;padding:0!important}
+:root[data-max839] mfe-updates-panel{grid-template-columns:minmax(0,1fr)}
+#view-settings #updates-settings .settings-updates-panel{display:block}
+
+/* ---------- Narrow windows: nothing wider than the window, nothing cut ---------- */
+:root[data-max560] .local-ux{padding:8px}
+:root[data-max560] .local-ux-section,:root[data-max560] .access-workspace fieldset,:root[data-max560] #view-settings .settings-content>.settings-section,:root[data-max560] #folders-settings .setting-row,:root[data-max560] mfe-updates-panel{padding:12px;border-radius:22px}
+:root[data-max560] .access-workspace{padding:8px}
+:root[data-max560] .local-ux .local-ux-tab-label{padding:0 12px}
+
+
+/* ---------- Header tools: the settings search and Quick add sit in the page header ---------- */
+.settings-header-tools{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
+.settings-header-tools>mfe-search{display:block;flex:1 1 220px;min-width:0}
+.page-intro-action:has(>.settings-header-tools){max-width:min(60%,520px);width:100%}
+.page-intro[data-has-action=true]:has(.settings-header-tools) :is(.page-intro-title,.page-intro-purpose){max-width:calc(100% - min(60%,520px) - 16px)}
+:root[data-max839] .page-intro-action:has(>.settings-header-tools){position:static;translate:none;max-width:none;justify-content:flex-start;margin-top:10px}
+:root[data-max839] .page-intro[data-has-action=true]:has(.settings-header-tools) :is(.page-intro-title,.page-intro-purpose){max-width:none}
+:root[data-max560] .page-intro-action:has(>.settings-header-tools){max-width:none}
+:root[data-max560] .settings-header-tools{flex-wrap:wrap}
+:root #view-settings .settings-section-actions{margin:0 0 12px;justify-content:flex-start}
+.settings-quick-panel{display:grid;gap:10px;padding:20px;margin:0 0 16px;border-radius:28px;background:var(--m3-primary-container);color:var(--m3-on-primary-container);animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+.settings-quick-panel[hidden]{display:none}
+.settings-quick-panel>h2{margin:0;font-size:18px}
+.settings-quick-panel .quick-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--bs-rest);background:var(--m3-surface-container)}
+.settings-quick-panel .quick-add>label{flex:1 1 160px;color:var(--m3-on-surface)}
+.settings-quick-panel .quick-add-status{flex:1 0 100%;margin:0;font-size:12px}
+.settings-quick-panel .quick-add-status:empty{display:none}
+/* Categories stay in view while a long category scrolls (the page scrolls inside the view, below the header). */
+#view-settings .settings-categories{position:sticky;inset-block-start:0;align-self:start;min-height:0;max-height:calc(100dvh - 200px);overflow:auto}
+:root[data-max839] #view-settings .settings-categories{position:static;max-height:none;overflow:visible}
+
+/* ---------- Select fields keep their floating label clear of the value ---------- */
+.local-ux-field md-outlined-select,.access-workspace md-outlined-select{--md-outlined-select-text-field-top-space:26px;--md-outlined-select-text-field-bottom-space:14px;--md-outlined-select-text-field-input-text-line-height:24px}
+
+/* ---------- Folder move card ---------- */
+.folder-move-card{display:grid;gap:12px;padding:16px;border-radius:var(--bs-rest);background:var(--m3-primary-container);color:var(--m3-on-primary-container);animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+.folder-move-card .setting-description{color:inherit;opacity:.85}
+.folder-move-card .setting-value{background:color-mix(in srgb,var(--m3-surface-lowest) 55%,transparent);color:var(--m3-on-surface)}
+.folder-move-paths{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,140px) minmax(0,1fr);gap:12px;align-items:center}
+.folder-move-paths>div{display:grid;gap:4px;min-width:0}
+.folder-move-paths>div:last-child{text-align:end}
+.folder-move-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.folder-move-bar>md-linear-progress{flex:1 1 200px}
+:root[data-max560] .folder-move-paths{grid-template-columns:minmax(0,1fr)}
+:root[data-max560] .folder-move-paths>div:last-child{text-align:start}
+
+/* ---------- Easing curve handles ---------- */
+.motion-profiles-curve svg{display:block;width:100%;max-width:360px;touch-action:none}
+.motion-profiles-curve .curve-stem{stroke:var(--m3-outline);stroke-width:1.5;stroke-dasharray:3 3}
+.motion-profiles-curve .curve-knob{fill:var(--m3-primary);stroke:var(--m3-surface);stroke-width:2;cursor:grab;transition:stroke-width var(--motion-hover-duration) var(--motion-hover-easing)}
+.motion-profiles-curve .curve-knob:hover{stroke-width:5}
+.motion-profiles-curve .curve-knob:active,.motion-profiles-curve .curve-knob[data-dragging]{cursor:grabbing;stroke-width:6}
+.motion-profiles-curve .curve-knob:focus-visible{outline:3px solid var(--m3-primary);outline-offset:3px}
+
+/* ---------- Local access side card ---------- */
+.access-side{padding:20px;border-radius:28px;background:var(--m3-surface-container);animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+.access-side>h3{margin:0 0 12px;font-size:18px;font-weight:600}
+.access-side>ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.access-side li{display:grid;gap:2px;padding:10px 14px;border-radius:var(--bs-rest);background:var(--m3-surface-high);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing)}
+.access-side li:hover{border-radius:var(--bs-hover)}
+.access-side li>span{font-size:13px;color:var(--m3-on-surface-variant)}
+#view-access .feature-content{container-type:inline-size}
+/* Narrow: the side card is extra reading, so it comes after the open panel instead of between the tabs and the panel. */
+.access-workspace{display:flex;flex-direction:column}
+.access-workspace>.access-side{order:99;margin-top:16px}
+/* Wide: the side card sits beside the tabs and the open panel. The banner owns row 1 and the tabs row 2; everything else
+   flows on in column 1, so the side card spans the tabs and the panel below them and never stretches the tab row. */
+@container (min-width:900px){.access-workspace{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:16px;align-items:start;align-content:start}.access-workspace>*{grid-column:1}.access-workspace>p:first-of-type{grid-column:1/-1;grid-row:1}.access-workspace>.access-tabs{grid-row:2}.access-workspace>.access-side{grid-column:2;grid-row:2/span 3;align-self:start;margin-top:0}}
+#view-access .feature-content.access-workspace{background:none}
+
+
+/* ---------- Appearance cards: accent swatches and the type preview ---------- */
+.local-ux-swatches{display:flex;flex-wrap:wrap;gap:12px;padding:4px 2px}
+.local-ux-swatch{inline-size:44px;block-size:44px;min-height:44px;padding:0;border:3px solid transparent;border-radius:50%;background:var(--bs-swatch,var(--m3-primary));cursor:pointer;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing),border-color var(--motion-hover-duration) var(--motion-hover-easing)}
+.local-ux-swatch:hover{border-radius:16px}
+.local-ux-swatch:active{border-radius:10px;transform:scale(.92)}
+.local-ux-swatch[aria-pressed=true]{border-color:var(--m3-on-surface)}
+.local-ux-swatch:focus-visible{outline:3px solid var(--m3-primary);outline-offset:3px}
+.local-ux-swatch[data-swatch="#52643f"]{background:#52643f}.local-ux-swatch[data-swatch="#1b6ca8"]{background:#1b6ca8}.local-ux-swatch[data-swatch="#9a4a00"]{background:#9a4a00}.local-ux-swatch[data-swatch="#8e3b8e"]{background:#8e3b8e}.local-ux-swatch[data-swatch="#b3261e"]{background:#b3261e}.local-ux-swatch[data-swatch="#6b6b00"]{background:#6b6b00}
+.local-ux-type-preview{margin:0;padding:16px 18px;border-radius:var(--bs-rest);background:var(--m3-surface-lowest);font-family:var(--local-ux-font,inherit);font-size:calc(1rem * var(--local-ux-font-scale,1));font-weight:var(--local-ux-font-weight,400)}
+
+/* ---------- Still states ---------- */
+@media (prefers-reduced-motion:reduce){#view-settings :is(.settings-category,.settings-section,.setting-row),.local-ux-section,.local-ux-field,.access-workspace :is(fieldset,.access-record,p),mfe-updates-panel,.setting-quick-form,#folders-settings .setting-row,.folder-move-art *,.folder-move-card,.settings-quick-panel,.access-side,.motion-profiles-kind,.motion-profiles-detail{animation:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#view-settings .settings-category,#view-settings .settings-section,#view-settings .setting-row,.local-ux-section,.local-ux-field,.access-workspace fieldset,.access-workspace .access-record,.access-workspace>p,mfe-updates-panel,.setting-quick-form,#folders-settings .setting-row,.folder-move-art *,.folder-move-card,.settings-quick-panel,.access-side,.motion-profiles-kind,.motion-profiles-detail){animation:none!important}
+:root:is([data-motion=off],[data-low-stimulation=true]) :is(#view-settings .settings-category,#view-settings .setting-row,.local-ux-field,.motion-profiles-kind,.access-side li,.motion-profiles-curve .curve-knob,.local-ux-swatch,.local-ux .local-ux-navigation md-primary-tab,.access-tabs md-primary-tab,.setting-quick-add>.quick-add-toggle){transition:none!important}
+.settings-header-tools mfe-search{--md-outlined-text-field-container-shape:var(--bs-rest);--md-outlined-field-container-shape:var(--bs-rest)}
+.motion-profiles-kind{border:0!important;box-shadow:none}
+/* Text fields outside a field row (Private local history) fill their card so a long bilingual label is not cut. */
+.local-ux-history md-outlined-text-field{display:flex;inline-size:min(100%,480px)}
+
+/* ---------- Personalization, as drawn: no outer card, cards with an icon tile, title and one line ---------- */
+#view-personalization .feature-content.local-ux{background:none;padding:4px 0 24px;border-radius:0;max-width:none}
+.local-ux-card-head{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap;margin:0 0 4px}
+.local-ux-card-words{flex:1 1 150px;min-width:0}
+.local-ux-card-words>h3{margin:0;font-size:18px;line-height:24px;font-weight:600}
+.local-ux-card-sub{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--m3-on-surface-variant)}
+.local-ux-section>.local-ux-card-head>.local-ux-card-icon,.local-ux-card-icon{display:grid;place-items:center;inline-size:44px;block-size:44px;flex:none;border-radius:var(--bs-rest);background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.local-ux-card-icon svg{inline-size:22px;block-size:22px}
+.local-ux-section{transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing)}
+.local-ux-section:hover{border-radius:20px 34px 20px 34px}
+.local-ux-section:hover>.local-ux-card-head>.local-ux-card-icon{border-radius:13px;transform:rotate(-8deg) scale(1.06)}
+.local-ux-section>.local-ux-card-head{grid-column:1/-1}
+/* Fields inside a card: compact rows, label beside its control where there is room. */
+.local-ux-section>.local-ux-field{padding:10px 14px;border-radius:18px;row-gap:6px}
+.local-ux-field>small{font-size:12px;color:var(--m3-on-surface-variant)}
+.local-ux-field-label{font-weight:600}
+/* Density and Motion: segmented buttons over the select that keeps the value. */
+.local-ux-field-segmented{grid-template-columns:minmax(0,1fr) auto}
+.local-ux-field-segmented>.local-ux-field-label{align-self:center}
+.local-ux-field-segmented :is(md-outlined-select,[data-choice-search]){position:absolute!important;inline-size:1px!important;block-size:1px!important;min-inline-size:0!important;overflow:hidden;clip-path:inset(50%);margin:0;padding:0;border:0}
+.local-ux-field-segmented>small{grid-column:1/-1}
+.local-ux .local-ux-segmented{grid-column:1/-1;display:inline-flex;flex-wrap:wrap;gap:3px;justify-self:start;max-width:100%}
+.local-ux .local-ux-segment{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;user-select:none;border:0;border-radius:8px;background:var(--m3-surface-highest);color:var(--m3-on-surface);font:inherit;font-weight:600;cursor:pointer;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.local-ux .local-ux-segment:first-child{border-start-start-radius:20px;border-end-start-radius:20px}
+.local-ux .local-ux-segment:last-child{border-start-end-radius:20px;border-end-end-radius:20px}
+.local-ux .local-ux-segment:hover{background:color-mix(in srgb,var(--m3-on-surface) 12%,var(--m3-surface-highest))}
+.local-ux .local-ux-segment:active{transform:scale(.95)}
+.local-ux .local-ux-segment[aria-checked=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);border-radius:20px}
+.local-ux .local-ux-segment:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+.local-ux .local-ux-segmented[data-disabled] .local-ux-segment{opacity:.38;cursor:default}
+.local-ux-color-details{border:0;border-radius:var(--bs-rest);background:var(--m3-surface-lowest);padding:8px 14px}
+.local-ux-color-details>summary{display:flex;align-items:center;min-block-size:40px;font-weight:600;cursor:pointer;border-radius:var(--bs-hover);transition:color var(--motion-hover-duration) var(--motion-hover-easing)}
+.local-ux-color-details>summary:hover{color:var(--m3-primary)}
+@container (min-width:700px){.local-ux [id$=-panel]>div:has(>.local-ux-section){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}.local-ux [id$=-panel]>div>.local-ux-section{margin:0}.local-ux-section.motion-profiles{grid-column:1/-1}}
+:root:is([data-motion=off],[data-low-stimulation=true]) :is(.local-ux .local-ux-segment,.local-ux-card-icon,.local-ux-section,.local-ux-color-details>summary){transition:none!important}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .local-ux-card-icon{transform:none!important}
+.local-ux .local-ux-section{border:0;background:var(--m3-surface-container)}
+.local-ux .local-ux-section .local-ux-field{border:0}
+
+/* ---------- Surface editor and its inspectors (typography, keyframes, transition properties, image transform, logo) ----------
+   Drawn like the Personalization cards: sections are rounded cards, properties are rounded rows, previews sit in a sunken well. */
+section.appearance-editor{border:0;border-radius:28px;background:var(--m3-surface-high);color:var(--m3-on-surface);box-shadow:0 18px 48px color-mix(in srgb,#000 40%,transparent);animation:bs-card var(--motion-dialog-duration,var(--motion-card-duration)) var(--motion-dialog-easing,var(--motion-card-easing)) both}
+section.appearance-editor>h2{margin:0 0 8px;font-size:20px;font-weight:600}
+.appearance-editor .appearance-authoring-section{border:0;border-radius:var(--bs-rest);background:var(--m3-surface-container);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+.appearance-editor .appearance-authoring-section:hover{border-radius:var(--bs-hover)}
+.appearance-editor .appearance-authoring-section[open]{background:var(--m3-surface-container);border-radius:28px}
+.appearance-editor .appearance-authoring-section>summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 16px;list-style:none;font-size:15px;font-weight:600;border-radius:inherit;transition:background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+.appearance-editor .appearance-authoring-section>summary:hover{background:color-mix(in srgb,var(--m3-on-surface) 6%,transparent)}
+.appearance-editor .appearance-authoring-section>summary:focus-visible{outline:3px solid var(--m3-primary);outline-offset:-3px}
+.appearance-editor .appearance-section-body{display:flex;flex-wrap:wrap;align-items:center;padding:4px 12px 14px;gap:8px}
+.appearance-editor .appearance-section-body>*{flex:1 1 100%;min-width:0}
+.appearance-editor .appearance-section-body>:is(md-outlined-button,md-text-button,md-filled-button,md-filled-tonal-button,mfe-control-guidance){flex:0 1 auto}
+.appearance-editor .appearance-property{border:0;border-radius:18px;background:var(--m3-surface-high);padding:12px 14px;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+.appearance-editor .appearance-property:hover{border-radius:24px;background:var(--m3-surface-highest)}
+.appearance-editor .appearance-property>:is(h3,h4){font-size:14px;font-weight:600;line-height:20px}
+.appearance-editor .appearance-layers>div{border-radius:18px;background:var(--m3-surface-container);padding:8px 10px}
+.appearance-editor fieldset{border:0;border-radius:var(--bs-rest);background:var(--m3-surface-container);padding:12px 14px}
+.appearance-editor fieldset>legend{font-weight:600;padding:0 4px}
+.appearance-editor .appearance-workbench{border:0;border-radius:var(--bs-rest);background:var(--m3-surface-container);padding:12px}
+.appearance-editor :is(.appearance-drawing,.logo-preview-targets,.image-transform-inspector canvas,.image-transform-inspector img){border-radius:var(--bs-rest);background:var(--m3-surface-lowest)}
+.appearance-editor .appearance-logo{display:grid;gap:10px;padding:12px;border-radius:var(--bs-rest);background:var(--m3-surface-container)}
+.appearance-editor .logo-preview-targets{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px}
+.appearance-editor .image-transform-inspector{display:grid;gap:8px}
+.appearance-editor .appearance-capability-note{padding:8px 12px;border-radius:var(--bs-hover);background:var(--m3-surface-lowest)}
+.appearance-editor md-tabs{--md-primary-tab-container-color:transparent;--md-divider-thickness:0px}
+.appearance-editor :is(md-outlined-button,md-text-button,md-filled-button,md-filled-tonal-button){--md-outlined-button-container-shape:var(--bs-rest);--md-text-button-container-shape:var(--bs-rest);--md-filled-button-container-shape:var(--bs-rest);--md-filled-tonal-button-container-shape:var(--bs-rest);transition:transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.appearance-editor :is(md-outlined-button,md-text-button,md-filled-button,md-filled-tonal-button):active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){section.appearance-editor{animation:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) section.appearance-editor{animation:none!important}
+.local-ux-segment-check{display:inline-grid;place-items:center;inline-size:0;overflow:hidden;opacity:0;transition:inline-size var(--motion-switch-duration) var(--motion-switch-easing),opacity var(--motion-switch-duration) var(--motion-switch-easing)}
+.local-ux-segment-check svg{inline-size:18px;block-size:18px}
+.local-ux .local-ux-segment[aria-checked=true] .local-ux-segment-check{inline-size:18px;opacity:1}
+:root:is([data-motion=off],[data-low-stimulation=true]) .local-ux-segment-check{transition:none!important}
+
+/* ---------- The page scrolls below the header, never under it ----------
+   The views are the scroll containers and sat flush against the header band, so scrolled cards slid straight up into its
+   bottom edge. A margin outside the scroller leaves a clear strip, and the scroller's top edge fades content out as it
+   leaves, so nothing is cut by a hard line under the header. */
+#view-settings:not([hidden]),#view-personalization:not([hidden]),#view-access:not([hidden]),#view-updates:not([hidden]){margin-block-start:8px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px);mask-image:linear-gradient(to bottom,transparent 0,#000 16px)}
+#view-personalization:not([hidden]),#view-access:not([hidden]),#view-updates:not([hidden]){padding-block-start:12px!important}
+#view-settings .settings-layout{padding-block-start:12px}
+/* An empty status line keeps its live region but takes no space between the tabs and the panel. */
+.access-workspace>p:not(:first-of-type):empty{margin:0}
+.access-workspace>.access-tabs{margin-block:4px 12px}
+/* Private local history is one card like the others. */
+.local-ux .local-ux-history{display:grid;gap:12px;padding:20px;border-radius:28px;background:var(--m3-surface-container);animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+.local-ux .local-ux-history>:is(h3,h4){margin:0;font-size:18px;font-weight:600}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .local-ux .local-ux-history{animation:none!important}
+@media (prefers-reduced-motion:reduce){.local-ux .local-ux-history{animation:none!important}}
+/* Narrow windows: the categories become a wrapping row of chips so the chosen category's rows are reachable at once. */
+:root[data-max839] #view-settings .settings-category-list{gap:6px}
+:root[data-max839] #view-settings .settings-category{--md-text-button-container-height:36px;background:var(--m3-surface-container);flex:0 0 auto}
+:root[data-max839] #view-settings .settings-category[aria-selected=true]{background:var(--m3-secondary-container)}
+:root[data-max839] #view-settings .settings-category>span:not([slot]){width:auto;white-space:nowrap}
+/* Attention: each mode is its own tile, as drawn; the next action spans the card. */
+.local-ux .local-ux-section:has(>.local-ux-field[data-setting="Low stimulation"]){grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.local-ux .local-ux-section:has(>.local-ux-field[data-setting="Low stimulation"])>.local-ux-field{grid-column:auto;margin:0;align-content:start;min-height:96px}
+.local-ux .local-ux-section:has(>.local-ux-field[data-setting="Low stimulation"])>:is(.local-ux-card-head,.local-ux-field[data-setting="Next action"]){grid-column:1/-1}
+/* The update panel stacks its installation card under the status when its own column is narrow, not only when the window is. */
+#settings-updates-panel{container:updates-host/inline-size;inline-size:100%;box-sizing:border-box}
+@container updates-host (max-width:760px){mfe-updates-panel{grid-template-columns:minmax(0,1fr)}}
+/* Long folder paths wrap inside their card at every width. */
+#folders-settings :is(.setting-control,.setting-stack,.setting-inline){min-width:0;max-width:100%}
+#folders-settings :is(.setting-value,.setting-description){overflow-wrap:anywhere;word-break:break-all;max-width:100%}
+#folders-settings .setting-inline{flex-wrap:wrap}

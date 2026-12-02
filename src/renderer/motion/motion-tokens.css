@@ -3,22 +3,29 @@
    motion-controller.js rewrites these on the root element; the values below are the Expressive defaults used before
    it runs. Layout is untouched: this file only adds animation and transition declarations. */
 :root{
+  /* The Expressive motion scheme from the Motion board: spatial curves for movement and shape, effects for colour. */
+  --md-motion-spatial-fast:cubic-bezier(.42,1.67,.21,.9);--md-motion-spatial-fast-duration:350ms;
+  --md-motion-spatial-default:cubic-bezier(.38,1.21,.22,1);--md-motion-spatial-default-duration:500ms;
+  --md-motion-spatial-slow:cubic-bezier(.39,1.29,.35,.98);--md-motion-spatial-slow-duration:650ms;
+  --md-motion-effects-fast:cubic-bezier(.31,.94,.34,1);--md-motion-effects-fast-duration:150ms;
+  --md-motion-effects-default:cubic-bezier(.34,.8,.34,1);--md-motion-effects-default-duration:200ms;
+  --md-motion-effects-slow:cubic-bezier(.34,.88,.34,1);--md-motion-effects-slow-duration:300ms;
   --motion-enabled:1;--motion-speed:1;
   --motion-page-enabled:1;--motion-list-enabled:1;--motion-card-enabled:1;--motion-dialog-enabled:1;--motion-menu-enabled:1;--motion-sheet-enabled:1;--motion-tooltip-enabled:1;--motion-toast-enabled:1;--motion-switch-enabled:1;--motion-chart-enabled:1;--motion-progress-enabled:1;--motion-pulse-enabled:1;--motion-tab-enabled:1;--motion-hover-enabled:1;--motion-unlock-enabled:1;--motion-takeover-enabled:1;--motion-moment-unlock-enabled:1;--motion-moment-lock-enabled:1;--motion-moment-create-enabled:1;--motion-moment-backup-enabled:1;--motion-moment-restore-enabled:1;--motion-moment-delete-enabled:1;--motion-moment-alarm-enabled:1;
   --motion-page-duration:520ms;--motion-page-delay:0ms;--motion-page-stagger:0ms;--motion-page-easing:cubic-bezier(.05,.7,.1,1);--motion-page-distance:24px;--motion-page-scale:.96;
-  --motion-list-duration:300ms;--motion-list-delay:0ms;--motion-list-stagger:40ms;--motion-list-easing:cubic-bezier(.34,1.56,.64,1);--motion-list-distance:12px;--motion-list-scale:1;
-  --motion-card-duration:420ms;--motion-card-delay:0ms;--motion-card-stagger:50ms;--motion-card-easing:cubic-bezier(.05,.7,.1,1);--motion-card-distance:16px;--motion-card-scale:.97;
-  --motion-dialog-duration:360ms;--motion-dialog-delay:0ms;--motion-dialog-stagger:0ms;--motion-dialog-easing:cubic-bezier(.34,1.56,.64,1);--motion-dialog-distance:16px;--motion-dialog-scale:.92;
-  --motion-menu-duration:240ms;--motion-menu-delay:0ms;--motion-menu-stagger:0ms;--motion-menu-easing:cubic-bezier(.05,.7,.1,1);--motion-menu-distance:8px;--motion-menu-scale:.95;
+  --motion-list-duration:300ms;--motion-list-delay:0ms;--motion-list-stagger:40ms;--motion-list-easing:cubic-bezier(.42,1.67,.21,.9);--motion-list-distance:12px;--motion-list-scale:1;
+  --motion-card-duration:420ms;--motion-card-delay:0ms;--motion-card-stagger:50ms;--motion-card-easing:cubic-bezier(.38,1.21,.22,1);--motion-card-distance:16px;--motion-card-scale:.97;
+  --motion-dialog-duration:360ms;--motion-dialog-delay:0ms;--motion-dialog-stagger:0ms;--motion-dialog-easing:cubic-bezier(.38,1.21,.22,1);--motion-dialog-distance:16px;--motion-dialog-scale:.92;
+  --motion-menu-duration:240ms;--motion-menu-delay:0ms;--motion-menu-stagger:0ms;--motion-menu-easing:cubic-bezier(.42,1.67,.21,.9);--motion-menu-distance:8px;--motion-menu-scale:.95;
   --motion-sheet-duration:420ms;--motion-sheet-delay:0ms;--motion-sheet-stagger:0ms;--motion-sheet-easing:cubic-bezier(.05,.7,.1,1);--motion-sheet-distance:48px;--motion-sheet-scale:1;
-  --motion-tooltip-duration:160ms;--motion-tooltip-delay:0ms;--motion-tooltip-stagger:0ms;--motion-tooltip-easing:cubic-bezier(.2,0,0,1);--motion-tooltip-distance:4px;--motion-tooltip-scale:.96;
-  --motion-toast-duration:320ms;--motion-toast-delay:0ms;--motion-toast-stagger:0ms;--motion-toast-easing:cubic-bezier(.34,1.56,.64,1);--motion-toast-distance:24px;--motion-toast-scale:.96;
-  --motion-switch-duration:200ms;--motion-switch-delay:0ms;--motion-switch-stagger:0ms;--motion-switch-easing:cubic-bezier(.34,1.56,.64,1);--motion-switch-distance:0px;--motion-switch-scale:1.08;
+  --motion-tooltip-duration:160ms;--motion-tooltip-delay:0ms;--motion-tooltip-stagger:0ms;--motion-tooltip-easing:cubic-bezier(.31,.94,.34,1);--motion-tooltip-distance:4px;--motion-tooltip-scale:.96;
+  --motion-toast-duration:320ms;--motion-toast-delay:0ms;--motion-toast-stagger:0ms;--motion-toast-easing:cubic-bezier(.42,1.67,.21,.9);--motion-toast-distance:24px;--motion-toast-scale:.96;
+  --motion-switch-duration:200ms;--motion-switch-delay:0ms;--motion-switch-stagger:0ms;--motion-switch-easing:cubic-bezier(.42,1.67,.21,.9);--motion-switch-distance:0px;--motion-switch-scale:1.08;
   --motion-chart-duration:1200ms;--motion-chart-delay:0ms;--motion-chart-stagger:30ms;--motion-chart-easing:cubic-bezier(.05,.7,.1,1);--motion-chart-distance:0px;--motion-chart-scale:.4;
   --motion-progress-duration:1400ms;--motion-progress-delay:0ms;--motion-progress-stagger:0ms;--motion-progress-easing:cubic-bezier(0,0,1,1);--motion-progress-distance:0px;--motion-progress-scale:1;
   --motion-pulse-duration:2400ms;--motion-pulse-delay:0ms;--motion-pulse-stagger:0ms;--motion-pulse-easing:cubic-bezier(.2,0,0,1);--motion-pulse-distance:0px;--motion-pulse-scale:1.6;
-  --motion-tab-duration:300ms;--motion-tab-delay:0ms;--motion-tab-stagger:0ms;--motion-tab-easing:cubic-bezier(.05,.7,.1,1);--motion-tab-distance:16px;--motion-tab-scale:1;
-  --motion-hover-duration:220ms;--motion-hover-delay:0ms;--motion-hover-stagger:0ms;--motion-hover-easing:cubic-bezier(.2,0,0,1);--motion-hover-distance:2px;--motion-hover-scale:1.01;
+  --motion-tab-duration:300ms;--motion-tab-delay:0ms;--motion-tab-stagger:0ms;--motion-tab-easing:cubic-bezier(.38,1.21,.22,1);--motion-tab-distance:16px;--motion-tab-scale:1;
+  --motion-hover-duration:220ms;--motion-hover-delay:0ms;--motion-hover-stagger:0ms;--motion-hover-easing:cubic-bezier(.34,.8,.34,1);--motion-hover-distance:2px;--motion-hover-scale:1.01;
   --motion-unlock-duration:900ms;--motion-unlock-delay:0ms;--motion-unlock-stagger:40ms;--motion-unlock-easing:cubic-bezier(.05,.7,.1,1);--motion-unlock-distance:8px;--motion-unlock-scale:3;
   --motion-takeover-duration:640ms;--motion-takeover-delay:0ms;--motion-takeover-stagger:60ms;--motion-takeover-easing:cubic-bezier(.05,.7,.1,1);--motion-takeover-distance:32px;--motion-takeover-scale:.9;
   --motion-moment-unlock-duration:1900ms;--motion-moment-unlock-delay:0ms;--motion-moment-unlock-stagger:40ms;--motion-moment-unlock-easing:cubic-bezier(.05,.7,.1,1);--motion-moment-unlock-distance:120px;--motion-moment-unlock-scale:1;

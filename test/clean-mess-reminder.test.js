@@ -171,3 +171,15 @@ test('mounting inserts the Settings section, starts the clock, and routes only i
   assert.equal(host.children[0].attrs.id, 'clean-mess-settings'); assert.ok(r.storage.getItem(STORAGE_KEY));
   assert.equal(mounted.handleAction('retry-files'), false); assert.equal(mounted.handleAction(ACTIONS.off), true); assert.equal(mounted.reminder.state.enabled, false);
 });
+
+test('the reminder card draws the board look: a leaf tile, three plain choices and a countdown for its own lifetime', () => {
+  const toast = require_source('src/renderer/features/clean-mess-reminder/toast.js');
+  assert.match(toast, /class', 'clean-mess-art'/, 'the tile holds a drawn leaf, not a letter');
+  assert.match(toast, /make\('md-text-button', \{type: 'button', 'data-action': action\.id\}\)/, 'the three choices are plain text buttons as on the board');
+  assert.match(toast, /setProperty\?\.\('animation-duration', `\$\{Math\.round\(lifetimeMs\)\}ms`\)/, 'the countdown runs for the card lifetime');
+  assert.match(require_source('src/renderer/features/clean-mess-reminder/reminder.js'), /lifetimeMs: autoDismissMs/);
+  const css = require_source('src/renderer/features/living-vault/living-vault.css');
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\.clean-mess-countdown-fill\{animation:none!important\}\}/);
+});
+import { readFileSync as readSourceSync } from 'node:fs';
+function require_source(file) { return readSourceSync(new URL('../' + file, import.meta.url), 'utf8'); }

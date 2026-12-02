@@ -310,6 +310,16 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "DockWorkspace.dc.html": {
+   "x": 5280,
+   "y": 1000,
+   "w": 1280,
+   "h": 840,
+   "page": "workspace",
+   "title": "Docked workspace: tabs, panes, floating groups, saved layouts",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "Dialogs.dc.html": {
    "x": 0,
    "y": 0,
@@ -559,6 +569,7 @@
   "History.dc.html",
   "RecycleBin.dc.html",
   "FileDetails.dc.html",
+  "DockWorkspace.dc.html",
   "Dialogs.dc.html",
   "DriveWizard.dc.html",
   "Search.dc.html",
@@ -867,6 +878,14 @@
    "page": "workspace",
    "fill": "blue",
    "text": "What opens from a file row. Try: the four Show buttons, the three dots on a row, All versions, Back to details, Clear selection. Stages: details (the parts drawn as a constellation), all versions (search with regex, Open, Restore), row menu (with its filter field and Customize), bulk actions (the selection bar). Tweaks: accent, motion, dark, stage. Unbuilt: file names, sizes, versions and part counts are examples; the menu filter and version search do not filter here."
+  },
+  "n_DockWorkspace": {
+   "x": 6640,
+   "y": 1000,
+   "w": 320,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "How tabs and panes dock. The app looks as people know it; the docking library works underneath. Try: drag a tab to an edge, to another group or along its strip; drag or double-click the line between panes, or focus it and use the arrow keys; right-click a tab or press the three dots for the menu with shortcuts; Move into named group; the Keep safe chip; the +2 button for tabs that do not fit; New tab; Search tabs with .*; Float, Maximise, Layouts, Reset layout, Undo. Without a mouse: Pick up and place, Split right, Split down, Move to next group. Stages: default, split, dragging, floating, layouts, phone. Tweaks: accent, motion, dark, stage. Unbuilt: this is a proposal. File names and layouts are examples and nothing is kept after a reload. The library shows one drop preview at a time, so the five lit targets need a small overlay of our own. Split down, Float, Pick up and Search tabs use shortcuts the Material layer does not have yet, and Move into named group is not in its menu. The example grid is columns of rows with at most six groups; the library nests deeper. Pages are short versions of their own boards."
   },
   "n_Dialogs": {
    "x": 1360,
