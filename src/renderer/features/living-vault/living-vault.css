@@ -339,3 +339,8 @@ md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
 .home-folder-split>md-outlined-button{--md-outlined-button-container-shape:0;min-width:0}
 .home-folder-split>.home-drive-folder-open{--md-outlined-button-container-shape-start-start:20px;--md-outlined-button-container-shape-end-start:20px;--md-outlined-button-container-shape-start-end:4px;--md-outlined-button-container-shape-end-end:4px}
 .home-folder-split>.home-drive-folders{margin-inline-start:2px;inline-size:48px;min-inline-size:48px;--md-outlined-button-container-width:48px;--md-outlined-button-leading-space:12px;--md-outlined-button-trailing-space:12px;--md-outlined-button-container-shape-start-start:4px;--md-outlined-button-container-shape-end-start:4px;--md-outlined-button-container-shape-start-end:20px;--md-outlined-button-container-shape-end-end:20px}
+/* With no storage folder chosen yet, the choose button keeps its words on one line and the note wraps under it. */
+.drive-lock-form .unlock-missing:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.drive-lock-form .unlock-missing>md-outlined-button{flex:none;white-space:nowrap}
+/* When the dock holds the drive details, the drive list takes the whole width instead of keeping an empty column. */
+#locked-state .drive-list-layout:not(:has(>.drive-list-details)){grid-template-columns:minmax(0,1fr)}
