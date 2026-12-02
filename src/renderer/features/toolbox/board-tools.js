@@ -105,23 +105,65 @@ export function decorateSectionTabs(doc, spec) {
   let bar = host.querySelector(':scope>.bt-tabs');
   const key = words(doc, 'x', 'y') + current;
   if (bar && bar.dataset.key === key) return;
-  if (!bar) { bar = doc.createElement('div'); bar.className = 'bt-tabs'; bar.setAttribute('role', 'tablist'); host.prepend(bar); }
-  bar.dataset.key = key; bar.setAttribute('aria-label', words(doc, spec.label[0], spec.label[1]));
-  const select = id => { chosenTabs.set(spec.id, id); host.dataset.btTab = id; for (const tab of bar.querySelectorAll('[role=tab]')) { const on = tab.dataset.tab === id; tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1; } };
-  const tabs = spec.tabs.map(([id, label], index) => {
-    const tab = doc.createElement('button'); tab.type = 'button'; tab.className = 'bt-tab'; tab.setAttribute('role', 'tab'); tab.dataset.tab = id;
-    tab.setAttribute('aria-selected', String(id === current)); tab.tabIndex = id === current ? 0 : -1; tab.textContent = words(doc, label[0], label[1]);
-    tab.addEventListener('click', () => select(id));
-    tab.addEventListener('keydown', event => {
-      const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-      if (!step) return;
-      event.preventDefault();
-      const next = (index + step + spec.tabs.length) % spec.tabs.length;
-      select(spec.tabs[next][0]); bar.querySelectorAll('[role=tab]')[next]?.focus();
+  if (!bar) {
+    // Material tabs: arrow keys move between tabs and Enter or Space chooses one, as everywhere else in the app.
+    bar = doc.createElement('md-tabs'); bar.className = 'bt-tabs'; host.prepend(bar);
+    bar.addEventListener('change', () => {
+      const id = spec.tabs[bar.activeTabIndex]?.[0];
+      if (!id) return;
+      chosenTabs.set(spec.id, id); host.dataset.btTab = id; bar.dataset.key = words(doc, 'x', 'y') + id;
     });
+  }
+  bar.dataset.key = key; bar.setAttribute('aria-label', words(doc, spec.label[0], spec.label[1]));
+  bar.replaceChildren(...spec.tabs.map(([id, label]) => {
+    const tab = doc.createElement('md-primary-tab'); tab.className = 'bt-tab'; tab.dataset.tab = id;
+    tab.textContent = words(doc, label[0], label[1]);
+    if (id === current) { tab.setAttribute('active', ''); tab.active = true; }
     return tab;
-  });
-  bar.replaceChildren(...tabs);
+  }));
+}
+
+/**
+ * Page groups. Some tools are drawn on one board with a tab per tool: each tool keeps its own page, address and catalogue
+ * entry, and every page of a group carries the same tab track, so choosing a tab opens that tool's page. Old destinations
+ * therefore keep working unchanged: opening one shows the group with its own tab chosen.
+ */
+export const GROUP_TABS = Object.freeze([
+  {id: 'text', label: ['Text tools', '文字工具'], pages: [['quicktype', ['Type generator', '型別產生器']], ['base64-tools', ['Base64 toolkit', 'Base64 工具']]]},
+  {id: 'media', label: ['Media tools', '媒體工具'], pages: [['drawing', ['Sketch board', '繪圖板']], ['screen-recording', ['Screen recording', '螢幕錄影']]]},
+  {id: 'care', label: ['Care for this PC', '照顧呢部電腦'], pages: [['workflow', ['Documents and downloads', '文件與下載']], ['live-charts', ['Live charts', '即時圖表']], ['status', ['Status', '狀態']], ['dimsum', ['Dim sum', '點心']]]}
+]);
+export function openView(doc, id) { doc.defaultView?.dispatchEvent?.(new (doc.defaultView.CustomEvent || CustomEvent)('mfe:open-view', {detail: {id}})); }
+
+export function decorateGroupTabs(doc, group) {
+  for (const [page] of group.pages) {
+    const view = doc.getElementById?.('view-' + page);
+    if (!view) continue;
+    let bar = view.querySelector(':scope>.bt-group-tabs');
+    const key = words(doc, 'x', 'y');
+    if (bar && bar.dataset.key === key) continue;
+    if (!bar) {
+      bar = doc.createElement('md-tabs'); bar.className = 'bt-group-tabs'; bar.dataset.group = group.id; view.prepend(bar);
+      // Choosing another tab opens that tool's own page; the page it lands on draws the same track with its tab chosen.
+      bar.addEventListener('change', () => { const id = group.pages[bar.activeTabIndex]?.[0]; if (id && id !== page) openView(doc, id); });
+    }
+    bar.dataset.key = key; bar.setAttribute('aria-label', words(doc, group.label[0], group.label[1]));
+    bar.replaceChildren(...group.pages.map(([id, label]) => {
+      const tab = doc.createElement('md-primary-tab'); tab.className = 'bt-group-tab'; tab.dataset.page = id;
+      tab.textContent = words(doc, label[0], label[1]);
+      if (id === page) { tab.setAttribute('active', ''); tab.active = true; tab.setAttribute('aria-current', 'page'); }
+      return tab;
+    }));
+  }
+}
+
+/** Material tab tracks wrap onto a second line instead of running past the edge, so no tab is ever cut off. */
+const TRACK_VIEWS = '#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing';
+export function wrapTabTracks(doc) {
+  for (const tabs of doc.querySelectorAll?.(TRACK_VIEWS.split(',').map(view => view + ' md-tabs').join(',') + ',md-tabs.bt-group-tabs') || []) {
+    const track = tabs.shadowRoot?.querySelector('.tabs');
+    if (track && track.style.flexWrap !== 'wrap') { track.style.flexWrap = 'wrap'; tabs.dataset.btWrapped = 'true'; }
+  }
 }
 
 /** Whether the scene for a state is the one to show: empty means no entries (a lone message line does not count), done means entries exist. */
@@ -139,6 +181,8 @@ export function decorateToolPages({doc = globalThis.document, scenes = TOOL_SCEN
     for (const spec of SIDE_CARDS) decorateSideCard(doc, spec);
     decoratePairScene(doc);
     for (const spec of SECTION_TABS) decorateSectionTabs(doc, spec);
+    for (const group of GROUP_TABS) decorateGroupTabs(doc, group);
+    wrapTabTracks(doc);
     for (const [selector, kind, tone, state] of scenes) {
       for (const target of doc.querySelectorAll(selector)) {
         if (target.hidden || target.classList?.contains('bt-scene')) continue;

@@ -10,6 +10,7 @@
   --bt-card:var(--m3-surface-container,#1e2220);--bt-card-high:var(--m3-surface-high,#282c2a);--bt-line:var(--m3-outline-variant,#404944);
   --bt-spring:var(--motion-hover-easing,cubic-bezier(.34,1.56,.64,1));--bt-fast:var(--motion-hover-duration,150ms);
   --bt-card-radius:28px;--bt-radius:20px;
+  --bt-warn-bg:color-mix(in oklab,#c98a00 55%,#000);--bt-warn-on:#ffe3a3;
   /* Material web buttons read their shape from these properties; the radius itself moves on hover and press. */
   --md-filled-button-container-shape:var(--bt-radius);--md-outlined-button-container-shape:var(--bt-radius);--md-filled-tonal-button-container-shape:var(--bt-radius);--md-text-button-container-shape:var(--bt-radius);
   --md-filled-field-container-shape:16px;--md-outlined-field-container-shape:16px;
@@ -151,12 +152,8 @@
 
 /* ---------- section tabs (Virtual disks, Server preparation): one pill track, the parts stay in the page ---------- */
 :is(#view-virtual-disks,#view-server-manager){
-  .bt-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:4px;border-radius:28px;background:var(--bt-card);min-width:0}
-  .bt-tab{font:inherit;font-weight:600;min-height:44px;padding:0 20px;border:0;border-radius:var(--bt-tab-radius);background:transparent;color:var(--m3-on-surface);cursor:pointer;max-width:100%;overflow-wrap:anywhere;transition:border-radius var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear,transform var(--bt-fast) var(--bt-spring)}
-  .bt-tab:hover{border-radius:14px;background:color-mix(in srgb,var(--m3-primary) 10%,transparent)}
-  .bt-tab:active{border-radius:10px;transform:scale(.96)}
-  .bt-tab[aria-selected=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
-  .bt-tab:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+  /* the section track uses the page's Material tab look (pill track, shaped active tab) from the rules above */
+  md-tabs.bt-tabs{max-width:100%}
 }
 #view-virtual-disks{
   .studio-suite>.bt-tabs{order:-1}
@@ -170,13 +167,10 @@
   [data-bt-tab=attached] .studio-col:nth-child(1)>fieldset{display:none}
 }
 #view-server-manager{
-  [data-bt-tab=servers] :is(.server-targets-form,.world-generator){display:none}
+  [data-bt-tab=servers] :is(mfe-server-preparation,.server-targets-form,.world-generator,.server-targets>:is(h2,p:not([role=status]))){display:none}
   [data-bt-tab=create] :is(mfe-server-preparation,.server-list,.world-generator){display:none}
   [data-bt-tab=world] :is(mfe-server-preparation,.server-targets){display:none}
 }
-:is(#view-virtual-disks,#view-server-manager) .bt-tab{--bt-tab-radius:22px}
-:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .bt-tab{transition:none!important}
-@media (prefers-reduced-motion:reduce){.bt-tab{transition:none!important}}
 
 /* ---------- narrow windows: one column, nothing wider than the window ---------- */
 :root[data-max839] :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(.studio-col,.server-targets-form,.server-list,.studio-fieldset,fieldset,[role=tabpanel],.ollama-runtime,.ollama-detail,.browser-pairing-display){padding:12px 14px;border-radius:24px}
@@ -203,7 +197,6 @@
 
 /* ---------- Virtual disks: a route notice, tool chips, the attached table with a Detach column, a Detach tab ---------- */
 #view-virtual-disks{
-  --bt-warn-bg:color-mix(in oklab,#c98a00 55%,#000);--bt-warn-on:#ffe3a3;
   /* the header above names the page, so the page's own heading stays for screen readers only */
   .studio-suite>h2{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .studio-col:nth-child(1)>.vd-attached{order:-1}
@@ -242,7 +235,7 @@
   .vd-detach-item:hover{border-radius:12px}
   .vd-detach-copy{display:grid;gap:2px;min-width:0;flex:1 1 200px}
 }
-:root[data-theme=light] #view-virtual-disks{--bt-warn-bg:#ffdf9a;--bt-warn-on:#3d2c00}
+:root[data-theme=light] :is(#view-virtual-disks,#view-server-manager,#view-ollama){--bt-warn-bg:#ffdf9a;--bt-warn-on:#3d2c00}
 /* narrow windows: the table turns into one card per disk, every value keeps a label */
 :root[data-max560] #view-virtual-disks{
   .vd-library table,.vd-library tbody,.vd-library tr,.vd-library td{display:block;inline-size:auto}
@@ -255,3 +248,126 @@
 }
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #view-virtual-disks :is(.vd-chip,.vd-detach-item,.vd-library tr){transition:none!important}
 @media (prefers-reduced-motion:reduce){#view-virtual-disks :is(.vd-chip,.vd-detach-item,.vd-library tr){transition:none!important}}
+
+/* ---------- Server preparation: one row per server with its state chip and actions, a target filter ---------- */
+#view-server-manager{
+  .server-list{display:grid;gap:10px}
+  .server-target-filter{display:flex;flex-wrap:wrap;gap:8px}
+  .server-target-option{font:inherit;font-weight:600;min-height:40px;padding:0 16px;border:0;border-radius:var(--bt-tab-radius);background:var(--bt-card);color:var(--m3-on-surface);cursor:pointer;transition:border-radius var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear,transform var(--bt-fast) var(--bt-spring)}
+  .server-target-option:hover{border-radius:12px;background:color-mix(in srgb,var(--m3-primary) 10%,var(--bt-card))}
+  .server-target-option:active{transform:scale(.96)}
+  .server-target-option[aria-checked=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+  .server-target-option:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+  .server-card{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:8px;align-items:center;padding:12px 16px;border-radius:22px;background:var(--bt-card);border:0;transition:border-radius var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear}
+  .server-card:hover{border-radius:16px}
+  .server-card::before{content:'';grid-row:1;grid-column:1;inline-size:36px;block-size:36px;border-radius:12px;background:linear-gradient(var(--m3-on-secondary-container) 0 0) 50% 38%/16px 2px no-repeat,linear-gradient(var(--m3-on-secondary-container) 0 0) 50% 62%/16px 2px no-repeat,var(--m3-secondary-container)}
+  .server-card>*{grid-column:2}
+  .server-card-head{grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+  .server-card-title{flex:1 1 180px;min-width:0;display:grid;gap:0}
+  .server-card-title h3{overflow-wrap:anywhere}
+  .server-card-sub{font-size:.85em}
+  .server-card-actions{display:flex;flex-wrap:wrap;gap:6px}
+  .server-card-actions>*{--md-outlined-button-container-height:36px;--md-filled-button-container-height:36px;--md-text-button-container-height:36px;--md-outlined-button-leading-space:14px;--md-outlined-button-trailing-space:14px;--md-filled-button-leading-space:14px;--md-filled-button-trailing-space:14px;min-height:36px}
+  .server-state-chip:is([data-state=running],[data-state=stopped],[data-state=prepared],[data-state=preparing],[data-state=starting],[data-state=stopping],[data-state=failed]):not([data-kind]){text-transform:capitalize}
+  .server-card-panel{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));column-gap:16px}
+  .server-card-panel>:is(pre,h4,[role=alert],.server-setting-row,.server-form-grid,.server-plugin-row,md-text-button,md-outlined-button,md-filled-button){grid-column:1/-1}
+  .server-card-panel>p{margin:0;font-size:.92em}
+  .server-state-chip{border:0;border-radius:10px;font-weight:700;font-size:.85em;min-height:26px}
+  .server-state-chip[data-state=failed]{background:var(--bt-warn-bg);color:var(--bt-warn-on)}
+  .server-state-chip[data-state=pending]{background:var(--bt-card-high)}
+  .server-card md-tabs{padding:2px}
+  .server-card-panel{display:grid;gap:6px;padding:10px 14px;border-radius:18px;background:var(--bt-card-high)}
+}
+:root[data-max560] #view-server-manager .server-card{grid-template-columns:minmax(0,1fr);padding:12px}
+:root[data-max560] #view-server-manager .server-card::before{display:none}
+:root[data-max560] #view-server-manager .server-card>*{grid-column:1}
+:root[data-max560] #view-server-manager .server-card-actions>*{flex:1 1 auto}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #view-server-manager :is(.server-card,.server-target-option){transition:none!important}
+@media (prefers-reduced-motion:reduce){#view-server-manager :is(.server-card,.server-target-option){transition:none!important}}
+
+/* ---------- Local models: model rows with Ready and Running chips, a wavy pull progress, a Get a model side card ---------- */
+#view-ollama{
+  .ollama-suite{grid-template-columns:minmax(0,1fr) minmax(240px,340px);align-items:start}
+  .ollama-suite>:not(.ollama-side){grid-column:1}
+  .ollama-suite>.ollama-side{grid-column:2;grid-row:1/span 4;box-sizing:border-box;display:grid;gap:12px;align-content:start;padding:16px 20px;border-radius:var(--bt-card-radius);background:var(--bt-card);animation:bt-rise var(--motion-card-duration,420ms) var(--motion-card-easing,cubic-bezier(.05,.7,.1,1)) calc(var(--motion-card-delay,0ms) + 2*var(--motion-card-stagger,50ms)) both}
+  .ollama-side h3{display:flex;align-items:center;gap:12px}
+  .ollama-side h3::before{content:'';flex:none;inline-size:40px;block-size:40px;border-radius:50%;background:linear-gradient(var(--m3-on-secondary-container) 0 0) 50% 40%/2px 12px no-repeat,linear-gradient(var(--m3-on-secondary-container) 0 0) 50% 66%/14px 2px no-repeat,var(--m3-secondary-container)}
+  .ollama-side-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0}
+  .ollama-side-facts dt{color:var(--m3-on-surface-variant)}
+  .ollama-side-facts dd{margin:0;text-align:end;color:var(--m3-on-surface);overflow-wrap:anywhere}
+  .ollama-list{max-height:none}
+  /* once a runtime answers, the models come first and the runtime controls follow them */
+  .ollama-suite:is([data-runtime=healthy],[data-runtime=stopped]) [role=tabpanel] .ollama-runtime{order:5}
+  .ollama-suite:is([data-runtime=healthy],[data-runtime=stopped]) [role=tabpanel]>:is(pre,md-outlined-button:last-child){order:6}
+  .ollama-model-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'name chip acts' 'facts chip acts';align-items:center;column-gap:12px;padding:6px 10px 6px 4px;border-radius:18px;background:var(--bt-card-high);transition:border-radius var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear}
+  .ollama-model-row:hover{border-radius:12px;background:color-mix(in srgb,var(--m3-primary) 8%,var(--bt-card-high))}
+  .ollama-model-row>.ollama-model{grid-area:name;justify-self:start;inline-size:auto;font-weight:700;border:0}
+  .ollama-model-facts{grid-area:facts;padding-inline-start:16px;font-size:.85em;color:var(--m3-on-surface-variant)}
+  .ollama-chip{grid-area:chip;display:inline-flex;align-items:center;min-height:26px;padding:0 12px;border-radius:10px;font-size:.85em;font-weight:700;background:var(--bt-card);color:var(--m3-on-surface-variant)}
+  .ollama-chip[data-state=ready]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+  .ollama-chip[data-state=running]{background:var(--m3-tertiary-container,#1f4a66);color:var(--m3-on-tertiary-container,#cde5ff)}
+  .ollama-model-actions{grid-area:acts;display:flex;flex-wrap:wrap;gap:6px;justify-content:end}
+  .ollama-cart>.ollama-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;background:var(--bt-card-high);border-radius:18px}
+  .ollama-cart>.ollama-row>:is(progress,md-linear-progress){position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+  .ollama-wave{grid-column:1;display:block;position:relative;block-size:10px;border-radius:5px;background:linear-gradient(var(--bt-line) 0 0) 0 50%/100% 3px no-repeat}
+  .ollama-wave-fill{position:absolute;inset:0 auto 0 0;inline-size:calc(var(--fill,0)*100%);background:var(--m3-primary);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 5Q5 0 10 5T20 5' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") 0 50%/20px 10px repeat-x;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 5Q5 0 10 5T20 5' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") 0 50%/20px 10px repeat-x;
+    animation:bt-wave var(--motion-progress-duration,1200ms) linear infinite;transition:inline-size var(--motion-chart-duration,500ms) var(--motion-chart-easing,cubic-bezier(.05,.7,.1,1))}
+  .ollama-wave:not([data-state=pulling]) .ollama-wave-fill{animation:none}
+}
+@keyframes bt-wave{to{-webkit-mask-position:20px 50%;mask-position:20px 50%}}
+:root[data-max839] #view-ollama .ollama-suite{grid-template-columns:minmax(0,1fr)}
+:root[data-max839] #view-ollama .ollama-suite>.ollama-side{grid-column:1;grid-row:auto}
+:root[data-max560] #view-ollama .ollama-model-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'name chip' 'facts facts' 'acts acts'}
+:root[data-max560] #view-ollama .ollama-model-actions{justify-content:start}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #view-ollama :is(.ollama-wave-fill,.ollama-side,.ollama-model-row){animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){#view-ollama :is(.ollama-wave-fill,.ollama-side,.ollama-model-row){animation:none!important;transition:none!important}}
+
+/* ---------- page groups (Text tools, Media tools, Care for this PC): one tab per tool, each tab is its tool's page ---------- */
+md-tabs.bt-group-tabs{--bt-tab-radius:22px;--md-primary-tab-container-color:transparent;--md-primary-tab-active-indicator-height:0;--md-primary-tab-container-height:44px;--md-primary-tab-label-text-weight:600;--md-divider-thickness:0;
+  display:block;box-sizing:border-box;inline-size:fit-content;max-inline-size:100%;margin:0 0 16px;padding:4px;border-radius:28px;background:var(--m3-surface-container,#1e2220);animation:bt-rise var(--motion-tab-duration,300ms) var(--motion-tab-easing,cubic-bezier(.2,0,0,1)) both}
+md-tabs.bt-group-tabs md-primary-tab{--md-primary-tab-container-shape:var(--bt-tab-radius);min-width:max-content;flex:1 1 auto;transition:--bt-tab-radius var(--motion-hover-duration,150ms) var(--motion-hover-easing,cubic-bezier(.34,1.56,.64,1))}
+md-tabs.bt-group-tabs md-primary-tab:hover{--bt-tab-radius:14px}
+md-tabs.bt-group-tabs md-primary-tab:active{--bt-tab-radius:10px}
+md-tabs.bt-group-tabs md-primary-tab[active]{--md-primary-tab-container-color:var(--m3-primary-container,#00513a);--md-primary-tab-active-label-text-color:var(--m3-on-primary-container,#aaf2cb);--md-primary-tab-active-focus-label-text-color:var(--m3-on-primary-container,#aaf2cb);--md-primary-tab-active-hover-label-text-color:var(--m3-on-primary-container,#aaf2cb);--md-primary-tab-active-pressed-label-text-color:var(--m3-on-primary-container,#aaf2cb)}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) md-tabs.bt-group-tabs,:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) md-tabs.bt-group-tabs md-primary-tab{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){md-tabs.bt-group-tabs,md-tabs.bt-group-tabs md-primary-tab{animation:none!important;transition:none!important}}
+/* wrapped Material tab tracks: every tab keeps its full label */
+:is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) md-tabs[data-bt-wrapped=true] md-primary-tab{flex:1 1 auto}
+
+/* ---------- the page header already names these pages, so their own repeated heading stays for screen readers only ---------- */
+:is(#view-quicktype .studio-suite,#view-base64-tools .toolbox-view,#view-drawing .toolbox-view,#view-screen-recording .toolbox-view,#view-live-charts .toolbox-view,#view-status .feature-content)>h2:first-child{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- Sketch board: the tools in a column on the left, the canvas on the right, export under the canvas ---------- */
+#view-drawing .toolbox-view{grid-template-columns:minmax(200px,230px) minmax(0,1fr);column-gap:16px;align-items:start;
+  >:is(h2,.toolbox-note,.toolbox-status){grid-column:1/-1}
+  >[role=radiogroup]{grid-column:1;grid-row:3;align-self:start;display:grid;gap:4px;padding:8px;border-radius:var(--bt-card-radius);background:var(--bt-card)}
+  >[role=radiogroup]>.toolbox-button{justify-content:start;border:0;min-height:40px;background:transparent}
+  >[role=radiogroup]>.toolbox-button[aria-checked=true]{background:var(--m3-primary-container,#00513a);color:var(--m3-on-primary-container,#aaf2cb)}
+  >.toolbox-row:not([role]):nth-of-type(2){grid-column:1;grid-row:4/span 2;align-self:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;border-radius:var(--bt-card-radius);background:var(--bt-card)}
+  >.toolbox-row:not([role]):nth-of-type(2)>:is(input[type=range],label,.clearable-field,.toolbox-button){grid-column:1/-1}
+  >.toolbox-row:not([role]):nth-of-type(2)>.toolbox-button{justify-content:start}
+  >.toolbox-canvas{grid-column:2;grid-row:3;align-self:start;inline-size:100%;border-radius:var(--bt-card-radius)}
+  >.toolbox-row:not([role]):last-of-type{grid-column:2;grid-row:4;align-self:start;justify-content:end}
+  >.toolbox-status{grid-row:6}
+}
+:root[data-max839] #view-drawing .toolbox-view{grid-template-columns:minmax(0,1fr)}
+:root[data-max839] #view-drawing .toolbox-view>*{grid-column:1!important;grid-row:auto!important}
+:root[data-max839] #view-drawing .toolbox-view>[role=radiogroup]{display:flex;flex-wrap:wrap}
+:root[data-max839] #view-drawing .toolbox-view>.toolbox-row:not([role]):nth-of-type(2){display:flex;flex-wrap:wrap}
+
+/* ---------- Care for this PC: documents and downloads, live charts, status and dim sum on living vault cards ---------- */
+:is(#view-workflow,#view-live-charts,#view-status,#view-dimsum){
+  --bt-card:var(--m3-surface-container,#1e2220);--bt-card-high:var(--m3-surface-high,#282c2a);--bt-card-radius:28px;
+  .feature-content{display:grid;gap:16px;align-content:start;min-width:0}
+}
+:is(#view-workflow .workflow-tools,#view-workflow .mfe-publication,#view-live-charts .toolbox-view,#view-status .feature-content,#view-dimsum .dimsum-browser){box-sizing:border-box;display:grid;gap:12px;align-content:start;padding:16px 20px;border-radius:var(--bt-card-radius,28px);background:var(--bt-card,var(--m3-surface-container));min-width:0;animation:bt-rise var(--motion-card-duration,420ms) var(--motion-card-easing,cubic-bezier(.05,.7,.1,1)) both}
+#view-workflow .workflow-tools>h2,#view-dimsum .feature-content>h2{display:flex;align-items:center;gap:12px;font-size:calc(18px*var(--mfe-text-scale,1))}
+#view-workflow .workflow-tools>h2::before,#view-dimsum .feature-content>h2::before{content:'';flex:none;inline-size:40px;block-size:40px;border-radius:50%;background:linear-gradient(var(--m3-on-secondary-container) 0 0) 50% 46%/16px 10px no-repeat,var(--m3-secondary-container)}
+#view-workflow :is(.workflow-choice,details,.workflow-filter){padding:10px 14px;border-radius:20px;background:var(--bt-card-high,var(--m3-surface-high));transition:border-radius var(--motion-hover-duration,150ms) var(--motion-hover-easing,cubic-bezier(.34,1.56,.64,1))}
+#view-workflow :is(.workflow-choice,details,.workflow-filter):hover{border-radius:14px}
+#view-workflow .row,#view-dimsum .dimsum-actions{display:flex;flex-wrap:wrap;gap:8px}
+#view-status .feature-content>md-text-button{justify-self:start}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#view-workflow,#view-live-charts,#view-status,#view-dimsum) *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){:is(#view-workflow,#view-live-charts,#view-status,#view-dimsum) *{animation:none!important;transition:none!important}}

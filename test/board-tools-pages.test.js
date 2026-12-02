@@ -62,3 +62,26 @@ test('virtual disks: the sheet folds the Detach panel to its own tab and turns t
   assert.match(css, /\.vd-routes\[data-tone=warning\]/);
   assert.match(css, /content:attr\(data-label\)/);
 });
+
+test('servers: each card names its target and version, offers Change setting and Install plugin, and a target filter narrows the list', async () => {
+  const {mountServerTargets} = await import('../src/renderer/features/server-manager/targets-panel.js');
+  const {root} = scene();
+  const base = {licenseAccepted: true, port: 25565, memoryMb: 2048, distribution: {integrity: 'sha256'}, extensions: []};
+  const servers = [{...base, serverId: 'a', name: 'Alpha', target: 'local-process', flavor: 'paper', version: '1.21', state: 'running'}, {...base, serverId: 'b', name: 'Beta', target: 'local-container', flavor: 'vanilla', version: '1.20', state: 'stopped'}];
+  const calls = [];
+  const request = async action => { calls.push(action); if (action === 'targets') return {targets: [], servers}; if (action === 'servers') return {servers}; if (action === 'serverSettings') return {descriptors: [], values: {}}; return {}; };
+  const mounted = mountServerTargets(root, {request, getLanguage: () => 'en'});
+  await flush();
+  assert.match(root.textContent, /Local process · paper 1\.21/);
+  const vanillaPlugin = buttons(root, 'Install plugin').find(node => node.closest?.('article')?.textContent.includes('Beta')) ?? buttons(root, 'Install plugin')[1];
+  assert.equal(vanillaPlugin.disabled, true, 'a vanilla server has no plugins');
+  await buttons(root, 'Change setting')[0].click();
+  await flush();
+  assert.ok(calls.includes('serverSettings'), 'Change setting opens the Settings tab and loads it');
+  const options = root.querySelectorAll('button').filter(node => node.className === 'server-target-option');
+  assert.deepEqual(options.map(node => node.textContent), ['All targets', 'Local process', 'Local container']);
+  await options[2].click();
+  await flush();
+  assert.equal(root.querySelectorAll('article').length, 1);
+  mounted.destroy();
+});

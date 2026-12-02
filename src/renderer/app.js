@@ -777,7 +777,7 @@ listen('lock-button','click',async () => { const result=await run('Locking drive
 listen('share-button','click',() => void openShare('share'));
 window.addEventListener('mfe:open-shared-files',() => void openShare('list'));
 window.addEventListener('mfe:open-file-hosting',event => void openFileHosting(event.detail?.mode || 'manage', event.detail || {}));
-window.addEventListener('mfe:open-view',event => { const id=event.detail?.id; if(!foundation||typeof id!=='string'||!canonicalViewLabels[id])return; foundation.model.openTab({id,label:canonicalViewLabels[id]}); foundation.shell.activate(id); });
+window.addEventListener('mfe:open-view',event => { const id=event.detail?.id; const label=typeof id==='string'?canonicalViewLabels[id]||featureRoots.get(id)?.getAttribute('aria-label'):null; if(!foundation||!label)return; foundation.model.openTab({id,label}); foundation.shell.activate(id); });
 window.addEventListener('mfe:open-split-storage',() => { if(!foundation)return; foundation.model.openTab({id:'split-storage',label:canonicalViewLabels['split-storage']}); foundation.shell.activate('split-storage'); });
 window.addEventListener('mfe:open-cloud-backup',() => { if(!foundation)return; const title=canonicalViewLabels.storage||'Docker Hub storage'; foundation.model.openTab({id:'storage',label:title}); foundation.shell.activate('storage'); requestAnimationFrame(()=>featureMounts.get('storage')?.focusBackup?.(false)); });
 listen('mount-button','click',() => run('Mounting drive…',() => api.mount({driveLetter:state.driveLetter || state.defaults?.driveLetter,...(normalizeDriveName(state.driveName) ? {driveName:normalizeDriveName(state.driveName)} : {})}),'Drive unlocked.'));

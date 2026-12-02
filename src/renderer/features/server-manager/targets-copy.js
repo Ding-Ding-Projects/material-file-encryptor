@@ -16,6 +16,7 @@ export const TARGETS_COPY = Object.freeze({
   'The server manager could not be reached.': '連接唔到伺服器管理員。', 'The action was not completed.': '操作未完成。',
   'Enter a valid port between 1024 and 65535.': '請輸入 1024 至 65535 之間嘅連接埠。', 'Choose a flavor and load its versions first.': '請先揀伺服器類型並載入版本。',
   'preparing': '準備中', 'prepared': '已準備', 'starting': '啟動中', 'running': '運行中', 'stopping': '停止中', 'stopped': '已停止', 'failed': '失敗',
+  'Change setting': '更改設定', 'Install plugin': '安裝插件', 'All targets': '所有目標', 'Show servers on': '顯示邊個目標嘅伺服器',
   'Start': '啟動', 'Stop': '停止', 'Restart': '重新啟動', 'Cancel': '取消', 'Refresh state': '更新狀態',
   'Accept server license': '接受伺服器授權', 'License accepted': '已接受授權', 'License not accepted': '未接受授權',
   'Overview': '概覽', 'Logs': '日誌', 'Settings': '設定', 'Plugins and mods': '插件同模組',
