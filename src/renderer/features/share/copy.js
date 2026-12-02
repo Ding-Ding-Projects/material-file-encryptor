@@ -3,6 +3,8 @@ export const SHARE_COPY = {
   shareTitle: ['Share via Docker Hub', '經 Docker Hub 分享'],
   receiveTitle: ['Receive a shared file', '接收分享嘅檔案'],
   listTitle: ['Shared files', '已分享嘅檔案'],
+  tabShared: ['Shared files', '已分享嘅檔案'], tabShare: ['Share a file', '分享檔案'], tabReceive: ['Receive', '接收'], tabLabel: ['Shared files sections', '分享檔案分頁'],
+  tabNoFile: ['Pick a file in an open drive, then choose Share to send it. Nothing is shared from here until you do.', '請喺已開啟嘅磁碟揀一個檔案，再按「分享」。喺你揀之前，呢度唔會分享任何嘢。'],
   webLink: ['Web link…', '網頁連結…'],
   close: ['Close', '關閉'],
   cancel: ['Cancel', '取消'],

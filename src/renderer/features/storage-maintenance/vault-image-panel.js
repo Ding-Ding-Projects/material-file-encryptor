@@ -1,4 +1,5 @@
 import { SurfaceElement, element, localized, register } from '../../../shared/surface/registry.js';
+import {BACKUP_ADVANCED_LOOK} from './backup-advanced-look.js';
 import { plainErrorMessage } from '../../../shared/ipc-error.js';
 import { VAULT_IMAGE_COPY } from './vault-image-copy.js';
 import { canPrepareVaultImage, vaultImageActions, vaultImagePreview, vaultImageSource, vaultImageTarget } from './vault-image-model.js';
@@ -11,7 +12,7 @@ export class VaultImagePanel extends SurfaceElement {
     super();
     this.services = {}; this.getVaultState = () => null; this.translateText = value => value;
     this.sessions = new Map(); this.sessionId = null; this.vaultState = null; this.disposed = false;
-    this.style('section{border-top:1px solid var(--md-sys-color-outline-variant);margin-top:24px;padding-top:16px}h2,h3,p,dt,dd{overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 16px}.metrics dt,.metrics dd{margin:0}.actions{display:flex;gap:12px;flex-wrap:wrap}.preview{padding:16px;background:var(--md-sys-color-surface-container-low);border-radius:12px}.error{color:var(--md-sys-color-error)}');
+    this.style('section{border-top:1px solid var(--md-sys-color-outline-variant);margin-top:24px;padding-top:16px}h2,h3,p,dt,dd{overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 16px}.metrics dt,.metrics dd{margin:0}.actions{display:flex;gap:12px;flex-wrap:wrap}.preview{padding:16px;background:var(--md-sys-color-surface-container-low);border-radius:12px}.error{color:var(--md-sys-color-error)}'+BACKUP_ADVANCED_LOOK);
     this.heading = element('h2'); this.introduction = element('p'); this.prerequisites = element('p'); this.storageOnly = element('p');
     this.target = element('input', { type: 'text', value: '', autocomplete: 'off', spellcheck: false });
     this.target.addEventListener('input', () => { const current = this.current(); if (current && !current.pending) current.target = this.target.value; });
