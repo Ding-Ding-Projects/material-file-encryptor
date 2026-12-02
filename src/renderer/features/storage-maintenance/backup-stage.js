@@ -13,7 +13,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const ARC = 'M96 170Q300 -20 504 170';
 const PARTS = [['M-9 -9h18v18h-18z', 'sq'], ['M0 -11L11 8H-11z', 'tri'], ['M-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0', 'dot'], ['M0 -10L3 -3L10 -3L4.5 2L6.5 9L0 5L-6.5 9L-4.5 2L-10 -3L-3 -3z', 'star']];
 const STEP_TITLES = { uploading: 'runningUploading', verifying: 'runningVerifying', packing: 'runningPreparing', preparing: 'runningPreparing', discovering: 'runningDiscovering', applying: 'runningApplying', 'waiting-drive': 'runningWaiting', downloading: 'runningReading', restoring: 'runningReading' };
-const EMPTY_KEYS = { 'signed-out': 'emptySignedOut', notice: 'emptyNotice', off: 'emptyOff', nothing: 'emptyNothing' };
+const EMPTY_KEYS = { 'signed-out': 'emptySignedOut', notice: 'emptyNotice', off: 'emptyOff', nothing: 'emptyNothing', unreadable: 'emptyUnreadable' };
 const svgNode = (doc, tag, attrs = {}) => { const node = doc.createElementNS(NS, tag); for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value)); return node; };
 const setStyle = (node, name, value) => { try { node.style?.setProperty?.(name, value); } catch { /* a document without CSSOM */ } };
 const lobe = (cx, cy, r, lobes, depth = 0.08, steps = 64) => `M${Array.from({ length: steps }, (_unused, i) => { const a = i / steps * Math.PI * 2, k = r * (1 + depth * Math.cos(lobes * a)); return `${Math.round((cx + k * Math.cos(a)) * 10) / 10} ${Math.round((cy + k * Math.sin(a)) * 10) / 10}`; }).join('L')}Z`;

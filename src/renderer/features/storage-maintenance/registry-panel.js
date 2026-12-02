@@ -7,13 +7,19 @@ import { progressView, formatBytes, formatCount, formatDuration, formatTimestamp
 import './backup-all-panel.js';
 
 const entry = () => ({ draft: registryDraft(), edited: false, status: null, snapshots: null, selected: '', restoredDestination: '', pending: null, cancelling: false, generation: 0, message: '', error: '' });
+// As the Advanced backup board draws it: sign-in and destination as two cards side by side, one column when narrow.
+const REGISTRY_CARDS = `.tab-group[data-tab=signin]:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
+.registry-signin,.registry-destination{background:var(--md-sys-color-surface-container-high)}
+.registry-destination{display:grid;gap:10px;padding:16px 18px;border-radius:28px}
+.registry-destination>h3{margin:0}
+.registry-destination>p{margin:0;color:var(--md-sys-color-on-surface-variant)}`;
 const transfer = kind => ['syncing', 'restoring'].includes(kind);
 
 export class RegistryStoragePanel extends SurfaceElement {
   constructor() {
     super();
     this.services = {}; this.sessions = new Map(); this.getVaultState = () => null; this.translateText = value => value; this.disposed = false; this.pollTimer = null; this.polling = false;
-    this.style('md-outlined-select[data-select-search-composition="adjacent"]:has(+md-icon-button[data-choice-search]){width:calc(100% - 64px);vertical-align:middle}md-icon-button[data-choice-search]{vertical-align:middle;margin-inline:8px 0}section{border-top:1px solid var(--md-sys-color-outline-variant);padding-top:16px;margin-top:24px}h2,h3,p,dt,dd{overflow-wrap:anywhere}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.field{display:grid;gap:8px;min-width:0}md-outlined-select{width:100%;min-width:0;max-width:100%}.toggle{display:flex;align-items:center;gap:8px;min-height:44px}.toggle span{overflow-wrap:anywhere}.actions,.days{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}fieldset{min-width:0;border:1px solid var(--md-sys-color-outline-variant);border-radius:12px}.metrics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 16px}.metrics dt,.metrics dd{margin:0}.registry-signin{min-width:0}.registry-login-code{display:grid;gap:8px;min-width:0}.registry-login-code a{overflow-wrap:anywhere;min-height:44px;display:flex;align-items:center}.registry-login-code output{font-size:1.25rem;letter-spacing:.08em;padding:12px;border:1px solid var(--md-sys-color-outline-variant);border-radius:8px}.error{color:var(--md-sys-color-error)}'+BACKUP_ADVANCED_LOOK);
+    this.style('md-outlined-select[data-select-search-composition="adjacent"]:has(+md-icon-button[data-choice-search]){width:calc(100% - 64px);vertical-align:middle}md-icon-button[data-choice-search]{vertical-align:middle;margin-inline:8px 0}section{border-top:1px solid var(--md-sys-color-outline-variant);padding-top:16px;margin-top:24px}h2,h3,p,dt,dd{overflow-wrap:anywhere}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.field{display:grid;gap:8px;min-width:0}md-outlined-select{width:100%;min-width:0;max-width:100%}.toggle{display:flex;align-items:center;gap:8px;min-height:44px}.toggle span{overflow-wrap:anywhere}.actions,.days{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}fieldset{min-width:0;border:1px solid var(--md-sys-color-outline-variant);border-radius:12px}.metrics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 16px}.metrics dt,.metrics dd{margin:0}.registry-signin{min-width:0}.registry-login-code{display:grid;gap:8px;min-width:0}.registry-login-code a{overflow-wrap:anywhere;min-height:44px;display:flex;align-items:center}.registry-login-code output{font-size:1.25rem;letter-spacing:.08em;padding:12px;border:1px solid var(--md-sys-color-outline-variant);border-radius:8px}.error{color:var(--md-sys-color-error)}'+BACKUP_ADVANCED_LOOK+REGISTRY_CARDS);
     this.copyNodes = {}; this.fields = {}; this.labels = {}; this.options = {}; this.buttons = {};
     this.loginPanel=new RegistryLoginPanel({translate:key=>this.t(key),onSignedIn:()=>{if(!this.disposed)void this.refresh();}});
     this.backupPanel=element('mfe-backup-all-panel');this.loginPanel.onChooseDrives=()=>this.backupPanel.focusStart(false);
@@ -59,7 +65,7 @@ export class RegistryStoragePanel extends SurfaceElement {
     for (const key of ['digest', 'vaultId', 'deviceId', 'parents', 'fileCount']) { const label = element('dt'), value = element('dd'); this.rows[key] = { label, value }; this.revisionDetails.append(label, value); }
     const group = (name, children) => element('div', { class: 'tab-group', 'data-tab': name }, children);
     this.groups = {
-      signin: group('signin', [this.loginPanel.root, copy('destination', 'h3'), field('repository'), field('visibility', 'text', ['public', 'private']), this.visibilityNote, copy('destinationNote'), copy('destinationVerificationNote'), copy('snapshotNote'), copy('sourceRequired')]),
+      signin: group('signin', [this.loginPanel.root, element('div', { class: 'registry-destination' }, [copy('destination', 'h3'), field('repository'), field('visibility', 'text', ['public', 'private']), this.visibilityNote, copy('destinationNote'), copy('destinationVerificationNote'), copy('snapshotNote'), copy('sourceRequired')])]),
       schedule: group('schedule', [copy('schedule', 'h3'), field('enabled', 'checkbox'), field('mode', 'text', ['interval', 'calendar']), this.interval, this.calendar,
         element('div', { class: 'fields' }, [field('missed', 'text', ['run-once', 'skip']), field('retryMinutes', 'number')]), field('background', 'checkbox'), copy('backgroundNote'),
         element('div', { class: 'actions' }, [button('save')])]),

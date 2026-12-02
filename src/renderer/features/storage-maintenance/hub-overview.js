@@ -191,7 +191,7 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
   }
   function renderStrip() {
     const can = name => typeof services[name] === 'function';
-    stage.update(backupStage(status, now()), {
+    stage.update(backupStage(status, now(), {readFailed: failed}), {
       language: getLanguage(), when: iso => when(iso), bytesText, formatDuration,
       actions: {
         cancel: can('cancelRegistryStorage') ? () => void act(() => services.cancelRegistryStorage(), null) : null,
@@ -203,7 +203,7 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
     belowHost.replaceChildren();
   }
   function renderSummary() {
-    const line = summary(status, now());
+    const line = summary(status, now(), {readFailed: failed});
     const lineText = line.key === 'Backed up {ago}' ? L(line.key, {ago: L(line.ago.key, {count: line.ago.count})}) : line.key === 'Backing up… {percent}%' ? (line.percent === null ? L('Backing up…') : L(line.key, {percent: line.percent})) : L(line.key);
     const parts = [el('strong', {class: 'summary-state', text: lineText})];
     if (status?.signedIn && !status.noticeRequired && status.settings.enabled) parts.push(el('span', {class: 'muted', text: L('changes back up {delay} after a drive goes idle', {delay: delayText(status.settings.idleDelaySeconds)})}));

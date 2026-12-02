@@ -143,3 +143,10 @@ test('the empty views never promise an action the page lacks, and done offers Re
   assert.deepEqual(find(stage, n => n.localName === 'button'), []);
   assert.equal(find(stage, n => n.className === 'stage-text')[0].textContent, 'Work was backed up 2 min ago.');
 });
+
+test('a status read that failed says so instead of reading the drive list forever', () => {
+  assert.equal(backupStage(null, NOW).kind, 'loading', 'still loading before any answer');
+  assert.deepEqual(backupStage(null, NOW, { readFailed: true }), { kind: 'empty', reason: 'unreadable' });
+  assert.ok(STAGE_COPY.emptyUnreadableTitle && STAGE_COPY.emptyUnreadableText, 'the failed read has its own words in both languages');
+  assert.equal(backupStage(status([drive()]), NOW, { readFailed: true }).reason, 'nothing', 'a status that did arrive wins');
+});
