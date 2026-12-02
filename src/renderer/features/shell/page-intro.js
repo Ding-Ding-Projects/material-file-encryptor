@@ -1,6 +1,5 @@
 import {element,localized,text} from '../../../shared/surface/registry.js';
 import {renderDriveArt} from '../../../shared/drive-art.js';
-import {icon} from '../../icons.js';
 
 /**
  * One visible header for every page: what this place is, and one line saying what it is for. Pages used to carry
@@ -18,6 +17,7 @@ export const PAGE_PURPOSE=Object.freeze({
   storage:[['Docker Hub backup','Docker Hub 備份'],['Keep encrypted copies of your drives on Docker Hub.','喺 Docker Hub 保留磁碟嘅加密副本。']],
   'split-storage':[['Split storage','分散存放'],['Spread or mirror encrypted parts across several places.','將加密分段分散或者鏡像到幾個地方。']],
   shared:[['Shared files','已分享檔案'],['Files you have shared and the links they use.','你分享咗嘅檔案同連結。']],
+  'file-hosting':[['File hosting','檔案寄存'],['Turn shared files into web links from a small server you run.','用你自己運行嘅小型伺服器，將分享咗嘅檔案變成網頁連結。']],
   tools:[['Local tools','本機工具'],['Extra tools that work on this PC.','喺呢部電腦運作嘅額外工具。']],
   settings:[['Settings','設定'],['How the app starts, looks, sounds and saves.','程式點樣啟動、顯示、發聲同儲存。']],
   updates:[['Updates','更新'],['The installed version and what is available.','已安裝嘅版本同可用更新。']],
@@ -25,44 +25,30 @@ export const PAGE_PURPOSE=Object.freeze({
   access:[['Local access','本機存取'],['Local locks and profiles. They do not encrypt files.','本機鎖同個人檔案，唔會加密檔案。']],
   help:[['How it works','運作方式'],['What the app does to your files, step by step.','程式點樣處理你嘅檔案，一步一步講。']],
   documentation:[['Documentation','說明文件'],['Every article, searchable and offline.','所有文章，可以搜尋，離線都睇得到。']],
+  'virtual-disks':[['Virtual disks','虛擬磁碟'],['Create, attach, resize and mount VHD, VHDX and ISO files.','建立、連接、調整大小同掛載 VHD、VHDX 同 ISO 檔案。']],
+  'server-manager':[['Server preparation','伺服器準備'],['Game servers and the world generator.','遊戲伺服器同世界產生器。']],
+  ollama:[['Local models','本機模型'],['Use language models that run on this computer.','用喺呢部電腦運行嘅語言模型。']],
+  quicktype:[['Type generator','型別產生器'],['Turn JSON samples or a schema into typed code.','將 JSON 範例或者結構描述變成有型別嘅程式碼。']],
+  'base64-tools':[['Base64 toolkit','Base64 工具'],['Encode and decode text and files, and inspect bytes.','編碼同解碼文字同檔案，再檢視位元組。']],
+  drawing:[['Sketch board','繪圖板'],['Draw and annotate, then export PNG or SVG or save into the unlocked drive.','繪圖同註解，再匯出 PNG 或 SVG，或者儲存到已解鎖嘅磁碟。']],
+  'screen-recording':[['Screen recording','螢幕錄影'],['Record a screen or window to a local file. Nothing is uploaded.','將螢幕或者視窗錄成本機檔案，唔會上載。']],
+  workflow:[['Documents and downloads','文件與下載'],['Choose where documents and downloads are kept.','揀文件同下載放喺邊度。']],
+  'live-charts':[['Live charts','即時圖表'],['Drive space and operation progress as they change.','磁碟空間同操作進度，隨變隨睇。']],
+  status:[['Status','狀態'],['Whether status updates reach the status service.','狀態更新有冇送到狀態服務。']],
+  dimsum:[['Dim sum','點心'],['Browse the dim sum catalogue and keep your own list.','瀏覽點心目錄，整理你自己嘅清單。']],
   changelog:[['What is new','新功能'],['What changed in each version.','每個版本改咗啲乜。']]
 });
 
 export function createPageIntro({doc=globalThis.document}={}){
-  // The open drive's picture sits behind the title; the Drive page also has a clear identity badge.
+  // The open drive's picture sits behind the title; without an open drive the band stays plain.
   const band=element('div',{class:'page-intro-art','aria-hidden':'true'}),drift=()=>element('div',{class:'page-intro-drift','aria-hidden':'true'});
-  const avatar=element('span',{class:'page-intro-drive-avatar',hidden:true,'aria-hidden':'true'});
-  const title=element('h1',{class:'page-intro-title'}),purpose=element('p',{class:'page-intro-purpose'}),slot=element('div',{class:'page-intro-action'});
-  const addLabel=element('span');
-  const add=element('md-filled-button',{class:'page-intro-add-files',hidden:true,onclick:()=>{
-    const source=doc.getElementById?.('import-button');
-    if(current==='drive'&&drive?.canAdd&&source&&!source.disabled)source.click();
-  }},[icon('upload'),addLabel]);
-  add.firstElementChild.slot='icon';
-  const root=element('header',{id:'page-intro',class:'page-intro'},[drift(),drift(),band,avatar,title,purpose,slot,add]);
-  let drive=null,language='en',artKey='',paintedArt=null,paintedIcon=null;
-  const paintDrive=()=>{
-    const visible=current==='drive'&&drive!==null;
-    avatar.hidden=!visible;add.hidden=!visible||drive.locked;add.disabled=!visible||!drive.canAdd;
-    root.toggleAttribute('data-drive-identity',visible);
-    root.toggleAttribute('data-drive-locked',visible&&drive.locked);
-    if(!visible){
-      if(current==='drive'){title.textContent=localized(text(...PAGE_PURPOSE.drive[0]),language);purpose.textContent=localized(text(...PAGE_PURPOSE.drive[1]),language);}
-      return;
-    }
-    if(paintedArt!==artKey||paintedIcon!==drive.icon){
-      paintedArt=artKey;paintedIcon=drive.icon;
-      const picture=drive.icon?element('img',{src:drive.icon,alt:''}):artKey?renderDriveArt(doc,artKey):icon('drive');
-      avatar.replaceChildren(picture);
-    }
-    title.textContent=drive.name||localized(text('Drives','磁碟'),language);
-    purpose.textContent=localized(drive.locked?text('Locked. Unlock it to see what is inside.','已鎖定。解鎖先睇到入面嘅檔案。'):text('Files you can open, add to and organise.','可以開啟、加入同整理檔案。'),language);
-    addLabel.textContent=localized(text('Add files','加入檔案'),language);
-  };
-  const showArt=()=>{artKey=doc.documentElement?.dataset?.driveArt||'';band.replaceChildren(...(artKey?[renderDriveArt(doc,artKey)]:[]));paintDrive();};
-  const showDrive=event=>{drive=event.detail;paintDrive();};
+  // The open drive's own picture also stands beside the title as a large rounded avatar, as the boards draw it.
+  const avatar=element('span',{class:'page-intro-avatar','aria-hidden':'true'});
+  const showArt=()=>{const key=doc.documentElement?.dataset?.driveArt;band.replaceChildren(...(key?[renderDriveArt(doc,key)]:[]));
+    avatar.replaceChildren(...(key?[renderDriveArt(doc,key,{className:'drive-art page-intro-avatar-art',animated:false})]:[]));avatar.hidden=!key;if(root)root.dataset.hasAvatar=String(Boolean(key));};
   doc.addEventListener?.('mfe:drive-identity',showArt);
-  doc.addEventListener?.('mfe:drive-band',showDrive);
+  const title=element('h1',{class:'page-intro-title'}),purpose=element('p',{class:'page-intro-purpose'}),slot=element('div',{class:'page-intro-action'});
+  const root=element('header',{id:'page-intro',class:'page-intro'},[drift(),drift(),band,avatar,title,purpose,slot]);
   // A page may offer its one main action to the header: the control carries data-header-action and is moved here while
   // the page is open (never copied), then handed back. Only one control is claimed per page.
   let current='',moved=null;
@@ -72,13 +58,18 @@ export function createPageIntro({doc=globalThis.document}={}){
     if(node&&!slot.contains(node)){moved={node,page:current,parent:node.parentNode,next:node.nextSibling};slot.append(node);}
     slot.hidden=!slot.firstChild;root.dataset.hasAction=String(!slot.hidden);};
   doc.addEventListener?.('mfe:header-action',claim);
+  // On the Files page the open drive's own name replaces the generic title, with the board's purpose line for its state.
+  let drive={name:'',locked:true},lastLabel='',lastLanguage='en';
+  const render=()=>{const entry=PAGE_PURPOSE[current],named=current==='drive'&&drive.name;
+    title.textContent=named?drive.name:localized(entry?text(...entry[0]):lastLabel||text('Workspace','工作區'),lastLanguage);
+    const named_purpose=drive.locked?text('Locked. Unlock it to see what is inside.','已鎖定，解鎖先睇到入面有乜。'):text('Files you can open, add to and organise.','可以開啟、加入同整理嘅檔案。');
+    purpose.textContent=named?localized(named_purpose,lastLanguage):entry?localized(text(...entry[1]),lastLanguage):'';purpose.hidden=!purpose.textContent;};
+  const hearDrive=event=>{const next={name:String(event?.detail?.name||''),locked:event?.detail?.locked!==false};if(next.name===drive.name&&next.locked===drive.locked)return;drive=next;if(current==='drive')render();};
+  doc.addEventListener?.('mfe:drive-heading',hearDrive);
   slot.hidden=true;
   showArt();
-  return{root,destroy(){doc.removeEventListener?.('mfe:drive-identity',showArt);doc.removeEventListener?.('mfe:drive-band',showDrive);doc.removeEventListener?.('mfe:header-action',claim);release();root.remove();},
+  return{root,destroy(){doc.removeEventListener?.('mfe:drive-identity',showArt);doc.removeEventListener?.('mfe:header-action',claim);doc.removeEventListener?.('mfe:drive-heading',hearDrive);release();root.remove();},
     /** Unknown pages still get their own name; a purpose line is never made up for them. */
-    show(id,label,nextLanguage){language=nextLanguage;const entry=PAGE_PURPOSE[id];
-      title.textContent=localized(entry?text(...entry[0]):label||text('Workspace','工作區'),language);
-      purpose.textContent=entry?localized(text(...entry[1]),language):'';purpose.hidden=!entry;
-      current=id;claim();paintDrive();
+    show(id,label,language){current=id;lastLabel=label;lastLanguage=language;render();claim();
       if(root.dataset.page!==id){root.dataset.page=id;root.classList.remove('is-entering');void root.offsetWidth;root.classList.add('is-entering');}}};
 }

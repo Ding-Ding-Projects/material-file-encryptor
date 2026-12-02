@@ -14,6 +14,7 @@ export const HOME_DASHBOARD_COPY = Object.freeze({
   '{done} of {total} parts': '已處理 {done}／{total} 個分段',
   '{done} of {total} files': '已處理 {done}／{total} 個檔案',
   'Home commands': '首頁指令',
+  'Disk holding the storage': '存放加密資料嘅磁碟',
   'New': '新增',
   'Back up drives': '備份磁碟',
   'Open history': '開啟歷史',
@@ -24,6 +25,8 @@ export const HOME_DASHBOARD_COPY = Object.freeze({
   'Open drive from Docker Hub': '從 Docker Hub 開啟磁碟',
   'Open a drive folder': '開啟磁碟資料夾',
   'Folders': '資料夾',
+  'Open folder': '開啟資料夾',
+  'Choose a folder to open': '揀要開啟嘅資料夾',
   'Drive': '磁碟',
   'Drives': '磁碟',
   'Recovery required': '需要復原',
@@ -50,5 +53,8 @@ export const HOME_DASHBOARD_COPY = Object.freeze({
   'Quick start': '快速開始',
   'Available offline': '可離線使用',
   'History': '歷史',
-  'Encrypted storage': '加密儲存'
+  'Encrypted storage': '加密儲存',
+  'Open files': '開啟檔案',
+  'Locked. Nothing readable is kept on this PC.': '已鎖定，呢部電腦冇保留任何睇得明嘅內容。',
+  '{used} of {total} used on its disk': '所在磁碟已用 {used}，共 {total}'
 });

@@ -19,3 +19,19 @@ export function mountFileHostingDialog(root, options = {}) {
     destroy: () => { dialog.destroy(); dialog.remove(); }
   };
 }
+
+/** Mounts the file hosting instances as a docked page; setting up hosting and making a link work there too. */
+export function mountFileHostingPage(root, options = {}) {
+  const page = document.createElement('mfe-file-hosting-dialog');
+  page.setPage(true);
+  root.append(page);
+  page.configure(options);
+  void page.openManage();
+  return {
+    refresh: () => page.openManage(),
+    setup: () => page.openSetup(),
+    link: (detail = {}) => page.openLink(detail),
+    setLanguage: value => page.setLanguage(value),
+    destroy: () => { page.destroy(); page.remove(); }
+  };
+}

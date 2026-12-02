@@ -8,6 +8,22 @@ New-Item -ItemType Directory -Force $tools | Out-Null
 . (Join-Path $PSScriptRoot 'verified-download.ps1')
 # Runtime tools always resolve to complete pinned portable distributions.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+# Expand-Archive is not used: Windows PowerShell started from PowerShell 7 inherits a module
+# path whose Archive module calls a .NET overload that .NET Framework does not have.
+function Expand-PortableZip([string]$archive, [string]$destination) {
+  New-Item -ItemType Directory -Force $destination | Out-Null
+  $base = [IO.Path]::GetFullPath($destination).TrimEnd('\') + '\'
+  $zip = [IO.Compression.ZipFile]::OpenRead($archive)
+  try {
+    foreach ($entry in $zip.Entries) {
+      $target = [IO.Path]::GetFullPath((Join-Path $base $entry.FullName.Replace('/', '\')))
+      if (!$target.StartsWith($base, [StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe archive entry.' }
+      if ($entry.FullName.EndsWith('/')) { New-Item -ItemType Directory -Force $target | Out-Null; continue }
+      New-Item -ItemType Directory -Force (Split-Path $target -Parent) | Out-Null
+      [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target, $true)
+    }
+  } finally { $zip.Dispose() }
+}
 function Test-PortableTree([string]$archive, [string]$directory) {
   if (!(Test-Path -LiteralPath $directory -PathType Container)) { return $false }
   $zip = [IO.Compression.ZipFile]::OpenRead($archive)
@@ -37,7 +53,7 @@ function Activate-PortableTool([string]$name, $entry) {
   $directory = Join-Path $tools "$name-$($entry.version)"
   if (!(Test-PortableTree $archive $directory)) {
     $stage = $directory + '.stage-' + [Guid]::NewGuid().ToString('N')
-    Expand-Archive -LiteralPath $archive -DestinationPath $stage
+    Expand-PortableZip $archive $stage
     if (!(Test-PortableTree $archive $stage)) { throw "Portable $name extraction validation failed; previous cache retained." }
     if (Test-Path -LiteralPath $directory) { Move-Item -LiteralPath $directory -Destination ($directory + '.previous-' + [Guid]::NewGuid().ToString('N')) }
     Move-Item -LiteralPath $stage -Destination $directory
@@ -78,7 +94,7 @@ $env:MFE_NUGET_EXECUTABLE = $nugetExecutable
 $nodeArchive = Join-Path $tools "node-$($manifest.node.version).zip"
 Get-Verified $manifest.node $nodeArchive
 $node = Join-Path $tools "node-v$($manifest.node.version)-win-x64"
-if (!(Test-Path (Join-Path $node 'node.exe'))) { Write-Host 'Extracting Node.'; Expand-Archive $nodeArchive $tools -Force }
+if (!(Test-Path (Join-Path $node 'node.exe'))) { Write-Host 'Extracting Node.'; Expand-PortableZip $nodeArchive $tools }
 $dotnetArchive = Join-Path $tools "dotnet-$($manifest.dotnet.version).zip"
 Get-Verified $manifest.dotnet $dotnetArchive
 # Build-time native Node modules import VCRUNTIME140.dll. A fresh Windows
@@ -109,7 +125,7 @@ if (!(Test-Path -LiteralPath (Join-Path $env:SystemRoot "System32\$($manifest.vc
   } finally { Remove-Item -LiteralPath $runtimeStage -Recurse -Force -ErrorAction SilentlyContinue }
 }
 $dotnet = Join-Path $tools "dotnet-$($manifest.dotnet.version)"
-if (!(Test-Path (Join-Path $dotnet 'dotnet.exe'))) { Write-Host 'Extracting the .NET SDK.'; Expand-Archive $dotnetArchive $dotnet -Force }
+if (!(Test-Path (Join-Path $dotnet 'dotnet.exe'))) { Write-Host 'Extracting the .NET SDK.'; Expand-PortableZip $dotnetArchive $dotnet }
 $driverFolder = Join-Path $root '.cache\driver'
 New-Item -ItemType Directory -Force $driverFolder | Out-Null
 $driver = Join-Path $driverFolder "winfsp-$($manifest.winfsp.version).msi"

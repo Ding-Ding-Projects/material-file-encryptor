@@ -22,6 +22,9 @@ export function driveAvatar(doc, session, {appearance = null, className = 'drive
 export function announceDrive(doc, session) {
   const key = session ? driveIdentity(session) : '';
   const root = doc.documentElement;
+  // The Files page header names the open drive, as the boards do; it hears the name and lock state every time.
+  const Heading = doc.defaultView?.CustomEvent;
+  if (Heading) doc.dispatchEvent(new Heading('mfe:drive-heading', {detail: {name: session ? String(session.driveName || '') : '', locked: session ? session.locked !== false : true}}));
   if (root.dataset.driveArt === key) return false;
   root.dataset.driveArt = key;
   if (key) { const [a, b] = driveArt(key).hues; root.style.setProperty('--drive-hue-a', String(a)); root.style.setProperty('--drive-hue-b', String(b)); }

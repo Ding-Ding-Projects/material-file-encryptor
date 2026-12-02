@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {startShellServer,launchBrowser,openShellPage} from './helpers/shell-fixture.js';
 
-test('Living Vault Recycle Bin renders real archive rows, summary, exact one-row restore, and locked redaction',async t=>{
+test('Recycle Bin renders real archive rows, its side panel summary, exact one-row restore, and locked redaction',async t=>{
  const executablePath=process.env.MFE_TEST_BROWSER_EXECUTABLE;
  const browser=executablePath?await (await import('playwright')).chromium.launch({executablePath}):await launchBrowser();
  if(!browser){t.skip('no Chromium-family browser could be launched');return;}
@@ -21,27 +21,30 @@ test('Living Vault Recycle Bin renders real archive rows, summary, exact one-row
   const shell=document.querySelector('mfe-workspace-shell');shell.activate('recycle');
  });
  const root=page.locator('#view-recycle');
- await root.locator('.recycle-entry').first().waitFor({state:'visible'});assert.equal(await root.locator('.recycle-entry').count(),4);
- assert.equal(await root.locator('#recycle-count').textContent(),'4');
- assert.match(await root.locator('#recycle-size').textContent(),/MB/);
- const boxA=await root.locator('.recycle-entries').boundingBox(),boxB=await root.locator('.recycle-side').boundingBox();
+ // The board's side panel carries the summary; its first fact is the item count, the second the space held.
+ const fact=n=>root.locator('#recycle-side dl dd').nth(n);
+ await root.locator('#recycle-list .archive-row').first().waitFor({state:'visible'});assert.equal(await root.locator('#recycle-list .archive-row').count(),4);
+ assert.equal(await fact(0).textContent(),'4');
+ assert.match(await fact(1).textContent(),/MB/);
+ const boxA=await root.locator('mfe-data-table').boundingBox(),boxB=await root.locator('#recycle-side').boundingBox();
  assert.ok(boxA.x+boxA.width<=boxB.x);
  assert.equal(await root.locator('#empty-recycle').evaluate(e=>!e.disabled),true);
  const out=process.env.MFE_RECYCLE_CAPTURE;
  if(out){await page.evaluate(()=>document.activeElement?.blur());await fs.mkdir(out,{recursive:true});await page.screenshot({path:path.join(out,'recycle-desktop.png'),animations:'disabled'});}
  await page.setViewportSize({width:390,height:820});
  await page.waitForFunction(()=>matchMedia('(max-width:450px)').matches);
- const narrowA=await root.locator('.recycle-entries').boundingBox(),narrowB=await root.locator('.recycle-side').boundingBox();
- assert.ok(narrowA.y+narrowA.height<=narrowB.y+1);
+ const narrowA=await root.locator('mfe-data-table').boundingBox(),narrowB=await root.locator('#recycle-side').boundingBox();
+ const apart=(a,b)=>Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)<=1||Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)<=1;
+ assert.ok(apart(narrowA,narrowB),'the list and the side panel do not cover each other');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
  if(out)await page.screenshot({path:path.join(out,'recycle-narrow.png'),animations:'disabled'});
  await page.setViewportSize({width:1440,height:900});
  await root.getByRole('button',{name:'Restore Old logo.png',exact:true}).click();
- await page.waitForFunction(()=>document.getElementById('recycle-count').textContent==='3');
+ await page.waitForFunction(()=>document.querySelector('#recycle-side dl dd')?.textContent==='3');
  assert.deepEqual(await page.evaluate(()=>window.__archiveMutationCalls),[['recycle-0']]);
  await page.evaluate(()=>window.pushState({locked:true,mounted:false,files:[]}));
- await root.locator('.recycle-entry').first().waitFor({state:'hidden'});
- assert.equal(await root.locator('#recycle-count').textContent(),'—');
+ await root.locator('#recycle-list .archive-row').first().waitFor({state:'detached'});
+ assert.equal(await fact(0).textContent(),'0');
  assert.equal(await root.locator('#empty-recycle').evaluate(e=>!e.disabled),false);
  assert.deepEqual(errors,[]);
 });

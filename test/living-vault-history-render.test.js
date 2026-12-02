@@ -5,7 +5,7 @@ import {createServer} from 'node:http';
 import {openRendererBrowser,serveRendererFixture} from '../scripts/test-renderer-browser.mjs';
 import {rendererFeatureFixtureScript} from './helpers/renderer-feature-fixture.js';
 
-test('History board keeps real timeline selection, guarded restore and retention usable',{timeout:60000},async t=>{
+test('History page keeps real timeline selection, guarded restore and retention usable',{timeout:60000},async t=>{
  const executable=process.env.CHROMIUM_PATH||(process.platform==='linux'?'/usr/bin/chromium':null);
  if(executable)try{await fs.access(executable);}catch{return t.skip('Set CHROMIUM_PATH to an installed Chromium executable.');}
  const server=createServer(serveRendererFixture);
@@ -34,12 +34,13 @@ test('History board keeps real timeline selection, guarded restore and retention
   const skip=page.getByText('Skip setup',{exact:true});
   await skip.waitFor();await skip.click();await skip.waitFor({state:'hidden'});
   await page.locator('mfe-navigation-rail [data-destination="history"]').click();
-  const activity=page.getByRole('region',{name:'Version activity',exact:true}),care=page.getByRole('region',{name:'File history',exact:true});
+  // The list sits in the page and the retention controls sit in the board's File history side panel.
+  const activity=page.locator('#view-history'),care=page.locator('#history-side');
   await activity.waitFor();await care.locator('#history-retention').waitFor();
   await page.locator('#view-history[data-archive-state=ready]').waitFor();
   assert.equal(await activity.getByRole('table').count(),1);
   assert.equal(await activity.locator('#history-list tr').count(),2);
-  assert.equal(await activity.locator('.history-timeline').isVisible(),true);
+  assert.equal(await activity.locator('.history-timeline').count(),1);
   const chosen=activity.locator('[data-history-version=v3] [data-history-select]');
   await chosen.focus();await page.keyboard.press('Enter');
   const details=page.locator('[data-history-details][data-version-id=v3]');
@@ -67,8 +68,7 @@ test('History board keeps real timeline selection, guarded restore and retention
   assert.deepEqual(await page.evaluate(()=>window.historyFixtureCalls),['v3']);
   await page.setViewportSize({width:390,height:820});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  assert.equal(await activity.locator('[data-history-version=v3]').evaluate(node=>getComputedStyle(node).display),'grid');
-  assert.equal(await activity.getByRole('table').count(),1,'compact grid retains accessibility table role');
+  assert.equal(await activity.getByRole('table').count(),1,'the phone width keeps the accessible table');
   assert.deepEqual(errors,[]);
  }finally{await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 });

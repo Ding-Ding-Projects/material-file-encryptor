@@ -5,6 +5,8 @@ import { confirmDestructiveAction } from '../../../shared/surface/workflow-confi
 import { linkQrSvg, linkQrPng } from './qr.js';
 import { fill, formatBytes, formatClock, formatUptime, expiryFrom, linkStateKey, defaultSettings, settingsFromDraft, EXPIRY_CHOICES, LIMIT_CHOICES } from './model.js';
 
+import { PROTECT_DIALOG_STYLE, PROTECT_PAGE_STYLE, protectHeadTile, protectEmptyScene, staggerChildren, protectTabs } from '../storage-maintenance/protect-dialog-look.js';
+
 const STYLE = `
 dialog{--md-dialog-container-shape:24px}
 .frame{display:grid;gap:16px;width:min(1000px,94vw);max-height:84vh;overflow:auto;padding:4px 8px 4px 4px}
@@ -67,7 +69,7 @@ export class FileHostingDialog extends SurfaceElement {
     this.instances = null; this.selected = null; this.health = new Map(); this.links = null; this.logs = null;
     this.deployStatus = null; this.deployResult = null; this.recoveryId = null; this.error = null; this.notice = null; this.busy = false; this.pollTimer = null; this.disposed = false;
     this.link = { shareId: null, instanceId: null, expiry: '7d', customExpiry: '', limit: 'none', customLimit: '5', removeFromHub: false, prefetch: true, shares: null, result: null };
-    this.style(STYLE);
+    this.style(STYLE + PROTECT_DIALOG_STYLE + PROTECT_PAGE_STYLE);
     this.dialog = element('dialog', { 'aria-labelledby': 'hosting-title' });
     this.dialog.addEventListener('close', () => this.closed());
     this.shadowRoot.append(this.dialog);
@@ -79,8 +81,19 @@ export class FileHostingDialog extends SurfaceElement {
     const base = translated !== en ? translated : localized({ en, yue }, this.language === 'zh-HK' ? 'yue' : this.language);
     return values ? fill(base, values) : base;
   }
-  show() { this.render(); if (!this.dialog.open) this.dialog.showModal?.(); }
-  close() { if (this.busy && this.mode === 'setup' && this.deployStatus) return; this.dialog.close?.(); }
+  /** Shows the same content as a docked page instead of a modal dialog: no backdrop, and Close returns to the instances. */
+  setPage(on) {
+    this.page = Boolean(on);
+    if (this.page) {
+      // The page draws into a plain host in the flow instead of the modal dialog, which stays unused and hidden.
+      this.setAttribute('data-page', '');
+      if (!this.pageHost) { this.pageHost = document.createElement('div'); this.pageHost.className = 'page-host'; this.pageHost.open = true; this.pageHost.show = () => {}; this.pageHost.close = () => {}; this.shadowRoot.append(this.pageHost); }
+      this.modalDialog ??= this.dialog; this.modalDialog.hidden = true; this.dialog = this.pageHost;
+    } else { this.removeAttribute('data-page'); if (this.modalDialog) { this.modalDialog.hidden = false; this.dialog = this.modalDialog; } this.pageHost?.remove(); this.pageHost = null; }
+    return this;
+  }
+  show() { this.render(); if (this.page) { if (!this.dialog.open) this.dialog.show?.(); return; } if (!this.dialog.open) this.dialog.showModal?.(); }
+  close() { if (this.busy && this.mode === 'setup' && this.deployStatus) return; if (this.page) { if (this.mode !== 'manage') void this.openManage(); return; } this.dialog.close?.(); }
   closed() { clearTimeout(this.pollTimer); this.pollTimer = null; this.tunnelToken = ''; this.link.result = null; this.logs = null; }
   async confirm(text) { return typeof this.confirmFn === 'function' ? this.confirmFn(text) : Boolean(globalThis.confirm?.(text)); }
   errorFrom(error) { const key = 'err_' + (error?.code || 'FAILED'); return HOSTING_COPY[key] ? { key, values: { detail: error?.message || '' } } : { key: 'err_FAILED' }; }
@@ -104,6 +117,9 @@ export class FileHostingDialog extends SurfaceElement {
     catch (error) { this.error = this.errorFrom(error); this.link.shares = []; }
     this.render();
   }
+
+  /** The tab strip: instances, set up and create a link. A running deployment keeps the strip still. */
+  selectTab(id) { if (this.deployStatus || this.busy) return; if (id === 'manage') void this.openManage(); else if (id === 'setup') this.openSetup(); else void this.openLink({ instanceId: this.selected }); }
 
   /* -------------------------------------------------------------- data */
   async loadInstances(render = true) {
@@ -151,9 +167,10 @@ export class FileHostingDialog extends SurfaceElement {
     if (this.disposed) return;
     const title = this.t(this.mode === 'setup' ? 'setupTitle' : this.mode === 'link' ? 'linkTitle' : 'title');
     const close = element('md-icon-button', { 'aria-label': this.t('close'), text: '×' }); close.addEventListener('click', () => this.close());
-    const head = element('div', { class: 'head' }, [element('h2', { id: 'hosting-title', text: title }), close]);
+    const head = element('div', { class: 'head' }, [protectHeadTile(this.mode === 'link' ? 'link' : 'server'), element('h2', { id: 'hosting-title', text: title }), close].filter(Boolean));
     const body = this.mode === 'setup' ? this.renderSetup() : this.mode === 'link' ? this.renderLink() : this.renderManage();
-    this.dialog.replaceChildren(element('div', { class: 'frame' }, [head, ...body]));
+    const tabs = protectTabs([{ id: 'manage', label: this.t('tabInstances') }, { id: 'setup', label: this.t('tabSetup') }, { id: 'link', label: this.t('tabLink') }], this.mode, id => this.selectTab(id), { disabled: Boolean(this.deployStatus) || this.busy, label: this.t('tabLabel') });
+    this.dialog.replaceChildren(element('div', { class: 'frame' }, [head, tabs, ...body]));
   }
 
   /* -------------------------------------------------------------- setup wizard */
@@ -259,12 +276,12 @@ export class FileHostingDialog extends SurfaceElement {
     const out = [];
     if (this.instances === null) { out.push(element('p', { class: 'muted', text: this.t('checking') })); return out; }
     if (!this.instances.length) {
-      out.push(element('p', { class: 'note', text: this.t('empty') }), ...this.messages(), this.actions([this.button(this.t('done'), () => this.close()), this.button(this.t('setup'), () => this.openSetup(), { filled: true, id: 'hosting-setup' })]));
+      out.push(protectEmptyScene('server', this.t('empty')) ?? element('p', { class: 'note', text: this.t('empty') }), ...this.messages(), this.actions([this.button(this.t('done'), () => this.close()), this.button(this.t('setup'), () => this.openSetup(), { filled: true, id: 'hosting-setup' })]));
       return out;
     }
     const current = this.instances.find(item => item.id === this.selected);
     out.push(element('div', { class: 'row' }, [element('span', { class: 'grow' }), this.button(this.t('addInstance'), () => this.openSetup()), this.button(this.t('createLink'), () => void this.openLink({ instanceId: this.selected }), { filled: true, id: 'hosting-create-link', disabled: !current || current.deploymentIncomplete })]));
-    out.push(element('div', { class: 'cards' }, this.instances.map(item => this.instanceCard(item))));
+    out.push(staggerChildren(element('div', { class: 'cards' }, this.instances.map(item => this.instanceCard(item)))));
     out.push(...this.messages());
     if (this.logs) out.push(element('h3', { text: this.t('logsTitle', { name: this.logs.name }) }), element('pre', { tabindex: '0', text: this.logs.text || '' }), this.actions([this.button(this.t('hideLogs'), () => { this.logs = null; this.render(); })]));
     if (current && !current.deploymentIncomplete) out.push(...this.linksSection(current));
@@ -325,8 +342,8 @@ export class FileHostingDialog extends SurfaceElement {
       const actions = link.state === 'active'
         ? [this.button(this.t('copy'), () => void this.copyLink(instance, link)), this.button(this.t('qr'), () => void this.showQr(instance, link)), this.button(this.t('endNow'), () => void this.endLink(instance, link), { danger: true })]
         : [this.button(this.t('forget'), () => void this.forgetLink(instance, link))];
-      return element('tr', {}, [element('td', {}, [element('b', { text: link.name })]), element('td', { text: formatClock(link.expiresAt, this.language) }), element('td', { text: downloads }),
-        element('td', {}, [element('div', { class: 'row' }, badges)]), element('td', { class: 'actions-cell' }, [element('div', { class: 'row' }, actions)])]);
+      return element('tr', {}, [element('td', { 'data-label': this.t('colFile') }, [element('b', { text: link.name })]), element('td', { 'data-label': this.t('colExpires'), text: formatClock(link.expiresAt, this.language) }), element('td', { 'data-label': this.t('colDownloads'), text: downloads }),
+        element('td', { 'data-label': this.t('colState') }, [element('div', { class: 'row' }, badges)]), element('td', { class: 'actions-cell' }, [element('div', { class: 'row' }, actions)])]);
     });
     out.push(element('div', { class: 'table' }, [element('table', {}, [element('thead', {}, [head]), element('tbody', {}, rows)])]));
     return out;

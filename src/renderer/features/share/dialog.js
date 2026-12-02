@@ -4,6 +4,8 @@ import { registryLoginText } from '../storage-maintenance/registry-login-text.js
 import { createInfoIconController } from '../../../shared/surface/info-icon-controller.js';
 import { SHARE_INFO_ICON_INVENTORY } from '../../../shared/local-ux/info-icon-share.js';
 import { withKeyIcon } from '../../icons.js';
+import { BACKUP_ADVANCED_LOOK } from '../storage-maintenance/backup-advanced-look.js';
+import { PROTECT_DIALOG_STYLE, PROTECT_PAGE_STYLE, protectHeadTile, protectEmptyScene, staggerChildren, protectTabs } from '../storage-maintenance/protect-dialog-look.js';
 import { SHARE_COPY } from './copy.js';
 import { fill, formatBytes, formatTime, shareErrorKey, passphraseProblems, shareBlocker, looksLikeShare, SHARE_LIMIT_BYTES } from './model.js';
 
@@ -49,7 +51,7 @@ export class ShareDialog extends SurfaceElement {
     super();
     this.api = {}; this.mode = 'share'; this.stage = 'options'; this.language = 'en'; this.translateText = value => value; this.getVaultState = () => null; this.clipboard = () => globalThis.navigator?.clipboard;
     this.file = null; this.draft = {}; this.result = null; this.error = null; this.received = null; this.entries = null; this.listInfo = null; this.notice = ''; this.busy = false; this.disposed = false; this.pollTimer = null; this.phase = null;
-    this.style(STYLE);
+    this.style(STYLE + PROTECT_DIALOG_STYLE + BACKUP_ADVANCED_LOOK + PROTECT_PAGE_STYLE);
     this.dialog = element('dialog', { 'aria-labelledby': 'share-title' });
     this.dialog.addEventListener('close', () => this.closed());
     this.shadowRoot.append(this.dialog);
@@ -67,7 +69,22 @@ export class ShareDialog extends SurfaceElement {
     const base = translated !== en ? translated : localized({ en, yue }, this.language === 'zh-HK' ? 'yue' : this.language);
     return values ? fill(base, values) : base;
   }
-  show() { this.render(); if (!this.dialog.open) { const shown = this.dialog.showModal?.(); Promise.resolve(shown).then(() => this.focusFirst(), () => {}); } }
+  /** Shows the same content as a docked page instead of a modal dialog: no backdrop, and Close returns to the list. */
+  setPage(on) {
+    this.page = Boolean(on);
+    if (this.page) {
+      // The page draws into a plain host in the flow instead of the modal dialog, which stays unused and hidden.
+      this.setAttribute('data-page', '');
+      if (!this.pageHost) { this.pageHost = document.createElement('div'); this.pageHost.className = 'page-host'; this.pageHost.open = true; this.pageHost.show = () => {}; this.pageHost.close = () => {}; this.shadowRoot.append(this.pageHost); }
+      this.modalDialog ??= this.dialog; this.modalDialog.hidden = true; this.dialog = this.pageHost;
+    } else { this.removeAttribute('data-page'); if (this.modalDialog) { this.modalDialog.hidden = false; this.dialog = this.modalDialog; } this.pageHost?.remove(); this.pageHost = null; }
+    return this;
+  }
+  show() {
+    this.render();
+    if (this.page) { if (!this.dialog.open) this.dialog.show?.(); return; }
+    if (!this.dialog.open) { const shown = this.dialog.showModal?.(); Promise.resolve(shown).then(() => this.focusFirst(), () => {}); }
+  }
   focusFirst() { this.shadowRoot.querySelector?.('.frame md-outlined-text-field, .frame md-filled-button, .frame md-outlined-button')?.focus?.({ preventScroll: true }); }
   reset() { this.stage = 'options'; this.result = null; this.error = null; this.received = null; this.notice = ''; this.busy = false; this.phase = null; this.draft = { passphraseOn: false, passphrase: '', confirm: '', command: '', receivePassphrase: '' }; }
   closed() {
@@ -76,7 +93,7 @@ export class ShareDialog extends SurfaceElement {
     // Forget the passphrase and the finished command when the dialog closes.
     this.draft = {}; this.result = null; this.received = null;
   }
-  close() { if (this.busy && this.mode === 'share') return; this.dialog.close?.(); }
+  close() { if (this.busy && this.mode === 'share') return; if (this.page) { if (this.mode !== 'list') this.openList(); return; } this.dialog.close?.(); }
 
   /** Opens the share flow for one file: { id, path, size }. */
   openShare(file) {
@@ -91,6 +108,8 @@ export class ShareDialog extends SurfaceElement {
     if (incomingId) this.notice = 'linkArrived';
     this.show();
   }
+  /** The tab strip: the same dialog, three views. A busy share keeps the strip still. */
+  selectTab(id) { if (this.busy) return; if (id === 'list') this.openList(); else if (id === 'receive') this.openReceive(); else if (this.file) this.openShare(this.file); else { this.reset(); this.mode = 'share'; this.stage = 'options'; this.file = null; this.show(); } }
   openList() { this.reset(); this.mode = 'list'; this.stage = 'list'; this.entries = null; this.show(); void this.loadList(); }
 
   button(text, onClick, { filled = false, disabled = false, id } = {}) {
@@ -104,13 +123,15 @@ export class ShareDialog extends SurfaceElement {
     if (this.disposed) return;
     const title = this.t(this.mode === 'receive' ? 'receiveTitle' : this.mode === 'list' ? 'listTitle' : 'shareTitle');
     const close = element('md-icon-button', { 'aria-label': this.t('close'), text: '×' }); close.addEventListener('click', () => this.close());
-    const head = element('div', { class: 'head' }, [element('h2', { id: 'share-title', text: title }), close]);
+    const head = element('div', { class: 'head' }, [protectHeadTile(this.mode === 'receive' ? 'receive' : 'share'), element('h2', { id: 'share-title', text: title }), close].filter(Boolean));
     const body = this[`${this.mode}_${this.stage}`]?.() ?? [];
-    this.dialog.replaceChildren(element('div', { class: 'frame' }, [head, ...body]));
+    const tabs = protectTabs([{ id: 'list', label: this.t('tabShared') }, { id: 'share', label: this.t('tabShare') }, { id: 'receive', label: this.t('tabReceive') }], this.mode, id => this.selectTab(id), { disabled: this.busy, label: this.t('tabLabel') });
+    this.dialog.replaceChildren(element('div', { class: 'frame' }, [head, tabs, ...body]));
   }
 
   // ---- Share ----
   share_options() {
+    if (!this.file) return [element('p', { class: 'note', text: this.t('tabNoFile') }), this.actions([this.button(this.t('cancel'), () => this.close())])];
     const file = this.file, name = String(file?.path || '').split(/[\\/]/).at(-1);
     const account = this.loginPanel.signedIn ? this.loginPanel.value?.account : null;
     const out = [element('p', { class: 'file', text: this.t('fileLine', { name, size: formatBytes(file?.size) }) }),
@@ -238,8 +259,8 @@ export class ShareDialog extends SurfaceElement {
     out.push(...this.errorBox());
     if (this.notice) out.push(element('p', { role: 'status', text: typeof this.notice === 'string' ? this.t(this.notice) : this.t(this.notice.key, this.notice.values) }));
     if (this.entries === null) out.push(element('md-linear-progress', { indeterminate: true }));
-    else if (!this.entries.length) out.push(element('p', { text: this.t('listEmpty') }));
-    else out.push(element('ul', { class: 'entries', 'aria-label': this.t('listTitle') }, this.entries.map(entry => this.entryRow(entry))));
+    else if (!this.entries.length) out.push(protectEmptyScene('share', this.t('listEmpty')) ?? element('p', { text: this.t('listEmpty') }));
+    else out.push(staggerChildren(element('ul', { class: 'entries', 'aria-label': this.t('listTitle') }, this.entries.map(entry => this.entryRow(entry)))));
     const active = (this.entries || []).filter(entry => entry.state === 'active').length;
     out.push(this.actions([this.button(this.t('refresh'), () => { this.entries = null; this.render(); void this.loadList(); }),
       element('div', { class: 'with-info' }, [this.button(this.t('revokeAll'), () => void this.revokeAll(), { id: 'share-revoke-all', disabled: !active || this.busy })]),

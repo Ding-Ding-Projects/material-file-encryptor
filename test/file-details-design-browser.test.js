@@ -22,7 +22,9 @@ test('File details shares the authentic current files and clears names on vault 
  assert.equal(await files.locator('tbody tr').count(),9);
  await picked.click();
  await detail.getByRole('heading',{name:'Quarterly report Q3.pdf',exact:true}).waitFor();
- await detail.getByText(/Version on this drive/).waitFor({state:'visible'});
+ // The All versions board names each version and keeps its path in the row tooltip.
+ await detail.locator('.file-details-row').filter({hasText:'Version 1'}).waitFor({state:'visible'});
+ assert.match(await detail.locator('.file-details-sub').first().getAttribute('title'),/Version on this drive/);
  assert.deepEqual(await page.evaluate(()=>[...new Set(window.__detailReads)]),['f1']);
  const [a,b]=await Promise.all([files.boundingBox(),detail.boundingBox()]);assert.ok(a.x+a.width<=b.x);
  const out=process.env.MFE_DETAILS_CAPTURE;

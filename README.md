@@ -423,22 +423,22 @@ The verification diagram is a path, not a claim that every step passed. Releases
 
 ## Project size and human-time estimate
 
-**Estimate, not a measurement:** writing this project by hand would plausibly take one person about **129.5 to 259 person-months** (2,590 to 5,181 working days). Nobody built it that way; this gives a sense of scale and is not a claim about effort, quality or value.
+**Estimate, not a measurement:** writing this project by hand would plausibly take one person about **158.2 to 316.4 person-months** (3,164 to 6,327 working days). Nobody built it that way; this gives a sense of scale and is not a claim about effort, quality or value.
 
 | Hand-written code | Files | Non-blank lines | Multiplier | Weighted lines |
 |---|---:|---:|---:|---:|
-| Application source (JavaScript) | 561 | 51,805 | 1 | 51,805 |
-| Native engine and drive adapter (C#) | 64 | 9,119 | 1.5 | 13,679 |
-| Styles and markup (CSS, HTML) | 43 | 2,456 | 1 | 2,456 |
-| Tests | 551 | 44,972 | 1 | 44,972 |
-| Build, release and tooling scripts | 160 | 16,601 | 1 | 16,601 |
-| **Total** | | **124,953** | | **129,513** |
+| Application source (JavaScript) | 679 | 68,724 | 1 | 68,724 |
+| Native engine and drive adapter (C#) | 67 | 9,572 | 1.5 | 14,358 |
+| Styles and markup (CSS, HTML) | 65 | 5,951 | 1 | 5,951 |
+| Tests | 616 | 52,167 | 1 | 52,167 |
+| Build, release and tooling scripts | 164 | 16,983 | 1 | 16,983 |
+| **Total** | | **153,397** | | **158,183** |
 
-**Arithmetic:** 129,513 weighted lines ÷ 50 lines per day = 2,590 days, and 129,513 ÷ 25 = 5,181 days; at 20 working days per month that is 129.5 to 259 person-months.
+**Arithmetic:** 158,183 weighted lines ÷ 50 lines per day = 3,164 days, and 158,183 ÷ 25 = 6,327 days; at 20 working days per month that is 158.2 to 316.4 person-months.
 
 **Assumptions:** 25 (conservative) to 50 (optimistic) non-blank lines per 8-hour day of finished, reviewed, debugged code, a common industry rule of thumb rather than a measurement of this team. The native engine counts at 1.5 times because encrypted storage and a filesystem adapter are harder than their size suggests. Part of the application source is written as long lines, so line counts understate it. Design, research and review time beyond the test code are not included.
 
-**Left out, exactly as the line count leaves them out:** images, JSON data and catalogues, and other non-code files (488 files); Markdown prose (counted separately, not estimated) (285 files); design reference prototypes (116 files); vendored, bundled or build-output trees (16 files); lockfiles (1 files). Markdown prose (18,855 non-blank lines in 285 files) is not estimated.
+**Left out, exactly as the line count leaves them out:** images, JSON data and catalogues, and other non-code files (578 files); Markdown prose (counted separately, not estimated) (307 files); design reference prototypes (285 files); vendored, bundled or build-output trees (20 files); lockfiles (1 files). Markdown prose (19,804 non-blank lines in 307 files) is not estimated.
 
 Reproduce it with `node scripts/human-time-estimate.mjs` (prints the same table from `git ls-files`) and refresh this block with `node scripts/human-time-estimate.mjs --write`. The block may lag the tree by up to 10 percent before `--check` and the test fail.
 

@@ -26,7 +26,7 @@ $result=@(Get-Verified $entry (Join-Path $tools 'download.zip') $transport)
 if($result.Count -ne 0){throw 'Get-Verified emitted task output'}
 # Load the production activation functions without running bootstrap or using the network.
 $tokens=$null;$errors=$null;$ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot '../scripts/bootstrap.ps1'),[ref]$tokens,[ref]$errors)
-foreach($name in @('Test-PortableTree','Activate-PortableTool')){
+foreach($name in @('Test-PortableTree','Expand-PortableZip','Activate-PortableTool')){
   $node=$ast.Find({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name},$true)
   Invoke-Expression $node.Extent.Text
 }

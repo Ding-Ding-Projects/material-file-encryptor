@@ -1,8 +1,9 @@
+import {wrapTabs} from '../settings-layout/tab-wrap.js';
 import {placeMenu} from '../../../shared/surface/menu-placement.js';
 
 /** Local navigation keeps credential state in its owning panel without rebuilding it. */
 export function createAccessNavigation(root,{document,t,onChange=()=>{}}) {
-  const tabs=document.createElement('md-tabs');tabs.className='access-tabs';tabs.setAttribute('aria-label',t('access.workflows','Access workflows'));root.append(tabs);
+  const tabs=document.createElement('md-tabs');tabs.className='access-tabs';tabs.setAttribute('aria-label',t('access.workflows','Access workflows'));root.append(tabs);wrapTabs(tabs);
   const panels=new Map();let active='profile';
   function activate(id){if(!panels.has(id))return;const previous=active;active=id;if(previous!==id)onChange(id,previous);for(const [key,{panel,tab}]of panels){panel.hidden=key!==id;tab.active=key===id;tab.setAttribute('aria-selected',String(key===id));tab.tabIndex=key===id?0:-1;}}
   return {element:tabs,add(id,label,panel){const tab=document.createElement('md-primary-tab');tab.id='access-tab-'+id;tab.setAttribute('aria-controls','access-panel-'+id);tab.textContent=label();tab.addEventListener('click',()=>activate(id));tab.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const keys=[...panels.keys()],at=keys.indexOf(id),next=event.key==='Home'?0:event.key==='End'?keys.length-1:(at+(event.key==='ArrowRight'?1:-1)+keys.length)%keys.length;activate(keys[next]);panels.get(keys[next]).tab.focus();});panel.id='access-panel-'+id;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);panels.set(id,{panel,tab,label});tabs.append(tab);activate(active);},activate,refresh(){tabs.setAttribute('aria-label',t('access.workflows','Access workflows'));for(const item of panels.values())item.tab.textContent=item.label();activate(active);},destroy(){tabs.remove();panels.clear();}};

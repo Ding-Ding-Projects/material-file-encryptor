@@ -46,30 +46,8 @@
 :root[data-max560] .home-columns{padding:8px;gap:8px}
 :root[data-max560] .home-table td.when{width:90px}
 
-/* All Drives composition, scoped to Home. Theme colors still follow the user's accent. */
-.home-dashboard{--home-gap:14px;--home-backup-bg:var(--m3-primary-container);display:grid;align-content:start;gap:var(--home-gap);padding:0 18px 18px 0;container:home-dashboard / inline-size}
-.home-dashboard .home-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:124px;padding:18px 26px;border-radius:36px;background:color-mix(in srgb,var(--m3-primary-container) 43%,var(--m3-surface));color:var(--m3-on-surface)}
-.home-hero>svg{position:absolute;z-index:-1;inset:0;width:100%;height:100%;fill:color-mix(in srgb,var(--m3-primary-container) 65%,var(--m3-surface))}
-.home-hero h1{margin:0;color:var(--m3-primary);font-size:clamp(32px,4vw,48px);font-weight:750;letter-spacing:-.03em;line-height:1.04}
-.home-hero p{margin:6px 0 0;font-size:16px}
-.home-hero md-filled-button{flex:none}
-.home-dashboard .home-drive-cards{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr));gap:var(--home-gap)}
-.home-dashboard .home-drive-cards[data-card-count="1"]{grid-template-columns:minmax(0,1fr)}
-.home-dashboard .home-drive-cards[data-card-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
-.home-dashboard .home-drive-card{padding:10px;border-radius:36px}
-.home-dashboard .home-drive-banner{position:relative;height:108px;border-radius:28px}
-.home-dashboard .home-drive-banner>.home-capacity-ring{position:absolute;right:12px;bottom:12px;width:76px;height:76px;border-radius:50%;background:var(--m3-surface-low);color:var(--m3-on-surface);filter:none;transform:none}
-.home-capacity-ring circle{fill:none;stroke-width:8;stroke-linecap:round}
-.home-capacity-ring .base{stroke:var(--m3-surface-highest)}
-.home-capacity-ring .value{stroke:var(--m3-primary)}
-.home-capacity-ring text{fill:currentColor;font-size:17px;font-weight:650}
-.home-dashboard .home-drive-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 8px}
-.home-dashboard .home-drive-body{padding:14px 12px 8px;gap:8px}
-.home-dashboard .home-drive-state{padding:4px 10px;background:var(--m3-surface-highest);border-radius:10px;font-size:12px;font-weight:650}
-.home-dashboard .home-drive-card:is([data-state=mounted],[data-state=unlocked]) .home-drive-state{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
-.home-dashboard .home-drive-state::before{display:none}
-.home-overview{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--home-gap)}
-.home-backup{display:grid;align-content:start;gap:10px;min-height:246px;padding:20px 22px;border-radius:32px;background:var(--home-backup-bg);color:var(--m3-on-primary-container)}
+/* Docker Hub backup card in the Home side column: live status from the backup service, polled only while Home is shown. */
+.home-backup{--home-backup-bg:var(--m3-primary-container);display:grid;align-content:start;gap:10px;padding:20px 22px;border-radius:32px;background:var(--home-backup-bg);color:var(--m3-on-primary-container)}
 .home-backup-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .home-backup-head h2,.home-backup-head p,.home-backup-progress{margin:0}
 .home-backup-head h2{font-size:22px;line-height:1.2}
@@ -82,37 +60,6 @@
 .home-wave-fill{position:relative;height:14px;overflow:hidden}
 .home-wave svg{display:block;width:1000px;height:14px;fill:none;stroke:currentColor;stroke-width:3}
 .home-backup-progress{font-variant-numeric:tabular-nums}
-.home-attention-list{display:grid;align-content:start;gap:10px}
-.home-attention-card{display:flex;align-items:flex-start;gap:14px;padding:16px;border-radius:28px;background:var(--m3-surface-container)}
-.home-attention-card h2{margin:0;font-size:17px;font-weight:650}
-.home-attention-card p{margin:3px 0 8px;color:var(--m3-on-surface-variant)}
-.home-attention-clear{align-items:center}
-.home-attention-art{width:56px;height:56px;flex:none;color:var(--m3-on-secondary-container)}
-.home-attention-art .shape{fill:var(--m3-secondary-container)}
-.home-attention-art[data-tone=error]{color:var(--m3-on-error-container)}
-.home-attention-art[data-tone=error] .shape{fill:var(--m3-error-container)}
-.home-attention-art[data-tone=warn]{color:#4b3100}
-.home-attention-art[data-tone=warn] .shape{fill:#ffddb0}
-.home-dashboard .home-columns{padding:0;gap:var(--home-gap);grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
-.home-dashboard .home-panel,.home-dashboard .home-empty{border:0;border-radius:28px;background:var(--m3-surface-container)}
-@container home-dashboard (max-width:850px){
-  .home-dashboard .home-drive-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .home-dashboard .home-overview,.home-dashboard .home-columns{grid-template-columns:minmax(0,1fr)}
-}
-@container home-dashboard (max-width:495px){
-  .home-dashboard .home-drive-cards,.home-dashboard .home-drive-cards[data-card-count]{grid-template-columns:minmax(0,1fr)}
-  .home-dashboard .home-hero{flex-wrap:wrap;padding:16px;border-radius:28px}
-}
-:root[data-max560] .home-dashboard{padding:0 8px 8px}
-@media (forced-colors:active){.home-hero>svg,.home-backup-art,.home-attention-art,.home-capacity-ring{display:none}.home-hero,.home-backup,.home-attention-card{border:1px solid CanvasText}}
-/* The dashboard provides its own title; other destinations retain the shared introduction. */
-mfe-main-workspace:has(>.home-view:not([hidden])>.home-dashboard)>#page-intro[data-page=home]{display:none}
 .home-backup{grid-template-columns:minmax(0,1fr)}
 .home-wave,.home-wave-fill{min-width:0}
-.home-dashboard .home-drive-actions{gap:6px}
-.home-dashboard .home-drive-actions>md-filled-button,.home-dashboard .home-drive-actions>md-filled-tonal-button,.home-dashboard .home-drive-actions>md-outlined-button{--md-filled-button-icon-size:16px;--md-filled-tonal-button-icon-size:16px;--md-outlined-button-icon-size:16px;--md-filled-button-with-leading-icon-leading-space:10px;--md-filled-tonal-button-with-leading-icon-leading-space:10px;--md-outlined-button-with-leading-icon-leading-space:10px;--md-filled-button-trailing-space:12px;--md-filled-tonal-button-trailing-space:12px;--md-outlined-button-trailing-space:12px}
-.home-dashboard .home-drive-card[data-state=locked] .home-drive-banner>.drive-art{filter:none}
-.home-dashboard .home-drive-folders{flex:none;--md-icon-button-state-layer-width:44px;--md-icon-button-state-layer-height:44px;--md-icon-button-icon-color:var(--m3-on-surface);border-radius:50%;background:var(--m3-surface-high)}
-.home-dashboard .home-drive-name{font-size:19px}
-
-mfe-main-workspace:has(>.home-view:not([hidden])>.home-dashboard)>.workspace-dock-controls:has([data-mode=single][aria-pressed=true]){display:none}
+@media (forced-colors:active){.home-backup{border:1px solid CanvasText}.home-backup-art{display:none}}

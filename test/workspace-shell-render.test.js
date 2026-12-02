@@ -25,7 +25,8 @@ test('drive tabs show every session, mark the active one and switch the selected
 
 test('the folder tree scopes the table and the breadcrumb, and sorting reorders the rows', {skip}, async () => {
   const {page, close} = await open();
-  const names = () => page.locator('#file-list tr .file-name span:last-child').allTextContents();
+  // A row shows the file's own name with its folder on a second line; joined back, they give the relative name.
+  const names = () => page.locator('#file-list tr .file-name').evaluateAll(cells => cells.map(cell => [cell.querySelector('.file-name-folder')?.textContent, cell.querySelector('.file-name-main')?.textContent].filter(Boolean).join('/')));
   assert.equal((await names()).length, 9);
   await page.locator('.tree-row[data-path="Contracts"]').click();
   await page.waitForTimeout(300);
@@ -149,4 +150,24 @@ test('a wording file mapping is not needed for shell labels: every visible shell
 test.after(async () => {
   await browser?.close();
   await hosting?.close();
+});
+
+test('each Available offline row has its own Remove offline copy button that asks the registered confirmation', {skip}, async () => {
+  const {page, errors, close} = await open();
+  await page.locator('mfe-navigation-rail md-text-button[data-destination="offline"]').click();
+  await page.waitForTimeout(600);
+  const buttons = page.locator('#file-list .row-release');
+  assert.equal(await buttons.count(), 3, 'one button for each of the three kept files');
+  await buttons.first().click();
+  await page.waitForTimeout(600);
+  const dialog = await page.evaluate(() => [...document.querySelectorAll('md-dialog')].filter(item => item.open).map(item => item.textContent));
+  assert.equal(dialog.length, 1);
+  assert.match(dialog[0], /Remove the offline copy: Contracts\/Supplier contract\.docx/);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  await page.locator('mfe-navigation-rail md-text-button[data-destination="drive"]').click();
+  await page.waitForTimeout(600);
+  assert.equal(await page.locator('#file-list .row-release').count(), 0, 'My drive shows no offline buttons');
+  assert.deepEqual(errors, []);
+  await close();
 });

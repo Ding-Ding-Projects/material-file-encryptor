@@ -1949,3 +1949,45 @@ Shell work in `clear-layout.css`, `page-intro.js` and `navigation.js`, guarded b
 Design: `design/living-vault-2026-12/` (twenty boards). App: `src/shared/drive-art.js`, `src/renderer/features/living-vault/`, `src/renderer/features/moments/`, `src/renderer/features/shell/drive-search.js`. The full suite ran on the redesign tree (4,031 tests, 44 failures) with `registry-sync-yield` left out because it hangs. Compared with the failing files run on the content of `main`, six failing tests belonged to the redesign and are repaired; the remaining extra ones passed when run alone. `quicktype-studio` fails on `main` too (a missing package).
 
 The location map, backup panel, alarm triggers, history timeline, tool cards and settings look are merged (369 affected tests pass; the full suite was not run again after that merge). A layout probe found nothing over 15 pages at 1280 px in Cantonese and bilingual; 960 and 360 px were probed before the last field-size fix. The packaged build, light theme, several drives and an unlocked drive are not checked.
+
+## Packaged application walk-through and fixes, 2026-12-02
+
+The packaged application was built with `build.bat /s` from this branch and driven on a hidden desktop with an isolated verification profile and throwaway storage and cache folders.
+
+Driven end to end: the five-step drive wizard with the Cheap LFS step on and a made-up repository, file import through the system picker, lock (the normal lock was refused because Windows Explorer held the new drive, so Force lock was used), unlock with a wrong password, then the right one. The Docker Hub restore unlock was exercised by running the restore flow's unlock and link steps against a copied storage folder through the real native host: a wrong password is reported as a wrong password, and the right one unlocks the drive with the Docker Hub link reported separately.
+
+Fixed:
+- `build.bat` stopped before unpacking any tool when started from PowerShell 7: Windows PowerShell inherited a module path whose `Expand-Archive` calls a `ZipFile` overload .NET Framework lacks. The bootstrap now extracts archives itself.
+- Over 600 content policy refusals on start: button icons set a `style` attribute. Sizing now goes through `element.style`.
+- Every choice list carried two help elements with one id, because a later help mount looked for the help directly after the list and found the search button.
+- The Cheap LFS controls had no help entry (the coverage test failed).
+- With no GitHub sign-in the wizard still saved a Cheap LFS mirror, said the backup was on and then raised a failed-sync alarm. The mirror is now saved only after the sign-in check finds an account; otherwise the drive is created and the notice says Cheap LFS could not be set up. The backup step no longer claims a signed-in account when the check fails.
+- The alarm's Dismiss button carried the humour line ("Dismiss The fine print has nowhere to hide.").
+- The Documents and downloads page showed Electron's "Error invoking remote method" wrapper; feature requests now reject with the message alone.
+- A wrong password read "Unlock failed. Check your password or key file." followed by the humour line, below the scrolled dialog body. Dialog errors keep the exact message and scroll into view.
+- The Transfers list showed the internal operation id; it now reads, for example, "Import: Completed · 3 of 3 files", in English and Cantonese, and the last-sync time uses the 24-hour clock.
+- At 360 px the Files search was pushed out of its row and the drive name ran past its title bar button.
+- The active tab could be left cut at the tab strip's edge after its Close label appeared; it is now settled after every activation and again once dockview stops scrolling.
+- The unlock dialog showed the create wizard's review list (the last new drive's folders and Cheap LFS repository).
+- The wizard's backup step drew the repository field at its narrow default width.
+
+Captures: `docs/images/captures/packaged-20261202/` with `provenance.json` (source commit `f1900c52`, executable and `app.asar` hashes, viewport, theme, language, date): all 16 navigation tree pages in light and dark at 1280, the New tab catalogue and 17 pages opened from it, 11 pages at 360, five pages in Cantonese, the wizard steps, the Cheap LFS notice and the Force Lock confirmation. Four captures that showed a local user path are withheld and listed there. The last two fixes (active tab after dockview scrolling, the unlock dialog review) came after that build and are not in the captures.
+
+Not verified: the installer build (`build-installer.bat /s`) and an installed update; a real Cheap LFS upload or Docker Hub backup or restore (both are refused in verification runs, so the Docker Hub backup page shows "Backup status could not be read" there); the board comparison beyond visual review (several pages differ in layout from their boards, for example the drive wizard is a dialog rather than a page).
+
+Seen, not changed: an ordinary lock right after a drive is created is refused because Windows Explorer opens the new drive; Force lock asks twice (the in-page confirmation and then a message box); with the drive locked at start, Documents and downloads keeps its "unlock first" message after unlocking until it is reopened. Pre-existing test failures: `ui-history` IPC parameter names, two `ui-renderer` cases, `browser-native-access-context`, `documentation-translations` source inventory, and the clear-layout stylesheet order test.
+
+## Merge of main into the Living Vault redesign, 2026-12-02
+
+Merged `origin/ai/feature/20261201-living-vault` (8dfea8ac) into a branch from `main` (8edca6f0). Where both sides changed the same surface the redesign's board-built version was kept; logic that main added and that still applies was carried over.
+
+Carried over from main: interrupted file hosting recovery (and Create link stays disabled while a deployment is incomplete), the pinned file selection actions on the Offline page (select all shown, invert, clear, export selected), the Files card beside File details, the Docker Hub backup card on Home (polled only while Home is shown), the drive's own used and capacity line on Home cards, the accessible navigation drawer (modal, inert background, focus return, close button, effective width), the Settings category keyboard orientation and Home/End keys, safer Recycle Bin restore and empty checks, a Restore button on each Recycle Bin row, and an accurate Offline count (the drive's reported count, a partial page shown as "N+", nothing while locked) in the board's Offline panel.
+
+Workspace panes: main's custom split and floating panes are replaced by the dockview workspace. Their named layouts are served by the dockview Layouts dialog (one store and one dialog while docked); the New tab catalog entry Saved workspace layouts opens it. The plain tab strip keeps main's saved tab layouts only when dockview cannot start. `docs/features/interface/workspace-panes.md` (and its Cantonese page), `scripts/capture-workspace-panes.mjs`, the evidence workflow paths and the browser tests now describe and exercise the dockview workspace.
+
+Kept from the redesign instead of main: page header, History, Recycle Bin and Offline layouts (main's History board, Recycle summary card and Offline summary card are not used), Home layout, setup guide, Settings band and file details version rows.
+
+Not wired any more, files kept for review: `src/renderer/features/shell/workspace-dock.js`, `workspace-dock-many.js`, `workspace-dock-placement.js`, `workspace-dock.css`, `src/shared/surface/workspace-dock-state.js`, `src/renderer/features/living-vault/history-board.js`, `offline-board.css`, `recycle-board.css`. Their unit tests still run against them.
+
+Verification: every test file run on its own with a 240 s limit, on this merge and on `main`; see the merge commit message for the comparison.
+

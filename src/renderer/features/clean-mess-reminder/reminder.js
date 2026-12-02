@@ -55,7 +55,7 @@ export function createCleanMessReminder({
     if (claimed.lastShownAt !== now) return { shown: false, reason: 'claimed-elsewhere' };
     let id = null;
     try {
-      id = notify({ title: REMINDER_TITLE, message: REMINDER_REASON, level: 'info', narration: false,
+      id = notify({ title: REMINDER_TITLE, message: REMINDER_REASON, level: 'info', narration: false, lifetimeMs: autoDismissMs,
         recovery: [{ id: ACTIONS.cleaned, label: 'Cleaned' }, { id: ACTIONS.later, label: 'Remind me in 3 hours' }, { id: ACTIONS.off, label: 'Turn off' }] });
     } catch { return { shown: false, reason: 'notify-failed' }; }
     clearShown();

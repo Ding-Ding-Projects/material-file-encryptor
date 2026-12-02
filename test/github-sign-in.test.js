@@ -92,6 +92,10 @@ test('a drive folder request allows exactly storage, cache and parts', () => {
 test('every drive surface offers the folder menu and the sign-in stays outside the locked page body', () => {
   for (const file of ['home-dashboard/index.js', 'shell/drive-list.js', 'shell/workspace-chrome.js']) assert.match(read('src/renderer/features/' + file), /openDriveFolderMenu\(/);
   const panel = read('src/renderer/features/split-storage/panel.js');
-  assert.match(panel, /this\.intro, this\.github\.root, this\.unavailableText, this\.body\]/);
+  // The sign-in (alone or in its two-column wrapper) is a sibling of the body that a locked drive hides, never inside
+  // it; the location map leads, as on the Split storage board, and the sign-in follows the body.
+  const section = /this\.heading, this\.intro, (?:(this\.github\.root|this\.ghCols), this\.unavailableText, this\.body|this\.unavailableText, this\.body, (this\.github\.root|this\.ghCols))\]/.exec(panel);
+  assert.ok(section, 'the sign-in sits outside the locked body');
+  if ((section[1] || section[2]) === 'this.ghCols') assert.match(panel, /this\.ghCols = element\('div', \{ class: 'gh-cols' \}, \[this\.github\.root,/);
   for (const name of GITHUB_SIGN_IN_METHODS) assert.match(read('src/renderer/app.js'), new RegExp(`'${name}'`));
 });

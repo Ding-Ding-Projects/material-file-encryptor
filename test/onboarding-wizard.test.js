@@ -302,7 +302,7 @@ const status = ui => walk(ui.host).filter(node => node.className === 'onboarding
 
 test('the view starts on the welcome step with progress, step list and a disabled Back', () => {
   const ui = mountView();
-  assert.equal(heading(ui).textContent, 'Welcome to Material File Encryptor');
+  assert.equal(heading(ui).textContent, 'Welcome');
   const text = textOf(ui.host);
   assert.match(text, /Step 1 of 6/);
   assert.equal(byKey(ui.host, 'back').disabled, true);
@@ -312,7 +312,7 @@ test('the view starts on the welcome step with progress, step list and a disable
   assert.equal(chips[0].attributes['aria-current'], 'step');
   assert.equal(chips[3].disabled, true, 'a step not yet reached cannot be opened');
   const progress = findAll(ui.host, node => node.localName === 'md-linear-progress')[0];
-  assert.equal(progress.value, 1/6);
+  assert.equal(progress.value, 0);
 });
 
 test('Next, Back and Skip move through the steps, and the heading takes focus on each new step', async () => {

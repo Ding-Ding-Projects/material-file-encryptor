@@ -27,8 +27,9 @@ const nameOf = drive => String(drive.name || drive.sessionId || '');
 const text = value => typeof value === 'string' ? value.trim().slice(0, 300) : '';
 
 /** The panel's state for the current status. `now` is only used to read progress timings. */
-export function backupStage(status, now = Date.now()) {
-  if (!status) return { kind: 'loading' };
+export function backupStage(status, now = Date.now(), { readFailed = false } = {}) {
+  // A status read that failed is not still loading: the stage says so instead of reading forever.
+  if (!status) return readFailed ? { kind: 'empty', reason: 'unreadable' } : { kind: 'loading' };
   if (!status.signedIn) return { kind: 'empty', reason: 'signed-out' };
   if (status.noticeRequired) return { kind: 'empty', reason: 'notice' };
   if (!status.settings?.enabled) return { kind: 'empty', reason: 'off' };

@@ -7,19 +7,21 @@ export class RegistryLoginPanel {
   this.heading=element('h3');this.introduction=element('p');this.steps=[element('li'),element('li'),element('li')];
   this.account=element('p',{class:'registry-login-account'});this.status=element('p',{role:'status','aria-live':'polite'});this.detail=element('p');
   this.codeLabel=element('span');this.code=element('output',{id:'registry-device-code',tabIndex:0,'data-sensitive':'registry-login-device-code',style:'font-family:monospace;user-select:text;overflow-wrap:anywhere'});
-  this.expiry=element('p');this.link=element('a',{href:REGISTRY_ACTIVATION_URL,rel:'noopener noreferrer'});
+  this.tiles=element('span',{class:'ba-tiles','aria-hidden':'true'});this.expiry=element('p');this.link=element('a',{href:REGISTRY_ACTIVATION_URL,rel:'noopener noreferrer'});
   this.link.addEventListener('click',event=>{event.preventDefault();void this.open();});
-  this.codeBlock=element('div',{class:'registry-login-code'},[this.codeLabel,this.code,this.link,this.expiry]);
+  this.codeBlock=element('div',{class:'registry-login-code'},[this.codeLabel,this.code,this.tiles,this.link,this.expiry]);
   this.buttons={};for(const key of ['start','refresh','copy','open','cancel']){const node=element(key==='start'?'md-filled-button':'md-outlined-button',{type:'button'});node.addEventListener('click',()=>{if(!node.disabled)void(key==='start'?this.primary():key==='refresh'?this.recheck():this[key]());});this.buttons[key]=node;}
   this.root=element('div',{class:'registry-signin'},[this.heading,this.introduction,element('ol',{},this.steps),this.account,this.status,this.detail,this.codeBlock,element('div',{class:'actions'},Object.values(this.buttons))]);this.render();
  }
+ /** The code drawn as tiles. The output keeps the whole code for assistive technology; the tiles are decoration. */
+ drawTiles(code){if(this.drawnCode===code)return;this.drawnCode=code;this.tiles.replaceChildren(...[...String(code)].map((char,index)=>{const node=element('span',{class:char==='-'?'ba-dash':'ba-tile',text:char==='-'?'':char});node.style?.setProperty?.('--ba-i',String(index));return node;}));}
  available(){return REGISTRY_LOGIN_METHODS.every(name=>typeof this.services[name]==='function');}
  configure(services){this.services=services;void this.recheck();return this;}
  onSignedInChange(listener){this.signedInListeners.push(listener);return()=>{this.signedInListeners=this.signedInListeners.filter(item=>item!==listener);};}
  onRender(listener){this.renderListeners.push(listener);return()=>{this.renderListeners=this.renderListeners.filter(item=>item!==listener);};}
  get signedIn(){return this.value?.state==='signed-in';}
  active(){return REGISTRY_LOGIN_ACTIVE.includes(this.value?.state);}
- clearCode(){this.codeGeneration++;this.value=this.value?{...this.value,deviceCode:null,canOpenPage:false,expiresAt:null}:null;this.code.textContent='';clearTimeout(this.expiryTimer);this.expiryTimer=null;}
+ clearCode(){this.codeGeneration++;this.value=this.value?{...this.value,deviceCode:null,canOpenPage:false,expiresAt:null}:null;this.code.textContent='';this.tiles.replaceChildren();clearTimeout(this.expiryTimer);this.expiryTimer=null;}
  accept(raw){
   const previous=this.value?.state;this.clearCode();this.value=registryLoginSnapshot(raw,this.now());
   if(this.value.state==='authorizing'){
@@ -70,7 +72,7 @@ export class RegistryLoginPanel {
   this.status.textContent=this.t(!available?'loginUnavailable':this.pending==='start'?'login-checking':this.pending==='cancel'?'loginCancelling':registryLoginMessageKey(state,this.value?.reason));
   this.account.hidden=state!=='signed-in';this.account.textContent=state==='signed-in'?(this.value.account?`${this.t('loginSignedInAs')} ${this.value.account}`:this.t('loginSignedInUnknown')):'';
   this.detail.textContent=this.notice?this.t(this.notice):this.t('loginPrivacy');
-  this.codeBlock.hidden=!hasCode;this.codeLabel.textContent=this.t('loginCode');this.code.setAttribute('aria-label',this.t('loginCode'));this.code.textContent=hasCode?this.value.deviceCode:'';
+  this.codeBlock.hidden=!hasCode;this.codeLabel.textContent=this.t('loginCode');this.code.setAttribute('aria-label',this.t('loginCode'));this.code.textContent=hasCode?this.value.deviceCode:'';this.drawTiles(hasCode?this.value.deviceCode:'');
   this.link.textContent=REGISTRY_ACTIVATION_URL;this.link.setAttribute('aria-label',this.t('loginOpen'));this.link.setAttribute('aria-disabled',String(!this.value?.canOpenPage));this.link.tabIndex=this.value?.canOpenPage?0:-1;
   this.expiry.textContent=hasCode?`${this.t('loginExpires')} ${new Date(this.value.expiresAt).toLocaleTimeString()}`:'';
   for(const key of Object.keys(this.buttons))this.buttons[key].textContent=this.t(key==='start'?action.label:'login'+key[0].toUpperCase()+key.slice(1));

@@ -105,7 +105,7 @@ mfe-titlebar .window-brand>[data-icon] .icon{width:20px;height:20px;color:var(--
 .help-tooltip,:root[data-theme=dark] .help-tooltip{border-radius:var(--m3-shape-xs);background:var(--m3-inverse-surface);color:var(--m3-inverse-on-surface)}
 
 /* ---------- panes: navigation drawer and the main surface panel ---------- */
-body>.app-shell{grid-template-columns:252px minmax(0,1fr);gap:0;padding:0 16px 16px 0;background:var(--m3-surface)}
+body>.app-shell{grid-template-columns:296px minmax(0,1fr);gap:0;padding:0 16px 16px 0;background:var(--m3-surface)}
 .app-shell>.sidebar{background:var(--m3-surface);border:0;padding:0 8px 0 12px}
 .sidebar mfe-navigation-rail{border:0}
 .sidebar mfe-build-provenance{padding:8px 16px;border-top:0;font-size:12px;color:var(--m3-on-surface-variant)}

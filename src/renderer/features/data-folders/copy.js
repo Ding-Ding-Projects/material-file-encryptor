@@ -1,5 +1,10 @@
 /** Cantonese wording for the Folders settings. English source strings are the keys. */
 export const DATA_FOLDERS_COPY = Object.freeze({
+  'Folder move progress': '資料夾搬移進度',
+  'Profile folder move': '設定檔資料夾搬移',
+  '{done} of {total} files': '{done} / {total} 個檔案',
+  'Now': '而家',
+  'New place': '新位置',
   'Folders': '資料夾',
   'Profile folder': '個人檔案資料夾',
   'Where this application keeps its settings and its own data. Changing it takes effect the next time the application starts.': '呢個程式存放設定同自己資料嘅位置。更改會喺下次啟動程式時生效。',

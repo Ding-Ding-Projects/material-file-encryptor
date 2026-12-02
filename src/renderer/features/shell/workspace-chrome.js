@@ -1,4 +1,5 @@
 import {openContextMenu} from '../../../shared/surface/overlay.js';
+import {splitFilePath, shortWhen} from './file-row-text.js';
 import {announceDrive,driveAvatar} from '../living-vault/identity.js';
 import {emptyScene} from '../living-vault/scenes.js';
 import {createDriveSearch} from './drive-search.js';
@@ -51,7 +52,7 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
   const scope = {folder: '', availability: 'all', sort: {key: 'name', direction: 'asc'}};
   const expanded = new Set();
   let snapshot = {state: null, files: [], selected: null, busy: false, hasMore: false};
-  let previousDriveBand, treeSignature = '', versionsToken = 0, backupToken = 0, backupKey = '', backupText = '';
+  let treeSignature = '', versionsToken = 0, backupToken = 0, backupKey = '', backupText = '';
   let treeSection = null, treeHost = null, treeTitle = null;
   let autoBackupStatus = null, disposed = false;
   const disposers = [];
@@ -73,14 +74,6 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     if (!tabsHost) return;
     const {state} = snapshot;
     const sessions = state?.sessions?.length ? state.sessions : state ? [{sessionId: state.sessionId, driveName: state.driveName, driveLetter: state.driveLetter, locked: state.locked, mounted: state.mounted}] : [];
-    const active = sessions.find(session => session.sessionId === state?.sessionId);
-    const appearance = active ? hooks.driveAppearance?.(active.sessionId) : null;
-    const driveBand = active && state ? {
-      name: active.driveName || state.driveName || '',
-      locked: state.locked !== false,
-      canAdd: state.locked === false && !snapshot.busy && !$('import-button')?.disabled,
-      icon: appearance?.icon || ''
-    } : null;
     const signature = JSON.stringify([state?.sessionId, getLanguage(), hooks.appearanceVersion?.() ?? 0, sessions.map(s => [s.sessionId, s.driveName, s.driveLetter, s.locked, s.mounted, Boolean(s.operation), Boolean(s.recoveryRequired)])]);
     if (tabsHost.dataset.signature !== signature) {
       tabsHost.dataset.signature = signature;
@@ -111,11 +104,6 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
       renderTreeDrives(sessions);
       announceDrive(doc, sessions.find(session => session.sessionId === state?.sessionId) || null);
       renderSwitcher(sessions);
-    }
-    if (Boolean(previousDriveBand) !== Boolean(driveBand) || driveBand && Object.keys(driveBand).some(key => driveBand[key] !== previousDriveBand[key])) {
-      previousDriveBand = driveBand;
-      const DriveBandEvent = doc.defaultView?.CustomEvent;
-      if (DriveBandEvent) doc.dispatchEvent(new DriveBandEvent('mfe:drive-band', {detail: driveBand}));
     }
     const remove = $('drive-tab-remove');
     const removeSource = $('remove-vault-session');
@@ -436,7 +424,7 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
   function ensureInspectorActions() {
     if (actionRow || !sectionTitle) return;
     actionRow = doc.createElement('div'); actionRow.className = 'inspector-actions';
-    const proxies = [['open-button', 'Open'], ['offline-button', 'Keep offline'], ['file-details-button', 'All versions and details']];
+    const proxies = [['open-button', 'Open'], ['offline-button', 'Keep offline'], ['export-button', 'Export copy'], ['share-button', 'Share via Docker Hub…'], ['file-details-button', 'All versions and details'], ['delete-button', 'Delete']];
     const close = control('md-icon-button', {id: 'inspector-close', class: 'inspector-close', 'aria-label': t('Close details'), 'data-icon': 'close'});
     close.replaceChildren(icon('close'));
     listen(close, 'click', () => { setInspectorOpen(false); $('inspector-toggle')?.focus(); });
@@ -454,7 +442,7 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     for (const [id, label] of proxies) {
       const source = $(id);
       if (!source) continue;
-      const proxy = control('md-outlined-button', {class: 'inspector-action', type: 'button', disabled: Boolean(source.disabled)});
+      const proxy = control('md-outlined-button', {class: 'inspector-action', type: 'button', 'data-source': id, disabled: Boolean(source.disabled)});
       proxy.textContent = id === 'file-details-button' ? t('All versions and details') : t(label);
       proxy.addEventListener('click', () => source.click());
       fragment.append(proxy);
@@ -467,9 +455,12 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     const file = snapshot.selected;
     const name = $('inspector-name'), meta = $('inspector-meta');
     if (!name) return;
-    name.textContent = file ? relativeName(file, '') : t('Select a file to see its details.');
+    // As on the board: the file's own name as the title, its folder, size, short time and availability beneath.
+    const shown = file ? splitFilePath(relativeName(file, '')) : null;
+    name.textContent = file ? shown.name : t('Select a file to see its details.');
+    name.title = file ? relativeName(file, '') : '';
     const sizeText = file && Number.isFinite(file.size) ? hooks.formatBytes(file.size) : '';
-    meta.textContent = file ? [sizeText, formatDate(file.modified), t(file.offline ? 'On this PC' : 'Online only')].filter(Boolean).join(' · ') : '';
+    meta.textContent = file ? [shown.folder, sizeText, shortWhen(file.modified, {language: getLanguage()}) || formatDate(file.modified), t(file.offline ? 'On this PC' : 'Online only')].filter(Boolean).join(' · ') : '';
     const partsSection = $('inspector-parts-section'), grid = $('inspector-parts'), label = $('inspector-parts-label');
     const shape = partMapShape(file?.partCount);
     partsSection.hidden = shape.count === 0;

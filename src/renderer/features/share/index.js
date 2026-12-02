@@ -19,3 +19,17 @@ export function mountShareDialog(root, options = {}) {
     destroy: () => { dialog.destroy(); dialog.remove(); }
   };
 }
+
+/** Mounts the shared files list as a docked page; sharing a file and receiving one still open the dialog. */
+export function mountSharePage(root, options = {}) {
+  const page = document.createElement('mfe-share-dialog');
+  page.setPage(true);
+  root.append(page);
+  page.configure(options);
+  page.openList();
+  return {
+    refresh: () => page.openList(),
+    setLanguage: value => page.setLanguage(value),
+    destroy: () => { page.destroy(); page.remove(); }
+  };
+}
