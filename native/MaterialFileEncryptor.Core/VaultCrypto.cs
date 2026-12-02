@@ -11,7 +11,7 @@ internal static class VaultCrypto
     internal const int MaxMetadata = 512 * 1024 * 1024;
     internal static byte[] Derive(VaultCredentials credentials, Config config)
     {
-        if (credentials.Kind != config.Kind) throw new CryptographicException("This vault requires a different credential type.");
+        if (credentials.Kind != config.Kind) throw new VaultCredentialException("This vault requires a different credential type.");
         if (config.Iterations < 600000 || config.Iterations > 5000000 || config.Salt.Length != 32) throw new InvalidDataException("Invalid key derivation parameters.");
         return Rfc2898DeriveBytes.Pbkdf2(credentials.Bytes, config.Salt, config.Iterations, HashAlgorithmName.SHA256, 32);
     }

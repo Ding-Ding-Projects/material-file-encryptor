@@ -1,17 +1,17 @@
 # Living vault, December 2026: design handoff
 
-The full redesign. Checked-in copy of the design canvas, fifty boards on ten pages. A board is a design, not shipped behaviour. It replaces the first pass in `../clear-layouts-2026-12`, which stays as it was.
+The full redesign. Checked-in copy of the design canvas, 51 boards on ten pages. A board is a design, not shipped behaviour. It replaces the first pass in `../clear-layouts-2026-12`, which stays as it was.
 
 - `project/canvas.json` and `project/*.dc.html`: the boards, each with its own sticky note and the Tweaks accent, motion and dark.
 - `frames/`: local renders of the main stages, filmed with a stand-in runtime in headless Chromium, not in the canvas viewer.
-- `INVENTORY.md`: 121 pages, dialogs and states of the app, 119 with a board and two with a reason.
+- `INVENTORY.md`: 128 pages, dialogs and states of the app, 126 with a board and two with a reason.
 - `REHEARSAL.md`: what was read, filmed, found, fixed and not checked.
 
 ## Pages
 
 | Page | Boards |
 | --- | --- |
-| Workspace | Main, Home, OpenFolder, Offline, History, RecycleBin, FileDetails |
+| Workspace | Main, Home, OpenFolder, Offline, History, RecycleBin, FileDetails, DockWorkspace |
 | Shell and dialogs | Dialogs, DriveWizard, Search, RegexBuilder, Onboarding |
 | Protect | Backup, SplitStorage, CheapLfs, SplitSetup, BackupAdvanced, Share, FileHosting |
 | Settings | Settings, DataFolders, SettingsAll, Personalization, MotionEditor, LocalAccess, Updates |

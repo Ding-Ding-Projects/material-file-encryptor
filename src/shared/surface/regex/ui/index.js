@@ -59,6 +59,16 @@ export function mountRegexBuilder(owner, { enabled }) {
     flagList.append(element('label', { class: 'flag-row' }, [box, element('span', {}, [element('strong', { text: `${flag}  ${t(en, yue)}  ` }), element('span', { class: 'muted', text: t(descEn, descYue) })])]));
   }
 
+  // The common flags as chips beside the expression, in step with the checkboxes under Flags explained.
+  const flagChips = new Map();
+  const chipRow = element('md-chip-set', { class: 'flag-chips', 'aria-label': t('Flags', '旗標') });
+  for (const [flag, en, yue] of FLAGS) {
+    const chip = element('md-filter-chip', { label: flag, selected: owner.flags.includes(flag), 'aria-label': `${flag} ${t(en, yue)}`, title: `${flag} ${t(en, yue)}` });
+    chip.addEventListener('click', () => { const box = flagBoxes.get(flag); if (!box) return; if ('checked' in box) box.checked = !owner.flags.includes(flag); else box.selected = !owner.flags.includes(flag); box.dispatchEvent(new Event('change')); });
+    flagChips.set(flag, chip);
+    chipRow.append(chip);
+  }
+
   const record = debounce(() => { if (history.push({ pattern: owner.query, flags: owner.flags, replacement: state.replacement })) updateUndo(); if (owner.query) store.remember(owner.query, owner.flags); }, 500);
 
   const ctx = {
@@ -93,12 +103,27 @@ export function mountRegexBuilder(owner, { enabled }) {
   mounted.forEach(({ module }, i) => tabsControl.append(element('md-primary-tab', { text: t(...module.label), 'aria-controls': `panel-${module.id}`, 'aria-label': t(...module.label) })));
   let active = 0;
   function showActive() { mounted.forEach(({ node }, i) => { node.hidden = i !== active; }); mounted[active].refresh(); }
-  tabsControl.addEventListener('change', () => { active = Math.max(0, tabsControl.activeTabIndex ?? 0); showActive(); });
+  // Ten sections do not fit one row at every width, so the strip scrolls and these controls step through it.
+  const sectionCount = element('span', { class: 'section-count muted', role: 'status', 'aria-live': 'polite' });
+  const stepSection = delta => {
+    const next = Math.max(0, Math.min(mounted.length - 1, active + delta));
+    if (next === active) return;
+    tabsControl.activeTabIndex = next; active = next; showActive(); updateSection();
+    tabsControl.querySelectorAll('md-primary-tab')[next]?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
+  };
+  const prevSection = element('md-icon-button', { class: 'section-step', 'aria-label': t('Previous section', '上一個分頁'), title: t('Previous section', '上一個分頁'), text: '‹', onclick: () => stepSection(-1) });
+  const nextSection = element('md-icon-button', { class: 'section-step', 'aria-label': t('Next section', '下一個分頁'), title: t('Next section', '下一個分頁'), text: '›', onclick: () => stepSection(1) });
+  function updateSection() {
+    sectionCount.textContent = `${active + 1} / ${mounted.length} · ${t(...mounted[active].module.label)}`;
+    prevSection.disabled = active === 0; nextSection.disabled = active === mounted.length - 1;
+  }
+  tabsControl.addEventListener('change', () => { active = Math.max(0, tabsControl.activeTabIndex ?? 0); showActive(); updateSection(); });
 
   const refreshLater = debounce(() => mounted[active]?.refresh(), 200);
   function changed(immediate) {
     if (editor.value !== owner.query) editor.value = owner.query;
     for (const [flag, box] of flagBoxes) { const on = owner.flags.includes(flag); if ('checked' in box) box.checked = on; else box.selected = on; }
+    for (const [flag, chip] of flagChips) chip.selected = owner.flags.includes(flag);
     const flavor = flavors.find(f => f.id === state.flavor);
     flavorNote.textContent = flavor.executes ? t('JavaScript runs here in a worker with a 1000 ms limit.', 'JavaScript 在此以 worker 執行，上限 1000 毫秒。')
       : t(`${flavor.name}: not supported for execution here. Conversion and generated code are available in Flavors and Use.`, `${flavor.name}：此處不支援執行，可在「風格」及「程式碼」查看轉換及程式碼。`);
@@ -116,11 +141,11 @@ export function mountRegexBuilder(owner, { enabled }) {
 
   const node = element('div', { class: 'stack' }, [
     element('div', { class: 'row' }, [flavorSelect, undo, redo]), flavorNote,
-    editor, validity,
+    editor, chipRow, validity,
     element('details', {}, [element('summary', { text: t('Flags explained', '旗標說明') }), flagList]),
-    sample, tabsControl, ...mounted.map(m => m.node)
+    sample, element('div', { class: 'tab-bar' }, [prevSection, tabsControl, nextSection]), sectionCount, ...mounted.map(m => m.node)
   ]);
   owner.builder.append(node);
-  changed(true); showActive();
+  changed(true); showActive(); updateSection();
   return { store, ctx, explain() { /* refreshed through search-change */ }, refresh: () => changed(true) };
 }

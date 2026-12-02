@@ -119,7 +119,7 @@ static void RandomAccess() {
     } finally{Directory.Delete(root,true);}}
 static void Credentials() {
     var root=Temp();try {byte[] master;using(var v=Create(root)){v.CreateFile("secret-name.txt");v.WriteRange("secret-name.txt",0,"secret plaintext marker"u8);v.FlushAsync().GetAwaiter().GetResult();master=v.ExportMasterKey();}
-        using(var c=VaultCredentials.Password("wrong"))Throws<CryptographicException>(()=>VaultEngine.Open(Options(root),c));
+        using(var c=VaultCredentials.Password("wrong"))Throws<VaultCredentialException>(()=>VaultEngine.Open(Options(root),c));
         using(var v=VaultEngine.OpenWithMasterKey(Options(root,"master"),master))Equal("secret plaintext marker"u8.ToArray(),Read(v,"secret-name.txt"));
         Throws<CryptographicException>(()=>VaultEngine.OpenWithMasterKey(Options(root,"bad-master"),RandomNumberGenerator.GetBytes(32)));
         foreach(var file in Directory.EnumerateFiles(root,"*",SearchOption.AllDirectories)) {var raw=File.ReadAllBytes(file);Assert(!Encoding.UTF8.GetString(raw).Contains("secret-name.txt")&&!Encoding.UTF8.GetString(raw).Contains("secret plaintext marker"),"Plaintext leaked to filesystem.");}

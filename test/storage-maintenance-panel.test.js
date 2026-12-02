@@ -15,9 +15,11 @@ test('registry tools and storage maintenance stay reachable, folded once into Ad
  assert.equal(panel.advanced.children.at(-1),panel.maintenance,'packing is the last folded section');
  assert.ok(panel.maintenance.children.includes(panel.heading));
  assert.equal(panel.size.localName,'md-outlined-text-field','a Material field, not a raw number input with a stray track');
- assert.equal(panel.advanced.localName,'details');assert.notEqual(panel.advanced.open,true,'the advanced tools start folded');
+ assert.equal(panel.advanced.localName,'section','the advanced tools are a tabbed area, no longer a folded block');
  const folded=panel.advanced.children;
- assert.equal(folded[0],panel.advancedLabel);assert.equal(panel.advancedLabel.localName,'summary');assert.match(panel.advancedLabel.textContent,/Advanced/);
+ assert.equal(folded[0],panel.advancedLabel);assert.equal(panel.advancedLabel.localName,'h2');assert.match(panel.advancedLabel.textContent,/Advanced/);
+ assert.deepEqual(panel.tabNames,['signin','schedule','oneoff','maintenance','vault','conflicts']);assert.equal(panel.tabList.attributes.role,'tablist');
+ for(const name of panel.tabNames)assert.equal(panel.tabButtons[name].attributes.role,'tab');
  for(const child of [panel.registryPanel,panel.conflictsPanel,panel.imagePanel]){assert.equal(folded.filter(node=>node===child).length,1);assert.equal(children.includes(child),false);}
  assert.equal(panel.registryPanel.loginPanel.root.hidden,undefined);
  assert.ok(panel.registryPanel.fields.repository);
@@ -91,4 +93,20 @@ test('the explicit inherited-history repair reports the preserved folder and lea
  await panel.repairHistory();
  assert.equal(calls,2);
  assert.equal(panel.message.textContent,'No inherited drive history was found.');
+});
+
+test('the advanced tabs show one panel at a time, remember the choice and move with the arrow keys',()=>{
+ const store=new Map();globalThis.localStorage={getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,value)};
+ try{
+  const panel=new StorageMaintenance();
+  assert.equal(panel.tab,'signin');assert.equal(panel.registryPanel.hidden,false);assert.equal(panel.maintenance.hidden,true);assert.equal(panel.imagePanel.hidden,true);assert.equal(panel.conflictsPanel.hidden,true);
+  assert.equal(panel.tabButtons.signin.attributes['aria-selected'],'true');assert.equal(panel.tabButtons.vault.attributes['aria-selected'],'false');
+  panel.showTab('vault');assert.equal(panel.imagePanel.hidden,false);assert.equal(panel.registryPanel.hidden,true);assert.equal(store.get('mfe.backupAdvancedTab'),'vault');
+  panel.showTab('oneoff');assert.equal(panel.registryPanel.hidden,false);assert.equal(panel.registryPanel.groups.oneoff.hidden,false);assert.equal(panel.registryPanel.groups.signin.hidden,true);assert.equal(panel.registryPanel.groups.schedule.hidden,true);
+  panel.showTab('nonsense');assert.equal(panel.tab,'oneoff','an unknown tab changes nothing');
+  let prevented=false;panel.tabButtons.oneoff.listeners.keydown({key:'ArrowRight',preventDefault:()=>{prevented=true;}});assert.equal(prevented,true);assert.equal(panel.tab,'maintenance');
+  panel.tabButtons.maintenance.listeners.keydown({key:'Home',preventDefault(){}});assert.equal(panel.tab,'signin');
+  panel.tabButtons.signin.listeners.keydown({key:'End',preventDefault(){}});assert.equal(panel.tab,'conflicts');
+  assert.equal(new StorageMaintenance().tab,'conflicts','the remembered tab opens next time');
+ }finally{delete globalThis.localStorage;}
 });

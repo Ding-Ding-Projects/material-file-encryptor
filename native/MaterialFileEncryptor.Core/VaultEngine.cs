@@ -120,6 +120,8 @@ public sealed partial class VaultEngine : IDisposable
     {
         var configuration = LoadConfig(options); var wrap = VaultCrypto.Derive(credentials,configuration); byte[] master;
         try { master = VaultCrypto.Unseal(configuration.WrappedKey,wrap,$"mfe-v1/{configuration.VaultId}/master-wrap/{configuration.Kind}",32); }
+        // Only this step depends on the credential. Anything after it is about the stored data, not the password.
+        catch (AuthenticationTagMismatchException error) { throw new VaultCredentialException("The password or key file did not open this drive.", error); }
         finally { CryptographicOperations.ZeroMemory(wrap); }
         try { var engine = new VaultEngine(options,configuration,master); engine.SyncAsync().GetAwaiter().GetResult(); return engine; }
         catch { CryptographicOperations.ZeroMemory(master); throw; }

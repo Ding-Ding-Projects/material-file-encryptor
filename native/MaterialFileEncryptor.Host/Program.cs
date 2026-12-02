@@ -12,7 +12,8 @@ internal static class Program
     private static string SafeError(Exception error) => error switch
     {
         MaterialFileEncryptor.Core.SplitLocationUnavailableException => error.Message,
-        CryptographicException => "Unlock failed. Check your password or key file; encrypted data may also be damaged.",
+        MaterialFileEncryptor.Core.VaultCredentialException => "Unlock failed. Check your password or key file.",
+        CryptographicException => "Some encrypted data could not be verified. It may be damaged or incomplete.",
         FileNotFoundException or DirectoryNotFoundException => "The selected file or encrypted vault could not be found.",
         UnauthorizedAccessException => "Access was denied. Check folder and file permissions.",
         InvalidDataException => "The encrypted vault or saved unlock data is invalid or damaged.",
