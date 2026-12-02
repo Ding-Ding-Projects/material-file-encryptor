@@ -82,3 +82,11 @@ test('a tag beside an island sits clear of the drive and inside the map', async 
   const layout = mapLayout(Array.from({ length: 5 }, (_unused, index) => row('l' + index)));
   for (const island of layout.islands) assert.ok(island.tagX >= 0 && island.tagX <= 100 && island.tagY >= 0 && island.tagY <= 100, `${island.id} tag stays in the box`);
 });
+
+test('the share bar and legend draw each location in its own colour without inline style attributes', async () => {
+  const panel = (await import('node:fs')).readFileSync(new URL('../src/renderer/features/split-storage/panel.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(panel, /style: `flex-grow/, 'the page forbids inline style attributes, so the bar cannot use them');
+  assert.match(panel, /segment\.style\?\.setProperty\?\.\('flex-grow'/);
+  for (const tone of ['0', '1', '2', '3']) assert.match(panel, new RegExp(`\.bar>span\[data-tone="${tone}"\],\.legend i\[data-tone="${tone}"\]\{background:var\(--split-tone-${tone}\)\}`));
+  assert.match(panel, /:host-context\(\[data-theme=dark\]\)\{--split-tone-0/);
+});
