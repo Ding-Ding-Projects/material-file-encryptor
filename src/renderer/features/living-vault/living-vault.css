@@ -305,3 +305,18 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 :root[data-max560] #drive-content .path-bar .toolbar-actions>mfe-search{flex:1 1 auto;min-width:140px;width:auto}
 :root[data-max560] #drive-content .path-bar .toolbar-actions>md-text-button{flex:none;min-width:48px;min-height:48px;--md-text-button-leading-space:12px;--md-text-button-trailing-space:12px;--md-text-button-with-leading-icon-leading-space:12px;--md-text-button-with-leading-icon-trailing-space:12px;--md-text-button-icon-label-space:0px}
 :root[data-max560] #drive-content .path-bar .toolbar-actions>md-text-button>span:not([slot]):not(:has(svg)){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Text tools and Care tools as their boards: chip tabs that read as chips, the tool in a card, pill actions ---------- */
+md-tabs.bt-group-tabs{gap:8px;margin-block-end:12px}
+md-tabs.bt-group-tabs md-primary-tab{--md-primary-tab-label-text-size:calc(15px*var(--mfe-text-scale,1));padding-inline:4px;background:var(--m3-surface-high);border-radius:var(--bt-tab-radius,22px)}
+md-tabs.bt-group-tabs md-primary-tab[active]{background:var(--m3-primary-container)}
+:is(#view-live-charts,#view-status,#view-dimsum,#view-quicktype,#view-base64-tools)>.feature-content{box-sizing:border-box;padding:20px 24px;border-radius:28px;background:var(--m3-surface-container)}
+:is(#view-workflow,#view-live-charts,#view-status,#view-dimsum,#view-quicktype,#view-base64-tools)>.feature-content>h2{margin-top:0}
+:is(#view-status,#view-dimsum,#view-live-charts) .feature-content md-text-button{--md-text-button-label-text-color:var(--m3-on-secondary-container);--md-text-button-container-shape:20px;background:var(--m3-secondary-container);border-radius:20px;margin-inline-end:6px}
+:is(#view-status,#view-dimsum,#view-live-charts) .feature-content md-text-button[disabled]{background:color-mix(in srgb,var(--m3-on-surface) 8%,transparent)}
+@media (forced-colors:active){:is(#view-workflow,#view-live-charts,#view-status,#view-dimsum,#view-quicktype,#view-base64-tools)>.feature-content{border:1px solid CanvasText}}
+md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
+:is(#view-live-charts,#view-status,#view-dimsum,#view-quicktype,#view-base64-tools)>.feature-content{background:var(--m3-surface-high)}
+/* The data: URL media type field held "text/plain" in 64 px with its clear button on top; it now has room for it. */
+#view-base64-tools .toolbox-row>.clearable-field:has(>input[type=text]){flex:0 0 auto;min-width:170px}
+#view-base64-tools .toolbox-row>.clearable-field>input[type=text]{width:100%;min-width:120px;box-sizing:border-box;padding-inline-end:40px}
