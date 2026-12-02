@@ -87,6 +87,6 @@ test('the share bar and legend draw each location in its own colour without inli
   const panel = (await import('node:fs')).readFileSync(new URL('../src/renderer/features/split-storage/panel.js', import.meta.url), 'utf8');
   assert.doesNotMatch(panel, /style: `flex-grow/, 'the page forbids inline style attributes, so the bar cannot use them');
   assert.match(panel, /segment\.style\?\.setProperty\?\.\('flex-grow'/);
-  for (const tone of ['0', '1', '2', '3']) assert.match(panel, new RegExp(`\.bar>span\[data-tone="${tone}"\],\.legend i\[data-tone="${tone}"\]\{background:var\(--split-tone-${tone}\)\}`));
+  for (const tone of ['0', '1', '2', '3']) assert.ok(panel.includes(`.bar>span[data-tone="${tone}"],.legend i[data-tone="${tone}"]{background:var(--split-tone-${tone})}`), `tone ${tone} has its colour`);
   assert.match(panel, /:host-context\(\[data-theme=dark\]\)\{--split-tone-0/);
 });
