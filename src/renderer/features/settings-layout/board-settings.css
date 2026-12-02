@@ -1,0 +1,159 @@
+/* Settings pages, as designed: Settings, Data folders, Personalization, the animation editor, Local access and Updates.
+   Loaded before clear-layout.css. Shapes: 22 at rest, 16 on hover, 10 when pressed. Every curve and duration is a motion
+   token. Every moving part has a still state for reduced motion, motion off and low stimulation. */
+
+:root{--bs-rest:22px;--bs-hover:16px;--bs-press:10px}
+
+@keyframes bs-rise{from{opacity:0;transform:translateY(var(--motion-list-distance,12px))}to{opacity:1;transform:none}}
+@keyframes bs-card{from{opacity:0;transform:translateY(var(--motion-card-distance,16px)) scale(var(--motion-card-scale,.97))}to{opacity:1;transform:none}}
+@keyframes bs-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* ---------- Settings: category list and rows ---------- */
+#view-settings .settings-layout{gap:16px;padding:12px 16px 24px;box-sizing:border-box}
+#view-settings .settings-categories{border:0;background:none;padding:0;gap:8px;min-height:0}
+#view-settings .settings-category-list{gap:4px}
+#view-settings .settings-category{--md-text-button-container-height:48px;--md-text-button-container-shape:var(--bs-rest);--md-text-button-label-text-weight:500;--md-text-button-hover-state-layer-opacity:0;width:100%;border-radius:var(--bs-rest);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+#view-settings .settings-category:hover{border-radius:var(--bs-hover);background:color-mix(in srgb,var(--m3-on-surface) 8%,transparent)}
+#view-settings .settings-category:active{border-radius:var(--bs-press);transform:scale(.97)}
+#view-settings .settings-category:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+#view-settings .settings-category[aria-selected=true]{background:var(--m3-secondary-container);--md-text-button-label-text-color:var(--m3-on-secondary-container);--md-text-button-icon-color:var(--m3-on-secondary-container);border-radius:var(--bs-rest)}
+#view-settings .settings-category[aria-selected=true]::before{display:none}
+#view-settings .settings-category-list{--bs-i:0}
+#view-settings .settings-category{animation:bs-rise var(--motion-list-duration) var(--motion-list-easing) calc(var(--bs-i,0)*var(--motion-list-stagger)) both}
+#view-settings .settings-category:nth-child(2){--bs-i:1}#view-settings .settings-category:nth-child(3){--bs-i:2}#view-settings .settings-category:nth-child(4){--bs-i:3}#view-settings .settings-category:nth-child(5){--bs-i:4}#view-settings .settings-category:nth-child(6){--bs-i:5}#view-settings .settings-category:nth-child(7){--bs-i:6}#view-settings .settings-category:nth-child(8){--bs-i:7}#view-settings .settings-category:nth-child(n+9){--bs-i:8}
+
+#view-settings .settings-content{max-width:none;padding:0}
+#view-settings .settings-content>.settings-section{padding:20px;border-radius:28px;background:var(--m3-surface-container);margin:0 0 16px;animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+#view-settings .settings-content:not([data-searching])>.settings-section>h2{font-size:18px;font-weight:600;margin:0 0 12px}
+#view-settings .settings-content .setting-row{--bs-i:0;grid-template-columns:minmax(0,1fr) auto;padding:12px 16px;margin:0 0 6px;border:0;border-radius:var(--bs-rest);background:var(--m3-surface-high);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing);animation:bs-rise var(--motion-list-duration) var(--motion-list-easing) calc(var(--bs-i)*var(--motion-list-stagger)) both}
+#view-settings .settings-content .setting-row:nth-child(3){--bs-i:1}#view-settings .settings-content .setting-row:nth-child(4){--bs-i:2}#view-settings .settings-content .setting-row:nth-child(5){--bs-i:3}#view-settings .settings-content .setting-row:nth-child(6){--bs-i:4}#view-settings .settings-content .setting-row:nth-child(7){--bs-i:5}#view-settings .settings-content .setting-row:nth-child(8){--bs-i:6}#view-settings .settings-content .setting-row:nth-child(n+9){--bs-i:7}
+#view-settings .settings-content .setting-row:hover{border-radius:var(--bs-hover);background:var(--m3-surface-highest)}
+#view-settings .settings-content .setting-row:active{border-radius:var(--bs-press)}
+#view-settings .settings-content .setting-row:focus-within{outline:2px solid var(--m3-primary);outline-offset:2px}
+#view-settings .settings-content .setting-row>.setting-control,#view-settings .settings-content .setting-row>:last-child:not(:first-child){justify-self:end}
+#view-settings .setting-label{font-size:14px;font-weight:600}
+#view-settings .setting-control{justify-content:flex-end}
+#view-settings .coming-later,#view-settings .retention-fields .chip,#view-settings .setting-inline .chip{border-radius:999px;padding:3px 10px}
+:root[data-max560] #view-settings .settings-content .setting-row{grid-template-columns:minmax(0,1fr)}
+:root[data-max560] #view-settings .settings-content .setting-row>.setting-control,:root[data-max560] #view-settings .settings-content .setting-row>:last-child:not(:first-child){justify-self:start}
+:root[data-max839] #view-settings .settings-layout{padding:8px 8px 16px}
+:root[data-max839] #view-settings .settings-category{--md-text-button-container-height:40px;width:auto}
+
+/* Rows that point to another place: the add control opens the safe inline form there. */
+.setting-quick-add{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.setting-quick-add>.quick-add-toggle{--md-filled-tonal-button-container-shape:var(--bs-rest);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+.setting-quick-add>.quick-add-toggle:hover{--md-filled-tonal-button-container-shape:var(--bs-hover)}
+.setting-quick-add>.quick-add-toggle:active{--md-filled-tonal-button-container-shape:var(--bs-press);transform:scale(.94)}
+.setting-quick-add>.quick-add-toggle:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+.setting-quick-form{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;margin-top:8px;border-radius:var(--bs-hover);background:var(--m3-surface-lowest);animation:bs-rise var(--motion-menu-duration) var(--motion-menu-easing) both}
+.setting-quick-form[hidden]{display:none}
+.setting-quick-form>md-outlined-text-field{flex:1 1 220px;min-width:0}
+.setting-quick-form .quick-add-status{flex:1 0 100%;margin:0;font-size:12px;color:var(--m3-on-surface-variant)}
+.setting-quick-form .quick-add-status:empty{display:none}
+
+/* ---------- Data folders ---------- */
+#view-settings #folders-settings{display:grid;gap:16px;background:none!important;padding:0!important}
+#view-settings #folders-settings.settings-category-hidden{display:none}
+#view-settings #folders-settings>h2{margin:0}
+#folders-settings .setting-row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:20px;margin:0;border-radius:28px;background:var(--m3-surface-container);transition:background-color var(--motion-hover-duration) var(--motion-hover-easing);animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+#folders-settings .setting-row:hover{border-radius:28px;background:var(--m3-surface-container)}
+#folders-settings .setting-row .setting-label{font-size:18px;font-weight:600}
+#folders-settings .setting-row>.setting-control{justify-self:stretch;display:block}
+#folders-settings .setting-stack{display:grid;gap:12px;min-width:0}
+#folders-settings .setting-value{display:inline-block;padding:8px 12px;border-radius:var(--bs-hover);background:var(--m3-surface-lowest);font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+#folders-settings md-linear-progress{--md-linear-progress-track-shape:999px;--md-linear-progress-active-indicator-height:8px;--md-linear-progress-track-height:8px;width:100%}
+#folders-settings :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button){--md-filled-button-container-shape:var(--bs-rest);--md-outlined-button-container-shape:var(--bs-rest);--md-filled-tonal-button-container-shape:var(--bs-rest);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+#folders-settings :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button):hover{--md-filled-button-container-shape:var(--bs-hover);--md-outlined-button-container-shape:var(--bs-hover);--md-filled-tonal-button-container-shape:var(--bs-hover)}
+#folders-settings :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button):active{transform:scale(.96);--md-filled-button-container-shape:var(--bs-press);--md-outlined-button-container-shape:var(--bs-press);--md-filled-tonal-button-container-shape:var(--bs-press)}
+/* The two folders drawn as two folders with a path between them. */
+.folder-move-art{display:block;width:100%;max-height:120px;margin:4px 0}
+.folder-move-art .fm-folder{fill:var(--m3-primary-container)}
+.folder-move-art .fm-dot{fill:var(--m3-primary);animation:bs-rise var(--motion-chart-duration) var(--motion-chart-easing) calc(var(--fm-i,0)*var(--motion-chart-stagger)) both}
+.folder-move-art .fm-dot:nth-of-type(2){--fm-i:1}.folder-move-art .fm-dot:nth-of-type(3){--fm-i:2}
+
+/* ---------- Personalization ---------- */
+.local-ux{background:none;max-width:none;padding:12px 16px 24px;border-radius:0;box-sizing:border-box}
+.local-ux>h2{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+.local-ux .local-ux-navigation{overflow:visible;margin-bottom:8px}
+.local-ux .local-ux-navigation-strip{width:100%;display:flex;flex-direction:column}
+.local-ux .local-ux-navigation md-tabs{order:-1;display:block;max-width:100%;overflow-x:auto;scrollbar-width:thin;--md-primary-tab-active-indicator-height:0px;--md-primary-tab-container-color:transparent;--md-secondary-tab-divider-height:0px;--md-divider-thickness:0px}
+.local-ux .local-ux-navigation md-primary-tab{width:auto;flex:0 0 auto;min-width:max-content;min-height:44px;margin-inline-end:8px;border-radius:var(--bs-rest);background:var(--m3-surface-container);--md-primary-tab-container-height:44px;--md-primary-tab-container-shape:var(--bs-rest);--md-primary-tab-container-color:transparent;--md-primary-tab-label-text-weight:500;--md-primary-tab-active-label-text-color:var(--m3-on-secondary-container);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.local-ux .local-ux-navigation md-primary-tab:hover{border-radius:var(--bs-hover)}
+.local-ux .local-ux-navigation md-primary-tab:active{border-radius:var(--bs-press);transform:scale(.97)}
+.local-ux .local-ux-navigation md-primary-tab[active],.local-ux .local-ux-navigation md-primary-tab[aria-selected=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+.local-ux .local-ux-navigation md-primary-tab:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+.local-ux .local-ux-tab-label{inline-size:auto;max-inline-size:none;padding:0 18px;white-space:nowrap}
+.local-ux .local-ux-navigation-guidance{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.local-ux-section{border-radius:28px;background:var(--m3-surface-container);border:0;margin:0 0 16px;padding:20px;animation:bs-card var(--motion-card-duration) var(--motion-card-easing) calc(var(--bs-i,0)*var(--motion-card-stagger)) both}
+.local-ux-section>h3{font-size:18px;font-weight:600}
+.local-ux-section:nth-of-type(2){--bs-i:1}.local-ux-section:nth-of-type(3){--bs-i:2}.local-ux-section:nth-of-type(4){--bs-i:3}.local-ux-section:nth-of-type(n+5){--bs-i:4}
+.local-ux-field{--bs-i:0;border:0;border-radius:var(--bs-rest);background:var(--m3-surface-high);padding:12px 16px;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing);animation:bs-rise var(--motion-list-duration) var(--motion-list-easing) calc(var(--bs-i)*var(--motion-list-stagger)) both}
+.local-ux-field:nth-child(3){--bs-i:1}.local-ux-field:nth-child(4){--bs-i:2}.local-ux-field:nth-child(5){--bs-i:3}.local-ux-field:nth-child(n+6){--bs-i:4}
+.local-ux-field:hover{border-radius:var(--bs-hover);background:var(--m3-surface-highest)}
+.local-ux-field:active{border-radius:var(--bs-press)}
+.local-ux :is(md-outlined-button,md-text-button,md-filled-tonal-button){--md-outlined-button-container-shape:var(--bs-rest);--md-text-button-container-shape:var(--bs-rest);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.local-ux :is(md-outlined-button,md-text-button,md-filled-tonal-button):hover{--md-outlined-button-container-shape:var(--bs-hover);--md-text-button-container-shape:var(--bs-hover)}
+.local-ux :is(md-outlined-button,md-text-button,md-filled-tonal-button):active{transform:scale(.96);--md-outlined-button-container-shape:var(--bs-press);--md-text-button-container-shape:var(--bs-press)}
+@media(min-width:1100px){.local-ux-section.motion-profiles{grid-column:1/-1}.local-ux #personalization-1-panel>div,.local-ux [id$=-panel]>div:has(>.local-ux-section){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.local-ux [id$=-panel]>div>.local-ux-section{margin:0}}
+
+/* ---------- Animation and transition editor ---------- */
+.motion-profiles-global,.motion-profiles-profiles,.motion-profiles-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.motion-profiles-inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}
+.motion-profiles-reduced{margin:0;padding:12px 16px;border-radius:var(--bs-hover);background:var(--m3-tertiary-container);color:var(--m3-on-tertiary-container)}
+.motion-profiles :is(md-outlined-button,md-filled-button){--md-outlined-button-container-shape:var(--bs-rest);--md-filled-button-container-shape:var(--bs-rest);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.motion-profiles :is(md-outlined-button,md-filled-button):hover{--md-outlined-button-container-shape:var(--bs-hover);--md-filled-button-container-shape:var(--bs-hover)}
+.motion-profiles :is(md-outlined-button,md-filled-button):active{transform:scale(.96);--md-outlined-button-container-shape:var(--bs-press);--md-filled-button-container-shape:var(--bs-press)}
+.motion-profiles-layout{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
+.motion-profiles-kinds{display:grid;gap:4px;min-width:0}
+.motion-profiles-kind{--bs-i:0;display:flex;align-items:center;gap:12px;width:100%;padding:8px 14px;border:0;border-radius:var(--bs-rest);background:transparent;color:var(--m3-on-surface);font:inherit;text-align:start;cursor:pointer;min-height:44px;box-sizing:border-box;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing);animation:bs-rise var(--motion-list-duration) var(--motion-list-easing) calc(var(--bs-i)*var(--motion-list-stagger)) both}
+.motion-profiles-kind:nth-child(2){--bs-i:1}.motion-profiles-kind:nth-child(3){--bs-i:2}.motion-profiles-kind:nth-child(4){--bs-i:3}.motion-profiles-kind:nth-child(5){--bs-i:4}.motion-profiles-kind:nth-child(6){--bs-i:5}.motion-profiles-kind:nth-child(n+7){--bs-i:6}
+.motion-profiles-kind:hover{border-radius:var(--bs-hover);background:color-mix(in srgb,var(--m3-on-surface) 8%,transparent)}
+.motion-profiles-kind:active{border-radius:var(--bs-press);transform:scale(.97)}
+.motion-profiles-kind[aria-selected=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+.motion-profiles-kind:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+.motion-profiles-kind-summary{display:flex;flex:1;justify-content:space-between;gap:8px;min-width:0}
+.motion-profiles-kind-ms{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--m3-surface-high);white-space:nowrap}
+.motion-profiles-stage{position:relative;flex:none;width:28px;height:20px;overflow:hidden}
+.motion-profiles-dot{position:absolute;inset-block-start:4px;inset-inline-start:0;width:12px;height:12px;border-radius:50%;background:var(--m3-primary)}
+.motion-profiles-detail{display:grid;gap:12px;padding:20px;border-radius:28px;background:var(--m3-surface-high);min-width:0;animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+.motion-profiles-preview{display:grid;place-items:center;min-height:96px;border-radius:var(--bs-rest);background:var(--m3-surface-lowest);overflow:hidden}
+.motion-profiles-sample{padding:12px 20px;border-radius:var(--bs-hover);background:var(--m3-primary-container);color:var(--m3-on-primary-container)}
+.motion-profiles-curve{max-width:100%}
+:root[data-max839] .motion-profiles-layout{grid-template-columns:minmax(0,1fr)}
+:root[data-max839] .motion-profiles-kinds{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+
+/* ---------- Local access ---------- */
+.access-workspace{background:none;padding:12px 16px 24px;box-sizing:border-box}
+.access-workspace>h2{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+.access-workspace>p:first-of-type{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 16px;border-radius:var(--bs-hover);background:var(--m3-tertiary-container);color:var(--m3-on-tertiary-container);animation:bs-rise var(--motion-list-duration) var(--motion-list-easing) both}
+.access-tabs{display:block;max-width:100%;overflow-x:auto;scrollbar-width:thin;margin-block:8px 16px;--md-primary-tab-container-color:transparent;--md-primary-tab-active-indicator-height:0px;--md-secondary-tab-divider-height:0px;--md-divider-thickness:0px}
+.access-tabs md-primary-tab{flex:0 0 auto;width:auto;min-width:max-content;margin-inline-end:8px;border-radius:var(--bs-rest);background:var(--m3-surface-container);--md-primary-tab-container-height:44px;--md-primary-tab-container-shape:var(--bs-rest);--md-primary-tab-container-color:transparent;--md-primary-tab-active-label-text-color:var(--m3-on-secondary-container);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.access-tabs md-primary-tab:hover{border-radius:var(--bs-hover)}
+.access-tabs md-primary-tab:active{border-radius:var(--bs-press);transform:scale(.97)}
+.access-tabs md-primary-tab[active],.access-tabs md-primary-tab[aria-selected=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+.access-tabs md-primary-tab:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+.access-workspace fieldset{border:0;border-radius:28px;background:var(--m3-surface-container);padding:20px;animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+.access-workspace fieldset>legend{font-size:18px;font-weight:600}
+.access-workspace .access-record{border:0;border-radius:var(--bs-rest);background:var(--m3-surface-high);margin-bottom:6px;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing);animation:bs-rise var(--motion-list-duration) var(--motion-list-easing) calc(var(--bs-i,0)*var(--motion-list-stagger)) both}
+.access-workspace .access-record:nth-child(2){--bs-i:1}.access-workspace .access-record:nth-child(3){--bs-i:2}.access-workspace .access-record:nth-child(n+4){--bs-i:3}
+.access-workspace .access-record:hover{border-radius:var(--bs-hover);background:var(--m3-surface-highest)}
+.access-workspace :is(md-filled-button,md-outlined-button,md-text-button,md-filled-tonal-button){--md-filled-button-container-shape:var(--bs-rest);--md-outlined-button-container-shape:var(--bs-rest);--md-text-button-container-shape:var(--bs-rest);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.access-workspace :is(md-filled-button,md-outlined-button,md-text-button,md-filled-tonal-button):hover{--md-filled-button-container-shape:var(--bs-hover);--md-outlined-button-container-shape:var(--bs-hover);--md-text-button-container-shape:var(--bs-hover)}
+.access-workspace :is(md-filled-button,md-outlined-button,md-text-button,md-filled-tonal-button):active{transform:scale(.96);--md-filled-button-container-shape:var(--bs-press);--md-outlined-button-container-shape:var(--bs-press);--md-text-button-container-shape:var(--bs-press)}
+@media(min-width:1100px){.access-workspace{display:grid;grid-template-columns:minmax(0,1fr);}}
+
+/* ---------- Updates ---------- */
+mfe-updates-panel{display:block;padding:20px;border-radius:28px;background:var(--m3-surface-container);animation:bs-card var(--motion-card-duration) var(--motion-card-easing) both}
+#view-settings #updates-settings{background:none!important;padding:0!important}
+#view-settings #updates-settings .settings-updates-panel{display:block}
+
+/* ---------- Narrow windows: nothing wider than the window, nothing cut ---------- */
+:root[data-max560] .local-ux{padding:8px}
+:root[data-max560] .local-ux-section,:root[data-max560] .access-workspace fieldset,:root[data-max560] #view-settings .settings-content>.settings-section,:root[data-max560] #folders-settings .setting-row,:root[data-max560] mfe-updates-panel{padding:12px;border-radius:22px}
+:root[data-max560] .access-workspace{padding:8px}
+:root[data-max560] .local-ux .local-ux-tab-label{padding:0 12px}
+
+/* ---------- Still states ---------- */
+@media (prefers-reduced-motion:reduce){#view-settings :is(.settings-category,.settings-section,.setting-row),.local-ux-section,.local-ux-field,.access-workspace :is(fieldset,.access-record,p),mfe-updates-panel,.setting-quick-form,#folders-settings .setting-row,.folder-move-art *,.motion-editor svg *{animation:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#view-settings .settings-category,#view-settings .settings-section,#view-settings .setting-row,.local-ux-section,.local-ux-field,.access-workspace fieldset,.access-workspace .access-record,.access-workspace>p,mfe-updates-panel,.setting-quick-form,#folders-settings .setting-row,.folder-move-art *,.motion-profiles-kind,.motion-profiles-detail){animation:none!important}
+:root:is([data-motion=off],[data-low-stimulation=true]) :is(#view-settings .settings-category,#view-settings .setting-row,.local-ux-field,.motion-profiles-kind,.local-ux .local-ux-navigation md-primary-tab,.access-tabs md-primary-tab,.setting-quick-add>.quick-add-toggle){transition:none!important}

@@ -18,7 +18,7 @@ const CATEGORY_ICONS = {'section-0': 'lock', 'storage-settings': 'drive', 'secti
  */
 const IDLE = [30, 60, 120, 300, 600, 1800];
 const INTERVALS = [15, 30, 60, 120, 360, 720, 1440];
-export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = () => {}, getBackupStatus = async () => null, backupService = {}, embedUpdates = false, foldersService = null} = {}) {
+export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = () => {}, getBackupStatus = async () => null, backupService = {}, embedUpdates = false, foldersService = null, quickAdd = null} = {}) {
   let backupMessage = '';
   const doc = view.ownerDocument;
   const L = key => localized(text(key, C[key] ?? key), getLanguage());
@@ -102,6 +102,21 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
       el('span', {class: 'chip', text: L('{count} max per drive').replaceAll('{count}', total)}));
     return wrap;
   }
+  // Voices are chosen in Personalization. The add control opens the same voice pickers here, through the shared writers.
+  function voiceRow() {
+    const open = el('md-outlined-button', {type: 'button', id: 'settings-open-voices'}, [el('span', {text: L('Open')})]);
+    open.addEventListener('click', () => openView('personalization'));
+    const toggle = withIcon(el('md-filled-tonal-button', {type: 'button', id: 'settings-voices-add', class: 'quick-add-toggle', 'aria-label': L('Add a voice here'), 'aria-expanded': 'false'}, [el('span', {text: L('Add')})]), 'add');
+    const form = el('div', {class: 'setting-quick-form', id: 'settings-voices-form', hidden: ''});
+    toggle.addEventListener('click', () => {
+      const show = form.hidden;
+      if (show) { form.replaceChildren(...['narration-voice', 'narration-voice-yue'].map(id => quickAdd.build(id)?.element).filter(Boolean)); }
+      form.hidden = !show; toggle.setAttribute('aria-expanded', String(show));
+    });
+    const node = row(L('Voices'), L('English and Cantonese narration voices. Chosen in Personalization, Language and voice.'), el('div', {class: 'setting-quick-add'}, [open, toggle]));
+    node.append(form);
+    return node;
+  }
   function renderBackup() {
     const signedIn = Boolean(status?.signedIn ?? status?.account);
     const account = status?.account || status?.username || '';
@@ -142,6 +157,12 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
       row(L('Signature'), L('This app is not code-signed, so Windows may ask before the first launch of an update.'), el('span', {class: 'setting-value muted', text: L('Unsigned')}))
     );
   }
+  function renderVoices() {
+    const host = sections[2];
+    if (!quickAdd || !host) return;
+    host.querySelector('#settings-voices-row')?.remove();
+    const node = voiceRow(); node.id = 'settings-voices-row'; host.append(node);
+  }
   function renderNav() {
     list.replaceChildren(...categories().map(category => {
       const button = el('md-text-button', {type: 'button', role: 'tab', class: 'settings-category', 'data-category': category.id, 'aria-selected': String(!searching && category.id === active)});
@@ -171,7 +192,7 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
   search?.addEventListener('search-change', () => { searching = Boolean(search.query); apply(); });
   function render() {
     if (foldersService) { if (!foldersHandle) foldersHandle = mountDataFolders(folders, {service: foldersService, getLanguage}); else foldersHandle.setLanguage(); } else folders.hidden = true;
-    renderBackup(); renderUpdates(); renderNav(); apply();
+    renderBackup(); renderUpdates(); renderVoices(); renderNav(); apply();
   }
   render();
   void refreshBackup();

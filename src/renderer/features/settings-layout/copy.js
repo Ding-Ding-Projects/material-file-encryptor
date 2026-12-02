@@ -1,5 +1,10 @@
 /** Cantonese wording for the Settings layout. English source strings are the keys. */
 export const SETTINGS_LAYOUT_COPY = Object.freeze({
+  'Open': '開啟',
+  'Add': '加入',
+  'Voices': '聲音',
+  'Add a voice here': '喺呢度揀聲音',
+  'English and Cantonese narration voices. Chosen in Personalization, Language and voice.': '英文同廣東話旁白聲音，喺個人化、語言同聲音揀。',
   'Backup': '備份',
   'Folders': '資料夾',
   'Updates': '更新',

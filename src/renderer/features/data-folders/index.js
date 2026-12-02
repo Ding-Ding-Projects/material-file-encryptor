@@ -73,6 +73,16 @@ export function mountDataFolders(section, {service = {}, getLanguage = () => 'en
     return select;
   }
 
+  // Two folders and a path of dots between them: decoration only, hidden from assistive technology.
+  function moveArt() {
+    if (typeof doc.createElementNS !== 'function') return el('span', {class: 'folder-move-art', 'aria-hidden': 'true'});
+    const ns = 'http://www.w3.org/2000/svg', make = (tag, attrs) => { const node = doc.createElementNS(ns, tag); for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value); return node; };
+    const svg = make('svg', {viewBox: '0 0 240 80', class: 'folder-move-art', 'aria-hidden': 'true', focusable: 'false'});
+    svg.append(make('path', {class: 'fm-folder', d: 'M20 22h28l8 10h44v36H20z'}), make('path', {class: 'fm-folder', d: 'M140 22h28l8 10h44v36H140z'}));
+    [112, 120, 128].forEach(x => svg.append(make('circle', {class: 'fm-dot', cx: String(x), cy: '50', r: '3'})));
+    return svg;
+  }
+
   function folderRow(which, label, description) {
     const info = status?.[which];
     const current = el('code', {class: 'setting-value', id: `settings-folders-${which}-current`, text: info?.current || '-'});
@@ -83,7 +93,7 @@ export function mountDataFolders(section, {service = {}, getLanguage = () => 'en
     ]);
     const parts = [el('div', {class: 'setting-inline'}, [el('span', {text: `${L('Current folder')}: `}), current]), standard, actions];
     if (draft[which]) {
-      parts.push(el('div', {class: 'setting-inline'}, [el('span', {text: `${L('The new folder')}: `}), el('code', {class: 'setting-value', text: draft[which].path})]));
+      parts.push(moveArt(), el('div', {class: 'setting-inline'}, [el('span', {text: `${L('The new folder')}: `}), el('code', {class: 'setting-value', text: draft[which].path})]));
       if (which === 'save' ? info?.custom : true) parts.push(modeSelect(which));
       parts.push(el('div', {class: 'setting-inline'}, [button('md-filled-button', L('Apply'), `settings-folders-${which}-apply`, () => void apply(which)), button('md-text-button', L('Cancel'), `settings-folders-${which}-cancel`, () => { draft[which] = null; render(); })]));
     }
