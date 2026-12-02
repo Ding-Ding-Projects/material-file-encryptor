@@ -214,3 +214,5 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 /* ---------- Help: the chosen section chip is filled with the primary container, as on the board ---------- */
 .help-chips>md-filled-tonal-button[data-aria-current=page]{--md-filled-tonal-button-container-color:var(--m3-primary-container);--md-filled-tonal-button-label-text-color:var(--m3-on-primary-container);--md-filled-tonal-button-hover-label-text-color:var(--m3-on-primary-container)}
 #view-help .help-content>ol>li{background:var(--m3-surface-high)}
+/* With no file chosen the title line is only a hint, so it reads as ordinary text. */
+:is(#drive-content,.dock-details) #inspector .inspector-name:has(+#inspector-meta:empty){font-size:calc(14px*var(--mfe-text-scale,1));font-weight:400;color:var(--m3-on-surface-variant)}
