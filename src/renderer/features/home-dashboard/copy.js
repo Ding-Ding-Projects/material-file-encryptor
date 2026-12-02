@@ -12,6 +12,8 @@ export const HOME_DASHBOARD_COPY = Object.freeze({
   'Open drive from Docker Hub': '從 Docker Hub 開啟磁碟',
   'Open a drive folder': '開啟磁碟資料夾',
   'Folders': '資料夾',
+  'Open folder': '開啟資料夾',
+  'Choose a folder to open': '揀要開啟嘅資料夾',
   'Drive': '磁碟',
   'Drives': '磁碟',
   'Recovery required': '需要復原',

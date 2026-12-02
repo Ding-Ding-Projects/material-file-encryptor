@@ -77,7 +77,12 @@ export function mountHomeDashboard(root, {hooks}) {
       if (session.locked) body.push(el('p', {class: 'home-drive-line', text: L('Locked. Nothing readable is kept on this PC.')}));
       else if (active) body.push(el('p', {class: 'home-drive-offline', text: `${L('Available offline')}: ${Number(state?.offlineCount ?? 0) || 0}`}));
       if (space && ringFraction(space) !== null) body.push(el('p', {class: 'home-drive-space', text: L('{used} of {total} used on its disk').replaceAll('{used}', shortBytes(space.usedBytes)).replaceAll('{total}', shortBytes(space.totalBytes))}));
-      const folders = hooks.openFolder ? withIcon(el('md-outlined-button', {type: 'button', class: 'home-drive-folders', 'aria-haspopup': 'menu', 'aria-label': `${L('Open a drive folder')}: ${letter} ${name}`, onclick: event => openDriveFolderMenu({anchor: event.currentTarget, event, language, sessionId: session.sessionId, open: hooks.openFolder})}, [el('span', {text: L('Folders')}), el('span', {class: 'caret', 'aria-hidden': 'true', text: '▾'})]), 'folder') : null;
+      // The Open folder split button, as the Open folder board draws it: the main part opens the encrypted storage
+      // folder, the arrow offers all three folders.
+      const folders = hooks.openFolder ? el('div', {class: 'home-folder-split', role: 'group', 'aria-label': `${L('Open a drive folder')}: ${letter} ${name}`}, [
+        withIcon(el('md-outlined-button', {type: 'button', class: 'home-drive-folder-open', onclick: () => hooks.openFolder(session.sessionId, 'storage')}, [el('span', {text: L('Open folder')})]), 'folder'),
+        el('md-outlined-button', {type: 'button', class: 'home-drive-folders', 'aria-haspopup': 'menu', 'aria-label': `${L('Choose a folder to open')}: ${letter} ${name}`, onclick: event => openDriveFolderMenu({anchor: event.currentTarget, event, language, sessionId: session.sessionId, open: hooks.openFolder})}, [el('span', {class: 'caret', 'aria-hidden': 'true', text: '▾'})])
+      ]) : null;
       body.push(el('div', {class: 'home-drive-actions'}, [action, ...(folders ? [folders] : [])]));
       return el('li', {class: 'home-drive-card', 'data-state': session.recoveryRequired ? 'recovery' : session.locked ? 'locked' : session.mounted ? 'mounted' : 'unlocked'}, [banner, ...(ring ? [ring] : []), el('div', {class: 'home-drive-body'}, body)]);
     });

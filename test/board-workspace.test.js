@@ -190,3 +190,10 @@ test('in a narrow docked group the file name keeps its room: availability steps 
   assert.match(css, /@container \(max-width:520px\)\{#drive-content thead th:nth-child\(3\),#drive-content #file-list td\.availability\{display:none\}/);
   assert.match(css, /#drive-content thead th:nth-child\(2\)\{width:calc\(100% - 116px\)\}/, 'the fixed table gives the name the rest of the row');
 });
+
+test('each Home drive card has the Open folder split button: storage folder at once, all three from the arrow', () => {
+  const home = fs.readFileSync(new URL('../src/renderer/features/home-dashboard/index.js', import.meta.url), 'utf8');
+  assert.match(home, /class: 'home-folder-split', role: 'group'/);
+  assert.match(home, /onclick: \(\) => hooks\.openFolder\(session\.sessionId, 'storage'\)/);
+  assert.match(home, /'aria-haspopup': 'menu'[^\n]*openDriveFolderMenu/);
+});

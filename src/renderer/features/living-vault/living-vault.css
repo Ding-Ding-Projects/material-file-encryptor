@@ -333,3 +333,9 @@ md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
 /* ---------- a narrow docked group: the name column keeps its room; availability steps aside before the name does ---------- */
 #drive-content #file-list td:nth-child(2){min-width:140px}
 @container (max-width:520px){#drive-content thead th:nth-child(3),#drive-content #file-list td.availability{display:none}#drive-content :is(thead th.numeric,#file-list td.numeric){width:76px!important;padding-inline:4px 8px;white-space:nowrap}#drive-content :is(thead th.select-column,#file-list td:first-child){width:40px!important;padding-inline:4px}#drive-content thead th:nth-child(2){width:calc(100% - 116px)}}
+
+/* ---------- Open folder as one split button: the main part and the arrow share one outline ---------- */
+.home-folder-split{display:inline-flex;align-items:stretch}
+.home-folder-split>md-outlined-button{--md-outlined-button-container-shape:0;min-width:0}
+.home-folder-split>.home-drive-folder-open{--md-outlined-button-container-shape-start-start:20px;--md-outlined-button-container-shape-end-start:20px;--md-outlined-button-container-shape-start-end:4px;--md-outlined-button-container-shape-end-end:4px}
+.home-folder-split>.home-drive-folders{margin-inline-start:2px;inline-size:48px;min-inline-size:48px;--md-outlined-button-container-width:48px;--md-outlined-button-leading-space:12px;--md-outlined-button-trailing-space:12px;--md-outlined-button-container-shape-start-start:4px;--md-outlined-button-container-shape-end-start:4px;--md-outlined-button-container-shape-start-end:20px;--md-outlined-button-container-shape-end-end:20px}
