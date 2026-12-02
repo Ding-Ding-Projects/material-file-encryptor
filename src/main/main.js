@@ -67,6 +67,7 @@ import { createHostingStore } from './file-hosting/hosting-store.js';
 import { HOSTING_METHODS, dispatchHosting } from './file-hosting/ipc.js';
 import { createDriveAppearanceStore, readVaultId, validateAppearanceImage, APPEARANCE_LIMITS } from './drive-appearance/appearance-store.js';
 import { APPEARANCE_METHODS } from './drive-appearance/ipc.js';
+import { driveStorageSpace } from './drive-storage-space.js';
 import { execFile as execFileCallback, spawn as spawnProcess } from 'node:child_process';
 import { promisify } from 'node:util';
 import { networkInterfaces } from 'node:os';
@@ -292,6 +293,11 @@ async function driveVaultId(sessionId) {
   return id;
 }
 async function driveAppearanceRequest(method, params) {
+  if (method === 'driveStorageSpace') {
+    // Disk numbers for the drive's storage folder only; no path is returned.
+    const row = vaultSessions.rows.get(params.sessionId);
+    return driveStorageSpace(row?.state?.storageDir || row?.preferences?.storageDir);
+  }
   if (method === 'openStorageFolder') {
     // Opens the drive's encrypted storage folder in Explorer. It only holds ciphertext, so nothing readable is exposed.
     const row = vaultSessions.rows.get(params.sessionId);
