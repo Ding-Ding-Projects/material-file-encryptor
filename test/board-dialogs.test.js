@@ -85,10 +85,19 @@ test('the setup guide is a step rail beside one main card, with a drawn wave and
   assert.equal(findAll(host, node => cls(node) === 'onboarding-art').length, 1, 'the welcome step draws its lock');
   const progress = findAll(host, node => node.localName === 'md-linear-progress' || node.localName === 'progress');
   assert.equal(progress.length, 1);
-  model.next();
-  view.render();
-  assert.equal(findAll(host, node => cls(node) === 'onboarding-art').length, 0, 'only the welcome step has the lock');
-  assert.equal(findAll(host, node => cls(node) === 'onboarding-wave-fill').length, 1);
+  // Every step draws its own picture, so the guide never shows a bare card.
+  const seen = [];
+  for (const expected of ['welcome', 'look', 'requirements', 'drive', 'browser', 'done']) {
+    while (model.step !== expected) model.next();
+    view.render();
+    const art = findAll(host, node => cls(node) === 'onboarding-art');
+    assert.equal(art.length, 1, `one picture on ${expected}`);
+    assert.equal(art[0].getAttribute('data-step'), expected);
+    assert.equal(art[0].getAttribute('aria-hidden'), 'true');
+    assert.equal(findAll(host, node => cls(node) === 'onboarding-wave-fill').length, 1);
+    seen.push(expected);
+  }
+  assert.equal(seen.length, 6);
   view.destroy();
 });
 
