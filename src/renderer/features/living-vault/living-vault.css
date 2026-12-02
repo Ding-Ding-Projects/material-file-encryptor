@@ -216,3 +216,20 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 #view-help .help-content>ol>li{background:var(--m3-surface-high)}
 /* With no file chosen the title line is only a hint, so it reads as ordinary text. */
 :is(#drive-content,.dock-details) #inspector .inspector-name:has(+#inspector-meta:empty){font-size:calc(14px*var(--mfe-text-scale,1));font-weight:400;color:var(--m3-on-surface-variant)}
+
+/* ---------- narrow windows: compact file rows and a shorter header band, as the Narrow board draws them ---------- */
+:root[data-max560] #drive-content #file-list>tr{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"sel name avail" "sel size when";gap:2px 10px;padding:8px 10px;margin-block:4px;background:var(--m3-surface-container)}
+:root[data-max560] #drive-content #file-list>tr>td{min-height:0;grid-row:auto}
+:root[data-max560] #drive-content #file-list>tr>td:first-child{grid-area:sel;width:36px;min-width:36px}
+:root[data-max560] #drive-content #file-list>tr>td:nth-child(2){grid-area:name;grid-column:auto}
+:root[data-max560] #drive-content #file-list>tr>td.availability{grid-area:avail;grid-column:auto;justify-self:end}
+:root[data-max560] #drive-content #file-list>tr>td.numeric{grid-area:size;grid-column:auto;text-align:start;color:var(--m3-on-surface-variant);font-size:calc(12px*var(--mfe-text-scale,1))}
+:root[data-max560] #drive-content #file-list>tr>td.modified{grid-area:when;grid-column:auto;text-align:end;color:var(--m3-on-surface-variant);font-size:calc(12px*var(--mfe-text-scale,1))}
+:root[data-max560] #drive-content #file-list>tr>td.parts{display:none}
+:root[data-max560] #drive-content #file-list>tr>td:not(:first-child):not(:nth-child(2))::before{display:none}
+:root[data-max560] .page-intro{min-height:0;padding:14px 16px}
+:root[data-max560] .page-intro .page-intro-art{display:none}
+:root[data-max560] .page-intro-avatar{width:52px;height:52px;border-radius:18px;inset-inline-start:14px}
+:root[data-max560] .page-intro[data-has-avatar=true]{padding-inline-start:80px}
+:root[data-max560] .page-intro .page-intro-purpose{font-size:calc(14px*var(--mfe-text-scale,1))}
+:root[data-max560] .page-intro.page-intro.page-intro.page-intro :is(.page-intro-title,.page-intro-purpose){max-width:none}
