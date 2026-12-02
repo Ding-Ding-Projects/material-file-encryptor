@@ -73,6 +73,16 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
   }
 
   const row = () => plain('div', 'studio-row');
+  const baseName = path => String(path || '').split(/[\\/]/).pop() || String(path || '');
+
+  /** Detach one attached disk after the named confirmation; the same route serves the table rows, the Detach tab and the selected file. */
+  async function detachDisk(name) {
+    await guarded(tr('detaching', '中斷連接中'), async () => {
+      const affected = tr('The disk "', '磁碟「') + name + tr('" is disconnected. Files open on it may lose unsaved changes.', '」會中斷連接。喺度開住嘅檔案可能會失去未儲存嘅更改。');
+      if (typeof confirmDestructive === 'function' && await confirmDestructive('desktop.virtual-disk-detach', affected) !== true) { say(tr('Detach cancelled. Nothing changed.', '已取消中斷連接，冇任何更改。')); return; }
+      if (report(await request('detach', {path: name}), tr('The disk is detached.', '磁碟已中斷連接。'))) { await refreshList(false); if (state.file) await inspect(); }
+    });
+  }
 
   function renderLibrary() {
     const host = section.querySelector('[data-role="library"]');
@@ -83,19 +93,24 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
     const head = row(); head.append(refresh, elevated);
     host.append(head);
     if (state.listMessage) host.append(plain('p', 'studio-status', state.listMessage));
-    if (!state.disks.length) { host.append(plain('p', '', tr('No virtual disks are attached right now.', '而家冇已連接嘅虛擬磁碟。'))); return; }
+    renderDetach();
+    if (!state.disks.length) { host.append(plain('p', 'vd-empty', tr('No virtual disks are attached right now.', '而家冇已連接嘅虛擬磁碟。'))); return; }
     const searchHost = plain('div'); host.append(searchHost);
     const table = plain('table'); host.append(table);
     const paint = rows => {
       table.replaceChildren();
       const header = plain('tr');
-      for (const label of [tr('File', '檔案'), tr('Disk', '磁碟'), tr('Size', '大小'), tr('Letters', '磁碟機代號'), tr('Mode', '模式')]) header.append(plain('th', '', label));
+      const labels = [tr('File', '檔案'), tr('Disk', '磁碟'), tr('Size', '大小'), tr('Letters', '磁碟機代號'), tr('Mode', '模式'), tr('Actions', '操作')];
+      for (const label of labels) header.append(plain('th', '', label));
       table.append(header);
       for (const disk of rows) {
         const tableRow = plain('tr');
-        const select = kit.button(disk.path || tr('(unknown)', '（未知）'), disk.path || '', () => { state.file = disk.path; state.info = null; state.resize.size = ''; render(); void inspect(); }, {variant: 'text', icon: 'drive'});
-        const cell = plain('td'); cell.append(select);
-        tableRow.append(cell, plain('td', '', '#' + disk.number), plain('td', '', formatSize(disk.sizeBytes)), plain('td', '', (disk.letters ?? []).join(', ') || '-'), plain('td', '', disk.readOnly ? tr('Read-only', '唯讀') : tr('Read-write', '讀寫')));
+        const select = kit.button(baseName(disk.path) || tr('(unknown)', '（未知）'), baseName(disk.path) || '', () => { state.file = disk.path; state.info = null; state.resize.size = ''; render(); void inspect(); }, {variant: 'text', icon: 'drive', title: disk.path || ''});
+        const cell = plain('td', 'vd-file'); cell.append(select, plain('span', 'vd-path', disk.path || ''));
+        const actions = plain('td', 'vd-actions');
+        if (disk.path) actions.append(kit.button('Detach', '中斷連接', () => detachDisk(disk.path), {disabled: state.busy, icon: 'close'}));
+        tableRow.append(cell, plain('td', 'vd-num', '#' + disk.number), plain('td', 'vd-num', formatSize(disk.sizeBytes)), plain('td', '', (disk.letters ?? []).join(', ') || '-'), plain('td', '', disk.readOnly ? tr('Read-only', '唯讀') : tr('Read-write', '讀寫')), actions);
+        [...tableRow.children].forEach((cell, index) => { cell.dataset.label = labels[index]; });
         table.append(tableRow);
       }
     };
@@ -107,6 +122,23 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
     });
     search.input.language = getLanguage(); search.refresh();
     paint(state.disks);
+  }
+
+  /** The Detach tab: every attached disk with its own Detach action, each through the same named confirmation. */
+  function renderDetach() {
+    const host = section.querySelector('[data-role="detach"]');
+    if (!host) return;
+    const list = plain('ul', 'vd-detach-list');
+    for (const disk of state.disks) {
+      if (!disk.path) continue;
+      const item = plain('li', 'vd-detach-item');
+      const copy = plain('span', 'vd-detach-copy');
+      copy.append(plain('strong', '', baseName(disk.path)), plain('span', 'vd-path', disk.path + ' · ' + formatSize(disk.sizeBytes) + ((disk.letters ?? []).length ? ' · ' + disk.letters.join(', ') : '')));
+      item.append(copy, kit.button('Detach', '中斷連接', () => detachDisk(disk.path), {disabled: state.busy, icon: 'close'}));
+      list.append(item);
+    }
+    const lede = plain('p', 'studio-lede', tr('Detaching asks first and names the disk. Files open on it may lose unsaved changes.', '中斷連接之前會先問你，並講明係邊個磁碟。喺度開住嘅檔案可能會失去未儲存嘅更改。'));
+    host.replaceChildren(plain('h3', '', tr('Detach a disk', '中斷連接磁碟')), lede, list.children.length ? list : plain('p', 'vd-empty', tr('No virtual disks are attached right now.', '而家冇已連接嘅虛擬磁碟。')));
   }
 
   function renderInfo(parent) {
@@ -147,11 +179,7 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
     actions.append(
       kit.button('Inspect', '檢視', () => guarded(tr('inspecting', '檢視中'), inspect), {disabled: state.busy}),
       kit.button('Attach', '連接', () => guarded(tr('attaching', '連接中'), async () => { if (report(await request('attach', {path: name, readOnly: state.readOnly}), tr('The disk is attached.', '磁碟已連接。'))) { await refreshList(false); await inspect(); } }), {variant: 'primary', disabled: state.busy}),
-      kit.button('Detach', '中斷連接', () => guarded(tr('detaching', '中斷連接中'), async () => {
-        const affected = tr('The disk "', '磁碟「') + name + tr('" is disconnected. Files open on it may lose unsaved changes.', '」會中斷連接。喺度開住嘅檔案可能會失去未儲存嘅更改。');
-        if (typeof confirmDestructive === 'function' && await confirmDestructive('desktop.virtual-disk-detach', affected) !== true) { say(tr('Detach cancelled. Nothing changed.', '已取消中斷連接，冇任何更改。')); return; }
-        if (report(await request('detach', {path: name}), tr('The disk is detached.', '磁碟已中斷連接。'))) { await refreshList(false); await inspect(); }
-      }), {disabled: state.busy}));
+      kit.button('Detach', '中斷連接', () => detachDisk(name), {disabled: state.busy}));
     box.append(actions);
 
     const resizeRow = row();
@@ -227,14 +255,24 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
     if (!state.caps) { section.append(plain('p', '', tr('Checking this computer…', '檢查緊呢部電腦…'))); return; }
     if (!state.caps.supported) { section.append(plain('p', 'studio-status', state.caps.reason)); return; }
     const caps = state.caps;
-    section.append(plain('p', 'studio-lede', tr('Routes on this computer: ', '呢部電腦可用途徑：') + [caps.storage && 'Storage', caps.hyperv && 'Hyper-V', caps.diskpart && 'DiskPart'].filter(Boolean).join(', ') + (caps.hyperv ? '' : ' · ' + tr('Without the Hyper-V module, converting and the quick compact modes are unavailable.', '冇 Hyper-V 模組嘅話，無法轉換同使用快速壓縮模式。'))));
+    const routes = plain('p', 'studio-lede vd-routes', tr('Routes on this computer: ', '呢部電腦可用途徑：') + [caps.storage && 'Storage', caps.hyperv && 'Hyper-V', caps.diskpart && 'DiskPart'].filter(Boolean).join(', ') + (caps.hyperv ? '' : ' · ' + tr('Without the Hyper-V module, converting and the quick compact modes are unavailable.', '冇 Hyper-V 模組嘅話，無法轉換同使用快速壓縮模式。')));
+    routes.dataset.role = 'routes';
+    if (!caps.hyperv) routes.dataset.tone = 'warning';
+    section.append(routes);
+    const chips = plain('div', 'vd-chips'); chips.setAttribute('role', 'list'); chips.setAttribute('aria-label', tr('Disk tools found', '搵到嘅磁碟工具'));
+    for (const [name, found] of [['Storage', caps.storage], ['Hyper-V', caps.hyperv], ['DiskPart', caps.diskpart]]) { const chip = plain('span', 'vd-chip', name + ': ' + (found ? tr('found', '有') : tr('missing', '冇'))); chip.setAttribute('role', 'listitem'); chip.dataset.found = String(!!found); chips.append(chip); }
+    if (caps.elevated === true) { const chip = plain('span', 'vd-chip', tr('Administrator rights', '管理員權限')); chip.setAttribute('role', 'listitem'); chip.dataset.found = 'true'; chips.append(chip); }
+    section.append(chips);
     const grid = plain('div', 'studio-grid');
     const left = plain('div', 'studio-col'), right = plain('div', 'studio-col');
     grid.append(left, right); section.append(grid);
     const open = row();
     open.append(kit.button('Choose a disk file…', '揀磁碟檔案…', () => choose('disk'), {variant: 'primary'}), kit.button('Choose an ISO…', '揀 ISO…', () => choose('iso')));
     left.append(open);
-    const library = plain('div'); library.dataset.role = 'library'; left.append(plain('h3', '', tr('Attached disks', '已連接磁碟')), library);
+    const library = plain('div', 'vd-library'); library.dataset.role = 'library';
+    const attached = plain('div', 'vd-attached'); attached.append(plain('h3', '', tr('Attached disks', '已連接磁碟')), library);
+    left.append(attached);
+    const detach = plain('div', 'vd-detach studio-col'); detach.dataset.role = 'detach'; grid.append(detach);
     renderFile(left);
     renderCreate(right);
     const status = kit.status(); status.dataset.role = 'status'; status.textContent = state.message; if (state.tone) status.dataset.tone = state.tone;

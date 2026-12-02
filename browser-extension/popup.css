@@ -53,3 +53,41 @@ mfe-control-guidance[data-info-icon][data-open]{display:block;flex:1 1 100%;inli
 /* An icon follows its control: when the control is hidden, its icon is hidden with it. */
 mfe-control-guidance[data-info-icon]:has(+[hidden]){display:none}
 [data-info-icon-pair]:has(>[hidden]:not(mfe-control-guidance)){display:none}
+/* Living vault look for the popup and the options workspace: rounded cards, buttons and cells that change shape under
+   the pointer and a staggered entrance. Markup, ids and behaviour are unchanged; every curve is a token above. */
+@property --ext-radius{syntax:'<length>';inherits:true;initial-value:20px}
+:root{--ext-radius:20px;--ext-card:var(--md-sys-color-surface-container);--md-filled-button-container-shape:var(--ext-radius);--md-outlined-button-container-shape:var(--ext-radius);--md-filled-tonal-button-container-shape:var(--ext-radius);--md-text-button-container-shape:var(--ext-radius);transition:--ext-radius var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate)}
+body>main>:is(section,nav){box-sizing:border-box;border-radius:28px;background:var(--ext-card);padding:12px 16px;margin-block:8px}
+body>main>header{margin-block-end:4px}
+md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button{transition:--ext-radius var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate),transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate)}
+md-filled-button:hover,md-outlined-button:hover,md-filled-tonal-button:hover,md-text-button:hover{--ext-radius:12px}
+md-filled-button:active,md-outlined-button:active,md-filled-tonal-button:active,md-text-button:active{--ext-radius:8px;transform:scale(.96)}
+.launcher-grid>li{border-radius:16px;transition:border-color 200ms var(--md-sys-motion-easing-standard),border-radius var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate),transform var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate)}
+.launcher-grid>li:hover{border-radius:10px}.launcher-grid>li:active{border-radius:6px;transform:scale(.97)}
+#status{border-radius:14px}
+@keyframes ext-rise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+body>main>:is(header,section,nav){animation:ext-rise 420ms var(--md-sys-motion-easing-emphasized-decelerate) both}
+body>main>:nth-child(2){animation-delay:50ms}body>main>:nth-child(3){animation-delay:100ms}body>main>:nth-child(4){animation-delay:150ms}body>main>:nth-child(n+5){animation-delay:200ms}
+@media(prefers-reduced-motion:reduce){body>main>:is(header,section,nav){animation:none}md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button,.launcher-grid>li,:root{transition:none}md-filled-button:active,md-outlined-button:active,md-filled-tonal-button:active,md-text-button:active,.launcher-grid>li:active{transform:none}}
+/* Extension board: the pairing state as a chip beside the name, Pair only while it can be used, the next download as a
+   card with a drawn arrow, and a two-column section launcher. Every control and id stays in the page. */
+body>main>header{display:flex;align-items:center;gap:12px}
+body>main>header>div{flex:1 1 auto;min-inline-size:0}
+.pair-chip{flex:none;display:inline-flex;align-items:center;min-block-size:26px;padding:0 12px;border-radius:10px;font-size:12px;font-weight:700;background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);transition:background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),border-radius var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate)}
+.pair-chip[data-state=paired]{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+.pair-chip[data-state=unpaired]{background:color-mix(in srgb,var(--md-sys-color-error) 22%,var(--md-sys-color-surface-container));color:var(--md-sys-color-on-surface)}
+.pair-chip:hover{border-radius:6px}
+/* while paired, the disabled Pair button steps aside; it comes back the moment pairing ends */
+:root[data-paired=true] #pair,:root[data-paired=true] mfe-control-guidance[data-info-icon]:has(+#pair){display:none}
+:root:not([data-paired=true]) #disconnect,:root:not([data-paired=true]) mfe-control-guidance[data-info-icon]:has(+#disconnect){display:none}
+section[aria-labelledby=next-heading]{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:start}
+section[aria-labelledby=next-heading]::before{content:"";grid-row:1/span 2;inline-size:40px;block-size:40px;border-radius:50%;background:linear-gradient(var(--md-sys-color-on-secondary-container) 0 0) 50% 38%/2px 12px no-repeat,linear-gradient(var(--md-sys-color-on-secondary-container) 0 0) 50% 70%/14px 2px no-repeat,var(--md-sys-color-secondary-container)}
+section[aria-labelledby=next-heading]>*{grid-column:2;margin-block:0}
+section[aria-labelledby=next-heading] ol{padding-inline-start:18px}
+.launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.launcher-grid>li{display:grid;justify-items:center;align-content:center;gap:0;padding:4px 6px 8px;border-color:transparent;background:var(--md-sys-color-surface-container-high)}
+.launcher-grid>li>span{max-inline-size:100%;text-align:center;overflow-wrap:normal;word-break:normal}
+.launcher-grid>li>mfe-control-guidance[data-info-icon]{position:absolute;inset-inline-start:2px;inset-block-start:2px;transform:scale(.8);transform-origin:top left}
+.launcher-grid md-icon-button{--md-icon-button-state-layer-width:36px;--md-icon-button-state-layer-height:36px}
+@media(prefers-reduced-motion:reduce){.pair-chip{transition:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .pair-chip{transition:none}

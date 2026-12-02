@@ -1,0 +1,374 @@
+/* Tool pages in the living vault look: Converter, Type generator, Base64, Sketch board, Screen recording, Local models,
+   Virtual disks, Server preparation and Pair a browser. Every page keeps its own controls and data; this sheet changes
+   surfaces, shapes and motion only. Loaded before clear-layout.css. Feature sheets load later at mount time, so every
+   rule starts from the page's identifier to win on specificity. Every curve and duration is a shared motion token. */
+
+@property --bt-radius{syntax:'<length>';inherits:true;initial-value:20px}
+@property --bt-tab-radius{syntax:'<length>';inherits:true;initial-value:22px}
+
+:is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing){
+  --bt-card:var(--m3-surface-container,#1e2220);--bt-card-high:var(--m3-surface-high,#282c2a);--bt-line:var(--m3-outline-variant,#404944);
+  --bt-spring:var(--motion-hover-easing,cubic-bezier(.34,1.56,.64,1));--bt-fast:var(--motion-hover-duration,150ms);
+  --bt-card-radius:28px;--bt-radius:20px;
+  --bt-warn-bg:color-mix(in oklab,#c98a00 55%,#000);--bt-warn-on:#ffe3a3;
+  /* Material web buttons read their shape from these properties; the radius itself moves on hover and press. */
+  --md-filled-button-container-shape:var(--bt-radius);--md-outlined-button-container-shape:var(--bt-radius);--md-filled-tonal-button-container-shape:var(--bt-radius);--md-text-button-container-shape:var(--bt-radius);
+  --md-filled-field-container-shape:16px;--md-outlined-field-container-shape:16px;
+  transition:--bt-radius var(--bt-fast) var(--bt-spring);
+
+  /* the page's own heading becomes the title of its first card; the header above already names the page */
+  .feature-content{display:grid;gap:16px;align-content:start;padding:4px 0 24px;min-width:0}
+  .feature-content>:is(h2,p){margin:0}
+  :is(.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation){display:grid;gap:16px;align-content:start;min-width:0;max-width:none;padding:0;margin:0}
+  :is(.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation)>*{min-width:0;margin-block:0}
+  h2{margin:0;font-size:calc(20px*var(--mfe-text-scale,1));line-height:1.3;font-weight:600;color:var(--m3-on-surface);overflow-wrap:anywhere}
+  h3{margin:0;font-size:calc(16px*var(--mfe-text-scale,1));line-height:1.4;font-weight:600;color:var(--m3-on-surface)}
+  :is(p,.studio-lede,.toolbox-note){margin:0;color:var(--m3-on-surface-variant);line-height:1.5;overflow-wrap:anywhere}
+
+  /* ---------- cards ---------- */
+  :is(.studio-col,.server-targets-form,.server-list,.studio-fieldset,fieldset,[role=tabpanel],.toolbox-drop,.ollama-runtime,.ollama-detail,.ollama-cart,.ollama-output,.browser-pairing-display,.toolbox-card,.studio-card,.studio-box){
+    box-sizing:border-box;min-width:0;border:0;border-radius:var(--bt-card-radius);background:var(--bt-card);padding:16px 20px;margin:0}
+  fieldset{display:grid;gap:12px;align-content:start}
+  fieldset legend{float:left;width:100%;padding:0 0 4px;margin:0;font-weight:600;color:var(--m3-on-surface)}
+  fieldset legend+*{clear:both}
+  /* on the server page the three sections are the cards, the forms inside them step up */
+  &#view-server-manager :is(.server-preparation,.server-targets,.studio-suite){box-sizing:border-box;padding:20px;border-radius:var(--bt-card-radius);background:var(--bt-card);gap:12px}
+  &#view-server-manager :is(.server-targets-form,.server-list){background:var(--bt-card-high);border-radius:22px}
+  &#view-server-manager :is(.server-targets,.studio-suite) .studio-col{background:var(--bt-card-high)}
+  .studio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start;min-width:0}
+  .studio-col{display:grid;gap:12px;align-content:start}
+  [role=tabpanel]{display:grid;gap:16px;align-content:start}
+  [role=tabpanel][hidden]{display:none}
+  /* a card inside a card steps one level up so the layers stay readable */
+  :is(.studio-col,[role=tabpanel],.server-targets-form,.server-list) :is(fieldset,.ollama-runtime,.ollama-detail,.ollama-cart,.ollama-output,.studio-fieldset,section,.toolbox-card,.toolbox-drop){background:var(--bt-card-high);border-radius:22px}
+  :is(.studio-col,[role=tabpanel]) section{padding:12px 16px}
+  pre{margin:0;padding:12px 16px;border-radius:16px;background:var(--m3-surface-lowest,#0f1210);color:var(--m3-on-surface);overflow:auto;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+  .toolbox-drop{border:2px dashed var(--m3-outline,#79747e);background:transparent;transition:background-color var(--motion-hover-duration,150ms) linear,border-color var(--motion-hover-duration,150ms) linear}
+  .toolbox-drop:hover,.toolbox-drop:focus-within{background:var(--bt-card);border-color:var(--m3-primary)}
+  .toolbox-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+  .toolbox-card{display:grid;gap:4px;text-align:start;font:inherit;color:inherit;cursor:pointer;border-radius:var(--bt-card-radius);transition:border-radius var(--bt-fast) var(--bt-spring),transform var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear}
+  .toolbox-card:hover{border-radius:16px;background:var(--bt-card-high)}
+  .toolbox-card:active{border-radius:10px;transform:scale(.97)}
+  .toolbox-card[aria-pressed=true],.toolbox-card[aria-checked=true],.toolbox-card.selected{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+  .browser-pairing-display{display:grid;gap:12px;justify-items:start;background:var(--m3-primary-container);color:var(--m3-on-primary-container)}
+  .browser-pairing-code{margin:0;font:600 calc(32px*var(--mfe-text-scale,1))/1.2 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:inherit;overflow-wrap:anywhere}
+  .browser-pairing-display p{color:inherit}
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
+
+  /* ---------- steps and tabs: a pill track with a shaped active tab ---------- */
+  md-tabs{--md-primary-tab-container-color:transparent;--md-primary-tab-active-indicator-height:0;--md-primary-tab-container-height:44px;--md-primary-tab-label-text-weight:600;--md-primary-tab-container-shape:var(--bt-tab-radius);
+    display:block;box-sizing:border-box;max-width:100%;padding:4px;border-radius:28px;background:var(--bt-card);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  md-primary-tab{--md-primary-tab-container-shape:var(--bt-tab-radius);--md-primary-tab-hover-state-layer-opacity:.08;transition:--bt-tab-radius var(--bt-fast) var(--bt-spring);min-width:max-content}
+  md-primary-tab:hover{--bt-tab-radius:14px}
+  md-primary-tab:active{--bt-tab-radius:10px}
+  md-primary-tab[active]{--md-primary-tab-container-color:var(--m3-secondary-container);--md-primary-tab-active-label-text-color:var(--m3-on-secondary-container);--md-primary-tab-active-icon-color:var(--m3-on-secondary-container)}
+  md-chip-set{display:flex;flex-wrap:wrap;gap:8px}
+
+  /* ---------- controls ---------- */
+  md-text-button{border:1px solid var(--bt-line);border-radius:var(--bt-radius);box-sizing:border-box}
+  md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button{max-width:100%;transition:--bt-radius var(--bt-fast) var(--bt-spring),transform var(--bt-fast) var(--bt-spring)}
+  md-filled-button:hover,md-outlined-button:hover,md-filled-tonal-button:hover,md-text-button:hover{--bt-radius:12px}
+  md-filled-button:active,md-outlined-button:active,md-filled-tonal-button:active,md-text-button:active{--bt-radius:8px;transform:scale(.96)}
+  .toolbox-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+  .toolbox-button{box-sizing:border-box;min-height:44px;border-radius:var(--bt-radius);padding:0 20px;font-weight:600;border-color:var(--bt-line);transition:border-radius var(--bt-fast) var(--bt-spring),transform var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear;max-width:100%;white-space:normal}
+  .toolbox-button:hover:not(:disabled){border-radius:12px;background:color-mix(in srgb,var(--m3-primary) 10%,transparent)}
+  .toolbox-button.primary:hover:not(:disabled){background:color-mix(in srgb,var(--m3-primary) 88%,var(--m3-on-primary))}
+  .toolbox-button:active:not(:disabled){border-radius:8px;transform:scale(.96)}
+  .toolbox-view :is(textarea,select,input[type=text],input[type=number],input:not([type])){border-radius:16px;border-color:var(--bt-line);background:var(--m3-surface-lowest,#0f1210);transition:border-color var(--bt-fast) linear,box-shadow var(--bt-fast) linear}
+  .toolbox-view :is(textarea,select,input):focus{border-color:var(--m3-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--m3-primary) 40%,transparent)}
+  .toolbox-canvas{max-width:100%;height:auto;border-radius:22px;background:var(--m3-surface-lowest,#0f1210)}
+  .toolbox-status,.studio-status,.ollama-status{margin:0;padding:8px 14px;border-radius:14px;background:var(--bt-card);color:var(--m3-on-surface-variant);overflow-wrap:anywhere}
+  .toolbox-status:empty,.studio-status:empty{display:none}
+  .toolbox-status[data-level=error],.studio-status[data-tone=error]{background:var(--m3-error-container);color:var(--m3-on-error-container)}
+  .toolbox-rec-dot{width:12px;height:12px;border-radius:50%;background:var(--m3-error)}
+  progress{width:100%;accent-color:var(--m3-primary);border-radius:8px}
+
+  /* ---------- drawn empty and error scenes (added by board-tools.js) ---------- */
+  .bt-scene{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0;color:var(--m3-on-surface-variant);text-align:center}
+  .bt-scene .empty-scene{width:min(180px,60%)}
+  .bt-scene[data-tone=error] .empty-scene path:not(.scene-soft){stroke:var(--m3-error)}
+
+  /* ---------- entrance: cards rise one after another, by the card tokens ---------- */
+  :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation)>*{animation:bt-rise var(--motion-card-duration,420ms) var(--motion-card-easing,cubic-bezier(.05,.7,.1,1)) calc(var(--motion-card-delay,0ms) + var(--bt-i,0)*var(--motion-card-stagger,50ms)) both}
+  .studio-grid>*,.toolbox-grid>*,.ollama-row>*{animation:bt-rise var(--motion-card-duration,420ms) var(--motion-card-easing,cubic-bezier(.05,.7,.1,1)) calc(var(--motion-card-delay,0ms) + var(--bt-i,0)*var(--motion-card-stagger,50ms)) both}
+  :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid)>:nth-child(1){--bt-i:0}
+  :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid)>:nth-child(2){--bt-i:1}
+  :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid)>:nth-child(3){--bt-i:2}
+  :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid)>:nth-child(4){--bt-i:3}
+  :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid)>:nth-child(n+5){--bt-i:4}
+  .bt-scene .empty-scene{animation:bt-pop var(--motion-card-duration,420ms) var(--bt-spring) both}
+}
+@keyframes bt-rise{from{opacity:0;transform:translateY(var(--motion-card-distance,16px)) scale(var(--motion-card-scale,.97))}to{opacity:1;transform:none}}
+@keyframes bt-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+/* ---------- Converter: numbered steps, a side card with the real categories, drawn empty and done scenes ---------- */
+/* a page with a side card is a two column grid: the page on the left, the card on the right */
+:is(#view-converter .converter-suite,#view-browser-pairing .feature-content){display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,320px);gap:16px;align-items:start;
+  >:not(.bt-side){grid-column:1}
+  >.bt-side{grid-column:2;grid-row:1/span 6;box-sizing:border-box;padding:16px 20px;border-radius:var(--bt-card-radius);background:var(--bt-card);display:grid;gap:8px;align-content:start;animation:bt-rise var(--motion-card-duration,420ms) var(--motion-card-easing,cubic-bezier(.05,.7,.1,1)) calc(var(--motion-card-delay,0ms) + 2*var(--motion-card-stagger,50ms)) both}
+  .bt-side h3{margin:0 0 4px}
+  .bt-side ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .bt-side-item{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 12px;border-radius:16px;background:var(--bt-card-high);font-weight:600;color:var(--m3-on-surface);overflow-wrap:anywhere;transition:border-radius var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear}
+  .bt-side-item::before{content:attr(data-index);flex:none;display:grid;place-items:center;inline-size:32px;block-size:32px;border-radius:12px;background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);font-size:.85em}
+  .bt-side-item:hover{border-radius:10px;background:color-mix(in srgb,var(--m3-primary) 12%,var(--bt-card-high))}
+  /* numbered steps: the four tabs are steps 1 to 4 */
+  md-tabs{counter-reset:bt-step}
+  md-primary-tab{counter-increment:bt-step}
+  md-primary-tab::before{content:counter(bt-step);display:inline-grid;place-items:center;inline-size:26px;block-size:26px;margin-inline-end:8px;border-radius:10px;background:var(--bt-card-high);color:var(--m3-on-surface);font-size:.8em;font-weight:700;transition:border-radius var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear}
+  md-primary-tab[active]::before{background:var(--m3-primary);color:var(--m3-on-primary);border-radius:50%}
+  .bt-scene[data-active=false]{display:none}
+  .bt-scene[data-state=done] .empty-scene{width:min(120px,50%)}
+}
+:root[data-max839] #view-converter .converter-suite{grid-template-columns:minmax(0,1fr)}
+:root[data-max839] #view-converter .converter-suite>.bt-side{grid-column:1;grid-row:auto;order:5}
+:root[data-max839] #view-browser-pairing .feature-content{grid-template-columns:minmax(0,1fr)}
+:root[data-max839] #view-browser-pairing .feature-content>.bt-side{grid-column:1;grid-row:auto;order:5}
+
+/* ---------- Pair a browser: a drawn computer and browser, then the code ---------- */
+#view-browser-pairing{
+  .bt-side-copy{display:grid;gap:2px;min-width:0}
+  .bt-side-copy>span{font-weight:400;color:var(--m3-on-surface-variant)}
+  .bt-pair-scene{padding:8px 0 0}
+  .bt-pair-art{width:min(360px,100%)}
+  .bt-pair-art .scene-dots{stroke-dasharray:1 10;stroke-linecap:round}
+  .bt-pair-art .scene-dot{stroke-width:6}
+  .bt-pair-art .scene-line{stroke-dasharray:1;animation:bt-draw var(--motion-chart-duration,500ms) var(--motion-chart-easing,cubic-bezier(.05,.7,.1,1)) both}
+  .browser-pairing-display{grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:start;gap:16px}
+  .browser-pairing-display>div svg{display:block;max-width:100%;height:auto;border-radius:16px}
+}
+@keyframes bt-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+:root[data-max560] #view-browser-pairing .browser-pairing-display{grid-template-columns:minmax(0,1fr)}
+@media (prefers-reduced-motion:reduce){#view-browser-pairing .bt-pair-art .scene-line{animation:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #view-browser-pairing .bt-pair-art .scene-line{animation:none!important}
+
+
+#view-quicktype .bt-unavailable{display:grid;justify-items:center;gap:8px;text-align:center;padding:24px 20px;border-radius:var(--bt-card-radius);background:var(--bt-card);color:var(--m3-on-surface);animation:bt-rise var(--motion-card-duration,420ms) var(--motion-card-easing,cubic-bezier(.05,.7,.1,1)) both}
+#view-quicktype .bt-unavailable p{max-width:60ch}
+#view-quicktype .bt-unavailable-detail{justify-self:stretch;text-align:start}
+#view-quicktype .bt-unavailable-detail summary{cursor:pointer;color:var(--m3-primary);font-weight:600;transition:color var(--motion-hover-duration,150ms) linear}
+#view-quicktype .bt-unavailable-detail summary:hover{color:var(--m3-on-surface)}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #view-quicktype .bt-unavailable{animation:none!important}
+@media (prefers-reduced-motion:reduce){#view-quicktype .bt-unavailable{animation:none!important}}
+
+/* ---------- section tabs (Virtual disks, Server preparation): one pill track, the parts stay in the page ---------- */
+:is(#view-virtual-disks,#view-server-manager){
+  /* the section track uses the page's Material tab look (pill track, shaped active tab) from the rules above */
+  md-tabs.bt-tabs{max-width:100%}
+}
+#view-virtual-disks{
+  .studio-suite>.bt-tabs{order:-1}
+  .studio-grid{grid-template-columns:minmax(0,1fr)}
+  [data-bt-tab=attached] .studio-col:nth-child(2),[data-bt-tab=file] .studio-col:nth-child(2){display:none}
+  [data-bt-tab=create] .studio-col:nth-child(1){display:none}
+  .studio-grid>.vd-detach{display:none}
+  [data-bt-tab=detach] .studio-col:is(:nth-child(1),:nth-child(2)){display:none}
+  [data-bt-tab=detach] .studio-grid>.vd-detach{display:grid}
+  [data-bt-tab=file] .studio-col:nth-child(1)>:not(fieldset){display:none}
+  [data-bt-tab=attached] .studio-col:nth-child(1)>fieldset{display:none}
+}
+#view-server-manager{
+  [data-bt-tab=servers] :is(mfe-server-preparation,.server-targets-form,.world-generator,.server-targets>:is(h2,p:not([role=status]))){display:none}
+  [data-bt-tab=create] :is(mfe-server-preparation,.server-list,.world-generator){display:none}
+  [data-bt-tab=world] :is(mfe-server-preparation,.server-targets){display:none}
+}
+
+/* ---------- narrow windows: one column, nothing wider than the window ---------- */
+:root[data-max839] :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(.studio-col,.server-targets-form,.server-list,.studio-fieldset,fieldset,[role=tabpanel],.ollama-runtime,.ollama-detail,.browser-pairing-display){padding:12px 14px;border-radius:24px}
+:root[data-max560] :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing){
+  .studio-grid{grid-template-columns:minmax(0,1fr)}
+  .browser-pairing-code{font-size:calc(24px*var(--mfe-text-scale,1))}
+  .toolbox-row>.toolbox-button,.actions>*{flex:1 1 auto}
+}
+
+/* ---------- motion off, reduced or low stimulation: everything still, shapes stay ---------- */
+@media (prefers-reduced-motion:reduce){
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid,.ollama-row)>*,
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) .bt-scene .empty-scene{animation:none!important}
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing),
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button,md-primary-tab,.toolbox-button,.toolbox-card){transition:none!important}
+}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]){
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(.feature-content,.toolbox-view,.studio-suite,.ollama-suite,.server-targets,.server-preparation,.studio-grid,.toolbox-grid,.ollama-row)>*,
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) .bt-scene .empty-scene{animation:none!important}
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing),
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button,md-primary-tab,.toolbox-button,.toolbox-card){transition:none!important}
+  :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(.toolbox-card,.toolbox-button):active{transform:none!important}
+}
+
+/* ---------- Virtual disks: a route notice, tool chips, the attached table with a Detach column, a Detach tab ---------- */
+#view-virtual-disks{
+  /* the header above names the page, so the page's own heading stays for screen readers only */
+  .studio-suite>h2{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .studio-col:nth-child(1)>.vd-attached{order:-1}
+  .vd-routes[data-tone=warning]{display:flex;align-items:flex-start;gap:10px;padding:10px 16px;border-radius:18px;background:var(--bt-warn-bg);color:var(--bt-warn-on)}
+  .vd-routes[data-tone=warning]::before{content:'i';flex:none;display:grid;place-items:center;inline-size:20px;block-size:20px;border-radius:50%;border:2px solid currentColor;font:700 12px/1 inherit;box-sizing:border-box;margin-block-start:1px}
+  .vd-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .vd-chip{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:12px;background:var(--bt-card);color:var(--m3-on-surface-variant);font-size:.9em;font-weight:600;overflow-wrap:anywhere;transition:border-radius var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear}
+  .vd-chip[data-found=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+  .vd-chip:hover{border-radius:8px}
+  .vd-attached{display:grid;gap:12px;padding:16px 20px;border-radius:24px;background:var(--bt-card-high)}
+  .vd-attached>h3{display:flex;align-items:center;gap:12px}
+  .vd-attached>h3::before,.vd-detach>h3::before{content:'';flex:none;inline-size:40px;block-size:40px;border-radius:50%;background:radial-gradient(circle,var(--m3-on-secondary-container) 0 3px,transparent 3.5px 7px,var(--m3-on-secondary-container) 7.5px 9px,transparent 9.5px),var(--m3-secondary-container)}
+  .vd-detach>h3{display:flex;align-items:center;gap:12px}
+  .vd-library{display:grid;gap:12px;min-width:0}
+  .vd-library table{table-layout:auto;inline-size:100%;border-collapse:separate;border-spacing:0;border-radius:18px;overflow:hidden;background:var(--m3-surface-lowest,#0f1210)}
+  .vd-library th{word-break:keep-all;text-align:start;padding:10px 12px;font-size:.85em;font-weight:700;color:var(--m3-on-surface)}
+  .vd-library :is(td,th){white-space:normal;text-overflow:clip;overflow:visible;max-inline-size:none}
+  .vd-library td{padding:6px 12px;vertical-align:middle;color:var(--m3-on-surface);overflow-wrap:anywhere}
+  .vd-library td :is(md-text-button,md-outlined-button){block-size:auto;min-block-size:40px;inline-size:auto;max-inline-size:100%}
+  .vd-file>md-text-button{border:0!important;margin-inline-start:-12px}
+  .vd-actions>*{min-inline-size:max-content;max-inline-size:none!important}
+  .vd-library td{block-size:auto}
+  .vd-num{font-variant-numeric:tabular-nums}
+  .vd-library th:first-child{inline-size:40%}
+  .vd-library tr>:not(:first-child){overflow-wrap:normal;word-break:keep-all;inline-size:1%}
+  .vd-library tr>.vd-num{white-space:nowrap}
+  .vd-file>md-text-button{white-space:normal;text-align:start}
+  .vd-library tr+tr td{border-top:1px solid color-mix(in srgb,var(--bt-line) 50%,transparent)}
+  .vd-library tr:not(:first-child){transition:background-color var(--bt-fast) linear}
+  .vd-library tr:not(:first-child):hover{background:color-mix(in srgb,var(--m3-primary) 8%,transparent)}
+  .vd-file{display:grid;gap:0;justify-items:start}
+  .vd-file>:first-child{font-weight:700}
+  .vd-path{font-size:.82em;color:var(--m3-on-surface-variant);overflow-wrap:anywhere}
+  .vd-actions{text-align:end}
+  .vd-detach-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .vd-detach-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:18px;background:var(--bt-card-high);transition:border-radius var(--bt-fast) var(--bt-spring)}
+  .vd-detach-item:hover{border-radius:12px}
+  .vd-detach-copy{display:grid;gap:2px;min-width:0;flex:1 1 200px}
+}
+:root[data-theme=light] :is(#view-virtual-disks,#view-server-manager,#view-ollama){--bt-warn-bg:#ffdf9a;--bt-warn-on:#3d2c00}
+/* narrow windows: the table turns into one card per disk, every value keeps a label */
+:root[data-max560] #view-virtual-disks{
+  .vd-library table,.vd-library tbody,.vd-library tr,.vd-library td{display:block;inline-size:auto}
+  .vd-library tr:first-child{display:none}
+  .vd-library tr{padding:8px 4px}
+  .vd-library td{padding:2px 12px;white-space:normal!important;inline-size:auto!important}
+  .vd-library td{border:0}
+  .vd-library td:not(.vd-file,.vd-actions)::before{content:attr(data-label) ': ';color:var(--m3-on-surface-variant)}
+  .vd-actions{text-align:start}
+}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #view-virtual-disks :is(.vd-chip,.vd-detach-item,.vd-library tr){transition:none!important}
+@media (prefers-reduced-motion:reduce){#view-virtual-disks :is(.vd-chip,.vd-detach-item,.vd-library tr){transition:none!important}}
+
+/* ---------- Server preparation: one row per server with its state chip and actions, a target filter ---------- */
+#view-server-manager{
+  .server-list{display:grid;gap:10px}
+  .server-target-filter{display:flex;flex-wrap:wrap;gap:8px}
+  .server-target-option{font:inherit;font-weight:600;min-height:40px;padding:0 16px;border:0;border-radius:var(--bt-tab-radius);background:var(--bt-card);color:var(--m3-on-surface);cursor:pointer;transition:border-radius var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear,transform var(--bt-fast) var(--bt-spring)}
+  .server-target-option:hover{border-radius:12px;background:color-mix(in srgb,var(--m3-primary) 10%,var(--bt-card))}
+  .server-target-option:active{transform:scale(.96)}
+  .server-target-option[aria-checked=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+  .server-target-option:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+  .server-card{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:8px;align-items:center;padding:12px 16px;border-radius:22px;background:var(--bt-card);border:0;transition:border-radius var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear}
+  .server-card:hover{border-radius:16px}
+  .server-card::before{content:'';grid-row:1;grid-column:1;inline-size:36px;block-size:36px;border-radius:12px;background:linear-gradient(var(--m3-on-secondary-container) 0 0) 50% 38%/16px 2px no-repeat,linear-gradient(var(--m3-on-secondary-container) 0 0) 50% 62%/16px 2px no-repeat,var(--m3-secondary-container)}
+  .server-card>*{grid-column:2}
+  .server-card-head{grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+  .server-card-title{flex:1 1 180px;min-width:0;display:grid;gap:0}
+  .server-card-title h3{overflow-wrap:anywhere}
+  .server-card-sub{font-size:.85em}
+  .server-card-actions{display:flex;flex-wrap:wrap;gap:6px}
+  .server-card-actions>*{--md-outlined-button-container-height:36px;--md-filled-button-container-height:36px;--md-text-button-container-height:36px;--md-outlined-button-leading-space:14px;--md-outlined-button-trailing-space:14px;--md-filled-button-leading-space:14px;--md-filled-button-trailing-space:14px;min-height:36px}
+  .server-state-chip:is([data-state=running],[data-state=stopped],[data-state=prepared],[data-state=preparing],[data-state=starting],[data-state=stopping],[data-state=failed]):not([data-kind]){text-transform:capitalize}
+  .server-card-panel{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));column-gap:16px}
+  .server-card-panel>:is(pre,h4,[role=alert],.server-setting-row,.server-form-grid,.server-plugin-row,md-text-button,md-outlined-button,md-filled-button){grid-column:1/-1}
+  .server-card-panel>p{margin:0;font-size:.92em}
+  .server-state-chip{border:0;border-radius:10px;font-weight:700;font-size:.85em;min-height:26px}
+  .server-state-chip[data-state=failed]{background:var(--bt-warn-bg);color:var(--bt-warn-on)}
+  .server-state-chip[data-state=pending]{background:var(--bt-card-high)}
+  .server-card md-tabs{padding:2px}
+  .server-card-panel{display:grid;gap:6px;padding:10px 14px;border-radius:18px;background:var(--bt-card-high)}
+}
+:root[data-max560] #view-server-manager .server-card{grid-template-columns:minmax(0,1fr);padding:12px}
+:root[data-max560] #view-server-manager .server-card::before{display:none}
+:root[data-max560] #view-server-manager .server-card>*{grid-column:1}
+:root[data-max560] #view-server-manager .server-card-actions>*{flex:1 1 auto}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #view-server-manager :is(.server-card,.server-target-option){transition:none!important}
+@media (prefers-reduced-motion:reduce){#view-server-manager :is(.server-card,.server-target-option){transition:none!important}}
+
+/* ---------- Local models: model rows with Ready and Running chips, a wavy pull progress, a Get a model side card ---------- */
+#view-ollama{
+  .ollama-suite{grid-template-columns:minmax(0,1fr) minmax(240px,340px);align-items:start}
+  .ollama-suite>:not(.ollama-side){grid-column:1}
+  .ollama-suite>.ollama-side{grid-column:2;grid-row:1/span 4;box-sizing:border-box;display:grid;gap:12px;align-content:start;padding:16px 20px;border-radius:var(--bt-card-radius);background:var(--bt-card);animation:bt-rise var(--motion-card-duration,420ms) var(--motion-card-easing,cubic-bezier(.05,.7,.1,1)) calc(var(--motion-card-delay,0ms) + 2*var(--motion-card-stagger,50ms)) both}
+  .ollama-side h3{display:flex;align-items:center;gap:12px}
+  .ollama-side h3::before{content:'';flex:none;inline-size:40px;block-size:40px;border-radius:50%;background:linear-gradient(var(--m3-on-secondary-container) 0 0) 50% 40%/2px 12px no-repeat,linear-gradient(var(--m3-on-secondary-container) 0 0) 50% 66%/14px 2px no-repeat,var(--m3-secondary-container)}
+  .ollama-side-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0}
+  .ollama-side-facts dt{color:var(--m3-on-surface-variant)}
+  .ollama-side-facts dd{margin:0;text-align:end;color:var(--m3-on-surface);overflow-wrap:anywhere}
+  .ollama-list{max-height:none}
+  /* once a runtime answers, the models come first and the runtime controls follow them */
+  .ollama-suite:is([data-runtime=healthy],[data-runtime=stopped]) [role=tabpanel] .ollama-runtime{order:5}
+  .ollama-suite:is([data-runtime=healthy],[data-runtime=stopped]) [role=tabpanel]>:is(pre,md-outlined-button:last-child){order:6}
+  .ollama-model-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'name chip acts' 'facts chip acts';align-items:center;column-gap:12px;padding:6px 10px 6px 4px;border-radius:18px;background:var(--bt-card-high);transition:border-radius var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear}
+  .ollama-model-row:hover{border-radius:12px;background:color-mix(in srgb,var(--m3-primary) 8%,var(--bt-card-high))}
+  .ollama-model-row>.ollama-model{grid-area:name;justify-self:start;inline-size:auto;font-weight:700;border:0}
+  .ollama-model-facts{grid-area:facts;padding-inline-start:16px;font-size:.85em;color:var(--m3-on-surface-variant)}
+  .ollama-chip{grid-area:chip;display:inline-flex;align-items:center;min-height:26px;padding:0 12px;border-radius:10px;font-size:.85em;font-weight:700;background:var(--bt-card);color:var(--m3-on-surface-variant)}
+  .ollama-chip[data-state=ready]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+  .ollama-chip[data-state=running]{background:var(--m3-tertiary-container,#1f4a66);color:var(--m3-on-tertiary-container,#cde5ff)}
+  .ollama-model-actions{grid-area:acts;display:flex;flex-wrap:wrap;gap:6px;justify-content:end}
+  .ollama-cart>.ollama-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;background:var(--bt-card-high);border-radius:18px}
+  .ollama-cart>.ollama-row>:is(progress,md-linear-progress){position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+  .ollama-wave{grid-column:1;display:block;position:relative;block-size:10px;border-radius:5px;background:linear-gradient(var(--bt-line) 0 0) 0 50%/100% 3px no-repeat}
+  .ollama-wave-fill{position:absolute;inset:0 auto 0 0;inline-size:calc(var(--fill,0)*100%);background:var(--m3-primary);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 5Q5 0 10 5T20 5' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") 0 50%/20px 10px repeat-x;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 5Q5 0 10 5T20 5' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") 0 50%/20px 10px repeat-x;
+    animation:bt-wave var(--motion-progress-duration,1200ms) linear infinite;transition:inline-size var(--motion-chart-duration,500ms) var(--motion-chart-easing,cubic-bezier(.05,.7,.1,1))}
+  .ollama-wave:not([data-state=pulling]) .ollama-wave-fill{animation:none}
+}
+@keyframes bt-wave{to{-webkit-mask-position:20px 50%;mask-position:20px 50%}}
+:root[data-max839] #view-ollama .ollama-suite{grid-template-columns:minmax(0,1fr)}
+:root[data-max839] #view-ollama .ollama-suite>.ollama-side{grid-column:1;grid-row:auto}
+:root[data-max560] #view-ollama .ollama-model-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'name chip' 'facts facts' 'acts acts'}
+:root[data-max560] #view-ollama .ollama-model-actions{justify-content:start}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #view-ollama :is(.ollama-wave-fill,.ollama-side,.ollama-model-row){animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){#view-ollama :is(.ollama-wave-fill,.ollama-side,.ollama-model-row){animation:none!important;transition:none!important}}
+
+/* ---------- page groups (Text tools, Media tools, Care for this PC): one tab per tool, each tab is its tool's page ---------- */
+md-tabs.bt-group-tabs{--bt-tab-radius:22px;--md-primary-tab-container-color:transparent;--md-primary-tab-active-indicator-height:0;--md-primary-tab-container-height:44px;--md-primary-tab-label-text-weight:600;--md-divider-thickness:0;
+  display:block;box-sizing:border-box;inline-size:fit-content;max-inline-size:100%;margin:0 0 16px;padding:4px;border-radius:28px;background:var(--m3-surface-container,#1e2220);animation:bt-rise var(--motion-tab-duration,300ms) var(--motion-tab-easing,cubic-bezier(.2,0,0,1)) both}
+md-tabs.bt-group-tabs md-primary-tab{--md-primary-tab-container-shape:var(--bt-tab-radius);min-width:0;max-width:100%;white-space:normal;text-align:center;--md-primary-tab-container-height:auto;min-block-size:44px;flex:1 1 auto;transition:--bt-tab-radius var(--motion-hover-duration,150ms) var(--motion-hover-easing,cubic-bezier(.34,1.56,.64,1))}
+md-tabs.bt-group-tabs md-primary-tab:hover{--bt-tab-radius:14px}
+md-tabs.bt-group-tabs md-primary-tab:active{--bt-tab-radius:10px}
+md-tabs.bt-group-tabs md-primary-tab[active]{--md-primary-tab-container-color:var(--m3-primary-container,#00513a);--md-primary-tab-active-label-text-color:var(--m3-on-primary-container,#aaf2cb);--md-primary-tab-active-focus-label-text-color:var(--m3-on-primary-container,#aaf2cb);--md-primary-tab-active-hover-label-text-color:var(--m3-on-primary-container,#aaf2cb);--md-primary-tab-active-pressed-label-text-color:var(--m3-on-primary-container,#aaf2cb)}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) md-tabs.bt-group-tabs,:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) md-tabs.bt-group-tabs md-primary-tab{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){md-tabs.bt-group-tabs,md-tabs.bt-group-tabs md-primary-tab{animation:none!important;transition:none!important}}
+/* wrapped Material tab tracks: every tab keeps its full label */
+:is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) md-tabs[data-bt-wrapped=true] md-primary-tab{flex:1 1 auto;min-width:0!important;max-width:100%;white-space:normal;text-align:center;--md-primary-tab-container-height:auto;min-block-size:44px}
+
+/* ---------- the page header already names these pages, so their own repeated heading stays for screen readers only ---------- */
+:is(#view-quicktype .studio-suite,#view-base64-tools .toolbox-view,#view-drawing .toolbox-view,#view-screen-recording .toolbox-view,#view-live-charts .toolbox-view,#view-status .feature-content)>h2:first-child{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- Sketch board: the tools in a column on the left, the canvas on the right, export under the canvas ---------- */
+#view-drawing .toolbox-view{grid-template-columns:minmax(200px,230px) minmax(0,1fr);column-gap:16px;align-items:start;
+  >:is(h2,.toolbox-note,.toolbox-status){grid-column:1/-1}
+  >[role=radiogroup]{grid-column:1;grid-row:3;align-self:start;display:grid;gap:4px;padding:8px;border-radius:var(--bt-card-radius);background:var(--bt-card)}
+  >[role=radiogroup]>.toolbox-button{justify-content:start;border:0;min-height:40px;background:transparent}
+  >[role=radiogroup]>.toolbox-button[aria-checked=true]{background:var(--m3-primary-container,#00513a);color:var(--m3-on-primary-container,#aaf2cb)}
+  >.toolbox-row:not([role]):nth-of-type(2){grid-column:1;grid-row:4/span 2;align-self:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;border-radius:var(--bt-card-radius);background:var(--bt-card)}
+  >.toolbox-row:not([role]):nth-of-type(2)>:is(input[type=range],label,.clearable-field,.toolbox-button){grid-column:1/-1}
+  >.toolbox-row:not([role]):nth-of-type(2)>.toolbox-button{justify-content:start}
+  >.toolbox-canvas{grid-column:2;grid-row:3;align-self:start;inline-size:100%;border-radius:var(--bt-card-radius)}
+  >.toolbox-row:not([role]):last-of-type{grid-column:2;grid-row:4;align-self:start;justify-content:end}
+  >.toolbox-status{grid-row:6}
+}
+:root[data-max839] #view-drawing .toolbox-view{grid-template-columns:minmax(0,1fr)}
+:root[data-max839] #view-drawing .toolbox-view>*{grid-column:1!important;grid-row:auto!important}
+:root[data-max839] #view-drawing .toolbox-view>[role=radiogroup]{display:flex;flex-wrap:wrap}
+:root[data-max839] #view-drawing .toolbox-view>.toolbox-row:not([role]):nth-of-type(2){display:flex;flex-wrap:wrap}
+
+/* ---------- Care for this PC: documents and downloads, live charts, status and dim sum on living vault cards ---------- */
+:is(#view-workflow,#view-live-charts,#view-status,#view-dimsum){
+  --bt-card:var(--m3-surface-container,#1e2220);--bt-card-high:var(--m3-surface-high,#282c2a);--bt-card-radius:28px;
+  .feature-content{display:grid;gap:16px;align-content:start;min-width:0}
+}
+:is(#view-workflow .workflow-tools,#view-workflow .mfe-publication,#view-live-charts .toolbox-view,#view-status .feature-content,#view-dimsum .dimsum-browser){box-sizing:border-box;display:grid;gap:12px;align-content:start;padding:16px 20px;border-radius:var(--bt-card-radius,28px);background:var(--bt-card,var(--m3-surface-container));min-width:0;animation:bt-rise var(--motion-card-duration,420ms) var(--motion-card-easing,cubic-bezier(.05,.7,.1,1)) both}
+#view-workflow .workflow-tools>h2,#view-dimsum .feature-content>h2{display:flex;align-items:center;gap:12px;font-size:calc(18px*var(--mfe-text-scale,1))}
+#view-workflow .workflow-tools>h2::before,#view-dimsum .feature-content>h2::before{content:'';flex:none;inline-size:40px;block-size:40px;border-radius:50%;background:linear-gradient(var(--m3-on-secondary-container) 0 0) 50% 46%/16px 10px no-repeat,var(--m3-secondary-container)}
+#view-workflow :is(.workflow-choice,details,.workflow-filter){padding:10px 14px;border-radius:20px;background:var(--bt-card-high,var(--m3-surface-high));transition:border-radius var(--motion-hover-duration,150ms) var(--motion-hover-easing,cubic-bezier(.34,1.56,.64,1))}
+#view-workflow :is(.workflow-choice,details,.workflow-filter):hover{border-radius:14px}
+#view-workflow .row,#view-dimsum .dimsum-actions{display:flex;flex-wrap:wrap;gap:8px}
+#view-status .feature-content>md-text-button{justify-self:start}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#view-workflow,#view-live-charts,#view-status,#view-dimsum) *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){:is(#view-workflow,#view-live-charts,#view-status,#view-dimsum) *{animation:none!important;transition:none!important}}

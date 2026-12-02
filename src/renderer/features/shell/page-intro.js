@@ -22,6 +22,17 @@ export const PAGE_PURPOSE=Object.freeze({
   access:[['Local access','本機存取'],['Local locks and profiles. They do not encrypt files.','本機鎖同個人檔案，唔會加密檔案。']],
   help:[['How it works','運作方式'],['What the app does to your files, step by step.','程式點樣處理你嘅檔案，一步一步講。']],
   documentation:[['Documentation','說明文件'],['Every article, searchable and offline.','所有文章，可以搜尋，離線都睇得到。']],
+  'virtual-disks':[['Virtual disks','虛擬磁碟'],['Create, attach, resize and mount VHD, VHDX and ISO files.','建立、連接、調整大小同掛載 VHD、VHDX 同 ISO 檔案。']],
+  'server-manager':[['Server preparation','伺服器準備'],['Game servers and the world generator.','遊戲伺服器同世界產生器。']],
+  ollama:[['Local models','本機模型'],['Use language models that run on this computer.','用喺呢部電腦運行嘅語言模型。']],
+  quicktype:[['Type generator','型別產生器'],['Turn JSON samples or a schema into typed code.','將 JSON 範例或者結構描述變成有型別嘅程式碼。']],
+  'base64-tools':[['Base64 toolkit','Base64 工具'],['Encode and decode text and files, and inspect bytes.','編碼同解碼文字同檔案，再檢視位元組。']],
+  drawing:[['Sketch board','繪圖板'],['Draw and annotate, then export PNG or SVG or save into the unlocked drive.','繪圖同註解，再匯出 PNG 或 SVG，或者儲存到已解鎖嘅磁碟。']],
+  'screen-recording':[['Screen recording','螢幕錄影'],['Record a screen or window to a local file. Nothing is uploaded.','將螢幕或者視窗錄成本機檔案，唔會上載。']],
+  workflow:[['Documents and downloads','文件與下載'],['Choose where documents and downloads are kept.','揀文件同下載放喺邊度。']],
+  'live-charts':[['Live charts','即時圖表'],['Drive space and operation progress as they change.','磁碟空間同操作進度，隨變隨睇。']],
+  status:[['Status','狀態'],['Whether status updates reach the status service.','狀態更新有冇送到狀態服務。']],
+  dimsum:[['Dim sum','點心'],['Browse the dim sum catalogue and keep your own list.','瀏覽點心目錄，整理你自己嘅清單。']],
   changelog:[['What is new','新功能'],['What changed in each version.','每個版本改咗啲乜。']]
 });
 
