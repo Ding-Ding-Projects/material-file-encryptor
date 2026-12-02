@@ -320,3 +320,12 @@ md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
 /* The data: URL media type field held "text/plain" in 64 px with its clear button on top; it now has room for it. */
 #view-base64-tools .toolbox-row>.clearable-field:has(>input[type=text]){flex:0 0 auto;min-width:170px}
 #view-base64-tools .toolbox-row>.clearable-field>input[type=text]{width:100%;min-width:120px;box-sizing:border-box;padding-inline-end:40px}
+
+/* ---------- Type generator as its board: inference switches as tiles under the source, language options folded ---------- */
+#view-quicktype .studio-col>.studio-fieldset{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px}
+#view-quicktype .studio-col>.studio-fieldset>legend{grid-column:1/-1}
+#view-quicktype .studio-col>.studio-fieldset>.studio-toggle{box-sizing:border-box;min-height:52px;padding:8px 12px;border-radius:16px;background:var(--m3-surface-container)}
+#view-quicktype .studio-options{border-radius:16px;background:var(--m3-surface-container)}
+#view-quicktype .studio-options>summary{min-height:44px;padding:10px 16px;font-weight:600;cursor:pointer}
+#view-quicktype .studio-options>.studio-fieldset{margin:0;border:0}
+#view-quicktype .studio-options>summary:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px;border-radius:16px}
