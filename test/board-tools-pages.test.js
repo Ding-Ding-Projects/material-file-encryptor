@@ -105,3 +105,15 @@ test('page groups: every tool keeps its own page and each group page draws the s
   assert.match(read('src/renderer/app.js'), /addEventListener\('mfe:open-view'/);
   assert.match(css, /md-tabs\.bt-group-tabs\{/);
 });
+
+test('extension options: a side rail lists every section while one is open and opens sections only through the Home cards', () => {
+  const html = read('browser-extension/options.html'), rail = read('browser-extension/section-rail.js'), optionsCss = read('browser-extension/options.css');
+  assert.match(html, /<script type="module" src="section-rail\.js"><\/script>/);
+  assert.match(read('scripts/build-browser-extension.mjs'), /'publishing-entry\.js','section-rail\.js'/, 'the staged extension carries the rail');
+  assert.match(rail, /entry\.addEventListener\('click', \(\) => \{ if \(entry\.dataset\.current !== 'true'\) card\.click\(\); \}\)/, 'the Home card stays the only route that opens a section');
+  assert.match(rail, /ArrowDown/); assert.match(rail, /'End'/);
+  assert.doesNotMatch(rail, /createElement\('button'\)|innerHTML|\.style\./);
+  assert.match(optionsCss, /:root\[data-view=section\] main\{[^}]*grid-template-columns:minmax\(200px,232px\) minmax\(0,1fr\)/);
+  assert.match(optionsCss, /\.section-rail-entry\[data-current=true\]\{/);
+  assert.match(optionsCss, /@media\(max-width:760px\)\{[^@]*flex-wrap:wrap/);
+});
