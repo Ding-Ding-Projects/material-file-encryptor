@@ -7,7 +7,7 @@ import {driveIdentity} from '../living-vault/identity.js';
 import {emptyScene} from '../living-vault/scenes.js';
 import {openDriveFolderMenu} from '../shell/drive-folders.js';
 import {handDriveArtToHeader} from './art-handoff.js';
-import {storageRing, shortBytes} from './storage-ring.js';
+import {storageRing, shortBytes, ringFraction} from './storage-ring.js';
 
 /**
  * Home as a status dashboard: a card with a picture and one action per drive, recent activity, what needs attention with
@@ -70,9 +70,13 @@ export function mountHomeDashboard(root, {hooks}) {
       // The ring appears only when the main process reported real disk numbers for this drive's storage folder.
       const space = hooks.driveSpace?.(session.sessionId) || null;
       const ring = storageRing(doc, space, {label: space ? `${L('Disk holding the storage')}: ${shortBytes(space.usedBytes)} / ${shortBytes(space.totalBytes)}` : ''});
-      const action = withIcon(el(session.locked ? 'md-filled-button' : 'md-filled-tonal-button', {type: 'button', class: 'row-action', onclick: () => handDriveArtToHeader(doc, banner, () => hooks.openDrive(session.sessionId))}, [el('span', {text: L(session.locked ? 'Unlock' : 'Open')})]), session.locked ? 'lock_open' : 'open');
-      const body = [el('h3', {class: 'home-drive-name'}, [el('strong', {text: letter ? `${letter} ` : ''}), doc.createTextNode(name)]), el('p', {class: 'home-drive-state', text: stateText})];
-      if (active && !session.locked) body.push(el('p', {class: 'home-drive-offline', text: `${L('Available offline')}: ${Number(state?.offlineCount ?? 0) || 0}`}));
+      const action = withIcon(el(session.locked ? 'md-filled-button' : 'md-filled-tonal-button', {type: 'button', class: 'row-action', onclick: () => handDriveArtToHeader(doc, banner, () => hooks.openDrive(session.sessionId))}, [el('span', {text: L(session.locked ? 'Unlock' : 'Open files')})]), session.locked ? 'lock_open' : 'open');
+      // As the board draws it: the name with its state chip beside it, one sentence, and the disk figure when known.
+      const chip = el('span', {class: 'home-drive-chip', 'data-state': session.recoveryRequired ? 'recovery' : session.locked ? 'locked' : 'unlocked', text: stateText});
+      const body = [el('div', {class: 'home-drive-title'}, [el('h3', {class: 'home-drive-name'}, [el('strong', {text: letter ? `${letter} ` : ''}), doc.createTextNode(name)]), chip]), el('p', {class: 'home-drive-state', text: stateText})];
+      if (session.locked) body.push(el('p', {class: 'home-drive-line', text: L('Locked. Nothing readable is kept on this PC.')}));
+      else if (active) body.push(el('p', {class: 'home-drive-offline', text: `${L('Available offline')}: ${Number(state?.offlineCount ?? 0) || 0}`}));
+      if (space && ringFraction(space) !== null) body.push(el('p', {class: 'home-drive-space', text: L('{used} of {total} used on its disk').replaceAll('{used}', shortBytes(space.usedBytes)).replaceAll('{total}', shortBytes(space.totalBytes))}));
       const folders = hooks.openFolder ? withIcon(el('md-outlined-button', {type: 'button', class: 'home-drive-folders', 'aria-haspopup': 'menu', 'aria-label': `${L('Open a drive folder')}: ${letter} ${name}`, onclick: event => openDriveFolderMenu({anchor: event.currentTarget, event, language, sessionId: session.sessionId, open: hooks.openFolder})}, [el('span', {text: L('Folders')}), el('span', {class: 'caret', 'aria-hidden': 'true', text: '▾'})]), 'folder') : null;
       body.push(el('div', {class: 'home-drive-actions'}, [action, ...(folders ? [folders] : [])]));
       return el('li', {class: 'home-drive-card', 'data-state': session.recoveryRequired ? 'recovery' : session.locked ? 'locked' : session.mounted ? 'mounted' : 'unlocked'}, [banner, ...(ring ? [ring] : []), el('div', {class: 'home-drive-body'}, body)]);
@@ -97,7 +101,7 @@ export function mountHomeDashboard(root, {hooks}) {
       withIcon(el('md-text-button', {type: 'button', onclick: () => hooks.newHubDrive()}, [el('span', {text: L('New Docker Hub drive')})]), 'cloud'),
       withIcon(el('md-text-button', {type: 'button', onclick: () => hooks.openHubDrive()}, [el('span', {text: L('Open drive from Docker Hub')})]), 'download')
     ])]);
-    view.replaceChildren(toolbar, el('div', {class: 'home-columns'}, [el('div', {class: 'home-main'}, [drives, activity]), el('div', {class: 'home-side'}, [needs, statusPanel, quick])]));
+    view.replaceChildren(toolbar, el('div', {class: 'home-columns home-columns-board'}, [drives, el('div', {class: 'home-main'}, [activity]), el('div', {class: 'home-side'}, [needs, statusPanel, quick])]));
     doc.dispatchEvent(new Event('mfe:header-action'));
   }
   return {render, destroy() { view.remove(); }};

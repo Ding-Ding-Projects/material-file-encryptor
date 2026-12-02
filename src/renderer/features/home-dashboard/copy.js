@@ -38,5 +38,8 @@ export const HOME_DASHBOARD_COPY = Object.freeze({
   'Quick start': '快速開始',
   'Available offline': '可離線使用',
   'History': '歷史',
-  'Encrypted storage': '加密儲存'
+  'Encrypted storage': '加密儲存',
+  'Open files': '開啟檔案',
+  'Locked. Nothing readable is kept on this PC.': '已鎖定，呢部電腦冇保留任何睇得明嘅內容。',
+  '{used} of {total} used on its disk': '所在磁碟已用 {used}，共 {total}'
 });
