@@ -10,6 +10,8 @@ public sealed class VaultOptions
     /// <summary>False creates a drive without automatic saved versions or activity records.</summary>
     public bool FileHistory { get; init; } = true;
 }
+/// <summary>The password or key file did not open this drive. Damaged encrypted data is a different error.</summary>
+public sealed class VaultCredentialException(string message, Exception? inner = null) : CryptographicException(message, inner);
 public sealed class VaultCredentials : IDisposable
 {
     internal byte[] Bytes { get; }

@@ -1,4 +1,5 @@
 import { formatBytes, formatTime, fill } from '../split-storage/model.js';
+import { plainErrorMessage } from '../../../shared/ipc-error.js';
 
 export { formatBytes, formatTime, fill };
 export const HUB_DRIVE_METHODS = Object.freeze(['hubDriveFolders', 'hubDriveFoldersDiscard', 'hubCatalogStart', 'hubCatalogStatus', 'hubCatalogCancel', 'hubEnsureRepository', 'hubRestoreSnapshot', 'hubRestoreStatus', 'hubRestoreCancel',
@@ -81,11 +82,27 @@ export function validateOpenDrive(draft) {
   else if (!draft.password) problems.push('validationPassword');
   return problems;
 }
+const samePath = (left, right) => String(left ?? '').replaceAll('/', '\\').replace(/\\+$/, '').toLowerCase() === String(right ?? '').replaceAll('/', '\\').replace(/\\+$/, '').toLowerCase();
 const letter = value => `${String(value)[0].toUpperCase()}:`;
 const credentials = draft => draft.credentialMode === 'keyFile' ? { keyFilePath: draft.keyFilePath } : { password: draft.password };
 export function errorKey(error) {
   const code = error?.code ?? /(?:^|: )([A-Z_]{4,})$/.exec(String(error?.message ?? ''))?.[1];
   return { SIGN_IN_REQUIRED: 'errSignIn', AUTHENTICATION_REQUIRED: 'errSignIn', REPOSITORY_CREATE_DENIED: 'errDenied', REPOSITORY_PRIVATE: 'errPrivate', PROVIDER_UNAVAILABLE: 'errProvider', BUSY: 'errBusy', NOT_FOUND: 'restoreNotFound', RESTORE_FAILED: 'restoreFailed' }[code] ?? 'errGeneric';
+}
+/**
+ * Why an unlock stopped. Only the first answer is about the password or key file; every other one names its own
+ * cause, so a correct password is never blamed for a busy letter, a missing driver, another open drive or bad data.
+ */
+export function unlockFailure(error) {
+  const message = plainErrorMessage(error, '');
+  const key = /^Unlock failed\. Check your password|different credential type/i.test(message) ? 'unlockWrong'
+    : /drive letter is already in use|letter is reserved|reserve the selected drive letter/i.test(message) ? 'unlockLetter'
+      : /WinFsp|mounted drive is available|requires Windows|driver/i.test(message) ? 'unlockDriver'
+        : /Lock the current vault|transition is already in progress/i.test(message) ? 'unlockOtherOpen'
+          : /^Wait for |Previous synchronization is stopping|preparing to close/i.test(message) ? 'unlockBusy'
+            : /could not be verified|invalid or damaged/i.test(message) ? 'unlockDamaged'
+              : /could not be found|Access was denied|storage operation failed/i.test(message) ? 'unlockFolder' : 'unlockOther';
+  return { key, reason: key === 'unlockOther' ? message.slice(0, 300) : '' };
 }
 const stepError = (step, error) => Object.assign(Error(String(error?.message ?? 'failed')), { step, code: error?.code, cause: error });
 
@@ -149,6 +166,9 @@ export async function runOpenFlow({ api, draft, onStep = () => {}, onProgress = 
       } finally { clearTimer(timer); }
     });
     if (until === 'restore') return { ok: true, partial: true, restored: state.restored, resume: state };
+    // A drive that is already open keeps its place: the restored one opens beside it.
+    const current = state.done.has('unlock') || state.session ? null : await Promise.resolve(api.status?.()).catch(() => null);
+    if (current && current.locked === false && !samePath(current.storageDir, state.restored.storageDir) && typeof api.addSession === 'function') { await run('session', () => api.addSession()); state.session = true; }
     await run('unlock', () => api.unlock({ transport: 'folder', storageDir: state.restored.storageDir, cacheDir: state.restored.cacheDir, driveLetter: letter(draft.driveLetter),
       driveName: normalizeDriveName(draft.driveName ?? state.restored.driveName), ...credentials(draft) }));
     try {
