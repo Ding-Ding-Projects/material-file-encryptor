@@ -86,7 +86,7 @@ export function mountCreateWizard({form, translate = text => text, validateStep 
     });
     progress.hidden = !active;
     fill.style?.setProperty?.('inline-size', `${Math.round(((at + 1) / total) * 100)}%`);
-    count.textContent = translate('Step {n} of {total}').replace('{n}', String(at + 1)).replace('{total}', String(total)) + ': ' + translate(WIZARD_STEPS[at].label);
+    count.textContent = translate('Step {n} of {total}').replaceAll('{n}', String(at + 1)).replaceAll('{total}', String(total)) + ': ' + translate(WIZARD_STEPS[at].label);
     back.hidden = !active || at === 0; back.textContent = translate('Back');
     next.hidden = !active || at === total - 1; next.textContent = translate('Next');
     if (active) submit.hidden = at !== total - 1; else submit.hidden = false;
