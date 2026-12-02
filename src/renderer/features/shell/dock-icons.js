@@ -26,8 +26,23 @@ const PATHS = Object.freeze({
   cellLeft: 'M4 5h16v14H4zM10 5v14',
   cellSame: 'M4 5h16v14H4zM4 9h16M10 5v4',
   cellRight: 'M4 5h16v14H4zM14 5v14',
-  cellBottom: 'M4 5h16v14H4zM4 13h16'
+  cellBottom: 'M4 5h16v14H4zM4 13h16',
+  // Page icons for the tab switcher, as the Docked workspace board draws each row.
+  drive: 'M4 5h16v14H4zM4 14h16M7 17h.01',
+  folder: 'M3 6h6l2 2h10v11H3z',
+  offline: 'M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5',
+  history: 'M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v5l3 2',
+  storage: 'M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-1 9zM12 11v7m-3-4 3-3 3 3',
+  split: 'M12 21v-7M12 14 6 6M12 14l6-8M6 6h.01M18 6h.01',
+  shared: 'M18 8a3 3 0 1 0-3-3M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6M8.6 13.5l6.8 3.9M15.4 6.6 8.6 10.5',
+  info: 'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM12 11v5M12 8h.01',
+  home: 'M4 11 12 4l8 7M6 10v10h12V10',
+  tools: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1',
+  help: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM9 9a3 3 0 0 1 6 0c0 2-3 2-3 4M12 17h.01'
 });
+/** The icon of a page in the tab switcher; unknown pages keep the plain page icon. */
+export const PAGE_ICONS = Object.freeze({drive: 'folder', offline: 'offline', history: 'history', recycle: 'trash', storage: 'storage', 'split-storage': 'split', shared: 'shared', 'mfe-details': 'info', home: 'home', tools: 'tools', settings: 'settings', help: 'help'});
 export const DOCK_ICON_NAMES = Object.freeze(Object.keys(PATHS));
 
 export function dockIcon(name, doc = globalThis.document) {

@@ -293,3 +293,9 @@ test('a locked drive docks its drive details and shows the unlock form beside a 
   assert.deepEqual(errors, []);
   await close();
 });
+
+test('the tab switcher shows each page with its own icon, as the Docked workspace board draws the rows', async () => {
+  const {PAGE_ICONS, DOCK_ICON_NAMES} = await import('../src/renderer/features/shell/dock-icons.js');
+  for (const id of ['drive', 'offline', 'history', 'recycle', 'storage', 'split-storage', DETAILS_PANEL]) assert.ok(DOCK_ICON_NAMES.includes(PAGE_ICONS[id]), id);
+  assert.match(read('src/renderer/features/shell/dock-dialogs.js'), /dockIcon\(row\.active \? 'check' : \(PAGE_ICONS\[row\.id\] \|\| 'page'\)\)/);
+});

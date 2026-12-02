@@ -1,7 +1,7 @@
 import {element} from '../../../shared/surface/registry.js';
 import '../../../shared/surface/search.js';
 import {layoutPanels, layoutRects} from './dock-layouts.js';
-import {dockIcon} from './dock-icons.js';
+import {dockIcon, PAGE_ICONS} from './dock-icons.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const div = (className, text) => { const node = document.createElement('div'); node.className = className; if (text !== undefined) node.textContent = text; return node; };
@@ -71,7 +71,7 @@ export function createDockDialogs(dock) {
       const choose = () => { opener = null; switcher.dialog.close(); dock.choose(row.id); };
       go.addEventListener('click', choose); go.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(); } });
       if (row.active) go.setAttribute('aria-current', 'page');
-      const badge = div('dock-row-badge'); if (row.color) badge.dataset.color = row.color; badge.append(dockIcon(row.active ? 'check' : 'page'));
+      const badge = div('dock-row-badge'); if (row.color) badge.dataset.color = row.color; badge.append(dockIcon(row.active ? 'check' : (PAGE_ICONS[row.id] || 'page')));
       const words = div('dock-row-words'); words.append(div('dock-row-name', row.name), div('dock-row-detail', row.detail));
       go.append(badge, words); item.append(go);
       if (row.closable) item.append(withIcon(element('md-text-button', {class: 'dock-row-close', text: t('Close', '關閉'), 'aria-label': t(`Close ${dock.nameIn(row.id, 'en')}`, `關閉${dock.nameIn(row.id, 'yue')}`), onclick: () => { dock.close(row.id); paintRows(); }}), 'close'));
