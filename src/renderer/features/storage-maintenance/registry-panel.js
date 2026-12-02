@@ -57,18 +57,24 @@ export class RegistryStoragePanel extends SurfaceElement {
     this.restoredLocation = element('p', { style: 'user-select:text;white-space:pre-wrap;overflow-wrap:anywhere' });
     this.restoreResult = element('div', {}, [copy('restoredDestination', 'h3'), this.restoredLocation, copy('unlockRestored')]);
     for (const key of ['digest', 'vaultId', 'deviceId', 'parents', 'fileCount']) { const label = element('dt'), value = element('dd'); this.rows[key] = { label, value }; this.revisionDetails.append(label, value); }
-    this.shadowRoot.append(element('section', { 'aria-labelledby': 'registry-title' }, [
-      copy('title', 'h2', { id: 'registry-title' }),this.loginPanel.root,this.backupPanel,copy('destination', 'h3'), field('repository'),field('visibility','text',['public','private']),this.visibilityNote,copy('destinationNote'),copy('destinationVerificationNote'),copy('snapshotNote'), copy('sourceRequired'),
-      copy('schedule', 'h3'), field('enabled', 'checkbox'), field('mode', 'text', ['interval', 'calendar']), this.interval, this.calendar,
-      element('div', { class: 'fields' }, [field('missed', 'text', ['run-once', 'skip']), field('retryMinutes', 'number')]), field('background', 'checkbox'), copy('backgroundNote'),
-      element('div', { class: 'actions' }, [button('save')]), copy('operation', 'h3'), this.statusText, this.error, this.ownerText, this.ownerButton, this.progress, this.progressText, this.slowText, this.recoveryText, this.deferredText, metrics,
-      element('div', { class: 'actions' }, ['sync', 'refresh', 'cancel'].map(button)), copy('revisions', 'h3'), copy('restoreNote'), this.revisionMessage, this.revision, this.revisionDetails,
-      element('div', { class: 'actions' }, ['list', 'restore'].map(button)), this.restoreResult,
-    ]));
+    const group = (name, children) => element('div', { class: 'tab-group', 'data-tab': name }, children);
+    this.groups = {
+      signin: group('signin', [this.loginPanel.root, copy('destination', 'h3'), field('repository'), field('visibility', 'text', ['public', 'private']), this.visibilityNote, copy('destinationNote'), copy('destinationVerificationNote'), copy('snapshotNote'), copy('sourceRequired')]),
+      schedule: group('schedule', [copy('schedule', 'h3'), field('enabled', 'checkbox'), field('mode', 'text', ['interval', 'calendar']), this.interval, this.calendar,
+        element('div', { class: 'fields' }, [field('missed', 'text', ['run-once', 'skip']), field('retryMinutes', 'number')]), field('background', 'checkbox'), copy('backgroundNote'),
+        element('div', { class: 'actions' }, [button('save')])]),
+      oneoff: group('oneoff', [this.backupPanel, copy('operation', 'h3'), this.statusText, this.error, this.ownerText, this.ownerButton, this.progress, this.progressText, this.slowText, this.recoveryText, this.deferredText, metrics,
+        element('div', { class: 'actions' }, ['sync', 'refresh', 'cancel'].map(button)), copy('revisions', 'h3'), copy('restoreNote'), this.revisionMessage, this.revision, this.revisionDetails,
+        element('div', { class: 'actions' }, ['list', 'restore'].map(button)), this.restoreResult])
+    };
+    this.shadowRoot.append(element('section', { 'aria-labelledby': 'registry-title' }, [copy('title', 'h2', { id: 'registry-title' }), ...Object.values(this.groups)]));
+    this.setTab('signin');
     this.fields.repository.autocomplete = 'off'; this.fields.repository.spellcheck = false;
     this.fields.retryMinutes.min = '5'; this.fields.retryMinutes.max = '1440'; this.fields.retryMinutes.step = '1';
     this.render();
   }
+  /** Shows one group of this panel: signin, schedule or oneoff. */
+  setTab(name) { this.tab = name; for (const [key, node] of Object.entries(this.groups || {})) node.hidden = key !== name; }
   t(key) { const [en, yue] = REGISTRY_COPY[key] || [key, key], translated = this.translateText(en); return translated !== en ? translated : localized({ en, yue }, this.language === 'zh-HK' ? 'yue' : this.language); }
   configure({ services = {}, getVaultState = () => null, translate = value => value, language = 'en' } = {}) {
     this.services = services; this.getVaultState = getVaultState; this.translateText = translate; this.language = language; this.backupPanel.configure({ services, translate, language, login: this.loginPanel });this.loginPanel.configure(services);this.setVaultState(getVaultState()); return this;
