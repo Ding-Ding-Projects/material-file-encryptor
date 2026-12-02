@@ -423,7 +423,7 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
   function ensureInspectorActions() {
     if (actionRow || !sectionTitle) return;
     actionRow = doc.createElement('div'); actionRow.className = 'inspector-actions';
-    const proxies = [['open-button', 'Open'], ['offline-button', 'Keep offline'], ['file-details-button', 'All versions and details']];
+    const proxies = [['open-button', 'Open'], ['offline-button', 'Keep offline'], ['export-button', 'Export copy'], ['share-button', 'Share via Docker Hub…'], ['file-details-button', 'All versions and details'], ['delete-button', 'Delete']];
     const close = control('md-icon-button', {id: 'inspector-close', class: 'inspector-close', 'aria-label': t('Close details'), 'data-icon': 'close'});
     close.replaceChildren(icon('close'));
     listen(close, 'click', () => { setInspectorOpen(false); $('inspector-toggle')?.focus(); });
@@ -441,7 +441,7 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     for (const [id, label] of proxies) {
       const source = $(id);
       if (!source) continue;
-      const proxy = control('md-outlined-button', {class: 'inspector-action', type: 'button', disabled: Boolean(source.disabled)});
+      const proxy = control('md-outlined-button', {class: 'inspector-action', type: 'button', 'data-source': id, disabled: Boolean(source.disabled)});
       proxy.textContent = id === 'file-details-button' ? t('All versions and details') : t(label);
       proxy.addEventListener('click', () => source.click());
       fragment.append(proxy);
