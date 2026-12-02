@@ -329,3 +329,14 @@ section.appearance-editor>h2{margin:0 0 8px;font-size:20px;font-weight:600}
 :root[data-max839] #view-settings .settings-category{--md-text-button-container-height:36px;background:var(--m3-surface-container);flex:0 0 auto}
 :root[data-max839] #view-settings .settings-category[aria-selected=true]{background:var(--m3-secondary-container)}
 :root[data-max839] #view-settings .settings-category>span:not([slot]){width:auto;white-space:nowrap}
+/* Attention: each mode is its own tile, as drawn; the next action spans the card. */
+.local-ux .local-ux-section:has(>.local-ux-field[data-setting="Low stimulation"]){grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.local-ux .local-ux-section:has(>.local-ux-field[data-setting="Low stimulation"])>.local-ux-field{grid-column:auto;margin:0;align-content:start;min-height:96px}
+.local-ux .local-ux-section:has(>.local-ux-field[data-setting="Low stimulation"])>:is(.local-ux-card-head,.local-ux-field[data-setting="Next action"]){grid-column:1/-1}
+/* The update panel stacks its installation card under the status when its own column is narrow, not only when the window is. */
+#settings-updates-panel{container:updates-host/inline-size;inline-size:100%;box-sizing:border-box}
+@container updates-host (max-width:760px){mfe-updates-panel{grid-template-columns:minmax(0,1fr)}}
+/* Long folder paths wrap inside their card at every width. */
+#folders-settings :is(.setting-control,.setting-stack,.setting-inline){min-width:0;max-width:100%}
+#folders-settings :is(.setting-value,.setting-description){overflow-wrap:anywhere;word-break:break-all;max-width:100%}
+#folders-settings .setting-inline{flex-wrap:wrap}

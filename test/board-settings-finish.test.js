@@ -35,3 +35,12 @@ test('Personalization cards fill the row when a tab has one card, and the surfac
   assert.match(css, /\.appearance-editor \.appearance-property\{border:0;border-radius:18px/);
   assert.match(css, /\.local-ux \.local-ux-history\{display:grid/);
 });
+
+test('the update panel stacks when its own column is narrow, folder paths wrap, and Attention modes are tiles', () => {
+  const updates = read('src/renderer/features/updates/index.js');
+  assert.match(css, /#settings-updates-panel\{container:updates-host\/inline-size;inline-size:100%;box-sizing:border-box\}/);
+  assert.match(css, /@container updates-host \(max-width:760px\)\{mfe-updates-panel\{grid-template-columns:minmax\(0,1fr\)\}\}/);
+  assert.match(updates, /@container updates-host \(max-width:760px\)\{:host\{grid-template-columns:minmax\(0,1fr\)\}\.install\{grid-column:1;grid-row:auto\}\}/);
+  assert.match(css, /#folders-settings :is\(\.setting-value,\.setting-description\)\{overflow-wrap:anywhere;word-break:break-all;max-width:100%\}/);
+  assert.match(css, /\.local-ux \.local-ux-section:has\(>\.local-ux-field\[data-setting="Low stimulation"\]\)\{grid-template-columns:repeat\(auto-fit/);
+});
