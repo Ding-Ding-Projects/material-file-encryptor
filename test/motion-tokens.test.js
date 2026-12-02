@@ -218,3 +218,21 @@ test('previews use each kind\'s own distance and scale', () => {
   assert.match(previewKeyframes('tab', values)[0].transform, /translateX\(30px\)/);
   assert.match(previewKeyframes('pulse', values)[1].transform, /scale\(0.5\)/);
 });
+
+test('the Motion board scheme is wired in: spatial and effects curves with their durations, used by the Expressive kinds', async () => {
+  const {EASING_PRESETS, MOTION_SCHEME} = await import('../src/renderer/motion/motion-tokens.js');
+  assert.deepEqual(EASING_PRESETS['spatial-fast'], [0.42, 1.67, 0.21, 0.9]);
+  assert.deepEqual(EASING_PRESETS['spatial-default'], [0.38, 1.21, 0.22, 1]);
+  assert.deepEqual(EASING_PRESETS['spatial-slow'], [0.39, 1.29, 0.35, 0.98]);
+  assert.deepEqual(EASING_PRESETS['effects-fast'], [0.31, 0.94, 0.34, 1]);
+  assert.deepEqual(MOTION_SCHEME, {'spatial-fast': 350, 'spatial-default': 500, 'spatial-slow': 650, 'effects-fast': 150, 'effects-default': 200, 'effects-slow': 300});
+  const vars = motionCssVars(builtInProfile());
+  assert.equal(vars['--motion-list-easing'], 'cubic-bezier(0.42,1.67,0.21,0.9)');
+  assert.equal(vars['--motion-dialog-easing'], 'cubic-bezier(0.38,1.21,0.22,1)');
+  assert.equal(vars['--motion-hover-easing'], 'cubic-bezier(0.34,0.8,0.34,1)');
+  const fs = await import('node:fs');
+  const css = fs.readFileSync(new URL('../src/renderer/motion/motion-tokens.css', import.meta.url), 'utf8');
+  assert.match(css, /--md-motion-spatial-fast:cubic-bezier\(\.42,1\.67,\.21,\.9\);--md-motion-spatial-fast-duration:350ms/);
+  assert.match(css, /--motion-list-easing:cubic-bezier\(\.42,1\.67,\.21,\.9\)/, 'the CSS defaults before the controller runs match');
+  assert.match(fs.readFileSync(new URL('../src/renderer/features/living-vault/living-vault.css', import.meta.url), 'utf8'), /--lv-spring:var\(--md-motion-spatial-default/);
+});

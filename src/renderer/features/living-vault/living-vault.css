@@ -1,8 +1,9 @@
 /* Living vault. Loaded last. Expressive Material shapes and springs, a picture for every drive, drawn empty scenes.
    Everything that moves reads the motion tokens and stops with them; every still state is complete on its own. */
 :root{
-  --lv-spring:cubic-bezier(.34,1.56,.64,1);--lv-emphasized:cubic-bezier(.05,.7,.1,1);--lv-calm:cubic-bezier(.45,.05,.55,.95);
-  --lv-fast:180ms;--lv-medium:320ms;--lv-slow:620ms;
+  /* The living vault's springs are the Motion board's spatial curves, so every surface moves with one scheme. */
+  --lv-spring:var(--md-motion-spatial-default,cubic-bezier(.38,1.21,.22,1));--lv-emphasized:var(--md-motion-spatial-fast,cubic-bezier(.42,1.67,.21,.9));--lv-calm:cubic-bezier(.45,.05,.55,.95);
+  --lv-fast:var(--md-motion-effects-default-duration,200ms);--lv-medium:var(--md-motion-spatial-fast-duration,350ms);--lv-slow:var(--md-motion-spatial-slow-duration,650ms);
   --lv-hue-a:var(--drive-hue-a,160);--lv-hue-b:var(--drive-hue-b,210);
   --lv-ground:oklch(.90 .05 var(--lv-hue-a));--lv-tone-0:oklch(.66 .13 var(--lv-hue-a));--lv-tone-1:oklch(.50 .13 var(--lv-hue-b));
 }

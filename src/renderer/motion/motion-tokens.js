@@ -5,19 +5,19 @@
 /** Every animated element kind. Defaults are the Expressive profile. */
 export const MOTION_KINDS = Object.freeze([
   {id: 'page', name: 'Page entry', yue: '頁面進場', duration: 520, delay: 0, stagger: 0, easing: 'emphasized', distance: 24, scale: 0.96},
-  {id: 'list', name: 'List stagger', yue: '清單依次進場', duration: 300, delay: 0, stagger: 40, easing: 'spring', distance: 12, scale: 1},
-  {id: 'card', name: 'Cards', yue: '卡片', duration: 420, delay: 0, stagger: 50, easing: 'emphasized', distance: 16, scale: 0.97},
-  {id: 'dialog', name: 'Dialogs', yue: '對話框', duration: 360, delay: 0, stagger: 0, easing: 'spring', distance: 16, scale: 0.92},
-  {id: 'menu', name: 'Menus', yue: '選單', duration: 240, delay: 0, stagger: 0, easing: 'emphasized', distance: 8, scale: 0.95},
+  {id: 'list', name: 'List stagger', yue: '清單依次進場', duration: 300, delay: 0, stagger: 40, easing: 'spatial-fast', distance: 12, scale: 1},
+  {id: 'card', name: 'Cards', yue: '卡片', duration: 420, delay: 0, stagger: 50, easing: 'spatial-default', distance: 16, scale: 0.97},
+  {id: 'dialog', name: 'Dialogs', yue: '對話框', duration: 360, delay: 0, stagger: 0, easing: 'spatial-default', distance: 16, scale: 0.92},
+  {id: 'menu', name: 'Menus', yue: '選單', duration: 240, delay: 0, stagger: 0, easing: 'spatial-fast', distance: 8, scale: 0.95},
   {id: 'sheet', name: 'Sheets', yue: '底部面板', duration: 420, delay: 0, stagger: 0, easing: 'emphasized', distance: 48, scale: 1},
-  {id: 'tooltip', name: 'Tooltips', yue: '提示', duration: 160, delay: 0, stagger: 0, easing: 'standard', distance: 4, scale: 0.96},
-  {id: 'toast', name: 'Toasts', yue: '通知', duration: 320, delay: 0, stagger: 0, easing: 'spring', distance: 24, scale: 0.96},
-  {id: 'switch', name: 'Switches', yue: '開關', duration: 200, delay: 0, stagger: 0, easing: 'spring', distance: 0, scale: 1.08},
+  {id: 'tooltip', name: 'Tooltips', yue: '提示', duration: 160, delay: 0, stagger: 0, easing: 'effects-fast', distance: 4, scale: 0.96},
+  {id: 'toast', name: 'Toasts', yue: '通知', duration: 320, delay: 0, stagger: 0, easing: 'spatial-fast', distance: 24, scale: 0.96},
+  {id: 'switch', name: 'Switches', yue: '開關', duration: 200, delay: 0, stagger: 0, easing: 'spatial-fast', distance: 0, scale: 1.08},
   {id: 'chart', name: 'Charts', yue: '圖表', duration: 1200, delay: 0, stagger: 30, easing: 'emphasized', distance: 0, scale: 0.4},
   {id: 'progress', name: 'Progress', yue: '進度', duration: 1400, delay: 0, stagger: 0, easing: 'linear', distance: 0, scale: 1},
   {id: 'pulse', name: 'Live pulses', yue: '即時脈動', duration: 2400, delay: 0, stagger: 0, easing: 'standard', distance: 0, scale: 1.6},
-  {id: 'tab', name: 'Tab changes', yue: '分頁切換', duration: 300, delay: 0, stagger: 0, easing: 'emphasized', distance: 16, scale: 1},
-  {id: 'hover', name: 'Hover lift', yue: '懸停浮起', duration: 220, delay: 0, stagger: 0, easing: 'standard', distance: 2, scale: 1.01},
+  {id: 'tab', name: 'Tab changes', yue: '分頁切換', duration: 300, delay: 0, stagger: 0, easing: 'spatial-default', distance: 16, scale: 1},
+  {id: 'hover', name: 'Hover lift', yue: '懸停浮起', duration: 220, delay: 0, stagger: 0, easing: 'effects-default', distance: 2, scale: 1.01},
   {id: 'unlock', name: 'Unlock burst', yue: '解鎖爆發', duration: 900, delay: 0, stagger: 40, easing: 'emphasized', distance: 8, scale: 3},
   {id: 'takeover', name: 'Installation takeover', yue: '安裝全螢幕提示', duration: 640, delay: 0, stagger: 60, easing: 'emphasized', distance: 32, scale: 0.9},
   // Dramatic moments: the action stage that plays short animations for real actions (group "moments").
@@ -42,7 +42,19 @@ export const EASING_PRESETS = Object.freeze({
   standard: [0.2, 0, 0, 1],
   emphasized: [0.05, 0.7, 0.1, 1],
   spring: [0.34, 1.56, 0.64, 1],
-  linear: [0, 0, 1, 1]
+  linear: [0, 0, 1, 1],
+  // The Expressive motion scheme the Motion board draws: spatial curves overshoot for things that move or change
+  // shape, effects curves settle without overshoot for colour and opacity.
+  'spatial-fast': [0.42, 1.67, 0.21, 0.9],
+  'spatial-default': [0.38, 1.21, 0.22, 1],
+  'spatial-slow': [0.39, 1.29, 0.35, 0.98],
+  'effects-fast': [0.31, 0.94, 0.34, 1],
+  'effects-default': [0.34, 0.8, 0.34, 1],
+  'effects-slow': [0.34, 0.88, 0.34, 1]
+});
+/** The board's durations for each curve, in milliseconds. */
+export const MOTION_SCHEME = Object.freeze({
+  'spatial-fast': 350, 'spatial-default': 500, 'spatial-slow': 650, 'effects-fast': 150, 'effects-default': 200, 'effects-slow': 300
 });
 export const EASING_NAMES = Object.freeze(Object.keys(EASING_PRESETS));
 export const SPEED_RANGE = Object.freeze({min: 0.25, max: 3});
