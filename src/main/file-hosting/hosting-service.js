@@ -7,7 +7,7 @@ import { createSocket as createUdpSocket } from 'node:dgram';
 
 const coded = (code, message) => Object.assign(Error(message), { code });
 const SAFE_CODES = new Set(['INVALID_SETTINGS', 'BUSY', 'CANCELLED', 'NOT_FOUND', 'DOCKER_MISSING', 'SSH_UNAVAILABLE', 'PULL_FAILED', 'START_FAILED', 'UNHEALTHY', 'ADMIN_FAILED',
-  'PORT_TAKEN', 'SHARE_NOT_ACTIVE', 'NO_ADDRESS', 'ACTION_FAILED', 'STORE_UNAVAILABLE']);
+  'PORT_TAKEN', 'SHARE_NOT_ACTIVE', 'NO_ADDRESS', 'ACTION_FAILED', 'STORE_UNAVAILABLE', 'COMPOSE_MISSING', 'DEPLOYMENT_INCOMPLETE']);
 export const DEPLOY_PHASES = ['check', 'files', 'pull', 'start', 'health', 'address'];
 const MINUTE = 60000;
 
@@ -19,11 +19,11 @@ const MINUTE = 60000;
  *   shares                         { entry(id), command(id), revoke(id) } from the share service
  */
 export function createHostingService({ store, shares, exec, spawn, fetcher = fetch, userDir, interfaces = () => ({}), localAddress = () => routedAddress(createUdpSocket), randomBytes = nodeRandomBytes, now = Date.now, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), healthTimeoutMs = 90000 }) {
-  let active = null;
+  let active = null, lastDeployment = null;
   const secretsOf = item => [item?.adminToken, item?.tunnelToken].filter(Boolean);
-  const clean = (text, item) => { let out = String(text || '').slice(-600); for (const secret of secretsOf(item)) out = out.split(secret).join('[hidden]'); return out.trim(); };
+  const clean = (text, item) => { let out = String(text || ''); for (const secret of secretsOf(item)) out = out.split(secret).join('[hidden]'); return out.slice(-600).trim(); };
   function safe(error, fallback) {
-    if (error?.name === 'AbortError' || active?.controller.signal.aborted && error?.code !== 'CANCELLED') return coded('CANCELLED', 'Deployment was cancelled. Anything already started keeps running; remove the instance to clean it up.');
+    if (error?.name === 'AbortError') return coded('CANCELLED', 'The operation was cancelled.');
     if (SAFE_CODES.has(error?.code)) return Object.assign(coded(error.code, error.message), error.field ? { field: error.field } : {}, error.detail ? { detail: error.detail } : {});
     return coded('FAILED', fallback);
   }
@@ -54,6 +54,7 @@ export function createHostingService({ store, shares, exec, spawn, fetcher = fet
       const directory = localDir(item.name);
       await fs.mkdir(directory, { recursive: true });
       for (const [name, content] of Object.entries(files)) {
+        signal?.throwIfAborted();
         const target = path.join(directory, name), temporary = target + '.part';
         await fs.writeFile(temporary, content, { mode: SECRET_FILES.has(name) ? 0o600 : 0o644 });
         await fs.rename(temporary, target);
@@ -61,7 +62,10 @@ export function createHostingService({ store, shares, exec, spawn, fetcher = fet
       if (!files['tunnel.env']) await fs.rm(path.join(directory, 'tunnel.env'), { force: true });
       return;
     }
-    for (const [name, content] of Object.entries(files)) await sshWrite(item, name, content, signal);
+    for (const [name, content] of Object.entries(files)) {
+      signal?.throwIfAborted();
+      await sshWrite(item, name, content, signal);
+    }
   }
 
   /* ------------------------------------------------------------------ reaching the server */
@@ -133,7 +137,9 @@ export function createHostingService({ store, shares, exec, spawn, fetcher = fet
     const controller = new AbortController(), signal = controller.signal;
     active = { controller, name: settings.name, phases: Object.fromEntries(DEPLOY_PHASES.map(id => [id, 'waiting'])), current: null };
     const phase = (id, state) => { active.phases[id] = state; active.current = id; };
-    let item = null;
+    lastDeployment = null;
+    let item = null, recoveryId = null;
+    const statusSnapshot = () => ({ name: active.name, phases: { ...active.phases }, current: active.current, instanceId: recoveryId });
     try {
       if (!store.persistent) throw coded('STORE_UNAVAILABLE', 'Windows protected storage is unavailable, so the admin key could not be kept safely. Nothing was deployed.');
       const all = await store.instances();
@@ -151,10 +157,28 @@ export function createHostingService({ store, shares, exec, spawn, fetcher = fet
         throw item.target === 'local' ? coded('DOCKER_MISSING', 'Docker is not running on this computer. Start Docker Desktop, then deploy again.')
           : Object.assign(coded('SSH_UNAVAILABLE', 'The SSH host could not be reached, or Docker is not available there. Check that you have connected once with ssh so its key is trusted, and that your user can run docker.'), { detail: clean(error?.stderr, item) });
       }
+      try {
+        if (item.target === 'local') {
+          await exec('docker', ['compose', 'version', '--short'], { timeout: 20000, signal, windowsHide: true });
+        } else {
+          await exec('ssh', sshArgsFor(item, 'docker compose version --short'), { timeout: 30000, signal, windowsHide: true });
+        }
+      } catch (error) {
+        if (signal.aborted) throw error;
+        throw Object.assign(coded('COMPOSE_MISSING', 'Docker Compose v2 is not available on the selected host.'), { detail: clean(error?.stderr, item) });
+      }
       phase('check', 'done');
 
       phase('files', 'running');
-      await writeFiles(item, instanceFiles(item, { adminToken: item.adminToken, tunnelToken: item.tunnelToken }), signal);
+      const files = instanceFiles(item, { adminToken: item.adminToken, tunnelToken: item.tunnelToken });
+      signal.throwIfAborted();
+      // Keep the protected identity before the first change on either host. Crash recovery and retry use
+      // the same keys and instance ID. A receipt never claims the server is live or triggers cleanup.
+      try { item = await store.putInstance({ ...item, deploymentIncomplete: true }, { requirePersistent: true }); }
+      catch { throw coded('STORE_UNAVAILABLE', 'The recovery record could not be saved. Nothing was changed on the host.'); }
+      recoveryId = item.id;
+      signal.throwIfAborted();
+      await writeFiles(item, files, signal);
       phase('files', 'done');
 
       phase('pull', 'running');
@@ -180,17 +204,20 @@ export function createHostingService({ store, shares, exec, spawn, fetcher = fet
       phase('address', 'running');
       item.lanUrl = await lanUrlFor(item);
       if (item.tunnel === 'quick') item.quickUrl = await readQuickUrl(item, signal);
-      item.deployedAt = new Date(now()).toISOString();
-      const saved = await store.putInstance(item);
       let publicReachable = null;
       if (item.publicUrl || item.quickUrl) {
         const base = item.publicUrl || item.quickUrl;
         for (let i = 0; i < 6 && !publicReachable; i++) { try { publicReachable = (await getJson(base + '/api/health', { timeout: 8000, signal })).json?.ok === true; } catch { publicReachable = false; } if (!publicReachable) await sleep(3000); }
       }
+      signal.throwIfAborted();
+      const saved = await store.putInstance({ ...item, deployedAt: new Date(now()).toISOString(), deploymentIncomplete: false }, { requirePersistent: true });
       phase('address', 'done');
       return { instance: store.instanceView(saved), health: { checkedAt: new Date(now()).toISOString(), version: health.version }, publicReachable, usedLocalImage };
     } catch (error) {
-      if (active?.current && active.phases[active.current] === 'running') active.phases[active.current] = 'failed';
+      const wasCancelled = signal.aborted || error?.name === 'AbortError';
+      if (active.current && active.phases[active.current] === 'running') active.phases[active.current] = 'failed';
+      lastDeployment = { state: wasCancelled ? 'cancelled' : 'failed', ...statusSnapshot() };
+      if (wasCancelled) throw coded('CANCELLED', 'Deployment was cancelled.');
       throw safe(error, 'Deployment failed.');
     } finally { active = null; }
   }
@@ -252,6 +279,7 @@ export function createHostingService({ store, shares, exec, spawn, fetcher = fet
   }
   async function createLink({ instanceId, shareId, expiresAt, maxDownloads = null, removeFromHub: remove = false, prefetch = true }) {
     const item = await requireInstance(instanceId);
+    if (item.deploymentIncomplete) throw coded('DEPLOYMENT_INCOMPLETE', 'Finish deployment before creating a new link.');
     const entry = await shares.entry(shareId);
     if (!entry || entry.state !== 'active') throw coded('SHARE_NOT_ACTIVE', 'That shared file is not active on Docker Hub any more. Share it again first.');
     const command = await shares.command(shareId);
@@ -286,7 +314,7 @@ export function createHostingService({ store, shares, exec, spawn, fetcher = fet
   const run = (fn, fallback) => async (...args) => { try { return await fn(...args); } catch (error) { throw safe(error, fallback); } };
   return {
     get pending() { return Boolean(active); },
-    status: () => active ? { state: 'deploying', name: active.name, phases: { ...active.phases }, current: active.current } : { state: 'idle' },
+    status: () => active ? { state: 'deploying', name: active.name, phases: { ...active.phases }, current: active.current } : lastDeployment ?? { state: 'idle' },
     cancel() { active?.controller.abort(); return { cancelled: Boolean(active) }; },
     async instances() { return { instances: (await store.instances()).map(store.instanceView), persistent: store.persistent, error: store.loadError, lanAddress: await thisComputer() }; },
     deploy,

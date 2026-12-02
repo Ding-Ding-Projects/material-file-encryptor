@@ -65,7 +65,7 @@ export class FileHostingDialog extends SurfaceElement {
     this.api = {}; this.translateText = value => value; this.language = 'en'; this.clipboard = () => globalThis.navigator?.clipboard; this.confirmFn = null;
     this.mode = 'manage'; this.step = 0; this.draft = defaultSettings(); this.tunnelToken = '';
     this.instances = null; this.selected = null; this.health = new Map(); this.links = null; this.logs = null;
-    this.deployStatus = null; this.deployResult = null; this.error = null; this.notice = null; this.busy = false; this.pollTimer = null; this.disposed = false;
+    this.deployStatus = null; this.deployResult = null; this.recoveryId = null; this.error = null; this.notice = null; this.busy = false; this.pollTimer = null; this.disposed = false;
     this.link = { shareId: null, instanceId: null, expiry: '7d', customExpiry: '', limit: 'none', customLimit: '5', removeFromHub: false, prefetch: true, shares: null, result: null };
     this.style(STYLE);
     this.dialog = element('dialog', { 'aria-labelledby': 'hosting-title' });
@@ -88,7 +88,7 @@ export class FileHostingDialog extends SurfaceElement {
   /* -------------------------------------------------------------- entry points */
   async openManage() { this.mode = 'manage'; this.error = null; this.notice = null; this.logs = null; this.show(); await this.loadInstances(); }
   openSetup(existing = null) {
-    this.mode = 'setup'; this.step = 0; this.error = null; this.deployResult = null; this.deployStatus = null; this.tunnelToken = '';
+    this.mode = 'setup'; this.step = 0; this.error = null; this.deployResult = null; this.deployStatus = null; this.recoveryId = null; this.lastFailedPhases = null; this.tunnelToken = '';
     this.draft = existing ? { ...defaultSettings(), ...existing, ssh: existing.ssh ? { ...existing.ssh } : defaultSettings().ssh } : defaultSettings();
     if (!existing && this.instances?.length) { const used = new Set(this.instances.map(item => item.port)); while (used.has(this.draft.port)) this.draft.port++; this.draft.name = `files-${this.instances.length + 1}`; }
     this.show();
@@ -98,7 +98,8 @@ export class FileHostingDialog extends SurfaceElement {
     Object.assign(this.link, { shareId, instanceId: instanceId || this.selected, result: null, shares: null });
     this.show();
     if (!this.instances) await this.loadInstances(false);
-    if (!this.link.instanceId) this.link.instanceId = this.instances?.[0]?.id ?? null;
+    const available = (this.instances ?? []).filter(item => !item.deploymentIncomplete);
+    if (!available.some(item => item.id === this.link.instanceId)) this.link.instanceId = available[0]?.id ?? null;
     try { const { entries } = await this.api.shareList(); this.link.shares = entries.filter(entry => entry.state === 'active'); if (!this.link.shareId) this.link.shareId = this.link.shares[0]?.id ?? null; }
     catch (error) { this.error = this.errorFrom(error); this.link.shares = []; }
     this.render();
@@ -119,6 +120,7 @@ export class FileHostingDialog extends SurfaceElement {
   }
   async loadLinks() {
     const id = this.selected; if (!id) return;
+    if (this.instances?.some(item => item.id === id && item.deploymentIncomplete)) { this.links = []; return; }
     try { const { links } = await this.api.hostingLinks(id); if (id === this.selected) this.links = links; }
     catch (error) { this.links = []; this.error = this.errorFrom(error); }
     this.render();
@@ -193,7 +195,11 @@ export class FileHostingDialog extends SurfaceElement {
     if (this.step < 3) out.push(this.actions([this.button(this.t('cancel'), () => this.close()), back, this.button(this.t('next'), () => this.advance(), { filled: true })]));
     else if (this.deployResult) out.push(this.actions([this.button(this.t('openManage'), () => void this.openManage(), { filled: true })]));
     else if (this.deployStatus) out.push(this.actions([this.button(this.t('cancelDeploy'), () => void this.api.hostingCancel?.())]));
-    else out.push(this.actions([this.button(this.t('cancel'), () => this.close()), back, this.button(this.t('deploy'), () => void this.deploy(), { filled: true, id: 'hosting-deploy' })]));
+    else out.push(this.actions([
+      this.button(this.t('cancel'), () => this.close()), back,
+      ...(this.recoveryId ? [this.button(this.t('openManage'), () => { this.selected = this.recoveryId; void this.openManage(); })] : []),
+      this.button(this.t('deploy'), () => void this.deploy(), { filled: true, id: 'hosting-deploy' })
+    ]));
     return out;
   }
   advance() {
@@ -209,6 +215,7 @@ export class FileHostingDialog extends SurfaceElement {
       const state = phases[id] || (result ? 'done' : this.lastFailedPhases?.[id] || 'waiting');
       return element('li', {}, [element('span', { class: 'dot', 'data-state': state, 'aria-hidden': 'true' }), element('span', { text: this.t('phase_' + id) }), element('span', { class: 'muted', text: this.t('state_' + state) })]);
     })));
+    if (!result && this.recoveryId) out.push(element('p', { class: 'note', text: this.t('recoveryNote') }));
     if (result) {
       const instance = result.instance, publicUrl = instance.publicUrl || instance.quickUrl;
       out.push(element('div', { class: 'ok', role: 'status' }, [
@@ -223,7 +230,7 @@ export class FileHostingDialog extends SurfaceElement {
   async deploy() {
     const problem = settingsFromDraft(this.draft, 3);
     if (problem) { this.error = { key: 'err_INVALID_SETTINGS', values: { detail: problem } }; this.render(); return; }
-    this.error = null; this.busy = true; this.lastFailedPhases = null; this.deployStatus = { phases: {} }; this.render();
+    this.error = null; this.busy = true; this.lastFailedPhases = null; this.recoveryId = null; this.deployStatus = { phases: {} }; this.render();
     const poll = async () => { try { const status = await this.api.hostingStatus(); if (status.state === 'deploying' && this.deployStatus) { this.deployStatus = status; this.render(); } } catch { /* next tick */ } if (this.deployStatus) this.pollTimer = setTimeout(poll, 700); };
     this.pollTimer = setTimeout(poll, 300);
     try {
@@ -231,9 +238,19 @@ export class FileHostingDialog extends SurfaceElement {
       this.deployResult = { ...result, phases: Object.fromEntries(['check', 'files', 'pull', 'start', 'health', 'address'].map(id => [id, 'done'])) };
       this.tunnelToken = ''; this.instances = null; this.selected = result.instance.id;
     } catch (error) {
-      const failedPhases = this.deployStatus?.phases ?? {};
       this.error = this.errorFrom(error); this.deployResult = null;
-      this.lastFailedPhases = failedPhases;
+      this.lastFailedPhases = this.deployStatus?.phases ?? {};
+      try {
+        const terminal = await this.api.hostingStatus();
+        if (terminal?.state === 'failed' || terminal?.state === 'cancelled') {
+          this.lastFailedPhases = terminal.phases;
+          this.recoveryId = terminal.instanceId;
+          if (this.recoveryId) {
+            this.tunnelToken = '';
+            this.draft.hasTunnelToken = this.draft.tunnel === 'named';
+          }
+        }
+      } catch { /* the last visible phase is still useful if IPC is disconnected */ }
     } finally { clearTimeout(this.pollTimer); this.pollTimer = null; this.deployStatus = null; this.busy = false; this.render(); }
   }
 
@@ -245,12 +262,12 @@ export class FileHostingDialog extends SurfaceElement {
       out.push(element('p', { class: 'note', text: this.t('empty') }), ...this.messages(), this.actions([this.button(this.t('done'), () => this.close()), this.button(this.t('setup'), () => this.openSetup(), { filled: true, id: 'hosting-setup' })]));
       return out;
     }
-    out.push(element('div', { class: 'row' }, [element('span', { class: 'grow' }), this.button(this.t('addInstance'), () => this.openSetup()), this.button(this.t('createLink'), () => void this.openLink({ instanceId: this.selected }), { filled: true, id: 'hosting-create-link' })]));
+    const current = this.instances.find(item => item.id === this.selected);
+    out.push(element('div', { class: 'row' }, [element('span', { class: 'grow' }), this.button(this.t('addInstance'), () => this.openSetup()), this.button(this.t('createLink'), () => void this.openLink({ instanceId: this.selected }), { filled: true, id: 'hosting-create-link', disabled: !current || current.deploymentIncomplete })]));
     out.push(element('div', { class: 'cards' }, this.instances.map(item => this.instanceCard(item))));
     out.push(...this.messages());
     if (this.logs) out.push(element('h3', { text: this.t('logsTitle', { name: this.logs.name }) }), element('pre', { tabindex: '0', text: this.logs.text || '' }), this.actions([this.button(this.t('hideLogs'), () => { this.logs = null; this.render(); })]));
-    const current = this.instances.find(item => item.id === this.selected);
-    if (current) out.push(...this.linksSection(current));
+    if (current && !current.deploymentIncomplete) out.push(...this.linksSection(current));
     out.push(this.actions([this.button(this.t('refresh'), () => void this.loadInstances()), this.button(this.t('done'), () => this.close(), { filled: true })]));
     return out;
   }
@@ -265,7 +282,8 @@ export class FileHostingDialog extends SurfaceElement {
       lines.push(element('span', { class: 'muted', text: this.t('cacheUse', { used: formatBytes(health.cache.bytes), max: formatBytes(health.cache.maxBytes), files: health.cache.files }) }));
       const bar = element('div', { class: 'bar', 'aria-hidden': 'true' }, [element('div')]); bar.firstChild.style.width = Math.min(100, Math.round(100 * health.cache.bytes / Math.max(1, health.cache.maxBytes))) + '%'; lines.push(bar);
     }
-    for (const url of [item.lanUrl, item.publicUrl || item.quickUrl].filter(Boolean)) lines.push(element('span', { class: 'mono', text: url + '/' }));
+    if (item.deploymentIncomplete) lines.push(element('p', { class: 'note', text: this.t('recoveryNote') }), this.button(this.t('recoveryResume'), () => this.openSetup(item)));
+    for (const url of (item.deploymentIncomplete ? [] : [item.lanUrl, item.publicUrl || item.quickUrl].filter(Boolean))) lines.push(element('span', { class: 'mono', text: url + '/' }));
     const act = (key, name, opts) => this.button(this.t(key), () => void this.instanceAction(item, name), { disabled: this.busy, ...opts });
     lines.push(element('div', { class: 'row' }, [this.button(this.t('actionCheck'), () => void this.checkHealth(item.id), { disabled: health?.checking }), act('actionRestart', 'restart'), act('actionUpdate', 'update'), act('actionLogs', 'logs'),
       health && !health.checking && !health.healthy ? act('actionStart', 'start') : act('actionStop', 'stop'), act('actionRemove', 'remove', { danger: true })]));
@@ -331,9 +349,10 @@ export class FileHostingDialog extends SurfaceElement {
     const form = [];
     if (result?.fromList) form.push(element('p', { class: 'note', text: result.name }));
     else {
-      if (!this.instances?.length) form.push(element('p', { class: 'note', text: this.t('empty') }), this.button(this.t('setup'), () => this.openSetup(), { filled: true }));
+      const available = (this.instances ?? []).filter(item => !item.deploymentIncomplete);
+      if (!available.length) form.push(element('p', { class: 'note', text: this.t('empty') }), this.button(this.t('setup'), () => this.openSetup(), { filled: true }));
       else {
-        const instanceSelect = element('select', { id: 'hosting-link-instance', label: this.t('instance') }, this.instances.map(item => element('option', { value: item.id, text: item.name, selected: item.id === l.instanceId })));
+        const instanceSelect = element('select', { id: 'hosting-link-instance', label: this.t('instance') }, available.map(item => element('option', { value: item.id, text: item.name, selected: item.id === l.instanceId })));
         instanceSelect.addEventListener('change', () => { l.instanceId = instanceSelect.value; });
         form.push(instanceSelect);
       }

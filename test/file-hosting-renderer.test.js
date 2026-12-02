@@ -46,3 +46,30 @@ test('every copy pair is bilingual and destructive actions are registered with a
   assert.deepEqual(ids, ['desktop.file-hosting-end-link', 'desktop.file-hosting-remove', 'desktop.file-hosting-restart', 'desktop.file-hosting-stop']);
   for (const id of ids) assert.ok(dialog.includes(`confirmDestructiveAction(document.body, '${id}'`), id);
 });
+
+test('deployment error reads terminal phases and routes recovery to the saved instance', async () => {
+  const { FileHostingDialog } = await import('../src/renderer/features/file-hosting/dialog.js');
+  const draft = {
+    name: 'recovery', target: 'local', port: 8790, cacheGb: 10,
+    tunnel: 'named', publicUrl: 'https://files.example.test', ssh: {}
+  };
+  const terminal = {
+    state: 'cancelled', instanceId: 'pending-recovery', phases: { start: 'done', health: 'failed' }
+  };
+  const fake = {
+    draft, tunnelToken: 'synthetic-tunnel-token', render() {},
+    errorFrom(error) { return error.code; },
+    api: {
+      async hostingDeploy() { throw Object.assign(Error('cancelled'), { code: 'CANCELLED' }); },
+      async hostingStatus() { return terminal; }
+    }
+  };
+  await FileHostingDialog.prototype.deploy.call(fake);
+  assert.equal(fake.error, 'CANCELLED');
+  assert.equal(fake.recoveryId, terminal.instanceId);
+  assert.deepEqual(fake.lastFailedPhases, terminal.phases);
+  assert.equal(fake.tunnelToken, '');
+  assert.equal(fake.draft.hasTunnelToken, true);
+  assert.equal(fake.busy, false);
+  assert.equal(fake.pollTimer, null);
+});

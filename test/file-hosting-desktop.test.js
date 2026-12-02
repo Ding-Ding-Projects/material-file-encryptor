@@ -66,11 +66,11 @@ test('ipc requests are shape-checked and reach the main validator', () => {
 
 function memoryProtection() { return { available: () => true, encrypt: text => Buffer.from('sealed:' + text), decrypt: bytes => bytes.toString().slice(7) }; }
 
-async function harness({ healthy = true } = {}) {
+async function harness({ healthy = true, composeMissing = false, cancelAfterStart = false, protection = memoryProtection() } = {}) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'mfe-hosting-desktop-'));
   const calls = [], revoked = [];
   const serverLinks = new Map();
-  const store = createHostingStore({ file: path.join(directory, 'hosting.bin'), protection: memoryProtection() });
+  const store = createHostingStore({ file: path.join(directory, 'hosting.bin'), protection });
   const shareEntry = { id: '11111111-1111-4111-8111-111111111111', name: 'Report.pdf', state: 'active', repository: 'tester/material-file-encryptor-shares', digest: 'sha256:' + 'a'.repeat(64), passphrase: false };
   const fetcher = async (url, init = {}) => {
     const route = new URL(url).pathname;
@@ -83,13 +83,18 @@ async function harness({ healthy = true } = {}) {
     return new Response('{}', { status: 404 });
   };
   const service = createHostingService({
-    store, fetcher, userDir: directory, sleep: async () => {}, healthTimeoutMs: 1000,
+    store, fetcher, userDir: directory, sleep: async () => {}, healthTimeoutMs: 60,
     interfaces: () => ({ 'Ethernet 2': [{ family: 'IPv4', address: '192.168.56.1', internal: false }], 'Wi-Fi': [{ family: 'IPv4', address: '192.168.50.24', internal: false }] }), localAddress: async () => null,
-    exec: async (command, args) => { calls.push([command, ...args].join(' ')); return { stdout: '', stderr: '' }; },
+    exec: async (command, args) => {
+      const call = [command, ...args].join(' '); calls.push(call);
+      if (composeMissing && call === 'docker compose version --short') throw Error('missing compose');
+      if (cancelAfterStart && call === 'docker compose up -d --remove-orphans') service.cancel();
+      return { stdout: '', stderr: '' };
+    },
     spawn: () => { throw Error('no ssh in this test'); },
     shares: { entry: async id => id === shareEntry.id ? shareEntry : null, command: async () => `mfe-share:v1:registry-1.docker.io/${shareEntry.repository}@${shareEntry.digest}#${'K'.repeat(43)}`, revoke: async id => { revoked.push(id); } }
   });
-  return { directory, service, store, calls, revoked, shareEntry, async close() { await fs.rm(directory, { recursive: true, force: true }); } };
+  return { directory, service, store, calls, revoked, shareEntry, setHealthy(value) { healthy = value; }, async close() { await fs.rm(directory, { recursive: true, force: true }); } };
 }
 
 test('a local deployment writes owner files, pulls, starts, checks health and records the LAN link', async () => {
@@ -99,7 +104,7 @@ test('a local deployment writes owner files, pulls, starts, checks health and re
     assert.equal(result.instance.lanUrl, 'http://192.168.50.24:8790');
     assert.equal(result.instance.hasTunnelToken, false);
     assert.ok(!JSON.stringify(result).includes((await h.store.instances())[0].adminToken), 'the admin key never reaches the renderer');
-    assert.deepEqual(h.calls, ['docker version --format {{.Server.Version}}', 'docker compose pull --quiet', 'docker compose up -d --remove-orphans']);
+    assert.deepEqual(h.calls, ['docker version --format {{.Server.Version}}', 'docker compose version --short', 'docker compose pull --quiet', 'docker compose up -d --remove-orphans']);
     const env = await fs.readFile(path.join(h.directory, 'files', 'hosting.env'), 'utf8');
     assert.match(env, /^ADMIN_TOKEN=[A-Za-z0-9_-]{43}\n$/);
     // Redeploying keeps the same admin key so existing links keep working.
@@ -111,10 +116,74 @@ test('a local deployment writes owner files, pulls, starts, checks health and re
   } finally { await h.close(); }
 });
 
-test('an unhealthy start is reported, not claimed', async () => {
+test('an unhealthy start stays recoverable; retry and restart of protected storage preserve both keys', async () => {
   const h = await harness({ healthy: false });
-  try { await assert.rejects(h.service.deploy({ settings: base }), { code: 'UNHEALTHY' }); }
-  finally { await h.close(); }
+  const tunnelToken = 'eyJ' + 'q'.repeat(60);
+  const settings = { ...base, tunnel: 'named', publicUrl: 'https://files.example.com' };
+  try {
+    await assert.rejects(h.service.deploy({ settings, tunnelToken }), { code: 'UNHEALTHY' });
+    const status = h.service.status();
+    const { instances: [view] } = await h.service.instances();
+    assert.equal(status.state, 'failed');
+    assert.equal(status.instanceId, view.id);
+    assert.equal(status.phases.start, 'done');
+    assert.equal(status.phases.health, 'failed');
+    assert.equal(view.deploymentIncomplete, true);
+    assert.equal(view.deployedAt, null);
+    const recovered = createHostingStore({ file: path.join(h.directory, 'hosting.bin'), protection: memoryProtection() });
+    const saved = await recovered.instance(view.id);
+    assert.equal(saved.tunnelToken, tunnelToken);
+    assert.match(saved.adminToken, /^[A-Za-z0-9_-]{43}$/);
+    const publicState = JSON.stringify([status, view]);
+    assert.ok(!publicState.includes(saved.adminToken) && !publicState.includes(tunnelToken));
+    await assert.rejects(h.service.createLink({ instanceId: view.id }), { code: 'DEPLOYMENT_INCOMPLETE' });
+    h.setHealthy(true);
+    const result = await h.service.deploy({ settings });
+    assert.equal(result.instance.id, view.id);
+    assert.equal(result.instance.deploymentIncomplete, false);
+    assert.equal(h.service.status().state, 'idle');
+    const verified = await h.store.instance(view.id);
+    assert.equal(verified.adminToken, saved.adminToken);
+    assert.equal(verified.tunnelToken, saved.tunnelToken);
+    assert.ok(!h.calls.some(call => call.includes(' down') || call.includes(' rm')));
+  } finally { await h.close(); }
+});
+
+test('cancellation after starting containers exposes a terminal receipt without cleanup', async () => {
+  const h = await harness({ cancelAfterStart: true });
+  try {
+    await assert.rejects(h.service.deploy({ settings: base }), { code: 'CANCELLED' });
+    const status = h.service.status();
+    assert.equal(status.state, 'cancelled');
+    const { instances: [view] } = await h.service.instances();
+    assert.equal(view.id, status.instanceId);
+    assert.equal(view.deploymentIncomplete, true);
+    assert.equal(view.deployedAt, null);
+    assert.ok(!h.calls.some(call => call.includes(' down') || call.includes(' rm')));
+  } finally { await h.close(); }
+});
+
+test('a missing Compose plugin stops before settings are saved or host files are written', async () => {
+  const h = await harness({ composeMissing: true });
+  try {
+    await assert.rejects(h.service.deploy({ settings: base }), { code: 'COMPOSE_MISSING' });
+    assert.deepEqual(h.calls, ['docker version --format {{.Server.Version}}', 'docker compose version --short']);
+    assert.equal(h.service.status().phases.check, 'failed');
+    assert.equal(h.service.status().instanceId, null);
+    assert.deepEqual((await h.service.instances()).instances, []);
+    await assert.rejects(fs.access(path.join(h.directory, 'files')), { code: 'ENOENT' });
+  } finally { await h.close(); }
+});
+
+test('failure to seal a recovery receipt cannot leave host files or an in-memory registration', async () => {
+  const h = await harness({ protection: { ...memoryProtection(), encrypt() { throw Error('unable to seal'); } } });
+  try {
+    await assert.rejects(h.service.deploy({ settings: base }), { code: 'STORE_UNAVAILABLE' });
+    assert.equal(h.service.status().instanceId, null);
+    assert.deepEqual((await h.service.instances()).instances, []);
+    await assert.rejects(fs.access(path.join(h.directory, 'files')), { code: 'ENOENT' });
+    assert.ok(!h.calls.some(call => call.includes(' pull') || call.includes(' up')));
+  } finally { await h.close(); }
 });
 
 test('a link carries the share key only after #, and ending it removes the share from Docker Hub when asked', async () => {

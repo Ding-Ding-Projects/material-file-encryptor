@@ -2,6 +2,7 @@ import { SurfaceElement, element, register, localized, text } from './registry.j
 import { controlIcon } from './controls.js';
 import './context-menu.js';
 import './group-manager.js';
+import './workspace-layouts-dialog.js';
 import './new-tab-catalog.js';
 import {homeGlyph,HOME_ID} from './home.js';
 import {buildCatalog,destinationsToOpen} from './new-tab-catalog-model.js';
@@ -20,8 +21,9 @@ export class WorkspaceShell extends SurfaceElement {
     this.homeButton=element('md-icon-button',{class:'home-button',hidden:true,'aria-label':this.t('Home','首頁'),title:this.t('Home: every section in one place','首頁：所有區段集中一頁'),onclick:()=>this.openHome()});this.homeButton.append(homeGlyph(HOME_ID));
     this.newButton=element('md-icon-button',{class:'new-tab','aria-label':this.t('New tab','新分頁'),title:this.t('New tab (Ctrl+T)','新分頁 (Ctrl+T)'),'aria-haspopup':'dialog','aria-keyshortcuts':'Control+T',onclick:event=>this.openNewTab(event.currentTarget,event)});this.newButton.append(homeGlyph('add'));
     this.tabsHost.addEventListener('scroll',()=>this.updateOverflow());
+    this.layouts=element('mfe-workspace-layouts');
     this.catalog=element('mfe-new-tab-catalog');this.catalog.language=this.language;
-    this.shadowRoot.append(element('div',{class:'bar'},[this.homeButton,this.previous,this.tabsHost,this.next,this.newButton]),this.manager,this.catalog);
+    this.shadowRoot.append(element('div',{class:'bar'},[this.homeButton,this.previous,this.tabsHost,this.next,this.newButton]),this.manager,this.catalog,this.layouts);
     this.renderTabs();this.tabsHost.scrollLeft=offset;
     this.resizeObserver?.disconnect();if(typeof ResizeObserver!=='undefined'){this.resizeObserver=new ResizeObserver(()=>this.updateOverflow());this.resizeObserver.observe(this.tabsHost);}
   }
@@ -74,6 +76,7 @@ export class WorkspaceShell extends SurfaceElement {
   managementItems(state){return [
       {label:text('Restore closed tab','還原已關閉分頁'),disabled:!state.closedTabs.length,run:()=>{const id=this.model.restoreTab();if(id)this.activate(id);}},
       {label:text('Manage groups','管理群組'),run:()=>this.manager.open()},
+      ...(typeof this.model.getWorkspaceLayouts==='function'?[{label:text('Saved workspace layouts','已儲存工作區版面'),description:text('Save or restore the order and visibility of open tabs.','儲存或還原已開啟分頁嘅次序同顯示狀態。'),run:()=>this.openLayouts()}]:[]),
       {label:text('Close selected tabs','關閉所選分頁'),disabled:!this.selected.size,run:()=>{this.model.closeTabs([...this.selected]);this.selected.clear();this.onActivate?.(this.model.getState().activeTabId);this.render();}},
       ...state.groups.map(group=>({label:text(`${group.collapsed?'Expand':'Collapse'} group: ${group.label}`,`${group.collapsed?'展開':'收合'}群組：${group.label}`),run:()=>{this.model.collapseGroup(group.id,!group.collapsed);this.renderTabs();}})),
       ...(typeof this.onQuit==='function'?[{label:text('Quit Material File Encryptor','結束 Material File Encryptor'),description:text('Close the application completely instead of hiding it in the tray.','完全結束程式，而唔係收埋入系統匣。'),shortcut:'Ctrl+Q',run:()=>this.onQuit()}]:[])
@@ -98,6 +101,12 @@ export class WorkspaceShell extends SurfaceElement {
     this.tabsHost.replaceChildren(tabs);this.tabsHost.scrollLeft=offset;
     if(this.pendingFocusId){const node=[...tabs.children].find(tab=>tab.dataset?.tabId===this.pendingFocusId);node?.focus();node?.scrollIntoView?.({block:'nearest',inline:'nearest'});this.pendingFocusId=null;}
     this.updateOverflow();
+  }
+  openLayouts(){
+    this.layouts?.open({model:this.model,language:this.language,onRestore:()=>{
+      this.onActivate?.(this.model.getState().activeTabId);
+      this.renderTabs();
+    }});
   }
   openAllTabs(anchor,event){
     const state=this.model.getState();

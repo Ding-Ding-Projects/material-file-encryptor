@@ -40,7 +40,8 @@ export function createHostingStore({ file, protection, newId = randomUUID, now =
   /** What the renderer may see: never the admin key, the tunnel token or a link address. */
   const instanceView = item => ({ id: item.id, name: item.name, target: item.target, ssh: item.ssh ? { host: item.ssh.host, user: item.ssh.user, port: item.ssh.port, keyPath: item.ssh.keyPath } : null,
     port: item.port, cacheGb: item.cacheGb, tunnel: item.tunnel, publicUrl: item.publicUrl, quickUrl: item.quickUrl ?? null, lanUrl: item.lanUrl ?? null, image: item.image,
-    createdAt: item.createdAt, deployedAt: item.deployedAt ?? null, hasTunnelToken: Boolean(item.tunnelToken) });
+    createdAt: item.createdAt, deployedAt: item.deployedAt ?? null, hasTunnelToken: Boolean(item.tunnelToken),
+    deploymentIncomplete: item.deploymentIncomplete === true });
   return {
     get persistent() { return persistent() && !loadError; },
     get loadError() { return loadError; },
@@ -48,12 +49,23 @@ export function createHostingStore({ file, protection, newId = randomUUID, now =
     async instances() { return (await load()).instances; },
     async instance(id) { return (await load()).instances.find(item => item.id === id) ?? null; },
     async byName(name, target, host = null) { return (await load()).instances.find(item => item.name === name && item.target === target && (item.ssh?.host ?? null) === host) ?? null; },
-    async putInstance(record) {
+    async putInstance(record, { requirePersistent = false } = {}) {
       await load();
       const existing = data.instances.findIndex(item => item.id === record.id);
       const value = { ...record, id: record.id ?? newId(), createdAt: record.createdAt ?? now().toISOString() };
+      const previous = data.instances[existing];
       if (existing >= 0) data.instances[existing] = value; else data.instances.push(value);
-      await save(); return value;
+      try {
+        if (!await save() && requirePersistent) throw Error('Protected storage did not save the instance.');
+      } catch (error) {
+        // Roll back only this record, not other entries changed while the save was pending.
+        const position = data.instances.indexOf(value);
+        if (position >= 0) {
+          if (previous) data.instances[position] = previous; else data.instances.splice(position, 1);
+        }
+        throw error;
+      }
+      return value;
     },
     async removeInstance(id) {
       await load();

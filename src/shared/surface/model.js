@@ -1,3 +1,5 @@
+import {createWorkspaceLayoutBook} from './workspace-layouts.js';
+
 const VERSION = 1;
 const text = (value, limit = 256) => String(value ?? '').slice(0, limit);
 const escapeLiteral = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -110,8 +112,29 @@ export function createSurfaceModel({ storage, storageKey = 'surface-state', tabs
     const matcher = createMatcher(query, options);
     return matcher.valid ? copy(rows.filter(row => matcher.test(label(row)))) : [];
   };
+  const layouts = createWorkspaceLayoutBook({storage, key: `${storageKey}:layouts`});
+  const canonicalOpenTab = id => canonicalTabs.has(id) && Boolean(tabById(id));
   return {
     getState: () => copy(state),
+    getWorkspaceLayouts: () => layouts.names(),
+    saveWorkspaceLayout(name) {
+      const order = state.tabs.map(tab => tab.id).filter(canonicalOpenTab);
+      return layouts.save(name, {order, visible: state.stripTabIds, active: state.activeTabId});
+    },
+    restoreWorkspaceLayout(name) {
+      const layout = layouts.read(name);
+      if (!layout) return false;
+      const order = layout.order.filter(canonicalOpenTab);
+      if (!order.length) return false;
+      const described = new Set(order);
+      // Preserve any currently open tabs not in this snapshot, and all closed tabs, groups and permissions.
+      state.tabs = [...order.map(tabById), ...state.tabs.filter(tab => !described.has(tab.id))];
+      state.stripTabIds = [...layout.visible.filter(id => described.has(id)), ...state.stripTabIds.filter(id => !described.has(id))];
+      if (described.has(layout.active)) state.activeTabId = layout.active;
+      persist();
+      return true;
+    },
+    removeWorkspaceLayout: name => layouts.remove(name),
     registerCanonicalTab(id,label) {
       if(!validId(id)||typeof label!=='string')return false;
       const canonical=text(label);canonicalTabs.set(id,canonical);

@@ -25,11 +25,13 @@ Open **File hosting** from the command palette or the New tab catalog, or **Set 
 | Where to host | **This computer** (Docker Desktop) or **An SSH host** (host, user, port, optional key file; otherwise ssh-agent). The host key must already be trusted: connect once with `ssh` first. |
 | Port and cache | Instance name, web port (default 8790) and cache size limit. A random admin key is created and kept in Windows protected storage. |
 | Public address | **Only my network** (LAN link), **Quick Cloudflare tunnel** (no account; a temporary `trycloudflare.com` address read back for you, which changes when the server restarts) or **My own Cloudflare tunnel** (your domain and tunnel token; point the tunnel's public hostname at `http://file-hosting:8080`). |
-| Deploy | Check Docker, write compose and settings, pull the published image, start containers, wait for a real health check, read the public address. Each phase shows its state. |
+| Deploy | Check Docker and the Compose plugin, write compose and settings, pull the published image, start containers, wait for a real health check, read the public address. Each phase shows its state. |
 
 ![Public address step](../../images/captures/file-hosting/setup-public-address-dark-en.png)
 
 Deploying writes `compose.yaml`, `.env`, `hosting.env` (the admin key) and, for your own tunnel, `tunnel.env` (the tunnel token) into the instance folder: under the app's data folder on this computer, or `~/material-file-encryptor-hosting/<name>/` on an SSH host. The secret files are written owner-only. Deploying again with the same name keeps the same admin key, so existing links keep working.
+
+If a deployment stops after its settings have been saved, **Instances** marks it incomplete. Use **Review setup** to retry with the same protected admin and tunnel keys, or check **Logs**. Cancellation does not stop or remove a container Docker already started. The incomplete instance cannot create new links until deployment passes its checks.
 
 If the image cannot be downloaded but the exact image is already on the host, deployment continues with that copy and says so; use **Update** once the host is online.
 

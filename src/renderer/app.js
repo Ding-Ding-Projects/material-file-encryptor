@@ -229,7 +229,8 @@ function notifyLanguageListeners() { for (const listener of [...languageListener
 /** Theme, density, accent and font changes only touch attributes and custom properties on the root, so no view is re-labelled or re-rendered. */
 function applyThemeOnly() {
  document.documentElement.dataset.theme = preferences.theme === 'system' ? colorQuery.matches ? 'dark' : 'light' : preferences.theme;
- if ($('theme-setting').value !== preferences.theme) $('theme-setting').value = preferences.theme;
+ const theme=$('theme-setting');
+ if (theme && theme.value !== preferences.theme) theme.value = preferences.theme;
 }
 /** Shell presentation controls: row density, text size and high contrast. They are device-local and never part of vault data. */
 function syncShellControls() {
@@ -268,8 +269,15 @@ function applyPreferences() {
  for (const el of document.querySelectorAll('[data-view]')) { const label = t(({drive:'My drive',offline:'Available offline',history:'History',recycle:'Recycle Bin',settings:'Settings',help:'How it works'})[el.dataset.view]); el.setAttribute('aria-label',label); el.title = label; }
  $('file-search').placeholder = t('Search files');
  $('file-search').setAttribute('aria-label',t('Search files'));
- $('theme-setting').value = preferences.theme; $('language-setting').value = preferences.language; $('emoji-setting').checked = preferences.emoji;
- for (const key of ['funnyEnglish','funnyCantonese']) { $(`${key}-setting`).value = preferences[key]; $(`${key}-output`).textContent = preferences[key]; $(`${key}-setting`).style.setProperty('--range-progress', `${(preferences[key]-1)*25}%`); }
+ // Settings controls may not be mounted during an asynchronous access refresh.
+ for (const [id,property,value] of [['theme-setting','value',preferences.theme],['language-setting','value',preferences.language],['emoji-setting','checked',preferences.emoji]]) {
+  const field=$(id); if(field) field[property]=value;
+ }
+ for (const key of ['funnyEnglish','funnyCantonese']) {
+  const field=$(`${key}-setting`), output=$(`${key}-output`);
+  if(field){field.value=preferences[key];field.style.setProperty('--range-progress', `${(preferences[key]-1)*25}%`);}
+  if(output)output.textContent=preferences[key];
+ }
  updateVocabularySummary();
  historySearch?.refresh(); recycleSearch?.refresh();historySelection?.refresh();
  if($('history-retention'))$('history-retention').label=t('Show history');$('history-retention')?.setAttribute('aria-label',t('Show history'));
@@ -396,7 +404,8 @@ function renderAvailability() {
  for (const id of ['create-button','unlock-button']) $(id).disabled = busy || !api || !state;
  $('lock-button').disabled = busy; $('mount-button').disabled = busy || !unlocked || state?.driver?.available === false; $('explorer-button').disabled = busy || !mounted;
  if($('force-lock-button')){ $('force-lock-button').hidden=!unlocked; $('force-lock-button').disabled=busy||!api?.forceLock; $('force-lock-button').textContent=t('Force lock'); }
- for (const id of ['import-button','empty-import-button','sync-button','split-apply','resplit-button']) $(id).disabled = busy || !unlocked;
+ for (const id of ['import-button','empty-import-button','sync-button']) $(id).disabled = busy || !unlocked;
+ for (const id of ['split-apply','resplit-button']) { const control=$(id); if(control)control.disabled=busy||!unlocked; }
  const can = bulkAvailability(selectedFiles(),{busy,unlocked:Boolean(unlocked),mounted:Boolean(mounted)});
  $('open-button').disabled = !can.open;
  $('export-button').disabled = !can.export;
@@ -404,9 +413,10 @@ function renderAvailability() {
  $('release-button').disabled = !can.releaseOffline;
  $('delete-button').disabled = !can.delete;
  $('copy-path-button').disabled = !file;$('share-button').disabled = busy || !mounted || selectedFiles().length !== 1 || !api?.shareCreate;$('backup-now-button').disabled = busy || !unlocked;$('new-button').disabled = busy || !api || !state;
- $('startup-setting').disabled = busy || !state;
- $('auto-unlock-setting').disabled = busy || !unlocked || Boolean(state?.sessionId && state.sessionId!=='main');
- $('forget-credential').disabled = busy || !state || Boolean(state?.sessionId && state.sessionId!=='main');
+ const startupSetting=$('startup-setting'), autoUnlockSetting=$('auto-unlock-setting'), forgetCredential=$('forget-credential');
+ if(startupSetting)startupSetting.disabled=busy||!state;
+ if(autoUnlockSetting)autoUnlockSetting.disabled=busy||!unlocked||Boolean(state?.sessionId&&state.sessionId!=='main');
+ if(forgetCredential)forgetCredential.disabled=busy||!state||Boolean(state?.sessionId&&state.sessionId!=='main');
  for(const el of document.querySelectorAll('[data-archive-restore]')) el.disabled=busy||!unlocked||el.dataset.available!=='true';
  for (const el of $('vault-form').querySelectorAll(CONTROL_SELECTOR)) el.disabled = busy;
  const letter = normalizedDriveLetter($('drive-letter').value);
@@ -442,11 +452,14 @@ function render() {
  const letter = state.driveLetter?.replace(/[:\\]+$/,'');
  $('mounted-path').textContent = state.mounted && letter ? `${letter}:\\` : t('Not mounted');
  foundation?.setOfflineCount(state.offlineCount??currentFiles().filter(file => file.offline).length);foundation?.refreshHome?.();
- $('startup-setting').checked = state.startup ?? state.preferences?.startup ?? true;
- $('auto-unlock-setting').checked = state.sessionId && state.sessionId!=='main' ? false : state.autoUnlock ?? state.preferences?.autoUnlock ?? false;
- $('performance-mode-setting').value = state.preferences?.performanceMode || state.performanceMode || 'responsive';
+ const startupSetting=$('startup-setting'), autoUnlockSetting=$('auto-unlock-setting'), performanceSetting=$('performance-mode-setting');
+ if(startupSetting)startupSetting.checked=state.startup??state.preferences?.startup??true;
+ if(autoUnlockSetting)autoUnlockSetting.checked=state.sessionId&&state.sessionId!=='main'?false:state.autoUnlock??state.preferences?.autoUnlock??false;
+ if(performanceSetting)performanceSetting.value=state.preferences?.performanceMode||state.performanceMode||'responsive';
  if (!['split-value','split-unit'].includes(document.activeElement?.id)) {
-  const size = displayPartSize(state.partSizeBytes || 80 * 1024 ** 2); $('split-value').value = size.value; $('split-unit').value = size.unit;
+  const size=displayPartSize(state.partSizeBytes||80*1024**2), value=$('split-value'), unit=$('split-unit');
+  if(value)value.value=size.value;
+  if(unit)unit.value=size.unit;
  }
  if (!busy) operation(state.operation || (state.sync?.running ? 'Syncing encrypted files…' : ''));
  if (state.sync?.error) $('sync-detail').textContent = state.sync.error;
@@ -694,7 +707,7 @@ async function unlockInline({mode,password,keyFilePath,autoUnlock}) {
  if (mode === 'keyFile') options.keyFilePath = keyFilePath; else options.password = password;
  const result = await run('Mounting drive…',() => api.unlock(options),'Drive unlocked.',true);
  const failure = $('dialog-error'), error = failure.hidden ? '' : failure.textContent; failure.hidden = true; failure.textContent = '';
- if (result?.ok && autoUnlock) { const auto = $('auto-unlock-setting'); if (!auto.disabled) { auto.checked = true; auto.dispatchEvent(new Event('change')); } }
+ if (result?.ok && autoUnlock) { const auto = $('auto-unlock-setting'); if (auto && !auto.disabled) { auto.checked = true; auto.dispatchEvent(new Event('change')); } }
  return {ok:Boolean(result?.ok),error};
 }
 function closeVaultDialog() { if (busy) return; closeDrivePicker(); $('vault-dialog').close(); $('password-input').value = ''; $('confirm-password').value = ''; $('key-path').value = ''; }

@@ -70,7 +70,11 @@ export const HOSTING_COPY = {
   linkSummary: ['Ends {when}. {limit}.', '{when} 結束。{limit}。'], limitSummaryNone: ['No download limit', '冇下載上限'], limitSummary: ['Deletes after {n} downloads', '{n} 次下載後刪除'],
   // Errors
   err_INVALID_SETTINGS: ['Check the highlighted setting: {detail}', '請檢查設定：{detail}'], err_BUSY: ['Another deployment is running. Wait for it to finish.', '另一個部署進行緊，請等佢完成。'],
-  err_CANCELLED: ['Deployment was cancelled. Anything already started keeps running; remove the instance to clean it up.', '部署已取消。已經啟動咗嘅嘢會繼續行，要清走就移除執行個體。'],
+  err_CANCELLED: ['Deployment was cancelled.', '部署已取消。'],
+  err_COMPOSE_MISSING: ['Docker Compose v2 is not available on the selected host. Set it up before deploying.', '所選主機冇 Docker Compose v2。請先設定，再部署。'],
+  err_DEPLOYMENT_INCOMPLETE: ['Finish deployment before creating a new link.', '請先完成部署，再建立新連結。'],
+  recoveryNote: ['Deployment is incomplete. The settings are saved, and a container may still be running. Review setup or check Logs.', '部署未完成。設定已儲存，容器可能仲行緊。請檢查設定或者睇記錄。'],
+  recoveryResume: ['Review setup', '檢查設定'],
   err_DOCKER_MISSING: ['Docker is not running on this computer. Start Docker Desktop, then deploy again.', '呢部電腦嘅 Docker 冇行。開咗 Docker Desktop 再部署。'],
   err_SSH_UNAVAILABLE: ['The SSH host could not be reached, or Docker is not available there.', '連唔到 SSH 主機，或者嗰度冇 Docker。'],
   err_PULL_FAILED: ['The server image could not be downloaded. Check the internet connection on the host.', '下載唔到伺服器映像。請檢查主機嘅網絡。'],
