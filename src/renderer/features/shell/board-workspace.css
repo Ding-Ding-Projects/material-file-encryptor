@@ -1,0 +1,166 @@
+/* Workspace pages as the boards draw them: the file table and details as rounded cards, a floating command pill, rows with
+   icon tiles, History and Recycle Bin as card lists, Home attention cards, and the Help cards. Loaded before
+   clear-layout.css. Every curve and duration is a shared motion token; every hover or focus selector has a transition;
+   reduced motion, motion off and low stimulation leave every part in place and still. No inline styles. */
+
+/* ---------- Files and Available offline: the table and the details pane are two cards ---------- */
+#drive-content.drive-layout{gap:12px;padding:8px 12px 12px;align-items:stretch}
+#drive-content .drive-center{background:var(--m3-surface-container);border-radius:28px;overflow:hidden;position:relative}
+#drive-content .path-bar{min-height:56px;padding:8px 16px;border-bottom:0;gap:12px}
+#drive-content .path-bar .search-box,#drive-content .path-bar mfe-search{border-radius:24px;background:var(--m3-surface-high);transition:background-color var(--motion-hover-duration) var(--motion-hover-easing),border-radius var(--motion-hover-duration) var(--motion-hover-easing)}
+#drive-content .path-bar .search-box:focus-within,#drive-content .path-bar mfe-search:focus-within{border-radius:16px;background:var(--m3-surface-highest)}
+#drive-content .breadcrumb{font-weight:600;min-width:0;overflow-wrap:anywhere}
+#drive-content .path-bar{flex-wrap:wrap;row-gap:4px}
+#drive-content .path-bar .toolbar-actions{flex:1 1 220px}
+#drive-content .path-bar mfe-search,#drive-content .path-bar .search-box{min-width:min(100%,180px)}
+#drive-content .table-scroll table{border-collapse:separate;border-spacing:0 4px;padding-inline:8px}
+#drive-content th{background:transparent;border-bottom:0;letter-spacing:.02em;text-transform:none;font-weight:600;color:var(--m3-on-surface-variant)}
+#drive-content #file-list>tr>td,#drive-content #file-list>tr:not(.selected)>td{border:0;background:transparent;height:52px;transition:background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+#drive-content #file-list>tr>td:first-child{border-start-start-radius:22px;border-end-start-radius:22px}
+#drive-content #file-list>tr>td:last-child{border-start-end-radius:22px;border-end-end-radius:22px}
+#drive-content #file-list>tr:hover:not(.selected)>td{background:color-mix(in srgb,var(--m3-on-surface) 6%,transparent)}
+#drive-content #file-list>tr.selected{background:transparent;color:var(--m3-on-surface)}
+#drive-content #file-list>tr.selected>td{background:color-mix(in srgb,var(--m3-primary) 22%,var(--m3-surface-container))}
+#drive-content #file-list .file-name{gap:12px;font-weight:600;min-width:0}
+#drive-content #file-list .file-name>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#drive-content #file-list .file-name .icon{box-sizing:content-box;flex:none;width:20px;height:20px;padding:8px;border-radius:12px;background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+#drive-content #file-list>tr:hover .file-name .icon{border-radius:18px}
+#drive-content #file-list>tr.selected .file-name .icon{border-radius:18px;background:var(--m3-primary-container);color:var(--m3-on-primary-container)}
+/* The availability cell is a pill: kept on this PC is tonal, online only is outlined. */
+#drive-content #file-list td.availability .availability-content{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 12px 3px 8px;border-radius:12px;font-size:13px;font-weight:600;background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+#drive-content #file-list td.availability .availability-content .icon{width:14px;height:14px;flex:none}
+#drive-content #file-list tr:not(:has(.availability-content .icon[data-icon=computer])) td.availability .availability-content{background:transparent;box-shadow:inset 0 0 0 1px var(--m3-outline-variant);color:var(--m3-on-surface-variant)}
+#drive-content .transfers-strip{background:transparent;border-top:0;margin-inline:8px;border-radius:16px}
+#drive-content #inspector{margin:0;border:0;border-radius:28px;background:var(--m3-surface-container)}
+#drive-content #inspector .inspector-section{border-bottom:0;padding:14px 20px}
+#drive-content #inspector .inspector-section+.inspector-section{border-top:1px solid color-mix(in srgb,var(--m3-outline-variant) 60%,transparent)}
+#drive-content #inspector .inspector-name{font-size:calc(18px*var(--mfe-text-scale,1))}
+#drive-content #inspector .inspector-action,#drive-content #inspector .inspector-actions md-outlined-button,#drive-content #inspector .inspector-actions md-filled-tonal-button{--md-outlined-button-container-shape:20px;--md-outlined-button-container-height:40px;min-height:40px;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing)}
+#drive-content #inspector .inspector-action:hover{--md-outlined-button-container-shape:12px}
+
+/* The command bar becomes one floating pill at the foot of the card; its buttons stay exactly as they were. */
+#drive-content .drive-center>.selection-toolbar{order:98;flex:none;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;width:calc(100% - 24px);max-width:760px;margin:4px auto 12px;padding:6px 14px;min-height:48px;border:0;border-radius:28px;background:var(--m3-primary-container);color:var(--m3-on-primary-container);box-shadow:0 6px 18px color-mix(in srgb,#000 30%,transparent);transition:border-radius var(--motion-card-duration) var(--motion-list-easing),box-shadow var(--motion-hover-duration) var(--motion-hover-easing)}
+#drive-content .drive-center>.selection-toolbar:hover{border-radius:22px}
+#drive-content .drive-center>.selection-toolbar .file-actions{justify-content:center;gap:2px}
+#drive-content .drive-center>.selection-toolbar .file-actions>:not(#new-button) [data-icon]{margin-inline-end:0}
+#drive-content .drive-center>.selection-toolbar #selection-label{flex:none}
+#drive-content .drive-center>.selection-toolbar :is(md-text-button,md-filled-button,md-outlined-button,md-filled-tonal-button){--md-text-button-label-text-color:var(--m3-on-primary-container);--md-text-button-icon-color:var(--m3-on-primary-container);--md-text-button-hover-label-text-color:var(--m3-on-primary-container);--md-text-button-focus-label-text-color:var(--m3-on-primary-container);--md-text-button-pressed-label-text-color:var(--m3-on-primary-container);--md-text-button-hover-icon-color:var(--m3-on-primary-container);--md-text-button-focus-icon-color:var(--m3-on-primary-container);--md-text-button-pressed-icon-color:var(--m3-on-primary-container);--md-text-button-container-height:36px;--md-filled-button-container-height:36px;--md-filled-button-container-color:var(--m3-primary);--md-filled-button-label-text-color:var(--m3-on-primary);--md-filled-button-icon-color:var(--m3-on-primary);--md-text-button-container-shape:18px;--md-filled-button-container-shape:18px}
+/* Icon-only buttons in the pill: the text stays for assistive technology and as a tooltip. */
+#drive-content .drive-center>.selection-toolbar .file-actions>:is(md-text-button,md-outlined-button,md-filled-tonal-button):not(#new-button)>span:not([data-icon]):not([slot]){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#drive-content .drive-center>.selection-toolbar .file-actions>:is(md-text-button,md-outlined-button,md-filled-tonal-button):not(#new-button){--md-text-button-leading-space:9px;--md-text-button-trailing-space:9px;--md-text-button-with-leading-icon-leading-space:9px;--md-text-button-with-leading-icon-trailing-space:9px;min-width:36px}
+#drive-content .table-scroll th:nth-child(3),#drive-content td:nth-child(3){width:140px}
+#drive-content th:nth-child(4),#drive-content td:nth-child(4){width:84px}
+#drive-content th:nth-child(5),#drive-content td:nth-child(5){width:112px}
+#drive-content .drive-center{container-type:inline-size}
+@container (max-width:620px){#drive-content th.parts,#drive-content td.parts{display:none}}
+@container (max-width:460px){#drive-content th:nth-child(5),#drive-content td:nth-child(5){display:none}}
+#drive-content .drive-center>.selection-toolbar #selection-label{max-width:min(260px,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--m3-on-primary-container)}
+#drive-content .drive-center>.transfers-strip{order:97}
+#drive-content .drive-center>.table-region{order:1}
+#drive-content .drive-center>.path-bar{order:0}
+
+/* ---------- History and Recycle Bin: one rounded card, rows with a tile and pill actions ---------- */
+:is(#view-history,#view-recycle){padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px}
+:is(#view-history,#view-recycle) .history-options{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-radius:28px;background:var(--m3-surface-container)}
+:is(#view-history,#view-recycle) mfe-data-table{border:0;border-radius:28px;background:var(--m3-surface-container);padding:8px}
+:is(#view-history,#view-recycle) table{border-collapse:separate;border-spacing:0 4px}
+:is(#view-history,#view-recycle) thead th{background:transparent;border-bottom:0;font-weight:600;color:var(--m3-on-surface-variant)}
+:is(#view-history,#view-recycle) tbody tr>td{border:0;background:transparent;transition:background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+:is(#view-history,#view-recycle) tbody td:first-child{border-start-start-radius:22px;border-end-start-radius:22px}
+:is(#view-history,#view-recycle) tbody td:last-child{border-start-end-radius:22px;border-end-end-radius:22px}
+:is(#view-history,#view-recycle) tbody tr:hover>td{background:color-mix(in srgb,var(--m3-on-surface) 6%,transparent)}
+:is(#view-history,#view-recycle) tbody tr[aria-selected=true]>td,:is(#view-history,#view-recycle) tbody tr.selected>td{background:color-mix(in srgb,var(--m3-primary) 22%,var(--m3-surface-container))}
+/* A tile in front of every name: a drawn page, like the file rows. */
+:is(#view-history,#view-recycle) tbody td:nth-child(2){position:relative;padding-inline-start:60px;font-weight:600;min-width:0}
+:is(#view-history,#view-recycle) tbody tr td:nth-child(2)::before{content:"";position:absolute;inset-inline-start:8px;inset-block-start:50%;translate:0 -50%;width:36px;height:36px;border-radius:12px;background-color:var(--m3-secondary-container);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing)}
+:is(#view-history,#view-recycle) tbody td:nth-child(2)::after{content:"";position:absolute;inset-inline-start:8px;inset-block-start:50%;translate:0 -50%;width:36px;height:36px;background-color:var(--m3-on-secondary-container);-webkit-mask:var(--board-tile-glyph) center/20px no-repeat;mask:var(--board-tile-glyph) center/20px no-repeat;pointer-events:none}
+#view-history{--board-tile-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7'/%3E%3Cpath d='M3 4v5h5'/%3E%3Cpath d='M12 8v4l3 2'/%3E%3C/svg%3E")}
+#view-recycle{--board-tile-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h9l5 5v13H5z'/%3E%3Cpath d='M14 3v6h5'/%3E%3C/svg%3E")}
+:is(#view-history,#view-recycle) tbody tr:hover td:nth-child(2)::before{border-radius:18px}
+/* Availability reads as a pill and the row actions as tonal pills that change shape on hover. */
+:is(#view-history,#view-recycle) tbody td:nth-child(5){font-size:13px;color:var(--m3-on-surface-variant)}
+:is(#view-history,#view-recycle) td .button.small,:is(#view-history,#view-recycle) .history-options .button{border:0;border-radius:20px;min-height:36px;background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);font-weight:600;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+:is(#view-history,#view-recycle) td .button.small:hover,:is(#view-history,#view-recycle) .history-options .button:hover{border-radius:12px}
+:is(#view-history,#view-recycle) td .button.small:active,:is(#view-history,#view-recycle) .history-options .button:active{border-radius:10px;transform:scale(.96)}
+:is(#view-history,#view-recycle) td .button.small:focus-visible,:is(#view-history,#view-recycle) .history-options .button:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+:is(#view-history,#view-recycle) td .button.small:disabled{opacity:.45}
+#view-recycle td .button.danger,#view-recycle .history-options .button.danger,#view-recycle #empty-recycle{background:var(--m3-error-container);color:var(--m3-on-error-container)}
+:is(#view-history,#view-recycle) [role=status]{margin:0;padding:4px 16px;color:var(--m3-on-surface-variant)}
+
+/* ---------- Home: attention items as cards, a header action and a calmer toolbar ---------- */
+.home-dashboard .home-panel,.home-dashboard .home-empty{border:0;border-radius:28px;background:var(--m3-surface-container)}
+.home-dashboard .home-panel-head{border-bottom:0;min-height:48px;padding-inline:20px}
+.home-dashboard .home-panel-head h2{font-size:16px}
+.home-dashboard .home-attention{display:grid;gap:8px;padding:0 12px 12px}
+.home-dashboard .home-attention li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 12px;padding:12px;border:0;border-radius:22px;background:var(--m3-surface-high);transition:border-radius var(--motion-card-duration) var(--motion-list-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+.home-dashboard .home-attention li:hover{border-radius:16px}
+.home-dashboard .home-attention li::before{content:"!";grid-row:1/3;display:grid;place-items:center;width:44px;height:44px;background:var(--m3-error-container);color:var(--m3-on-error-container);font-weight:800;font-size:20px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.home-dashboard .home-attention .attention-text{grid-column:2;color:var(--m3-on-surface);font-weight:600}
+.home-dashboard .home-attention md-text-button{grid-column:2;justify-self:start;--md-text-button-container-shape:18px}
+.home-dashboard .home-status-row{padding-inline:20px;border-bottom:0}
+.home-dashboard .home-quick{padding:4px 8px 12px}
+.home-dashboard>.v2-toolbar{border-bottom:0;background:transparent;padding:8px 12px 0}
+.home-dashboard .home-drive-card{border-radius:28px}
+.home-dashboard .home-drive-card .home-drive-banner{border-radius:20px 20px 12px 12px;overflow:hidden}
+.home-dashboard .home-drive-card .row-action{border-radius:20px;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.home-dashboard .home-drive-card .row-action:hover{border-radius:12px}
+.home-dashboard .home-drive-card .row-action:active{border-radius:10px;transform:scale(.95)}
+/* A card that opens its drive hands its picture to the page header (the View Transitions API names the two for a moment). */
+::view-transition-group(drive-art){animation-duration:var(--motion-page-duration);animation-timing-function:var(--motion-page-easing)}
+::view-transition-old(drive-art),::view-transition-new(drive-art){animation-duration:var(--motion-page-duration);mix-blend-mode:normal;height:100%;object-fit:cover}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true])::view-transition-group(*),:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true])::view-transition-old(*),:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true])::view-transition-new(*){animation:none!important}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* ---------- Help: three cards with a drawing each, then the links ---------- */
+#view-help .help-content{padding:8px 12px 24px;max-width:none}
+#view-help .help-content>:is(h2,p,.help-note,#open-setup-guide,.help-attribution){margin-inline:8px}
+#view-help .help-content>h2{margin-block:12px 4px}
+#view-help .help-content>:is(.help-note,.price-statement,.help-attribution){margin-inline:0}
+#view-help .help-content>ol{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;counter-reset:help-step}
+#view-help .help-content>ol>li{counter-increment:help-step;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-content:start;padding:16px;border-radius:28px;background:var(--m3-surface-container);transition:border-radius var(--motion-card-duration) var(--motion-list-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+#view-help .help-content>ol>li:hover{border-radius:20px;background:var(--m3-surface-high)}
+#view-help .help-content>ol>li::before{content:counter(help-step);grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);font-weight:700}
+#view-help .help-content>ol>li>strong{font-size:calc(17px*var(--mfe-text-scale,1))}
+#view-help .help-content>ol>li>p{grid-column:2;margin:0;color:var(--m3-on-surface-variant)}
+#view-help .help-content>ol>li>.help-art{grid-column:1/-1;justify-self:center;width:100%;max-width:220px;height:auto;margin-top:8px;color:var(--m3-primary)}
+.help-art .art-ground{fill:var(--m3-secondary-container)}
+.help-art .art-ink{fill:var(--m3-primary)}
+.help-art .art-line{fill:none;stroke:var(--m3-primary);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 7}
+.help-art .art-part{fill:var(--m3-primary);transform-box:fill-box;transform-origin:center;animation:help-art-in var(--motion-card-duration) var(--motion-list-easing) calc(var(--art-index,0)*var(--motion-card-stagger)) both}
+@keyframes help-art-in{from{opacity:0;transform:scale(.2)}}
+#view-help .help-note{border-radius:28px;background:var(--m3-tertiary-container);color:var(--m3-on-tertiary-container);padding:14px 20px;margin:12px 0}
+#view-help .help-content .price-statement{border-radius:28px;border:0;background:var(--m3-surface-container)}
+.help-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+@property --chip-radius{syntax:'<length>';inherits:true;initial-value:20px}
+.help-chips>md-filled-tonal-button{--chip-radius:20px;--md-filled-tonal-button-container-shape:var(--chip-radius);--md-filled-tonal-button-container-height:40px;--md-filled-tonal-button-label-text-weight:600;transition:--chip-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.help-chips>md-filled-tonal-button:hover{--chip-radius:12px}
+.help-chips>md-filled-tonal-button:active{--chip-radius:10px;transform:scale(.95)}
+.help-chips>md-filled-tonal-button:focus-visible{outline:3px solid var(--m3-primary);outline-offset:3px}
+.help-chips>md-filled-tonal-button[aria-current=page]{--md-filled-tonal-button-container-color:var(--m3-primary-container);--md-filled-tonal-button-label-text-color:var(--m3-on-primary-container)}
+
+/* ---------- narrow window ---------- */
+/* A narrow window shows the words again beside the icons (the touch layout needs names), and an older narrow rule that hid
+   every icon in these cells is undone, so the tiles and pills keep their pictures. */
+@media (max-width:780px){#drive-content :is(.file-name,.availability-content,.file-actions) .icon{display:inline-block}}
+:root[data-max839] #drive-content .drive-center>.selection-toolbar .file-actions>:is(md-text-button,md-outlined-button,md-filled-tonal-button):not(#new-button)>span:not([data-icon]):not([slot]){position:static;width:auto;height:auto;overflow:visible;clip:auto}
+:root[data-max839] #drive-content .drive-center>.selection-toolbar .file-actions>:is(md-text-button,md-outlined-button,md-filled-tonal-button):not(#new-button){--md-text-button-leading-space:12px;--md-text-button-trailing-space:12px;--md-text-button-with-leading-icon-leading-space:12px;--md-text-button-with-leading-icon-trailing-space:12px}
+:root[data-max839] #drive-content .drive-center>.selection-toolbar .file-actions>:not(#new-button) [data-icon]{margin-inline-end:6px}
+:root[data-max839] #drive-content.drive-layout{padding:4px 8px 8px}
+:root[data-max839] #drive-content .drive-center>.selection-toolbar{margin-inline:8px;border-radius:24px;justify-content:flex-start}
+:root[data-max560] #drive-content.drive-layout{padding:4px 4px 8px}
+:root[data-max560] #drive-content .table-scroll table{padding-inline:0}
+:root[data-max560] #drive-content #file-list>tr{border-radius:22px;transition:background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+:root[data-max560] #drive-content #file-list>tr.selected{background:color-mix(in srgb,var(--m3-primary) 22%,var(--m3-surface-container))}
+:root[data-max560] #drive-content #file-list>tr.selected>td{background:transparent}
+:root[data-max560] #drive-content #file-list>tr>td{height:auto;border-radius:0}
+:root[data-max560] #drive-content #file-list>tr>td.availability::before{display:none}
+:root[data-max560] #drive-content #file-list .file-name .icon{width:16px;height:16px;padding:6px}
+:root[data-max560] :is(#view-history,#view-recycle){padding:4px 4px 8px}
+:root[data-max560] :is(#view-history,#view-recycle) tbody td:nth-child(2){padding-inline-start:0}
+:root[data-max560] :is(#view-history,#view-recycle) tbody td:nth-child(2)::before,:root[data-max560] :is(#view-history,#view-recycle) tbody td:nth-child(2)::after{display:none}
+
+/* ---------- reduced motion, motion off, low stimulation: every part stays, finished and still ---------- */
+@media (prefers-reduced-motion:reduce){.help-art .art-part{animation:none!important}#drive-content :is(.selection-toolbar,#file-list .file-name .icon,#file-list>tr>td),:is(#view-history,#view-recycle) :is(td,.button,td::before),.home-dashboard :is(.home-attention li,.row-action),#view-help .help-content>ol>li,.help-chips>md-filled-tonal-button{transition:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .help-art .art-part{animation:none!important}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#drive-content :is(.selection-toolbar,#file-list .file-name .icon,#file-list>tr>td),:is(#view-history,#view-recycle) :is(td,.button,td::before),.home-dashboard :is(.home-attention li,.row-action),#view-help .help-content>ol>li,.help-chips>md-filled-tonal-button){transition:none!important}
+@media (forced-colors:active){#drive-content .drive-center,#drive-content #inspector,:is(#view-history,#view-recycle) mfe-data-table,.home-dashboard .home-panel,#view-help .help-content>ol>li{border:1px solid CanvasText}#drive-content .drive-center>.selection-toolbar{border:1px solid CanvasText}}

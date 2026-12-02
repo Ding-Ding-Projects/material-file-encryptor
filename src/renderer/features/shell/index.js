@@ -32,7 +32,7 @@ export function mountSurfaceFoundation({host,before=null,storage,language='en',p
   const registerPanel=(id,root)=>{if(panels.has(id))return panels.get(id);const panel=mountPanelLayout(root,{id,storage,language:activeLanguage,registerContextActions});panels.set(id,panel);return panel;};
   const views=new Map();let activeLanguage=language;let hostCommands=commands;
   // Home lists every destination as a card; it is a view of the shell like any other and opens only when asked.
-  const homeRoot=element('section',{class:'home-view',hidden:true});const homeGrid=element('mfe-home-grid');homeRoot.append(homeGrid);
+  const homeRoot=element('section',{id:'view-home',class:'home-view',hidden:true});const homeGrid=element('mfe-home-grid');homeRoot.append(homeGrid);
   // The desktop shows Home as a status dashboard; the card grid stays for surfaces that do not provide one.
   const dashboard=typeof homeDashboard?.mount==='function'?homeDashboard.mount(homeRoot):null;if(dashboard)homeGrid.hidden=true;
   views.set(HOME_ID,{id:HOME_ID,root:homeRoot,label:HOME_LABEL,layout:false});labels.set(HOME_ID,HOME_LABEL);model.registerCanonicalTab(HOME_ID,'Home');

@@ -60,6 +60,7 @@ import {createRendererTiming,observeTaskPresentation} from './performance-timing
 import {mountWorkspaceChrome} from './features/shell/workspace-chrome.js';
 import {mountUnlockCard} from './features/shell/unlock-card.js';
 import {mountDriveList} from './features/shell/drive-list.js';
+import {mountBoardWorkspace} from './features/shell/board-workspace.js';
 import {DRIVE_FOLDERS} from './features/shell/drive-folders.js';
 import {mountHomeDashboard} from './features/home-dashboard/index.js';
 import {mountSettingsLayout} from './features/settings-layout/index.js';
@@ -145,7 +146,7 @@ render = (baseRender => function (...args) { if (state) reportDriverInstalled();
 let cleanMess=null,quickAdd=null;
 const getInstallTakeover=()=>installTakeover??=createInstallationTakeover({doc:document,translate:(source,options)=>t(source,options),preference:takeoverPreference,notify:input=>foundation?.notify(input),playCue:kind=>foundation?.playCue?.(kind)});
 const sinceMs=started=>started>0?Math.max(0,Date.now()-started):undefined;
-let chrome=null,unlockCard=null,driveList=null,shellPreferences=loadShellPreferences(localStorage),shellPersisted=true;
+let chrome=null,unlockCard=null,driveList=null,boardWorkspace=null,shellPreferences=loadShellPreferences(localStorage),shellPersisted=true;
 let settingsLayoutHandle=null;
 /** Opens Settings on its Updates category, the one place that checks for and installs updates. */
 function openUpdatesSettings(){if(!foundation)return false;foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});const shown=foundation.shell.activate('settings');settingsLayoutHandle?.select('updates');document.querySelector('.settings-category[data-category="updates"]')?.focus?.();return shown;}
@@ -1216,11 +1217,12 @@ function setupEnhancedWorkspace() {
  }});
  unlockCard=mountUnlockCard({doc:document,translate:t,hooks:{isBusy:()=>busy,chooseKeyFile:()=>api.chooseKeyFile(),unlock:unlockInline}});
  driveList=mountDriveList({doc:document,translate:t,getLanguage:()=>preferences.language,hooks:{removeDrive:id=>void removeDriveFromList(id),openStorage:(id,which)=>void openStorageFolder(id,which),appearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion,openAppearance:id=>void openDriveAppearance(id),selectSession:id=>{const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));},newOnThisPc:()=>openVaultDialog('create'),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),openSettings:()=>{foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});foundation.shell.activate('settings');}}});driveList.update(state);
+ boardWorkspace=mountBoardWorkspace({doc:document,getLanguage:()=>preferences.language});
  foundation.chrome=chrome;foundation.updateChrome=updateChrome;foundation.refreshChrome=()=>{unlockCard?.update(state);driveList?.update(state);chrome?.refreshOverflow();};
  workspaceDisposers.push(subscribeLanguage(()=>{updateChrome();syncShellControls();}));
  applyShellPreferences(document.documentElement,shellPreferences);syncShellControls();chrome.refreshViewport();
- workspaceDisposers.push(()=>{chrome?.destroy();unlockCard?.destroy();driveList?.destroy();});
- workspaceDisposers.push(subscribeLanguage(()=>driveList?.setLanguage()));
+ workspaceDisposers.push(()=>{chrome?.destroy();unlockCard?.destroy();driveList?.destroy();boardWorkspace?.destroy();});
+ workspaceDisposers.push(subscribeLanguage(()=>driveList?.setLanguage()));workspaceDisposers.push(subscribeLanguage(()=>boardWorkspace?.setLanguage()));
  const forceLockButton=document.createElement('md-outlined-button');forceLockButton.id='force-lock-button';forceLockButton.textContent=t('Force lock');forceLockButton.onclick=async()=>{if(await superConfirm('desktop.force-lock'))return run('Locking drive…',()=>api.forceLock(forceLockOptions()));};$('lock-button').after(forceLockButton);
  const fileHost=document.createElement('mfe-search');fileHost.setAttribute('data-compact','');fileHost.setAttribute('label',t('Search files'));fileHost.setAttribute('scope','drive-files');fileHost.language=preferences.language;const old=$('file-search');old.closest('.search-box').hidden=true;old.closest('.search-box').after(fileHost);fileSearch=fileHost;fileHost.addEventListener('search-change',()=>{old.value=fileHost.query;renderFiles();});
  const pager=document.createElement('div');pager.className='file-page-actions';const more=document.createElement('md-outlined-button');more.id='load-more-files';more.textContent=t('Load more files');more.hidden=true;more.onclick=()=>loadFilePage(true);const retry=document.createElement('md-text-button');retry.id='retry-files';retry.textContent=t('Retry loading files');retry.onclick=()=>{filePageRevision=null;loadFilePage();};pager.append(more,retry);$('file-list').closest('.table-scroll').after(pager);
