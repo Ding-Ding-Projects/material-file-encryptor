@@ -67,6 +67,7 @@ export function icon(name) {
  return svg;
 }
 export function initializeIcons() { document.querySelectorAll('[data-icon]').forEach(el => el.replaceChildren(icon(el.dataset.icon))); }
+// Set through the CSS object model: the page's Content Security Policy blocks style attributes.
 const ICON_SVG_STYLE = 'width:18px;height:18px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round';
 // Adds a leading icon to a Material Web button (light DOM or shadow DOM). The icon is re-added if a later
 // label update (textContent) removes it, so translated labels keep their icon.
@@ -76,7 +77,7 @@ export function withIcon(node, name) {
   if (!doc || typeof doc.createElementNS !== 'function' || typeof node.prepend !== 'function') return node;
   const make = () => {
    const wrap = doc.createElement('span'); wrap.setAttribute('slot', 'icon'); wrap.setAttribute('data-icon', name);
-   const svg = icon(name); svg.setAttribute('style', ICON_SVG_STYLE); wrap.append(svg); return wrap;
+   const svg = icon(name); svg.style.cssText = ICON_SVG_STYLE; wrap.append(svg); return wrap;
   };
   let host = make(); node.prepend(host);
   if (typeof MutationObserver === 'function') new MutationObserver(() => { if (host.parentNode !== node) { host = make(); node.prepend(host); } }).observe(node, { childList: true });
