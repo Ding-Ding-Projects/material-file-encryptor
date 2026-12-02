@@ -210,3 +210,7 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 @media (forced-colors:active){.dock-details #inspector{border:1px solid CanvasText}}
 @media (prefers-reduced-motion:reduce){.dock-details #inspector .inspector-action{transition:none}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .dock-details #inspector .inspector-action{transition:none}
+
+/* ---------- Help: the chosen section chip is filled with the primary container, as on the board ---------- */
+.help-chips>md-filled-tonal-button[data-aria-current=page]{--md-filled-tonal-button-container-color:var(--m3-primary-container);--md-filled-tonal-button-label-text-color:var(--m3-on-primary-container);--md-filled-tonal-button-hover-label-text-color:var(--m3-on-primary-container)}
+#view-help .help-content>ol>li{background:var(--m3-surface-high)}
