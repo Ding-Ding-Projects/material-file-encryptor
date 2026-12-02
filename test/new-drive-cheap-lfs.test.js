@@ -23,3 +23,24 @@ test('every new string has a Cantonese pair', () => {
   for (const text of ['New drive with Cheap LFS', 'Encrypted folder here, backed up to GitHub releases.']) assert.ok(shell.includes(`'${text}'`), text);
   for (const text of ['Back up with Cheap LFS (GitHub releases)', 'GitHub repository (owner/name)', 'Cheap LFS backup is on for this drive.', 'New drive with Cheap LFS']) assert.ok(i18n.includes(`"${text}":`), text);
 });
+
+// In a run where the sign-in check fails (verification runs refuse it) the step kept its starting text, which says
+// a GitHub account is signed in. The text may claim an account only after the check has found one.
+test('the backup step never claims a signed-in account unless the sign-in check found one', () => {
+  const app = read('src/renderer/app.js');
+  const body = app.slice(app.indexOf('function showCheapLfsDetail()'), app.indexOf('async function addCheapLfsMirror('));
+  assert.match(body, /if \(!api\?\.githubSignInStatus\) return notSignedIn\(\);/);
+  assert.match(body, /\}, notSignedIn\);/, 'a failed check says not signed in');
+  assert.match(body, /if \(account\) setText\('cheap-lfs-status', 'Encrypted parts are uploaded[^']*'\); else notSignedIn\(\);/);
+});
+
+// With no GitHub sign-in the packaged app still saved the mirror, said "Cheap LFS backup is on" and then raised a
+// failed-sync alarm. The mirror is saved only after the sign-in check finds an account.
+test('without a GitHub sign-in the mirror is not saved and the notice says Cheap LFS could not be set up', () => {
+  const app = read('src/renderer/app.js');
+  const body = app.slice(app.indexOf('async function addCheapLfsMirror('), app.indexOf('function openVaultDialog('));
+  const check = body.indexOf("if (!(signIn?.account || signIn?.status?.account)) return false;");
+  assert.ok(check > 0, 'the sign-in check returns false without an account');
+  assert.ok(check < body.indexOf('api.saveSplitStorage('), 'the check runs before anything is saved');
+  assert.match(app, /toast\(added \? 'Cheap LFS backup is on for this drive\.' : 'The drive was created, but Cheap LFS could not be set up\./);
+});

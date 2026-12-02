@@ -717,16 +717,23 @@ const CHEAP_LFS_REPOSITORY = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,1
 function showCheapLfsDetail() {
  const on = $('cheap-lfs-enable').checked;
  $('cheap-lfs-detail').hidden = !on;
- if (!on || !api?.githubSignInStatus) return;
+ if (!on) return;
+ // Claim a signed-in account only after the sign-in check finds one; a failed or unavailable check says not signed in.
+ const notSignedIn = () => setText('cheap-lfs-status', 'Not signed in to GitHub on this computer. The drive is still created; sign in from Split storage to start the Cheap LFS backup.');
+ if (!api?.githubSignInStatus) return notSignedIn();
  Promise.resolve(api.githubSignInStatus()).then(status => {
   const account = status?.account || status?.status?.account;
   if (account && !$('cheap-lfs-repository').value) $('cheap-lfs-repository').value = `${account}/`;
-  setText('cheap-lfs-status', account ? 'Encrypted parts are uploaded to GitHub release files, up to 1.5 GB each, using the GitHub account signed in on this computer. Only ciphertext leaves the drive.' : 'Not signed in to GitHub on this computer. The drive is still created; sign in from Split storage to start the Cheap LFS backup.');
- }, () => {});
+  if (account) setText('cheap-lfs-status', 'Encrypted parts are uploaded to GitHub release files, up to 1.5 GB each, using the GitHub account signed in on this computer. Only ciphertext leaves the drive.'); else notSignedIn();
+ }, notSignedIn);
 }
 /** After a drive is created, adds a real-time Cheap LFS mirror for it; the drive stays usable if this step fails. */
 async function addCheapLfsMirror(repository) {
  try {
+  // Without a signed-in GitHub account the mirror cannot upload anything, and saving it only raises a failed-sync
+  // alarm a moment later. Leave Split storage untouched and say the backup was not set up.
+  const signIn = api.githubSignInStatus ? await Promise.resolve(api.githubSignInStatus()).catch(() => null) : null;
+  if (!(signIn?.account || signIn?.status?.account)) return false;
   const status = await api.splitStorageStatus();
   const rows = Array.isArray(status?.locations) ? status.locations.filter(row => row.id !== 'main' && !(row.kind === 'cheaplfs' && row.repository === repository)) : [];
   const keep = rows.map(row => ({id:row.id,role:row.role,kind:row.kind,label:row.label,weight:row.weight,capacityBytes:row.capacityBytes,enabled:row.enabled,...(row.kind==='cheaplfs'?{repository:row.repository,...(row.tag?{tag:row.tag}:{}),realtime:row.realtime!==false}:row.kind==='registry'?{repository:row.repository}:{path:row.path})}));
