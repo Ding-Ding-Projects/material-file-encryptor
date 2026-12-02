@@ -38,7 +38,6 @@ mfe-main-workspace[data-docked][data-dock-dragging]>:is(.view,.home-view,.dock-d
   --dv-material-motion-duration:var(--motion-hover-duration,220ms);--dv-material-motion-easing:var(--motion-hover-easing);
   color:var(--m3-on-surface);font-family:inherit;background:transparent}
 #workspace-dock .dv-groupview{border-radius:var(--dock-radius-inner);overflow:hidden;background:var(--m3-surface-container);animation:dock-group-in var(--motion-card-duration,420ms) var(--motion-card-easing) both}
-#workspace-dock .dv-groupview.dv-active-group{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--m3-primary) 32%,transparent)}
 @keyframes dock-group-in{from{opacity:0}to{opacity:1}}
 #workspace-dock .dv-tabs-and-actions-container{padding-inline:6px 4px;gap:2px;border-bottom:0}
 #workspace-dock .dv-tabs-container{gap:4px;align-items:center;padding-block:6px}
@@ -82,7 +81,9 @@ mfe-main-workspace[data-docked][data-dock-dragging]>:is(.view,.home-view,.dock-d
 .dock-switch .dock-icon{width:18px;height:18px}
 #workspace-dock[data-compact] .dock-switch{display:inline-flex}
 #workspace-dock[data-compact] :is(.dv-tabs-container,.dv-tabs-overflow-handle,.dv-tabs-overflow-dropdown-default){display:none}
-#workspace-dock[data-compact] .dv-tabs-and-actions-container>.dv-pre-actions-container{flex:1;min-width:0}
+#workspace-dock[data-compact] .dv-tabs-and-actions-container>.dv-pre-actions-container{flex:1 1 auto;min-width:0}
+#workspace-dock[data-compact] .dv-void-container{flex:0 0 8px;min-width:8px}
+#workspace-dock[data-compact] .dock-header-prefix{width:100%;min-width:0}
 
 /* An empty place: the page it holds is shown elsewhere or is still loading. */
 .dock-place{position:relative;width:100%;height:100%;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;box-sizing:border-box;text-align:center}

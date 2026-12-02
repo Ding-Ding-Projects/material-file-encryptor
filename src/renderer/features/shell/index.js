@@ -52,7 +52,7 @@ export function mountSurfaceFoundation({host,before=null,storage,language='en',p
   if(!customElements.get('mfe-live-notification'))customElements.define('mfe-live-notification',class extends HTMLElement{});
   // Upgrade newly defined elements before accessing their component internals.
   customElements.upgrade(toolbar);
-  const showView=id=>{closeContextMenu('navigation',{restoreFocus:false});frame?.setActive(id);if(id===HOME_ID){renderHome();refreshRecent();}dock?.sync();if(!dock?.place())for(const [key,view]of views){view.root.hidden=key!==id;}onActivate(id);if(id===HOME_ID&&!dock?.passive)homeGrid.focusFirst?.();};
+  const showView=id=>{closeContextMenu('navigation',{restoreFocus:false});frame?.setActive(id);if(id===HOME_ID){renderHome();refreshRecent();}dock?.sync();if(!dock?.place())for(const [key,view]of views){view.root.hidden=key!==id;}onActivate(id);if(!dock?.passive)if(id===HOME_ID)homeGrid.focusFirst?.();};
   // Guidance lifetimes change commands without replacing the surrounding UI.
   const refreshCommands=()=>palette.setCommands([{id:'view:home',label:HOME_LABEL,run:()=>shell.openHome()},{id:'tab:new',label:text('New tab','新分頁'),shortcut:'Control+t',run:()=>shell.openNewTab()},...tabs.map(tab=>({id:`view:${tab.id}`,label:labels.get(tab.id),run:()=>{model.openTab({id:tab.id,label:localized(labels.get(tab.id),'en')});shell.activate(tab.id);}})),...(dock?.commands()||[]),...hostCommands]);
   const getCommands=()=>hostCommands;
