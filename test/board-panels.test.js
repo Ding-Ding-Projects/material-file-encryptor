@@ -104,3 +104,11 @@ test('the details pane offers the actions the app already has, and no rename or 
   for (const id of ['open-button', 'offline-button', 'export-button', 'share-button', 'file-details-button', 'delete-button']) assert.ok(source.includes(`['${id}',`), id);
   assert.doesNotMatch(source, /rename|move-to/i);
 });
+
+test('an empty History or Recycle Bin shows a drawn scene instead of bare column headings and an idle toolbar', () => {
+  const panels = read('src/renderer/features/shell/board-panels.js'), css = read('src/renderer/features/living-vault/living-vault.css');
+  assert.match(panels, /archive-scene[\s\S]*emptyScene\(doc, kind\)[\s\S]*message\.before\(scene\)/);
+  assert.match(css, /#view-history:has\(#history-list:empty\) \.archive-scene/);
+  assert.match(css, /#view-history:has\(#history-list:empty\) mfe-data-table/);
+  assert.match(css, /\.bulk-bar:not\(:has\(>:not\(\.bulk-status\):not\(\[disabled\]\)\)\)\{display:none\}/, 'a toolbar whose every action is disabled steps aside');
+});

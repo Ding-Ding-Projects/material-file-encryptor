@@ -1,5 +1,6 @@
 import {localized, text} from '../../../shared/surface/registry.js';
 import {storageRing, shortBytes} from '../home-dashboard/storage-ring.js';
+import {emptyScene} from '../living-vault/scenes.js';
 
 /**
  * Side panels drawn only from numbers the app really holds: the files kept offline (Offline), the version rows of the
@@ -76,7 +77,11 @@ export function mountBoardPanels({doc = document, getLanguage = () => 'en', form
     const aside = make('aside', {id: kind + '-side', class: 'board-side archive-side', 'aria-label': kind === 'history' ? say('File history', '檔案歷史') : say('Recycle Bin', '資源回收筒')});
     aside.append(body);
     view.append(aside);
-    panels[kind] = {aside, body, actions, stats};
+    // A drawn scene stands above the list's message while the list has no rows (CSS shows it only then).
+    const message = doc.getElementById(kind + '-message');
+    let scene = null;
+    if (message && typeof emptyScene === 'function') { scene = make('div', {class: 'archive-scene', 'aria-hidden': 'true'}); scene.append(emptyScene(doc, kind)); message.before(scene); }
+    panels[kind] = {aside, body, actions, stats, scene};
     if (actions) actions.classList.add('side-actions');
     if (stats) stats.classList.add('side-stats');
     drawArchive(kind);
@@ -117,6 +122,6 @@ export function mountBoardPanels({doc = document, getLanguage = () => 'en', form
     updateOffline({view, files, space}) { state.view = view; state.offline = files; state.space = space || null; drawOffline(); },
     updateArchive(kind, rows) { if (!state[kind]) return; state[kind].rows = Array.isArray(rows) ? rows : []; drawArchive(kind); },
     setLanguage() { drawOffline(); drawArchive('history'); drawArchive('recycle'); },
-    destroy() { offline.remove(); for (const panel of Object.values(panels)) panel.aside.remove(); }
+    destroy() { offline.remove(); for (const panel of Object.values(panels)) { panel.aside.remove(); panel.scene?.remove(); } }
   };
 }

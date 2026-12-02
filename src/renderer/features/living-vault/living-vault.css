@@ -178,3 +178,12 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 .home-drive-title+.home-drive-state{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .home-drive-line,.home-drive-space{margin:0;color:var(--m3-on-surface-variant);font-size:calc(13px*var(--mfe-text-scale,1))}
 :root[data-max839] .home-columns.home-columns-board{grid-template-columns:minmax(0,1fr)}
+
+/* ---------- History and Recycle Bin as their boards: no idle toolbar, a drawn scene when the list is empty ---------- */
+:is(#view-history,#view-recycle) .bulk-bar:not(:has(>:not(.bulk-status):not([disabled]))){display:none}
+:is(#view-history,#view-recycle) .archive-scene{display:none;justify-items:center;padding:24px 16px 4px}
+:is(#view-history,#view-recycle) .archive-scene>.empty-scene{width:min(220px,60%);height:auto}
+#view-history:has(#history-list:empty) .archive-scene,#view-recycle:has(#recycle-list:empty) .archive-scene{display:grid}
+#view-history:has(#history-list:empty) mfe-data-table,#view-recycle:has(#recycle-list:empty) mfe-data-table{display:none}
+#view-history:has(#history-list:empty) #history-message,#view-recycle:has(#recycle-list:empty) #recycle-message{text-align:center;color:var(--m3-on-surface-variant);font-size:calc(15px*var(--mfe-text-scale,1))}
+:is(#view-history,#view-recycle) .scoped-search mfe-search{max-width:520px}
