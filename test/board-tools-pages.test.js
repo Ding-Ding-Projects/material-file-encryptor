@@ -85,3 +85,23 @@ test('servers: each card names its target and version, offers Change setting and
   assert.equal(root.querySelectorAll('article').length, 1);
   mounted.destroy();
 });
+
+test('extension popup: a pairing chip follows the real state and Pair or Disconnect steps aside only while it cannot be used', () => {
+  const html = read('browser-extension/popup.html'), js = read('browser-extension/popup.js'), popupCss = read('browser-extension/popup.css');
+  assert.match(html, /id="pair-chip"[^>]*aria-hidden="true"/, 'the chip repeats the status line, so it is hidden from screen readers');
+  assert.match(html, /id="pair"/); assert.match(html, /id="disconnect"/);
+  assert.match(js, /\$\('pair-chip'\)\.setAttribute\('data-state',chip\)/);
+  assert.match(js, /setAttribute\('data-paired',String\(paired\)\)/);
+  assert.match(popupCss, /:root\[data-paired=true\] #pair/);
+  assert.match(popupCss, /:root:not\(\[data-paired=true\]\) #disconnect/);
+});
+
+test('page groups: every tool keeps its own page and each group page draws the same Material tab track', async () => {
+  const {GROUP_TABS} = await import('../src/renderer/features/toolbox/board-tools.js');
+  assert.deepEqual(GROUP_TABS.map(group => group.pages.map(([id]) => id)), [['quicktype', 'base64-tools'], ['drawing', 'screen-recording'], ['workflow', 'live-charts', 'status', 'dimsum']]);
+  const source = read('src/renderer/features/toolbox/board-tools.js');
+  assert.match(source, /createElement\('md-tabs'\); bar\.className = 'bt-group-tabs'/);
+  assert.doesNotMatch(source, /createElement\('button'\)/, 'tabs are Material tabs, not raw buttons');
+  assert.match(read('src/renderer/app.js'), /addEventListener\('mfe:open-view'/);
+  assert.match(css, /md-tabs\.bt-group-tabs\{/);
+});
