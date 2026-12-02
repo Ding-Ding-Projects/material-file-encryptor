@@ -72,6 +72,7 @@ export const cantonese = {
 "No matching entries.":"搵唔到符合項目。",
 "Unlock a drive to view its history and recycle bin.":"解鎖磁碟先可以睇版本記錄同回收筒。",
 "This drive is locked":"呢個磁碟已鎖定",
+"Where":"位置","Backup":"備份","Details":"詳情","Unlock":"解鎖","Review":"檢查","Where the encrypted files are kept":"加密檔案放喺邊度","An optional copy on GitHub releases":"可選嘅 GitHub releases 副本","Its letter, name and part size":"代號、名稱同分段大小","How you will open it":"你會點樣開佢","Check, then create":"檢查清楚先建立","Step {n} of {total}":"第 {n} 步，共 {total} 步","Back":"上一步","Next":"下一步","Off":"關閉","Choose the encrypted storage folder.":"請揀加密儲存資料夾。","Choose the encrypted cache folder.":"請揀加密快取資料夾。","Choose a key file.":"請揀密鑰檔案。","Enter a password.":"請輸入密碼。","The passwords do not match.":"兩次輸入嘅密碼唔一樣。",
 "Unlocked":"已解鎖","Not unlocked":"未能解鎖","Drive created":"已建立磁碟","Backup started":"開始備份","Backed up":"已備份","Split finished":"分散完成","Restored":"已還原","Brought back":"已救返","Moved to the Recycle Bin":"已移去資源回收筒",
 "Enter the drive password to see its files. Nothing readable is kept on this PC while it is locked.":"輸入磁碟密碼就睇到入面嘅檔案。鎖定期間，呢部電腦唔會保留任何睇得明嘅內容。",
 "Loading…":"載入中…",

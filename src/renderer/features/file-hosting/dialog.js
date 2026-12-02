@@ -5,7 +5,7 @@ import { confirmDestructiveAction } from '../../../shared/surface/workflow-confi
 import { linkQrSvg, linkQrPng } from './qr.js';
 import { fill, formatBytes, formatClock, formatUptime, expiryFrom, linkStateKey, defaultSettings, settingsFromDraft, EXPIRY_CHOICES, LIMIT_CHOICES } from './model.js';
 
-import { PROTECT_DIALOG_STYLE, protectHeadTile, protectEmptyScene, staggerChildren, protectTabs } from '../storage-maintenance/protect-dialog-look.js';
+import { PROTECT_DIALOG_STYLE, PROTECT_PAGE_STYLE, protectHeadTile, protectEmptyScene, staggerChildren, protectTabs } from '../storage-maintenance/protect-dialog-look.js';
 
 const STYLE = `
 dialog{--md-dialog-container-shape:24px}
@@ -69,7 +69,7 @@ export class FileHostingDialog extends SurfaceElement {
     this.instances = null; this.selected = null; this.health = new Map(); this.links = null; this.logs = null;
     this.deployStatus = null; this.deployResult = null; this.error = null; this.notice = null; this.busy = false; this.pollTimer = null; this.disposed = false;
     this.link = { shareId: null, instanceId: null, expiry: '7d', customExpiry: '', limit: 'none', customLimit: '5', removeFromHub: false, prefetch: true, shares: null, result: null };
-    this.style(STYLE + PROTECT_DIALOG_STYLE);
+    this.style(STYLE + PROTECT_DIALOG_STYLE + PROTECT_PAGE_STYLE);
     this.dialog = element('dialog', { 'aria-labelledby': 'hosting-title' });
     this.dialog.addEventListener('close', () => this.closed());
     this.shadowRoot.append(this.dialog);
@@ -81,8 +81,19 @@ export class FileHostingDialog extends SurfaceElement {
     const base = translated !== en ? translated : localized({ en, yue }, this.language === 'zh-HK' ? 'yue' : this.language);
     return values ? fill(base, values) : base;
   }
-  show() { this.render(); if (!this.dialog.open) this.dialog.showModal?.(); }
-  close() { if (this.busy && this.mode === 'setup' && this.deployStatus) return; this.dialog.close?.(); }
+  /** Shows the same content as a docked page instead of a modal dialog: no backdrop, and Close returns to the instances. */
+  setPage(on) {
+    this.page = Boolean(on);
+    if (this.page) {
+      // The page draws into a plain host in the flow instead of the modal dialog, which stays unused and hidden.
+      this.setAttribute('data-page', '');
+      if (!this.pageHost) { this.pageHost = document.createElement('div'); this.pageHost.className = 'page-host'; this.pageHost.open = true; this.pageHost.show = () => {}; this.pageHost.close = () => {}; this.shadowRoot.append(this.pageHost); }
+      this.modalDialog ??= this.dialog; this.modalDialog.hidden = true; this.dialog = this.pageHost;
+    } else { this.removeAttribute('data-page'); if (this.modalDialog) { this.modalDialog.hidden = false; this.dialog = this.modalDialog; } this.pageHost?.remove(); this.pageHost = null; }
+    return this;
+  }
+  show() { this.render(); if (this.page) { if (!this.dialog.open) this.dialog.show?.(); return; } if (!this.dialog.open) this.dialog.showModal?.(); }
+  close() { if (this.busy && this.mode === 'setup' && this.deployStatus) return; if (this.page) { if (this.mode !== 'manage') void this.openManage(); return; } this.dialog.close?.(); }
   closed() { clearTimeout(this.pollTimer); this.pollTimer = null; this.tunnelToken = ''; this.link.result = null; this.logs = null; }
   async confirm(text) { return typeof this.confirmFn === 'function' ? this.confirmFn(text) : Boolean(globalThis.confirm?.(text)); }
   errorFrom(error) { const key = 'err_' + (error?.code || 'FAILED'); return HOSTING_COPY[key] ? { key, values: { detail: error?.message || '' } } : { key: 'err_FAILED' }; }

@@ -15,6 +15,7 @@ import {mountCleanMessReminder,CLEAN_MESS_COPY} from './features/clean-mess-remi
 import {mountQuickAdd,QUICK_ADD_COPY} from './features/settings-quick-add/index.js';
 import {mountHistoryTimeline} from './features/living-vault/timeline.js';
 import {splitFilePath,shortWhen} from './features/shell/file-row-text.js';
+import {mountCreateWizard} from './features/shell/create-wizard.js';
 import {LIVING_COPY} from './features/living-vault/copy.js';
 import {createSettingWriters} from './features/settings-quick-add/writers.js';
 import {DEFAULT_DRIVE_NAME,DRIVE_NAME_MAX_LENGTH,normalizeDriveName} from '../shared/drive-name.js';
@@ -122,6 +123,7 @@ let vocabularyUploadVersion = 0;
 const fileSelection = createFileSelection();
 let state = null, selected = null, view = 'drive', busy = false, dialogMode = 'create', snackbarTimer;
 let vaultConfirmationLifetime=new AbortController();
+let createWizard=null;
 let archiveRows = {history:[],recycle:[]}, archiveRequests={history:0,recycle:0};
 const archiveFilters={},archiveStats={};
 const archiveRenders={history:0,recycle:0};
@@ -157,7 +159,7 @@ function openUpdatesSettings(){if(!foundation)return false;foundation.model.open
 let foundation=null,fileDetails=null,fileSearch=null,renderedFilesKey='',pagedFiles=null,fileNextCursor=null,filePageRevision=null,filePageRequest=0;
 const featureMounts=new Map(),featureRoots=new Map(),workspaceDisposers=[];
 const operationNotifications=new Map();
-const canonicalViewLabels={drive:'My drive',offline:'Available offline',history:'History',recycle:'Recycle Bin',settings:'Settings',help:'How it works',details:'File details',converter:'Converter',ollama:'Local models',access:'Local access',personalization:'Personalization',documentation:'Documentation',changelog:'Changelog',status:'Status',dimsum:'Dim sum',workflow:'Documents and downloads',updates:'Updates',storage:'Docker Hub storage','split-storage':'Split storage',tools:'Local tools',onboarding:'Setup guide',quicktype:'Type generator','virtual-disks':'Virtual disks',...TOOLBOX_VIEW_LABELS};
+const canonicalViewLabels={shared:'Shared files','file-hosting':'File hosting',drive:'My drive',offline:'Available offline',history:'History',recycle:'Recycle Bin',settings:'Settings',help:'How it works',details:'File details',converter:'Converter',ollama:'Local models',access:'Local access',personalization:'Personalization',documentation:'Documentation',changelog:'Changelog',status:'Status',dimsum:'Dim sum',workflow:'Documents and downloads',updates:'Updates',storage:'Docker Hub storage','split-storage':'Split storage',tools:'Local tools',onboarding:'Setup guide',quicktype:'Type generator','virtual-disks':'Virtual disks',...TOOLBOX_VIEW_LABELS};
 const settingsIntegrity=createDesktopSettingsIntegrity({storage:localStorage,isAuthenticated:()=>featureMounts.get('access')?.authenticated===true,onError:message=>foundation?.notify({title:t('Private history unavailable'),message:String(message),level:'warning'}),verifyCredential:password=>featureRequest('personalization','verifySharedCredential',{password}),setCredential:password=>featureRequest('personalization','setSharedCredential',{password}),writeSharedMode:value=>featureRequest('personalization','sharedWrite',{value})});
 const localSettings=settingsIntegrity.store;
 if(localSettings.provenance==='default')try{localSettings.update({...LOCAL_DEFAULTS,...preferences,vocabulary:undefined},'existing preferences migrated');}catch{}
@@ -627,6 +629,8 @@ function prepareVaultForm(mode) {
  $('drive-name').value = mode === 'create' ? '' : normalizeDriveName(state?.driveName) || normalizeDriveName(state?.defaults?.driveName) || DEFAULT_DRIVE_NAME;
  delete $('drive-name').dataset.touched;
  updateDialog(); renderAvailability();
+ // Every route into the form (create, unlock, upgrade) sets the wizard: steps for create, the plain form otherwise.
+ createWizard?.setMode(mode);
 }
 let hubDriveView = null;
 /** The Docker Hub drive dialog is loaded the first time it is needed. It owns no folder choice: the host allocates the folders. */
@@ -686,6 +690,8 @@ window.addEventListener('mfe:open-drive-appearance', event => void openDriveAppe
 let hostingView = null;
 async function openFileHosting(mode = 'manage', detail = {}) {
  if (!api?.hostingInstances) { showError(t('File hosting needs the Windows desktop app.'),true); return; }
+ // The list of instances is a docked page; the dialog stays the route when the page is not there.
+ if (mode === 'manage' && featureMounts.get('file-hosting') && foundation) { foundation.model.openTab({id:'file-hosting',label:canonicalViewLabels['file-hosting']});foundation.shell.activate('file-hosting');void featureMounts.get('file-hosting').refresh();return; }
  if (!hostingView) {
   const module = await import('./features/file-hosting/index.js');
   hostingView = module.mountFileHostingDialog(document.body, { api, translate: t, language: preferences.language, clipboard: () => navigator.clipboard, confirm: text => confirmAction(t('File hosting'), text, t('Continue')) });
@@ -695,6 +701,8 @@ async function openFileHosting(mode = 'manage', detail = {}) {
 }
 async function openShare(mode, detail) {
  if (!api?.shareList) { showError(t('Docker Hub drives need the Windows desktop app.'),true); return; }
+ // The shared files list is a docked page; the dialog stays the route when the page is not there.
+ if (mode === 'list' && featureMounts.get('shared') && foundation) { foundation.model.openTab({id:'shared',label:canonicalViewLabels.shared});foundation.shell.activate('shared');featureMounts.get('shared').refresh();return; }
  if (!shareView) {
   const module = await import('./features/share/index.js');
   shareView = module.mountShareDialog(document.body, { api, translate: t, language: preferences.language, getVaultState: () => state, clipboard: () => navigator.clipboard, confirm: text => confirmAction(t('Revoke'), text, t('Revoke')) });
@@ -726,7 +734,7 @@ async function addCheapLfsMirror(repository) {
   return result?.ok !== false;
  } catch { return false; }
 }
-function openVaultDialog(mode,options={}) { prepareVaultForm(mode); if(mode==='create'&&options.cheapLfs){$('cheap-lfs-enable').checked=true;showCheapLfsDetail();} const first = mode === 'create' ? 'drive-name' : 'storage-input'; const shown = $('vault-dialog').showModal(); $(first).focus(); /* The dialog moves focus to its first control once it has opened, which is an information icon. Put it on the first field instead: the name when creating, so the drive is named before anything else. */ Promise.resolve(shown).then(() => { if ($('vault-dialog').open) $(first).focus(); }, () => {}); }
+function openVaultDialog(mode,options={}) { prepareVaultForm(mode); if(mode==='create'&&options.cheapLfs){$('cheap-lfs-enable').checked=true;showCheapLfsDetail();} const first = 'storage-input'; const shown = $('vault-dialog').showModal(); $(first).focus(); /* The dialog moves focus to its first control once it has opened, which is an information icon. Put it on the first field instead: the storage folder, the first field of the first wizard step when creating. */ Promise.resolve(shown).then(() => { if ($('vault-dialog').open) $(first).focus(); }, () => {}); }
 /** Unlocks from the in-tab card: the saved folders and letter fill the same form the dialog uses, so both paths send identical requests. */
 async function unlockInline({mode,password,keyFilePath,autoUnlock}) {
  if (busy || !state || !api) return {ok:false,error:''};
@@ -819,6 +827,17 @@ listen('vault-form','submit',async event => {
  if (result?.ok) { const created=dialogMode === 'create'; closeVaultDialog(); if(unlocking){if(!moments.unlock())unlockMotion.play('success');}else if(created)moments.create(); }
  else if (result && unlocking) { if(!moments.unlockRefused())unlockMotion.play('failure'); }
 });
+// Create a drive on this PC as the Drive wizard board's five steps. The submit handler above stays the only place
+// that builds and sends the create request; each step is checked here with the same rules before moving on.
+createWizard=mountCreateWizard({form:$('vault-form'),translate:source=>t(source),showError:message=>showError(t(message),true),
+ validateStep:step=>{
+  if(step==='where'){if(!$('storage-input').value.trim())return 'Choose the encrypted storage folder.';if(!$('cache-input').value.trim())return 'Choose the encrypted cache folder.';if($('transport-mode').value==='privateGit'&&!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}$/.test($('remote-repository').value.trim()))return 'Enter owner/repository.';return '';}
+  if(step==='backup'){if($('cheap-lfs-enable').checked&&!CHEAP_LFS_REPOSITORY.test($('cheap-lfs-repository').value.trim()))return 'Enter owner/repository.';return '';}
+  if(step==='details'){renderAvailability();if($('drive-letter').validationMessage)return 'Choose an available drive letter';if(normalizeDriveName($('drive-name').value)===null){$('drive-name').dataset.touched='true';renderAvailability();return DRIVE_NAME_ERROR;}try{parsePartSize($('create-split-value').value,$('create-split-unit').value);}catch(error){return plainErrorMessage(error);}return '';}
+  if(step==='unlock'){const isKey=[...document.querySelectorAll('[name=credential-mode]')].find(node=>node.checked).value==='keyFile';if(isKey)return $('key-path').value.trim()?'':'Choose a key file.';if(!$('password-input').value)return 'Enter a password.';if($('password-input').value!==$('confirm-password').value)return 'The passwords do not match.';return '';}
+  return '';},
+ describe:()=>{const isKey=[...document.querySelectorAll('[name=credential-mode]')].find(node=>node.checked).value==='keyFile';const repo=$('cheap-lfs-repository').value.trim();
+  return [[t('Encrypted storage folder'),$('storage-input').value],[t('Encrypted cache folder'),$('cache-input').value],[t('Back up with Cheap LFS (GitHub releases)'),$('cheap-lfs-enable').checked?repo:t('Off')],[t('Drive letter'),`${normalizedDriveLetter($('drive-letter').value)}:`],[t('Drive name'),normalizeDriveName($('drive-name').value)||''],[t('Maximum encrypted part size'),`${$('create-split-value').value} ${$('create-split-unit').value==='KB'?'KiB':$('create-split-unit').value==='GB'?'GiB':'MiB'}`],[t('Unlock with'),isKey?`${t('Key file')}: ${$('key-path').value}`:t('Password')]];}});
 listen('vault-place-hub','click',() => { const unlocking = dialogMode === 'unlock'; closeVaultDialog(); void openHubDrive(unlocking ? 'open' : 'create'); });
 listen('vault-place-pc','click',() => { $('vault-place-pc').selected = true; $('vault-place-hub').selected = false; });
 listen('lock-button','click',async () => { const result=await run('Locking drive…',() => api.lock(),'Drive locked.'); if(result?.ok)moments.lock(); });
@@ -1349,6 +1368,10 @@ function setupEnhancedWorkspace() {
  mountFeature('server-manager','Server preparation','伺服器準備',()=>import('./features/server-manager/index.js'),(module,root)=>module.mountServerPreparation(root,{request:(action,payload)=>featureRequest('server-manager',action,payload),subscribe:callback=>api.onFeatureEvent('server-manager',callback),subscribeLanguage,getLanguage:()=>preferences.language,confirmDestructive:(id,affected)=>superConfirm(id,affected),registerCommands:value=>foundation.registerCommands(value),guidanceHelpBase:'../../docs/features/server-manager/preparation.md',openGuidanceHelp:async descriptor=>{const catalog=await featureRequest('documentation','catalog');const row=resolveGuidanceArticle(catalog,descriptor,{language:preferences.language,restricted:effectiveLocalSettings.school.enabled});const reader=featureMounts.get('documentation');if(!row||!reader)throw Error('Guidance documentation is unavailable.');foundation.model.openTab({id:'documentation',label:'Documentation'});foundation.shell.activate('documentation');if(!reader.open(row.id,descriptor.concept))throw Error('Guidance documentation is unavailable.');}})),
   mountFeature('storage','Docker Hub storage','Docker Hub 儲存',()=>import('./features/storage-maintenance/index.js'),(module,root)=>module.mountStorageMaintenance(root,{translate:t,language:preferences.language,getVaultState:()=>state,onRestore:()=>openHubDrive('open'),onSettings:()=>{foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});foundation.shell.activate('settings');document.querySelector('.settings-category[data-category="backup"]')?.click();},onOpenDrive:id=>{if(id&&id!==state?.sessionId){const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));}foundation.model.openTab({id:'drive',label:canonicalViewLabels.drive||'My drive'});foundation.shell.activate('drive');},services:{selectSession:async id=>{await changeVaultSession('switch',id);if(state.sessionId!==id)throw new Error('The operation owner could not be selected.');return state;},storageDiagnostics:()=>api.storageDiagnostics(),startPacking:async payload=>{if(!await superConfirm('desktop.pack-storage'))return;return api.startPacking(payload);},previewUnfinishedCopies:()=>api.previewUnfinishedCopies(),repairInheritedHistory:()=>api.repairInheritedHistory(),setFileHistory:enabled=>api.setFileHistory(enabled),clearUnfinishedCopies:async({token,affected})=>{if(!await superConfirm('desktop.clear-unfinished-copies',affected))return null;return api.clearUnfinishedCopies(token);},operations:()=>api.operations(),cancelOperation:id=>api.cancelOperation(id),...Object.fromEntries(['prepareVaultImage','buildVaultImage','uploadVaultImage','discardVaultImage','cancelVaultImage','vaultImageStatus','registryStorageStatus','configureRegistryStorage','syncRegistryStorage','listRegistrySnapshots','restoreRegistrySnapshot','cancelRegistryStorage','listRegistryConflicts','resolveRegistryConflict','registryLoginStatus','recheckRegistryLogin','startRegistryLogin','cancelRegistryLogin','openRegistryLoginPage','backupAllPlan','backupAllStart','backupAllStatus','backupAllCancel','autoBackupStatus','autoBackupUpdate','autoBackupSetDrive','autoBackupNow','autoBackupPrune','autoBackupMove','autoBackupListOwn','autoBackupRemove'].filter(name=>typeof api[name]==='function').map(name=>[name,(...args)=>api[name](...args)])),...(typeof api.autoBackupNow==='function'?{autoBackupNow:(...args)=>moments.backup(()=>api.autoBackupNow(...args))}:{})}})),
   mountFeature('split-storage','Split storage','分散存放',()=>import('./features/split-storage/index.js'),(module,root)=>module.mountSplitStorage(root,{translate:t,language:preferences.language,getVaultState:()=>state,services:{splitFinished:()=>moments.splitDone(),splitObserved:status=>protectWatcher.observe(status),splitDamage:(report,context)=>protectGate.observe(damageFailures(report,context),'verify'),confirmDestructive:(id,affected)=>superConfirm(id,affected),openExistingDrive:()=>openVaultDialog('unlock'),...Object.fromEntries(['githubSignInStatus','githubSignInStart','githubSignInCancel','githubSignInOpen','splitStorageStatus','chooseSplitFolder','saveSplitStorage','previewSplitStorage','applySplitStorage','cancelSplitStorage','disableSplitStorage','verifySplitStorage','updateMirrors','verifyMirror'].filter(name=>typeof api[name]==='function').map(name=>[name,(...args)=>api[name](...args)]))}})),
+  // Shared files and File hosting are docked pages, as their boards draw them; sharing, receiving, setting up and
+  // making a link still open their dialogs over the page that asked.
+  ...(api?.shareList?[mountFeature('shared','Shared files','已分享檔案',()=>import('./features/share/index.js'),(module,root)=>{const page=module.mountSharePage(root,{api,translate:t,language:preferences.language,getVaultState:()=>state,clipboard:()=>navigator.clipboard,confirm:text=>confirmAction(t('Revoke'),text,t('Revoke'))});workspaceDisposers.push(subscribeLanguage(()=>page.setLanguage(preferences.language)));return page;})]:[]),
+  ...(api?.hostingInstances?[mountFeature('file-hosting','File hosting','檔案寄存',()=>import('./features/file-hosting/index.js'),(module,root)=>{const page=module.mountFileHostingPage(root,{api,translate:t,language:preferences.language,clipboard:()=>navigator.clipboard,confirm:text=>confirmAction(t('File hosting'),text,t('Continue'))});workspaceDisposers.push(subscribeLanguage(()=>page.setLanguage(preferences.language)));return page;})]:[]),
   mountFeature('browser-pairing','Pair a browser','配對瀏覽器',()=>import('./features/browser-pairing/index.js'),(module,root)=>module.mountBrowserPairing(root,{translate:t,subscribeLanguage,request:action=>featureRequest('browser-pairing',action,{})})),
   mountFeature('base64-tools','Base64 toolkit','Base64 工具',()=>import('./features/base64-tools/index.js'),(module,root)=>{const view=module.mountBase64Tools(root,{api,getLanguage:()=>preferences.language,notify:featureNotify});const stop=subscribeLanguage(()=>view.refreshLanguage());workspaceDisposers.push(stop);return view;}),
   mountFeature('live-charts','Live charts','即時圖表',()=>import('./features/live-charts/index.js'),(module,root)=>{const view=module.mountLiveCharts(root,{getLanguage:()=>preferences.language});workspaceDisposers.push(subscribeLanguage(()=>view.refreshLanguage()));return view;}),

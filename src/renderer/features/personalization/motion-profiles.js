@@ -270,7 +270,7 @@ export function mountMotionProfiles(host, {controller, getLanguage = () => 'en',
     box.append(svg);
     const chips = el('div', 'motion-profiles-chips');
     for (const name of EASING_NAMES) {
-      const chip = withIcon(materialControl('button', {class: easing === name ? 'primary' : 'outlined', type: 'button'}, [name[0].toUpperCase() + name.slice(1)], doc), 'curve');
+      const chip = withIcon(materialControl('button', {class: easing === name ? 'primary' : 'outlined', type: 'button'}, [name[0].toUpperCase() + name.slice(1).replace('-', ' ')], doc), 'curve');
       chip.setAttribute('aria-pressed', String(easing === name));
       chip.addEventListener('click', () => controller.setKind(selected, {easing: name}));
       chips.append(chip);

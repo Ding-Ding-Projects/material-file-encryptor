@@ -15,6 +15,7 @@ export const PAGE_PURPOSE=Object.freeze({
   storage:[['Docker Hub backup','Docker Hub 備份'],['Keep encrypted copies of your drives on Docker Hub.','喺 Docker Hub 保留磁碟嘅加密副本。']],
   'split-storage':[['Split storage','分散存放'],['Spread or mirror encrypted parts across several places.','將加密分段分散或者鏡像到幾個地方。']],
   shared:[['Shared files','已分享檔案'],['Files you have shared and the links they use.','你分享咗嘅檔案同連結。']],
+  'file-hosting':[['File hosting','檔案寄存'],['Turn shared files into web links from a small server you run.','用你自己運行嘅小型伺服器，將分享咗嘅檔案變成網頁連結。']],
   tools:[['Local tools','本機工具'],['Extra tools that work on this PC.','喺呢部電腦運作嘅額外工具。']],
   settings:[['Settings','設定'],['How the app starts, looks, sounds and saves.','程式點樣啟動、顯示、發聲同儲存。']],
   updates:[['Updates','更新'],['The installed version and what is available.','已安裝嘅版本同可用更新。']],
