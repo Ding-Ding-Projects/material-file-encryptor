@@ -19,6 +19,8 @@ export const TOOL_SCENES = Object.freeze([
 
 /** Words for pieces the pages do not own, in the three language modes the app has. */
 export function modeOf(doc) {
+  const control = doc.documentElement?.dataset?.controlLanguage;
+  if (control === 'en' || control === 'yue' || control === 'bilingual') return control;
   const title = doc.querySelector?.('.page-intro-title')?.textContent || '';
   if (title.includes(' · ')) return 'bilingual';
   return /^yue/i.test(doc.documentElement?.lang || '') ? 'yue' : 'en';

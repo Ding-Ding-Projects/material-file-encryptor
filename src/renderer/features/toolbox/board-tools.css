@@ -212,7 +212,7 @@
   .vd-detach>h3{display:flex;align-items:center;gap:12px}
   .vd-library{display:grid;gap:12px;min-width:0}
   .vd-library table{table-layout:auto;inline-size:100%;border-collapse:separate;border-spacing:0;border-radius:18px;overflow:hidden;background:var(--m3-surface-lowest,#0f1210)}
-  .vd-library th{text-align:start;padding:10px 12px;font-size:.85em;font-weight:700;color:var(--m3-on-surface)}
+  .vd-library th{word-break:keep-all;text-align:start;padding:10px 12px;font-size:.85em;font-weight:700;color:var(--m3-on-surface)}
   .vd-library :is(td,th){white-space:normal;text-overflow:clip;overflow:visible;max-inline-size:none}
   .vd-library td{padding:6px 12px;vertical-align:middle;color:var(--m3-on-surface);overflow-wrap:anywhere}
   .vd-library td :is(md-text-button,md-outlined-button){block-size:auto;min-block-size:40px;inline-size:auto;max-inline-size:100%}
@@ -221,7 +221,8 @@
   .vd-library td{block-size:auto}
   .vd-num{font-variant-numeric:tabular-nums}
   .vd-library th:first-child{inline-size:40%}
-  .vd-library tr>:not(:first-child){overflow-wrap:normal;white-space:nowrap;inline-size:1%}
+  .vd-library tr>:not(:first-child){overflow-wrap:normal;word-break:keep-all;inline-size:1%}
+  .vd-library tr>.vd-num{white-space:nowrap}
   .vd-file>md-text-button{white-space:normal;text-align:start}
   .vd-library tr+tr td{border-top:1px solid color-mix(in srgb,var(--bt-line) 50%,transparent)}
   .vd-library tr:not(:first-child){transition:background-color var(--bt-fast) linear}
@@ -327,14 +328,14 @@
 /* ---------- page groups (Text tools, Media tools, Care for this PC): one tab per tool, each tab is its tool's page ---------- */
 md-tabs.bt-group-tabs{--bt-tab-radius:22px;--md-primary-tab-container-color:transparent;--md-primary-tab-active-indicator-height:0;--md-primary-tab-container-height:44px;--md-primary-tab-label-text-weight:600;--md-divider-thickness:0;
   display:block;box-sizing:border-box;inline-size:fit-content;max-inline-size:100%;margin:0 0 16px;padding:4px;border-radius:28px;background:var(--m3-surface-container,#1e2220);animation:bt-rise var(--motion-tab-duration,300ms) var(--motion-tab-easing,cubic-bezier(.2,0,0,1)) both}
-md-tabs.bt-group-tabs md-primary-tab{--md-primary-tab-container-shape:var(--bt-tab-radius);min-width:max-content;flex:1 1 auto;transition:--bt-tab-radius var(--motion-hover-duration,150ms) var(--motion-hover-easing,cubic-bezier(.34,1.56,.64,1))}
+md-tabs.bt-group-tabs md-primary-tab{--md-primary-tab-container-shape:var(--bt-tab-radius);min-width:0;max-width:100%;white-space:normal;text-align:center;--md-primary-tab-container-height:auto;min-block-size:44px;flex:1 1 auto;transition:--bt-tab-radius var(--motion-hover-duration,150ms) var(--motion-hover-easing,cubic-bezier(.34,1.56,.64,1))}
 md-tabs.bt-group-tabs md-primary-tab:hover{--bt-tab-radius:14px}
 md-tabs.bt-group-tabs md-primary-tab:active{--bt-tab-radius:10px}
 md-tabs.bt-group-tabs md-primary-tab[active]{--md-primary-tab-container-color:var(--m3-primary-container,#00513a);--md-primary-tab-active-label-text-color:var(--m3-on-primary-container,#aaf2cb);--md-primary-tab-active-focus-label-text-color:var(--m3-on-primary-container,#aaf2cb);--md-primary-tab-active-hover-label-text-color:var(--m3-on-primary-container,#aaf2cb);--md-primary-tab-active-pressed-label-text-color:var(--m3-on-primary-container,#aaf2cb)}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) md-tabs.bt-group-tabs,:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) md-tabs.bt-group-tabs md-primary-tab{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){md-tabs.bt-group-tabs,md-tabs.bt-group-tabs md-primary-tab{animation:none!important;transition:none!important}}
 /* wrapped Material tab tracks: every tab keeps its full label */
-:is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) md-tabs[data-bt-wrapped=true] md-primary-tab{flex:1 1 auto}
+:is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) md-tabs[data-bt-wrapped=true] md-primary-tab{flex:1 1 auto;min-width:0!important;max-width:100%;white-space:normal;text-align:center;--md-primary-tab-container-height:auto;min-block-size:44px}
 
 /* ---------- the page header already names these pages, so their own repeated heading stays for screen readers only ---------- */
 :is(#view-quicktype .studio-suite,#view-base64-tools .toolbox-view,#view-drawing .toolbox-view,#view-screen-recording .toolbox-view,#view-live-charts .toolbox-view,#view-status .feature-content)>h2:first-child{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
