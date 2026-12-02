@@ -1,3 +1,10 @@
+# Current screenshots from the packaged app, 2026-12-02
+
+- Changed: every screenshot in the README now comes from the packaged application built from source `f1900c52`, captured on 2026-12-02 in light and dark themes, at 1280 and 360 pixels and in Cantonese. Each image's hash, viewport, theme and language are in `docs/images/captures/packaged-20261202/provenance.json`.
+- New: screenshots of pages that had none: the drive wizard's Backup, Details and Unlock steps, the notice shown when Cheap LFS could not be set up, the Force Lock confirmation, File hosting, the New tab catalogue and every local tool.
+- Changed: the images they replace are listed with their original dates, sources and hashes in `design/superseded-captures.md`; the files themselves are unchanged.
+- Known: these captures show only the not-signed-in Cheap LFS state and an unreadable Docker Hub status, because verification runs refuse GitHub and Docker Hub requests. Two later fixes (the active tab at the tab strip edge and the unlock dialog review) are not in the images.
+
 # Living vault redesign, 2026-12-01
 
 - New: every drive has its own picture, the same on its card, tab, drawer row and page header. A picture you chose yourself still wins.
