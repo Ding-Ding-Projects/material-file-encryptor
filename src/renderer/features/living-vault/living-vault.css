@@ -305,7 +305,8 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 :root[data-max560] #drive-content .path-bar>#breadcrumb,:root[data-max560] #drive-content .path-bar>#file-count{display:none}
 :root[data-max560] #drive-content .path-bar .toolbar-actions{display:flex;flex:1 1 auto;flex-wrap:nowrap;align-items:center;gap:2px;min-width:0}
 :root[data-max560] #drive-content .path-bar .toolbar-actions>mfe-search{flex:1 1 auto;min-width:140px;width:auto}
-:root[data-max560] #drive-content .path-bar .toolbar-actions>md-text-button{flex:none;min-width:48px;min-height:48px;--md-text-button-leading-space:12px;--md-text-button-trailing-space:12px;--md-text-button-with-leading-icon-leading-space:12px;--md-text-button-with-leading-icon-trailing-space:12px;--md-text-button-icon-label-space:0px}
+/* Material text buttons keep a 64 px minimum of their own; at 48 px three icons and the search fit a 360 px window */
+:root[data-max560] #drive-content .path-bar .toolbar-actions>md-text-button{flex:none;inline-size:48px;min-width:48px;min-height:48px;--md-text-button-leading-space:12px;--md-text-button-trailing-space:12px;--md-text-button-with-leading-icon-leading-space:12px;--md-text-button-with-leading-icon-trailing-space:12px;--md-text-button-icon-label-space:0px}
 :root[data-max560] #drive-content .path-bar .toolbar-actions>md-text-button>span:not([slot]):not(:has(svg)){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- Text tools and Care tools as their boards: chip tabs that read as chips, the tool in a card, pill actions ---------- */
@@ -349,7 +350,7 @@ md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
 
 /* ---------- Create a drive as the Drive wizard board's five steps ---------- */
 #vault-form[data-wizard=off] .wizard-step{display:contents}
-#vault-form[data-wizard=off] :is(.wizard-step-title,.wizard-step-hint,.wizard-progress,.wizard-back,.wizard-next){display:none}
+#vault-form[data-wizard=off] :is(.wizard-step-title,.wizard-step-hint,.wizard-progress,.wizard-back,.wizard-next,.wizard-review){display:none}
 #vault-form[data-wizard=on] .wizard-step:not([hidden]){display:grid;gap:8px;align-content:start;animation:lv-wizard-in var(--lv-medium) var(--lv-emphasized) both}
 #vault-form[data-wizard=on] .wizard-step[hidden]{display:none}
 .wizard-step-title{margin:4px 0 0;font-size:calc(20px*var(--mfe-text-scale,1));font-weight:700}

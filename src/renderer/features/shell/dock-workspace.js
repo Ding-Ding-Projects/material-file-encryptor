@@ -1,4 +1,5 @@
 import {createMaterialDockview, MATERIAL_TAB_GROUP_COLORS, revealActiveTabs} from '../../vendor/dockview/dockview-core.mjs';
+import {tabOverhang, SETTLE_DELAYS} from './tab-overhang.js';
 import {element, localized, text} from '../../../shared/surface/registry.js';
 import {createDockStore, DETAILS_PANEL, VIEW_COMPONENT, FIRST_GROUP, FIRST_TABS, dropCell, layoutPanels, readLayout, wantedPanels} from './dock-layouts.js';
 import {createDockDialogs} from './dock-dialogs.js';
@@ -289,6 +290,25 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     });
     refresh();
   }
+  /**
+   * The active tab grows once its Close label is drawn, after dockview has already scrolled the strip, so it could be
+   * left cut at the strip's edge (its close button half hidden). Two frames later, with the label in place, the
+   * strip is nudged by the measured overhang on either side.
+   */
+  function settleActiveTabs() {
+    const nudge = () => {
+      if (disposed || !api) return;
+      for (const group of api.groups) {
+        const strip = group.element?.querySelector?.('.dv-tabs-container'), tab = strip?.querySelector?.('.dv-tab.dv-active-tab');
+        if (!strip || !tab || !strip.clientWidth) continue;
+        strip.scrollLeft += tabOverhang(tab.getBoundingClientRect(), strip.getBoundingClientRect());
+      }
+    };
+    if (typeof win?.requestAnimationFrame === 'function') win.requestAnimationFrame(() => win.requestAnimationFrame(nudge)); else nudge();
+    // Measured in the packaged app: dockview scrolls the strip back to its own position up to about 120 ms after an
+    // activation, so the nudge is repeated once that has settled.
+    for (const delay of SETTLE_DELAYS) win?.setTimeout?.(nudge, delay);
+  }
   function refresh() {
     place();
     for (const entry of tabs) entry.render();
@@ -296,6 +316,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     for (const panel of api.panels) { const spot = panel.view?.content?.element; if (spot) paintPlace(panel.id, spot); }
     dockRoot.setAttribute('aria-label', t('Workspace pages', '工作區頁面'));
     revealActiveTabs(api);
+    settleActiveTabs();
     renderTools();
     dialogs.refresh();
   }
@@ -826,6 +847,8 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
       }),
       api.onDidLayoutChange(() => { if (syncing) return; place(); for (const entry of actions) entry.render(); if (!dragging) afterLayout(); }),
       api.onDidMaximizedGroupChange(() => { if (!syncing) refresh(); }),
+      // Dockview scrolls a newly active tab into view before its Close label widens it; settle every activation.
+      api.onDidActivePanelChange(() => settleActiveTabs()),
       api.onDidRemovePanel(panel => { if (syncing || dragging) return; queueMicrotask(() => { if (disposed || syncing || api.getPanel(panel.id)) return; if (panel.id === DETAILS_PANEL) { detailsClosed = true; refresh(); } else if (!model.closeTab(panel.id)) model.removeFromStrip(panel.id); shell.render(); }); }),
       api.onDidMovePanel(event => { if (!syncing && event.panel) stripAdd(event.panel.id); }),
       api.onWillDragPanel(event => { if (isLocked(event.panel.id) || compact) { event.nativeEvent?.preventDefault?.(); if (isLocked(event.panel.id)) lockSay(event.panel.id); return; } beginDrag(); }),

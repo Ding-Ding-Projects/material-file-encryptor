@@ -436,3 +436,27 @@ test('the desktop shell mounts its help in hint presentation, and the title bar 
   const html = await read('src/renderer/index.html');
   assert.match(html, /id="help-mode-toggle"/);
 });
+
+// A choice list gets a search button placed straight after it. The packaged app showed every such list with two
+// copies of its help (and two elements sharing one id), because a later mount looked for the help right after the
+// list and found the search button instead. Both orders of arrival must end with one help element, found again.
+test('a choice list keeps one help element whether its search button arrives before or after the help', () => {
+  const row = DESKTOP_INFO_ICON_INVENTORY.descriptors.find(item => item.selector === '#transport-mode');
+  const options = {inventory: {descriptors: [row]}, presentation: 'hint'};
+  const searchButton = doc => { const button = doc.createElement('md-icon-button'); button.setAttribute('data-choice-search', ''); return button; };
+  const count = root => { let total = 0; const walk = node => { for (const child of node.children) { if (child.tagName === 'mfe-control-guidance') total++; walk(child); } }; walk(root); return total; };
+
+  const late = infoIconDom(); const lateList = late.target(row.selector);
+  mountInfoIcons(late.root, options);
+  lateList.after(searchButton(late.doc));
+  mountInfoIcons(late.root, options);
+  assert.equal(count(late.root), 1, 'search button added after the help');
+  assert.deepEqual(probeHelpHints(late.root, {inventory: options.inventory}).filter(problem => problem.code === 'help-missing'), []);
+
+  const early = infoIconDom(); const earlyList = early.target(row.selector);
+  earlyList.after(searchButton(early.doc));
+  mountInfoIcons(early.root, options);
+  mountInfoIcons(early.root, options);
+  assert.equal(count(early.root), 1, 'search button present before the help');
+  assert.equal(earlyList.nextElementSibling.getAttribute('data-choice-search'), '', 'the search button stays beside its list');
+});

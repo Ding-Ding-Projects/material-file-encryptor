@@ -22,7 +22,9 @@ export const GUIDANCE_COPY={
 
 /** In hint presentation the help text goes after the control, or after the label that wraps it, so the text never
  * lands inside the label (where a click on the text would toggle the control). */
-export function hintAnchor(target){const parent=target.parentElement||target.parentNode;return parent&&String(parent.localName||parent.tagName||'').toLowerCase()==='label'?parent:target;}
+/* The hint follows the control's own helpers: a wrapping label, the pair that keeps a choice list beside its search
+ * button, or that search button itself. Placing and finding the hint both use this, so a later mount finds the first. */
+export function hintAnchor(target){const parent=target.parentElement||target.parentNode;if(parent&&String(parent.localName||parent.tagName||'').toLowerCase()==='label')return parent;if(parent?.getAttribute?.('data-choice-search-pair')!=null)return parent;const next=target.nextElementSibling;return next?.getAttribute?.('data-choice-search')!=null?next:target;}
 export function registerOwnedCommands({get,set,refresh},value){
  const owned=[...value];set([...get(),...owned]);refresh();let active=true;
  return()=>{if(!active)return;active=false;const identities=new Set(owned);set(get().filter(command=>!identities.has(command)));refresh();};

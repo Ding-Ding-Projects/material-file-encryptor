@@ -22,7 +22,7 @@
 
 以下清單涵蓋各頁面的靜態標記，以及頁面程式在啟動時建立的控制項。涵蓋檢查會把每個頁面當作文字讀取，只要有功能的控制項既沒有說明、也沒有列明原因，檢查就會失敗。
 
-- 桌面程式（`src/renderer/index.html`）：92 項說明（其中 1 項涵蓋一組相關控制項），9 項列明的豁免。
+- 桌面程式（`src/renderer/index.html`）：94 項說明（其中 1 項涵蓋一組相關控制項），9 項列明的豁免。
 - 分散存放頁面（`src/renderer/features/split-storage/panel.js`）：2 項說明（其中 0 項涵蓋一組相關控制項），0 項列明的豁免。
 - Docker Hub 磁碟對話框（`src/renderer/features/docker-hub-drive/dialog.js`）：4 項說明（其中 0 項涵蓋一組相關控制項），0 項列明的豁免。
 - 經 Docker Hub 分享對話框（`src/renderer/features/share/dialog.js`）：7 項說明（其中 0 項涵蓋一組相關控制項），0 項列明的豁免。
@@ -817,6 +817,26 @@
 - 影響: 提交時會檢查名稱；請填寫名稱，不要填寫連結，也不要填寫任何憑證。
 - 預設值: 空白
 - 例子: 「私人儲存庫擁有者/名稱」例子：提交時會檢查名稱；請填寫名稱，不要填寫連結，也不要填寫任何憑證。
+
+### desktop-cheap-lfs-enable
+
+**用 Cheap LFS 備份** — `#cheap-lfs-enable`
+
+- 類型: toggle
+- 用途: 將新磁碟的加密副本存放在 GitHub 發佈檔案，工作時會即時更新。
+- 影響: 無論如何都會建立磁碟；如果這部電腦未登入 GitHub，就不會設定備份，並會通知你。
+- 預設值: 關閉
+- 例子: 「用 Cheap LFS 備份」例子：無論如何都會建立磁碟；如果這部電腦未登入 GitHub，就不會設定備份，並會通知你。
+
+### desktop-cheap-lfs-repository
+
+**Cheap LFS 儲存庫** — `#cheap-lfs-repository`
+
+- 類型: text
+- 用途: 以「擁有者/儲存庫」格式填寫用發佈檔案存放加密分段的 GitHub 儲存庫。
+- 影響: 進入下一步前會檢查名稱；請填寫名稱，不要填寫連結，也不要填寫任何憑證。
+- 預設值: 空白
+- 例子: 「Cheap LFS 儲存庫」例子：進入下一步前會檢查名稱；請填寫名稱，不要填寫連結，也不要填寫任何憑證。
 
 ### desktop-storage-input
 

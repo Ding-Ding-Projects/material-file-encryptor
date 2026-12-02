@@ -53,7 +53,7 @@ import {createHistorySelection} from './features/shell/history-selection.js';
 import {createPrivateHistory} from '../shared/local-ux/history.js';
 import {requestSuperConfirmation,confirmDestructiveAction} from '../shared/surface/workflow-confirm.js';
 import { createPrivateWordingView } from '../shared/surface/private-wording-view.js';
-import { operationNotification } from './operation-notifications.js';
+import { operationNotification, operationLabel } from './operation-notifications.js';
 import { installWordingDrop, createCelebration } from './wording-drop.js';
 import { createActionSounds, ACTION_CUE_EVENT } from '../shared/surface/action-sounds.js';
 import {vaultSessionChoices,vaultSessionAvailability} from './vault-sessions.js';
@@ -315,9 +315,11 @@ function showError(error, inDialog = false) {
   snackbarTimer = setTimeout(() => { $('snackbar').hidden = true; }, 5500);
   return;
  }
- const target = $(inDialog ? 'dialog-error' : 'main-error-text'); target.textContent = t(message,{message:true});
+ // A dialog error tells the person what to correct (a wrong password, a missing folder), so it stays exactly as
+ // written, without the humour line, and is scrolled into view because the dialog body is often scrolled away from it.
+ const target = $(inDialog ? 'dialog-error' : 'main-error-text'); target.textContent = t(message,inDialog?{factual:true}:{message:true});
  $(inDialog ? 'dialog-error' : 'main-error').hidden = false;
- if (!inDialog) $('main-error').scrollIntoView({block:'nearest'});
+ if (!inDialog) $('main-error').scrollIntoView({block:'nearest'}); else target.scrollIntoView?.({block:'nearest'});
  if(!inDialog)foundation?.notify({title:'Operation could not complete',message,level:'error'});
 }
 function toast(source, values = {}) {
@@ -466,7 +468,7 @@ function render() {
  foundation?.setProvenance(state.build||state.provenance||{});
  renderOperations();renderFiles(); renderAvailability();foundation?.updateChrome?.();
 }
-function formatDate(date) { const d = new Date(date); return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(preferences.language === 'yue' ? 'zh-HK' : 'en', { month:'short',day:'numeric',hour:'2-digit',minute:'2-digit' }).format(d); }
+function formatDate(date) { const d = new Date(date); return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(preferences.language === 'yue' ? 'zh-HK' : 'en', { month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23' }).format(d); }
 function formatBytes(bytes) { if (!Number.isFinite(bytes)) return ''; if (bytes < 1024) return `${bytes} B`; for (const [unit, size] of [['GB',1024**3],['MB',1024**2],['KB',1024]]) if (bytes >= size) return `${new Intl.NumberFormat('en',{maximumFractionDigits:1}).format(bytes/size)} ${unit}`; }
 async function renderFiles() {
  const files = currentFiles(), query = $('file-search').value.toLocaleLowerCase();
@@ -717,16 +719,23 @@ const CHEAP_LFS_REPOSITORY = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,1
 function showCheapLfsDetail() {
  const on = $('cheap-lfs-enable').checked;
  $('cheap-lfs-detail').hidden = !on;
- if (!on || !api?.githubSignInStatus) return;
+ if (!on) return;
+ // Claim a signed-in account only after the sign-in check finds one; a failed or unavailable check says not signed in.
+ const notSignedIn = () => setText('cheap-lfs-status', 'Not signed in to GitHub on this computer. The drive is still created; sign in from Split storage to start the Cheap LFS backup.');
+ if (!api?.githubSignInStatus) return notSignedIn();
  Promise.resolve(api.githubSignInStatus()).then(status => {
   const account = status?.account || status?.status?.account;
   if (account && !$('cheap-lfs-repository').value) $('cheap-lfs-repository').value = `${account}/`;
-  setText('cheap-lfs-status', account ? 'Encrypted parts are uploaded to GitHub release files, up to 1.5 GB each, using the GitHub account signed in on this computer. Only ciphertext leaves the drive.' : 'Not signed in to GitHub on this computer. The drive is still created; sign in from Split storage to start the Cheap LFS backup.');
- }, () => {});
+  if (account) setText('cheap-lfs-status', 'Encrypted parts are uploaded to GitHub release files, up to 1.5 GB each, using the GitHub account signed in on this computer. Only ciphertext leaves the drive.'); else notSignedIn();
+ }, notSignedIn);
 }
 /** After a drive is created, adds a real-time Cheap LFS mirror for it; the drive stays usable if this step fails. */
 async function addCheapLfsMirror(repository) {
  try {
+  // Without a signed-in GitHub account the mirror cannot upload anything, and saving it only raises a failed-sync
+  // alarm a moment later. Leave Split storage untouched and say the backup was not set up.
+  const signIn = api.githubSignInStatus ? await Promise.resolve(api.githubSignInStatus()).catch(() => null) : null;
+  if (!(signIn?.account || signIn?.status?.account)) return false;
   const status = await api.splitStorageStatus();
   const rows = Array.isArray(status?.locations) ? status.locations.filter(row => row.id !== 'main' && !(row.kind === 'cheaplfs' && row.repository === repository)) : [];
   const keep = rows.map(row => ({id:row.id,role:row.role,kind:row.kind,label:row.label,weight:row.weight,capacityBytes:row.capacityBytes,enabled:row.enabled,...(row.kind==='cheaplfs'?{repository:row.repository,...(row.tag?{tag:row.tag}:{}),realtime:row.realtime!==false}:row.kind==='registry'?{repository:row.repository}:{path:row.path})}));
@@ -1153,7 +1162,8 @@ function setArchiveMessage(kind,source) {const message=$(kind+'-message');messag
 
 function featureRequest(feature,action,payload={}) {
  if(!api?.featureRequest)return Promise.reject(new Error('The desktop feature bridge is unavailable. Update and reopen the application.'));
- return api.featureRequest(feature,action,payload);
+ // Pages show error.message as it is, so drop Electron's "Error invoking remote method" wrapper here, once for all.
+ return Promise.resolve(api.featureRequest(feature,action,payload)).catch(error=>{throw new Error(plainErrorMessage(error));});
 }
 function exportText({name,mime,content,text}) {
  const value=content??text??'';
@@ -1188,7 +1198,7 @@ function feedToolboxCharts(){const charts=featureMounts.get('live-charts');if(!c
 function renderOperations() {
  const host=$('active-operations');if(!host)return;const operations=state?.operations||[];const rows=Array.isArray(operations)?operations:Object.values(operations);featureMounts.get('live-charts')?.reportOperations(rows);feedToolboxCharts();const signature=JSON.stringify(rows);
  if(host.dataset.signature===signature)return;host.dataset.signature=signature;host.replaceChildren();
- for(const operation of rows){const id=operation.operationId||operation.id,known=operationNotifications.has(id);const notification=operationNotification(operation,{known});if(notification&&foundation){if(known)foundation.updateNotification(operationNotifications.get(id),notification);else operationNotifications.set(id,foundation.notify(notification));}const row=document.createElement('div');row.className='active-operation';const label=document.createElement('span');label.textContent=`${operation.label||operation.type||operation.operationId||operation.id}: ${operation.state||operation.status||''}${Number.isFinite(operation.progress)?` · ${operation.progress}%`:''}${operation.error?` · ${operation.error}`:''}`;row.append(label);
+ for(const operation of rows){const id=operation.operationId||operation.id,known=operationNotifications.has(id);const notification=operationNotification(operation,{known});if(notification&&foundation){if(known)foundation.updateNotification(operationNotifications.get(id),notification);else operationNotifications.set(id,foundation.notify(notification));}const row=document.createElement('div');row.className='active-operation';const label=document.createElement('span');label.textContent=operationLabel(operation,text=>t(text));row.append(label);
  if(!['completed','cancelled','failed'].includes(operation.state||operation.status)&&api?.cancelOperation){const cancel=document.createElement('md-text-button');cancel.textContent=t('Cancel operation');cancel.onclick=()=>api.cancelOperation(operation.operationId||operation.id).catch(showError);row.append(cancel);}host.append(row);}for(const id of operationNotifications.keys())if(!rows.some(row=>(row.operationId||row.id)===id))operationNotifications.delete(id);
 }
 // Automatic backup commands for the palette and the New tab catalog: the backup page, its settings and Back up all now.

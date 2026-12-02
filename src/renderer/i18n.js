@@ -158,5 +158,22 @@ export const cantonese = {
  'Synchronization failed':'同步失敗',
  'Settings pages':'設定頁面',
  'Menu options':'選單選項',
- 'Destinations':'目的地'
+ 'Destinations':'目的地',
+ "File operation":"檔案操作",
+ "Import":"匯入",
+ "Export":"匯出",
+ "Copy":"複製",
+ "Move":"移動",
+ "Delete":"刪除",
+ "Restore":"還原",
+ "Synchronize":"同步",
+ "Pack":"打包",
+ "Split":"分割",
+ "Queued":"排緊隊",
+ "Running":"進行中",
+ "Cancelling":"取消緊",
+ "Completed":"已完成",
+ "Cancelled":"已取消",
+ "Failed":"失敗",
+ "{done} of {total} files":"{total} 個檔案中嘅 {done} 個"
 };

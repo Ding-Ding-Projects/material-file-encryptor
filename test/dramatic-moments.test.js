@@ -255,3 +255,16 @@ test('every moment except the alarm has a result card headline, and the card nev
   const i18n = readFileSync(new URL('../src/renderer/i18n.js', import.meta.url), 'utf8');
   for (const title of Object.values(RESULT_TITLES)) assert.ok(i18n.includes(`"${title}":`) || i18n.includes(`'${title}':`), `${title} has Cantonese`);
 });
+
+// The packaged app showed "Dismiss The fine print has nowhere to hide." on the alarm button: the label was
+// translated as a message, which appends the humour line. Labels must stay labels.
+test('the alarm title and Dismiss button never carry the humour line that messages get', () => {
+  const doc = fakeDoc();
+  const stage = createMomentStage({doc, motion: fakeMotion(), enabled: () => true, playCue: () => {}, setTimer: () => 1, clearTimer: () => {},
+    translate: (text, options = {}) => options.message ? `${text} The fine print has nowhere to hide.` : text});
+  stage.play('alarm', {reason: 'Real-time sync stopped.'});
+  const dialog = doc.body.all().find(node => node.attrs.role === 'alertdialog');
+  const button = dialog.all().find(node => node.tag === 'button');
+  assert.equal(button.textContent, 'Dismiss');
+  assert.equal(dialog.all().find(node => node.className === 'moment-alarm__title').textContent, 'Something went wrong');
+});
