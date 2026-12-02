@@ -13,6 +13,7 @@ export const PAGE_PURPOSE=Object.freeze({
   drive:[['Drives','磁碟'],['Open a drive and work with its files.','開啟磁碟，處理入面嘅檔案。']],
   offline:[['Available offline','可離線使用'],['Files kept on this PC so they open without the storage folder.','留喺呢部電腦嘅檔案，冇儲存資料夾都開得到。']],
   history:[['History','歷史'],['Earlier versions of this drive and its files.','呢個磁碟同檔案嘅舊版本。']],
+  details:[['File details','檔案詳情'],['Properties, versions and activity for the files in a drive.','查看磁碟檔案嘅屬性、版本同活動記錄。']],
   recycle:[['Recycle Bin','資源回收筒'],['Deleted files you can still bring back.','仲可以還原嘅已刪除檔案。']],
   storage:[['Docker Hub backup','Docker Hub 備份'],['Keep encrypted copies of your drives on Docker Hub.','喺 Docker Hub 保留磁碟嘅加密副本。']],
   'split-storage':[['Split storage','分散存放'],['Spread or mirror encrypted parts across several places.','將加密分段分散或者鏡像到幾個地方。']],

@@ -14,6 +14,7 @@ import {TAKEOVER_COPY} from './features/installation/takeover-copy.js';
 import {mountCleanMessReminder,CLEAN_MESS_COPY} from './features/clean-mess-reminder/index.js';
 import {mountQuickAdd,QUICK_ADD_COPY} from './features/settings-quick-add/index.js';
 import {mountHistoryTimeline} from './features/living-vault/timeline.js';
+import {mountHistoryBoard,decorateHistoryName} from './features/living-vault/history-board.js';
 import {LIVING_COPY} from './features/living-vault/copy.js';
 import {createSettingWriters} from './features/settings-quick-add/writers.js';
 import {DEFAULT_DRIVE_NAME,DRIVE_NAME_MAX_LENGTH,normalizeDriveName} from '../shared/drive-name.js';
@@ -179,7 +180,8 @@ function acceptUpdateSnapshot(value){updateSnapshot=value?.snapshot||value;const
 
 const narrationEvents=createNotificationNarration({getNarrator:()=>featureMounts.get('personalization')?.narrator,getSettings:()=>effectiveLocalSettings,translate:(source,options)=>t(source,options),isScreenReaderActive:()=>screenReaderActive!==false,onUnavailable:()=>foundation?.notify({title:'Narration unavailable',message:'Open Settings, Personalization, then Language to select an installed voice. Visual notifications remain available.',level:'warning',narration:false,recovery:[{id:'quick-add:narration-voice',label:'Choose a voice'}]})});
 function forceLockOptions(){return {language:effectiveLocalSettings.school.enabled?'en':preferences.language};}
-const enhancedLabels={'Docker Hub storage':'Docker Hub 儲存','Notification history reset':'通知記錄已重設','Previous notification text was cleared because its original wording could not be verified.':'舊有通知文字已清除，因為無法確認原有用詞。','Export queued. Cancel unfinished work from Operations.':'匯出已加入佇列。可以在操作面板取消未完成工作。','File details':'檔案詳情','Converter':'轉換工具','Local models':'本機模型','Personalization':'個人化','Local access':'本機存取','Documentation':'說明文件','Changelog':'更新記錄','Status':'狀態','Load more files':'載入更多檔案','Retry loading files':'重試載入檔案','Cancel operation':'取消操作','Operations':'操作','Force lock':'強制鎖定','Quit application':'結束程式','Feature unavailable':'功能無法使用','Refresh':'重新整理','Search settings':'搜尋設定'};
+const enhancedLabels={'Version activity':'版本活動','Choose a saved version to see its details.':'揀一個已儲存嘅版本，睇佢嘅詳細資料。','File history':'檔案歷史','Every save is a version you can restore.':'每次儲存都會留低一個可以還原嘅版本。','Docker Hub storage':'Docker Hub 儲存','Notification history reset':'通知記錄已重設','Previous notification text was cleared because its original wording could not be verified.':'舊有通知文字已清除，因為無法確認原有用詞。','Export queued. Cancel unfinished work from Operations.':'匯出已加入佇列。可以在操作面板取消未完成工作。','File details':'檔案詳情','Converter':'轉換工具','Local models':'本機模型','Personalization':'個人化','Local access':'本機存取','Documentation':'說明文件','Changelog':'更新記錄','Status':'狀態','Load more files':'載入更多檔案','Retry loading files':'重試載入檔案','Cancel operation':'取消操作','Operations':'操作','Force lock':'強制鎖定','Quit application':'結束程式','Feature unavailable':'功能無法使用','Refresh':'重新整理','Search settings':'搜尋設定'};
+Object.assign(enhancedLabels,{'Pinned file selection':'釘選檔案選取','Search offline files':'搜尋離線檔案','Kept on this PC':'留喺呢部電腦','They open without the storage folder.':'冇儲存資料夾都開得到。','Pinned files':'釘選檔案','File size':'檔案大小','Loaded files':'已載入檔案','Still encrypted on disk':'喺磁碟仍然加密','Offline copies stay encrypted.':'離線副本會保持加密。'});
 Object.assign(enhancedLabels,{'Delete':'刪除','Delete selected files':'刪除所選檔案','Deleting files…':'正在刪除檔案…','Files moved to the Recycle Bin.':'檔案已移至資源回收筒。','file':'個檔案','files':'個檔案','{count} files selected':'已選取 {count} 個檔案','Select all visible files':'選取所有可見檔案','Export decrypted copies?':'要匯出已解密副本嗎？','The destination folder will contain ordinary readable files. Choose a location you trust.':'目的地資料夾會包含一般可讀取嘅檔案，請揀選你信任嘅位置。','Remove these offline copies?':'要移除呢啲離線副本嗎？','Release unneeded encrypted cache for the selected files. The encrypted storage copies remain. You may need your storage connection to open them again.':'會釋放所選檔案不需要嘅加密快取，加密儲存副本會保留。再開啟時可能需要儲存連線。','Remove copies':'移除副本','Offline pins removed. Protected data is retained.':'已移除離線釘選，受保護資料會保留。'});
 Object.assign(enhancedLabels,TAKEOVER_COPY);Object.assign(enhancedLabels,CLEAN_MESS_COPY);Object.assign(enhancedLabels,QUICK_ADD_COPY);
 Object.assign(enhancedLabels,{'The search could not finish':'搜尋未能完成','The file list is not filtered. Simplify the expression or switch off regular expressions, then search again.':'檔案清單未有篩選。請簡化表達式或關閉正則表達式，然後再搜尋。'});
@@ -267,8 +269,9 @@ function applyPreferences() {
  document.documentElement.lang = preferences.language === 'yue' ? 'yue-Hant' : 'en';setControlLanguage(document,preferences.language);
  for (const [el, source] of dictionary) el.textContent = t(source);
  for (const el of document.querySelectorAll('[data-view]')) { const label = t(({drive:'My drive',offline:'Available offline',history:'History',recycle:'Recycle Bin',settings:'Settings',help:'How it works'})[el.dataset.view]); el.setAttribute('aria-label',label); el.title = label; }
- $('file-search').placeholder = t('Search files');
- $('file-search').setAttribute('aria-label',t('Search files'));
+ $('file-search').placeholder = t(view==='offline'?'Search offline files':'Search files');
+ $('file-search').setAttribute('aria-label',t(view==='offline'?'Search offline files':'Search files'));
+ fileSearch?.setAttribute('label',t(view==='offline'?'Search offline files':'Search files'));
  // Settings controls may not be mounted during an asynchronous access refresh.
  for (const [id,property,value] of [['theme-setting','value',preferences.theme],['language-setting','value',preferences.language],['emoji-setting','checked',preferences.emoji]]) {
   const field=$(id); if(field) field[property]=value;
@@ -410,6 +413,7 @@ function renderAvailability() {
  const can = bulkAvailability(selectedFiles(),{busy,unlocked:Boolean(unlocked),mounted:Boolean(mounted)});
  $('open-button').disabled = !can.open;
  $('export-button').disabled = !can.export;
+ $('offline-export').disabled = !can.export;
  $('offline-button').disabled = !can.keepOffline;
  $('release-button').disabled = !can.releaseOffline;
  $('delete-button').disabled = !can.delete;
@@ -472,12 +476,13 @@ function render() {
  if ($('vault-dialog').open) updateDriveLetters();
  if(!state.locked&&api.listFiles&&filePageRevision!==(state.filesRevision??state.revision??'initial'))void loadFilePage();
  foundation?.setProvenance(state.build||state.provenance||{});
- renderOperations();renderFiles(); renderAvailability();foundation?.updateChrome?.();
+ renderOperations();renderFiles(); renderAvailability();updateDetailsListing();foundation?.updateChrome?.();
 }
 function formatDate(date) { const d = new Date(date); return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(preferences.language === 'yue' ? 'zh-HK' : 'en', { month:'short',day:'numeric',hour:'2-digit',minute:'2-digit' }).format(d); }
 function formatBytes(bytes) { if (!Number.isFinite(bytes)) return ''; if (bytes < 1024) return `${bytes} B`; for (const [unit, size] of [['GB',1024**3],['MB',1024**2],['KB',1024]]) if (bytes >= size) return `${new Intl.NumberFormat('en',{maximumFractionDigits:1}).format(bytes/size)} ${unit}`; }
 async function renderFiles() {
  const files = currentFiles(), query = $('file-search').value.toLocaleLowerCase();
+ if(view==='offline') renderOfflineSummary(files);
  const shellScope=foundation?.chrome||null;
  const key=JSON.stringify([state?.sessionId,filePageRevision,view,query,shellScope?.scopeKey(),fileSearch?.regex,fileSearch?.flags,preferences.language,files.map(f=>[f.id,f.path,f.size,f.offline,f.modified])]);
  if(key===renderedFilesKey){updateSelectedFileRows();return;}
@@ -513,6 +518,20 @@ async function renderFiles() {
  setText('empty-title',searchFailed ? 'The search could not finish' : query ? 'No matching files' : view === 'offline' ? 'No offline files yet' : 'Room for your first file');
  setText('empty-description',searchFailed ? 'The file list is not filtered. Simplify the expression or switch off regular expressions, then search again.' : query ? 'Try a different search.' : view === 'offline' ? 'Select a file in My drive and choose Keep offline.' : 'Add files in Explorer or import them here.');
 }
+function renderOfflineSummary(files) {
+ // Never expose a cached summary on the locked interface, and never treat a partial file page as the full vault.
+ if (!state || state.locked) {
+  $('offline-summary-count').textContent='—';$('offline-summary-total').textContent='—';return;
+ }
+ const pinned = files.filter(file => file.offline);
+ const reported = Number.isSafeInteger(state.offlineCount) && state.offlineCount >= 0 ? state.offlineCount : null;
+ const complete = !fileNextCursor || reported === pinned.length;
+ const allSizes = pinned.every(file => Number.isSafeInteger(file.size) && file.size >= 0);
+ const bytes = pinned.reduce((sum,file) => sum + file.size, 0);
+ $('offline-summary-count').textContent = reported !== null ? String(reported) : complete ? String(pinned.length) : pinned.length + '+';
+ $('offline-summary-total').textContent = allSizes && Number.isSafeInteger(bytes) ? formatBytes(bytes) : '—';
+ setText('offline-summary-ring-label', complete ? 'File size' : 'Loaded files');
+}
 function visibleFileIds(){return [...$('file-list').rows].map(row=>row.dataset.fileId);}
 function selectedFiles(){const byId=new Map(currentFiles().map(file=>[file.id,file]));return fileSelection.list(visibleFileIds()).map(id=>byId.get(id)).filter(Boolean);}
 function updateSelectedFileRows(){
@@ -520,11 +539,15 @@ function updateSelectedFileRows(){
  for(const row of $('file-list').rows){const active=fileSelection.has(row.dataset.fileId);row.classList.toggle('selected',active);row.setAttribute('aria-selected',String(active));const input=row.querySelector('.file-selection');if(input&&input.checked!==active)input.checked=active;}
  const all=$('select-all-files');if(all){const coverage=fileSelection.coverage(ids);all.checked=coverage==='all';all.indeterminate=coverage==='some';all.setAttribute('aria-label',t('Select all visible files'));}
  const chosen=selectedFiles();
+ $('offline-select-all').disabled = !ids.length || chosen.length === ids.length;
+ $('offline-invert').disabled = !ids.length;
+ $('offline-clear').disabled = !chosen.length;
  $('selection-label').textContent=chosen.length>1?t('{count} files selected',{message:true,values:{count:chosen.length}}):chosen.length===1?chosen[0].path:t('Select a file');
 }
 /** Applies the selection model to the rows, the action buttons and the details panel. */
 function syncSelection(){selected=fileSelection.primary;updateSelectedFileRows();renderAvailability();foundation?.updateChrome?.();fileDetails?.selectEntry(currentFiles().find(file=>file.id===selected)||null);}
 function selectFile(file){fileSelection.only(file.id);syncSelection();}
+function updateDetailsListing(){if(view==='details'||state?.locked!==false)fileDetails?.setFiles(state?.locked===false?currentFiles():[],{locked:state?.locked!==false});}
 async function loadFilePage(append=false){if(!api?.listFiles||state?.locked)return;const revision=state.filesRevision??state.revision??'initial';if(!append&&filePageRevision===revision)return;const request=++filePageRequest;filePageRevision=revision;const lastKnown=pagedFiles;/* A refresh keeps the rows, the selection, focus and any open menu; renderFiles patches only what changed. */try{const page=await api.listFiles({cursor:append?fileNextCursor:null,limit:100,revision:revision==='initial'?undefined:revision});if(request!==filePageRequest||state?.locked)return;const items=Array.isArray(page)?page:page.items||page.files||[];pagedFiles=append?[...(pagedFiles||[]),...items]:items;fileNextCursor=page.nextCursor??null;const more=$('load-more-files');if(more)more.hidden=!fileNextCursor;renderedFilesKey='';renderFiles();foundation?.updateChrome?.();}catch(error){if(request!==filePageRequest)return;
  // While a backup holds the drive the last known listing stays on screen and is refreshed shortly after.
  if(isBackupBusyRefusal(error)){if(!append){pagedFiles=lastKnown;renderedFilesKey='';renderFiles();}filePageRevision=null;noteBackupBusy();setTimeout(()=>{if(request===filePageRequest)void loadFilePage();},BACKUP_BUSY_RETRY_MS);return;}
@@ -533,10 +556,19 @@ function changeView(next) {
  try{navigationTiming=rendererTiming.begin('navigation',next);}catch{navigationTiming=null;}
  foundation?.closeContextMenu('navigation',{restoreFocus:false});
  view = next; clearMainError();
+ const offline=next==='offline';
+ $('view-drive').toggleAttribute('data-offline-board',offline);
+ $('offline-summary').hidden=!offline;
+ document.querySelector('.offline-list-actions').hidden=!offline;
+ const searchLabel=t(offline?'Search offline files':'Search files');
+ if(fileSearch){fileSearch.setAttribute('label',searchLabel);if(fileSearch.input)fileSearch.input.label=searchLabel;}
+ $('file-search').setAttribute('placeholder',searchLabel);
+ $('file-search').setAttribute('aria-label',searchLabel);
  document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== `view-${next === 'offline' ? 'drive' : next}`; });
  document.querySelectorAll('[data-view]').forEach(el => { const active = el.dataset.view === next; el.classList.toggle('active',active); active ? el.setAttribute('aria-current','page') : el.removeAttribute('aria-current'); });
  setText('files-heading',next === 'offline' ? 'Available offline' : 'All files');
  if (state) { renderFiles(); renderAvailability(); }
+ if(next==='details')updateDetailsListing();
  if (['history','recycle'].includes(next)) loadArchive(next);
  else if(next==='drive'&&state?.locked)void observeViewReady(next);
  else if(next==='documentation'&&featureMounts.get(next)?.ready)void featureMounts.get(next).ready.then(outcome=>observeViewReady(next,outcome));
@@ -855,6 +887,10 @@ listen('delete-button','click',async () => {
  if (!await superConfirm('desktop.delete-files',affected)) return;
  const removed=await run('Deleting files…',() => runForEach(files,file => api.deleteFile(file.id)),'Files moved to the Recycle Bin.'); if(removed?.ok)moments.remove();
 });
+listen('offline-select-all','click',() => {fileSelection.selectAll(visibleFileIds());syncSelection();});
+listen('offline-invert','click',() => {for(const id of visibleFileIds())fileSelection.toggle(id,!fileSelection.has(id));syncSelection();});
+listen('offline-clear','click',() => {fileSelection.clear();syncSelection();});
+listen('offline-export','click',() => $('export-button').click());
 listen('select-all-files','change',event => { if (event.target.checked) fileSelection.selectAll(visibleFileIds()); else fileSelection.clear(); syncSelection(); });
 $('file-list').addEventListener('keydown',event => {
  const row = event.target.closest?.('tr'); if (!row) return;
@@ -975,6 +1011,7 @@ function initializeArchive() {
  emptyRecycle.classList.add('recycle-destructive');$('recycle-danger-actions').append(emptyRecycle);
  historySearch=createScopedSearch($('history-search-host'),t,()=>renderArchive('history'));recycleSearch=createScopedSearch($('recycle-search-host'),t,()=>renderArchive('recycle'),'Search the Recycle Bin');
  mountArchiveChrome();
+ mountHistoryBoard({host:$('view-history'),timeline:historyTimeline.root,filters:archiveFilters.history.root,statistics:archiveStats.history.root,label:(node,source)=>{node.textContent=t(source);dictionary.set(node,source);}});
  $('transport-mode').onchange=()=>{$('private-git-fields').hidden=$('transport-mode').value!=='privateGit';};
 }
 async function archiveMutation(kind,task,moment) {const result=await run('Working…',task,'Saved.');if(result?.ok){if(moment)moments[moment]();recycledSelection.clear();await loadArchive(kind);}}
@@ -1008,8 +1045,11 @@ async function renderArchive(kind) {
   const restore=control('md-filled-tonal-button',{class:'recycle-restore',type:'button'});restore.dataset.recycleRestore='true';restore.dataset.available=String(version.isAvailable);
   restore.textContent=t('Restore');restore.ariaLabel=t('Restore')+' '+heading.textContent;restore.onclick=()=>restoreRecycledSelection([version.id]);actions.append(restore);
  }else{
-  cell(version.path);cell(formatDate(version.timestampUtc));cell(version.isDirectory?t('Folder'):formatBytes(version.length));cell(t(version.isAvailable?'Available':'Encrypted data unavailable'));const actions=cell('');
-  const restore=control('button');restore.className='button small';restore.textContent=t('Restore as new version');restore.disabled=busy||!version.isAvailable;restore.dataset.archiveRestore='true';restore.dataset.versionId=version.id;restore.dataset.available=String(version.isAvailable);restore.onclick=()=>restoreHistoryVersion(version.id);actions.append(restore);
+  row.className='history-entry';row.setAttribute('role','row');row.dataset.available=String(version.isAvailable);
+  cell(formatDate(version.timestampUtc)).className='history-entry-date';decorateHistoryName(cell(''),version);
+  cell(version.isDirectory?t('Folder'):formatBytes(version.length)).className='history-entry-size';
+  cell(t(version.isAvailable?'Available':'Encrypted data unavailable')).className='history-entry-state';const actions=cell('');actions.className='history-entry-actions';
+  const restore=control('button');restore.className='button small';restore.textContent=t('Restore as new version');restore.disabled=busy||!version.isAvailable;restore.dataset.archiveRestore='true';restore.dataset.versionId=version.id;restore.dataset.available=String(version.isAvailable);restore.onclick=()=>restoreHistoryVersion(version.id);actions.append(restore);for(const cell of row.children)cell.setAttribute('role','cell');
  }
  fragment.append(row);}
  $(kind+'-list').replaceChildren(fragment);if(kind==='history')historySelection.refresh();else updateRecycleSummary(archiveRows.recycle);setArchiveMessage(kind,rows.length?'':'No matching entries.');renderAvailability();$('view-'+kind).dataset.archiveRendered=String(generation);updateArchiveStatistics(kind,rows);(kind==='history'?historyBulk:recycleBulk).prune(bulkOrderedIds(kind));archiveBulk[kind]?.refresh();return result.outcome;
@@ -1291,10 +1331,12 @@ function setupEnhancedWorkspace() {
  workspaceDisposers.push(()=>{chrome?.destroy();unlockCard?.destroy();driveList?.destroy();});
  workspaceDisposers.push(subscribeLanguage(()=>driveList?.setLanguage()));
  const forceLockButton=document.createElement('md-outlined-button');forceLockButton.id='force-lock-button';forceLockButton.textContent=t('Force lock');forceLockButton.onclick=async()=>{if(await superConfirm('desktop.force-lock'))return run('Locking drive…',()=>api.forceLock(forceLockOptions()));};$('lock-button').after(forceLockButton);
- const fileHost=document.createElement('mfe-search');fileHost.setAttribute('data-compact','');fileHost.setAttribute('label',t('Search files'));fileHost.setAttribute('scope','drive-files');fileHost.language=preferences.language;const old=$('file-search');old.closest('.search-box').hidden=true;old.closest('.search-box').after(fileHost);fileSearch=fileHost;fileHost.addEventListener('search-change',()=>{old.value=fileHost.query;renderFiles();});
+ const fileHost=document.createElement('mfe-search');fileHost.setAttribute('data-compact','');fileHost.setAttribute('label',t(view==='offline'?'Search offline files':'Search files'));fileHost.setAttribute('scope','drive-files');fileHost.language=preferences.language;const old=$('file-search');old.closest('.search-box').hidden=true;old.closest('.search-box').after(fileHost);fileSearch=fileHost;fileHost.addEventListener('search-change',()=>{old.value=fileHost.query;renderFiles();});
  const pager=document.createElement('div');pager.className='file-page-actions';const more=document.createElement('md-outlined-button');more.id='load-more-files';more.textContent=t('Load more files');more.hidden=true;more.onclick=()=>loadFilePage(true);const retry=document.createElement('md-text-button');retry.id='retry-files';retry.textContent=t('Retry loading files');retry.onclick=()=>{filePageRevision=null;loadFilePage();};pager.append(more,retry);$('file-list').closest('.table-scroll').after(pager);
  const operations=$('active-operations')||document.createElement('section');operations.id='active-operations';operations.setAttribute('aria-label',t('Operations'));operations.setAttribute('aria-live','polite');if(!operations.isConnected)$('view-drive').prepend(operations);
- const details=addFeatureRoot('details','File details','檔案詳情');const detailContent=document.createElement('div');details.append(detailContent);fileDetails=mountFileDetails(detailContent,{translate:t,language:preferences.language,services:{listVersions:id=>api.listVersions?api.listVersions(id):api.history({entryId:id}),listActivity:query=>api.listActivity?api.listActivity(query):Promise.reject(new Error('File activity bridge is unavailable.')),previewVersion:id=>api.previewVersion(id),labelVersion:(id,label)=>api.labelVersion(id,label),exportVersion:id=>api.exportVersion(id),restoreVersion:async id=>{if(await superConfirm('desktop.restore-version'))return api.restoreVersion(id);}}});
+ const details=addFeatureRoot('details','File details','檔案詳情');
+ const filesBack=control('button',{class:'button primary',type:'button'});filesBack.textContent=t('Files');dictionary.set(filesBack,'Files');filesBack.setAttribute('data-header-action','');filesBack.onclick=()=>foundation.shell.activate('drive');
+ const detailContent=document.createElement('div');details.append(filesBack,detailContent);fileDetails=mountFileDetails(detailContent,{translate:t,language:preferences.language,files:{formatDate,formatBytes,onPick:id=>{const file=state?.locked===false&&currentFiles().find(f=>f.id===id);if(file)selectFile(file);}},services:{listVersions:id=>api.listVersions?api.listVersions(id):api.history({entryId:id}),listActivity:query=>api.listActivity?api.listActivity(query):Promise.reject(new Error('File activity bridge is unavailable.')),previewVersion:id=>api.previewVersion(id),labelVersion:(id,label)=>api.labelVersion(id,label),exportVersion:id=>api.exportVersion(id),restoreVersion:async id=>{if(await superConfirm('desktop.restore-version'))return api.restoreVersion(id);}}});
  const detailsButton=document.createElement('md-text-button');detailsButton.id='file-details-button';detailsButton.textContent=t('File details');detailsButton.onclick=()=>{const file=currentFiles().find(f=>f.id===selected);if(file)fileDetails.selectEntry(file);foundation.model.openTab({id:'details',label:'File details'});foundation.shell.activate('details');};document.querySelector('.file-actions').append(detailsButton);
  cleanMess=mountCleanMessReminder({host:$('view-settings'),before:[...$('view-settings').querySelectorAll(':scope > .settings-section')].find(node=>node.querySelector('h2')?.textContent==='Your vocabulary')||null,storage:localStorage,notify:input=>foundation?.notify(input),dismiss:id=>foundation?.model.dismissNotification(id),translate:source=>t(source),getQuiet:()=>({quietHours:sounds.settings.quietHours,lowStimulation:effectiveLocalSettings.attention?.lowStimulation===true,snoozedUntil:effectiveLocalSettings.attention?.snoozedUntil}),isBlocked:()=>{const s=startupState();return s.modalOpen||s.updating||s.error||!!document.fullscreenElement;}});workspaceDisposers.push(()=>cleanMess?.destroy(),subscribeLanguage(()=>cleanMess?.refresh()));
  {const voices=()=>globalThis.speechSynthesis?.getVoices?.()||[];quickAdd=mountQuickAdd({writers:createSettingWriters({reminder:cleanMess.reminder,localSettings,listVoices:voices}),notify:input=>foundation?.notify(input),translate:source=>t(source),readCurrent:key=>key==='cleanMess.enabled'?cleanMess.reminder.state.enabled:key==='narrator.englishVoice'?effectiveLocalSettings.narrator?.englishVoice:effectiveLocalSettings.narrator?.cantoneseVoice,getOptions:()=>voices().map(v=>[v.voiceURI,`${v.name} (${v.lang})`])});workspaceDisposers.push(()=>quickAdd?.destroy());}

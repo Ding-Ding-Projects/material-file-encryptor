@@ -1,0 +1,60 @@
+/* Available offline reuses the actual drive rows, selection, search and inspector. */
+#page-intro[data-page=offline]{min-height:104px;margin:0 12px 10px;border-radius:36px;color:#12383e;background:#c0e5eb}
+:root[data-theme=dark] #page-intro[data-page=offline]{color:#daeff5;background:#153d46}
+#page-intro[data-page=offline]::before,#page-intro[data-page=offline]::after{content:"";position:absolute;z-index:-1;inset:-47% auto -72% 22%;width:37%;border-radius:39% 61% 48% 52%;background:currentColor;opacity:.10;transform:rotate(9deg);pointer-events:none}
+#page-intro[data-page=offline]::after{inset:-75% -12% -60% auto;width:55%;transform:rotate(-14deg);opacity:.08}
+#page-intro[data-page=offline] :is(.page-intro-art,.page-intro-drift){display:none}
+#page-intro[data-page=offline] .page-intro-title{font-size:clamp(1.9rem,3.4vw,2.9rem);font-weight:760;letter-spacing:-.035em}
+#page-intro[data-page=offline] .page-intro-purpose{color:inherit}
+#view-drive[data-offline-board]{container:offline-board / inline-size}
+#view-drive[data-offline-board] #drive-content:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,.43fr);gap:14px;align-content:start;align-items:start;overflow:auto;padding:8px 12px 16px}
+#view-drive[data-offline-board] .drive-center{display:flex;min-width:0;min-height:280px;overflow:hidden;border-radius:28px;background:var(--m3-surface-container);padding:12px 14px 14px}
+#view-drive[data-offline-board] .path-bar{order:-2;min-height:46px;border:0;padding:0;flex-wrap:wrap}
+#view-drive[data-offline-board] .path-bar .toolbar-actions{flex:1 1 230px;justify-content:flex-start}
+#view-drive[data-offline-board] .path-bar :is(#breadcrumb,#file-count){display:none}
+#view-drive[data-offline-board] .path-bar mfe-search{flex:0 1 300px}
+#view-drive[data-offline-board] .toolbar-actions .inspector-toggle{display:inline-flex}
+#view-drive[data-offline-board] #command-bar{order:2;padding:6px 0 0;border:0;background:transparent}
+#view-drive[data-offline-board] #command-bar .file-actions{overflow:auto}
+#view-drive[data-offline-board] .offline-list-actions:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:2px;order:-1;padding:3px 0}
+#view-drive[data-offline-board] #offline-export{margin-inline-start:auto}
+#view-drive[data-offline-board] .offline-list-actions :is(md-text-button,md-filled-tonal-button){--md-text-button-container-height:42px;--md-filled-tonal-button-container-height:42px}
+#view-drive[data-offline-board] .table-region{flex:none;min-width:0;border:0;border-radius:16px;overflow:auto;background:var(--m3-surface-low)}
+#view-drive[data-offline-board] :is(#file-list tr,thead tr){height:51px}
+#view-drive[data-offline-board] .file-name .icon{box-sizing:content-box;flex:none;padding:7px;border-radius:11px;background:var(--m3-tertiary-container);color:var(--m3-on-tertiary-container)}
+#view-drive[data-offline-board] :is(#file-list td.availability,#file-list td.modified,#file-list td.parts,th[data-sort=availability],th[data-sort=modified],th[data-sort=parts]){display:none}
+#view-drive[data-offline-board] #transfers-strip{order:3}
+#view-drive[data-offline-board] #inspector:not([data-open]){display:none}
+#view-drive[data-offline-board] #inspector[data-open]{grid-column:2;grid-row:1;border-radius:28px;border:0;background:var(--m3-surface-container);min-width:0}
+#view-drive[data-offline-board] #drive-content:has(#inspector[data-open]) .offline-side{display:none}
+.offline-side:not([hidden]){min-width:0;display:grid;gap:12px}
+.offline-summary-card{padding:17px;border-radius:28px;background:var(--m3-surface-container)}
+.offline-summary-card header{display:flex;align-items:center;gap:12px}
+.offline-summary-card h2,.offline-summary-card header p,.offline-local-note{margin:0}
+.offline-summary-card h2{font-size:1.05rem;font-weight:740}
+.offline-summary-card header p{font-size:.84rem;color:var(--m3-on-surface-variant)}
+.offline-summary-symbol{display:grid;place-items:center;flex:none;width:43px;height:43px;border-radius:15px;background:var(--m3-tertiary-container);color:var(--m3-on-tertiary-container)}
+.offline-summary-ring{display:grid;place-content:center;text-align:center;gap:1px;width:122px;height:122px;margin:16px auto;border:12px solid var(--m3-surface-highest);border-radius:50%;font-variant-numeric:tabular-nums}
+.offline-summary-ring span{font-size:1.2rem;font-weight:750}
+.offline-summary-ring small{font-size:.75rem;color:var(--m3-on-surface-variant)}
+.offline-summary-card dl{display:grid;gap:8px;margin:0;font-size:.86rem}
+.offline-summary-card dl div{display:flex;justify-content:space-between;gap:8px}
+.offline-summary-card dt{color:var(--m3-on-surface-variant)}
+.offline-summary-card dd{margin:0;text-align:end;font-weight:650}
+.offline-local-note{display:flex;align-items:center;gap:10px;padding:12px 15px;border-radius:20px;background:var(--m3-surface-high);color:var(--m3-on-surface-variant);font-size:.84rem}
+@container offline-board (max-width:740px){
+ #view-drive[data-offline-board] #drive-content:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ #view-drive[data-offline-board] #inspector[data-open]{grid-column:1;grid-row:auto}
+}
+:root[data-max839] #view-drive[data-offline-board] #drive-content:has(#inspector[data-open]) .offline-side{display:grid}
+@media(max-width:600px){#page-intro[data-page=offline]{min-height:85px;margin-inline:8px;border-radius:24px}#view-drive[data-offline-board] #drive-content:not([hidden]){padding-inline:8px}}
+@media(forced-colors:active){#page-intro[data-page=offline],.offline-summary-card,.offline-local-note{border:1px solid CanvasText}.offline-summary-ring{border-color:CanvasText}}
+/* This table sits in a content-height card, unlike the fill-height Files table. */
+#view-drive[data-offline-board] mfe-data-table{flex:0 0 auto}
+#view-drive[data-offline-board] mfe-data-table::part(scroll){height:auto;max-height:420px}
+#view-drive[data-offline-board] .path-bar mfe-search{border-radius:24px}
+#view-drive[data-offline-board] :is(th,td):nth-child(1){width:48px;text-align:center}
+#view-drive[data-offline-board] :is(th,td):nth-child(2){text-align:start}
+#view-drive[data-offline-board] :is(th,td):nth-child(4){width:96px;text-align:end}
+#view-drive[data-offline-board] .file-name>span{overflow-wrap:anywhere}
+:root[data-max560] #view-drive[data-offline-board] #file-list>tr>td:nth-child(2){min-width:0}

@@ -1,9 +1,10 @@
-import {withIcon, withLabelIcon} from '../../icons.js';
+import {icon, withIcon, withLabelIcon} from '../../icons.js';
 import { control, connectSelectSearch, setControlLanguage } from '../../../shared/surface/controls.js';
 import { filterVersions, compareText, selectedVersions } from './model.js';
 import { createVersionSearch } from './version-search.js';
+import {mountDetailsFileList} from './file-list-card.js';
 
-export function mountFileDetails(root, { services, translate = value => value, language = 'en' } = {}) {
+export function mountFileDetails(root, { services, translate = value => value, language = 'en', files=null } = {}) {
  if (!root || !services) throw new TypeError('File details requires a root and services.');
  let entry = null, tab = 'versions', versions = [], visibleVersions = [], activity = [], cursor = null, generation = 0, destroyed = false, busy = false;
  const versionSearch = createVersionSearch();
@@ -16,6 +17,12 @@ export function mountFileDetails(root, { services, translate = value => value, l
  };
  const shell = element('section', null, { class: 'file-details', 'aria-label': translate('Selected file details') });
  const title = element('h2', 'Select a file');
+ const hero=element('header',null,{class:'file-details-hero'});
+ const badge=element('span',null,{class:'file-details-type', 'aria-hidden':'true'});
+ badge.append(icon('file'));
+ const heroText=element('div'),metadata=element('p',null,{class:'file-details-meta'});
+ heroText.append(title,metadata);hero.append(badge,heroText);
+ const pickList=files?mountDetailsFileList({doc,translate,...files}):null;
  const tabs = element('md-tabs', null, { role: 'tablist', 'aria-label': translate('File details') });
  const versionTab = element('md-primary-tab', 'Versions', { role: 'tab' });
  const activityTab = element('md-primary-tab', 'Activity', { role: 'tab' });
@@ -36,7 +43,9 @@ export function mountFileDetails(root, { services, translate = value => value, l
  const list = element('div', null, { role: 'tabpanel', tabindex: '0' });
  const preview = element('pre', '', { class: 'file-details-preview', tabindex: '0', 'aria-label': translate('Version preview') });
  const more = withIcon(element('button', 'Load more activity', { type: 'button' }), 'arrow_down');
- shell.append(title, tabs, controls, toolbar, status, list, preview, more); root.replaceChildren(shell);
+ shell.append(hero, tabs, controls, toolbar, status, list, preview, more);
+ if(pickList){const layout=element('div',null,{class:'file-details-layout'});layout.append(pickList.root,shell);root.replaceChildren(layout);}
+ else root.replaceChildren(shell);
  function fail(error) { status.textContent = error instanceof Error ? error.message : String(error); }
  function button(label, callback, enabled = true) {
   const node = withLabelIcon(element('button', label, { type: 'button' }), label); node.disabled = !enabled || busy;
@@ -56,7 +65,10 @@ export function mountFileDetails(root, { services, translate = value => value, l
  }
  function render() {
   if (destroyed) return;
-  title.textContent = entry ? `${translate('File details')}: ${entry.path || entry.name || entry.entryId}` : translate('Select a file');
+  title.textContent = entry ? (entry.name||String(entry.path||entry.entryId).split(/[\\/]/).at(-1)) : translate('Select a file');
+  metadata.textContent=entry?[files?.formatBytes(entry.size),entry.offline?translate('Available offline'):translate('Online only')].filter(Boolean).join(' · '):'';
+  pickList?.select(entry?.id||entry?.entryId||'');
+  shell.dataset.hasEntry=String(Boolean(entry));
   versionTab.tabIndex = tab === 'versions' ? 0 : -1; activityTab.tabIndex = tab === 'activity' ? 0 : -1;
   versionTab.active = tab === 'versions'; activityTab.active = tab === 'activity';
   versionTab.setAttribute('aria-selected', String(tab === 'versions')); activityTab.setAttribute('aria-selected', String(tab === 'activity'));
@@ -74,7 +86,7 @@ export function mountFileDetails(root, { services, translate = value => value, l
     const item = element('article', null, { class: 'file-details-row' });
     const label = element('label'), check = element('input', null, { type: 'checkbox' }); check.checked = chosen.has(row.id); check.disabled = busy;
     check.addEventListener('change', () => { if (check.checked) chosen.add(row.id); else chosen.delete(row.id); render(); });
-    label.append(check, doc.createTextNode(`${new Date(row.timestampUtc).toLocaleString()} · ${row.path} · ${row.length} ${translate('bytes')}${row.isAvailable === false ? ` · ${translate('Content unavailable')}` : ''}`)); item.append(label);
+    label.append(check, doc.createTextNode(`${new Date(row.timestampUtc).toLocaleString()} · ${row.path} · ${files?.formatBytes(row.length)||row.length+' '+translate('bytes')}${row.isAvailable === false ? ` · ${translate('Content unavailable')}` : ''}`)); item.append(label);
     if (services.labelVersion) {
      const field = element('input', null, { type: 'text', maxlength: '120', 'aria-label': translate('Version label') }); field.value = row.label || '';
      item.append(field, button('Save label', async () => { await services.labelVersion(row.id, field.value); await refresh(); }));
@@ -113,5 +125,5 @@ export function mountFileDetails(root, { services, translate = value => value, l
  versionTab.addEventListener('click', () => { tab = 'versions'; preview.textContent = ''; render(); void refresh(); });
  activityTab.addEventListener('click', () => { tab = 'activity'; preview.textContent = ''; render(); void refresh(); });
  more.addEventListener('click', () => void refresh(true)); render();
- return { setLanguage(value){language=value;versionTab.textContent=translate('Versions');activityTab.textContent=translate('Activity');more.textContent=translate('Load more activity');for(const {field,label,wrapper} of labelFields){field.label=translate(label);field.setAttribute('aria-label',translate(label));if(wrapper.firstChild?.nodeType===3)wrapper.firstChild.nodeValue=translate(label);}action.label=translate('Activity type');action.setAttribute('aria-label',translate('Activity type'));setControlLanguage(root,language);}, get busy(){return busy;}, selectEntry(value,{resetFilters=false}={}) { if(resetFilters){for(const key of Object.keys(filters))filters[key]='';for(const {field} of labelFields)field.value='';action.value='';tab='versions';}generation++; versionSearch.cancel(); entry = value; chosen.clear(); versions = []; visibleVersions = []; activity = []; cursor = null; preview.textContent = ''; render(); return refresh(); }, refresh, destroy() { destroyed = true; generation++; versionSearch.dispose(); selectSearch?.(); root.replaceChildren(); } };
+ return {setFiles(entries,{locked}={}){pickList?.update(entries,{locked,selected:entry?.id||entry?.entryId||''});},setLanguage(value){language=value;pickList?.refresh();versionTab.textContent=translate('Versions');activityTab.textContent=translate('Activity');more.textContent=translate('Load more activity');for(const {field,label,wrapper} of labelFields){field.label=translate(label);field.setAttribute('aria-label',translate(label));if(wrapper.firstChild?.nodeType===3)wrapper.firstChild.nodeValue=translate(label);}action.label=translate('Activity type');action.setAttribute('aria-label',translate('Activity type'));setControlLanguage(root,language);render();}, get busy(){return busy;}, selectEntry(value,{resetFilters=false}={}) { if(resetFilters){for(const key of Object.keys(filters))filters[key]='';for(const {field} of labelFields)field.value='';action.value='';tab='versions';}generation++; versionSearch.cancel(); entry = value; chosen.clear(); versions = []; visibleVersions = []; activity = []; cursor = null; preview.textContent = ''; render(); return refresh(); }, refresh, destroy() { destroyed = true; generation++; versionSearch.dispose(); selectSearch?.(); root.replaceChildren(); } };
 }

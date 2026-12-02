@@ -39,15 +39,36 @@ try{
  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1410,820));
  await page.locator('.workspace-dock-controls').waitFor({state:'visible'});
  await page.waitForFunction(()=>{
-  const onboarding=document.querySelector('#view-onboarding');
-  if(onboarding&&!onboarding.hidden){const skip=[...onboarding.querySelectorAll('md-text-button')].find(button=>/Skip setup/.test(button.textContent));if(skip)skip.click();return false;}
-  return window.drive&&typeof window.drive.status==='function';
+  const sidebar=document.querySelector('mfe-navigation-rail');
+  const dock=document.querySelector('.workspace-dock-controls');
+  return window.drive&&typeof window.drive.status==='function'&&sidebar?.nodes&&dock?.querySelector('select');
  },null,{timeout:30000});
- const rail=page.locator('mfe-navigation-rail');
- if(!await page.locator('#view-drive').isVisible()){
-  await rail.locator('[data-destination="drive"]').first().click();
+ // The first navigation row can be a tree disclosure on an empty profile.
+ // Call the production workspace navigation entry point, which does not change
+ // files or the preload bridge, and handle the initial asynchronous guide.
+ async function openDriveView(){
+  for(let i=0;i<16;i++){
+   const state=await page.evaluate(()=>{
+    const onboarding=document.querySelector('#view-onboarding');
+    if(onboarding&&!onboarding.hidden){
+     const skip=[...onboarding.querySelectorAll('md-text-button')].find(button=>/Skip setup/.test(button.textContent));
+     if(skip&&!skip.disabled)skip.click();
+     return 'guide';
+    }
+    if(!document.getElementById('view-drive')?.hidden)return 'drive';
+    document.querySelector('mfe-workspace-shell')?.activate?.('drive');
+    return 'opening';
+   });
+   if(state==='drive'){
+    await page.waitForTimeout(220);
+    if(await page.locator('#view-drive').isVisible()&&!await page.locator('#view-onboarding').isVisible())return;
+   }
+   await page.waitForTimeout(350);
+  }
+  const {active,guide}=await page.evaluate(()=>({active:document.querySelector('#page-intro')?.dataset.page,guide:!document.getElementById('view-onboarding')?.hidden}));
+  throw new Error('The public workspace did not settle on the drive view (destination '+String(active||'unknown')+', onboarding '+guide+').');
  }
- await page.locator('#view-drive').waitFor({state:'visible'});
+ await openDriveView();
  assert.equal(await page.evaluate(async()=>Boolean((await window.drive.status()).locked)),true);
  assert.equal(await page.locator('#file-list tr').count(),0);
  const host=page.locator('mfe-main-workspace');

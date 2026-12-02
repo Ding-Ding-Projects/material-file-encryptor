@@ -5,6 +5,8 @@ export const LIVING_COPY = Object.freeze({
   'Until you remove them for good.': '直到你永久移除佢哋。',
   'Size held': '佔用空間',
   'Oldest': '最早刪除',
+  'Unlock a drive to view its files.': '解鎖磁碟先可以查看佢嘅檔案。',
+  'No files in the current listing.': '目前清單冇檔案。',
   'Deleted entry': '已刪除項目',
   'Emptying the Bin asks twice and clears this list. Saved versions stay in History.': '清空資源回收筒需要兩重確認，只會清除呢個清單。已儲存嘅版本會留喺歷史記錄。',
   'Version timeline': '版本時間線',
