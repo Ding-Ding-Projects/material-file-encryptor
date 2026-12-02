@@ -324,6 +324,8 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     for (const view of host.querySelectorAll(':scope > .view, :scope > .home-view')) {
       const panel = owners.get(view);
       if (panel) {
+        // A page that sits before the dock in the document paints under the dock panels, so it moves after the dock.
+        if (dockRoot.compareDocumentPosition(view) & win.Node.DOCUMENT_POSITION_PRECEDING) dockRoot.after(view);
         const look = inline(view);
         if (look.positionAnchor !== anchorName(panel.id)) look.positionAnchor = anchorName(panel.id);
         look.zIndex = layerOf(panel.group);

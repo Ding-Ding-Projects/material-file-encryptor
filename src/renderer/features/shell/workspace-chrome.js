@@ -1,4 +1,5 @@
 import {openContextMenu} from '../../../shared/surface/overlay.js';
+import {splitFilePath, shortWhen} from './file-row-text.js';
 import {announceDrive,driveAvatar} from '../living-vault/identity.js';
 import {emptyScene} from '../living-vault/scenes.js';
 import {createDriveSearch} from './drive-search.js';
@@ -454,9 +455,12 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     const file = snapshot.selected;
     const name = $('inspector-name'), meta = $('inspector-meta');
     if (!name) return;
-    name.textContent = file ? relativeName(file, '') : t('Select a file to see its details.');
+    // As on the board: the file's own name as the title, its folder, size, short time and availability beneath.
+    const shown = file ? splitFilePath(relativeName(file, '')) : null;
+    name.textContent = file ? shown.name : t('Select a file to see its details.');
+    name.title = file ? relativeName(file, '') : '';
     const sizeText = file && Number.isFinite(file.size) ? hooks.formatBytes(file.size) : '';
-    meta.textContent = file ? [sizeText, formatDate(file.modified), t(file.offline ? 'On this PC' : 'Online only')].filter(Boolean).join(' · ') : '';
+    meta.textContent = file ? [shown.folder, sizeText, shortWhen(file.modified, {language: getLanguage()}) || formatDate(file.modified), t(file.offline ? 'On this PC' : 'Online only')].filter(Boolean).join(' · ') : '';
     const partsSection = $('inspector-parts-section'), grid = $('inspector-parts'), label = $('inspector-parts-label');
     const shape = partMapShape(file?.partCount);
     partsSection.hidden = shape.count === 0;

@@ -191,6 +191,22 @@ test('the dock follows the tab model and every page stays the same element', {sk
   await close();
 });
 
+test('Home paints above the dock panel that owns it, not under it', {skip}, async () => {
+  const {page, errors, close} = await open();
+  await page.waitForSelector('#workspace-dock .dv-tab[data-dock-tab="drive"]');
+  await page.locator('mfe-navigation-rail md-text-button[data-destination="home"]').click();
+  await page.waitForTimeout(500);
+  const hit = await page.evaluate(() => {
+    const view = document.getElementById('view-home'), box = view.getBoundingClientRect();
+    const top = document.elementFromPoint(box.x + box.width / 2, box.y + Math.min(box.height / 2, 120));
+    return {inside: view.contains(top), afterDock: Boolean(document.getElementById('workspace-dock').compareDocumentPosition(view) & Node.DOCUMENT_POSITION_FOLLOWING)};
+  });
+  assert.ok(hit.afterDock, 'Home follows the dock in the document');
+  assert.ok(hit.inside, 'the point in the middle of Home belongs to Home');
+  assert.deepEqual(errors, []);
+  await close();
+});
+
 test('the layout is saved, restored after a reload, reset with undo, and a broken one is set aside', {skip}, async () => {
   const {page, close} = await open();
   await page.waitForSelector('#workspace-dock .dv-tab[data-dock-tab="history"]');

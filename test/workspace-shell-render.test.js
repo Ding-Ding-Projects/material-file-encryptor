@@ -25,7 +25,8 @@ test('drive tabs show every session, mark the active one and switch the selected
 
 test('the folder tree scopes the table and the breadcrumb, and sorting reorders the rows', {skip}, async () => {
   const {page, close} = await open();
-  const names = () => page.locator('#file-list tr .file-name span:last-child').allTextContents();
+  // A row shows the file's own name with its folder on a second line; joined back, they give the relative name.
+  const names = () => page.locator('#file-list tr .file-name').evaluateAll(cells => cells.map(cell => [cell.querySelector('.file-name-folder')?.textContent, cell.querySelector('.file-name-main')?.textContent].filter(Boolean).join('/')));
   assert.equal((await names()).length, 9);
   await page.locator('.tree-row[data-path="Contracts"]').click();
   await page.waitForTimeout(300);

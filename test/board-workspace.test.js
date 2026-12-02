@@ -168,3 +168,12 @@ test('Home claims its main action for the page header', () => {
   assert.match(home, /doc\.dispatchEvent\(new Event\('mfe:header-action'\)\)/);
   assert.match(read('src/renderer/features/shell/index.js'), /id:'view-home',class:'home-view'/);
 });
+
+test('Files search is a pill without an inner outline, and Details keeps the board look when the dock holds it', () => {
+  const css = fs.readFileSync(new URL('../src/renderer/features/living-vault/living-vault.css', import.meta.url), 'utf8');
+  assert.match(css, /#drive-content \.path-bar mfe-search\{[^}]*--md-outlined-text-field-outline-width:0px/);
+  assert.match(css, /\.dock-details #inspector\{margin:0;border:0;border-radius:28px/);
+  assert.match(css, /inspector-actions>\.inspector-action:first-child:not\(\[disabled\]\)/, 'Open is the filled main action');
+  const chrome = fs.readFileSync(new URL('../src/renderer/features/shell/workspace-chrome.js', import.meta.url), 'utf8');
+  assert.match(chrome, /name\.textContent = file \? shown\.name/, 'Details names the file, its folder goes beneath');
+});
