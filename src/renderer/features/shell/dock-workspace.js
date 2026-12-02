@@ -78,7 +78,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
   const quietly = run => { syncing += 1; try { return run(); } finally { syncing -= 1; } };
   const isNarrow = () => root.hasAttribute('data-max839');
   const inspector = () => doc.getElementById('inspector');
-  let inspectorHome = null;
+  let inspectorHome = null, listPane = null, listHome = null;
 
   /* ---------- messages ---------- */
   function say(message, {sticky = false, action} = {}) {
@@ -356,19 +356,31 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     else if (!docked && pane.parentElement === detailsHost && inspectorHome) { if (inspectorHome.next?.parentNode === inspectorHome.parent) inspectorHome.parent.insertBefore(pane, inspectorHome.next); else inspectorHome.parent.append(pane); }
     if (!docked && root.dataset.dockDetails !== 'closed') root.dataset.dockDetails = 'closed';
     if (docked && root.dataset.dockDetails !== 'open') root.dataset.dockDetails = 'open';
-    if (!panel) { detailsHost.hidden = true; return; }
+    if (!panel) { detailsHost.hidden = true; placeListDetails(false); return; }
     const group = panel.group, open = driveOpen();
+    // A locked drive has no file details, so its drive details (name, state, folders) take the Details panel instead.
+    const locked = placeListDetails(docked && !open && driveShown());
+    detailsHost.dataset.locked = String(locked);
     // Details belong to the open drive. Alone in a docked group they step aside with it, so nothing stands empty.
     if (onlyDetails(group) && group.api.location.type === 'grid' && !api.hasMaximizedGroup() && !dragging) {
-      const wanted = docked && open;
+      const wanted = docked && (open || locked);
       if (group.api.isVisible !== wanted) quietly(() => group.api.setVisible(wanted));
     }
     const shown = docked && shownPanel(panel);
     detailsHost.hidden = !shown;
     detailsHost.dataset.empty = String(!open);
-    detailsNote.hidden = open; detailsNote.textContent = t('Open a drive to see the details of its files.', '開啟磁碟先可以睇檔案嘅詳細資料。');
+    detailsNote.hidden = open || locked; detailsNote.textContent = t('Open a drive to see the details of its files.', '開啟磁碟先可以睇檔案嘅詳細資料。');
     detailsHost.style.positionAnchor = anchorName(DETAILS_PANEL);
     if (shown) { detailsHost.style.zIndex = layerOf(group); detailsHost.classList.toggle('dock-view-floating', isFloating(group)); }
+  }
+  function driveShown() { const drive = doc.getElementById('view-drive'); return Boolean(drive && !drive.hidden); }
+  /** Moves the drive list's details into the Details panel while wanted, and back to the drive page otherwise. */
+  function placeListDetails(wanted) {
+    if (!listPane?.isConnected) listPane = doc.querySelector('#view-drive .drive-list-details') || (listPane?.parentElement === detailsHost ? listPane : null);
+    if (!listPane) return false;
+    if (wanted && listPane.parentElement !== detailsHost) { listHome = {parent: listPane.parentElement, next: listPane.nextSibling}; detailsHost.append(listPane); }
+    else if (!wanted && listPane.parentElement === detailsHost && listHome) { if (listHome.next?.parentNode === listHome.parent) listHome.parent.insertBefore(listPane, listHome.next); else listHome.parent.append(listPane); }
+    return wanted;
   }
   function openDetailsSheet() { if (driveOpen() || viewFor('drive')) { if (!driveOpen()) activate('drive'); const toggle = doc.getElementById('inspector-toggle'); if (!inspector()?.hasAttribute('data-open')) toggle?.click(); } }
   function toggleDetails() {
@@ -771,6 +783,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     dialogs.destroy();
     const pane = inspector();
     if (pane?.parentElement === detailsHost && inspectorHome) { if (inspectorHome.next?.parentNode === inspectorHome.parent) inspectorHome.parent.insertBefore(pane, inspectorHome.next); else inspectorHome.parent.append(pane); }
+    placeListDetails(false);
     try { md?.dispose(); } catch { /* the dock is going away either way */ }
     for (const item of [dockRoot, zones, detailsHost, snack, tools]) item.remove();
     for (const view of host.querySelectorAll(':scope > .dock-view')) { view.classList.remove('dock-view', 'dock-view-floating'); inline(view).positionAnchor = ''; inline(view).zIndex = ''; }

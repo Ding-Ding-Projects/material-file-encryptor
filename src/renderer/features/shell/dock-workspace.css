@@ -162,3 +162,6 @@ mfe-main-workspace[data-dock-pick] .dock-zone{cursor:pointer}
 @media (prefers-reduced-motion:reduce){#workspace-dock *,.dock-zones,.dock-zones *,.dock-snack,.dock-row,.dock-mini rect,.dock-tool,.dock-chip,.dock-chip .dock-icon,mfe-main-workspace[data-docked]>*{animation:none!important;transition:none!important}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#workspace-dock *,.dock-zones,.dock-zones *,.dock-snack,.dock-row,.dock-mini rect,.dock-tool,.dock-chip,.dock-chip .dock-icon){animation:none!important;transition:none!important}
 @media (forced-colors:active){#workspace-dock .dv-groupview,.dock-zone,.dock-snack{border:1px solid CanvasText}.dock-zone[data-hot=true]{background:Highlight;color:HighlightText}}
+/* A locked drive shows its drive details in the panel; the file details step aside until it is unlocked. */
+.dock-details[data-locked=true]>#inspector{display:none}
+.dock-details>.drive-list-details{box-sizing:border-box;height:100%;overflow:auto;margin:0;padding:14px 20px;border:0;border-radius:28px;background:var(--m3-surface-container)}

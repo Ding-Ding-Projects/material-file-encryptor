@@ -71,6 +71,8 @@ export const cantonese = {
 "Encrypted data unavailable":"加密資料暫時不可用",
 "No matching entries.":"搵唔到符合項目。",
 "Unlock a drive to view its history and recycle bin.":"解鎖磁碟先可以睇版本記錄同回收筒。",
+"This drive is locked":"呢個磁碟已鎖定",
+"Enter the drive password to see its files. Nothing readable is kept on this PC while it is locked.":"輸入磁碟密碼就睇到入面嘅檔案。鎖定期間，呢部電腦唔會保留任何睇得明嘅內容。",
 "Loading…":"載入中…",
 "History is unavailable.":"版本記錄暫時不可用。",
 "Enter 1 to 36500 days.":"請輸入 1 至 36500 日。",
