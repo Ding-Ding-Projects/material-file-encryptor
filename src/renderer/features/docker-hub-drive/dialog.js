@@ -10,7 +10,7 @@ import { HUB_DRIVE_COPY } from './copy.js';
 import { renderDriveArt } from '../../../shared/drive-art.js';
 import './picker.js';
 import { withKeyIcon } from '../../icons.js';
-import { runCreateFlow, runOpenFlow, validateNewDrive, validateOpenDrive, suggestedRepository, errorKey, normalizeDriveName, formatBytes, formatTime, fill, CREATE_STEPS, OPEN_STEPS, RESTORE_PHASES, restoreView, formatCount, formatDuration } from './model.js';
+import { runCreateFlow, runOpenFlow, validateNewDrive, validateOpenDrive, suggestedRepository, errorKey, unlockFailure, normalizeDriveName, formatBytes, formatTime, fill, CREATE_STEPS, OPEN_STEPS, RESTORE_PHASES, restoreView, formatCount, formatDuration } from './model.js';
 
 const PHASE_KEYS = Object.freeze({ reading: 'phaseReading', downloading: 'phaseDownloading', checking: 'phaseChecking', writing: 'phaseWriting' });
 const KIND_KEYS = Object.freeze({ parts: 'kindParts', commits: 'kindCommits', activity: 'kindActivity', description: 'kindDescription' });
@@ -392,16 +392,16 @@ export class HubDriveDialog extends SurfaceElement {
   }
   stage_unlock() {
     const out = [element('p', { class: 'ok', text: this.t('restoredVerified') }), ...this.credentialFields(), element('div', { class: 'grid' }, [this.letterField()])];
-    if (this.unlockError) out.push(element('p', { class: 'error', role: 'alert', text: this.t(this.unlockError) }));
+    if (this.unlockError) out.push(element('p', { class: 'error', role: 'alert', text: this.t(this.unlockError, { reason: this.unlockReason || '' }) }));
     out.push(this.actions([this.button(this.t('unlockAndMount'), () => void this.unlock(), { filled: true })]));
     return out;
   }
   async unlock() {
     if (validateOpenDrive(this.draft).length) { this.unlockError = 'validationPassword'; this.render(); return; }
-    this.running = true; this.unlockError = ''; this.linkError = '';
+    this.running = true; this.unlockError = ''; this.unlockReason = ''; this.linkError = '';
     const result = await runOpenFlow({ api: this.api, draft: this.draft, resume: this.openState });
     this.running = false;
-    if (!result.ok) { this.unlockError = result.failedStep === 'unlock' ? 'unlockFailed' : errorKey(result.error); this.render(); return; }
+    if (!result.ok) { const failure = result.failedStep === 'unlock' || result.failedStep === 'session' ? unlockFailure(result.error) : { key: errorKey(result.error), reason: '' }; this.unlockError = failure.key; this.unlockReason = failure.reason; this.render(); return; }
     // The drive is unlocked and mounted either way; a link problem is shown on the mounted screen, never as a
     // password error on the unlock screen.
     this.linkError = result.linked === false ? 'linkedLater' : '';

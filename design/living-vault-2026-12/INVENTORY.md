@@ -2,7 +2,7 @@
 
 Taken from the source on 1 December 2026: the `mountFeature(` list in `src/renderer/app.js`, the navigation groups in `src/renderer/features/shell/navigation.js`, the feature folders under `src/renderer/features`, the shared surfaces under `src/shared/surface`, the main-process dialog wording, and the browser extension. A board is a design, not shipped behaviour. "Stage" means a value of the board's stage Tweak.
 
-Totals: 121 entries, 119 with a board, 2 without (reasons at the end). 50 boards on 10 pages.
+Totals: 128 entries, 126 with a board, 2 without (reasons at the end). 51 boards on 10 pages.
 
 ## Navigation destinations
 
@@ -41,6 +41,13 @@ Totals: 121 entries, 119 with a board, 2 without (reasons at the end). 50 boards
 | New tab catalog | `Search` (new tab catalog) |
 | Notification centre | `Search` (notifications) |
 | Workspace tabs and tab groups manager | `Search` (tab groups) |
+| Page tabs of a drive in a tab strip, pin, lock, overflow | `DockWorkspace` (default) |
+| Split panes and the lines between them | `DockWorkspace` (split) |
+| Dragging a tab, five drop targets, keyboard pick up and place | `DockWorkspace` (dragging) |
+| Floating and maximised groups | `DockWorkspace` (floating; maximise on every wide stage) |
+| Saved layouts, Reset layout, undo | `DockWorkspace` (layouts) |
+| Narrow window: one group and the tab switcher sheet | `DockWorkspace` (phone; every stage under 600 px of room) |
+| Tab menu with shortcuts, named coloured groups, tab search with regex, New tab | `DockWorkspace` (every stage), `Search` (tab groups, new tab catalog) |
 | Regex builder: Create, Analyze, Debug, Replace, Split, Grep, Use, Flavors, Library | `RegexBuilder` |
 | Row context menu with filter and Customize | `FileDetails` (row menu) |
 | Bulk actions bar | `FileDetails` (bulk actions), `Offline`, `RecycleBin` |
