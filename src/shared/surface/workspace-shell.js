@@ -10,7 +10,7 @@ export class WorkspaceShell extends SurfaceElement {
   configure({model,language,labels,onActivate,onContext,onQuit,getCommands,onCommandError}){Object.assign(this,{model,language,labels,onActivate,onContext,onQuit,getCommands,onCommandError});this.render();}
   render(){
     const offset=this.tabsHost?.scrollLeft||0;
-    this.style(`.bar{display:flex;align-items:center;gap:2px;min-width:0}.tabs{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}md-tabs{min-width:max-content}md-primary-tab{max-width:240px} .tab-name{display:block;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}md-text-button{flex:none;min-width:40px}md-icon-button{flex:none}md-icon-button[hidden]{display:none}.tabs[data-empty]{min-height:48px}`);
+    this.style(`.bar{display:flex;align-items:center;gap:2px;min-width:0}.tabs{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}md-tabs{min-width:max-content}md-primary-tab{max-width:240px} .tab-name{display:block;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}md-text-button{flex:none;min-width:40px}md-icon-button{flex:none}md-icon-button[hidden]{display:none}.tabs[data-empty]{min-height:48px}:host([data-docked]) .bar{display:none}`);
     if(!this.model)return;
     this.selected??=new Set();
     this.tabsHost=element('div',{class:'tabs'});
@@ -22,7 +22,7 @@ export class WorkspaceShell extends SurfaceElement {
     this.tabsHost.addEventListener('scroll',()=>this.updateOverflow());
     this.catalog=element('mfe-new-tab-catalog');this.catalog.language=this.language;
     this.shadowRoot.append(element('div',{class:'bar'},[this.homeButton,this.previous,this.tabsHost,this.next,this.newButton]),this.manager,this.catalog);
-    this.renderTabs();this.tabsHost.scrollLeft=offset;
+    this.renderTabs();this.tabsHost.scrollLeft=offset;this.toggleAttribute('data-docked',Boolean(this.dock));
     this.resizeObserver?.disconnect();if(typeof ResizeObserver!=='undefined'){this.resizeObserver=new ResizeObserver(()=>this.updateOverflow());this.resizeObserver.observe(this.tabsHost);}
   }
   disconnectedCallback(){this.resizeObserver?.disconnect();}
@@ -41,6 +41,8 @@ export class WorkspaceShell extends SurfaceElement {
     const rows=all?[...new Set([...open.keys(),...state.closedTabs.map(tab=>tab.id),...(this.labels?.keys()||[])])].map(id=>open.get(id)||state.closedTabs.find(tab=>tab.id===id)||{id,label:this.labels.get(id),group:'',pinned:false}):state.tabs;
     return rows.map(tab=>({...tab,closed:!open.has(tab.id),text:this.label(tab)}));
   }
+  /** Opens the page closed last again, as a tab. */
+  restoreTab(){const id=this.model.restoreTab();if(!id)return false;if(this.dock)this.model.addToStrip([id]);return this.activate(id);}
   activateView(tab){this.pendingFocusId=tab.id;return this.activate(tab.id);}
   scrollTabs(direction){this.tabsHost.scrollBy({left:direction*Math.max(120,this.tabsHost.clientWidth*.75),behavior:'auto'});this.updateOverflow();}
   updateOverflow(){if(!this.tabsHost)return;const max=this.tabsHost.scrollWidth-this.tabsHost.clientWidth,overflowing=max>1;if(this.previous){this.previous.disabled=this.tabsHost.scrollLeft<=1;this.previous.hidden=!overflowing;}if(this.next){this.next.disabled=this.tabsHost.scrollLeft>=max-1;this.next.hidden=!overflowing;}}
@@ -72,7 +74,7 @@ export class WorkspaceShell extends SurfaceElement {
     return opened;
   }
   managementItems(state){return [
-      {label:text('Restore closed tab','還原已關閉分頁'),disabled:!state.closedTabs.length,run:()=>{const id=this.model.restoreTab();if(id)this.activate(id);}},
+      {label:text('Restore closed tab','還原已關閉分頁'),disabled:!state.closedTabs.length,run:()=>this.restoreTab()},
       {label:text('Manage groups','管理群組'),run:()=>this.manager.open()},
       {label:text('Close selected tabs','關閉所選分頁'),disabled:!this.selected.size,run:()=>{this.model.closeTabs([...this.selected]);this.selected.clear();this.onActivate?.(this.model.getState().activeTabId);this.render();}},
       ...state.groups.map(group=>({label:text(`${group.collapsed?'Expand':'Collapse'} group: ${group.label}`,`${group.collapsed?'展開':'收合'}群組：${group.label}`),run:()=>{this.model.collapseGroup(group.id,!group.collapsed);this.renderTabs();}})),
@@ -80,6 +82,8 @@ export class WorkspaceShell extends SurfaceElement {
   ];}
   renderTabs(){
     if(!this.model||!this.tabsHost)return;
+    // The docked workspace draws the tabs when it is there; this strip then stays empty.
+    if(this.dock){this.dock.sync();return;}
     const state=this.model.getState(),offset=this.tabsHost.scrollLeft;
     const tabs=element('md-tabs',{'aria-label':this.t('Open workspace tabs','已開啟工作區分頁')});
     // Only pages the person opened as tabs appear here. Pages are reached from the navigation tree.
@@ -109,7 +113,7 @@ export class WorkspaceShell extends SurfaceElement {
   openTabMenu(tab,anchor,event){this.onContext?.({anchor,event,target:tab,language:this.language,items:[
     {label:tab.pinned?text('Unpin tab','取消固定分頁'):text('Pin tab','固定分頁'),run:()=>{this.model.pinTab(tab.id,!tab.pinned);this.render();}},
     {label:text('Close tab','關閉分頁'),disabled:tab.pinned,run:()=>{this.model.removeFromStrip?.(tab.id);this.render();}},
-    {label:text('Restore closed tab','還原已關閉分頁'),shortcut:'Control+Shift+t',disabled:!this.model.getState().closedTabs.length,run:()=>{const id=this.model.restoreTab();if(id)this.activate(id);}},
+    {label:text('Restore closed tab','還原已關閉分頁'),shortcut:'Control+Shift+t',disabled:!this.model.getState().closedTabs.length,run:()=>this.restoreTab()},
     {label:text('Select or deselect tab','選取或取消選取分頁'),run:()=>{if(this.selected.has(tab.id))this.selected.delete(tab.id);else this.selected.add(tab.id);this.renderTabs();}},
     {label:text('Move tab left','將分頁向左移'),run:()=>{this.model.moveTab(tab.id,this.model.getState().tabs.findIndex(t=>t.id===tab.id)-1);this.render();}},
     {label:text('Move tab right','將分頁向右移'),run:()=>{this.model.moveTab(tab.id,this.model.getState().tabs.findIndex(t=>t.id===tab.id)+1);this.render();}},
