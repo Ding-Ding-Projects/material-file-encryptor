@@ -101,6 +101,8 @@ export const SHELL_COPY = Object.freeze({
   'Select a drive to see its details.': '揀選一個磁碟就會見到佢嘅詳情。',
   'New drive on this PC': '喺呢部電腦新增磁碟',
   'Encrypted folder on this computer.': '喺呢部電腦嘅加密資料夾。',
+  'New drive with Cheap LFS': '新增 Cheap LFS 磁碟',
+  'Encrypted folder here, backed up to GitHub releases.': '加密資料夾喺本機，備份去 GitHub releases。',
   'New Docker Hub drive': '新增 Docker Hub 磁碟',
   'No folder to choose; backed up to Docker Hub.': '唔使揀資料夾，會備份到 Docker Hub。',
   'Open drive from Docker Hub': '從 Docker Hub 開啟磁碟',

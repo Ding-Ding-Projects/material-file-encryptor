@@ -1,4 +1,11 @@
 export const ACCESS_COPY = Object.freeze({
+ 'What a profile protects':'本機設定檔保護啲乜',
+ 'Pages you lock':'你鎖咗嘅頁面',
+ 'Settings, tools or a whole drive tab':'設定、工具或者成個磁碟分頁',
+ 'Saved one-time codes':'已儲存嘅一次性驗證碼',
+ 'The authenticator list':'驗證器清單',
+ 'Support tickets':'支援單',
+ 'Kept on this PC':'只存放喺呢部電腦',
  ...{
   "Atomic protected-record updates are unavailable.": "無法使用受保護記錄嘅原子更新。",
   "Access history recovery intent is invalid.": "存取歷史復原意圖無效。",
