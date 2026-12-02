@@ -220,8 +220,10 @@ test('wiring never throws, passes drive details, and a backup celebrates only wh
 
 test('the app fires moments only after the real result is known, and keeps the plain effects', () => {
   const app = read('src/renderer/app.js');
-  assert.match(app, /if \(result\?\.ok\) \{ const created=dialogMode === 'create'; closeVaultDialog\(\); if\(unlocking\)\{if\(!moments\.unlock\(\)\)unlockMotion\.play\('success'\);\}else if\(created\)moments\.create\(\); \}/);
-  assert.match(app, /else if \(result && unlocking\) \{ if\(!moments\.unlockRefused\(\)\)unlockMotion\.play\('failure'\); \}/);
+  assert.match(app, /const played = result.ok \? moments.unlock\(\) : moments.unlockRefused\(\)/);
+  assert.match(app, /if \(!played && dialogFallback\) unlockMotion\.play\(result\.ok \? 'success' : 'failure'\)/);
+  assert.match(app, /if \(unlocking\) playUnlockOutcome\(result, true\)/);
+  assert.match(app, /async function unlockInline[\s\S]*?await run\('Mounting drive…',\(\) => api\.unlock\(options\)[\s\S]*?playUnlockOutcome\(result\)/);
   assert.match(app, /const result=await run\('Locking drive…',\(\) => api\.lock\(\),'Drive locked\.'\); if\(result\?\.ok\)moments\.lock\(\)/);
   assert.match(app, /if\(removed\?\.ok\)moments\.remove\(\)/);
   assert.match(app, /if\(result\?\.ok\)\{if\(moment\)moments\[moment\]\(\);recycledSelection\.clear\(\)/);

@@ -22,7 +22,8 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 try{
  app=await electron.launch({executablePath:exe,args:['--desktop-check','--verification-profile='+profile],timeout:60000});
  const page=await app.firstWindow({timeout:30000});
- page.setDefaultTimeout(14000);
+ page.setDefaultTimeout(24000);
+ await page.waitForURL(url=>url.protocol==='file:'&&url.pathname.endsWith('/src/renderer/index.html'),{waitUntil:'domcontentloaded',timeout:45000});
  page.on('pageerror',error=>errors.push(error.name));
  const identity=await app.evaluate(({app,BrowserWindow})=>{
    const io=process.getBuiltinModule('fs'),paths=process.getBuiltinModule('path');
@@ -33,14 +34,20 @@ try{
  assert.equal(identity.packaged,true);assert.equal(identity.asar,'app.asar');assert.equal(identity.source,commit);
  assert.equal(path.resolve(identity.userData).toLowerCase(),path.resolve(profile).toLowerCase());
  assert.deepEqual([identity.sandbox,identity.isolation,identity.node],[true,true,false]);
- await page.evaluate(()=>{
-   // These onboarding-only settings are written only into the checked owned profile.
-   localStorage.setItem('mfe.startup.completed.v1','1');
-   localStorage.setItem('mfe.onboarding.v1',JSON.stringify({version:1,status:'skipped',step:'welcome',done:[],skipped:[],choices:{},updatedAt:1}));
- });
- await page.reload({waitUntil:'domcontentloaded'});
+ // Wait for the UI in its original document. Reloading app.asar's file URL
+ // can abort the initial load and is not necessary to dismiss the setup guide.
  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1410,820));
  await page.locator('.workspace-dock-controls').waitFor({state:'visible'});
+ await page.waitForFunction(()=>{
+  const onboarding=document.querySelector('#view-onboarding');
+  if(onboarding&&!onboarding.hidden){const skip=[...onboarding.querySelectorAll('md-text-button')].find(button=>/Skip setup/.test(button.textContent));if(skip)skip.click();return false;}
+  return window.drive&&typeof window.drive.status==='function';
+ },null,{timeout:30000});
+ const rail=page.locator('mfe-navigation-rail');
+ if(!await page.locator('#view-drive').isVisible()){
+  await rail.locator('[data-destination="drive"]').first().click();
+ }
+ await page.locator('#view-drive').waitFor({state:'visible'});
  assert.equal(await page.evaluate(async()=>Boolean((await window.drive.status()).locked)),true);
  assert.equal(await page.locator('#file-list tr').count(),0);
  const host=page.locator('mfe-main-workspace');
@@ -51,6 +58,13 @@ try{
   captures.push({file,sha256:sha(bytes),action,viewport:await page.evaluate(()=>({width:innerWidth,height:innerHeight}))});
  };
  await page.locator('.workspace-dock-controls select').selectOption('help');
+ await page.locator('.workspace-dock-controls [data-mode="single"]').focus();
+ await page.keyboard.press('Alt+Shift+k');
+ const guide=page.locator('.workspace-placement-dialog');
+ await guide.waitFor({state:'visible'});
+ await capture('workspace-keyboard-placement-packaged','Open the placement chooser through its workspace keyboard shortcut.');
+ await page.keyboard.press('Escape');
+ await guide.waitFor({state:'hidden'});
  await page.locator('[data-mode="right"]').click();
  await help.waitFor({state:'visible'});
  await page.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector('mfe-main-workspace')).getPropertyValue('--workspace-dock-reserve-x'))>0);

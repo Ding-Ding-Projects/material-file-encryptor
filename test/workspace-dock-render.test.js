@@ -87,6 +87,15 @@ test('three live panes tile without overlap and retain their arrangement through
  const overlap=(a,b)=>Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>2&&Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>2;
  for(let i=0;i<box.length;i++)for(let j=i+1;j<box.length;j++)assert.equal(overlap(box[i],box[j]),false,JSON.stringify(box));
  assert.equal(await page.locator('#view-help').evaluate(e=>e.inert),true);
+ const helpSizer=host.getByRole('separator',{name:'Pane size: How it works'});
+ const helpWidth=(await page.locator('#view-help').boundingBox()).width;
+ await helpSizer.press('ArrowRight');
+ assert.ok((await page.locator('#view-help').boundingBox()).width>helpWidth);
+ const sizer=await helpSizer.boundingBox();
+ await page.mouse.move(sizer.x+sizer.width/2,sizer.y+sizer.height/2);
+ const old=Number(await helpSizer.getAttribute('aria-valuenow'));
+ await page.mouse.down();await page.mouse.move(sizer.x-40,sizer.y+sizer.height/2,{steps:5});await page.mouse.up();
+ assert.ok(Number(await helpSizer.getAttribute('aria-valuenow'))>old);
  const tools=host.locator('.workspace-dock-secondary-tools:not(.workspace-dock-additional-tools)');
  await tools.getByRole('button',{name:'Maximize'}).click();
  assert.equal((await paneIds()).length,2);
@@ -102,5 +111,51 @@ test('three live panes tile without overlap and retain their arrangement through
  await page.locator('#view-history').waitFor({state:'visible'});
  await page.evaluate(()=>window.pushState({locked:true,mounted:false,files:[]}));
  await page.locator('#view-history').waitFor({state:'hidden'});
+ assert.deepEqual(errors,[]);
+});
+
+test('place tabs from a keyboard chooser or edge drop and cancel without mutating the layout',async t=>{
+ const executablePath=process.env.MFE_TEST_BROWSER_EXECUTABLE;
+ const browser=executablePath?await (await import('playwright')).chromium.launch({executablePath}):await launchBrowser();
+ if(!browser){t.skip('no Chromium-family browser could be launched');return;}
+ const server=await startShellServer();t.after(async()=>{await browser.close();await server.close();});
+ const {page,errors,close}=await openShellPage({browser,origin:server.origin,width:1600,height:900});
+ t.after(close);page.setDefaultTimeout(8000);
+ const controls=page.locator('.workspace-dock-controls');
+ const host=page.locator('mfe-main-workspace');
+ const dialog=page.locator('.workspace-placement-dialog');
+ const seen=page.locator('.workspace-placement-preview');
+ await controls.locator('select').selectOption('help');
+ await controls.locator('[data-mode="single"]').focus();
+ await page.keyboard.press('Alt+Shift+k');
+ await dialog.waitFor({state:'visible'});
+ await page.keyboard.press('Escape');
+ await dialog.waitFor({state:'hidden'});
+ assert.equal(await host.getAttribute('data-workspace-dock'),null);
+ assert.equal(await controls.locator('[data-mode="single"]').evaluate(e=>e===document.activeElement),true);
+ await page.keyboard.press('Alt+Shift+k');
+ await dialog.waitFor({state:'visible'});
+ await page.keyboard.press('ArrowLeft');
+ assert.equal(await dialog.locator('[data-position="left"]').evaluate(e=>e===document.activeElement),true);
+ await page.keyboard.press('Enter');
+ await page.locator('#view-help').waitFor({state:'visible'});
+ assert.equal(await host.getAttribute('data-workspace-dock'),'left');
+ await page.evaluate(()=>{
+  const shell=document.querySelector('mfe-workspace-shell');
+  shell.model.addToStrip(['settings']);shell.renderTabs();
+ });
+ const tab=page.locator('mfe-workspace-shell [data-tab-id="settings"]');
+ await tab.waitFor({state:'visible'});
+ const transfer=await page.evaluateHandle(()=>new DataTransfer());
+ await tab.dispatchEvent('dragstart',{dataTransfer:transfer});
+ await seen.waitFor({state:'visible'});
+ const target=seen.locator('[data-position="right"]');
+ await target.dispatchEvent('dragover',{dataTransfer:transfer});
+ assert.equal(await seen.getAttribute('data-position'),'right');
+ await target.dispatchEvent('drop',{dataTransfer:transfer});
+ await seen.waitFor({state:'hidden'});
+ await page.locator('#view-settings').waitFor({state:'visible'});
+ assert.equal(await host.getAttribute('data-workspace-dock'),'right');
+ assert.equal(await page.locator('#view-help').isVisible(),true);
  assert.deepEqual(errors,[]);
 });

@@ -1,5 +1,6 @@
 import {element,localized,text} from '../../../shared/surface/registry.js';
 import {renderDriveArt} from '../../../shared/drive-art.js';
+import {icon} from '../../icons.js';
 
 /**
  * One visible header for every page: what this place is, and one line saying what it is for. Pages used to carry
@@ -7,6 +8,7 @@ import {renderDriveArt} from '../../../shared/drive-art.js';
  * where they were. The header is the page's level-one heading; the pages' own level-one headings step aside.
  */
 export const PAGE_PURPOSE=Object.freeze({
+  onboarding:[['Setup guide','設定指南'],['First run and setup, one step at a time.','首次使用同設定，一步一步完成。']],
   home:[['Home','首頁'],['Your drives, what needs attention and what changed lately.','你嘅磁碟、要處理嘅事同最近嘅變動。']],
   drive:[['Drives','磁碟'],['Open a drive and work with its files.','開啟磁碟，處理入面嘅檔案。']],
   offline:[['Available offline','可離線使用'],['Files kept on this PC so they open without the storage folder.','留喺呢部電腦嘅檔案，冇儲存資料夾都開得到。']],
@@ -26,12 +28,40 @@ export const PAGE_PURPOSE=Object.freeze({
 });
 
 export function createPageIntro({doc=globalThis.document}={}){
-  // The open drive's picture sits behind the title; without an open drive the band stays plain.
+  // The open drive's picture sits behind the title; the Drive page also has a clear identity badge.
   const band=element('div',{class:'page-intro-art','aria-hidden':'true'}),drift=()=>element('div',{class:'page-intro-drift','aria-hidden':'true'});
-  const showArt=()=>{const key=doc.documentElement?.dataset?.driveArt;band.replaceChildren(...(key?[renderDriveArt(doc,key)]:[]));};
-  doc.addEventListener?.('mfe:drive-identity',showArt);
+  const avatar=element('span',{class:'page-intro-drive-avatar',hidden:true,'aria-hidden':'true'});
   const title=element('h1',{class:'page-intro-title'}),purpose=element('p',{class:'page-intro-purpose'}),slot=element('div',{class:'page-intro-action'});
-  const root=element('header',{id:'page-intro',class:'page-intro'},[drift(),drift(),band,title,purpose,slot]);
+  const addLabel=element('span');
+  const add=element('md-filled-button',{class:'page-intro-add-files',hidden:true,onclick:()=>{
+    const source=doc.getElementById?.('import-button');
+    if(current==='drive'&&drive?.canAdd&&source&&!source.disabled)source.click();
+  }},[icon('upload'),addLabel]);
+  add.firstElementChild.slot='icon';
+  const root=element('header',{id:'page-intro',class:'page-intro'},[drift(),drift(),band,avatar,title,purpose,slot,add]);
+  let drive=null,language='en',artKey='',paintedArt=null,paintedIcon=null;
+  const paintDrive=()=>{
+    const visible=current==='drive'&&drive!==null;
+    avatar.hidden=!visible;add.hidden=!visible||drive.locked;add.disabled=!visible||!drive.canAdd;
+    root.toggleAttribute('data-drive-identity',visible);
+    root.toggleAttribute('data-drive-locked',visible&&drive.locked);
+    if(!visible){
+      if(current==='drive'){title.textContent=localized(text(...PAGE_PURPOSE.drive[0]),language);purpose.textContent=localized(text(...PAGE_PURPOSE.drive[1]),language);}
+      return;
+    }
+    if(paintedArt!==artKey||paintedIcon!==drive.icon){
+      paintedArt=artKey;paintedIcon=drive.icon;
+      const picture=drive.icon?element('img',{src:drive.icon,alt:''}):artKey?renderDriveArt(doc,artKey):icon('drive');
+      avatar.replaceChildren(picture);
+    }
+    title.textContent=drive.name||localized(text('Drives','磁碟'),language);
+    purpose.textContent=localized(drive.locked?text('Locked. Unlock it to see what is inside.','已鎖定。解鎖先睇到入面嘅檔案。'):text('Files you can open, add to and organise.','可以開啟、加入同整理檔案。'),language);
+    addLabel.textContent=localized(text('Add files','加入檔案'),language);
+  };
+  const showArt=()=>{artKey=doc.documentElement?.dataset?.driveArt||'';band.replaceChildren(...(artKey?[renderDriveArt(doc,artKey)]:[]));paintDrive();};
+  const showDrive=event=>{drive=event.detail;paintDrive();};
+  doc.addEventListener?.('mfe:drive-identity',showArt);
+  doc.addEventListener?.('mfe:drive-band',showDrive);
   // A page may offer its one main action to the header: the control carries data-header-action and is moved here while
   // the page is open (never copied), then handed back. Only one control is claimed per page.
   let current='',moved=null;
@@ -43,11 +73,11 @@ export function createPageIntro({doc=globalThis.document}={}){
   doc.addEventListener?.('mfe:header-action',claim);
   slot.hidden=true;
   showArt();
-  return{root,destroy(){doc.removeEventListener?.('mfe:drive-identity',showArt);doc.removeEventListener?.('mfe:header-action',claim);release();root.remove();},
+  return{root,destroy(){doc.removeEventListener?.('mfe:drive-identity',showArt);doc.removeEventListener?.('mfe:drive-band',showDrive);doc.removeEventListener?.('mfe:header-action',claim);release();root.remove();},
     /** Unknown pages still get their own name; a purpose line is never made up for them. */
-    show(id,label,language){const entry=PAGE_PURPOSE[id];
+    show(id,label,nextLanguage){language=nextLanguage;const entry=PAGE_PURPOSE[id];
       title.textContent=localized(entry?text(...entry[0]):label||text('Workspace','工作區'),language);
       purpose.textContent=entry?localized(text(...entry[1]),language):'';purpose.hidden=!entry;
-      current=id;claim();
+      current=id;claim();paintDrive();
       if(root.dataset.page!==id){root.dataset.page=id;root.classList.remove('is-entering');void root.offsetWidth;root.classList.add('is-entering');}}};
 }

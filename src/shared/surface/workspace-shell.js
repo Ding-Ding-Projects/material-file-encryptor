@@ -121,7 +121,7 @@ export class WorkspaceShell extends SurfaceElement {
     {label:text('Close tab','關閉分頁'),disabled:tab.pinned,run:()=>{this.model.removeFromStrip?.(tab.id);this.render();}},
     {label:text('Restore closed tab','還原已關閉分頁'),shortcut:'Control+Shift+t',disabled:!this.model.getState().closedTabs.length,run:()=>{const id=this.model.restoreTab();if(id)this.activate(id);}},
     {label:text('Select or deselect tab','選取或取消選取分頁'),run:()=>{if(this.selected.has(tab.id))this.selected.delete(tab.id);else this.selected.add(tab.id);this.renderTabs();}},
-    ...(this.dock?[{label:text('Open in right pane','喺右邊窗格開啟'),run:()=>this.dock.selectFromTab(tab.id,'right')},{label:text('Open in lower pane','喺下方窗格開啟'),run:()=>this.dock.selectFromTab(tab.id,'down')},{label:text('Open in floating pane','喺浮動窗格開啟'),run:()=>this.dock.selectFromTab(tab.id,'float')}]:[]),
+    ...(this.dock?.canPlaceTab(tab.id)?[{label:text('Choose pane position','揀窗格位置'),shortcut:'Alt+Shift+K',run:()=>this.dock.showPlacement(tab.id,anchor)},{label:text('Open in right pane','喺右邊窗格開啟'),run:()=>this.dock.selectFromTab(tab.id,'right')},{label:text('Open in lower pane','喺下方窗格開啟'),run:()=>this.dock.selectFromTab(tab.id,'down')},{label:text('Open in floating pane','喺浮動窗格開啟'),run:()=>this.dock.selectFromTab(tab.id,'float')}]:[]),
     {label:text('Move tab left','將分頁向左移'),run:()=>{this.model.moveTab(tab.id,this.model.getState().tabs.findIndex(t=>t.id===tab.id)-1);this.render();}},
     {label:text('Move tab right','將分頁向右移'),run:()=>{this.model.moveTab(tab.id,this.model.getState().tabs.findIndex(t=>t.id===tab.id)+1);this.render();}},
     {label:text('Close other unpinned tabs','關閉其他未固定分頁'),run:()=>{this.model.closeOtherTabs(tab.id);this.onActivate?.(this.model.getState().activeTabId);this.render();}},

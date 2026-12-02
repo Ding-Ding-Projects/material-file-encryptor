@@ -1,0 +1,79 @@
+/* Recycle Bin uses the shared shell but has its own archive workspace. */
+#view-recycle{container:recycle-board / inline-size;--recycle-panel:var(--m3-surface-container);--recycle-row:var(--m3-surface-low,var(--surface));--recycle-chip:var(--m3-surface-highest,var(--container-high));--recycle-green:var(--m3-on-primary-container);--recycle-accent:var(--m3-primary-container)}
+#view-recycle .recycle-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,.43fr);align-items:start;gap:16px;padding-block:4px 16px}
+#view-recycle .recycle-card{min-width:0;padding:16px;border-radius:28px;background:var(--recycle-panel);color:var(--m3-on-surface)}
+#view-recycle .recycle-side{display:grid;gap:12px;min-width:0}
+#view-recycle .recycle-summary-head{display:flex;gap:13px;align-items:center;margin-bottom:15px}
+#view-recycle .recycle-summary-head h2{font-size:1.075rem;line-height:1.22;margin:0 0 4px;font-weight:740}
+#view-recycle .recycle-summary-head p,#view-recycle .recycle-entry small{margin:0;font-size:.84rem;color:var(--m3-on-surface-variant);line-height:1.35}
+#view-recycle :is(.recycle-summary-symbol,.recycle-entry-icon){display:grid;place-items:center;flex:0 0 auto;width:42px;height:42px;border-radius:15px;background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+#view-recycle .recycle-entry-icon{width:34px;height:34px;border-radius:11px}
+#view-recycle .recycle-values{margin:0 0 14px}
+#view-recycle .recycle-values div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:8px;padding-block:6px;border-bottom:1px solid var(--m3-outline-variant)}
+#view-recycle .recycle-values dd{margin:0;justify-self:end;text-align:end;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#view-recycle .recycle-warning{display:flex;align-items:center;gap:10px;margin:0;padding:12px 14px;border-radius:16px;background:#fff0d0;color:#563200;font-size:.86rem;line-height:1.4}
+:root[data-theme=dark] #view-recycle .recycle-warning{background:#4b310b;color:#ffdfa3}
+#view-recycle .recycle-actions{display:flex;justify-content:end;margin-block:8px}
+#view-recycle .bulk-host{margin-block:7px}
+#view-recycle .recycle-table{overflow:auto;border:0;border-radius:20px;background:var(--recycle-row);padding:4px}
+#view-recycle .recycle-table table{min-width:0;width:100%;border-collapse:separate;border-spacing:0 3px}
+#view-recycle .recycle-table th{background:transparent;padding:8px;color:var(--m3-on-surface-variant);font-size:.77rem}
+#view-recycle .recycle-table :is(th,td){min-width:0;border:0;text-align:start}
+#view-recycle .recycle-entry td{padding:7px 8px;vertical-align:middle}
+#view-recycle .recycle-entry td:first-child{width:36px;border-radius:15px 0 0 15px}
+#view-recycle .recycle-entry td:last-child{border-radius:0 15px 15px 0}
+#view-recycle .recycle-entry:has(:checked,[checked]) td{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+#view-recycle .recycle-entry-label{white-space:normal}
+#view-recycle .recycle-entry-label > span:last-child{display:inline-flex;flex-direction:column;justify-content:center;vertical-align:middle;gap:3px;max-width:calc(100% - 44px);overflow-wrap:anywhere}
+#view-recycle .recycle-entry-label .recycle-entry-icon{display:inline-grid;vertical-align:middle;margin-inline-end:8px}
+#view-recycle .recycle-entry-label strong{font-size:.98rem;line-height:1.18}
+#view-recycle :is(.recycle-restore,#restore-recycled,.recycle-destructive){min-height:36px;padding:7px 14px;border:0;border-radius:22px;background:var(--recycle-chip);color:var(--m3-on-surface);font:inherit;font-weight:630;cursor:pointer}
+#view-recycle .recycle-destructive{background:var(--m3-error);color:var(--m3-on-error,#fff)}
+#view-recycle :is(.recycle-restore,#restore-recycled,.recycle-destructive):disabled{opacity:.55;cursor:default}
+#view-recycle :is(.recycle-restore,#restore-recycled,.recycle-destructive):focus-visible{outline:2px solid var(--m3-primary);outline-offset:3px}
+#view-recycle .recycle-row-actions{text-align:end;white-space:nowrap}
+#page-intro[data-page=recycle]{min-height:96px;margin:0 12px 10px;border-radius:32px;color:var(--m3-on-primary-container);background:var(--m3-primary-container)}
+#page-intro[data-page=recycle]::before,#page-intro[data-page=recycle]::after{content:"";position:absolute;z-index:-1;inset:-63% auto -43% 29%;width:38%;border-radius:38% 62% 53% 47%;background:color-mix(in srgb,var(--m3-primary-container) 62%,var(--m3-on-primary-container));opacity:.26;transform:rotate(12deg);pointer-events:none}
+#page-intro[data-page=recycle]::after{inset:-77% -25% -62% auto;width:62%;transform:rotate(-16deg);opacity:.2}
+#page-intro[data-page=recycle] :is(.page-intro-art,.page-intro-drift){display:none}
+#page-intro[data-page=recycle] .page-intro-title{font-size:clamp(1.9rem,3.2vw,2.8rem);font-weight:760;letter-spacing:-.035em}
+#page-intro[data-page=recycle] .page-intro-purpose{color:inherit}
+#page-intro[data-page=recycle] .page-intro-action{max-width:45%}
+.recycle-page-links{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.recycle-page-links button{border:0;border-radius:99px;min-height:34px;padding:4px 12px;font:inherit;font-size:.85rem;font-weight:650;background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);cursor:pointer}
+.recycle-page-links button[aria-current=page]{background:var(--m3-on-primary-container);color:var(--m3-primary-container);cursor:default}
+@media(max-width:600px){#page-intro[data-page=recycle]{min-height:80px;margin-inline:8px;border-radius:24px}#page-intro[data-page=recycle] .page-intro-action{max-width:none}#page-intro[data-page=recycle] .recycle-page-links{justify-content:start}}
+:root[data-theme=dark] #view-recycle .recycle-destructive{background:var(--m3-error-container);color:var(--m3-on-error-container)}
+@container recycle-board (max-width:770px){#view-recycle .recycle-layout{grid-template-columns:minmax(0,1fr)}}
+@container recycle-board (max-width:520px){
+ #view-recycle .recycle-card{padding:12px;border-radius:20px}
+ #view-recycle .recycle-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #view-recycle .recycle-table tbody{display:block}
+ #view-recycle .recycle-table tbody tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:4px;border:0;border-radius:16px;padding:5px}
+ #view-recycle .recycle-entry td{display:block;padding:3px;white-space:normal;width:auto}
+ #view-recycle .recycle-entry td:nth-child(3){grid-column:2;font-size:.8rem;color:var(--m3-on-surface-variant)}
+ #view-recycle .recycle-entry td:last-child{grid-row:1/3;grid-column:3}
+ #view-recycle .recycle-entry-label > span:last-child{max-width:100%}
+ #view-recycle .recycle-entry-label .recycle-entry-icon{display:none}
+}
+@media(forced-colors:active){
+ #view-recycle :is(.recycle-card,.recycle-warning,.recycle-table,.recycle-restore,#restore-recycled,.recycle-destructive){border:1px solid CanvasText}
+}
+
+#view-recycle .recycle-restore{--md-filled-tonal-button-container-color:var(--recycle-chip);--md-filled-tonal-button-label-text-color:var(--m3-on-surface);--md-filled-tonal-button-container-shape:999px}
+#view-recycle #empty-recycle{--md-outlined-button-label-text-color:var(--m3-on-error);--md-outlined-button-outline-color:transparent;--md-outlined-button-container-shape:999px}
+:root[data-theme=dark] #view-recycle #empty-recycle{--md-outlined-button-label-text-color:var(--m3-on-error-container)}
+#page-intro[data-page=recycle] ~ .workspace-dock-controls:has([data-mode=single][aria-pressed=true]){display:none}
+#view-recycle .recycle-table th:nth-child(1){width:48px}
+#view-recycle .recycle-table th:nth-child(2){width:auto}
+#view-recycle .recycle-table th:nth-child(3){width:92px}
+#view-recycle .recycle-table th:nth-child(4){width:108px}
+#view-recycle .recycle-table tbody .recycle-entry:hover td{background:var(--m3-surface-high)}
+#view-recycle .recycle-table tbody .recycle-entry:has(:checked,[checked]):hover td{background:var(--m3-secondary-container)}
+#view-recycle .recycle-entries>mfe-data-table{margin-top:6px}
+#view-recycle .recycle-card > .bulk-host .bulk-bar{gap:6px;margin:5px 0}
+#view-recycle .bulk-bar > md-filled-tonal-button{--md-filled-tonal-button-container-height:34px;--md-filled-tonal-button-container-color:var(--recycle-chip);--md-filled-tonal-button-label-text-size:.79rem}
+#view-recycle .bulk-host #restore-recycled{margin-inline-start:auto}
+#view-recycle .bulk-host .bulk-status{display:block;font-size:.77rem;margin:4px 0 7px}
+#view-recycle #recycle-search-host{--md-outlined-text-field-container-shape:999px;--md-outlined-text-field-outline-color:var(--m3-outline-variant)}
+#view-recycle .recycle-entries{padding-block-start:12px}

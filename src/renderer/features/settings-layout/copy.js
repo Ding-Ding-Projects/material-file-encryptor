@@ -1,5 +1,6 @@
 /** Cantonese wording for the Settings layout. English source strings are the keys. */
 export const SETTINGS_LAYOUT_COPY = Object.freeze({
+  'Settings categories': '設定分類',
   'Backup': '備份',
   'Folders': '資料夾',
   'Updates': '更新',

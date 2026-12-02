@@ -6,7 +6,6 @@ import {STEPS} from './model.js';
 const STEP_NAMES = Object.freeze({welcome: 'Welcome', look: 'Look and language', requirements: 'Requirements', drive: 'Your drive', browser: 'Pair a browser', done: 'Finish'});
 const STEP_CHIPS = Object.freeze({welcome: 'Welcome', look: 'Look and language', requirements: 'Requirements', drive: 'Your drive', browser: 'Browser', done: 'Finish'});
 const ONBOARDING_BUTTON_ICONS = Object.freeze({check: 'refresh', install: 'download', 'create-drive': 'add', 'unlock-drive': 'lock_open', back: 'back', 'skip-step': 'next', finish: 'check', next: 'next', 'save-close': 'save', 'skip-setup': 'close', restart: 'restore'});
-const STEP_ICONS = Object.freeze({welcome: 'info', look: 'palette', requirements: 'check', drive: 'drive', browser: 'link', done: 'check'});
 const STATE_LABELS = Object.freeze({current: 'Current', done: 'Done', skipped: 'Skipped', pending: 'Not started'});
 
 /**
@@ -170,34 +169,34 @@ export function mountOnboarding(host, {session, translate = value => value, subs
     root.setAttribute('aria-label', t('Setup guide: first run and setup'));
 
     const header = make('header', {class: 'onboarding-header'});
-    header.append(make('p', {class: 'eyebrow', text: t('Setup guide')}));
-    const title = make('h2', {id: 'onboarding-title', tabindex: '-1', text: t(STEP_NAMES[stepId])});
-    header.append(title);
+    const title = make('h2', {id: 'onboarding-title', tabindex: '-1', text: t(stepId === 'welcome' ? 'Welcome to Material File Encryptor' : STEP_NAMES[stepId])});
     const progress = control('progress', {}, [], doc);
-    progress.max = 1; progress.value = index / (total - 1);
+    progress.max = 1; progress.value = (index + 1) / total;
     progress.setAttribute('aria-label', t('Setup progress'));
-    header.append(progress, make('p', {class: 'onboarding-count', text: fill('Step {n} of {total}', {n: index + 1, total})}));
+    header.append(make('p', {class: 'onboarding-count', text: fill('Step {n} of {total}', {n: index + 1, total})}), progress, title);
     const chips = make('ol', {class: 'onboarding-steps', 'aria-label': t('Setup steps')});
-    for (const step of session.steps()) {
-      const chip = withIcon(control('button', {text: t(STEP_CHIPS[step.id]), class: 'onboarding-step-chip'}, [], doc), STEP_ICONS[step.id] || 'check');
+    for (const [number,step] of session.steps().entries()) {
+      const chip = control('button', {class: 'onboarding-step-chip'}, [
+        make('span',{slot:'icon',class:'onboarding-step-number','aria-hidden':'true',text:String(number+1)}),
+        make('span',{text:t(STEP_CHIPS[step.id])})
+      ],doc);
       chip.setAttribute('aria-label', `${t(STEP_CHIPS[step.id])}: ${t(STATE_LABELS[step.state])}`);
       if (step.state === 'current') chip.setAttribute('aria-current', 'step');
       chip.dataset ||= {};
       chip.dataset.state = step.state;
       chip.disabled = !step.reachable || Boolean(session.busy);
       listen(chip, 'click', () => { session.goTo(step.id); });
-      chips.append(make('li', {}, [chip]));
+      chips.append(make('li', step.state==='current'?{'aria-current':'step'}:{}, [chip]));
     }
-    header.append(chips);
-    root.append(header);
-
     const panel = make('div', {class: 'onboarding-panel', dataset: {direction, step: stepId}});
-    builders[stepId](panel);
+    const content=make('div',{class:'onboarding-step-content'});
+    panel.append(header,content);
+    builders[stepId](content);
     panel.append(busyNote());
-    root.append(panel);
+    root.append(chips,panel);
 
-    root.append(make('p', {class: 'onboarding-persistence', role: 'status', text: session.loadState === 'invalid' ? t('Saved progress was not usable, so the guide started again.') : session.persistence === 'saved' ? t('Your progress is saved on this device.') : t('Progress cannot be saved on this device, so it is lost when the app closes.')}));
-    root.append(make('p', {class: 'onboarding-help', text: t('Alt+Left goes back and Alt+Right goes forward.')}));
+    panel.append(make('p', {class: 'onboarding-persistence', role: 'status', text: session.loadState === 'invalid' ? t('Saved progress was not usable, so the guide started again.') : session.persistence === 'saved' ? t('Your progress is saved on this device.') : t('Progress cannot be saved on this device, so it is lost when the app closes.')}));
+    panel.append(make('p', {class: 'onboarding-help', text: t('Alt+Left goes back and Alt+Right goes forward.')}));
 
     const footer = make('footer', {class: 'onboarding-actions'});
     footer.append(button('back', 'Back', 'outlined', () => { session.back(); }, {disabled: !session.canGoBack()}));
@@ -207,7 +206,7 @@ export function mountOnboarding(host, {session, translate = value => value, subs
     footer.append(button('save-close', 'Save and close', '', () => { session.saveAndClose(); }));
     footer.append(button('skip-setup', 'Skip setup', '', () => { session.dismiss(); }, {hidden: stepId === 'done'}));
     footer.append(button('restart', 'Start over', '', () => { session.restart(); direction = 'none'; }, {hidden: stepId !== 'done'}));
-    root.append(footer);
+    panel.append(footer);
 
     if (lastStep !== stepId) { title.focus?.(); }
     else if (focusKey) { const again = findByKey(root, focusKey); again?.focus?.(); }

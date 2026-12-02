@@ -51,7 +51,7 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
   const scope = {folder: '', availability: 'all', sort: {key: 'name', direction: 'asc'}};
   const expanded = new Set();
   let snapshot = {state: null, files: [], selected: null, busy: false, hasMore: false};
-  let treeSignature = '', versionsToken = 0, backupToken = 0, backupKey = '', backupText = '';
+  let previousDriveBand, treeSignature = '', versionsToken = 0, backupToken = 0, backupKey = '', backupText = '';
   let treeSection = null, treeHost = null, treeTitle = null;
   let autoBackupStatus = null, disposed = false;
   const disposers = [];
@@ -73,6 +73,14 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     if (!tabsHost) return;
     const {state} = snapshot;
     const sessions = state?.sessions?.length ? state.sessions : state ? [{sessionId: state.sessionId, driveName: state.driveName, driveLetter: state.driveLetter, locked: state.locked, mounted: state.mounted}] : [];
+    const active = sessions.find(session => session.sessionId === state?.sessionId);
+    const appearance = active ? hooks.driveAppearance?.(active.sessionId) : null;
+    const driveBand = active && state ? {
+      name: active.driveName || state.driveName || '',
+      locked: state.locked !== false,
+      canAdd: state.locked === false && !snapshot.busy && !$('import-button')?.disabled,
+      icon: appearance?.icon || ''
+    } : null;
     const signature = JSON.stringify([state?.sessionId, getLanguage(), hooks.appearanceVersion?.() ?? 0, sessions.map(s => [s.sessionId, s.driveName, s.driveLetter, s.locked, s.mounted, Boolean(s.operation), Boolean(s.recoveryRequired)])]);
     if (tabsHost.dataset.signature !== signature) {
       tabsHost.dataset.signature = signature;
@@ -103,6 +111,11 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
       renderTreeDrives(sessions);
       announceDrive(doc, sessions.find(session => session.sessionId === state?.sessionId) || null);
       renderSwitcher(sessions);
+    }
+    if (Boolean(previousDriveBand) !== Boolean(driveBand) || driveBand && Object.keys(driveBand).some(key => driveBand[key] !== previousDriveBand[key])) {
+      previousDriveBand = driveBand;
+      const DriveBandEvent = doc.defaultView?.CustomEvent;
+      if (DriveBandEvent) doc.dispatchEvent(new DriveBandEvent('mfe:drive-band', {detail: driveBand}));
     }
     const remove = $('drive-tab-remove');
     const removeSource = $('remove-vault-session');

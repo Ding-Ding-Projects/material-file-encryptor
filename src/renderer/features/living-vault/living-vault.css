@@ -130,3 +130,18 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 #empty-files .empty-scene{margin-inline:auto}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .hub-btn{transition:none}
 @media (prefers-reduced-motion:reduce){.hub-btn{transition:none!important}}
+
+/* Main artboard. Keep a drive's distinct colour and graphic, with its name and action above the file table. */
+.page-intro-drive-avatar[hidden],.page-intro-add-files[hidden]{display:none}
+.page-intro[data-drive-identity]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:16px;align-content:center;min-height:112px;background:color-mix(in oklch,var(--lv-ground) 48%,var(--m3-surface-low))}
+.page-intro[data-drive-identity] .page-intro-art{width:min(52%,530px);opacity:.62}
+.page-intro[data-drive-identity] .page-intro-title{grid-area:1/2;align-self:end;overflow-wrap:anywhere;max-width:none}
+.page-intro[data-drive-identity] .page-intro-purpose{grid-area:2/2;align-self:start;overflow-wrap:anywhere;max-width:none}
+.page-intro-drive-avatar{grid-area:1/1/3;align-self:center;display:grid;place-items:center;width:64px;height:64px;border-radius:22px;overflow:hidden;background:var(--lv-ground)}
+.page-intro-drive-avatar>svg,.page-intro-drive-avatar>img{width:100%;height:100%;object-fit:cover}
+.page-intro[data-drive-locked] .page-intro-drive-avatar{filter:saturate(.35)}
+.page-intro-add-files{grid-area:1/3/3;align-self:center;min-height:48px;--md-filled-button-container-height:48px;--md-filled-button-container-shape:24px;white-space:nowrap}
+@media(max-height:620px){.page-intro[data-drive-identity]{min-height:84px}}
+:root[data-max560] .page-intro[data-drive-identity]{grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px}
+:root[data-max560] .page-intro-drive-avatar{width:48px;height:48px;border-radius:16px}
+:root[data-max560] .page-intro-add-files{grid-area:3/1/4/-1;justify-self:start;margin-top:6px}

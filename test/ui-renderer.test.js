@@ -448,3 +448,52 @@ test('Narrow design navigation is modal, focus-safe and uses effective width', {
   try{await browser?.close();}finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));try{await progress.flush();}finally{progress.dispose();}}
  }
 });
+
+test('Living Vault Settings uses one band search and exposes phone categories without page overflow', {timeout:60000}, async t => {
+ if(executable){try{await fs.access(executable);}catch{return t.skip('Set CHROMIUM_PATH to an installed Chromium executable.');}}
+ const progress=await caseProgress(performance.now(),t.signal);
+ const server=createServer(serveRendererFixture);
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ let browser;
+ try{
+  const url=`http://127.0.0.1:${server.address().port}/`;
+  browser=await openRendererBrowser(url,{runtime:{sourceCommit:process.env.MFE_TEST_SOURCE_COMMIT}});
+  const page=browser.page,errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.setViewportSize({width:1440,height:900});await fixture(page,progress);
+  await page.goto(url);
+  const skip=page.getByText('Skip setup',{exact:true});
+  await skip.waitFor();await skip.click();await skip.waitFor({state:'hidden'});
+  const rail=page.locator('mfe-navigation-rail');
+  await rail.locator('[data-destination="settings"]').click();
+  const searchSelector='mfe-search[scope="settings-settings-local-search"]';
+  const intro=page.locator('#page-intro[data-page=settings]');
+  const search=intro.locator(searchSelector);
+  await search.waitFor();
+  const original=await search.elementHandle();
+  assert.equal(await page.locator(searchSelector).count(),1);
+  const query=search.getByRole('textbox',{name:'Search settings',exact:true});
+  await query.fill('colour');
+  await page.locator('.settings-content[data-searching]').waitFor();
+  await query.fill('');
+  await page.locator('.settings-content[data-searching]').waitFor({state:'hidden'});
+  await rail.locator('[data-destination="home"]').click();
+  await page.locator('#view-settings .settings-search-fallback '+searchSelector).waitFor({state:'attached'});
+  await rail.locator('[data-destination="settings"]').click();
+  assert.equal(await search.evaluate((node,prior)=>node===prior,original),true);
+  await original.dispose();
+  await page.setViewportSize({width:390,height:820});
+  const categoryList=page.locator('#view-settings .settings-category-list');
+  await page.waitForFunction(()=>document.querySelector('#view-settings .settings-category-list')?.getAttribute('aria-orientation')==='horizontal');
+  const first=categoryList.locator('.settings-category').first(), second=categoryList.locator('.settings-category').nth(1);
+  await first.focus();await page.keyboard.press('ArrowRight');
+  assert.equal(await second.evaluate(activeWithin),true);
+  await page.keyboard.press('Enter');
+  assert.equal(await second.evaluate(el=>el.classList.contains('is-selected')),true);
+  assert.equal(await categoryList.evaluate(el=>el.scrollWidth>el.clientWidth),true,'only the rail scrolls horizontally');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  assert.deepEqual(errors,[]);
+ }finally{
+  try{await browser?.close();}finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));try{await progress.flush();}finally{progress.dispose();}}
+ }
+});

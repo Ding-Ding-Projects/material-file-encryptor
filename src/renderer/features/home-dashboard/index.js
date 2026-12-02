@@ -1,11 +1,13 @@
 import {localized, text} from '../../../shared/surface/registry.js';
 import {openContextMenu} from '../../../shared/surface/overlay.js';
 import {HOME_DASHBOARD_COPY as C} from './copy.js';
-import {withIcon} from '../../icons.js';
+import {icon, withIcon} from '../../icons.js';
 import {renderDriveArt} from '../../../shared/drive-art.js';
 import {driveIdentity} from '../living-vault/identity.js';
 import {emptyScene} from '../living-vault/scenes.js';
 import {openDriveFolderMenu} from '../shell/drive-folders.js';
+import {backupStage, wavePath} from '../storage-maintenance/backup-stage-model.js';
+import {formatBytes} from '../storage-maintenance/registry-progress.js';
 
 /**
  * Home as a status dashboard: a card with a picture and one action per drive, recent activity, what needs attention with
@@ -29,19 +31,97 @@ export function mountHomeDashboard(root, {hooks}) {
     const head = el('tr', {}, columns.map(column => el('th', {scope: 'col', text: L(column)})));
     return el('table', {class: 'home-table', 'aria-label': label}, [el('thead', {}, [head]), el('tbody', {}, rows)]);
   };
-  let lastSignature = '';
+  const svg = (tag, props = {}, children = []) => {
+    const node = doc.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(props)) node.setAttribute(name, value);
+    node.append(...children);
+    return node;
+  };
+  const path = (d, attrs = {}) => svg('path', {d, ...attrs});
+  const lobe = (x, y, r, lobes, amount) => Array.from({length: 73}, (_, i) => {
+    const angle = i * Math.PI / 36, radius = r * (1 + amount * Math.cos(lobes * angle));
+    return (i ? 'L' : 'M') + (x + radius * Math.cos(angle)).toFixed(1) + ' ' + (y + radius * Math.sin(angle)).toFixed(1);
+  }).join('') + 'Z';
+  const heart = (d, tone) => svg('svg', {viewBox: '0 0 56 56', class: 'home-attention-art', 'data-tone': tone, 'aria-hidden': 'true'}, [
+    path(lobe(28, 28, 23, tone === 'error' ? 4 : 8, .11), {class: 'shape'}),
+    path(d, {fill: 'none', stroke: 'currentColor', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'})
+  ]);
+  const travel = running => svg('svg', {viewBox: '0 0 620 150', class: 'home-backup-art', 'aria-hidden': 'true'}, [
+    path('M76 92Q310 -30 544 92', {fill: 'none', stroke: 'currentColor', 'stroke-opacity': '.4', 'stroke-width': 3, 'stroke-dasharray': '1 12', 'stroke-linecap': 'round'}),
+    svg('g', {class: 'home-backup-parts', opacity: running ? 1 : 0}, [
+      path('M184 46h19v19h-19z', {transform: 'rotate(27 193 55)'}),
+      path('M300 23l13 24h-26z', {transform: 'rotate(80 300 35)'}),
+      svg('circle', {cx: 420, cy: 55, r: 10})
+    ]),
+    path(lobe(71, 94, 40, 6, .08)), path(lobe(546, 96, 40, 9, .07)),
+    svg('g', {fill: 'none', stroke: 'var(--home-backup-bg)', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, [
+      path('M54 94l7-16h20l7 16M52 98a4 4 0 0 1 4-4h30a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H56a4 4 0 0 1-4-4zM60 102h8'),
+      path('M534 108a10 10 0 0 1-1-20 14 14 0 0 1 27-1 10 10 0 0 1-1 21zM546 106V92m0 0l-6 6m6-6l6 6')
+    ])
+  ]);
+  const renderBackup = () => {
+    const stage = backupStage(backup), running = stage.kind === 'running';
+    const percent = Number.isFinite(stage.percent) ? Math.max(0, Math.min(100, stage.percent)) : null;
+    const heading = running ? L('Backing up {drive}').replace('{drive}', stage.name) : L('Docker Hub backup');
+    const line = L(running ? 'Only encrypted parts leave this PC.' : !backup ? 'Open backup to view its status.' : 'No backup is running right now.');
+    const children = [
+      el('header', {class: 'home-backup-head'}, [
+        el('div', {}, [el('h2', {text: heading}), el('p', {text: line})]),
+        el('button', {class: 'home-backup-button', type: 'button', onclick: () => hooks.backupAll()}, [doc.createTextNode(L('View backup'))])
+      ]),
+      travel(running)
+    ];
+    if (running) {
+      const fill = el('div', {class: 'home-wave-fill'}, [
+        svg('svg', {viewBox: '0 0 1000 14', 'aria-hidden': 'true'}, [path(wavePath(1000, 5, 10))])
+      ]);
+      fill.style.width = (percent ?? 100) + '%';
+      children.push(el('div', {class: 'home-wave', role: 'progressbar', 'aria-label': L('Docker Hub backup'), 'aria-valuemin': '0', 'aria-valuemax': '100', ...(percent === null ? {} : {'aria-valuenow': percent})}, [fill]));
+      if (percent !== null) {
+        const count = ['parts', 'files'].includes(stage.unit) && Number.isFinite(stage.done) && Number.isFinite(stage.total) ? L(stage.unit === 'parts' ? '{done} of {total} parts' : '{done} of {total} files').replace('{done}', stage.done).replace('{total}', stage.total) + ' · ' : '';
+        children.push(el('p', {class: 'home-backup-progress', text: count + percent + '%'}));
+      }
+    }
+    return el('section', {class: 'home-backup', 'data-running': String(running), 'aria-label': L('Docker Hub backup')}, children);
+  };
+  let lastSignature = '', backup = null, timer = null, active = false, generation = 0;
+  async function readBackup(request) {
+    try {
+      const result = await hooks.backupStatus();
+      if (request !== generation || !active) return;
+      backup = result && Array.isArray(result.drives) ? result : null;
+    } catch {
+      if (request !== generation || !active) return;
+      backup = null;
+    }
+    const previous = view.querySelector('.home-backup');
+    if (previous && !previous.contains(doc.activeElement)) {
+      const next = renderBackup();
+      if (!previous.isEqualNode(next)) previous.replaceWith(next);
+    }
+    timer = setTimeout(() => void readBackup(request), 4000);
+  }
+  function setActive(next) {
+    if (active === next) return;
+    active = next;
+    clearTimeout(timer);
+    if (!next) { ++generation; backup = null; lastSignature = ''; }
+    else if (typeof hooks.backupStatus === 'function') void readBackup(++generation);
+  }
+
   function render({language: next = 'en', state = null, status = {}, recent = null} = {}) {
     // Table rows animate in, so the view is rebuilt only when what it shows has changed.
-    const signature = JSON.stringify([next, hooks.appearanceVersion?.() ?? 0, state?.sessionId, state?.offlineCount, (state?.sessions || []).map(session => [session.sessionId, session.driveName, session.driveLetter, session.locked, session.mounted, Boolean(session.recoveryRequired)]), state?.locked, state?.mounted, state?.driveName, status, recent]);
+    const signature = JSON.stringify([next, hooks.appearanceVersion?.() ?? 0, state?.sessionId, state?.offlineCount, (state?.sessions || []).map(session => [session.sessionId, session.driveName, session.driveLetter, session.locked, session.mounted, Boolean(session.recoveryRequired), session.usedBytes, session.capacityBytes]), state?.locked, state?.mounted, state?.driveName, status, recent]);
     if (signature === lastSignature) return;
     lastSignature = signature;
     language = next;
     const sessions = state?.sessions?.length ? state.sessions : state ? [{sessionId: state.sessionId, driveName: state.driveName, driveLetter: state.driveLetter, locked: state.locked, mounted: state.mounted}] : [];
-    const unlocked = sessions.filter(session => !session.locked).length;
-    const toolbar = el('div', {class: 'v2-toolbar', role: 'toolbar', 'aria-label': L('Home commands')}, [
-      withIcon(el('md-filled-button', {id: 'home-new-menu', type: 'button', 'aria-haspopup': 'menu', onclick: event => newMenu(event.currentTarget, event)}, [el('span', {text: L('New')}), el('span', {class: 'caret', 'aria-hidden': 'true', text: '▾'})]), 'add'),
-      withIcon(el('md-text-button', {id: 'home-backup-all', type: 'button', onclick: () => hooks.backupAll()}, [el('span', {text: L('Back up drives')})]), 'cloud_upload'),
-      withIcon(el('md-text-button', {id: 'home-open-history', type: 'button', onclick: () => hooks.openView('history')}, [el('span', {text: L('Open history')})]), 'history')
+    const title = el('header', {class: 'home-hero'}, [
+      svg('svg', {viewBox: '0 0 900 140', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true'}, [
+        path(lobe(690, 40, 120, 5, .16)), path(lobe(250, 130, 110, 7, .12))
+      ]),
+      el('div', {}, [el('h1', {text: L('All drives')}), el('p', {text: L('What is open, what is running and what needs you.')})]),
+      ...(sessions.length ? [withIcon(el('md-filled-button', {id: 'home-backup-all', type: 'button', onclick: () => hooks.backupAll()}, [el('span', {text: L('Back up drives')})]), 'cloud_upload')] : [])
     ]);
     if (!sessions.length) {
       const choices = el('div', {class: 'home-empty'}, [
@@ -53,7 +133,7 @@ export function mountHomeDashboard(root, {hooks}) {
           withIcon(el('md-outlined-button', {type: 'button', onclick: () => hooks.openHubDrive()}, [el('span', {text: L('Open drive from Docker Hub')})]), 'download')
         ])
       ]);
-      view.replaceChildren(toolbar, el('div', {class: 'home-columns'}, [choices]));
+      view.replaceChildren(title, choices);
       return;
     }
     const driveCards = sessions.map((session, index) => {
@@ -64,15 +144,25 @@ export function mountHomeDashboard(root, {hooks}) {
       const appearance = hooks.driveAppearance?.(session.sessionId);
       let picture = null;
       if (appearance?.banner) { picture = el('img', {alt: ''}); picture.src = appearance.banner; }
-      const banner = el('div', {class: 'home-drive-banner', 'aria-hidden': 'true'}, [picture || renderDriveArt(doc, driveIdentity(session))]);
+      const measured = !session.locked && Number.isFinite(session.usedBytes) && Number.isFinite(session.capacityBytes) && session.usedBytes >= 0 && session.capacityBytes > 0;
+      const used = measured ? Math.min(100, Math.round(session.usedBytes / session.capacityBytes * 100)) : null;
+      const ring = svg('svg', {viewBox: '0 0 76 76', class: 'home-capacity-ring', 'aria-hidden': 'true'}, [
+        svg('circle', {cx: '38', cy: '38', r: '29', class: 'base'}),
+        ...(measured ? [svg('circle', {cx: '38', cy: '38', r: '29', class: 'value', pathLength: '100', 'stroke-dasharray': used + ' 100', transform: 'rotate(-90 38 38)'})] : []),
+        svg('text', {x: '38', y: '44', 'text-anchor': 'middle'}, [doc.createTextNode(measured ? used + '%' : '?')])
+      ]);
+      const banner = el('div', {class: 'home-drive-banner', 'aria-hidden': 'true'}, [picture || renderDriveArt(doc, driveIdentity(session)), ring]);
       const action = withIcon(el(session.locked ? 'md-filled-button' : 'md-filled-tonal-button', {type: 'button', class: 'row-action', onclick: () => hooks.openDrive(session.sessionId)}, [el('span', {text: L(session.locked ? 'Unlock' : 'Open')})]), session.locked ? 'lock_open' : 'open');
-      const body = [el('h3', {class: 'home-drive-name'}, [el('strong', {text: letter ? `${letter} ` : ''}), doc.createTextNode(name)]), el('p', {class: 'home-drive-state', text: stateText})];
+      const body = [el('div', {class: 'home-drive-heading'}, [el('h2', {class: 'home-drive-name'}, [doc.createTextNode((letter ? letter + ' ' : '') + name)]), el('span', {class: 'home-drive-state', text: stateText})])];
+      const activeStorage = active && !session.locked ? status.storage : null;
+      if (activeStorage?.text) body.push(el('p', {class: 'home-drive-offline', text: localized(activeStorage.text, language)}));
+      body.push(el('p', {class: 'home-drive-offline', text: measured ? L('{used} of {capacity} used').replace('{used}', formatBytes(session.usedBytes)).replace('{capacity}', formatBytes(session.capacityBytes)) : L(session.locked ? 'Storage size is hidden while locked.' : 'Storage capacity is not reported.')}));
       if (active && !session.locked) body.push(el('p', {class: 'home-drive-offline', text: `${L('Available offline')}: ${Number(state?.offlineCount ?? 0) || 0}`}));
-      const folders = hooks.openFolder ? withIcon(el('md-outlined-button', {type: 'button', class: 'home-drive-folders', 'aria-haspopup': 'menu', 'aria-label': `${L('Open a drive folder')}: ${letter} ${name}`, onclick: event => openDriveFolderMenu({anchor: event.currentTarget, event, language, sessionId: session.sessionId, open: hooks.openFolder})}, [el('span', {text: L('Folders')}), el('span', {class: 'caret', 'aria-hidden': 'true', text: '▾'})]), 'folder') : null;
+      const folders = hooks.openFolder ? el('md-icon-button', {type: 'button', class: 'home-drive-folders', 'aria-haspopup': 'menu', title: L('Folders'), 'aria-label': `${L('Open a drive folder')}: ${letter} ${name}`, onclick: event => openDriveFolderMenu({anchor: event.currentTarget, event, language, sessionId: session.sessionId, open: hooks.openFolder})}, [icon('folder')]) : null;
       body.push(el('div', {class: 'home-drive-actions'}, [action, ...(folders ? [folders] : [])]));
       return el('li', {class: 'home-drive-card', 'data-state': session.recoveryRequired ? 'recovery' : session.locked ? 'locked' : session.mounted ? 'mounted' : 'unlocked'}, [banner, el('div', {class: 'home-drive-body'}, body)]);
     });
-    const drives = el('section', {class: 'home-drives', 'aria-label': L('Drives')}, [el('header', {class: 'home-drives-head'}, [el('h2', {text: L('Drives')}), el('span', {text: `${sessions.length} · ${L('{count} unlocked').replaceAll('{count}', String(unlocked))}`})]), el('ul', {class: 'home-drive-cards'}, driveCards)]);
+    const drives = el('section', {class: 'home-drives', 'aria-label': L('Drives')}, [el('ul', {class: 'home-drive-cards', 'data-card-count': Math.min(sessions.length, 3)}, driveCards)]);
     const activityRows = (recent || []).slice(0, 12).map(row => {
       const when = row.time ? new Date(row.time) : null;
       const whenText = when && Number.isFinite(when.getTime()) ? when.toLocaleString(language === 'yue' ? 'zh-HK' : 'en', {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
@@ -83,8 +173,17 @@ export function mountHomeDashboard(root, {hooks}) {
       activityRows.length ? table(['When', 'Event', 'Detail'], activityRows, L('Recent activity')) : el('div', {class: 'home-scene-row'}, [emptyScene(doc, 'history'), el('p', {text: recent === null ? L('Loading recent activity…') : L('No recent activity on this PC yet.')})])
     ]);
     const attention = Object.entries(status).filter(([, row]) => row?.tone === 'warn' || row?.tone === 'error');
-    const attentionList = el('ul', {class: 'home-attention'}, attention.map(([id, row]) => el('li', {}, [el('span', {class: 'attention-text', text: localized(row.text, language)}), withIcon(el('md-text-button', {type: 'button', onclick: () => hooks.openView(id === 'storage' ? 'storage' : 'drive')}, [el('span', {text: L('Fix')})]), 'settings')])));
-    const needs = panel(L('Needs attention'), attention.length ? [el('span', {class: 'count', text: String(attention.length)})] : [], [attention.length ? attentionList : el('div', {class: 'home-calm'}, [emptyScene(doc, 'calm'), el('p', {text: L('Nothing needs attention.')})])]);
+    const attentionList = attention.map(([id, row]) => el('article', {class: 'home-attention-card'}, [
+      heart('M28 17v14M28 38h.01', row.tone === 'error' ? 'error' : 'warn'),
+      el('div', {}, [
+        el('h2', {text: L(STATUS_LABELS[id] || id)}),
+        el('p', {text: localized(row.text, language)}),
+        withIcon(el('md-filled-tonal-button', {type: 'button', onclick: () => hooks.openView(id === 'storage' ? 'storage' : 'drive')}, [el('span', {text: L('Fix')})]), 'settings')
+      ])
+    ]));
+    const needs = el('section', {class: 'home-attention-list', 'aria-label': L('Needs attention')}, attentionList.length ? attentionList : [
+      el('article', {class: 'home-attention-card home-attention-clear'}, [heart('M18 29l7 7 14-15', 'ok'), el('h2', {text: L('Nothing needs attention.')})])
+    ]);
     const statusRows = Object.entries(status).filter(([, row]) => row?.text).map(([id, row]) => el('div', {class: 'home-status-row', 'data-tone': row.tone || 'off'}, [el('span', {text: L(STATUS_LABELS[id] || id)}), el('span', {class: 'value', text: localized(row.text, language)})]));
     const statusPanel = panel(L('Status'), [], statusRows.length ? statusRows : [el('p', {class: 'home-note', text: L('Status appears once a drive is open.')})]);
     const quick = panel(L('Quick start'), [], [el('div', {class: 'home-quick'}, [
@@ -92,8 +191,12 @@ export function mountHomeDashboard(root, {hooks}) {
       withIcon(el('md-text-button', {type: 'button', onclick: () => hooks.newHubDrive()}, [el('span', {text: L('New Docker Hub drive')})]), 'cloud'),
       withIcon(el('md-text-button', {type: 'button', onclick: () => hooks.openHubDrive()}, [el('span', {text: L('Open drive from Docker Hub')})]), 'download')
     ])]);
-    view.replaceChildren(toolbar, el('div', {class: 'home-columns'}, [el('div', {class: 'home-main'}, [drives, activity]), el('div', {class: 'home-side'}, [needs, statusPanel, quick])]));
+    view.replaceChildren(title, drives, el('div', {class: 'home-overview'}, [renderBackup(), needs]),
+      el('div', {class: 'home-columns'}, [el('div', {class: 'home-main'}, [activity]), el('div', {class: 'home-side'}, [statusPanel, quick])]));
+    view.lastElementChild?.querySelector('.home-quick')?.prepend(
+      withIcon(el('md-text-button', {id: 'home-new-menu', type: 'button', 'aria-haspopup': 'menu', onclick: event => newMenu(event.currentTarget, event)}, [el('span', {text: L('New')}), el('span', {class: 'caret', 'aria-hidden': 'true', text: '▾'})]), 'add')
+    );
   }
-  return {render, destroy() { view.remove(); }};
+  return {render, setActive, destroy() { setActive(false); view.remove(); }};
 }
 const STATUS_LABELS = {drive: 'Drive', offline: 'Available offline', history: 'History', storage: 'Encrypted storage'};

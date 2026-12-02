@@ -32,7 +32,7 @@ const S = ['site'];
 export const DESTRUCTIVE_ACTIONS = Object.freeze([
   // ---- Desktop: drive and files -------------------------------------------------------------------------------
   entry('desktop.force-lock', D, 'src/renderer/app.js', ['forceLock'], ['Force lock the drive', '強制鎖定磁碟'], ['The drive unmounts at once. Open files may lose unsaved changes.', '磁碟會即時卸載，未儲存嘅更改可能會遺失。'], undefined, 3),
-  entry('desktop.empty-recycle-bin', D, 'src/renderer/app.js', ['emptyRecycleBin'], ['Empty the Recycle Bin', '清空資源回收筒'], ['Every deleted entry in the Recycle Bin is permanently removed.', '資源回收筒入面所有已刪除項目會永久移除。']),
+  entry('desktop.empty-recycle-bin', D, 'src/renderer/app.js', ['emptyRecycleBin'], ['Empty the Recycle Bin', '清空資源回收筒'], ['All entries are removed from the Recycle Bin. Saved versions remain in History.', '所有項目會喺資源回收筒移除。已儲存嘅版本會留喺歷史記錄。']),
   entry('desktop.restore-version', DS, 'src/renderer/app.js', ['restoreVersion'], ['Restore an older version', '還原舊版本'], ['The chosen version becomes the current content of the file.', '揀咗嘅版本會變成檔案嘅目前內容。'], undefined, 2),
   entry('desktop.release-offline-copy', D, 'src/renderer/app.js', ['releaseOffline'], ['Remove the offline copy', '移除離線副本'], ['The unneeded encrypted cache for this file is deleted from this device.', '呢個檔案用唔著嘅加密快取會由本機刪除。']),
   entry('desktop.delete-files', D, 'src/renderer/app.js', ['deleteFile'], ['Delete the selected files', '刪除所選檔案'], ['The selected files move to the drive Recycle Bin. They are removed for good when the Recycle Bin is emptied.', '所選檔案會移去磁碟資源回收筒，清空資源回收筒之後就會永久刪除。']),

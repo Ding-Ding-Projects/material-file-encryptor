@@ -52,3 +52,25 @@ mfe-main-workspace[data-workspace-many]>[data-workspace-rect][data-workspace-pan
 mfe-main-workspace[data-workspace-many]>[data-workspace-rect][data-workspace-float=true]{z-index:5;box-shadow:0 12px 32px #0004}
 mfe-main-workspace[data-workspace-many]>.workspace-dock-secondary-tools[data-workspace-rect][data-workspace-float=true]{z-index:6;box-shadow:none}
 mfe-main-workspace[data-workspace-many]>[data-workspace-rect]:not(.workspace-dock-secondary-tools,[data-workspace-pane=primary]){background:var(--surface);border:1px solid var(--line);box-sizing:border-box;padding:clamp(8px,1vw,16px);overscroll-behavior:contain;container:working-pane / inline-size}
+.workspace-placement-preview[hidden]{display:none!important}
+.workspace-placement-preview{position:absolute;z-index:10;inset:clamp(110px,19%,184px) 16px 16px;display:grid;grid-template:1fr 2fr 1fr / 1fr 2fr 1fr;gap:8px;pointer-events:none}
+.workspace-placement-preview span{display:grid;place-items:center;pointer-events:auto;border:2px dashed var(--accent,#2b6a4e);border-radius:20px;background:color-mix(in srgb,var(--surface) 91%,var(--accent,#2b6a4e));color:var(--text);font-weight:670;box-shadow:0 8px 26px #0002}
+.workspace-placement-preview span[data-position=left]{grid-area:2/1}.workspace-placement-preview span[data-position=right]{grid-area:2/3}
+.workspace-placement-preview span[data-position=up]{grid-area:1/2}.workspace-placement-preview span[data-position=down]{grid-area:3/2}
+.workspace-placement-preview span[data-position=float]{grid-area:2/2}
+.workspace-placement-preview[data-position=left] span[data-position=left],.workspace-placement-preview[data-position=right] span[data-position=right],.workspace-placement-preview[data-position=up] span[data-position=up],.workspace-placement-preview[data-position=down] span[data-position=down],.workspace-placement-preview[data-position=float] span[data-position=float]{border-style:solid;background:var(--container);box-shadow:inset 0 0 0 2px var(--accent,#2b6a4e)}
+.workspace-placement-caption{grid-area:1/1;align-self:center;color:var(--text);background:var(--surface);padding:12px 16px;border-radius:18px;font-size:.86rem;box-shadow:0 8px 26px #0002}
+.workspace-placement-dialog{width:min(490px,calc(100vw - 36px));box-sizing:border-box;padding:24px;border:1px solid var(--line);border-radius:28px;background:var(--surface);color:var(--text);box-shadow:0 20px 90px #0004}
+.workspace-placement-dialog::backdrop{background:#17242066}
+.workspace-placement-dialog h2{margin:0 0 8px;font-size:1.3rem}
+.workspace-placement-dialog p{margin:0 0 16px;font-size:.91rem;line-height:1.55}
+.workspace-placement-actions{display:grid;grid-template:repeat(3,minmax(44px,auto)) / repeat(3,minmax(0,1fr));gap:6px}
+.workspace-placement-dialog button{min-height:42px;border:1px solid var(--line);background:var(--container);color:var(--text);border-radius:14px;font:inherit;padding:4px 8px;cursor:pointer}
+.workspace-placement-dialog button:focus-visible{outline:3px solid var(--accent,#2b6a4e);outline-offset:2px}
+.workspace-placement-actions [data-position=up]{grid-area:1/2}.workspace-placement-actions [data-position=left]{grid-area:2/1}.workspace-placement-actions [data-position=right]{grid-area:2/3}.workspace-placement-actions [data-position=down]{grid-area:3/2}.workspace-placement-actions [data-position=float]{grid-area:2/2}
+.workspace-placement-cancel{display:block;margin:12px 0 0 auto;min-width:88px}
+mfe-main-workspace[data-workspace-many]>.workspace-many-sash[data-workspace-rect]{z-index:4;background:var(--line);border-radius:4px;touch-action:none}
+.workspace-many-sash[data-orientation=vertical]{cursor:col-resize}.workspace-many-sash[data-orientation=horizontal]{cursor:row-resize}
+mfe-main-workspace[data-workspace-many]>.workspace-many-sash:hover,mfe-main-workspace[data-workspace-many]>.workspace-many-sash:focus-visible{background:var(--accent,#2b6a4e);outline:2px solid var(--accent,#2b6a4e);outline-offset:-2px}
+mfe-main-workspace[data-workspace-many]>.workspace-dock-secondary-tools[data-workspace-rect]{box-sizing:border-box;min-block-size:0;z-index:5}
+mfe-main-workspace[data-workspace-many]>.workspace-dock-secondary-tools[data-workspace-rect][data-workspace-float=true]{z-index:7}

@@ -37,9 +37,13 @@ h3{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
 .safety{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;background:var(--md-sys-color-secondary-container,#e4e6ff);color:var(--md-sys-color-on-secondary-container,#0e1a6e)}
 .safety label{flex:1 1 220px;min-width:0;font-weight:600}
 .info{min-width:32px;min-height:32px;width:32px;height:32px;padding:0;border:1px solid currentColor;border-radius:16px;background:transparent;color:inherit;font:700 14px/1 var(--mfe-font,system-ui)}
-.phases{grid-auto-flow:row}
+.phases{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+.phases li{border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;padding:8px 12px}
+.phases li[aria-current=step]{background:var(--md-sys-color-secondary-container)}
+.phases li[data-state=complete]{border-color:var(--md-sys-color-tertiary)}
+.phase-label{margin-inline-start:auto;font-size:.8em;text-align:end}
 .phases li{display:flex;gap:8px;align-items:center;color:var(--md-sys-color-on-surface-variant,#555)}
-.phases li[aria-current=step]{color:var(--md-sys-color-on-surface);font-weight:700}
+.phases li[aria-current=step]{color:var(--md-sys-color-on-secondary-container);font-weight:700}
 .phases li[aria-current=step]::before{content:'\\25B6';font-size:10px}
 .rule{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;align-items:center}
 .actions{display:flex;flex-wrap:wrap;gap:10px}
@@ -310,7 +314,20 @@ export class SplitStoragePanel extends SurfaceElement {
     this.heldReason.textContent = this.status.heldReason ? this.t('heldReason', { reason: this.status.heldReason }) : this.t('heldNoReason');
     const running = Boolean(job?.active && !held);
     this.jobHeading.hidden = !job; this.phaseList.hidden = !job; this.progress.hidden = !job; this.jobText.textContent = job ? this.jobSummary(job) : this.t('jobIdle');
-    this.phaseList.replaceChildren(...PHASES.map(phase => { const item = element('li', { text: this.t('phase' + phase[0].toUpperCase() + phase.slice(1)) }); if (job?.phase === phase) item.setAttribute('aria-current', 'step'); return item; }));
+    const phases = this.status.safetyBackup ? PHASES : PHASES.filter(phase => phase !== 'verifying');
+    const current = running ? phases.indexOf(job.phase) : -1;
+    this.phaseList.replaceChildren(...phases.map((phase, index) => {
+      const label = this.t('phase' + phase[0].toUpperCase() + phase.slice(1));
+      const stage = (!held && job?.phase === 'done') || current > index ? 'complete'
+        : current === index ? 'current' : current >= 0 ? 'upcoming' : null;
+      const item = element('li', { text: label });
+      if (stage === 'current') item.setAttribute('aria-current', 'step');
+      if (stage) {
+        item.dataset.state = stage;
+        item.append(element('span', { class: 'phase-label', text: this.t(`stage-${stage}`) }));
+      }
+      return item;
+    }));
     this.progress.value = jobPercent(job) / 100; this.progress.setAttribute('aria-label', this.t('job'));
     const unavailable = !this.available(), idle = !running && !this.pending, disabled = this.pending || this.loading;
     this.buttons.cancel.hidden = !running; this.buttons.cancel.disabled = this.pending;

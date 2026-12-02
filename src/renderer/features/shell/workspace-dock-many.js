@@ -5,7 +5,49 @@ export function mountAdditionalPanes({host,getView,getLabel,labels,onActivate,on
  const inline=Object.getOwnPropertyDescriptor(doc.defaultView.HTMLElement.prototype,'style').get;
  const anchor=doc.createElement('div');anchor.className='workspace-dock-anchor';anchor.hidden=true;anchor.setAttribute('aria-hidden','true');
  const tools=new Map(),byId=new Map(),cleanupRoots=new Set(),previews=new Set();
- let active=null,selected=null,selectedToolbar=null,layout=[],context='';
+ let active=null,selected=null,selectedToolbar=null,layout=[],context='',drag=null;
+ const sashes=new Map();
+ const rightward=mode=>mode==='left'||mode==='right';
+ const range=mode=>rightward(mode)?'x':'y';
+ const positive=mode=>mode==='left'||mode==='up';
+ function resizeBy(id,delta,snapshot=byId.get(id)?.ratio,options){
+  if(Number.isFinite(snapshot)&&Math.abs(delta)>0)onChange(id,{ratio:Math.max(.25,Math.min(.65,snapshot+delta))},options);
+ }
+ function separator(id){
+  if(sashes.has(id))return sashes.get(id);
+  const el=doc.createElement('div');
+  el.className='workspace-many-sash';el.tabIndex=0;el.setAttribute('role','separator');
+  el.setAttribute('aria-valuemin','25');el.setAttribute('aria-valuemax','65');host.append(el);sashes.set(id,el);
+  el.addEventListener('keydown',e=>{
+   const pane=byId.get(id);if(!pane)return;
+   const delta={ArrowRight:.035,ArrowDown:.035,ArrowLeft:-.035,ArrowUp:-.035}[e.key];if(delta===undefined)return;
+   e.preventDefault();resizeBy(id,delta);
+  });
+  el.addEventListener('pointerdown',e=>{
+   const pane=byId.get(id);if(e.button!==0||!pane)return;
+   e.preventDefault();el.focus();el.setPointerCapture(e.pointerId);
+   const axis=range(pane.mode);
+   drag={id,axis,start:axis==='x'?e.clientX:e.clientY,ratio:pane.ratio,pointer:e.pointerId,positive:positive(pane.mode),span:Math.max(1,axis==='x'?host.clientWidth:host.clientHeight)};
+  });
+  el.addEventListener('pointermove',e=>{
+   if(drag?.id!==id||drag.pointer!==e.pointerId)return;
+   const delta=((drag.axis==='x'?e.clientX:e.clientY)-drag.start)/drag.span;
+   if(delta===0){onChange(id,{ratio:drag.ratio},{transient:true});return;}
+   resizeBy(id,delta*(drag.positive?1:-1),drag.ratio,{transient:true});
+  });
+  const finish=(e,cancel)=>{
+   if(drag?.id!==id||drag.pointer!==e.pointerId)return;
+   const ratio=cancel?drag.ratio:byId.get(id)?.ratio;
+   const old=drag.ratio;drag=null;
+   if(Number.isFinite(ratio)){onChange(id,{ratio:old},{transient:true});if(ratio!==old)onChange(id,{ratio});}
+  };
+  el.addEventListener('pointerup',e=>finish(e,false));
+  el.addEventListener('pointercancel',e=>finish(e,true));
+  return el;
+ }
+ function retainSeparators(ids){
+  for(const [id,el] of sashes)if(!ids.has(id)){if(drag?.id===id){const old=drag;drag=null;queueMicrotask(()=>{if(byId.has(id))onChange(id,{ratio:old.ratio},{transient:true});});}unmark(el);el.remove();sashes.delete(id);}
+ }
  const button=(word,invoke)=>{
   const e=doc.createElement('button');e.type='button';e.textContent=labels(word);e.addEventListener('click',invoke);return e;
  };
@@ -47,7 +89,7 @@ export function mountAdditionalPanes({host,getView,getLabel,labels,onActivate,on
   for(const [id,c] of tools){const view=getView(id);if(view&&view!==active&&view!==selected){view.hidden=true;view.inert=false;unmark(view);}
    unmark(c.shell);c.shell.remove();tools.delete(id);}
   for(const root of [...cleanupRoots])unmark(root);
-  byId.clear();previews.clear();anchor.remove();anchor.hidden=true;delete host.dataset.workspaceMany;
+  retainSeparators(new Set());byId.clear();previews.clear();anchor.remove();anchor.hidden=true;delete host.dataset.workspaceMany;
  }
  function settle(){
   if(!active||!selected||!anchor.isConnected)return;
@@ -57,6 +99,19 @@ export function mountAdditionalPanes({host,getView,getLabel,labels,onActivate,on
   const found=new Set(frames.placed.map(x=>x.id));
   const featured=frames.placed.find(pane=>getView(pane.id)===selected);
   const max=layout[0]?.max===true;
+  const boundaries=new Set();
+  if(!max)for(const {id,mode,rect} of frames.placed){
+   if(mode==='float')continue;
+   const el=separator(id),horizontal=rightward(mode),thick=7;
+   boundaries.add(id);el.dataset.orientation=horizontal?'vertical':'horizontal';
+   el.setAttribute('aria-orientation',el.dataset.orientation);
+   el.setAttribute('aria-label',labels('size')+': '+getLabel(id));
+   el.setAttribute('aria-valuenow',String(Math.round((byId.get(id)?.ratio??.44)*100)));
+   const seam=horizontal?{...rect,width:thick,x:positive(mode)?rect.x+rect.width:rect.x-thick}:
+    {...rect,height:thick,y:positive(mode)?rect.y+rect.height:rect.y-thick};
+   mark(el,seam);
+  }
+  retainSeparators(boundaries);
   mark(active,frames.primary);
   for(const pane of layout){
    const id=pane.secondary;const view=getView(id);

@@ -1,5 +1,18 @@
 /** Cantonese wording for the Home dashboard. English source strings are the keys. */
 export const HOME_DASHBOARD_COPY = Object.freeze({
+  'All drives': '所有磁碟',
+  'What is open, what is running and what needs you.': '睇吓邊啲已開啟、進行中，同埋需要處理。',
+  'Docker Hub backup': 'Docker Hub 備份',
+  'View backup': '查看備份',
+  'Backing up {drive}': '備份緊 {drive}',
+  'Only encrypted parts leave this PC.': '只有加密咗嘅分段先會傳出呢部電腦。',
+  'Open backup to view its status.': '開啟備份頁面查看狀態。',
+  'No backup is running right now.': '暫時冇備份進行緊。',
+  'Storage size is hidden while locked.': '鎖定時唔會顯示儲存容量。',
+  'Storage capacity is not reported.': '未有儲存容量資料。',
+  '{used} of {capacity} used': '已用 {used}／{capacity}',
+  '{done} of {total} parts': '已處理 {done}／{total} 個分段',
+  '{done} of {total} files': '已處理 {done}／{total} 個檔案',
   'Home commands': '首頁指令',
   'New': '新增',
   'Back up drives': '備份磁碟',

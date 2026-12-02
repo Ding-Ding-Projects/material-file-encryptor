@@ -33,13 +33,17 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
   let foldersHandle = null;
   // The full update panel lives in this category, so there is one Updates place instead of a page and a category.
   const updatesHost = el('div', {class: 'settings-updates-panel', id: 'settings-updates-panel'});
-  const nav = el('nav', {class: 'settings-categories'});
+  const nav = el('nav', {class: 'settings-categories', 'aria-label': L('Settings categories')});
   const list = el('div', {class: 'settings-category-list', role: 'tablist', 'aria-orientation': 'vertical'});
   const content = el('div', {class: 'settings-content'});
   const layout = el('div', {class: 'settings-layout'}, [nav, content]);
-  if (search) nav.append(search);
   nav.append(list);
   view.insertBefore(layout, header?.nextSibling || view.firstChild);
+  // Move the existing search control, not a copy, to the current page band. Its inline host
+  // keeps Settings searchable when it is visible in a secondary pane or without the main shell.
+  const searchHost = search ? el('div', {class: 'settings-band-search', 'data-header-action': ''}, [search]) : null;
+  const inlineSearch = searchHost ? el('div', {class: 'settings-search-fallback'}, [searchHost]) : null;
+  if (inlineSearch) { view.insertBefore(inlineSearch, layout); doc.dispatchEvent(new Event('mfe:header-action')); }
   // The settings page heading moves into the content column, above the selected category.
   const categoryTitle = el('h2', {class: 'settings-category-title'});
   content.append(categoryTitle, ...sections, folders, backup, updates);
@@ -143,6 +147,7 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
     );
   }
   function renderNav() {
+    nav.setAttribute('aria-label', L('Settings categories'));
     list.replaceChildren(...categories().map(category => {
       const button = el('md-text-button', {type: 'button', role: 'tab', class: 'settings-category', 'data-category': category.id, 'aria-selected': String(!searching && category.id === active)});
       button.classList.toggle('is-selected', !searching && category.id === active);
@@ -151,8 +156,11 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
       button.addEventListener('click', () => { if (category.view) openView(category.view); else select(category.id); });
       button.addEventListener('keydown', event => {
         const buttons = [...list.querySelectorAll('.settings-category')], index = buttons.indexOf(button);
-        const move = {ArrowDown: 1, ArrowUp: -1}[event.key];
-        if (move) { event.preventDefault(); buttons[(index + move + buttons.length) % buttons.length]?.focus(); }
+        const narrow = doc.documentElement.hasAttribute('data-max839');
+        const reversed = doc.defaultView?.getComputedStyle(list).direction === 'rtl';
+        const step = (narrow ? {ArrowRight: reversed ? -1 : 1, ArrowLeft: reversed ? 1 : -1} : {ArrowDown: 1, ArrowUp: -1})[event.key];
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : step ? (index + step + buttons.length) % buttons.length : -1;
+        if (next >= 0) { event.preventDefault(); buttons[next]?.focus(); }
       });
       return button;
     }));
@@ -173,7 +181,15 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
     if (foldersService) { if (!foldersHandle) foldersHandle = mountDataFolders(folders, {service: foldersService, getLanguage}); else foldersHandle.setLanguage(); } else folders.hidden = true;
     renderBackup(); renderUpdates(); renderNav(); apply();
   }
+  const updateOrientation = () => list.setAttribute('aria-orientation', doc.documentElement.hasAttribute('data-max839') ? 'horizontal' : 'vertical');
+  const Observer = doc.defaultView?.MutationObserver, observer = Observer ? new Observer(updateOrientation) : null;
+  observer?.observe(doc.documentElement, {attributes:true, attributeFilter:['data-max839']});
+  updateOrientation();
   render();
   void refreshBackup();
-  return {setLanguage: render, select, updatesHost, destroy() { layout.remove(); }};
+  return {setLanguage: render, select, updatesHost, destroy() {
+    observer?.disconnect();
+    if (searchHost) { searchHost.remove(); inlineSearch.remove(); doc.dispatchEvent(new Event('mfe:header-action')); }
+    layout.remove();
+  }};
 }

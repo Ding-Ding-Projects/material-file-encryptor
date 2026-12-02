@@ -322,3 +322,25 @@ test('the mirror card names its state from the real mirror rows', async () => {
   const none = await fixture();
   assert.equal(none.panel.mirrorBadge.textContent, 'Not set up');
 });
+
+test('split stage cards use reported phases and do not imply success when held or stopped', async () => {
+  const stage = async (phase, {running, ...options} = {}) => {
+    const status = baseStatus({ ...options, job: { phase, running, completedParts: 4, totalParts: 10 } });
+    const {panel} = await fixture({status});
+    return {phaseRows: panel.phaseList.children, progress: panel.progress.value};
+  };
+  const verifying = await stage('verifying');
+  assert.deepEqual(verifying.phaseRows.map(row => row.dataset.state), ['complete', 'current', 'upcoming']);
+  assert.equal(verifying.phaseRows[1].getAttribute('aria-current'), 'step');
+  assert.equal(verifying.phaseRows[1].children[0].textContent, 'In progress');
+  assert.equal(verifying.progress, 0.4);
+  for (const phase of ['held', 'stopped', 'unknown']) {
+    const {phaseRows} = await stage(phase);
+    assert.ok(phaseRows.every(row => !row.dataset.state && row.getAttribute('aria-current') !== 'step'));
+  }
+  const stale = await stage('copying', {running:false});
+  assert.ok(stale.phaseRows.every(row => !row.dataset.state));
+  const done = await stage('done', {safetyBackup:false});
+  assert.deepEqual(done.phaseRows.map(row => row.dataset.state), ['complete', 'complete']);
+  assert.ok(done.phaseRows.every(row => !row.textContent.includes('Verifying')));
+});

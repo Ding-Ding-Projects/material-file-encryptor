@@ -433,6 +433,8 @@ function renderAvailability() {
  $('dialog-submit').disabled = busy || !validLetter || !validName;
  for (const id of ['save-version','empty-recycle','restore-recycled','history-retention-apply']) if ($(id)) $(id).disabled = busy || !unlocked;
  if ($('restore-recycled')) $('restore-recycled').disabled ||= !recycledSelection.size;
+ if ($('empty-recycle')) $('empty-recycle').disabled ||= !archiveRows.recycle.length;
+ for(const action of $('recycle-list').querySelectorAll('[data-recycle-restore]'))action.disabled=busy||!unlocked||action.dataset.available!=='true';
 }
 function currentFiles(){return pagedFiles??state?.files??[];}
 function render() {
@@ -696,6 +698,12 @@ async function openShare(mode, detail) {
  else shareView.list();
 }
 function openVaultDialog(mode) { prepareVaultForm(mode); const first = mode === 'create' ? 'drive-name' : 'storage-input'; const shown = $('vault-dialog').showModal(); $(first).focus(); /* The dialog moves focus to its first control once it has opened, which is an information icon. Put it on the first field instead: the name when creating, so the drive is named before anything else. */ Promise.resolve(shown).then(() => { if ($('vault-dialog').open) $(first).focus(); }, () => {}); }
+// Decorative only: a preflight validation or skipped run must not look like a host credential refusal.
+function playUnlockOutcome(result, dialogFallback = false) {
+ if (!result) return;
+ const played = result.ok ? moments.unlock() : moments.unlockRefused();
+ if (!played && dialogFallback) unlockMotion.play(result.ok ? 'success' : 'failure');
+}
 /** Unlocks from the in-tab card: the saved folders and letter fill the same form the dialog uses, so both paths send identical requests. */
 async function unlockInline({mode,password,keyFilePath,autoUnlock}) {
  if (busy || !state || !api) return {ok:false,error:''};
@@ -709,6 +717,7 @@ async function unlockInline({mode,password,keyFilePath,autoUnlock}) {
  const result = await run('Mounting drive…',() => api.unlock(options),'Drive unlocked.',true);
  const failure = $('dialog-error'), error = failure.hidden ? '' : failure.textContent; failure.hidden = true; failure.textContent = '';
  if (result?.ok && autoUnlock) { const auto = $('auto-unlock-setting'); if (auto && !auto.disabled) { auto.checked = true; auto.dispatchEvent(new Event('change')); } }
+ playUnlockOutcome(result);
  return {ok:Boolean(result?.ok),error};
 }
 function closeVaultDialog() { if (busy) return; closeDrivePicker(); $('vault-dialog').close(); $('password-input').value = ''; $('confirm-password').value = ''; $('key-path').value = ''; }
@@ -781,8 +790,8 @@ listen('vault-form','submit',async event => {
  if(dialogMode === 'upgrade') {const normalize=value=>value.replace(/[\\/]+$/,'').toLowerCase();const destinations=[options.storageDir,options.cacheDir].map(normalize);const originals=[state?.storageDir,state?.cacheDir].filter(Boolean).map(normalize);if(destinations[0]===destinations[1]||destinations.some(path=>originals.some(original=>path===original||path.startsWith(original+'\\')||path.startsWith(original+'/')||original.startsWith(path+'\\')||original.startsWith(path+'/'))))return showError(t('Choose separate destination folders outside the original vault.'),true);}
  const result = await run('Mounting drive…',() => api[dialogMode](options),dialogMode === 'upgrade' ? 'Upgraded copy created. Original vault preserved.' : dialogMode === 'create' ? 'Drive created.' : 'Drive unlocked.',true);
  const unlocking=dialogMode === 'unlock';
- if (result?.ok) { const created=dialogMode === 'create'; closeVaultDialog(); if(unlocking){if(!moments.unlock())unlockMotion.play('success');}else if(created)moments.create(); }
- else if (result && unlocking) { if(!moments.unlockRefused())unlockMotion.play('failure'); }
+ if (result?.ok) { const created=dialogMode === 'create'; closeVaultDialog(); if(created)moments.create(); }
+ if (unlocking) playUnlockOutcome(result, true);
 });
 listen('vault-place-hub','click',() => { const unlocking = dialogMode === 'unlock'; closeVaultDialog(); void openHubDrive(unlocking ? 'open' : 'create'); });
 listen('vault-place-pc','click',() => { $('vault-place-pc').selected = true; $('vault-place-hub').selected = false; });
@@ -949,8 +958,22 @@ function initializeArchive() {
  const days=control('input');days.id='history-days';days.type='number';days.min='1';days.max='36500';days.value='365';days.hidden=true;days.label=t('Custom days');days.setAttribute('aria-label',t('Custom days'));
  retention.onchange=()=>{historyRetentionDraft=true;historyRetentionRevision++;days.hidden=retention.value!=='custom';};days.oninput=days.onchange=()=>{historyRetentionDraft=true;historyRetentionRevision++;};
  $('history-actions').append(retention,days,button('history-retention-apply','Apply',()=>{const value=retention.value==='forever'?null:retention.value==='custom'?Number(days.value):Number(retention.value);if(value!==null&&(!Number.isInteger(value)||value<1||value>36500))return showError(t('Enter 1 to 36500 days.'));const editRevision=historyRetentionRevision;archiveMutation('history',async()=>{const result=await api.setHistoryRetention(value);if(historyRetentionRevision===editRevision)historyRetentionDraft=false;return result;});}));
- $('recycle-actions').append(button('select-recycled','Select all visible',()=>{for(const el of $('recycle-list').querySelectorAll('md-checkbox:not([disabled])')) {el.checked=true;recycledSelection.add(el.value);}renderAvailability();archiveBulk.recycle?.refresh();}),button('restore-recycled','Restore selected',()=>restoreRecycledSelection()),button('empty-recycle','Empty Recycle Bin',async()=>{if(await superConfirm('desktop.empty-recycle-bin'))archiveMutation('recycle',()=>api.emptyRecycleBin());}));
- historySearch=createScopedSearch($('history-search-host'),t,()=>renderArchive('history'));recycleSearch=createScopedSearch($('recycle-search-host'),t,()=>renderArchive('recycle'));
+ $('recycle-actions').append(button('restore-recycled','Restore selected',()=>restoreRecycledSelection()));
+ const links=document.createElement('nav');links.className='recycle-page-links';links.setAttribute('data-header-action','');links.setAttribute('aria-label',t('Go to another page'));
+ for(const [id,label] of [['offline','Available offline'],['history','History'],['recycle','Recycle Bin']]){
+  const item=document.createElement('button');item.type='button';item.textContent=t(label);dictionary.set(item,label);
+  if(id==='recycle'){item.setAttribute('aria-current','page');item.disabled=true;}else item.onclick=()=>{foundation?.model.openTab({id,label});foundation?.shell.activate(id);};
+  links.append(item);
+ }
+ $('view-recycle').prepend(links);
+
+ const emptyRecycle=button('empty-recycle','Empty Recycle Bin',async()=>{
+  const session=state?.sessionId;
+  if(busy||state?.locked!==false||!archiveRows.recycle.length)return;
+  if(await superConfirm('desktop.empty-recycle-bin')&&session===state?.sessionId&&state?.locked===false&&!busy)await archiveMutation('recycle',()=>api.emptyRecycleBin());
+ });
+ emptyRecycle.classList.add('recycle-destructive');$('recycle-danger-actions').append(emptyRecycle);
+ historySearch=createScopedSearch($('history-search-host'),t,()=>renderArchive('history'));recycleSearch=createScopedSearch($('recycle-search-host'),t,()=>renderArchive('recycle'),'Search the Recycle Bin');
  mountArchiveChrome();
  $('transport-mode').onchange=()=>{$('private-git-fields').hidden=$('transport-mode').value!=='privateGit';};
 }
@@ -958,6 +981,7 @@ async function archiveMutation(kind,task,moment) {const result=await run('Workin
 async function loadArchive(kind) {
  const surface=$('view-'+kind);
  const request=++archiveRequests[kind]; archiveRows[kind]=[];$(kind+'-list').replaceChildren();
+ if(kind==='recycle')updateRecycleSummary(null);
  surface.dataset.archiveRequest=String(request);surface.dataset.archiveState='loading';surface.setAttribute('aria-busy','true');if(kind==='history')historySelection.refresh();
  if(!state || state.locked) {setArchiveMessage(kind,'Unlock a drive to view its history and recycle bin.');surface.dataset.archiveState='locked';surface.dataset.archiveCompletedRequest=String(request);surface.setAttribute('aria-busy','false');if(view===kind)void observeViewReady(kind,'unavailable');return;}
  setArchiveMessage(kind,'Loading…');
@@ -972,31 +996,52 @@ async function renderArchive(kind) {
  if(kind==='history')historySelection.beginRows(rows);
  for(const version of rows) {const row=document.createElement('tr');const cell=text=>{const el=document.createElement('td');el.textContent=text;row.append(el);return el;};
  const selection=cell('');if(kind==='history')historySelection.bindRow(row,version,selection);if(kind==='history'){const check=control('input',{type:'checkbox'});check.type='checkbox';check.value=version.id;check.checked=historyBulk.has(version.id);check.setAttribute('aria-label',t('Select')+' '+version.path);bindBulkCheckbox(check,'history');selection.append(check);}if(kind==='recycle'){const check=control('input',{type:'checkbox'});check.type='checkbox';check.value=version.id;check.checked=recycledSelection.has(version.id);check.disabled=!version.isAvailable;check.setAttribute('aria-label',t('Select')+' '+version.path);bindBulkCheckbox(check,'recycle');selection.append(check);}
- cell(version.path);cell(formatDate(version.timestampUtc));cell(version.isDirectory?t('Folder'):formatBytes(version.length));cell(t(version.isAvailable?'Available':'Encrypted data unavailable'));const actions=cell('');
- if(kind==='history'){const restore=control('button');restore.className='button small';restore.textContent=t('Restore as new version');restore.disabled=busy||!version.isAvailable;restore.dataset.archiveRestore='true';restore.dataset.versionId=version.id;restore.dataset.available=String(version.isAvailable);restore.onclick=()=>restoreHistoryVersion(version.id);actions.append(restore);}fragment.append(row);}
- $(kind+'-list').replaceChildren(fragment);if(kind==='history')historySelection.refresh();setArchiveMessage(kind,rows.length?'':'No matching entries.');renderAvailability();$('view-'+kind).dataset.archiveRendered=String(generation);updateArchiveStatistics(kind,rows);(kind==='history'?historyBulk:recycleBulk).prune(bulkOrderedIds(kind));archiveBulk[kind]?.refresh();return result.outcome;
+ if(kind==='recycle'){
+  row.className='recycle-entry';row.dataset.available=String(version.isAvailable);
+  const name=cell('');name.className='recycle-entry-label';
+  const emblem=document.createElement('span');emblem.className='recycle-entry-icon';emblem.append(icon(version.isDirectory?'folder':'file'));emblem.setAttribute('aria-hidden','true');
+  const text=document.createElement('span'),heading=document.createElement('strong'),when=document.createElement('small');
+  const pieces=String(version.path||'').split(/[\\/]/);heading.textContent=pieces.pop()||t('Deleted entry');
+  when.textContent=[pieces.join(' / '),t('Deleted'),formatDate(version.timestampUtc),version.isAvailable?'':t('Encrypted data unavailable')].filter(Boolean).join(' · ');
+  text.append(heading,when);name.append(emblem,text);cell(version.isDirectory?t('Folder'):formatBytes(version.length));
+  const actions=cell('');actions.className='recycle-row-actions';
+  const restore=control('md-filled-tonal-button',{class:'recycle-restore',type:'button'});restore.dataset.recycleRestore='true';restore.dataset.available=String(version.isAvailable);
+  restore.textContent=t('Restore');restore.ariaLabel=t('Restore')+' '+heading.textContent;restore.onclick=()=>restoreRecycledSelection([version.id]);actions.append(restore);
+ }else{
+  cell(version.path);cell(formatDate(version.timestampUtc));cell(version.isDirectory?t('Folder'):formatBytes(version.length));cell(t(version.isAvailable?'Available':'Encrypted data unavailable'));const actions=cell('');
+  const restore=control('button');restore.className='button small';restore.textContent=t('Restore as new version');restore.disabled=busy||!version.isAvailable;restore.dataset.archiveRestore='true';restore.dataset.versionId=version.id;restore.dataset.available=String(version.isAvailable);restore.onclick=()=>restoreHistoryVersion(version.id);actions.append(restore);
+ }
+ fragment.append(row);}
+ $(kind+'-list').replaceChildren(fragment);if(kind==='history')historySelection.refresh();else updateRecycleSummary(archiveRows.recycle);setArchiveMessage(kind,rows.length?'':'No matching entries.');renderAvailability();$('view-'+kind).dataset.archiveRendered=String(generation);updateArchiveStatistics(kind,rows);(kind==='history'?historyBulk:recycleBulk).prune(bulkOrderedIds(kind));archiveBulk[kind]?.refresh();return result.outcome;
 }
 
 /** Search rows, statistics and bulk toolbars for history and the Recycle Bin, and the Manage vaults section. */
 function mountArchiveChrome(){
  // The search row and the collection statistics fold away. Statistics describe the list, so they start closed; the search stays open and, when it is folded, still says that a filter is excluding rows.
  for(const kind of ['history','recycle']){
-  const searchHost=$(kind+'-search-host'),filters=createCollapsibleSection({doc:document,id:'desktop-'+kind+'-filters',title:t('Search and filters'),storage:localStorage,open:true});
+  const searchHost=$(kind+'-search-host');
+  if(kind==='history'){
+  const filters=createCollapsibleSection({doc:document,id:'desktop-'+kind+'-filters',title:t('Search and filters'),storage:localStorage,open:true});
   searchHost.before(filters.root);filters.body.append(searchHost);dictionary.set(filters.toggle,'Search and filters');
   const stats=createCollapsibleSection({doc:document,id:'desktop-'+kind+'-statistics',title:t('Statistics'),storage:localStorage,open:false});
   filters.root.after(stats.root);dictionary.set(stats.toggle,'Statistics');archiveFilters[kind]=filters;archiveStats[kind]=stats;
+  }
   // Select shown, invert, clear and an exact count, with Export selected for what is ticked.
   const bulkHost=document.createElement('div');bulkHost.className='bulk-host';$(kind+'-actions').after(bulkHost);
-  archiveBulk[kind]=mountBulkBar({doc:document,host:bulkHost,labels:bulkLabels(en=>t(en)),noun:t(kind==='history'?'versions':'deleted entries'),selection:bulkSelectionFor(kind),getShown:()=>bulkOrderedIds(kind),onChange:()=>syncBulkChecks(kind),actions:[{label:t('Export selected'),run:()=>exportSelectedArchive(kind)}]});
+  archiveBulk[kind]=mountBulkBar({doc:document,host:bulkHost,labels:bulkLabels(en=>t(en)),noun:t(kind==='history'?'versions':'deleted entries'),selection:bulkSelectionFor(kind),getShown:()=>bulkOrderedIds(kind),onChange:()=>{syncBulkChecks(kind);if(kind==='recycle')renderAvailability();},actions:[{label:t('Export selected'),run:()=>exportSelectedArchive(kind)}],...(kind==='recycle'?{controlTag:'md-filled-tonal-button'}:{})});
+  if(kind==='recycle'){
+   const {bar,status}=archiveBulk.recycle;const restore=$('restore-recycled');
+   bar.append(restore);bulkHost.insertBefore(status,archiveBulk.recycle.report);$('recycle-actions').hidden=true;
+  }
  }
  mountVaultBulk();
 }
 
 /** Ids of the checkboxes a list shows right now, in display order. */
-function bulkOrderedIds(kind){return [...(kind==='vault'?document.querySelector('.vault-bulk-list'):$(kind+'-list'))?.querySelectorAll('input[data-bulk]')||[]].map(input=>input.value);}
+function bulkOrderedIds(kind){return [...(kind==='vault'?document.querySelector('.vault-bulk-list'):$(kind+'-list'))?.querySelectorAll('[data-bulk]:not([disabled])')||[]].map(input=>input.value);}
 // A hoisted declaration: initializeArchive() runs before this point in the file.
 function bulkSelectionFor(kind){return kind==='history'?historyBulk:kind==='recycle'?recycleBulk:vaultBulk;}
-function syncBulkChecks(kind){const selection=bulkSelectionFor(kind);for(const input of (kind==='vault'?document.querySelector('.vault-bulk-list'):$(kind+'-list'))?.querySelectorAll('input[data-bulk]')||[])input.checked=selection.has(input.value);}
+function syncBulkChecks(kind){const selection=bulkSelectionFor(kind);for(const input of (kind==='vault'?document.querySelector('.vault-bulk-list'):$(kind+'-list'))?.querySelectorAll('[data-bulk]:not([disabled])')||[])input.checked=selection.has(input.value);}
 /** One checkbox for a bulk list: click toggles it, Shift+click selects the range from the last one, and the toolbar count follows. */
 function bindBulkCheckbox(input,kind){
  input.dataset.bulk='true';const selection=bulkSelectionFor(kind);
@@ -1067,8 +1112,18 @@ async function restoreHistoryVersion(id) {
  }
 }
 
-async function restoreRecycledSelection() {
- const original=[...recycledSelection];if(!original.length||busy)return;
+function updateRecycleSummary(rows){
+ const all=Array.isArray(rows)?rows:null;
+ $('recycle-count').textContent=all?String(all.length):'—';
+ $('recycle-size').textContent=all?formatBytes(all.reduce((sum,item)=>sum+(!item.isDirectory&&Number.isFinite(Number(item.length))?Math.max(0,Number(item.length)):0),0)):'—';
+ const oldest=all?.reduce((first,item)=>{const timestamp=Date.parse(item.timestampUtc);return Number.isFinite(timestamp)?Math.min(first,timestamp):first;},Infinity);
+ $('recycle-oldest').textContent=Number.isFinite(oldest)?formatDate(new Date(oldest).toISOString()):'—';
+}
+
+async function restoreRecycledSelection(wanted=[...recycledSelection]) {
+ const session=state?.sessionId;
+ const valid=ids=>!busy&&state?.locked===false&&state?.sessionId===session&&ids.every(id=>archiveRows.recycle.some(row=>row.id===id&&row.isAvailable));
+ const original=[...new Set(wanted)];if(!original.length||!valid(original))return;
  const rows=archiveRows.recycle;const byId=new Map(rows.map(row=>[row.id,row]));
  const candidates=deletedDescendantCandidates(rows,original);
  if(!candidates.length)return archiveMutation('recycle',()=>api.restoreDeleted(original),'undo');
@@ -1083,10 +1138,10 @@ async function restoreRecycledSelection() {
  form.append(heading,body,footer);dialog.append(form);document.body.append(dialog);dialog.showModal();footer.querySelector('md-text-button,md-filled-button,md-outlined-button').focus();
  const action=await new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true}));
  const ids=action==='folder'?original:[...new Set([...original,...checks.filter(input=>input.checked&&!input.disabled).map(input=>input.value)])];dialog.remove();
- if(['folder','subtree'].includes(action))await archiveMutation('recycle',()=>api.restoreDeleted(ids),'undo');
+ if(['folder','subtree'].includes(action)&&valid(ids))await archiveMutation('recycle',()=>api.restoreDeleted(ids),'undo');
 }
 
-function setArchiveMessage(kind,source) {const message=$(kind+'-message');message.textContent=t(source);message.hidden=!source;}
+function setArchiveMessage(kind,source) {if(kind==='recycle'&&state?.locked!==false)updateRecycleSummary(null);const message=$(kind+'-message');message.textContent=t(source);message.hidden=!source;}
 
 function featureRequest(feature,action,payload={}) {
  if(!api?.featureRequest)return Promise.reject(new Error('The desktop feature bridge is unavailable. Update and reopen the application.'));
@@ -1188,7 +1243,7 @@ async function homeActivityRows() {
  return rows.filter(row=>!Number.isNaN(new Date(row.time).getTime())).sort((a,b)=>new Date(b.time)-new Date(a.time)).slice(0,6);
 }
 function setupEnhancedWorkspace() {
- const main=document.querySelector('mfe-main-workspace');foundation=mountSurfaceFoundation({host:main,before:main.firstChild,storage:localStorage,sounds,language:preferences.language,tabs:[{id:'drive',label:'My drive',labelYue:'我嘅磁碟'},{id:'offline',label:'Available offline',labelYue:'可離線使用'},{id:'history',label:'History',labelYue:'歷史記錄'},{id:'recycle',label:'Recycle Bin',labelYue:'資源回收筒'},{id:'settings',label:'Settings',labelYue:'設定'},{id:'help',label:'How it works',labelYue:'使用方法'}],onActivate:changeView,workspaceAccess:()=>state?.locked===false,workspaceContext:()=>state?.sessionId||'',workspacePreview:id=>{if(state?.locked===false&&['history','recycle'].includes(id))void loadArchive(id);},homeStatus:homeStatusRows,homeActivity:homeActivityRows,commands:workspaceCommands(),onExport:exportText,renderText:t,onNotification:(record,options)=>narrationEvents.notify(record,options),onQuit:()=>quitApplication(),onAddDrive:()=>changeVaultSession('add'),onNewDrive:(anchor,event)=>openNewDriveMenu(anchor,event),homeDashboard:{state:()=>state,mount:root=>mountHomeDashboard(root,{hooks:{driveAppearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion,openFolder:api?.openStorageFolder?(id,which)=>void openStorageFolder(id,which):null,newOnThisPc:()=>openVaultDialog('create'),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),backupAll:()=>{foundation.model.openTab({id:'storage',label:'Docker Hub storage'});foundation.shell.activate('storage');},openView:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.shell.activate(id);},openDrive:id=>{if(id&&id!==state?.sessionId){const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));}foundation.model.openTab({id:'drive',label:canonicalViewLabels.drive||'My drive'});foundation.shell.activate('drive');}}})},onNotificationAction:async action=>{if(cleanMess?.handleAction(action)||quickAdd?.handleAction(action))return;if(action==='retry-files'){filePageRevision=null;return loadFilePage();}if(action.startsWith('cancel-operation:'))return api.cancelOperation(action.slice('cancel-operation:'.length));if(action==='open-operations'){foundation.shell.activate('drive');$('active-operations').scrollIntoView({block:'center'});return;}throw Error('This recovery action is no longer available.');}});
+ const main=document.querySelector('mfe-main-workspace');foundation=mountSurfaceFoundation({host:main,before:main.firstChild,storage:localStorage,sounds,language:preferences.language,tabs:[{id:'drive',label:'My drive',labelYue:'我嘅磁碟'},{id:'offline',label:'Available offline',labelYue:'可離線使用'},{id:'history',label:'History',labelYue:'歷史記錄'},{id:'recycle',label:'Recycle Bin',labelYue:'資源回收筒'},{id:'settings',label:'Settings',labelYue:'設定'},{id:'help',label:'How it works',labelYue:'使用方法'}],onActivate:changeView,workspaceAccess:()=>state?.locked===false,workspaceContext:()=>state?.sessionId||'',workspacePreview:id=>{if(state?.locked===false&&['history','recycle'].includes(id))void loadArchive(id);},homeStatus:homeStatusRows,homeActivity:homeActivityRows,commands:workspaceCommands(),onExport:exportText,renderText:t,onNotification:(record,options)=>narrationEvents.notify(record,options),onQuit:()=>quitApplication(),onAddDrive:()=>changeVaultSession('add'),onNewDrive:(anchor,event)=>openNewDriveMenu(anchor,event),homeDashboard:{state:()=>state,mount:root=>mountHomeDashboard(root,{hooks:{driveAppearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion,backupStatus:typeof api?.autoBackupStatus==='function'?()=>api.autoBackupStatus():null,openFolder:api?.openStorageFolder?(id,which)=>void openStorageFolder(id,which):null,newOnThisPc:()=>openVaultDialog('create'),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),backupAll:()=>{foundation.model.openTab({id:'storage',label:'Docker Hub storage'});foundation.shell.activate('storage');},openView:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.shell.activate(id);},openDrive:id=>{if(id&&id!==state?.sessionId){const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));}foundation.model.openTab({id:'drive',label:canonicalViewLabels.drive||'My drive'});foundation.shell.activate('drive');}}})},onNotificationAction:async action=>{if(cleanMess?.handleAction(action)||quickAdd?.handleAction(action))return;if(action==='retry-files'){filePageRevision=null;return loadFilePage();}if(action.startsWith('cancel-operation:'))return api.cancelOperation(action.slice('cancel-operation:'.length));if(action==='open-operations'){foundation.shell.activate('drive');$('active-operations').scrollIntoView({block:'center'});return;}throw Error('This recovery action is no longer available.');}});
  // Offline filtering reuses the drive panel and its persisted layout.
  for(const id of ['drive','history','recycle','settings','help'])foundation.registerPanel(id,$(`view-${id}`));
  for(const [id,label]of Object.entries(canonicalViewLabels))foundation.model.registerCanonicalTab(id,label);

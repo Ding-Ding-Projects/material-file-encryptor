@@ -1,5 +1,12 @@
 // Cantonese wording for the History timeline and the file parts drawing. English source strings are the keys.
 export const LIVING_COPY = Object.freeze({
+  'Search the Recycle Bin': '搜尋資源回收筒',
+  'Deleted files wait here': '已刪除嘅檔案會留喺呢度',
+  'Until you remove them for good.': '直到你永久移除佢哋。',
+  'Size held': '佔用空間',
+  'Oldest': '最早刪除',
+  'Deleted entry': '已刪除項目',
+  'Emptying the Bin asks twice and clears this list. Saved versions stay in History.': '清空資源回收筒需要兩重確認，只會清除呢個清單。已儲存嘅版本會留喺歷史記錄。',
   'Version timeline': '版本時間線',
   'First': '最早',
   'Latest': '最新',

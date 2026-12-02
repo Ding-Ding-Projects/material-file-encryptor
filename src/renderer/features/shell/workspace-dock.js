@@ -1,10 +1,11 @@
+import {mountWorkspacePlacement} from './workspace-dock-placement.js';
 import {mountAdditionalPanes} from './workspace-dock-many.js';
 import {dockPages,safeWhileLocked,normalizeDock,paneFor,resolveDock,otherDockPage,loadDock,saveDock} from '../../../shared/surface/workspace-dock-state.js';
 
 const MIME='application/x-material-file-encryptor-tab';
 const TEXT={
- en:{tools:'Workspace layout',single:'Single pane',left:'Split left',right:'Split right',up:'Split up',down:'Split down',float:'Float',pane:'Second pane',size:'Pane size',add:'Add another pane',position:'Reposition',move:'Move floating pane',activate:'Make active',close:'Close pane',max:'Maximize',restore:'Restore size',dock:'Dock to the right',undo:'Undo layout',narrow:'One pane at narrow widths. The wider layout is saved.',locked:'Unlock a drive to show that second pane.',drag:'Drag a tab here',secondary:'Second workspace pane'},
- yue:{tools:'工作區版面',single:'單一窗格',left:'向左分割',right:'向右分割',up:'向上分割',down:'向下分割',float:'浮動',pane:'第二個窗格',size:'窗格大小',add:'加入另一個窗格',position:'移位',move:'移動浮動窗格',activate:'設為使用中',close:'關閉窗格',max:'最大化',restore:'還原大小',dock:'停駐喺右邊',undo:'復原版面',narrow:'窄視窗只顯示一個窗格，寬視窗版面已保留。',locked:'先解鎖磁碟，再顯示第二個窗格。',drag:'將分頁拖到呢度',secondary:'第二個工作區窗格'}
+ en:{tools:'Workspace layout',placeTab:'Place tab in workspace',placeKeys:'Choose a position. Arrow keys move to a side, Home selects Float, Enter places the tab, and Escape cancels.',dropHere:'Drop the tab at an edge, or float it in the center.',cancel:'Cancel',single:'Single pane',left:'Split left',right:'Split right',up:'Split up',down:'Split down',float:'Float',pane:'Second pane',size:'Pane size',add:'Add another pane',position:'Reposition',move:'Move floating pane',activate:'Make active',close:'Close pane',max:'Maximize',restore:'Restore size',dock:'Dock to the right',undo:'Undo layout',narrow:'One pane at narrow widths. The wider layout is saved.',locked:'Unlock a drive to show that second pane.',drag:'Drag a tab here',secondary:'Second workspace pane'},
+ yue:{tools:'工作區版面',placeTab:'將分頁放喺工作區',placeKeys:'揀一個位置。方向鍵揀邊位，Home 揀浮動，Enter 放置分頁，Escape 取消。',dropHere:'拖放到邊位，或者喺中間浮起。',cancel:'取消',single:'單一窗格',left:'向左分割',right:'向右分割',up:'向上分割',down:'向下分割',float:'浮動',pane:'第二個窗格',size:'窗格大小',add:'加入另一個窗格',position:'移位',move:'移動浮動窗格',activate:'設為使用中',close:'關閉窗格',max:'最大化',restore:'還原大小',dock:'停駐喺右邊',undo:'復原版面',narrow:'窄視窗只顯示一個窗格，寬視窗版面已保留。',locked:'先解鎖磁碟，再顯示第二個窗格。',drag:'將分頁拖到呢度',secondary:'第二個工作區窗格'}
 };
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export function mountWorkspaceDock({host,storage,getView,isOpen=()=>true,getGroups=()=>[],getLabel,canShowSensitive,getContext=()=>'',onActivate,onPreview,language='en'}){
@@ -25,10 +26,10 @@ export function mountWorkspaceDock({host,storage,getView,isOpen=()=>true,getGrou
   e.dataset.mode=mode;e.addEventListener('dragover',ev=>{if(ev.dataTransfer.types.includes(MIME))ev.preventDefault();});
   e.addEventListener('drop',ev=>{
    if(!ev.dataTransfer.types.includes(MIME))return;
-   ev.preventDefault();const id=paneFor(ev.dataTransfer.getData(MIME)||dropTab);dropTab='';
+   ev.preventDefault();const received=ev.dataTransfer.getData(MIME);const id=received===dropTab?paneFor(received):'';dropTab='';
    if(mode==='single'||id===paneFor(primary)||!dockPages.includes(id)||!getView(id)||!isOpen(id))return;
    if(!canShowSensitive()&&!safeWhileLocked.includes(id))return;
-   change({mode,secondary:id,group:'',max:false});
+   placeTab(id,mode);
   });
   modeButtons.set(mode,e);placement.append(e);
  }
@@ -70,7 +71,20 @@ export function mountWorkspaceDock({host,storage,getView,isOpen=()=>true,getGrou
   const old=paneFor(primary);const extra=config.extra.filter(row=>row.secondary!==id);
   if(dockPages.includes(old)&&old!==config.secondary)extra.push({...config,secondary:old,group:''});
   change({extra});onActivate(id);
- },onChange:(id,patch)=>change({extra:config.extra.flatMap(row=>row.secondary===id?(patch?[{...row,...patch}]:[]):[row])})});
+ },onChange:(id,patch,options)=>{if(id===liveSecondaryId){if(patch)change(patch,options);return;}change({extra:config.extra.flatMap(row=>row.secondary===id?(patch?[{...row,...patch}]:[]):[row])},options);}});
+ const mayPlace=id=>host.clientWidth>=810&&availablePages().includes(paneFor(id));
+ function placeTab(id,mode){
+  const second=paneFor(id);
+  if(!mayPlace(second)||!['left','right','up','down','float'].includes(mode))return false;
+  const extra=config.extra.filter(row=>row.secondary!==second);
+  if(laidOut&&liveSecondaryId!==second&&extra.length<4){
+   const {extra:unused,...current}=config;
+   extra.push({...current,secondary:liveSecondaryId,max:false});
+  }
+  change({secondary:second,group:'',mode,max:false,extra});
+  return true;
+ }
+ const placementGuide=mountWorkspacePlacement({host,mime:MIME,labels,getLabel,mayPlace,place:placeTab});
  const groupsForPage=()=>{const allowed=new Set(availablePages());return getGroups().map(g=>({...g,ids:g.ids.filter(id=>allowed.has(id))})).filter(g=>g.ids.length>1);};
  const pickSecondary=id=>{
   const excluded=paneFor(primary),available=availablePages();
@@ -110,7 +124,7 @@ export function mountWorkspaceDock({host,storage,getView,isOpen=()=>true,getGrou
  }
  function scheduleGeometry(){cancelAnimationFrame(frame);frame=requestAnimationFrame(syncGeometry);}
  function refresh(){
-  refreshLabels();
+  refreshLabels();placementGuide.sync();
   const options=dockPages.filter(id=>id!==paneFor(primary)&&getView(id)&&isOpen(id));
   const groups=groupsForPage();
   const group=groups.find(g=>g.id===config.group);
@@ -194,6 +208,7 @@ export function mountWorkspaceDock({host,storage,getView,isOpen=()=>true,getGrou
   if(!e.altKey||!e.shiftKey||e.ctrlKey||e.metaKey||e.composedPath().some(el=>el?.matches?.('input,select,textarea,[contenteditable=true],md-outlined-text-field'))||host.clientWidth<810)return;
   const mode={n:'right',j:'down',f:'float'}[e.key.toLowerCase()];
   if(mode){e.preventDefault();change({mode,secondary:pickSecondary(config.secondary),max:false});}
+  if(e.key.toLowerCase()==='k'){const target=pickSecondary(config.secondary);if(placementGuide.open(target,doc.activeElement))e.preventDefault();}
   if(e.key.toLowerCase()==='m'&&laidOut){e.preventDefault();change({max:!config.max});}
  };
  doc.addEventListener('keydown',shortcuts);
@@ -206,16 +221,15 @@ export function mountWorkspaceDock({host,storage,getView,isOpen=()=>true,getGrou
    if(secondaryRoot){secondaryRoot.inert=false;clearStyles(secondaryRoot);secondaryRoot=null;}
   },
   setPrimary(id){primary=id;refresh();},
-  refresh,setLanguage(l){languageMode=l;refresh();},
+  refresh,setLanguage(l){languageMode=l;placementGuide.localize();refresh();},
   setLayout(value){config=saveDock(storage,key,value);refresh();},getLayout:()=>({...config}),
-  moveTab(id,event){if(dockPages.includes(paneFor(id))&&event.dataTransfer){
-   dropTab=id;event.dataTransfer.setData(MIME,id);event.dataTransfer.effectAllowed='move';
-  }},
-  selectFromTab(id,mode){
-   const second=paneFor(id);if(second===paneFor(primary)||!getView(second)||!isOpen(second))return false;
-   if(!canShowSensitive()&&!safeWhileLocked.includes(second))return false;
-   change({secondary:second,group:'',mode,max:false});return true;
+  moveTab(id,event){
+   if(!event.dataTransfer||!mayPlace(id)){event.preventDefault();return;}
+   dropTab=id;event.dataTransfer.setData(MIME,id);event.dataTransfer.effectAllowed='move';placementGuide.drag(id);
   },
-  destroy(){multi.destroy();doc.removeEventListener('keydown',shortcuts);ro.disconnect();cancelAnimationFrame(frame);if(secondaryRoot){secondaryRoot.hidden=true;secondaryRoot.inert=false;clearStyles(secondaryRoot);}clearStyles(activeRoot);delete host.dataset.workspaceDock;delete host.dataset.workspaceDockMax;toolbar.remove();secondaryTools.remove();sash.remove();}
+  canPlaceTab:mayPlace,
+  showPlacement:(id,anchor)=>placementGuide.open(id,anchor),
+  selectFromTab:placeTab,
+  destroy(){placementGuide.destroy();multi.destroy();doc.removeEventListener('keydown',shortcuts);ro.disconnect();cancelAnimationFrame(frame);if(secondaryRoot){secondaryRoot.hidden=true;secondaryRoot.inert=false;clearStyles(secondaryRoot);}clearStyles(activeRoot);delete host.dataset.workspaceDock;delete host.dataset.workspaceDockMax;toolbar.remove();secondaryTools.remove();sash.remove();}
  };
 }
