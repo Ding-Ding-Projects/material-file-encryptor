@@ -296,3 +296,12 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 @media (prefers-reduced-motion:reduce){.drive-lock-iris .iris-blade{transition:none!important;transform:none!important}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .drive-lock-iris .iris-blade{transition:none!important;transform:none!important}
 @media (forced-colors:active){.drive-lock-hero{border:1px solid CanvasText}.drive-lock-iris{display:none}}
+
+/* ---------- narrow Files toolbar in one row: the header already names the drive, so the search fills the row and
+   Filter, Sort and Details keep their icons (their names stay as accessible labels) ---------- */
+:root[data-max560] #drive-content .path-bar{flex-wrap:nowrap;gap:6px;padding:6px 8px;min-height:0}
+:root[data-max560] #drive-content .path-bar>#breadcrumb,:root[data-max560] #drive-content .path-bar>#file-count{display:none}
+:root[data-max560] #drive-content .path-bar .toolbar-actions{display:flex;flex:1 1 auto;flex-wrap:nowrap;align-items:center;gap:2px;min-width:0}
+:root[data-max560] #drive-content .path-bar .toolbar-actions>mfe-search{flex:1 1 auto;min-width:140px;width:auto}
+:root[data-max560] #drive-content .path-bar .toolbar-actions>md-text-button{flex:none;min-width:48px;min-height:48px;--md-text-button-leading-space:12px;--md-text-button-trailing-space:12px;--md-text-button-with-leading-icon-leading-space:12px;--md-text-button-with-leading-icon-trailing-space:12px;--md-text-button-icon-label-space:0px}
+:root[data-max560] #drive-content .path-bar .toolbar-actions>md-text-button>span:not([slot]):not(:has(svg)){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

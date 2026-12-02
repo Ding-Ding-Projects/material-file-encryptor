@@ -177,3 +177,10 @@ test('Files search is a pill without an inner outline, and Details keeps the boa
   const chrome = fs.readFileSync(new URL('../src/renderer/features/shell/workspace-chrome.js', import.meta.url), 'utf8');
   assert.match(chrome, /name\.textContent = file \? shown\.name/, 'Details names the file, its folder goes beneath');
 });
+
+test('at phone width the Files toolbar is one row: search, then Filter, Sort and Details as icons with their names kept', () => {
+  const css = fs.readFileSync(new URL('../src/renderer/features/living-vault/living-vault.css', import.meta.url), 'utf8');
+  assert.match(css, /:root\[data-max560\] #drive-content \.path-bar\{flex-wrap:nowrap/);
+  assert.match(css, /:root\[data-max560\] #drive-content \.path-bar>#breadcrumb,:root\[data-max560\] #drive-content \.path-bar>#file-count\{display:none\}/);
+  assert.match(css, /md-text-button>span:not\(\[slot\]\):not\(:has\(svg\)\)\{position:absolute;width:1px/, 'labels are hidden visually, never removed, and icons stay');
+});
