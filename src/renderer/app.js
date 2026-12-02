@@ -315,9 +315,11 @@ function showError(error, inDialog = false) {
   snackbarTimer = setTimeout(() => { $('snackbar').hidden = true; }, 5500);
   return;
  }
- const target = $(inDialog ? 'dialog-error' : 'main-error-text'); target.textContent = t(message,{message:true});
+ // A dialog error tells the person what to correct (a wrong password, a missing folder), so it stays exactly as
+ // written, without the humour line, and is scrolled into view because the dialog body is often scrolled away from it.
+ const target = $(inDialog ? 'dialog-error' : 'main-error-text'); target.textContent = t(message,inDialog?{factual:true}:{message:true});
  $(inDialog ? 'dialog-error' : 'main-error').hidden = false;
- if (!inDialog) $('main-error').scrollIntoView({block:'nearest'});
+ if (!inDialog) $('main-error').scrollIntoView({block:'nearest'}); else target.scrollIntoView?.({block:'nearest'});
  if(!inDialog)foundation?.notify({title:'Operation could not complete',message,level:'error'});
 }
 function toast(source, values = {}) {
