@@ -93,6 +93,7 @@ export class GithubSignInPanel {
     for (const [key, node] of Object.entries(this.buttons)) { const text = this.t(label[key] || key); if (node.dataset.label !== text) { node.dataset.label = text; node.textContent = text; } }
     this.buttons.signIn.hidden = this.busy; this.buttons.signIn.disabled = !ready || this.pending || reason === 'tool-missing';
     this.buttons.copy.hidden = this.buttons.open.hidden = !code; this.buttons.cancel.hidden = !this.busy; this.buttons.refresh.hidden = this.busy; this.buttons.refresh.disabled = !ready || this.pending;
+    try { this.onChange?.(this.view); } catch { /* a listener never breaks the card */ }
   }
   /** The code as drawn tiles. The output keeps the whole code as its accessible name. */
   drawCode(code) {
