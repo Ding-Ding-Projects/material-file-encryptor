@@ -74,7 +74,7 @@ export function createDockDialogs(dock) {
       const badge = div('dock-row-badge'); if (row.color) badge.dataset.color = row.color; badge.append(dockIcon(row.active ? 'check' : 'page'));
       const words = div('dock-row-words'); words.append(div('dock-row-name', row.name), div('dock-row-detail', row.detail));
       go.append(badge, words); item.append(go);
-      if (row.closable) item.append(withIcon(element('md-text-button', {class: 'dock-row-close', text: t('Close', '關閉'), 'aria-label': t(`Close ${row.name}`, `關閉${row.name}`), onclick: () => { dock.close(row.id); paintRows(); }}), 'close'));
+      if (row.closable) item.append(withIcon(element('md-text-button', {class: 'dock-row-close', text: t('Close', '關閉'), 'aria-label': t(`Close ${dock.nameIn(row.id, 'en')}`, `關閉${dock.nameIn(row.id, 'yue')}`), onclick: () => { dock.close(row.id); paintRows(); }}), 'close'));
       return item;
     }));
     if (!shown.length) switcher.list.append(div('dock-rows-empty', t('No open tab matches.', '冇已開分頁符合。')));

@@ -96,6 +96,8 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
 
   /* ---------- renderers the dock asks for ---------- */
   const nameOf = id => id === DETAILS_PANEL ? t('Details', '詳細資料') : labelFor(id);
+  /** A page name in one language, for sentences that are themselves written in both. */
+  const nameIn = (id, language) => id === DETAILS_PANEL ? (language === 'yue' ? '詳細資料' : 'Details') : labelFor(id, language);
   function contentRenderer(id) {
     const place = node('div', 'dock-place');
     place.style.anchorName = anchorName(id);
@@ -108,8 +110,8 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     const label = nameOf(id);
     note.textContent = id === DETAILS_PANEL
       ? t('In a narrow window Details opens as a sheet.', '窄視窗入面，詳細資料會以底部面板打開。')
-      : viewFor(id) ? t(`${label} and another tab show the same list. It is open in the other tab now.`, `「${label}」同另一個分頁共用一份清單，而家喺另一個分頁開住。`)
-        : t(`${label} is still loading.`, `「${label}」仲載入緊。`);
+      : viewFor(id) ? t(`${nameIn(id, 'en')} and another tab show the same list. It is open in the other tab now.`, `「${nameIn(id, 'yue')}」同另一個分頁共用一份清單，而家喺另一個分頁開住。`)
+        : t(`${nameIn(id, 'en')} is still loading.`, `「${nameIn(id, 'yue')}」仲載入緊。`);
     open.textContent = id === DETAILS_PANEL ? t('Open Details', '開啟詳細資料') : t('Show it here', '喺呢度顯示');
     open.prepend(dockIcon('open')); open.firstChild.setAttribute('slot', 'icon');
     open.hidden = id !== DETAILS_PANEL && !viewFor(id);
@@ -133,7 +135,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
       if (pinned || locked) badge.append(dockIcon(locked ? 'lock' : 'pin'));
       close.hidden = entry.overflow || pinned || locked;
       closeText.textContent = t('Close', '關閉');
-      close.setAttribute('aria-label', t(`Close ${label}`, `關閉${label}`));
+      close.setAttribute('aria-label', t(`Close ${nameIn(entry.id, 'en')}`, `關閉${nameIn(entry.id, 'yue')}`));
       const wrapper = item.closest('.dv-tab');
       wrapper?.setAttribute('aria-label', [label, pinned && t('pinned', '已固定'), locked && t('locked', '已鎖定'), selected && t('selected', '已選取'), group?.label].filter(Boolean).join(', '));
       wrapper?.setAttribute('data-dock-tab', entry.id);
@@ -157,11 +159,11 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
         entry.render = () => {
           const ids = panelIds(), id = group.activePanel?.id ?? model.getState().activeTabId, at = ids.indexOf(id) + 1;
           label.textContent = nameOf(id); place.textContent = t(`${at} of ${ids.length}`, `${ids.length} 個之中第 ${at} 個`);
-          button.setAttribute('aria-label', t(`Open tabs: ${nameOf(id)}, ${at} of ${ids.length}`, `已開分頁：${nameOf(id)}，${ids.length} 個之中第 ${at} 個`));
+          button.setAttribute('aria-label', t(`Open tabs: ${nameIn(id, 'en')}, ${at} of ${ids.length}`, `已開分頁：${nameIn(id, 'yue')}，${ids.length} 個之中第 ${at} 個`));
         };
       } else if (side === 'left') {
         const button = iconButton('add', 'dock-new', () => shell.openNewTab()); button.setAttribute('aria-haspopup', 'dialog'); button.setAttribute('aria-keyshortcuts', 'Control+T'); bar.append(button);
-        entry.render = () => nameButton(button, t('New tab (Ctrl+T)', '新分頁 (Ctrl+T)'));
+        entry.render = () => { nameButton(button, t('New tab (Ctrl+T)', '新分頁 (Ctrl+T)')); button.hidden = compact || (group.element?.clientWidth ?? 999) < 300; };
       } else {
         const float = iconButton('float', 'dock-float', () => run('float', group.activePanel)), max = iconButton('maximise', 'dock-maximise', () => run('maximise', group.activePanel)), more = iconButton('more', 'dock-more', event => openGroupMenu(group, more, event));
         more.setAttribute('aria-haspopup', 'menu'); bar.append(float, max, more);
@@ -170,7 +172,9 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
           nameButton(float, floating ? t('Dock this group', '停靠呢組') : t('Float this group', '浮動呢組'), floating ? 'dock' : 'float');
           nameButton(max, big ? t('Restore size', '還原大小') : t('Maximise group', '放大呢組'), big ? 'restore' : 'maximise');
           nameButton(more, t('Group and tab actions', '分組同分頁操作'));
-          float.hidden = compact || (!floating && gridGroups().length < 2); max.hidden = compact || floating || (gridGroups().length < 2 && !big);
+          // A narrow group keeps its room for tabs; float and maximise stay in its menu and on the keyboard.
+          const tight = (group.element?.clientWidth ?? 999) < 420 && !floating;
+          float.hidden = compact || tight || (!floating && gridGroups().length < 2); max.hidden = compact || floating || (tight && !big) || (gridGroups().length < 2 && !big);
         };
       }
       return {element: bar, init() { actions.add(entry); entry.render(); }, dispose() { actions.delete(entry); }};
@@ -299,7 +303,8 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
   /* ---------- pages over their places ---------- */
   const shownPanel = panel => panel.group.activePanel === panel && panel.group.api.isVisible;
   function layerOf(group) {
-    if (!isFloating(group)) return '1';
+    // A docked page makes no stacking context of its own, so its fixed sheets and menus still rise above the page header.
+    if (!isFloating(group)) return '';
     const box = group.element.closest('.dv-resize-container');
     // A floating group stacks by its own z-index; its page goes just above it and below the next one.
     return String((Number(box && win.getComputedStyle(box).zIndex) || 999) + 1);
@@ -373,7 +378,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
 
   /* ---------- actions ---------- */
   const stripAdd = id => { if (id !== DETAILS_PANEL) model.addToStrip([id]); };
-  const lockSay = id => say(t(`${nameOf(id)} is locked. Unlock it first.`, `「${nameOf(id)}」鎖定咗，要先解鎖。`));
+  const lockSay = id => say(t(`${nameIn(id, 'en')} is locked. Unlock it first.`, `「${nameIn(id, 'yue')}」鎖定咗，要先解鎖。`));
   const narrowSay = () => say(t('One group in a narrow window. Its place in a wide window is kept.', '窄視窗只有一組，闊視窗嘅位置會保留。'));
   /** Closes a page the same way as every close route: pinned and locked tabs stay, and it can be opened again. */
   function closePanel(id) {
@@ -385,7 +390,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     }
     const state = model.getState();
     if (state.lockedTabIds.includes(id)) { lockSay(id); return false; }
-    if (state.tabs.find(tab => tab.id === id)?.pinned) { say(t(`${nameOf(id)} is pinned. Unpin it first.`, `「${nameOf(id)}」固定咗，要先取消固定。`)); return false; }
+    if (state.tabs.find(tab => tab.id === id)?.pinned) { say(t(`${nameIn(id, 'en')} is pinned. Unpin it first.`, `「${nameIn(id, 'yue')}」固定咗，要先取消固定。`)); return false; }
     if (state.activeTabId === id) {
       const panel = api.getPanel(id), near = panel ? panel.group.panels.filter(item => item.id !== DETAILS_PANEL) : [], at = near.indexOf(panel);
       const next = near[at + 1]?.id ?? near[at - 1]?.id ?? panelIds().find(item => item !== id) ?? (id === 'drive' ? 'home' : 'drive');
@@ -393,7 +398,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     }
     if (!model.closeTab(id)) { model.removeFromStrip(id); }
     shell.render();
-    say(t(`${nameOf(id)} closed`, `已關閉「${nameOf(id)}」`), {action: {label: t('Reopen', '重新開啟'), run: () => { hush(); shell.restoreTab(); }}});
+    say(t(`${nameIn(id, 'en')} closed`, `已關閉「${nameIn(id, 'yue')}」`), {action: {label: t('Reopen', '重新開啟'), run: () => { hush(); shell.restoreTab(); }}});
     return true;
   }
   function closeMany(ids) {
@@ -404,7 +409,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
   }
   function currentPanel() { const focused = doc.activeElement?.closest?.('[data-dock-tab]')?.dataset.dockTab; return (focused && api.getPanel(focused)) || api.activePanel || api.panels[0]; }
   /** Moves a panel through the dock and keeps it as a tab. */
-  function move(panel, options, message) {
+  function move(panel, options, message, {half = false} = {}) {
     if (isLocked(panel.id)) { lockSay(panel.id); return false; }
     if (compact) { narrowSay(); return false; }
     remember();
@@ -412,7 +417,29 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     // The group it leaves shows a tab that is in view, not one folded inside a collapsed group.
     const from = panel.group, state = model.getState(), folded = id => state.groups.find(group => group.id === state.tabs.find(tab => tab.id === id)?.group)?.collapsed;
     const stay = from.activePanel === panel ? from.panels.filter(item => item !== panel).sort((a, b) => Number(folded(a.id)) - Number(folded(b.id)))[0] : null;
-    quietly(() => { if (api.hasMaximizedGroup()) api.exitMaximizedGroup(); panel.api.moveTo(options); if (stay && stay.group === from) stay.api.setActive(); });
+    // A split shares the room of the group it came from evenly, not the whole row.
+    const target = options.group, side = options.position === 'left' || options.position === 'right', key = side ? 'width' : 'height';
+    const measure = group => { const box = group.element.getBoundingClientRect(); return (side ? box.width : box.height) / (group.element.currentCSSZoom || 1); };
+    const before = half && target ? true : null;
+    quietly(() => {
+      if (api.hasMaximizedGroup()) api.exitMaximizedGroup();
+      panel.api.moveTo(options);
+      if (stay && stay.group === from) stay.api.setActive();
+    });
+    // A split shares the room of the group it came from evenly; every other group keeps its size. The new group
+    // takes its size from the layout pass that follows the move, so this waits one frame.
+    if (before && panel.group !== target) {
+      const fresh = panel.group;
+      win.requestAnimationFrame(() => {
+        if (disposed) return;
+        // Measured after the move: Details may have come back beside the drive in the meantime.
+        const now = new Map(gridGroups().filter(group => group.api.isVisible).map(group => [group, measure(group)])), share = Math.round(((now.get(target) ?? 0) + (now.get(fresh) ?? 0)) / 2), wanted = group => group === target || group === fresh ? share : now.get(group);
+        const edge = side ? 'left' : 'top', line = gridGroups().filter(group => group.api.isVisible).sort((a, b) => a.element.getBoundingClientRect()[edge] - b.element.getBoundingClientRect()[edge]);
+        // Each size change is taken from the next group along, so set them in order and leave the last one alone.
+        quietly(() => { for (let pass = 0; pass < 2; pass++) for (const group of line.slice(0, -1)) { const size = wanted(group); if (size && Math.abs(measure(group) - size) > 1) group.api.setSize({[key]: size}); } });
+        afterLayout(); refresh();
+      });
+    }
     if (panel.id !== DETAILS_PANEL) { mainGroupId = panel.group.id; activate(panel.id); } else refresh();
     afterLayout(); sync();
     if (message) say(message);
@@ -437,14 +464,14 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     switch (id) {
       case 'close': closePanel(tabId); break;
       case 'close-others': closeMany(group.panels.map(item => item.id).filter(item => item !== tabId)); break;
-      case 'pin': { const tab = model.getState().tabs.find(row => row.id === tabId); if (!tab) { say(t('Details cannot be pinned', '詳細資料唔可以固定')); break; } stripAdd(tabId); model.pinTab(tabId, !tab.pinned); shell.render(); say(tab.pinned ? t(`${nameOf(tabId)} unpinned`, `已取消固定「${nameOf(tabId)}」`) : t(`${nameOf(tabId)} pinned`, `已固定「${nameOf(tabId)}」`)); break; }
-      case 'lock': { if (tabId === DETAILS_PANEL) { say(t('Details cannot be locked', '詳細資料唔可以鎖定')); break; } const locked = isLocked(tabId); stripAdd(tabId); model.lockTab(tabId, !locked); shell.render(); say(locked ? t(`${nameOf(tabId)} unlocked`, `已解鎖「${nameOf(tabId)}」`) : t(`${nameOf(tabId)} locked`, `已鎖定「${nameOf(tabId)}」`)); break; }
-      case 'next-group': case 'previous-group': { if (compact) { narrowSay(); break; } const target = stepGroup(panel, id === 'next-group' ? 1 : -1); if (!target) say(t('There is only one group. Split right or down first.', '得一組咋，先向右或者向下分割。')); else move(panel, {group: target}, t(`${nameOf(tabId)} joined the other group`, `「${nameOf(tabId)}」去咗另一組`)); break; }
+      case 'pin': { const tab = model.getState().tabs.find(row => row.id === tabId); if (!tab) { say(t('Details cannot be pinned', '詳細資料唔可以固定')); break; } stripAdd(tabId); model.pinTab(tabId, !tab.pinned); shell.render(); say(tab.pinned ? t(`${nameIn(tabId, 'en')} unpinned`, `已取消固定「${nameIn(tabId, 'yue')}」`) : t(`${nameIn(tabId, 'en')} pinned`, `已固定「${nameIn(tabId, 'yue')}」`)); break; }
+      case 'lock': { if (tabId === DETAILS_PANEL) { say(t('Details cannot be locked', '詳細資料唔可以鎖定')); break; } const locked = isLocked(tabId); stripAdd(tabId); model.lockTab(tabId, !locked); shell.render(); say(locked ? t(`${nameIn(tabId, 'en')} unlocked`, `已解鎖「${nameIn(tabId, 'yue')}」`) : t(`${nameIn(tabId, 'en')} locked`, `已鎖定「${nameIn(tabId, 'yue')}」`)); break; }
+      case 'next-group': case 'previous-group': { if (compact) { narrowSay(); break; } const target = stepGroup(panel, id === 'next-group' ? 1 : -1); if (!target) say(t('There is only one group. Split right or down first.', '得一組咋，先向右或者向下分割。')); else move(panel, {group: target}, t(`${nameIn(tabId, 'en')} joined the other group`, `「${nameIn(tabId, 'yue')}」去咗另一組`)); break; }
       case 'split-right': case 'split-down': {
         if (compact) { narrowSay(); break; }
         if (group.panels.length < 2) { say(t('Split needs a group with two tabs or more', '要有兩個或以上分頁先分割到')); break; }
         const at = isFloating(group) ? gridGroups().find(item => !onlyDetails(item)) : group, side = id === 'split-right' ? 'right' : 'bottom';
-        move(panel, {group: at, position: side}, side === 'right' ? t(`${nameOf(tabId)} has its own group on the right`, `「${nameOf(tabId)}」喺右邊自成一組`) : t(`${nameOf(tabId)} has its own group below`, `「${nameOf(tabId)}」喺下面自成一組`));
+        move(panel, {group: at, position: side}, side === 'right' ? t(`${nameIn(tabId, 'en')} has its own group on the right`, `「${nameIn(tabId, 'yue')}」喺右邊自成一組`) : t(`${nameIn(tabId, 'en')} has its own group below`, `「${nameIn(tabId, 'yue')}」喺下面自成一組`), {half: true});
         break;
       }
       case 'pick': startPick(panel); break;
@@ -588,7 +615,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     const {panel, group, cell} = pick, same = panel.group === group;
     if (same && (cell === 'center' || group.panels.length < 2)) { endPick(false); say(t('It is already there', '本身已經喺嗰度')); focusTab(panel.id); return; }
     endPick(false);
-    move(panel, {group, position: cell}, cell === 'center' ? t(`${nameOf(panel.id)} joined the group`, `「${nameOf(panel.id)}」加入咗嗰組`) : t(`${nameOf(panel.id)} has its own group`, `「${nameOf(panel.id)}」自成一組`));
+    move(panel, {group, position: cell}, cell === 'center' ? t(`${nameIn(panel.id, 'en')} joined the group`, `「${nameIn(panel.id, 'yue')}」加入咗嗰組`) : t(`${nameIn(panel.id, 'en')} has its own group`, `「${nameIn(panel.id, 'yue')}」自成一組`), {half: cell !== 'center'});
     focusTab(panel.id);
   }
   function pickKey(event) {
@@ -716,7 +743,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     if (intro && tools.parentElement !== intro) intro.append(tools);
   }
 
-  const dialogs = createDockDialogs({doc, getLanguage, t, nameOf, store,
+  const dialogs = createDockDialogs({doc, getLanguage, t, nameOf, nameIn, store,
     rows() {
       const state = model.getState(), order = stepOrder(), groupsAll = [...order, ...api.groups.filter(group => !order.includes(group))];
       const rows = api.panels.map(panel => {
@@ -762,7 +789,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
         getTabContextMenuItems: () => [],
         getTabGroupChipContextMenuItems: () => [],
         dropPositionResolver: {resolve: ({x, y, width, height, zones: allowed}) => { const cell = dropCell(x, y, width, height); return {position: allowed.has(cell) ? cell : 'center'}; }},
-        dndStrategy: 'pointer', dndEdges: false, floatingGroupBounds: 'boundedWithinViewport', announcements: false
+        dndStrategy: 'pointer', dndEdges: false, floatingGroupBounds: 'boundedWithinViewport', floatingGroupDragHandle: 'tabbar', announcements: false
       },
       createDefaultLayout: () => {}, compactBreakpoint: false, commands: () => []
     });

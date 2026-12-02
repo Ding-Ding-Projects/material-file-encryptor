@@ -176,6 +176,17 @@ test('the dock follows the tab model and every page stays the same element', {sk
   assert.ok(both.includes('view-drive') && both.includes('view-history'), 'both groups show their pages side by side: ' + both);
   const same = await page.evaluate(() => window.__drive === document.getElementById('view-drive') && window.__drive.parentElement.localName === 'mfe-main-workspace' && window.__inspector === document.getElementById('inspector'));
   assert.ok(same, 'pages are never replaced or moved into the dock');
+  // A draft survives moving its page: type into the file search, move My drive to its own group, then float it.
+  await page.locator('mfe-search[scope="drive-files"] input').first().click();
+  await page.keyboard.type('quarterly draft');
+  await page.locator('#workspace-dock .dv-tab[data-dock-tab="drive"]').click({position: {x: 24, y: 20}});
+  await page.keyboard.press('Alt+Shift+J');
+  await page.waitForTimeout(500);
+  await page.keyboard.press('Alt+Shift+F');
+  await page.waitForTimeout(600);
+  assert.ok((await tabsByGroup(page)).some(group => group.length === 1 && group[0] === 'drive*'), 'My drive moved to a group of its own');
+  assert.equal(await page.evaluate(() => document.querySelector('mfe-search[scope="drive-files"]').shadowRoot.querySelector('md-outlined-text-field').value), 'quarterly draft', 'the typed text is still there');
+  assert.ok(await page.evaluate(() => window.__drive === document.getElementById('view-drive')));
   assert.deepEqual(errors, []);
   await close();
 });

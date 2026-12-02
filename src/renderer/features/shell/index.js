@@ -69,7 +69,7 @@ export function mountSurfaceFoundation({host,before=null,storage,language='en',p
   // The docked workspace goes underneath the same tabs and pages. When it cannot be created the plain workspace stays.
   if(typeof dockWorkspace==='function'){
     try{
-      dock=dockWorkspace({host,model,shell,storage,getLanguage:()=>activeLanguage,labelFor:id=>localized(labels.get(id)||model.getState().tabs.find(tab=>tab.id===id)?.label||id,activeLanguage),viewFor:id=>views.get(id)?.root||host.querySelector(`:scope > #view-${CSS.escape(id==='offline'?'drive':id)}`),activate:id=>shell.activate(id),openMenu:openContextMenu});
+      dock=dockWorkspace({host,model,shell,storage,getLanguage:()=>activeLanguage,labelFor:(id,language=activeLanguage)=>localized(labels.get(id)||model.getState().tabs.find(tab=>tab.id===id)?.label||id,language),viewFor:id=>views.get(id)?.root||host.querySelector(`:scope > #view-${CSS.escape(id==='offline'?'drive':id)}`),activate:id=>shell.activate(id),openMenu:openContextMenu});
       shell.dock=dock;shell.render();refreshCommands();
     }catch(error){dock=null;shell.dock=null;console.error('The docked workspace could not be created. The plain workspace stays open.',error);shell.render();}
   }

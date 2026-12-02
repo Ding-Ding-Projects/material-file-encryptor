@@ -4,6 +4,8 @@ mfe-main-workspace[data-docked]{--dock-gap:8px;--dock-radius:var(--m3-shape-xl,2
 .dock-root{position:relative;flex:1 1 0;min-width:0;min-height:0;contain:none;padding:var(--dock-gap);box-sizing:border-box}
 mfe-main-workspace[data-docked]>:is(.view,.home-view).dock-view:not([hidden]),.dock-details:not([hidden]){position:absolute;top:anchor(top);right:anchor(right);bottom:anchor(bottom);left:anchor(left);margin:0;max-width:none;min-width:0;min-height:0;box-sizing:border-box;overflow:auto;border-radius:0 0 var(--dock-radius-inner) var(--dock-radius-inner)}
 mfe-main-workspace[data-docked]>#view-drive.dock-view{overflow:hidden}
+/* In a narrow window Details is a sheet inside the drive page; it may rise above the page's own panel. */
+:root[data-max839] mfe-main-workspace[data-docked]>#view-drive.dock-view{overflow:visible}
 mfe-main-workspace[data-docked]>:is(.view,.home-view):not(.dock-view){display:none}
 mfe-main-workspace[data-docked][data-dock-dragging]>:is(.view,.home-view,.dock-details){pointer-events:none}
 mfe-main-workspace[data-docked][data-dock-dragging]>:is(.view,.home-view,.dock-details):not(.dock-view-floating){opacity:.18;transition:opacity var(--motion-hover-duration,220ms) var(--motion-hover-easing)}
