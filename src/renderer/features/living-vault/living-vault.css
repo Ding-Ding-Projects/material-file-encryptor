@@ -187,3 +187,26 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 #view-history:has(#history-list:empty) mfe-data-table,#view-recycle:has(#recycle-list:empty) mfe-data-table{display:none}
 #view-history:has(#history-list:empty) #history-message,#view-recycle:has(#recycle-list:empty) #recycle-message{text-align:center;color:var(--m3-on-surface-variant);font-size:calc(15px*var(--mfe-text-scale,1))}
 :is(#view-history,#view-recycle) .scoped-search mfe-search{max-width:520px}
+
+/* ---------- the Files search as the board's pill: no outlined box drawn inside the filled pill ---------- */
+#drive-content .path-bar mfe-search{display:flex;align-items:center;box-sizing:border-box;min-height:48px;padding-inline:6px 4px;--md-outlined-text-field-outline-width:0px;--md-outlined-text-field-hover-outline-width:0px;--md-outlined-text-field-focus-outline-width:0px;--md-outlined-text-field-outline-color:transparent;--md-outlined-text-field-hover-outline-color:transparent;--md-outlined-text-field-focus-outline-color:transparent;--md-outlined-text-field-container-shape:24px}
+#drive-content .path-bar mfe-search:focus-within{outline:2px solid var(--m3-primary);outline-offset:0}
+@media (forced-colors:active){#drive-content .path-bar mfe-search{border:1px solid CanvasText}}
+
+/* ---------- Details as the Files board draws it, also when the dock holds it (it then leaves #drive-content) ---------- */
+.dock-details #inspector{margin:0;border:0;border-radius:28px;background:var(--m3-surface-container)}
+.dock-details #inspector .inspector-section{border-bottom:0;padding:14px 20px}
+.dock-details #inspector .inspector-section+.inspector-section{border-top:1px solid color-mix(in srgb,var(--m3-outline-variant) 60%,transparent)}
+.dock-details #inspector .inspector-action{--md-outlined-button-container-shape:20px;--md-outlined-button-container-height:40px;min-height:40px;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing)}
+.dock-details #inspector .inspector-action:hover{--md-outlined-button-container-shape:12px}
+.dock-details #inspector .inspector-action[data-source=delete-button]{--md-outlined-button-label-text-color:var(--m3-error);--md-outlined-button-outline-color:var(--m3-error)}
+:is(#drive-content,.dock-details) #inspector .inspector-name{margin:4px 0 2px;color:var(--m3-on-surface);font-size:calc(18px*var(--mfe-text-scale,1));font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+:is(#drive-content,.dock-details) #inspector .inspector-name:not(:empty)~.inspector-actions{margin-top:10px}
+:is(#drive-content,.dock-details) #inspector .inspector-actions{display:flex;flex-wrap:wrap;gap:8px}
+/* The first action (Open) is the main one, a filled pill as on the board; the rest stay outlined. */
+:is(#drive-content,.dock-details) #inspector .inspector-actions>.inspector-action:first-child:not([disabled]){--md-outlined-button-outline-color:transparent;--md-outlined-button-label-text-color:var(--m3-on-primary-container);--md-outlined-button-hover-label-text-color:var(--m3-on-primary-container);background:var(--m3-primary-container);border-radius:20px}
+/* With nothing selected, the disabled file actions step aside and only the sentence remains. */
+:is(#drive-content,.dock-details) #inspector .inspector-actions:not(:has(>.inspector-action:not([disabled]):not([data-source=file-details-button]))){display:none}
+@media (forced-colors:active){.dock-details #inspector{border:1px solid CanvasText}}
+@media (prefers-reduced-motion:reduce){.dock-details #inspector .inspector-action{transition:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .dock-details #inspector .inspector-action{transition:none}
