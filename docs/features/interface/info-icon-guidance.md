@@ -22,7 +22,7 @@ An icon never reads the live value of its control, never copies private text suc
 
 The inventories below cover the static markup of each page and the controls that the page code creates at start-up. A coverage check reads each page as text and fails when a capable control has neither an explanation nor a stated reason.
 
-- Desktop app (`src/renderer/index.html`): 92 explanations (1 for groups of related controls), 9 stated exemptions.
+- Desktop app (`src/renderer/index.html`): 94 explanations (1 for groups of related controls), 9 stated exemptions.
 - Split storage page (`src/renderer/features/split-storage/panel.js`): 2 explanations (0 for groups of related controls), 0 stated exemptions.
 - Docker Hub drive dialog (`src/renderer/features/docker-hub-drive/dialog.js`): 4 explanations (0 for groups of related controls), 0 stated exemptions.
 - Share via Docker Hub dialog (`src/renderer/features/share/dialog.js`): 7 explanations (0 for groups of related controls), 0 stated exemptions.
@@ -817,6 +817,26 @@ Source checks mount every icon on a document fixture and open it from the keyboa
 - Effects: The name is checked when you submit. Enter a name, never a link and never a token.
 - Default: Empty
 - Example: Example for "Private repository owner/name": the name is checked when you submit. Enter a name, never a link and never a token.
+
+### desktop-cheap-lfs-enable
+
+**Back up with Cheap LFS** — `#cheap-lfs-enable`
+
+- Kind: toggle
+- Purpose: Keep an encrypted copy of the new drive in GitHub release files, updated as you work.
+- Effects: The drive is created either way. Without a GitHub sign-in on this computer the backup is not set up and you are told so.
+- Default: Off
+- Example: Example for "Back up with Cheap LFS": the drive is created either way. Without a GitHub sign-in on this computer the backup is not set up and you are told so.
+
+### desktop-cheap-lfs-repository
+
+**Cheap LFS repository** — `#cheap-lfs-repository`
+
+- Kind: text
+- Purpose: Name the GitHub repository whose release files hold the encrypted parts, as owner/repository.
+- Effects: The name is checked before the next step. Enter a name, never a link and never a token.
+- Default: Empty
+- Example: Example for "Cheap LFS repository": the name is checked before the next step. Enter a name, never a link and never a token.
 
 ### desktop-storage-input
 
