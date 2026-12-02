@@ -102,17 +102,22 @@ export function mountOnboarding(host, {session, translate = value => value, subs
     return row;
   }
 
-  // A drawn lock on a soft tile with a few dots drifting around it. Decorative only: the words carry the meaning.
-  const welcomeArt = () => {
-    const dot = (cx, cy, r, i) => svgNode(doc, 'circle', {cx, cy, r, class: 'onboarding-dot', 'data-i': i});
-    return svgNode(doc, 'svg', {class: 'onboarding-art', viewBox: '0 0 280 140', 'aria-hidden': 'true', focusable: 'false'}, [
-      dot(60, 96, 6, 0), dot(86, 36, 9, 1), dot(206, 28, 7, 2), dot(236, 100, 12, 3), dot(30, 50, 5, 4),
-      svgNode(doc, 'rect', {class: 'onboarding-tile', x: 84, y: 22, width: 112, height: 80, rx: 28}),
-      svgNode(doc, 'path', {class: 'onboarding-shackle', d: 'M120 58 V50 a20 20 0 0 1 40 0 V58', pathLength: 1}),
-      svgNode(doc, 'rect', {class: 'onboarding-body', x: 112, y: 56, width: 56, height: 36, rx: 12}),
-      svgNode(doc, 'circle', {class: 'onboarding-keyhole', cx: 140, cy: 72, r: 5})
-    ]);
+  // One drawn picture per step, in the same style: a soft tile, a few bold strokes and dots drifting around it.
+  // Decorative only: the words carry the meaning, and every picture is still under reduced motion.
+  const dot = (cx, cy, r, i) => svgNode(doc, 'circle', {cx, cy, r, class: 'onboarding-dot', 'data-i': i});
+  const rect = (cls, x, y, width, height, rx) => svgNode(doc, 'rect', {class: cls, x, y, width, height, rx});
+  const line = (cls, d) => svgNode(doc, 'path', {class: cls, d, pathLength: 1});
+  const dots = () => [dot(60, 96, 6, 0), dot(86, 36, 9, 1), dot(206, 28, 7, 2), dot(236, 100, 12, 3), dot(30, 50, 5, 4)];
+  const ART = {
+    welcome: () => [rect('onboarding-tile', 84, 22, 112, 80, 28), line('onboarding-shackle', 'M120 58 V50 a20 20 0 0 1 40 0 V58'), rect('onboarding-body', 112, 56, 56, 36, 12), svgNode(doc, 'circle', {class: 'onboarding-keyhole', cx: 140, cy: 72, r: 5})],
+    look: () => [rect('onboarding-tile', 70, 20, 140, 84, 28), svgNode(doc, 'circle', {class: 'onboarding-swatch onboarding-swatch-a', cx: 106, cy: 56, r: 14}), svgNode(doc, 'circle', {class: 'onboarding-swatch onboarding-swatch-b', cx: 140, cy: 56, r: 14}), svgNode(doc, 'circle', {class: 'onboarding-swatch onboarding-swatch-c', cx: 174, cy: 56, r: 14}), line('onboarding-stroke', 'M96 86 H184')],
+    requirements: () => [rect('onboarding-tile', 76, 18, 128, 88, 28), ...[0, 1, 2].flatMap(row => [svgNode(doc, 'circle', {class: 'onboarding-badge', cx: 102, cy: 40 + row * 24, r: 9}), line('onboarding-check', `M97 ${40 + row * 24} l4 4 l8 -9`), line('onboarding-stroke onboarding-stroke-soft', `M122 ${40 + row * 24} H${176 - row * 14}`)])],
+    drive: () => [rect('onboarding-tile', 76, 24, 128, 78, 28), rect('onboarding-body', 96, 44, 88, 20, 8), rect('onboarding-body onboarding-body-soft', 96, 70, 88, 20, 8), svgNode(doc, 'circle', {class: 'onboarding-keyhole', cx: 172, cy: 54, r: 4}), svgNode(doc, 'circle', {class: 'onboarding-keyhole', cx: 172, cy: 80, r: 4})],
+    browser: () => [rect('onboarding-tile', 44, 28, 76, 66, 22), rect('onboarding-tile onboarding-tile-alt', 160, 40, 76, 54, 22), line('onboarding-stroke onboarding-link', 'M120 62 C 134 40 146 84 160 66'), svgNode(doc, 'circle', {class: 'onboarding-keyhole', cx: 82, cy: 61, r: 6}), svgNode(doc, 'circle', {class: 'onboarding-keyhole', cx: 198, cy: 67, r: 6})],
+    done: () => [svgNode(doc, 'circle', {class: 'onboarding-tile onboarding-tile-round', cx: 140, cy: 62, r: 44}), line('onboarding-check onboarding-check-big', 'M118 62 l16 16 l30 -34')]
   };
+  const stepArt = id => svgNode(doc, 'svg', {class: 'onboarding-art', viewBox: '0 0 280 140', 'aria-hidden': 'true', focusable: 'false', 'data-step': id}, [...dots(), ...(ART[id] || ART.welcome)()]);
+  const welcomeArt = () => stepArt('welcome');
 
   const builders = {
     welcome(panel) {
@@ -125,12 +130,14 @@ export function mountOnboarding(host, {session, translate = value => value, subs
     },
     look(panel) {
       const snapshot = session.snapshot();
+      panel.append(stepArt('look'));
       panel.append(paragraph('Pick a language and a colour theme. Both apply straight away, and you can change them later in Settings.'));
       panel.append(selectField('language', 'Language', [['en', 'English'], ['yue', 'Cantonese'], ['bilingual', 'English and Cantonese']], session.progress.choices.language || snapshot.language || 'en', guarded(value => session.chooseLanguage(value))));
       panel.append(selectField('theme', 'Appearance', [['system', 'Device setting'], ['light', 'Light'], ['dark', 'Dark']], session.progress.choices.theme || snapshot.theme || 'system', guarded(value => session.chooseTheme(value))));
       panel.append(resultLine('look'));
     },
     requirements(panel) {
+      panel.append(stepArt('requirements'));
       panel.append(paragraph('Mounting a drive needs the WinFsp driver. Local game servers need the server runtime. This step only reads their status; installing the driver is your choice.'));
       const value = session.result('requirements');
       const labels = {ready: 'Ready', missing: 'Not installed', checking: 'Still checking', unknown: 'Unknown', unavailable: 'Unavailable'};
@@ -147,6 +154,7 @@ export function mountOnboarding(host, {session, translate = value => value, subs
       panel.append(resultLine('requirements'));
     },
     drive(panel) {
+      panel.append(stepArt('drive'));
       const defaults = getDefaults() || {};
       if (!draft.driveName) draft.driveName = defaults.driveName || DEFAULT_DRIVE_NAME;
       if (!draft.cacheDir && defaults.cacheDir) draft.cacheDir = defaults.cacheDir;
@@ -166,6 +174,7 @@ export function mountOnboarding(host, {session, translate = value => value, subs
       panel.append(resultLine('drive'));
     },
     browser(panel) {
+      panel.append(stepArt('browser'));
       panel.append(paragraph('Show a pairing code, then type it or scan it in the browser extension. You still approve the pairing on this desktop.'));
       const slot = make('div', {class: 'onboarding-pairing'});
       panel.append(slot);
@@ -175,6 +184,7 @@ export function mountOnboarding(host, {session, translate = value => value, subs
       panel.append(browserResult);
     },
     done(panel) {
+      panel.append(stepArt('done'));
       panel.append(paragraph('Here is what happened in each step. You can reopen this guide at any time.'));
       const list = make('ul', {class: 'onboarding-summary'});
       for (const step of session.steps().filter(row => !['welcome', 'done'].includes(row.id))) {
