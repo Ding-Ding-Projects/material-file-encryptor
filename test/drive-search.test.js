@@ -60,3 +60,9 @@ test('drawer rows use the dense height where the drawer really reads it, with no
   assert.match(layout, /pointer:coarse\)\{\.app-shell>\.sidebar\{--v2-nav-row:48px\}/);
   assert.match(nav, /\.row\{display:flex;width:100%;padding-block:0;/);
 });
+
+test('the title bar search says what it searches: pages and commands, not files on every drive', () => {
+  const nav = read('src/renderer/features/shell/navigation.js');
+  assert.doesNotMatch(nav, /'Search all drives'/);
+  assert.match(nav, /placeholder:this\.t\('Search pages and commands'/);
+});
