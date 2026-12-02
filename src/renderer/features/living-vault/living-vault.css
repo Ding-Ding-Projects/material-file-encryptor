@@ -255,7 +255,7 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 .archive-words{display:flex;flex-direction:column;min-width:0}
 .archive-main{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .archive-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--m3-on-surface-variant);font-size:calc(13px*var(--mfe-text-scale,1))}
-.archive-restore{min-height:36px;padding:0 16px;border:0;border-radius:18px;background:var(--m3-surface-highest,var(--m3-surface-high));color:var(--m3-on-surface);font-weight:600}
+.archive-restore{min-height:36px;padding:0 16px;border:0;border-radius:18px;background:var(--m3-surface-highest,var(--m3-surface-high));color:var(--m3-on-surface);font-weight:600;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing)}
 .archive-restore:hover:not(:disabled){border-radius:12px}
 :root[data-max560] :is(#history-list,#recycle-list)>tr.archive-row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"sel name actions" "sel when when" "sel avail avail"}
 :root[data-max560] :is(#history-list,#recycle-list)>tr.archive-row>td.archive-when{display:flex;gap:6px}
@@ -281,10 +281,11 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 .drive-lock-iris{width:100%;max-height:300px;--iris-ground:oklch(.90 .05 var(--art-hue-a));--iris-a:oklch(.66 .13 var(--art-hue-a));--iris-b:oklch(.50 .13 var(--art-hue-b))}
 :root[data-theme=dark] .drive-lock-iris{--iris-ground:oklch(.30 .055 var(--art-hue-a));--iris-a:oklch(.62 .12 var(--art-hue-a));--iris-b:oklch(.78 .12 var(--art-hue-b))}
 .drive-lock-iris .iris-ground{fill:var(--iris-ground)}
-.drive-lock-iris .iris-blade{stroke:var(--iris-ground);stroke-width:2;transition:transform 900ms cubic-bezier(.39,1.29,.35,.98)}
+.drive-lock-iris .iris-blade{stroke:var(--iris-ground);stroke-width:2;transition:transform var(--lv-slow) var(--lv-spring)}
 .drive-lock-iris .iris-blade-0{fill:color-mix(in oklab,var(--iris-ground) 82%,var(--iris-a))}
 .drive-lock-iris .iris-blade-1{fill:var(--iris-ground)}
 .drive-lock-iris .iris-ring{fill:none;stroke:var(--iris-a);stroke-width:5}
+.drive-lock-hero .iris-blade{transition:transform var(--lv-slow) var(--lv-spring)}
 .drive-lock-hero:hover .iris-blade{transform:translateY(-6px)}
 .drive-lock-form{display:flex;flex-direction:column;gap:10px;min-width:0}
 .drive-lock-form>h2{margin:0;font-size:calc(26px*var(--mfe-text-scale,1));font-weight:700;letter-spacing:-.01em}
