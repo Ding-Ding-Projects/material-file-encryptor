@@ -233,3 +233,44 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 :root[data-max560] .page-intro[data-has-avatar=true]{padding-inline-start:80px}
 :root[data-max560] .page-intro .page-intro-purpose{font-size:calc(14px*var(--mfe-text-scale,1))}
 :root[data-max560] .page-intro.page-intro.page-intro.page-intro :is(.page-intro-title,.page-intro-purpose){max-width:none}
+
+/* ---------- History and Recycle Bin rows as the board's dated timeline: day and time, a tile, the name, the action ---------- */
+:is(#view-history,#view-recycle) mfe-data-table table{border-collapse:separate;border-spacing:0}
+:is(#view-history,#view-recycle) mfe-data-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:is(#history-list,#recycle-list)>tr.archive-row{display:grid;grid-template-areas:"sel when name actions" "sel when avail actions";grid-template-columns:auto 84px minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:8px 10px;border-radius:20px;transition:background-color var(--motion-hover-duration,150ms) var(--motion-hover-easing,ease)}
+:is(#history-list,#recycle-list)>tr.archive-row:hover{background:var(--m3-surface-high)}
+:is(#history-list,#recycle-list)>tr.archive-row>td{display:block;height:auto;min-height:0;padding:0;border:0;min-width:0;background:transparent}
+:is(#history-list,#recycle-list)>tr.archive-row>td:first-child{grid-area:sel;display:flex;align-items:center;gap:4px}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-when{grid-area:when;display:grid;line-height:1.25;color:var(--m3-on-surface-variant);font-size:calc(13px*var(--mfe-text-scale,1))}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-name{grid-area:name}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-size{display:none}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-avail{grid-area:avail;display:none;justify-self:start;margin-top:4px}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-name{padding-inline-start:0;position:static}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-name::before,:is(#history-list,#recycle-list)>tr.archive-row>td.archive-name::after{display:none}
+:is(#history-list,#recycle-list)>tr.archive-row[data-available=false]>td.archive-avail{display:block;padding:3px 10px;border-radius:8px;background:var(--m3-error-container);color:var(--m3-on-error-container);font-size:calc(12px*var(--mfe-text-scale,1));font-weight:600}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-actions{grid-area:actions;justify-self:end}
+.archive-entry{display:flex;align-items:center;gap:12px;min-width:0}
+.archive-tile{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:color-mix(in oklch,var(--m3-primary) 18%,var(--m3-surface-container));color:var(--m3-on-surface)}
+.archive-tile svg,.archive-tile svg.icon{width:18px;height:18px;margin:0;padding:0;border-radius:0;background:none;box-shadow:none}
+.archive-words{display:flex;flex-direction:column;min-width:0}
+.archive-main{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.archive-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--m3-on-surface-variant);font-size:calc(13px*var(--mfe-text-scale,1))}
+.archive-restore{min-height:36px;padding:0 16px;border:0;border-radius:18px;background:var(--m3-surface-highest,var(--m3-surface-high));color:var(--m3-on-surface);font-weight:600}
+.archive-restore:hover:not(:disabled){border-radius:12px}
+:root[data-max560] :is(#history-list,#recycle-list)>tr.archive-row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"sel name actions" "sel when when" "sel avail avail"}
+:root[data-max560] :is(#history-list,#recycle-list)>tr.archive-row>td.archive-when{display:flex;gap:6px}
+@media (prefers-reduced-motion:reduce){:is(#history-list,#recycle-list)>tr.archive-row{transition:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#history-list,#recycle-list)>tr.archive-row{transition:none}
+@media (forced-colors:active){:is(#history-list,#recycle-list)>tr.archive-row{border:1px solid CanvasText}}
+
+/* ---------- Available offline: a Remove offline copy button on each kept file, as the Offline board draws it ---------- */
+#drive-content #file-list td.parts.has-release{display:table-cell;width:auto;text-align:end;white-space:nowrap}
+#file-list .row-release{min-height:36px;padding:0 16px;border:0;border-radius:18px;background:var(--m3-surface-highest,var(--m3-surface-high));color:var(--m3-on-surface);font:inherit;font-weight:600;cursor:pointer;transition:border-radius var(--motion-hover-duration,150ms) var(--motion-hover-easing,ease)}
+#file-list .row-release:hover:not(:disabled){border-radius:12px}
+#file-list .row-release:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+#file-list .row-release:disabled{opacity:.45;cursor:default}
+:root[data-max560] #drive-content #file-list>tr>td.parts.has-release{display:block;grid-column:1/-1;grid-row:auto;justify-self:end}
+@media (prefers-reduced-motion:reduce){#file-list .row-release{transition:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #file-list .row-release{transition:none}
+/* Every kept file is on this PC, so Offline drops the availability and modified columns and gives the room to the button. */
+#drive-content:has(#file-list td.has-release) :is(thead th:nth-child(3),th.modified,#file-list td.availability,#file-list td.modified){display:none}
