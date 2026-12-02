@@ -16,6 +16,14 @@ const SCENES = {
   server: '<svg viewBox="0 0 240 110" class="pd-scene-art" aria-hidden="true" focusable="false"><rect x="70" y="14" width="100" height="36" rx="12" class="pd-card"/><rect x="70" y="58" width="100" height="36" rx="12" class="pd-card"/><circle cx="90" cy="32" r="5" class="pd-led"/><circle cx="90" cy="76" r="5" class="pd-led pd-led-late"/><path d="M106 32h46M106 76h30" class="pd-line"/><path d="M28 55h28M184 55h28" class="pd-dots"/></svg>'
 };
 
+/** A protect dialog shown as a docked page: the same content in the page flow, with no modal frame. */
+export const PROTECT_PAGE_STYLE = `
+:host([data-page]) .page-host{display:block;min-width:0}
+:host([data-page]) .page-host>.frame{max-inline-size:none;max-block-size:none;overflow:visible;padding:4px 0 16px}
+:host([data-page]) .page-host .actions{flex-wrap:wrap;justify-content:flex-start}
+:host([data-page]) .page-host{box-sizing:border-box;padding-inline-end:8px}
+:host([data-page]) .head>md-icon-button:last-child{display:none}`;
+
 export const PROTECT_DIALOG_STYLE = `
 dialog[open]{animation:pd-dialog var(--motion-dialog-duration,300ms) var(--motion-dialog-easing,ease-out) both}
 .head .pd-tile{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:22px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);transition:border-radius var(--motion-hover-duration,220ms) var(--motion-hover-easing,ease)}
