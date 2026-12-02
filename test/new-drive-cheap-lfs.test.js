@@ -44,3 +44,11 @@ test('without a GitHub sign-in the mirror is not saved and the notice says Cheap
   assert.ok(check < body.indexOf('api.saveSplitStorage('), 'the check runs before anything is saved');
   assert.match(app, /toast\(added \? 'Cheap LFS backup is on for this drive\.' : 'The drive was created, but Cheap LFS could not be set up\./);
 });
+
+// The packaged wizard drew the repository field at its narrow default width, so "example-owner/example-vault" was
+// cut off, and the checkbox sat above the middle of its label.
+test('the backup step lays out the checkbox beside its label and a full-width repository field', () => {
+  const css = read('src/renderer/features/shell/board-dialogs.css');
+  assert.match(css, /#cheap-lfs-fields \.check-row\{display:flex;align-items:center;gap:12px\}/);
+  assert.match(css, /#cheap-lfs-repository\{display:block;inline-size:100%;max-inline-size:520px\}/);
+});

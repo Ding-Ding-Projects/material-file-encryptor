@@ -83,3 +83,8 @@ md-dialog[data-destructive-id] md-switch:active{transform:scale(var(--motion-swi
 @media (prefers-reduced-motion:reduce){.dialog-body>*,.onboarding-steps li,.onboarding-main,.onboarding-tile,.onboarding-shackle,.onboarding-dot,.onboarding-swatch,.onboarding-check,.onboarding-link{animation:none!important}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.dialog-body>*,.onboarding-steps li,.onboarding-main,.onboarding-tile,.onboarding-shackle,.onboarding-dot,.onboarding-swatch,.onboarding-check,.onboarding-link){animation:none!important}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.onboarding-steps li,.onboarding-steps li::before,.dialog-actions *){transition:none!important}
+
+/* Drive wizard backup step: the box sits level with its label, and the repository field spans the step so an
+   owner/name of usual length is not cut off */
+#cheap-lfs-fields .check-row{display:flex;align-items:center;gap:12px}
+#cheap-lfs-repository{display:block;inline-size:100%;max-inline-size:520px}
