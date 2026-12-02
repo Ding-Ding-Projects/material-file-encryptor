@@ -26,3 +26,10 @@ test('every activation settles the active tab, including activations that do not
   const source = fs.readFileSync(new URL('../src/renderer/features/shell/dock-workspace.js', import.meta.url), 'utf8');
   assert.match(source, /api\.onDidActivePanelChange\(\(\) => settleActiveTabs\(\)\)/);
 });
+
+test('the nudge is repeated after dockview has finished its own scrolling', async () => {
+  const {SETTLE_DELAYS} = await import('../src/renderer/features/shell/tab-overhang.js');
+  assert.ok(SETTLE_DELAYS.some(delay => delay >= 200), 'one check comes after the roughly 120 ms dockview takes');
+  const source = fs.readFileSync(new URL('../src/renderer/features/shell/dock-workspace.js', import.meta.url), 'utf8');
+  assert.match(source, /for \(const delay of SETTLE_DELAYS\) win\?\.setTimeout\?\.\(nudge, delay\);/);
+});

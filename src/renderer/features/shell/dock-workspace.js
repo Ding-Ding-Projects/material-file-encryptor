@@ -1,5 +1,5 @@
 import {createMaterialDockview, MATERIAL_TAB_GROUP_COLORS, revealActiveTabs} from '../../vendor/dockview/dockview-core.mjs';
-import {tabOverhang} from './tab-overhang.js';
+import {tabOverhang, SETTLE_DELAYS} from './tab-overhang.js';
 import {element, localized, text} from '../../../shared/surface/registry.js';
 import {createDockStore, DETAILS_PANEL, VIEW_COMPONENT, FIRST_GROUP, FIRST_TABS, dropCell, layoutPanels, readLayout, wantedPanels} from './dock-layouts.js';
 import {createDockDialogs} from './dock-dialogs.js';
@@ -305,6 +305,9 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
       }
     };
     if (typeof win?.requestAnimationFrame === 'function') win.requestAnimationFrame(() => win.requestAnimationFrame(nudge)); else nudge();
+    // Measured in the packaged app: dockview scrolls the strip back to its own position up to about 120 ms after an
+    // activation, so the nudge is repeated once that has settled.
+    for (const delay of SETTLE_DELAYS) win?.setTimeout?.(nudge, delay);
   }
   function refresh() {
     place();
