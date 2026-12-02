@@ -40,7 +40,9 @@ export function createMomentStage({
   const alarms = [];        // queued alarm dialogs; the first is showing
   let alarmOpen = null;
   let disposed = false;
-  const t = text => { try { return translate(text, {message: true}); } catch { return text; } };
+  // Only the alarm's title and its Dismiss button are translated here. They are labels, so they never take the
+  // message flag, which appends the chosen humour line ("Dismiss The fine print has nowhere to hide.").
+  const t = text => { try { return translate(text); } catch { return text; } };
 
   const el = (tag, className, text) => {
     const node = doc.createElement(tag);
