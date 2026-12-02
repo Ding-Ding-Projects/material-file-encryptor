@@ -89,7 +89,10 @@ test('PNG dimensions must match independent geometry, not matching invented rece
  assert.throws(()=>validateGeometry({...geometry,scaleKind:'physical-display',physicalDisplayScale:1,physicalDisplayScaleObserved:false},receipt,target,{width:100,height:80},source),/PHYSICAL_SCALE_UNVERIFIED/);
 });
 test('generated markup and scripts cannot embed old PNG bytes without the old path',async()=>{
- const bytes=await fs.readFile(path.join(root,original.records[0].old.path)),url='data:image/png;base64,'+bytes.toString('base64');
+ // The historical originals left the working tree in 7dfe3c41 and are kept in Git history,
+ // so the fixture reads the exact original bytes from the commit before that removal.
+ const {execFileSync}=await import('node:child_process');
+ const bytes=execFileSync('git',['show','7dfe3c41^:'+original.records[0].old.path],{cwd:root,maxBuffer:1<<26}),url='data:image/png;base64,'+bytes.toString('base64');
  for(const content of [`<img src="${url}">`,`x{background:url(${url})}`,JSON.stringify({image:url}),`export default ${JSON.stringify(url)}`])assert.deepEqual(embeddedOldImages(content),[original.records[0].id]);
 });
 test('forged receipt source is rejected before accepting any pixels',async()=>{
@@ -106,5 +109,8 @@ test('actual pending delivery stays red while rejection regressions pass',async(
  assert.equal(result.ok,false);assert.equal(result.records,24);
  assert.ok(result.errors.some(error=>error.includes('PRESENTATION_ROOT_REQUIRED')));
  assert.ok(result.errors.some(error=>error.includes('pending')));
- assert.ok(result.errors.some(error=>error.includes('old image admitted')));
+ // Current publication no longer admits any of the 24 old images; their originals are
+ // absent from the working tree (kept in Git history), which keeps the check red.
+ assert.ok(!result.errors.some(error=>error.includes('old image admitted')));
+ assert.ok(result.errors.some(error=>error.includes('historical original')));
 });

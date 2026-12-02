@@ -1,3 +1,19 @@
+## Packaged captures and README refresh, 2026-12-02
+
+- [x] Build the packaged application with `build.bat /s` (source `f1900c52`) and capture it on a hidden desktop with an isolated verification profile: 80 captures with provenance (hashes, viewport, theme, language), four withheld because they showed a local path.
+- [x] Replace every README screenshot with those captures, cover the pages that had none (wizard steps 2 to 4, the Cheap LFS notice, Force Lock, File hosting, Shared files, every local tool, the New tab catalogue) and list the replaced images with their original provenance in `design/superseded-captures.md`.
+- [x] Keep the README image allowlist, the current-presentation inventory and their tests in step with the new set.
+- [ ] Mark the current-presentation records accepted: the packaged captures have a provenance file, not the promotion, geometry and build receipts the checker requires, and several planned tuples (bilingual, light Cantonese, the model connection prompt, the extension chat, the website guidance) were not captured.
+- [ ] Recapture the states the old README showed that the packaged set does not: bilingual frames, the New and file menus, tooltips and help mode, signed-in Docker Hub backup states, the Docker Hub drive and open-from-Docker-Hub flows, share and receive dialogs, the personal wording celebration and the quit prompt.
+- [ ] Recapture wizard steps 1 and 5 and the wrong-password dialog with throwaway folder names, so no local path shows.
+- [ ] Recapture after `e626b31c` (active tab cut at the tab strip edge) and `eb50af63` (unlock dialog showed the wizard review); both fixes are later than the capture build.
+- [ ] Fix the Force Lock confirmation, whose Keep running button shows Cantonese while the app is in English (seen in the capture).
+- [ ] Build and run the installer (`build-installer.bat /s`) and an installed update.
+- [ ] Observe a real Cheap LFS upload: GitHub sign-in is refused in verification runs, so only the not-signed-in path was driven.
+- [ ] Observe a real Docker Hub backup and restore from the app: registry requests are refused in verification runs, so the backup page shows that its status could not be read. The restore unlock was driven against a copied storage folder through the real native host only.
+- [ ] Compare every page with its design board beyond a visual review; several pages differ in layout (the drive wizard is a dialog, not a page).
+- [ ] Per-file status chips drawn on the boards: excluded from this pass by decision and not built; they stay open.
+
 ## Living vault redesign, 2026-12-01
 
 - [x] A picture for every drive, drawn from its storage folder, on cards, tabs, the drawer and the page header.
@@ -9,7 +25,7 @@
 - [ ] Still to bring to the boards: converter, dialogs, quick add on Settings rows, and the card-to-header transition.
 - [x] Folder button for every drive: encrypted storage, cache and parts.
 - [ ] Guided GitHub sign-in for Cheap LFS: built and tested with a fake tool; the tool's real device prompt was read, but no real sign-in was completed in the app.
-- [ ] The redesign captured and checked in a packaged build, in light theme, with several drives and an unlocked drive.
+- [ ] The redesign captured and checked in a packaged build, in light theme, with several drives and an unlocked drive. Captured on 2026-12-02 in light and dark with one unlocked drive; several drives are not checked.
 
 ## Clear layouts, 2026-12-01
 
@@ -34,7 +50,7 @@ Ten required features had no row in `contracts/feature-delivery.json`. Nothing h
 - [ ] The installer puts the command on PATH (in progress).
 - [ ] Layout matrix for every built surface: a development-mode probe exists, the packaged matrix does not.
 - [ ] First account becomes the owner: not assessed for the hosted file server.
-- [ ] Docked workspaces on the private docking component: blocked, because this repository is public and the component's source is private. Needs an owner decision.
+- [x] Docked workspaces: built on the MIT dockview core pinned from the clean public fork `Ding-Ding-Projects/dockview-material` (branch `material`, commit `02097473`), with its licence and hashes in `src/renderer/vendor/dockview/`; the private docking component stays private. Seen in the packaged captures of 2026-12-02.
 - [ ] One rich text editor for every rich text box: no rich text box was found in the desktop renderer; the other surfaces are not assessed.
 - [ ] One-command setup for the hosted server: not assessed.
 - [x] Extension action sounds and activity chart built and tested with fakes.

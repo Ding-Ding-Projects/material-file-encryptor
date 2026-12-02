@@ -4,6 +4,18 @@
   "scope": "Every currently displayed screenshot, including legacy gallery tiles. Recordings and workflow diagrams are excluded.",
   "historicalRetention": "Preserve original bytes and provenance in history or an archive outside current presentation. A historical caption does not exempt a displayed old tile.",
   "tuplePolicy": "Targets are planned capture configurations, not observed proof. The target tuple may be refined before capture with explicit current-state mapping. No new Linux support is claimed.",
+  "currentReadmeSet": {
+    "recordedOn": "2026-12-02",
+    "directory": "docs/images/captures/packaged-20261202/",
+    "provenance": "docs/images/captures/packaged-20261202/provenance.json",
+    "sourceCommit": "f1900c52721eaa46d6b5207e21ad8e225800c5b6",
+    "build": "build.bat /s, unpacked packaged application (executable SHA-256 6caa656b5d86712a29a1fa5ca8465b4ef5b92a08e40b045428eba3d72c00a58f, app.asar SHA-256 1f244d6fbe11c7dbacb91e187dde46b45813ce122445b4fa0502758a37248fd2)",
+    "route": "packaged application on a hidden Windows desktop with an isolated verification profile, captured over loopback Chrome DevTools Protocol (Page.captureScreenshot)",
+    "imagesShownInReadme": 80,
+    "withheld": 4,
+    "integrationNote": "The README and these captures were merged on a later branch tip than f1900c52; two fixes made after the capture build (e626b31c, eb50af63) are not visible in the images.",
+    "acceptanceNote": "No record below is marked accepted. The packaged captures carry a provenance file, not the cheap-lowlevel-headless promotion receipt, geometry receipt and build receipt that verifyReplacement requires, and they do not match every planned target tuple. The README no longer renders any of the 24 old images; the old originals left the working tree in 7dfe3c41 and remain in Git history."
+  },
   "records": [
     {
       "id": "linux-locked",
@@ -607,7 +619,13 @@
       "status": "pending",
       "replacement": null,
       "reason": null,
-      "mappingReason": "Explicit current supported equivalent; historical platform/state captions do not carry over. Pending actual capture."
+      "mappingReason": "Explicit current supported equivalent; historical platform/state captions do not carry over. Pending actual capture.",
+      "currentReadmeDisplay": {
+        "path": "docs/images/captures/packaged-20261202/drive-light-en-1280.png",
+        "sha256": "eeba87fa89d9b080470fc914884f03fc365ed62ae46d0e575948030c69ed11a9",
+        "sourceCommit": "f1900c52721eaa46d6b5207e21ad8e225800c5b6",
+        "note": "Same screen and theme at 1280 by 720 instead of the planned 1180 by 850; drive populated with three sample files."
+      }
     },
     {
       "id": "converter-dark-en",
@@ -649,7 +667,13 @@
       "status": "pending",
       "replacement": null,
       "reason": null,
-      "mappingReason": "Explicit current supported equivalent; historical platform/state captions do not carry over. Pending actual capture."
+      "mappingReason": "Explicit current supported equivalent; historical platform/state captions do not carry over. Pending actual capture.",
+      "currentReadmeDisplay": {
+        "path": "docs/images/captures/packaged-20261202/converter-dark-en-1280.png",
+        "sha256": "c160747a9fe386985cb44da7b0d149e5627bd5e14a38f4b94d2e17a3a274658e",
+        "sourceCommit": "f1900c52721eaa46d6b5207e21ad8e225800c5b6",
+        "note": "Same screen and theme at 1280 by 800 instead of the planned 1180 by 850."
+      }
     },
     {
       "id": "workflow-light-yue",
@@ -690,7 +714,11 @@
       "dedupKey": "document workflow-initial-light-yue-1792x1139-1.5",
       "status": "pending",
       "replacement": null,
-      "reason": null
+      "reason": null,
+      "currentReadmeDisplay": {
+        "path": null,
+        "note": "No light-theme Cantonese document workflow capture in the packaged set; the README shows Documents and downloads in dark English."
+      }
     },
     {
       "id": "converter-light-bilingual",
@@ -732,7 +760,11 @@
       "status": "pending",
       "replacement": null,
       "reason": null,
-      "mappingReason": "Explicit current supported equivalent; historical platform/state captions do not carry over. Pending actual capture."
+      "mappingReason": "Explicit current supported equivalent; historical platform/state captions do not carry over. Pending actual capture.",
+      "currentReadmeDisplay": {
+        "path": null,
+        "note": "No bilingual capture in the packaged set."
+      }
     },
     {
       "id": "dialog-consent-light-en",
@@ -773,7 +805,11 @@
       "dedupKey": "material dialog-change local model connection prompt, client area-light-en-839x402-1.5",
       "status": "pending",
       "replacement": null,
-      "reason": null
+      "reason": null,
+      "currentReadmeDisplay": {
+        "path": null,
+        "note": "The local model connection prompt was not captured in the packaged set."
+      }
     },
     {
       "id": "dialog-consent-dark-en",
@@ -814,7 +850,11 @@
       "dedupKey": "material dialog-change local model connection prompt, client area-dark-en-839x402-1.5",
       "status": "pending",
       "replacement": null,
-      "reason": null
+      "reason": null,
+      "currentReadmeDisplay": {
+        "path": null,
+        "note": "The local model connection prompt was not captured in the packaged set."
+      }
     },
     {
       "id": "models-connected-light-en",
@@ -855,7 +895,13 @@
       "dedupKey": "models-connected-installed-and-running-light-en-1100x1000-1",
       "status": "pending",
       "replacement": null,
-      "reason": null
+      "reason": null,
+      "currentReadmeDisplay": {
+        "path": "docs/images/captures/packaged-20261202/local-models-light-en-1280.png",
+        "sha256": "eb68307916cd6c747f9cb5ceec604147ff2862262c774c0748de3a70c811eda6",
+        "sourceCommit": "f1900c52721eaa46d6b5207e21ad8e225800c5b6",
+        "note": "Desktop Local models page, not the browser extension models page in the connected state; nearest current README image only."
+      }
     },
     {
       "id": "models-chat-light-en",
@@ -896,7 +942,11 @@
       "dedupKey": "models-chat-rich-response-light-en-1100x1300-1",
       "status": "pending",
       "replacement": null,
-      "reason": null
+      "reason": null,
+      "currentReadmeDisplay": {
+        "path": null,
+        "note": "The browser extension chat state was not captured in the packaged set."
+      }
     },
     {
       "id": "site-guidance-normal-83e14d86",
@@ -936,7 +986,11 @@
       "dedupKey": "preferences-history-guidance-bilingual-isolated-sample-light-bilingual-1280x900-1",
       "status": "pending",
       "replacement": null,
-      "reason": null
+      "reason": null,
+      "currentReadmeDisplay": {
+        "path": null,
+        "note": "Documentation website state; outside the packaged desktop captures."
+      }
     },
     {
       "id": "site-guidance-narrow-83e14d86",
@@ -976,7 +1030,11 @@
       "dedupKey": "preferences-history-guidance-bilingual-isolated-sample-light-bilingual-320x800-2",
       "status": "pending",
       "replacement": null,
-      "reason": null
+      "reason": null,
+      "currentReadmeDisplay": {
+        "path": null,
+        "note": "Documentation website state; outside the packaged desktop captures."
+      }
     }
   ]
 }

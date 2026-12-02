@@ -12,24 +12,27 @@
 
 **Desktop icon resources:** [installed icon packaging](docs/features/desktop/installed-icons.md) documents the folder-and-lock mark, executable and shortcut resources, installer branding, and the distinction between source checks and installed verification.
 
-![Unlocked drive with a file selected: details pane with its encrypted part, versions and automatic backup state, and one-line Availability labels](docs/images/captures/leftovers-6b35600d/workspace-file-selected-light-en-1440.png)
+![Home in the packaged app: the drive card with its space ring, the navigation tree and the tab strip](docs/images/captures/packaged-20261202/home-dark-en-1280.png)
+
+**Contents:** [Choose a workflow](#choose-a-workflow) · [Architecture](#architecture) · [What happens to a file](#what-happens-to-a-file) · [Current captures](#current-captures) · [Build, package and verify](#build-package-and-verify) · [Security](#security-and-recovery-boundaries) · [Size and human-time estimate](#project-size-and-human-time-estimate) · [Documentation and contributing](#documentation-and-contributing). Long reference sections are collapsed: choose a summary line to open it.
 
 ## Material 3 redesign
 
-The app now follows the Material 3 redesign. These captures come from the built app at commit 73010eb4; the other captures in this README still show the earlier version 2 look until they are retaken.
+The app follows the Material 3 redesign. These captures, like every capture in this README, come from the packaged application built from source `f1900c52` on 2026-12-02; see [Current captures](#current-captures) for every page, its limits and its provenance.
 
-| | |
+| Home, light theme | My drive |
 |---|---|
-| ![Home in the Material 3 redesign, dark theme: navigation drawer with a New drive button, drives, needs attention, status and quick start with icons](docs/images/captures/md3-redesign-73010eb4/home-dark-en.png) | ![Home in the Material 3 redesign, light theme](docs/images/captures/md3-redesign-73010eb4/home-light-en.png) |
-| ![Docker Hub backup built for many drives: filter chips with counts, search with regex, sort and a dense drive row](docs/images/captures/md3-redesign-73010eb4/docker-hub-backup-dark-en.png) | ![Docker Hub backup row menu with an icon on every action and groups](docs/images/captures/md3-redesign-73010eb4/backup-row-menu-dark-en.png) |
-| ![Settings with an icon per category, the selected category in a filled pill and a rounded search field](docs/images/captures/md3-redesign-73010eb4/settings-dark-en.png) | |
+| ![Home, light theme: navigation tree, New drive, the drive card and the tab strip](docs/images/captures/packaged-20261202/home-light-en-1280.png) | ![My drive, dark theme: file table, details pane and Transfers line](docs/images/captures/packaged-20261202/drive-dark-en-1280.png) |
 
+| New tab catalogue | My drive, light theme |
+|---|---|
+| ![New tab catalogue: search every page, tool and setting](docs/images/captures/packaged-20261202/catalog-dark-en-1280.png) | ![My drive, light theme](docs/images/captures/packaged-20261202/drive-light-en-1280.png) |
 
-The current build: source `6b35600d` for the workspace, the Docker Hub backup page, new Docker Hub drives and Settings > Updates, and source `b6949943` for the rest. More captures, with a receipt for each, are in [Current captures](#current-captures); earlier captures are in the [screenshot archive](docs/screenshots-archive.md).
+| Docker Hub backup | Settings |
+|---|---|
+| ![Docker Hub backup with Back up all now, Restore and state filter chips](docs/images/captures/packaged-20261202/storage-dark-en-1280.png) | ![Settings with a category list and its own search](docs/images/captures/packaged-20261202/settings-dark-en-1280.png) |
 
 **Ordinary installed 1.823.1 verification:** Version 1.823.1 is verified in the ordinary user installation from release source `14d6e07636a1f1d62e6dd345273a0c6866664562`. All 910 payload files matched; four opened-file handles resolved to ordinary installation paths. Independent queries through the existing Explorer desktop confirmed the installation folder and Desktop/Start menu shortcut targets. The installer operation returned 0. Its original continuous observer failed, so operation exit and recorded-process absence were recovered separately and remain separate verdicts. The detailed original receipts remain preserved privately. The installed English/light initial setup screen and five native window icon handles were observed with an isolated verification profile. Both ordinary-shell shortcut icon images were separately inspected and show the green folder-lock mark with the shortcut arrow; this is extracted shell-icon evidence, not a rendered Explorer/taskbar/tray screenshot. The runtime observer failed its Python-wrapper identity handshake; separate recovery found every recorded identity absent and the hidden desktop unavailable, while replacement processes were left untouched. Console observation covers only the capture interval, not startup history. Rendered taskbar/tray icons, full workflows and a disposable fresh-machine installation remain unverified. Independent recovery is now recorded separately. Canonical capture promotion remains pending because release source 14d6e07636a1f1d62e6dd345273a0c6866664562 differs from verifier checkout edf13cba77968c81a3c7eca392fdc1f740126868. The genuine capture remains private and unpromoted; no tool-context image is presented as ordinary-installed proof.
-
-**Contents:** [Choose a workflow](#choose-a-workflow) · [Architecture](#architecture) · [What happens to a file](#what-happens-to-a-file) · [Current captures](#current-captures) · [Build, package and verify](#build-package-and-verify) · [Security](#security-and-recovery-boundaries) · [Size and human-time estimate](#project-size-and-human-time-estimate) · [Documentation and contributing](#documentation-and-contributing). Long reference sections are collapsed: choose a summary line to open it.
 
 > **Historical verified baseline:** `411ce5d55b96958799d996713374b7b683552234` records verified PDF packaging and documentation catalogue caching, plus the updater controller and future release-index repair. This is a fixed evidence reference, not the latest main revision. The exact root builds and bounded component results are recorded below. Complete required features, current Material Design 3 acceptance, installed startup, automatic updating and restart continuity remain unfinished. A successful build or release does not certify those outcomes.
 
@@ -198,179 +201,174 @@ Material Design 3 applies to the desktop, documentation website, extension and n
 
 ### Current captures
 
-Every image below is a genuine capture of the packaged app (version 0.2.0), taken on 2026-11-18 in a fresh isolated profile with a hidden window, inspected by eye and left unedited apart from masks. Most frames come from source `b6949943`; the signed-out sign-in, sharing, receiving, command palette and wording celebration frames come from source `fbee1bc9`, which adds only the sign-in wording fix. Grey boxes cover the signed-in Docker Hub account name, repository names that contain it, share commands and profile folder paths. The [capture manifest](docs/images/captures/v2-full-b6949943/manifest.json) records each image's source, hash, size, viewport, theme, language and masks, and lists what was not captured and why. The workspace, keyboard file menu, Docker Hub backup page, new Docker Hub drive, quit prompt and Settings > Updates frames were retaken from source `6b35600d` after the interface fixes for issue #39; their [capture manifest](docs/images/captures/leftovers-6b35600d/manifest.json) records the same details. Captures of earlier builds are in the [screenshot archive](docs/screenshots-archive.md).
+Every image below is a genuine, unedited capture of the packaged application (version 0.2.0) built with `build.bat /s` from source `f1900c52` and captured on 2026-12-02 (America/Toronto). The app ran on a hidden desktop with an isolated verification profile and throwaway storage and cache folders, with made-up sample files and a made-up repository name; each page was captured through Chrome DevTools Protocol at 1280 by 800 pixels (1280 by 720 for the drive pages, so the storage path in the details pane stays out of view) or 360 by 800. The [capture provenance](docs/images/captures/packaged-20261202/provenance.json) records the executable and `app.asar` hashes, each image's hash, viewport, theme and language, whether it was viewed by eye or checked automatically, and the captures withheld because they showed a local path (wizard steps 1 and 5 and the wrong-password dialog).
+
+Limits of these captures: GitHub sign-in and Docker Hub requests are refused in verification runs, so Cheap LFS shows its not-signed-in state and the Docker Hub backup page cannot read its status; a real upload, backup and restore are not shown. Two fixes made after this build are not in the images: the active tab could be cut at the tab strip edge (fixed in `e626b31c`), and the unlock dialog showed the create wizard's review list (fixed in `eb50af63`). The Force Lock confirmation shows its Keep running button in Cantonese while the app is in English. The current branch tip is later than `f1900c52`. Earlier captures, with their original dates and provenance, are listed in the [superseded capture archive](design/superseded-captures.md).
 
 <details>
-<summary>Home and finding your way (8)</summary>
+<summary>Home, the New tab catalogue and help (13)</summary>
 
-Home is a status dashboard. The New menu starts every kind of drive, help mode puts each control's help under it, and the same help shows as a tooltip on hover or keyboard focus.
+Home lists the drives with their space and state. The New tab button opens a catalogue of every page, tool and setting with its own search, and Help holds How it works, the documentation and the changelog.
 
-| Home as a status dashboard | Home | Home in Cantonese |
+| Home | Home, light theme | Home in Cantonese |
 |---|---|---|
-| ![Home as a status dashboard: drives table, recent activity, needs attention, status and quick start](docs/images/captures/v2-full-b6949943/home-light-en-1440.png) | ![Home, dark theme](docs/images/captures/v2-full-b6949943/home-dark-en-1440.png) | ![Home in Cantonese](docs/images/captures/v2-full-b6949943/home-light-yue-1440.png) |
+| ![Home: the drive card with its space ring, Open files and Open folder, and the tab strip](docs/images/captures/packaged-20261202/home-dark-en-1280.png) | ![Home, light theme](docs/images/captures/packaged-20261202/home-light-en-1280.png) | ![Home in Cantonese](docs/images/captures/packaged-20261202/home-dark-yue-1280.png) |
 
-| Home in English and Cantonese together | New menu | Help shown as a tooltip when the pointer rests on Lock drive |
+| New tab catalogue | New tab catalogue, light theme | How it works |
 |---|---|---|
-| ![Home in English and Cantonese together](docs/images/captures/v2-full-b6949943/home-light-bilingual-1440.png) | ![New menu: New drive on this PC, New Docker Hub drive, Open drive from Docker Hub and Unlock existing drive](docs/images/captures/v2-full-b6949943/drive-new-menu-light-en-1440.png) | ![Help shown as a tooltip when the pointer rests on Lock drive](docs/images/captures/v2-full-b6949943/tooltip-hover-light-en-1440.png) |
+| ![New tab catalogue: search every page, tool and setting, with Opened on pages already open and Open every tab](docs/images/captures/packaged-20261202/catalog-dark-en-1280.png) | ![New tab catalogue, light theme](docs/images/captures/packaged-20261202/catalog-light-en-1280.png) | ![Help, How it works: choose encrypted storage, keep an encrypted cache and lock when finished](docs/images/captures/packaged-20261202/help-dark-en-1280.png) |
 
-| Settings with help mode on | Command palette searching for Receive a shared file |
-|---|---|
-| ![Settings with help mode on: each control's help shown under it](docs/images/captures/v2-full-b6949943/settings-help-mode-light-en-1440.png) | ![Command palette searching for Receive a shared file](docs/images/captures/v2-full-b6949943/command-palette-light-en-1440.png) |
-
-</details>
-
-<details>
-<summary>Creating and unlocking drives (4)</summary>
-
-A drive on this PC is created from the New menu. A locked drive unlocks inline under its row, and a wrong password says so under the field.
-
-| Create a drive dialog with drive letter | Locked drive with the inline unlock bar under its row | Inline unlock bar |
+| How it works, light theme | How it works in Cantonese | How it works from the New tab |
 |---|---|---|
-| ![Create a drive dialog with drive letter, name and password](docs/images/captures/v2-full-b6949943/create-dialog-light-en-1440.png) | ![Locked drive with the inline unlock bar under its row](docs/images/captures/v2-full-b6949943/locked-unlock-bar-light-en-1440.png) | ![Inline unlock bar, dark theme](docs/images/captures/v2-full-b6949943/locked-unlock-bar-dark-en-1440.png) |
+| ![Help, How it works, light theme](docs/images/captures/packaged-20261202/help-light-en-1280.png) | ![Help, How it works, in Cantonese](docs/images/captures/packaged-20261202/help-dark-yue-1280.png) | ![How it works opened as its own tab from the New tab catalogue](docs/images/captures/packaged-20261202/how-it-works-dark-en-1280.png) |
 
-| Inline unlock bar after a wrong password |
+| Documentation | Documentation, light theme | Changelog |
+|---|---|---|
+| ![Documentation page](docs/images/captures/packaged-20261202/documentation-dark-en-1280.png) | ![Documentation page, light theme](docs/images/captures/packaged-20261202/documentation-light-en-1280.png) | ![Changelog page](docs/images/captures/packaged-20261202/changelog-dark-en-1280.png) |
+
+| Changelog, light theme |
 |---|
-| ![Inline unlock bar after a wrong password, with the error under the field](docs/images/captures/v2-full-b6949943/locked-wrong-password-light-en-1440.png) |
+| ![Changelog page, light theme](docs/images/captures/packaged-20261202/changelog-light-en-1280.png) |
 
 </details>
 
 <details>
-<summary>Working with files (11)</summary>
+<summary>Creating, locking and unlocking drives (8)</summary>
 
-The unlocked workspace: folder tree, command bar, file table and a details pane with the encrypted part bar, versions and the drive's automatic backup state. Availability reads Online only or On this PC on one line. Right-click or Shift+F10 opens the same file menu, with Share via Docker Hub, and the list refreshes without closing it.
+A new drive is created in a five-step dialog: Where, Backup, Details, Unlock and Review. The Backup step offers Cheap LFS on GitHub releases; with no GitHub sign-in the drive is still created and a notice says Cheap LFS could not be set up. Force Lock asks for confirmation first. Steps 1 and 5 are not shown because they list local folder paths.
 
-| Unlocked drive with a file selected | Unlocked drive with a file selected | Unlocked drive with a file selected |
+| Step 2, Backup | Step 3, Details | Step 4, Unlock |
 |---|---|---|
-| ![Unlocked drive with a file selected: details pane with its encrypted part, versions and automatic backup state, and one-line Availability labels](docs/images/captures/leftovers-6b35600d/workspace-file-selected-light-en-1440.png) | ![Unlocked drive with a file selected, dark theme](docs/images/captures/leftovers-6b35600d/workspace-file-selected-dark-en-1440.png) | ![Unlocked drive with a file selected, in Cantonese](docs/images/captures/leftovers-6b35600d/workspace-file-selected-light-yue-1440.png) |
+| ![Create a drive, step 2 of 5: optional Cheap LFS backup to a GitHub repository, with the not-signed-in note](docs/images/captures/packaged-20261202/wizard-2-backup-dark-en-1280.png) | ![Create a drive, step 3 of 5: drive letter and drive name](docs/images/captures/packaged-20261202/wizard-3-details-dark-en-1280.png) | ![Create a drive, step 4 of 5: unlock with a password or a key file](docs/images/captures/packaged-20261202/wizard-4-unlock-dark-en-1280.png) |
 
-| Unlocked drive with a file selected | File menu opened with Shift+F10 | Context menu with Customize expanded |
+| Cheap LFS notice | Force Lock confirmation | Drive unlocked |
 |---|---|---|
-| ![Unlocked drive with a file selected, in English and Cantonese](docs/images/captures/leftovers-6b35600d/workspace-file-selected-light-bilingual-1440.png) | ![File menu opened with Shift+F10 on a focused row: Share via Docker Hub and Customize](docs/images/captures/leftovers-6b35600d/keyboard-file-menu-light-en-1440.png) | ![Context menu with Customize expanded: Edit appearance and Lock this element](docs/images/captures/v2-full-b6949943/context-menu-customize-light-en-1440.png) |
+| ![Notice after creating a drive without a GitHub sign-in: the drive was created, but Cheap LFS could not be set up](docs/images/captures/packaged-20261202/drive-created-notice-dark-en-1280.png) | ![Force Lock confirmation: what force lock cancels and closes before the drive locks](docs/images/captures/packaged-20261202/force-lock-confirmation-dark-en-839.png) | ![Drive unlocked notice after unlocking again with the right password](docs/images/captures/packaged-20261202/unlocked-again-dark-en-1280.png) |
 
-| Available offline | History | History |
-|---|---|---|
-| ![Available offline: the file kept on this PC](docs/images/captures/v2-full-b6949943/offline-light-en-1440.png) | ![History: saved versions with Restore as new version](docs/images/captures/v2-full-b6949943/history-light-en-1440.png) | ![History, dark theme](docs/images/captures/v2-full-b6949943/history-dark-en-1440.png) |
-
-| Recycle Bin with a deleted file | The list refreshes in place |
+| Setup guide | Setup guide, light theme |
 |---|---|
-| ![Recycle Bin with a deleted file](docs/images/captures/v2-full-b6949943/recycle-light-en-1440.png) | ![The file menu stays open and the file stays selected while the list refreshes](docs/images/captures/leftovers-6b35600d/refresh-menu-still-open-light-en-1440.png) |
+| ![Setup guide: six steps from Welcome to Finish](docs/images/captures/packaged-20261202/setup-guide-dark-en-1280.png) | ![Setup guide, light theme](docs/images/captures/packaged-20261202/setup-guide-light-en-1280.png) |
 
 </details>
 
 <details>
-<summary>Docker Hub backup (14)</summary>
+<summary>Working with files (10)</summary>
 
-One table for every drive: where it backs up, the last backup, snapshots and state. The status bar and the details pane show the same state. The one-time notice explains what a public repository shows; the older destination and restore tools and storage maintenance are folded under Advanced. Quitting with a backup still running shows a small Finishing backup prompt.
+The drive page shows the file table with Availability, a details pane with versions, cloud backup and the mounted drive, and the Transfers line. Available offline, History, Recycle Bin and File details each have their own page.
 
-| Docker Hub backup with the one-time public repository notice | Docker Hub backup notice | Docker Hub backup notice in Cantonese |
+| My drive | My drive, light theme | My drive in Cantonese |
 |---|---|---|
-| ![Docker Hub backup with the one-time public repository notice](docs/images/captures/v2-full-b6949943/backup-notice-light-en-1440.png) | ![Docker Hub backup notice, dark theme](docs/images/captures/v2-full-b6949943/backup-notice-dark-en-1440.png) | ![Docker Hub backup notice in Cantonese](docs/images/captures/v2-full-b6949943/backup-notice-light-yue-1440.png) |
+| ![My drive: file table with Availability, the details pane and the Transfers line](docs/images/captures/packaged-20261202/drive-dark-en-1280.png) | ![My drive, light theme](docs/images/captures/packaged-20261202/drive-light-en-1280.png) | ![My drive in Cantonese](docs/images/captures/packaged-20261202/drive-dark-yue-1280.png) |
 
-| Docker Hub backup notice in English and Cantonese | Backed up just now | Backing up |
+| Available offline | Available offline, light theme | History |
 |---|---|---|
-| ![Docker Hub backup notice in English and Cantonese](docs/images/captures/v2-full-b6949943/backup-notice-light-bilingual-1440.png) | ![Backed up just now, with the repository row and its tag count; storage maintenance is folded under Advanced](docs/images/captures/leftovers-6b35600d/hub-backup-backed-up-light-en-1440.png) | ![Backing up: the drive row and the status bar both say Backing up](docs/images/captures/v2-full-b6949943/hub-backup-backing-up-light-en-1440.png) |
+| ![Available offline: files kept on this PC and the space they use](docs/images/captures/packaged-20261202/offline-dark-en-1280.png) | ![Available offline, light theme](docs/images/captures/packaged-20261202/offline-light-en-1280.png) | ![History: search, file and folder filters, versions kept and how long history is shown](docs/images/captures/packaged-20261202/history-dark-en-1280.png) |
 
-| Backed up | Needs attention | Status bar on the drive page |
+| History, light theme | Recycle Bin | Recycle Bin, light theme |
 |---|---|---|
-| ![Backed up, dark theme](docs/images/captures/leftovers-6b35600d/hub-backup-backed-up-dark-en-1440.png) | ![Needs attention, in the summary, the drive row and the status bar](docs/images/captures/v2-full-b6949943/hub-backup-needs-attention-light-en-1440.png) | ![Status bar on the drive page: Backed up just now](docs/images/captures/v2-full-b6949943/workspace-status-backed-up-light-en-1440.png) |
+| ![History, light theme](docs/images/captures/packaged-20261202/history-light-en-1280.png) | ![Recycle Bin page](docs/images/captures/packaged-20261202/recycle-dark-en-1280.png) | ![Recycle Bin page, light theme](docs/images/captures/packaged-20261202/recycle-light-en-1280.png) |
 
-| Advanced section opened | Settings | Storage maintenance under Advanced |
+| File details |
+|---|
+| ![File details: versions and activity with date and regular expression filters](docs/images/captures/packaged-20261202/file-details-dark-en-1280.png) |
+
+</details>
+
+<details>
+<summary>Backup, split storage, sharing and file hosting (9)</summary>
+
+Docker Hub backup, Split storage, Shared files and File hosting keep encrypted copies elsewhere or share them. In these verification runs Docker Hub requests are refused, so the backup page shows that its status could not be read.
+
+| Docker Hub backup | Docker Hub backup, light theme | Docker Hub backup in Cantonese |
 |---|---|---|
-| ![Advanced section opened: sign-in, one-off backup to separate repositories and destinations](docs/images/captures/v2-full-b6949943/backup-advanced-open-light-en-1440.png) | ![Settings, Backup: automatic backup, timing, repository layout and snapshots kept](docs/images/captures/v2-full-b6949943/settings-backup-light-en-1440.png) | ![Advanced opened at Storage maintenance: sizes in MB and KB and a Material part size field](docs/images/captures/leftovers-6b35600d/hub-backup-advanced-maintenance-light-en-1440.png) |
+| ![Docker Hub backup: Back up all now, Restore and the state filter chips; here the status could not be read because registry requests are refused in verification runs](docs/images/captures/packaged-20261202/storage-dark-en-1280.png) | ![Docker Hub backup, light theme](docs/images/captures/packaged-20261202/storage-light-en-1280.png) | ![Docker Hub backup in Cantonese](docs/images/captures/packaged-20261202/storage-dark-yue-1280.png) |
 
-| Details pane on a Docker Hub drive | Finishing backup on quit |
+| Split storage | Split storage, light theme | Shared files |
+|---|---|---|
+| ![Split storage: the main storage folder and its locations](docs/images/captures/packaged-20261202/split-storage-dark-en-1280.png) | ![Split storage, light theme](docs/images/captures/packaged-20261202/split-storage-light-en-1280.png) | ![Shared files: Shared files, Share a file and Receive, with Revoke all](docs/images/captures/packaged-20261202/shared-dark-en-1280.png) |
+
+| Shared files, light theme | File hosting | File hosting, light theme |
+|---|---|---|
+| ![Shared files, light theme](docs/images/captures/packaged-20261202/shared-light-en-1280.png) | ![File hosting: Instances, Set up and Create a link](docs/images/captures/packaged-20261202/file-hosting-dark-en-1280.png) | ![File hosting, light theme](docs/images/captures/packaged-20261202/file-hosting-light-en-1280.png) |
+
+</details>
+
+<details>
+<summary>Local tools (17)</summary>
+
+Local tools groups every tool by task, with search and favourites. Each tool opens in its own tab.
+
+| Local tools | Local tools, light theme | Converter |
+|---|---|---|
+| ![Local tools grouped by task: Convert and create, Text and data, Share and connect](docs/images/captures/packaged-20261202/tools-dark-en-1280.png) | ![Local tools, light theme](docs/images/captures/packaged-20261202/tools-light-en-1280.png) | ![Converter](docs/images/captures/packaged-20261202/converter-dark-en-1280.png) |
+
+| Converter, light theme | Sketch board | Screen recording |
+|---|---|---|
+| ![Converter, light theme](docs/images/captures/packaged-20261202/converter-light-en-1280.png) | ![Sketch board](docs/images/captures/packaged-20261202/sketch-board-dark-en-1280.png) | ![Screen recording](docs/images/captures/packaged-20261202/screen-recording-dark-en-1280.png) |
+
+| Type generator | Base64 toolkit | Local models |
+|---|---|---|
+| ![Type generator](docs/images/captures/packaged-20261202/type-generator-dark-en-1280.png) | ![Base64 toolkit](docs/images/captures/packaged-20261202/base64-toolkit-dark-en-1280.png) | ![Local models](docs/images/captures/packaged-20261202/local-models-dark-en-1280.png) |
+
+| Local models, light theme | Pair a browser | Server preparation |
+|---|---|---|
+| ![Local models, light theme](docs/images/captures/packaged-20261202/local-models-light-en-1280.png) | ![Pair a browser](docs/images/captures/packaged-20261202/pair-a-browser-dark-en-1280.png) | ![Server preparation](docs/images/captures/packaged-20261202/server-preparation-dark-en-1280.png) |
+
+| Virtual disks | Documents and downloads | Live charts |
+|---|---|---|
+| ![Virtual disks](docs/images/captures/packaged-20261202/virtual-disks-dark-en-1280.png) | ![Documents and downloads: document workflow with Browse document, Browse project folder and New blank document](docs/images/captures/packaged-20261202/documents-and-downloads-dark-en-1280.png) | ![Live charts](docs/images/captures/packaged-20261202/live-charts-dark-en-1280.png) |
+
+| Status | Dim sum |
 |---|---|
-| ![Details pane on a Docker Hub drive: its automatic backup state, with Open Docker Hub backup](docs/images/captures/leftovers-6b35600d/workspace-hub-file-selected-light-en-1440.png) | ![Finishing backup prompt on quit, with Quit now](docs/images/captures/leftovers-6b35600d/quit-finishing-backup-light-en-dialog.png) |
+| ![Status: whether status updates reach the status service](docs/images/captures/packaged-20261202/status-dark-en-1280.png) | ![Dim sum](docs/images/captures/packaged-20261202/dim-sum-dark-en-1280.png) |
 
 </details>
 
 <details>
-<summary>Docker Hub drives (8)</summary>
+<summary>Settings and personalization (9)</summary>
 
-A drive that lives on Docker Hub needs no folder. Signed out, the dialog starts with sign-in; signed in, it goes straight to the details, with Change to pick or create a repository. Open drive from Docker Hub finds drives in a repository, lists their snapshots, restores one and unlocks it.
+Settings has a category list with its own search. Personalization, Local access and Updates sit under Settings in the navigation tree.
 
-| New Docker Hub drive | Repository chooser with the New repository row filled in | Details |
+| Settings | Settings, light theme | Settings in Cantonese |
 |---|---|---|
-| ![New Docker Hub drive, signed out: the sign-in step](docs/images/captures/v2-full-b6949943/hub-create-sign-in-light-en-1440.png) | ![Repository chooser with the New repository row filled in](docs/images/captures/v2-full-b6949943/hub-create-new-repository-light-en-1440.png) | ![Details: drive name, drive letter and password](docs/images/captures/v2-full-b6949943/hub-create-details-light-en-1440.png) |
+| ![Settings, Startup and unlocking: start with Windows, automatic unlock and Forget saved credential](docs/images/captures/packaged-20261202/settings-dark-en-1280.png) | ![Settings, light theme](docs/images/captures/packaged-20261202/settings-light-en-1280.png) | ![Settings in Cantonese](docs/images/captures/packaged-20261202/settings-dark-yue-1280.png) |
 
-| Drive created | Home with the new Docker Hub drive mounted | Open drive from Docker Hub |
+| Updates | Updates, light theme | Personalization |
 |---|---|---|
-| ![Drive created: every step done, with automatic backup turned on](docs/images/captures/leftovers-6b35600d/hub-create-done-light-en-1440.png) | ![Home with the new Docker Hub drive mounted](docs/images/captures/v2-full-b6949943/home-hub-drive-light-en-1440.png) | ![Open drive from Docker Hub: the repository with its drive card](docs/images/captures/v2-full-b6949943/hub-open-drive-cards-light-en-1440.png) |
+| ![Settings, Updates](docs/images/captures/packaged-20261202/updates-dark-en-1280.png) | ![Settings, Updates, light theme](docs/images/captures/packaged-20261202/updates-light-en-1280.png) | ![Personalization](docs/images/captures/packaged-20261202/personalization-dark-en-1280.png) |
 
-| Snapshots of the drive | Restored and verified |
+| Personalization, light theme | Local access | Local access, light theme |
+|---|---|---|
+| ![Personalization, light theme](docs/images/captures/packaged-20261202/personalization-light-en-1280.png) | ![Local access](docs/images/captures/packaged-20261202/access-dark-en-1280.png) | ![Local access, light theme](docs/images/captures/packaged-20261202/access-light-en-1280.png) |
+
+</details>
+
+<details>
+<summary>Narrow window (14)</summary>
+
+At 360 pixels wide the navigation folds into the title bar, the file table becomes cards and the actions move into a bottom bar with More.
+
+| Home at 360 pixels | Home at 360 pixels, light theme | My drive at 360 pixels |
+|---|---|---|
+| ![Home at 360 pixels wide](docs/images/captures/packaged-20261202/home-dark-en-360.png) | ![Home at 360 pixels wide, light theme](docs/images/captures/packaged-20261202/home-light-en-360.png) | ![My drive at 360 pixels wide: files as cards with Upload and More](docs/images/captures/packaged-20261202/drive-dark-en-360.png) |
+
+| My drive at 360 pixels, light theme | Available offline at 360 pixels | History at 360 pixels |
+|---|---|---|
+| ![My drive at 360 pixels wide, light theme](docs/images/captures/packaged-20261202/drive-light-en-360.png) | ![Available offline at 360 pixels wide](docs/images/captures/packaged-20261202/offline-dark-en-360.png) | ![History at 360 pixels wide](docs/images/captures/packaged-20261202/history-dark-en-360.png) |
+
+| Recycle Bin at 360 pixels | Docker Hub backup at 360 pixels | Split storage at 360 pixels |
+|---|---|---|
+| ![Recycle Bin at 360 pixels wide](docs/images/captures/packaged-20261202/recycle-dark-en-360.png) | ![Docker Hub backup at 360 pixels wide](docs/images/captures/packaged-20261202/storage-dark-en-360.png) | ![Split storage at 360 pixels wide](docs/images/captures/packaged-20261202/split-storage-dark-en-360.png) |
+
+| Shared files at 360 pixels | Local tools at 360 pixels | How it works at 360 pixels |
+|---|---|---|
+| ![Shared files at 360 pixels wide](docs/images/captures/packaged-20261202/shared-dark-en-360.png) | ![Local tools at 360 pixels wide](docs/images/captures/packaged-20261202/tools-dark-en-360.png) | ![How it works at 360 pixels wide](docs/images/captures/packaged-20261202/help-dark-en-360.png) |
+
+| Settings at 360 pixels | Settings at 360 pixels, light theme |
 |---|---|
-| ![Snapshots of the drive, newest first, with Restore](docs/images/captures/v2-full-b6949943/hub-open-snapshots-light-en-1440.png) | ![Restored and verified, ready to unlock](docs/images/captures/v2-full-b6949943/hub-open-unlock-light-en-1440.png) |
+| ![Settings at 360 pixels wide](docs/images/captures/packaged-20261202/settings-dark-en-360.png) | ![Settings at 360 pixels wide, light theme](docs/images/captures/packaged-20261202/settings-light-en-360.png) |
 
 </details>
-
-<details>
-<summary>Sharing (5)</summary>
-
-Share one file through Docker Hub: the share command opens it, and Shared files lists what this PC shared and can revoke it.
-
-| Share via Docker Hub | Shared | Shared files with Copy command |
-|---|---|---|
-| ![Share via Docker Hub: size limit, optional passphrase and the public repository note](docs/images/captures/v2-full-b6949943/share-options-light-en-1440.png) | ![Shared: the command, masked, with Copy command, Copy link and Copy command line](docs/images/captures/v2-full-b6949943/share-ready-light-en-1440.png) | ![Shared files with Copy command, Revoke and Revoke all](docs/images/captures/v2-full-b6949943/shared-files-light-en-1440.png) |
-
-| Receive a shared file with the pasted command | Ready to save |
-|---|---|
-| ![Receive a shared file with the pasted command, masked](docs/images/captures/v2-full-b6949943/share-receive-paste-light-en-1440.png) | ![Ready to save: the received file checked, with Save into the drive and Save as](docs/images/captures/v2-full-b6949943/share-receive-preview-light-en-1440.png) |
-
-</details>
-
-<details>
-<summary>Split storage, tools and settings (17)</summary>
-
-Split storage spreads encrypted parts across places and keeps mirrors. Local tools is a dense list. Settings has a category list with search.
-
-| Split storage and mirrors | Local tools grouped by category with a details pane | Local tools |
-|---|---|---|
-| ![Split storage and mirrors](docs/images/captures/v2-full-b6949943/split-storage-light-en-1440.png) | ![Local tools grouped by category with a details pane](docs/images/captures/v2-full-b6949943/local-tools-light-en-1440.png) | ![Local tools, dark theme](docs/images/captures/v2-full-b6949943/local-tools-dark-en-1440.png) |
-
-| Settings | Settings | Settings |
-|---|---|---|
-| ![Settings, Startup and unlocking](docs/images/captures/v2-full-b6949943/settings-section-0-light-en-1440.png) | ![Settings, Encrypted storage: part size](docs/images/captures/v2-full-b6949943/settings-storage-settings-light-en-1440.png) | ![Settings, Appearance and language](docs/images/captures/v2-full-b6949943/settings-section-2-light-en-1440.png) |
-
-| Settings | Settings | Settings |
-|---|---|---|
-| ![Settings, Appearance and language, dark theme](docs/images/captures/v2-full-b6949943/settings-section-2-dark-en-1440.png) | ![Settings, Appearance and language, in Cantonese](docs/images/captures/v2-full-b6949943/settings-section-2-light-yue-1440.png) | ![Settings, Appearance and language, in English and Cantonese](docs/images/captures/v2-full-b6949943/settings-section-2-light-bilingual-1440.png) |
-
-| Settings | Settings | Settings |
-|---|---|---|
-| ![Settings, Transfer responsiveness](docs/images/captures/v2-full-b6949943/settings-section-3-light-en-1440.png) | ![Settings, A little personality](docs/images/captures/v2-full-b6949943/settings-section-4-light-en-1440.png) | ![Settings, Sound effects](docs/images/captures/v2-full-b6949943/settings-sound-settings-light-en-1440.png) |
-
-| Settings | Settings | Personalization |
-|---|---|---|
-| ![Settings, Your vocabulary](docs/images/captures/v2-full-b6949943/settings-section-6-light-en-1440.png) | ![Settings, Updates: the full update panel, the only Updates page](docs/images/captures/leftovers-6b35600d/settings-updates-light-en-1440.png) | ![Personalization](docs/images/captures/v2-full-b6949943/personalization-light-en-1440.png) |
-
-| Settings | Settings |
-|---|---|
-| ![Settings, Updates, in Cantonese](docs/images/captures/leftovers-6b35600d/settings-updates-light-yue-1440.png) | ![Settings, Updates, in English and Cantonese](docs/images/captures/leftovers-6b35600d/settings-updates-light-bilingual-1440.png) |
-
-</details>
-
-<details>
-<summary>Personal wording (2)</summary>
-
-Dropping a wording file on the window applies it and shows a short celebration. These frames use a synthetic file that renames Drives, History and Recycle Bin.
-
-| Personal wording applied | After the drop |
-|---|---|
-| ![Personal wording applied: the celebration headline over the window](docs/images/captures/v2-full-b6949943/wording-celebration-light-en-1440.png) | ![After the drop: Shelves, Timeline and Undo bin in the navigation](docs/images/captures/v2-full-b6949943/wording-applied-light-en-1440.png) |
-
-</details>
-
-<details>
-<summary>Narrow window (3)</summary>
-
-At 360 pixels wide the navigation moves into a drawer, the file table becomes cards and the Settings categories wrap above the rows.
-
-| Unlocked drive at 360 pixels wide | Navigation drawer at 360 pixels wide | Settings at 360 pixels wide |
-|---|---|---|
-| ![Unlocked drive at 360 pixels wide](docs/images/captures/v2-full-b6949943/workspace-light-en-360.png) | ![Navigation drawer at 360 pixels wide](docs/images/captures/v2-full-b6949943/drawer-light-en-360.png) | ![Settings at 360 pixels wide](docs/images/captures/v2-full-b6949943/settings-light-en-360.png) |
-
-</details>
-
 ## Build, package and verify
 
 **Windows 10/11 x64 is the delivery target.** Use the real root entrypoints from a checkout:
@@ -423,22 +421,22 @@ The verification diagram is a path, not a claim that every step passed. Releases
 
 ## Project size and human-time estimate
 
-**Estimate, not a measurement:** writing this project by hand would plausibly take one person about **129.5 to 259 person-months** (2,590 to 5,181 working days). Nobody built it that way; this gives a sense of scale and is not a claim about effort, quality or value.
+**Estimate, not a measurement:** writing this project by hand would plausibly take one person about **147.9 to 295.8 person-months** (2,958 to 5,916 working days). Nobody built it that way; this gives a sense of scale and is not a claim about effort, quality or value.
 
 | Hand-written code | Files | Non-blank lines | Multiplier | Weighted lines |
 |---|---:|---:|---:|---:|
-| Application source (JavaScript) | 561 | 51,805 | 1 | 51,805 |
-| Native engine and drive adapter (C#) | 64 | 9,119 | 1.5 | 13,679 |
-| Styles and markup (CSS, HTML) | 43 | 2,456 | 1 | 2,456 |
-| Tests | 551 | 44,972 | 1 | 44,972 |
-| Build, release and tooling scripts | 160 | 16,601 | 1 | 16,601 |
-| **Total** | | **124,953** | | **129,513** |
+| Application source (JavaScript) | 651 | 61,651 | 1 | 61,651 |
+| Native engine and drive adapter (C#) | 67 | 9,572 | 1.5 | 14,358 |
+| Styles and markup (CSS, HTML) | 56 | 4,695 | 1 | 4,695 |
+| Tests | 604 | 50,363 | 1 | 50,363 |
+| Build, release and tooling scripts | 162 | 16,833 | 1 | 16,833 |
+| **Total** | | **143,114** | | **147,900** |
 
-**Arithmetic:** 129,513 weighted lines ÷ 50 lines per day = 2,590 days, and 129,513 ÷ 25 = 5,181 days; at 20 working days per month that is 129.5 to 259 person-months.
+**Arithmetic:** 147,900 weighted lines ÷ 50 lines per day = 2,958 days, and 147,900 ÷ 25 = 5,916 days; at 20 working days per month that is 147.9 to 295.8 person-months.
 
 **Assumptions:** 25 (conservative) to 50 (optimistic) non-blank lines per 8-hour day of finished, reviewed, debugged code, a common industry rule of thumb rather than a measurement of this team. The native engine counts at 1.5 times because encrypted storage and a filesystem adapter are harder than their size suggests. Part of the application source is written as long lines, so line counts understate it. Design, research and review time beyond the test code are not included.
 
-**Left out, exactly as the line count leaves them out:** images, JSON data and catalogues, and other non-code files (488 files); Markdown prose (counted separately, not estimated) (285 files); design reference prototypes (116 files); vendored, bundled or build-output trees (16 files); lockfiles (1 files). Markdown prose (18,855 non-blank lines in 285 files) is not estimated.
+**Left out, exactly as the line count leaves them out:** images, JSON data and catalogues, and other non-code files (578 files); Markdown prose (counted separately, not estimated) (305 files); design reference prototypes (285 files); vendored, bundled or build-output trees (20 files); lockfiles (1 files). Markdown prose (19,787 non-blank lines in 305 files) is not estimated.
 
 Reproduce it with `node scripts/human-time-estimate.mjs` (prints the same table from `git ls-files`) and refresh this block with `node scripts/human-time-estimate.mjs --write`. The block may lag the tree by up to 10 percent before `--check` and the test fail.
 
