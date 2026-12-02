@@ -2,7 +2,7 @@
 // preview and tunes duration, delay, stagger, easing, distance and scale for each. It edits the shared motion
 // controller, so every change is visible across the whole app at once. The advanced keyframe editor stays one
 // button away for authoring per-element tracks.
-import {withIcon} from '../../icons.js';
+import {withIcon, icon as iconNode} from '../../icons.js';
 import {control as materialControl} from '../../../shared/surface/controls.js';
 import {createSettingsControl} from './settings-controls.js';
 import {motionKindName, motionText} from './motion-profiles-copy.js';
@@ -68,7 +68,13 @@ export function mountMotionProfiles(host, {controller, getLanguage = () => 'en',
     const head = el('header', 'motion-profiles-head');
     const title = el('h3', '', L('Animation and transitions'));
     title.id = 'motion-profiles-title';
-    head.append(title, el('p', 'motion-profiles-intro', L('Tune every moving part. Changes apply live across the app.')));
+    const mark = el('span', 'local-ux-card-icon');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.append(iconNode('curve'));
+    const words = el('div', 'local-ux-card-words');
+    words.append(title, el('p', 'motion-profiles-intro local-ux-card-sub', L('Tune every moving part. Changes apply live across the app.')));
+    head.classList.add('local-ux-card-head');
+    head.append(mark, words);
     root.append(head);
 
     // Reduced motion always wins, and this panel says so.

@@ -228,3 +228,77 @@ mfe-updates-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,
 .motion-profiles-kind{border:0!important;box-shadow:none}
 /* Text fields outside a field row (Private local history) fill their card so a long bilingual label is not cut. */
 .local-ux-history md-outlined-text-field{display:flex;inline-size:min(100%,480px)}
+
+/* ---------- Personalization, as drawn: no outer card, cards with an icon tile, title and one line ---------- */
+#view-personalization .feature-content.local-ux{background:none;padding:4px 0 24px;border-radius:0;max-width:none}
+.local-ux-card-head{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap;margin:0 0 4px}
+.local-ux-card-words{flex:1 1 150px;min-width:0}
+.local-ux-card-words>h3{margin:0;font-size:18px;line-height:24px;font-weight:600}
+.local-ux-card-sub{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--m3-on-surface-variant)}
+.local-ux-section>.local-ux-card-head>.local-ux-card-icon,.local-ux-card-icon{display:grid;place-items:center;inline-size:44px;block-size:44px;flex:none;border-radius:var(--bs-rest);background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.local-ux-card-icon svg{inline-size:22px;block-size:22px}
+.local-ux-section{transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing)}
+.local-ux-section:hover{border-radius:20px 34px 20px 34px}
+.local-ux-section:hover>.local-ux-card-head>.local-ux-card-icon{border-radius:13px;transform:rotate(-8deg) scale(1.06)}
+.local-ux-section>.local-ux-card-head{grid-column:1/-1}
+/* Fields inside a card: compact rows, label beside its control where there is room. */
+.local-ux-section>.local-ux-field{padding:10px 14px;border-radius:18px;row-gap:6px}
+.local-ux-field>small{font-size:12px;color:var(--m3-on-surface-variant)}
+.local-ux-field-label{font-weight:600}
+/* Density and Motion: segmented buttons over the select that keeps the value. */
+.local-ux-field-segmented{grid-template-columns:minmax(0,1fr) auto}
+.local-ux-field-segmented>.local-ux-field-label{align-self:center}
+.local-ux-field-segmented :is(md-outlined-select,[data-choice-search]){position:absolute!important;inline-size:1px!important;block-size:1px!important;min-inline-size:0!important;overflow:hidden;clip-path:inset(50%);margin:0;padding:0;border:0}
+.local-ux-field-segmented>small{grid-column:1/-1}
+.local-ux .local-ux-segmented{grid-column:1/-1;display:inline-flex;flex-wrap:wrap;gap:3px;justify-self:start;max-width:100%}
+.local-ux .local-ux-segment{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;user-select:none;border:0;border-radius:8px;background:var(--m3-surface-highest);color:var(--m3-on-surface);font:inherit;font-weight:600;cursor:pointer;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.local-ux .local-ux-segment:first-child{border-start-start-radius:20px;border-end-start-radius:20px}
+.local-ux .local-ux-segment:last-child{border-start-end-radius:20px;border-end-end-radius:20px}
+.local-ux .local-ux-segment:hover{background:color-mix(in srgb,var(--m3-on-surface) 12%,var(--m3-surface-highest))}
+.local-ux .local-ux-segment:active{transform:scale(.95)}
+.local-ux .local-ux-segment[aria-checked=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);border-radius:20px}
+.local-ux .local-ux-segment:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+.local-ux .local-ux-segmented[data-disabled] .local-ux-segment{opacity:.38;cursor:default}
+.local-ux-color-details{border:0;border-radius:var(--bs-rest);background:var(--m3-surface-lowest);padding:8px 14px}
+.local-ux-color-details>summary{display:flex;align-items:center;min-block-size:40px;font-weight:600;cursor:pointer;border-radius:var(--bs-hover);transition:color var(--motion-hover-duration) var(--motion-hover-easing)}
+.local-ux-color-details>summary:hover{color:var(--m3-primary)}
+@container (min-width:700px){.local-ux [id$=-panel]>div:has(>.local-ux-section){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.local-ux [id$=-panel]>div>.local-ux-section{margin:0}.local-ux-section.motion-profiles{grid-column:1/-1}}
+:root:is([data-motion=off],[data-low-stimulation=true]) :is(.local-ux .local-ux-segment,.local-ux-card-icon,.local-ux-section,.local-ux-color-details>summary){transition:none!important}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .local-ux-card-icon{transform:none!important}
+.local-ux .local-ux-section{border:0;background:var(--m3-surface-container)}
+.local-ux .local-ux-section .local-ux-field{border:0}
+
+/* ---------- Surface editor and its inspectors (typography, keyframes, transition properties, image transform, logo) ----------
+   Drawn like the Personalization cards: sections are rounded cards, properties are rounded rows, previews sit in a sunken well. */
+section.appearance-editor{border:0;border-radius:28px;background:var(--m3-surface-high);color:var(--m3-on-surface);box-shadow:0 18px 48px color-mix(in srgb,#000 40%,transparent);animation:bs-card var(--motion-dialog-duration,var(--motion-card-duration)) var(--motion-dialog-easing,var(--motion-card-easing)) both}
+section.appearance-editor>h2{margin:0 0 8px;font-size:20px;font-weight:600}
+.appearance-editor .appearance-authoring-section{border:0;border-radius:var(--bs-rest);background:var(--m3-surface-container);transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+.appearance-editor .appearance-authoring-section:hover{border-radius:var(--bs-hover)}
+.appearance-editor .appearance-authoring-section[open]{background:var(--m3-surface-container);border-radius:28px}
+.appearance-editor .appearance-authoring-section>summary{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 16px;list-style:none;font-size:15px;font-weight:600;border-radius:inherit;transition:background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+.appearance-editor .appearance-authoring-section>summary:hover{background:color-mix(in srgb,var(--m3-on-surface) 6%,transparent)}
+.appearance-editor .appearance-authoring-section>summary:focus-visible{outline:3px solid var(--m3-primary);outline-offset:-3px}
+.appearance-editor .appearance-section-body{display:flex;flex-wrap:wrap;align-items:center;padding:4px 12px 14px;gap:8px}
+.appearance-editor .appearance-section-body>*{flex:1 1 100%;min-width:0}
+.appearance-editor .appearance-section-body>:is(md-outlined-button,md-text-button,md-filled-button,md-filled-tonal-button,mfe-control-guidance){flex:0 1 auto}
+.appearance-editor .appearance-property{border:0;border-radius:18px;background:var(--m3-surface-high);padding:12px 14px;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing)}
+.appearance-editor .appearance-property:hover{border-radius:24px;background:var(--m3-surface-highest)}
+.appearance-editor .appearance-property>:is(h3,h4){font-size:14px;font-weight:600;line-height:20px}
+.appearance-editor .appearance-layers>div{border-radius:18px;background:var(--m3-surface-container);padding:8px 10px}
+.appearance-editor fieldset{border:0;border-radius:var(--bs-rest);background:var(--m3-surface-container);padding:12px 14px}
+.appearance-editor fieldset>legend{font-weight:600;padding:0 4px}
+.appearance-editor .appearance-workbench{border:0;border-radius:var(--bs-rest);background:var(--m3-surface-container);padding:12px}
+.appearance-editor :is(.appearance-drawing,.logo-preview-targets,.image-transform-inspector canvas,.image-transform-inspector img){border-radius:var(--bs-rest);background:var(--m3-surface-lowest)}
+.appearance-editor .appearance-logo{display:grid;gap:10px;padding:12px;border-radius:var(--bs-rest);background:var(--m3-surface-container)}
+.appearance-editor .logo-preview-targets{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px}
+.appearance-editor .image-transform-inspector{display:grid;gap:8px}
+.appearance-editor .appearance-capability-note{padding:8px 12px;border-radius:var(--bs-hover);background:var(--m3-surface-lowest)}
+.appearance-editor md-tabs{--md-primary-tab-container-color:transparent;--md-divider-thickness:0px}
+.appearance-editor :is(md-outlined-button,md-text-button,md-filled-button,md-filled-tonal-button){--md-outlined-button-container-shape:var(--bs-rest);--md-text-button-container-shape:var(--bs-rest);--md-filled-button-container-shape:var(--bs-rest);--md-filled-tonal-button-container-shape:var(--bs-rest);transition:transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.appearance-editor :is(md-outlined-button,md-text-button,md-filled-button,md-filled-tonal-button):active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){section.appearance-editor{animation:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) section.appearance-editor{animation:none!important}
+.local-ux-segment-check{display:inline-grid;place-items:center;inline-size:0;overflow:hidden;opacity:0;transition:inline-size var(--motion-switch-duration) var(--motion-switch-easing),opacity var(--motion-switch-duration) var(--motion-switch-easing)}
+.local-ux-segment-check svg{inline-size:18px;block-size:18px}
+.local-ux .local-ux-segment[aria-checked=true] .local-ux-segment-check{inline-size:18px;opacity:1}
+:root:is([data-motion=off],[data-low-stimulation=true]) .local-ux-segment-check{transition:none!important}

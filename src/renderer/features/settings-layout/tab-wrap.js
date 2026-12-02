@@ -1,6 +1,6 @@
 // Material tab strips scroll sideways by default, which leaves the last tabs outside a narrow window. The strip's own
 // shadow root gets one constructed style sheet (no inline style attribute) so its tabs wrap onto further lines instead.
-const RULES = '.tabs{flex-wrap:wrap;overflow:visible;gap:8px}';
+const RULES = '.tabs{flex-wrap:wrap;overflow:visible;gap:6px;justify-content:flex-start}';
 export function wrapTabs(tabs) {
   const apply = () => {
     try {
