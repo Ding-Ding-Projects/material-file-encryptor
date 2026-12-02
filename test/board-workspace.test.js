@@ -184,3 +184,9 @@ test('at phone width the Files toolbar is one row: search, then Filter, Sort and
   assert.match(css, /:root\[data-max560\] #drive-content \.path-bar>#breadcrumb,:root\[data-max560\] #drive-content \.path-bar>#file-count\{display:none\}/);
   assert.match(css, /md-text-button>span:not\(\[slot\]\):not\(:has\(svg\)\)\{position:absolute;width:1px/, 'labels are hidden visually, never removed, and icons stay');
 });
+
+test('in a narrow docked group the file name keeps its room: availability steps aside and the size column shrinks', () => {
+  const css = fs.readFileSync(new URL('../src/renderer/features/living-vault/living-vault.css', import.meta.url), 'utf8');
+  assert.match(css, /@container \(max-width:520px\)\{#drive-content thead th:nth-child\(3\),#drive-content #file-list td\.availability\{display:none\}/);
+  assert.match(css, /#drive-content thead th:nth-child\(2\)\{width:calc\(100% - 116px\)\}/, 'the fixed table gives the name the rest of the row');
+});

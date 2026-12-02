@@ -329,3 +329,7 @@ md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
 #view-quicktype .studio-options>summary{min-height:44px;padding:10px 16px;font-weight:600;cursor:pointer}
 #view-quicktype .studio-options>.studio-fieldset{margin:0;border:0}
 #view-quicktype .studio-options>summary:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px;border-radius:16px}
+
+/* ---------- a narrow docked group: the name column keeps its room; availability steps aside before the name does ---------- */
+#drive-content #file-list td:nth-child(2){min-width:140px}
+@container (max-width:520px){#drive-content thead th:nth-child(3),#drive-content #file-list td.availability{display:none}#drive-content :is(thead th.numeric,#file-list td.numeric){width:76px!important;padding-inline:4px 8px;white-space:nowrap}#drive-content :is(thead th.select-column,#file-list td:first-child){width:40px!important;padding-inline:4px}#drive-content thead th:nth-child(2){width:calc(100% - 116px)}}
