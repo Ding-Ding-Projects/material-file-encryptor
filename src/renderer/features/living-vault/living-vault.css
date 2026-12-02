@@ -345,3 +345,29 @@ md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
 .drive-lock-form .unlock-missing>md-outlined-button{flex:none;white-space:nowrap}
 /* When the dock holds the drive details, the drive list takes the whole width instead of keeping an empty column. */
 #locked-state .drive-list-layout:not(:has(>.drive-list-details)){grid-template-columns:minmax(0,1fr)}
+
+/* ---------- Create a drive as the Drive wizard board's five steps ---------- */
+#vault-form[data-wizard=off] .wizard-step{display:contents}
+#vault-form[data-wizard=off] :is(.wizard-step-title,.wizard-step-hint,.wizard-progress,.wizard-back,.wizard-next){display:none}
+#vault-form[data-wizard=on] .wizard-step:not([hidden]){display:grid;gap:8px;align-content:start;animation:lv-wizard-in var(--lv-medium) var(--lv-emphasized) both}
+#vault-form[data-wizard=on] .wizard-step[hidden]{display:none}
+.wizard-step-title{margin:4px 0 0;font-size:calc(20px*var(--mfe-text-scale,1));font-weight:700}
+.wizard-step-hint{margin:0 0 6px;color:var(--m3-on-surface-variant)}
+.wizard-progress{display:grid;gap:8px;margin:4px 0 8px}
+.wizard-progress[hidden]{display:none}
+.wizard-steps{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;counter-reset:wizard}
+.wizard-step-chip{counter-increment:wizard;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 14px 4px 6px;border-radius:18px;background:var(--m3-surface-high);color:var(--m3-on-surface-variant);font-weight:600;font-size:calc(13px*var(--mfe-text-scale,1))}
+.wizard-step-chip::before{content:counter(wizard);display:grid;place-items:center;inline-size:26px;block-size:26px;border-radius:13px;background:var(--m3-surface-highest,var(--m3-surface-container));font-weight:700}
+.wizard-step-chip[data-state=current]{background:var(--m3-primary-container);color:var(--m3-on-primary-container)}
+.wizard-step-chip[data-state=current]::before{background:var(--m3-primary);color:var(--m3-on-primary)}
+.wizard-step-chip[data-state=done]::before{content:"\2713";background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+.wizard-bar{block-size:6px;border-radius:3px;background:var(--m3-surface-high);overflow:hidden}
+.wizard-bar-fill{display:block;block-size:100%;inline-size:20%;border-radius:3px;background:var(--m3-primary);transition:inline-size var(--lv-medium) var(--lv-emphasized)}
+.wizard-count{margin:0;color:var(--m3-on-surface-variant);font-size:calc(13px*var(--mfe-text-scale,1))}
+.wizard-review{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:8px 16px;margin:0;padding:16px 18px;border-radius:20px;background:var(--m3-surface-high)}
+.wizard-review dt{color:var(--m3-on-surface-variant)}
+.wizard-review dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+@keyframes lv-wizard-in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#vault-form .wizard-step,.wizard-bar-fill{animation:none!important;transition:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#vault-form .wizard-step,.wizard-bar-fill){animation:none!important;transition:none!important}
+@media (forced-colors:active){.wizard-step-chip[data-state=current]{outline:2px solid CanvasText}.wizard-bar-fill{background:CanvasText}}

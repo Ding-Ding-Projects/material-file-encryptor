@@ -15,6 +15,7 @@ import {mountCleanMessReminder,CLEAN_MESS_COPY} from './features/clean-mess-remi
 import {mountQuickAdd,QUICK_ADD_COPY} from './features/settings-quick-add/index.js';
 import {mountHistoryTimeline} from './features/living-vault/timeline.js';
 import {splitFilePath,shortWhen} from './features/shell/file-row-text.js';
+import {mountCreateWizard} from './features/shell/create-wizard.js';
 import {LIVING_COPY} from './features/living-vault/copy.js';
 import {createSettingWriters} from './features/settings-quick-add/writers.js';
 import {DEFAULT_DRIVE_NAME,DRIVE_NAME_MAX_LENGTH,normalizeDriveName} from '../shared/drive-name.js';
@@ -122,6 +123,7 @@ let vocabularyUploadVersion = 0;
 const fileSelection = createFileSelection();
 let state = null, selected = null, view = 'drive', busy = false, dialogMode = 'create', snackbarTimer;
 let vaultConfirmationLifetime=new AbortController();
+let createWizard=null;
 let archiveRows = {history:[],recycle:[]}, archiveRequests={history:0,recycle:0};
 const archiveFilters={},archiveStats={};
 const archiveRenders={history:0,recycle:0};
@@ -627,6 +629,8 @@ function prepareVaultForm(mode) {
  $('drive-name').value = mode === 'create' ? '' : normalizeDriveName(state?.driveName) || normalizeDriveName(state?.defaults?.driveName) || DEFAULT_DRIVE_NAME;
  delete $('drive-name').dataset.touched;
  updateDialog(); renderAvailability();
+ // Every route into the form (create, unlock, upgrade) sets the wizard: steps for create, the plain form otherwise.
+ createWizard?.setMode(mode);
 }
 let hubDriveView = null;
 /** The Docker Hub drive dialog is loaded the first time it is needed. It owns no folder choice: the host allocates the folders. */
@@ -726,7 +730,7 @@ async function addCheapLfsMirror(repository) {
   return result?.ok !== false;
  } catch { return false; }
 }
-function openVaultDialog(mode,options={}) { prepareVaultForm(mode); if(mode==='create'&&options.cheapLfs){$('cheap-lfs-enable').checked=true;showCheapLfsDetail();} const first = mode === 'create' ? 'drive-name' : 'storage-input'; const shown = $('vault-dialog').showModal(); $(first).focus(); /* The dialog moves focus to its first control once it has opened, which is an information icon. Put it on the first field instead: the name when creating, so the drive is named before anything else. */ Promise.resolve(shown).then(() => { if ($('vault-dialog').open) $(first).focus(); }, () => {}); }
+function openVaultDialog(mode,options={}) { prepareVaultForm(mode); if(mode==='create'&&options.cheapLfs){$('cheap-lfs-enable').checked=true;showCheapLfsDetail();} const first = 'storage-input'; const shown = $('vault-dialog').showModal(); $(first).focus(); /* The dialog moves focus to its first control once it has opened, which is an information icon. Put it on the first field instead: the storage folder, the first field of the first wizard step when creating. */ Promise.resolve(shown).then(() => { if ($('vault-dialog').open) $(first).focus(); }, () => {}); }
 /** Unlocks from the in-tab card: the saved folders and letter fill the same form the dialog uses, so both paths send identical requests. */
 async function unlockInline({mode,password,keyFilePath,autoUnlock}) {
  if (busy || !state || !api) return {ok:false,error:''};
@@ -819,6 +823,17 @@ listen('vault-form','submit',async event => {
  if (result?.ok) { const created=dialogMode === 'create'; closeVaultDialog(); if(unlocking){if(!moments.unlock())unlockMotion.play('success');}else if(created)moments.create(); }
  else if (result && unlocking) { if(!moments.unlockRefused())unlockMotion.play('failure'); }
 });
+// Create a drive on this PC as the Drive wizard board's five steps. The submit handler above stays the only place
+// that builds and sends the create request; each step is checked here with the same rules before moving on.
+createWizard=mountCreateWizard({form:$('vault-form'),translate:source=>t(source),showError:message=>showError(t(message),true),
+ validateStep:step=>{
+  if(step==='where'){if(!$('storage-input').value.trim())return 'Choose the encrypted storage folder.';if(!$('cache-input').value.trim())return 'Choose the encrypted cache folder.';if($('transport-mode').value==='privateGit'&&!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}$/.test($('remote-repository').value.trim()))return 'Enter owner/repository.';return '';}
+  if(step==='backup'){if($('cheap-lfs-enable').checked&&!CHEAP_LFS_REPOSITORY.test($('cheap-lfs-repository').value.trim()))return 'Enter owner/repository.';return '';}
+  if(step==='details'){renderAvailability();if($('drive-letter').validationMessage)return 'Choose an available drive letter';if(normalizeDriveName($('drive-name').value)===null){$('drive-name').dataset.touched='true';renderAvailability();return DRIVE_NAME_ERROR;}try{parsePartSize($('create-split-value').value,$('create-split-unit').value);}catch(error){return plainErrorMessage(error);}return '';}
+  if(step==='unlock'){const isKey=[...document.querySelectorAll('[name=credential-mode]')].find(node=>node.checked).value==='keyFile';if(isKey)return $('key-path').value.trim()?'':'Choose a key file.';if(!$('password-input').value)return 'Enter a password.';if($('password-input').value!==$('confirm-password').value)return 'The passwords do not match.';return '';}
+  return '';},
+ describe:()=>{const isKey=[...document.querySelectorAll('[name=credential-mode]')].find(node=>node.checked).value==='keyFile';const repo=$('cheap-lfs-repository').value.trim();
+  return [[t('Encrypted storage folder'),$('storage-input').value],[t('Encrypted cache folder'),$('cache-input').value],[t('Back up with Cheap LFS (GitHub releases)'),$('cheap-lfs-enable').checked?repo:t('Off')],[t('Drive letter'),`${normalizedDriveLetter($('drive-letter').value)}:`],[t('Drive name'),normalizeDriveName($('drive-name').value)||''],[t('Maximum encrypted part size'),`${$('create-split-value').value} ${$('create-split-unit').value==='KB'?'KiB':$('create-split-unit').value==='GB'?'GiB':'MiB'}`],[t('Unlock with'),isKey?`${t('Key file')}: ${$('key-path').value}`:t('Password')]];}});
 listen('vault-place-hub','click',() => { const unlocking = dialogMode === 'unlock'; closeVaultDialog(); void openHubDrive(unlocking ? 'open' : 'create'); });
 listen('vault-place-pc','click',() => { $('vault-place-pc').selected = true; $('vault-place-hub').selected = false; });
 listen('lock-button','click',async () => { const result=await run('Locking drive…',() => api.lock(),'Drive locked.'); if(result?.ok)moments.lock(); });
