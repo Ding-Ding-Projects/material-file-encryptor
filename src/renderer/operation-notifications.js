@@ -17,7 +17,7 @@ export function operationLabel(record,translate=text=>text){
  const state=OPERATION_STATES[record?.state||record?.status];
  const files=Number(record?.totalFiles),done=Number(record?.completedFiles);
  const parts=[translate(kind)+(state?`: ${translate(state)}`:'')];
- if(Number.isFinite(files)&&files>0)parts.push(translate('{done} of {total} files').replace('{done}',String(Number.isFinite(done)?done:0)).replace('{total}',String(files)));
+ if(Number.isFinite(files)&&files>0)parts.push(translate('{done} of {total} files').replaceAll('{done}',String(Number.isFinite(done)?done:0)).replaceAll('{total}',String(files)));
  if(Number.isFinite(record?.progress))parts.push(`${record.progress}%`);
  if(record?.error)parts.push(String(record.error));
  return parts.join(' · ');

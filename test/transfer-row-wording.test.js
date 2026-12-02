@@ -21,3 +21,8 @@ test('the transfers list uses the label helper and dates use the 24-hour clock',
   assert.doesNotMatch(app, /label\.textContent=`\$\{operation\.label\|\|operation\.type\|\|operation\.operationId/);
   assert.match(app, /function formatDate\(date\)[^\n]*hourCycle:'h23'/);
 });
+
+test('bilingual transfer rows fill the file count in both languages', () => {
+  const label = operationLabel({kind: 'import', state: 'completed', completedFiles: 2, totalFiles: 5}, text => text === '{done} of {total} files' ? '{done} of {total} files · {total} 個檔案中嘅 {done} 個' : text);
+  assert.match(label, /2 of 5 files · 5 個檔案中嘅 2 個/);
+});
