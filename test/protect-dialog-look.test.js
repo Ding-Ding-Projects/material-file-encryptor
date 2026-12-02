@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 class Node {
-  constructor(tag) { this.localName = tag; this.children = []; this.attributes = {}; this.dataset = {}; }
+  constructor(tag) { this.localName = tag; this.children = []; this.attributes = {}; this.dataset = {}; this.listeners = {}; }
   append(...values) { this.children.push(...values); }
   setAttribute(name, value) { this.attributes[name] = value; }
-  addEventListener() {}
+  addEventListener(name, fn) { this.listeners[name] = fn; }
 }
 globalThis.HTMLElement = Node;
 globalThis.document = { createElement: tag => new Node(tag) };
-const { PROTECT_DIALOG_STYLE, protectHeadTile, protectEmptyScene, staggerChildren } = await import('../src/renderer/features/storage-maintenance/protect-dialog-look.js');
+const { PROTECT_DIALOG_STYLE, protectHeadTile, protectEmptyScene, staggerChildren, protectTabs } = await import('../src/renderer/features/storage-maintenance/protect-dialog-look.js');
 const read = relative => fs.readFileSync(new URL('../' + relative, import.meta.url), 'utf8');
 
 test('the header tile and empty scenes exist for the known names and nothing is drawn for others', () => {
@@ -52,4 +52,25 @@ test('the advanced backup look is shared by every advanced panel and keeps motio
   for (const marker of ['prefers-reduced-motion', 'data-motion=off', 'data-low-stimulation', 'forced-colors', ':hover', ':active']) assert.ok(BACKUP_ADVANCED_LOOK.includes(marker), marker);
   for (const file of ['registry-panel', 'vault-image-panel', 'backup-all-panel', 'registry-conflicts-panel', 'index']) assert.match(read(`src/renderer/features/storage-maintenance/${file}.js`), /BACKUP_ADVANCED_LOOK/, file);
   assert.match(read('src/renderer/features/share/dialog.js'), /BACKUP_ADVANCED_LOOK/);
+});
+
+test('the dialog tab strip selects by click and keys, wraps around and stays still when disabled', () => {
+  const picked = [], tabs = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }];
+  const strip = protectTabs(tabs, 'a', id => picked.push(id), { label: 'Sections' });
+  assert.equal(strip.attributes.role, 'tablist'); assert.equal(strip.children.length, 3);
+  assert.deepEqual(strip.children.map(tab => tab.attributes['aria-selected']), ['true', 'false', 'false']); assert.deepEqual(strip.children.map(tab => tab.tabIndex), [0, -1, -1]);
+  strip.children[1].listeners.click(); strip.children[0].listeners.click(); assert.deepEqual(picked, ['b'], 'selecting the current tab does nothing');
+  let prevented = 0; const key = (index, name) => strip.children[index].listeners.keydown({ key: name, preventDefault: () => { prevented++; } });
+  key(0, 'ArrowLeft'); key(0, 'ArrowRight'); key(0, 'End'); key(2, 'Home'); key(1, 'Enter'); key(0, 'x');
+  assert.deepEqual(picked, ['b', 'c', 'b', 'c', 'b']); assert.equal(prevented, 5);
+  const still = [], frozen = protectTabs(tabs, 'a', id => still.push(id), { disabled: true });
+  frozen.children[1].listeners.click(); frozen.children[1].listeners.keydown({ key: 'Enter', preventDefault() {} });
+  assert.deepEqual(still, []); assert.equal(frozen.children[1].attributes['aria-disabled'], 'true');
+});
+
+test('both dialogs show their sections as tabs and keep their old actions', () => {
+  const share = read('src/renderer/features/share/dialog.js'), hosting = read('src/renderer/features/file-hosting/dialog.js');
+  for (const id of ["'list'", "'share'", "'receive'"]) assert.ok(share.includes(id), id);
+  for (const id of ["'manage'", "'setup'", "'link'"]) assert.ok(hosting.includes(id), id);
+  assert.match(share, /selectTab\(id\)/); assert.match(hosting, /selectTab\(id\)/); assert.match(hosting, /data-label/);
 });

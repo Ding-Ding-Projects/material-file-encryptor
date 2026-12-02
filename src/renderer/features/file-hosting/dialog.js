@@ -5,7 +5,7 @@ import { confirmDestructiveAction } from '../../../shared/surface/workflow-confi
 import { linkQrSvg, linkQrPng } from './qr.js';
 import { fill, formatBytes, formatClock, formatUptime, expiryFrom, linkStateKey, defaultSettings, settingsFromDraft, EXPIRY_CHOICES, LIMIT_CHOICES } from './model.js';
 
-import { PROTECT_DIALOG_STYLE, protectHeadTile, protectEmptyScene, staggerChildren } from '../storage-maintenance/protect-dialog-look.js';
+import { PROTECT_DIALOG_STYLE, protectHeadTile, protectEmptyScene, staggerChildren, protectTabs } from '../storage-maintenance/protect-dialog-look.js';
 
 const STYLE = `
 dialog{--md-dialog-container-shape:24px}
@@ -106,6 +106,9 @@ export class FileHostingDialog extends SurfaceElement {
     this.render();
   }
 
+  /** The tab strip: instances, set up and create a link. A running deployment keeps the strip still. */
+  selectTab(id) { if (this.deployStatus || this.busy) return; if (id === 'manage') void this.openManage(); else if (id === 'setup') this.openSetup(); else void this.openLink({ instanceId: this.selected }); }
+
   /* -------------------------------------------------------------- data */
   async loadInstances(render = true) {
     try { const result = await this.api.hostingInstances(); this.instances = result.instances; this.storeError = result.error; if (!this.instances.some(item => item.id === this.selected)) this.selected = this.instances[0]?.id ?? null; }
@@ -153,7 +156,8 @@ export class FileHostingDialog extends SurfaceElement {
     const close = element('md-icon-button', { 'aria-label': this.t('close'), text: '×' }); close.addEventListener('click', () => this.close());
     const head = element('div', { class: 'head' }, [protectHeadTile(this.mode === 'link' ? 'link' : 'server'), element('h2', { id: 'hosting-title', text: title }), close].filter(Boolean));
     const body = this.mode === 'setup' ? this.renderSetup() : this.mode === 'link' ? this.renderLink() : this.renderManage();
-    this.dialog.replaceChildren(element('div', { class: 'frame' }, [head, ...body]));
+    const tabs = protectTabs([{ id: 'manage', label: this.t('tabInstances') }, { id: 'setup', label: this.t('tabSetup') }, { id: 'link', label: this.t('tabLink') }], this.mode, id => this.selectTab(id), { disabled: Boolean(this.deployStatus) || this.busy, label: this.t('tabLabel') });
+    this.dialog.replaceChildren(element('div', { class: 'frame' }, [head, tabs, ...body]));
   }
 
   /* -------------------------------------------------------------- setup wizard */
@@ -309,8 +313,8 @@ export class FileHostingDialog extends SurfaceElement {
       const actions = link.state === 'active'
         ? [this.button(this.t('copy'), () => void this.copyLink(instance, link)), this.button(this.t('qr'), () => void this.showQr(instance, link)), this.button(this.t('endNow'), () => void this.endLink(instance, link), { danger: true })]
         : [this.button(this.t('forget'), () => void this.forgetLink(instance, link))];
-      return element('tr', {}, [element('td', {}, [element('b', { text: link.name })]), element('td', { text: formatClock(link.expiresAt, this.language) }), element('td', { text: downloads }),
-        element('td', {}, [element('div', { class: 'row' }, badges)]), element('td', { class: 'actions-cell' }, [element('div', { class: 'row' }, actions)])]);
+      return element('tr', {}, [element('td', { 'data-label': this.t('colFile') }, [element('b', { text: link.name })]), element('td', { 'data-label': this.t('colExpires'), text: formatClock(link.expiresAt, this.language) }), element('td', { 'data-label': this.t('colDownloads'), text: downloads }),
+        element('td', { 'data-label': this.t('colState') }, [element('div', { class: 'row' }, badges)]), element('td', { class: 'actions-cell' }, [element('div', { class: 'row' }, actions)])]);
     });
     out.push(element('div', { class: 'table' }, [element('table', {}, [element('thead', {}, [head]), element('tbody', {}, rows)])]));
     return out;

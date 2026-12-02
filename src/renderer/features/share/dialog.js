@@ -5,7 +5,7 @@ import { createInfoIconController } from '../../../shared/surface/info-icon-cont
 import { SHARE_INFO_ICON_INVENTORY } from '../../../shared/local-ux/info-icon-share.js';
 import { withKeyIcon } from '../../icons.js';
 import { BACKUP_ADVANCED_LOOK } from '../storage-maintenance/backup-advanced-look.js';
-import { PROTECT_DIALOG_STYLE, protectHeadTile, protectEmptyScene, staggerChildren } from '../storage-maintenance/protect-dialog-look.js';
+import { PROTECT_DIALOG_STYLE, protectHeadTile, protectEmptyScene, staggerChildren, protectTabs } from '../storage-maintenance/protect-dialog-look.js';
 import { SHARE_COPY } from './copy.js';
 import { fill, formatBytes, formatTime, shareErrorKey, passphraseProblems, shareBlocker, looksLikeShare, SHARE_LIMIT_BYTES } from './model.js';
 
@@ -93,6 +93,8 @@ export class ShareDialog extends SurfaceElement {
     if (incomingId) this.notice = 'linkArrived';
     this.show();
   }
+  /** The tab strip: the same dialog, three views. A busy share keeps the strip still. */
+  selectTab(id) { if (this.busy) return; if (id === 'list') this.openList(); else if (id === 'receive') this.openReceive(); else if (this.file) this.openShare(this.file); else { this.reset(); this.mode = 'share'; this.stage = 'options'; this.file = null; this.show(); } }
   openList() { this.reset(); this.mode = 'list'; this.stage = 'list'; this.entries = null; this.show(); void this.loadList(); }
 
   button(text, onClick, { filled = false, disabled = false, id } = {}) {
@@ -108,11 +110,13 @@ export class ShareDialog extends SurfaceElement {
     const close = element('md-icon-button', { 'aria-label': this.t('close'), text: '×' }); close.addEventListener('click', () => this.close());
     const head = element('div', { class: 'head' }, [protectHeadTile(this.mode === 'receive' ? 'receive' : 'share'), element('h2', { id: 'share-title', text: title }), close].filter(Boolean));
     const body = this[`${this.mode}_${this.stage}`]?.() ?? [];
-    this.dialog.replaceChildren(element('div', { class: 'frame' }, [head, ...body]));
+    const tabs = protectTabs([{ id: 'list', label: this.t('tabShared') }, { id: 'share', label: this.t('tabShare') }, { id: 'receive', label: this.t('tabReceive') }], this.mode, id => this.selectTab(id), { disabled: this.busy, label: this.t('tabLabel') });
+    this.dialog.replaceChildren(element('div', { class: 'frame' }, [head, tabs, ...body]));
   }
 
   // ---- Share ----
   share_options() {
+    if (!this.file) return [element('p', { class: 'note', text: this.t('tabNoFile') }), this.actions([this.button(this.t('cancel'), () => this.close())])];
     const file = this.file, name = String(file?.path || '').split(/[\\/]/).at(-1);
     const account = this.loginPanel.signedIn ? this.loginPanel.value?.account : null;
     const out = [element('p', { class: 'file', text: this.t('fileLine', { name, size: formatBytes(file?.size) }) }),
