@@ -40,7 +40,9 @@ export function mountOllama(root,{services,translate=(s)=>s,confirm:confirmActio
   const detail=el('section',null,panels['Model Store']);detail.className='ollama-detail';labels.attribute(detail,'aria-label','Selected model');el('p','Choose a model to inspect its capabilities and available actions.',detail);
   async function renderModels(){
     const revision=++searchRevision;
-    let filtered=models.filter(m=>(installedFilter.value==='all'||(installedFilter.value==='available'?!m.installed:m[installedFilter.value]))&&(capability.value==='all'||m.capabilities?.includes(capability.value))&&(fitFilter.value==='all'||(m.fit?.verdict||'Unknown')===fitFilter.value));
+    // A Material select can report an empty value until it has rendered its options; empty means its first choice, All.
+    const installedValue=installedFilter.value||'all',capabilityValue=capability.value||'all',fitValue=fitFilter.value||'all';
+    let filtered=models.filter(m=>(installedValue==='all'||(installedValue==='available'?!m.installed:m[installedValue]))&&(capabilityValue==='all'||m.capabilities?.includes(capabilityValue))&&(fitValue==='all'||(m.fit?.verdict||'Unknown')===fitValue));
     const text=m=>[m.tag,m.family,m.variant,m.quantization,m.description].join(' ');
     list.replaceChildren();
     filtered=await familyFilter.filter(filtered.map(model=>({...model,path:model.family||''})));filtered=await quantFilter.filter(filtered.map(model=>({...model,path:model.quantization||''})));filtered=await modelSearch.filter(filtered.map(model=>({...model,path:text(model)})));

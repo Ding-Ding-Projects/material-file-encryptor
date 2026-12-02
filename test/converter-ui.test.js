@@ -37,3 +37,4 @@ test('literal control assertion accepts registered components and rejects generi
   generic.remove();assertRegisteredControls(root);
  }
 });
+test('local models lists every model while its Material filter selects have not settled a value yet',async()=>{const {root}=scene();const replies={models:{models:[{tag:'fixture:1',installed:true},{tag:'fixture:2',installed:false}]},catalog:{},profiles:[],cart:[],sessions:[],status:{state:'healthy',actions:{}}};const mounted=mountOllama(root,{services:{ollama:{request:async action=>replies[action],subscribe:()=>()=>{}}}});try{await flush();for(const select of root.querySelectorAll('md-outlined-select'))select.value='';await root.querySelectorAll('md-outlined-select')[0].dispatchEvent({type:'input'});await flush();const list=root.querySelectorAll('div').find(node=>node.className==='ollama-list');assert.match(list.textContent,/^2 matching variants/);}finally{mounted.destroy();}});
