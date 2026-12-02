@@ -112,14 +112,18 @@ export function createSurfaceModel({ storage, storageKey = 'surface-state', tabs
     const matcher = createMatcher(query, options);
     return matcher.valid ? copy(rows.filter(row => matcher.test(label(row)))) : [];
   };
+  let readDock=null, writeDock=null;
   const layouts = createWorkspaceLayoutBook({storage, key: `${storageKey}:layouts`});
   const canonicalOpenTab = id => canonicalTabs.has(id) && Boolean(tabById(id));
   return {
     getState: () => copy(state),
     getWorkspaceLayouts: () => layouts.names(),
+    hasOpenTab: id => Boolean(tabById(id)),
+    getDockGroups: () => state.groups.map(({id,label})=>({id,label,ids:state.tabs.filter(tab=>tab.group===id).map(tab=>tab.id)})),
+    setWorkspaceDock(read,write){readDock=read;writeDock=write;},
     saveWorkspaceLayout(name) {
       const order = state.tabs.map(tab => tab.id).filter(canonicalOpenTab);
-      return layouts.save(name, {order, visible: state.stripTabIds, active: state.activeTabId});
+      return layouts.save(name, {order, visible: state.stripTabIds, active: state.activeTabId,dock:readDock?.()});
     },
     restoreWorkspaceLayout(name) {
       const layout = layouts.read(name);
@@ -131,6 +135,7 @@ export function createSurfaceModel({ storage, storageKey = 'surface-state', tabs
       state.tabs = [...order.map(tabById), ...state.tabs.filter(tab => !described.has(tab.id))];
       state.stripTabIds = [...layout.visible.filter(id => described.has(id)), ...state.stripTabIds.filter(id => !described.has(id))];
       if (described.has(layout.active)) state.activeTabId = layout.active;
+      if(layout.dock)writeDock?.(layout.dock);
       persist();
       return true;
     },

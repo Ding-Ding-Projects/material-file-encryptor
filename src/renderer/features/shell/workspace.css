@@ -196,6 +196,11 @@ mfe-workspace-shell{--md-primary-tab-container-height:36px;min-height:38px!impor
 :root[data-max839] .navigation-backdrop{position:fixed;inset:var(--bar-height) 0 0;display:block!important;z-index:40;background:#0006;border-radius:0}
 :root[data-max839] .navigation-backdrop[hidden]{display:none!important}
 :root[data-max839] body>.app-shell{grid-template-columns:minmax(0,1fr);padding:0}
+/* The drawer owns keyboard focus when open and keeps a visible touch-sized close control. */
+.navigation-drawer-close{display:none}
+:root[data-max839] .navigation-open .navigation-drawer-close{display:grid;place-items:center;align-self:flex-end;flex:none;width:48px;height:48px;margin:4px 8px 0;border:0;border-radius:50%;color:var(--text);background:transparent;font-size:26px;cursor:pointer}
+.navigation-drawer-close:hover,.navigation-drawer-close:focus-visible{background:var(--container-high)}
+.navigation-drawer-close:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
 /* The navigation drawer from the shell frame sits under the title bar. */
 :root[data-max839] .sidebar{inset:var(--bar-height) auto 0 0!important;height:auto!important}
 :root[data-max839] .navigation-backdrop{inset:var(--bar-height) 0 0!important}

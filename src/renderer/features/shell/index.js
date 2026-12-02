@@ -15,11 +15,12 @@ import {createNotificationAudio} from '../../../shared/surface/notification-audi
 import {mountPanelLayout} from '../../../shared/surface/panel-layout.js';
 import {captureSurfaceState,restoreSurfaceState} from '../../../shared/surface/transient-state.js';
 import {offerRegisteredViews} from '../../../shared/surface/view-registration.js';
+import {mountWorkspaceDock} from './workspace-dock.js';
 
 if(typeof document!=='undefined')installShadowReducedMotion(document);
 
 /** Mounts reusable chrome without mutating host content or acquiring host capabilities. */
-export function mountSurfaceFoundation({host,before=null,storage,language='en',provenance,tabs=[],onActivate=()=>{},commands=[],onExport,renderText=value=>value,onNotificationAction,onNotification,onQuit,onAddDrive,onNewDrive,navigationHost,sounds,homeStatus,homeActivity,homeDashboard}={}) {
+export function mountSurfaceFoundation({host,before=null,storage,language='en',provenance,tabs=[],onActivate=()=>{},commands=[],onExport,renderText=value=>value,onNotificationAction,onNotification,onQuit,onAddDrive,onNewDrive,navigationHost,sounds,homeStatus,homeActivity,homeDashboard,workspaceAccess,workspaceContext,workspacePreview}={}) {
   if(!(host instanceof HTMLElement))throw new TypeError('A host element is required');
   tabs=[...tabs];
   const model=createSurfaceModel({storage,storageKey:'mfe.surface.tabs.v1',tabs:tabs.slice(0,1).map(tab=>({...tab,label:localized(tab.label,'en')}))});
@@ -45,6 +46,8 @@ export function mountSurfaceFoundation({host,before=null,storage,language='en',p
   const offerViews=list=>offerRegisteredViews(model,list,view=>localized(labels.get(view.id)||view.label,'en'));
   offerViews(tabs);
   let frame;
+  const dock=typeof workspaceAccess==='function'?mountWorkspaceDock({host,storage,language,getView:id=>views.get(id)?.root||host.querySelector(':scope > #view-'+id),isOpen:id=>model.hasOpenTab(id),getGroups:()=>model.getDockGroups(),getLabel:id=>localized(labels.get(id)||id,activeLanguage),canShowSensitive:workspaceAccess,getContext:workspaceContext,onActivate:id=>shell.activate(id),onPreview:workspacePreview}):null;
+  if(dock) model.setWorkspaceDock?.(dock.getLayout,dock.setLayout);
   const audio=createNotificationAudio({calm:()=>document.documentElement.dataset.lowStimulation==='true'});
   let messageTimer;
   const live=element('mfe-live-notification',{role:'status','aria-live':'polite'});
@@ -52,20 +55,20 @@ export function mountSurfaceFoundation({host,before=null,storage,language='en',p
   if(!customElements.get('mfe-live-notification'))customElements.define('mfe-live-notification',class extends HTMLElement{});
   // Upgrade newly defined elements before accessing their component internals.
   customElements.upgrade(toolbar);
-  const showView=id=>{closeContextMenu('navigation',{restoreFocus:false});frame?.setActive(id);if(id===HOME_ID){renderHome();refreshRecent();}for(const [key,view]of views){view.root.hidden=key!==id;}onActivate(id);if(id===HOME_ID)homeGrid.focusFirst?.();};
+  const showView=id=>{dock?.beforeView();closeContextMenu('navigation',{restoreFocus:false});frame?.setActive(id);if(id===HOME_ID){renderHome();refreshRecent();}for(const [key,view]of views){view.root.hidden=key!==id;}onActivate(id);dock?.setPrimary(id);if(id===HOME_ID)homeGrid.focusFirst?.();};
   // Guidance lifetimes change commands without replacing the surrounding UI.
   const refreshCommands=()=>palette.setCommands([{id:'view:home',label:HOME_LABEL,run:()=>shell.openHome()},{id:'tab:new',label:text('New tab','新分頁'),shortcut:'Control+t',run:()=>shell.openNewTab()},...tabs.map(tab=>({id:`view:${tab.id}`,label:labels.get(tab.id),run:()=>{model.openTab({id:tab.id,label:localized(labels.get(tab.id),'en')});shell.activate(tab.id);}})),...hostCommands]);
   const getCommands=()=>hostCommands;
   const reportCommandError=error=>api.notify({title:localized(text('Command failed','指令未能完成'),activeLanguage),message:error.message,level:'error'});
   const configure=()=>{
-    shell.configure({model,language:activeLanguage,labels,onActivate:showView,onContext:openContextMenu,getCommands,onCommandError:reportCommandError,onQuit});
+    shell.configure({model,language:activeLanguage,labels,onActivate:showView,onContext:openContextMenu,getCommands,onCommandError:reportCommandError,onQuit,dock});
     build.language=activeLanguage;build.value=provenance;
     palette.language=activeLanguage;palette.render();renderHome();refreshCommands();
     notifications.configure({model,language:activeLanguage,onExport,renderText,onAction:onNotificationAction,onAudio:enabled=>audio.enable(enabled)});
     const sheet=new CSSStyleSheet();sheet.replaceSync(':host{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}');toolbar.shadowRoot.adoptedStyleSheets=[sheet];
     toolbar.shadowRoot.replaceChildren(element('md-outlined-button',{text:localized(text('Commands · Ctrl+Shift+F','指令 · Ctrl+Shift+F'),activeLanguage),onclick:()=>palette.open()}),element('md-outlined-button',{text:localized(text('Notifications','通知'),activeLanguage),onclick:()=>{notifications.hidden=!notifications.hidden;}}));
   };
-  host.insertBefore(shell,before);host.insertBefore(homeRoot,shell.nextSibling);host.append(live);document.body.append(palette);configure();frame=mountNavigationFrame({navigationHost,host,shell,build,toolbar,notifications,labels,language:activeLanguage,onActivate:id=>shell.activate(id),onCommands:()=>palette.open(),onSearch:search=>openSearch(search),onAddDrive:()=>onAddDrive?.(),onNewDrive:onNewDrive?(anchor,event)=>onNewDrive(anchor,event):undefined,onNotifications:()=>{notifications.hidden=!notifications.hidden;},onQuit});frame.setActive(model.getState().activeTabId);
+  host.insertBefore(shell,before);host.insertBefore(homeRoot,shell.nextSibling);if(dock)host.insertBefore(dock.toolbar,homeRoot);host.append(live);document.body.append(palette);configure();frame=mountNavigationFrame({navigationHost,host,shell,build,toolbar,notifications,labels,language:activeLanguage,onActivate:id=>shell.activate(id),onCommands:()=>palette.open(),onSearch:search=>openSearch(search),onAddDrive:()=>onAddDrive?.(),onNewDrive:onNewDrive?(anchor,event)=>onNewDrive(anchor,event):undefined,onNotifications:()=>{notifications.hidden=!notifications.hidden;},onQuit});frame.setActive(model.getState().activeTabId);
   // The title bar search hands its text and its regular-expression choice to the command palette, which searches
   // drives, pages and commands with the full regex builder beside it.
   const openSearch=({query='',regex=false}={})=>Promise.resolve(palette.open()).then(()=>{const search=palette.search;if(!search)return;search.regex=regex===true;search.query=String(query).slice(0,512);if(search.input)search.input.value=search.query;search.emitChange?.();});
@@ -83,15 +86,15 @@ export function mountSurfaceFoundation({host,before=null,storage,language='en',p
     /** Plays an installation cue through the sound service, or the notification beep when that service is absent. Returns false when sound is off. */
     playCue(kind){const name={success:'installSuccess',failure:'installError'}[kind]||kind;if(sounds){try{return sounds.play(name);}catch{return false;}}return model.getState().notificationAudio?audio.play():false;},
     updateNotification(id,patch){const changed=model.updateNotification(id,patch);if(changed){notifications.renderEntries();onNotification?.(model.getState().notifications.find(row=>row.id===id),{narrate:patch.narration!==false});}return changed;},
-    setLanguage(value){const next=['en','yue','bilingual'].includes(value)?value:'en';if(next===activeLanguage)return;const roots=[shell,palette,notifications];const states=roots.map(captureSurfaceState);activeLanguage=next;configure();frame?.setLanguage(next);roots.forEach((root,index)=>restoreSurfaceState(root,states[index]));shell.renderTabs();palette.renderResults();notifications.renderEntries();for(const panel of panels.values())panel.setLanguage(next);},
-    registerPanel,
+    setLanguage(value){const next=['en','yue','bilingual'].includes(value)?value:'en';if(next===activeLanguage)return;const roots=[shell,palette,notifications];const states=roots.map(captureSurfaceState);activeLanguage=next;configure();frame?.setLanguage(next);roots.forEach((root,index)=>restoreSurfaceState(root,states[index]));shell.renderTabs();palette.renderResults();notifications.renderEntries();for(const panel of panels.values())panel.setLanguage(next);dock?.setLanguage(next);},
+    registerPanel,dock,
     setLogo(value){frame?.setLogo(value);},
     setOfflineCount(value){frame?.setOfflineCount(value);},
     setProvenance(value){provenance=value;build.value=value;},
     registerCommands(value){return registerOwnedCommands({get:()=>hostCommands,set:value=>{hostCommands=value;},refresh:refreshCommands},value);},
     refreshHome(){if(!homeRoot.hidden)renderHome();},
     registerViews(value){const active=model.getState().activeTabId;for(const view of value){if(!view.id||!(view.root instanceof HTMLElement))throw new TypeError('A view id and root are required');views.set(view.id,view);if(view.layout!==false)registerPanel(view.id,view.root);if(!tabs.some(t=>t.id===view.id))tabs.push(view);labels.set(view.id,view.label);model.registerCanonicalTab(view.id,localized(view.label,'en'));}offerViews(value);model.activateTab(active);configure();frame?.refreshNavigation();showView(model.getState().activeTabId);},
-    destroy(){frame?.destroy();getContextOverlay(host.ownerDocument).destroy();audio.destroy();for(const panel of panels.values())panel.destroy();panels.clear();clearTimeout(messageTimer);document.removeEventListener('keydown',keydown);for(const node of[homeRoot,shell,build,toolbar,notifications,live,palette,context])node.remove();}
+    destroy(){dock?.destroy();frame?.destroy();getContextOverlay(host.ownerDocument).destroy();audio.destroy();for(const panel of panels.values())panel.destroy();panels.clear();clearTimeout(messageTimer);document.removeEventListener('keydown',keydown);for(const node of[homeRoot,shell,build,toolbar,notifications,live,palette,context])node.remove();}
   };
   context.addEventListener('context-action-error',event=>api.notify({title:localized(text('Action unavailable','操作無法使用'),activeLanguage),message:event.detail.error.message,level:'warning'}));
   palette.addEventListener('command-error',event=>api.notify({title:localized(text('Command failed','指令未能完成'),activeLanguage),message:event.detail.error.message,level:'error'}));

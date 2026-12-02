@@ -1,0 +1,48 @@
+.workspace-dock-controls{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;flex:0 0 auto;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--line);min-width:0}
+.workspace-dock-placement{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.workspace-dock-controls button,.workspace-dock-secondary-tools button{cursor:pointer;min-height:34px;padding:4px 9px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:.78rem;white-space:nowrap}
+.workspace-dock-controls button[aria-pressed=true]{background:var(--container);font-weight:690;border-color:var(--accent,#2b6a4e)}
+.workspace-dock-controls button:disabled{cursor:not-allowed;opacity:.48}.workspace-dock-controls button:focus-visible,.workspace-dock-secondary-tools button:focus-visible,.workspace-dock-chooser:focus-visible,.workspace-dock-sash:focus-visible{outline:2px solid var(--accent,#2b6a4e);outline-offset:2px}
+.workspace-dock-chooser{max-width:min(215px,100%);min-height:34px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);padding:4px 8px;font:inherit;font-size:.78rem}
+.workspace-dock-status{color:var(--text-muted,var(--text));font-size:.77rem}.workspace-dock-status:empty{display:none}
+.workspace-dock-secondary-tools{position:absolute;z-index:3;display:flex;align-items:center;gap:5px;padding:3px 7px;background:var(--container);color:var(--text);border:1px solid var(--line);overflow:auto;min-width:0;scrollbar-width:thin}
+.workspace-dock-secondary-tools[hidden],.workspace-dock-secondary-tools button[hidden],.workspace-dock-sash[hidden]{display:none!important}
+.workspace-dock-title{font-size:.81rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto;max-width:48%}
+.workspace-dock-grip,.workspace-dock-sash{touch-action:none}.workspace-dock-grip{cursor:grab!important}.workspace-dock-grip:active{cursor:grabbing!important}
+.workspace-dock-sash{position:absolute;z-index:3;background:var(--line)}.workspace-dock-sash:hover,.workspace-dock-sash:focus-visible{background:var(--accent,#2b6a4e)}
+mfe-main-workspace[data-workspace-dock]{--workspace-dock-toolbar:42px}
+mfe-main-workspace[data-workspace-dock]>[data-workspace-pane=secondary]{position:absolute;z-index:2;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);background:var(--surface);min-width:0;min-height:0;padding:clamp(10px,1.4vw,22px);box-sizing:border-box;margin:0}
+mfe-main-workspace[data-workspace-dock=right]>[data-workspace-pane=primary]{width:calc(100% - var(--workspace-dock-reserve-x,40%) - 6px);margin-right:calc(var(--workspace-dock-reserve-x,40%) + 6px)}
+mfe-main-workspace[data-workspace-dock=left]>[data-workspace-pane=primary]{width:calc(100% - var(--workspace-dock-reserve-x,40%) - 6px);margin-left:calc(var(--workspace-dock-reserve-x,40%) + 6px)}
+mfe-main-workspace[data-workspace-dock=right]>[data-workspace-pane=secondary],mfe-main-workspace[data-workspace-dock=left]>[data-workspace-pane=secondary]{width:var(--workspace-dock-reserve-x,40%);top:calc(var(--workspace-dock-top,50px) + var(--workspace-dock-toolbar));bottom:0}
+mfe-main-workspace[data-workspace-dock=right]>.workspace-dock-secondary-tools,mfe-main-workspace[data-workspace-dock=left]>.workspace-dock-secondary-tools{width:var(--workspace-dock-reserve-x,40%);top:var(--workspace-dock-top,50px);height:var(--workspace-dock-toolbar)}
+mfe-main-workspace[data-workspace-dock=right]>:is([data-workspace-pane=secondary],.workspace-dock-secondary-tools){right:0}
+mfe-main-workspace[data-workspace-dock=left]>:is([data-workspace-pane=secondary],.workspace-dock-secondary-tools){left:0}
+mfe-main-workspace[data-workspace-dock=down]>[data-workspace-pane=primary]{margin-bottom:calc(var(--workspace-dock-reserve-y,40%) + 6px)}
+mfe-main-workspace[data-workspace-dock=up]>[data-workspace-pane=primary]{margin-top:calc(var(--workspace-dock-reserve-y,40%) + 6px)}
+mfe-main-workspace[data-workspace-dock=down]>[data-workspace-pane=secondary],mfe-main-workspace[data-workspace-dock=up]>[data-workspace-pane=secondary]{left:0;right:0;height:calc(var(--workspace-dock-reserve-y,40%) - var(--workspace-dock-toolbar));width:auto}
+mfe-main-workspace[data-workspace-dock=down]>[data-workspace-pane=secondary]{bottom:0}
+mfe-main-workspace[data-workspace-dock=up]>[data-workspace-pane=secondary]{top:calc(var(--workspace-dock-top,50px) - var(--workspace-dock-reserve-y,40%) - 6px + var(--workspace-dock-toolbar))}
+mfe-main-workspace[data-workspace-dock=down]>.workspace-dock-secondary-tools,mfe-main-workspace[data-workspace-dock=up]>.workspace-dock-secondary-tools{left:0;right:0;height:var(--workspace-dock-toolbar)}
+mfe-main-workspace[data-workspace-dock=up]>.workspace-dock-secondary-tools{top:calc(var(--workspace-dock-top,50px) - var(--workspace-dock-reserve-y,40%) - 6px)}
+mfe-main-workspace[data-workspace-dock=down]>.workspace-dock-secondary-tools{bottom:calc(var(--workspace-dock-reserve-y,40%) - var(--workspace-dock-toolbar))}
+mfe-main-workspace[data-workspace-dock=float]>[data-workspace-pane=secondary]{left:var(--workspace-dock-float-x,42%);top:calc(var(--workspace-dock-float-y,20%) + var(--workspace-dock-toolbar));width:var(--workspace-dock-float-width,45%);height:calc(var(--workspace-dock-float-height,55%) - var(--workspace-dock-toolbar));box-shadow:0 12px 32px #0004;border-radius:0 0 18px 18px}
+mfe-main-workspace[data-workspace-dock=float]>.workspace-dock-secondary-tools{left:var(--workspace-dock-float-x,42%);top:var(--workspace-dock-float-y,20%);width:var(--workspace-dock-float-width,45%);height:var(--workspace-dock-toolbar);border-radius:18px 18px 0 0}
+mfe-main-workspace[data-workspace-dock-max=true]>[data-workspace-pane=secondary]{left:0;right:0;bottom:0;top:calc(var(--workspace-dock-base-top,50px) + var(--workspace-dock-toolbar));width:auto;height:auto;border-radius:0}
+mfe-main-workspace[data-workspace-dock-max=true]>.workspace-dock-secondary-tools{left:0;right:0;top:var(--workspace-dock-base-top,50px);bottom:auto;width:auto;border-radius:0}
+mfe-main-workspace[data-workspace-dock=right]>.workspace-dock-sash,mfe-main-workspace[data-workspace-dock=left]>.workspace-dock-sash{width:6px;top:var(--workspace-dock-top,50px);bottom:0;cursor:col-resize}
+mfe-main-workspace[data-workspace-dock=right]>.workspace-dock-sash{right:var(--workspace-dock-reserve-x,40%)}mfe-main-workspace[data-workspace-dock=left]>.workspace-dock-sash{left:var(--workspace-dock-reserve-x,40%)}
+mfe-main-workspace[data-workspace-dock=up]>.workspace-dock-sash,mfe-main-workspace[data-workspace-dock=down]>.workspace-dock-sash{height:6px;left:0;right:0;cursor:row-resize}
+mfe-main-workspace[data-workspace-dock=up]>.workspace-dock-sash{top:calc(var(--workspace-dock-top,50px) - 6px)}mfe-main-workspace[data-workspace-dock=down]>.workspace-dock-sash{bottom:var(--workspace-dock-reserve-y,40%)}
+@media(max-width:839px){.workspace-dock-controls{padding-inline:8px}.workspace-dock-controls[data-narrow=true] .workspace-dock-placement button:not([data-mode=single]),.workspace-dock-controls[data-narrow=true] .workspace-dock-chooser{display:none}}
+
+.workspace-dock-group-tabs{display:flex;align-items:center;gap:4px;overflow:auto;min-width:40px;flex:1}.workspace-dock-group-tabs[hidden]{display:none}.workspace-dock-group-tabs button[aria-pressed=true]{border-color:var(--accent,#2b6a4e);font-weight:700}
+/* No shared text-field artwork or viewport-only column rules inside a smaller pane. */
+.workspace-dock-chooser{appearance:none;min-width:132px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-repeat:no-repeat;padding-inline-end:24px}
+.workspace-dock-title{min-width:42px;flex:1}.workspace-dock-secondary-tools:has(.workspace-dock-group-tabs:not([hidden])) .workspace-dock-title{flex:0 1 30%}
+mfe-main-workspace[data-workspace-dock]>[data-workspace-pane]{container:working-pane / inline-size}
+@container working-pane (max-width: 780px){
+ #drive-content.drive-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:auto;overflow:visible}
+ #drive-content .drive-center{min-width:0}
+ #drive-content #inspector{grid-column:1;grid-row:2;position:static;width:auto;max-width:100%;height:auto;min-height:0;margin:0}
+}

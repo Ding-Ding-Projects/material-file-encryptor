@@ -1,0 +1,35 @@
+name: Living Vault packaged workspace evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/renderer/features/shell/workspace-dock*'
+      - 'src/shared/surface/workspace-dock*'
+      - 'scripts/capture-workspace-panes.mjs'
+      - '.github/workflows/living-vault-workspace-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  workspace-proof:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build the exact public commit
+        shell: cmd
+        run: build.bat /s
+      - name: Capture the packaged workspace
+        shell: powershell
+        run: |
+          . ./scripts/bootstrap.ps1
+          node scripts/capture-workspace-panes.mjs
+      - name: Preserve raw captures and source receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: living-vault-workspace-packaged
+          path: out/evidence/workspace-panes
+          if-no-files-found: error
+          retention-days: 30

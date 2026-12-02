@@ -8,7 +8,7 @@ import {homeGlyph,HOME_ID} from './home.js';
 import {buildCatalog,destinationsToOpen} from './new-tab-catalog-model.js';
 export class WorkspaceShell extends SurfaceElement {
   connectedCallback(){this.render();}
-  configure({model,language,labels,onActivate,onContext,onQuit,getCommands,onCommandError}){Object.assign(this,{model,language,labels,onActivate,onContext,onQuit,getCommands,onCommandError});this.render();}
+  configure({model,language,labels,onActivate,onContext,onQuit,getCommands,onCommandError,dock}){Object.assign(this,{model,language,labels,onActivate,onContext,onQuit,getCommands,onCommandError,dock});this.render();}
   render(){
     const offset=this.tabsHost?.scrollLeft||0;
     this.style(`.bar{display:flex;align-items:center;gap:2px;min-width:0}.tabs{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}md-tabs{min-width:max-content}md-primary-tab{max-width:240px} .tab-name{display:block;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}md-text-button{flex:none;min-width:40px}md-icon-button{flex:none}md-icon-button[hidden]{display:none}.tabs[data-empty]{min-height:48px}`);
@@ -93,6 +93,7 @@ export class WorkspaceShell extends SurfaceElement {
       const label=this.label(tab),name=element('span',{class:'tab-name',text:`${tab.pinned?'● ':''}${this.selected.has(tab.id)?'✓ ':''}${label}`});
       const node=element('md-primary-tab',{active:tab.id===state.activeTabId,'aria-label':label,title:label},[name]);
       node.setAttribute('data-tab-id',tab.id);
+      if(this.dock){node.setAttribute('draggable','true');node.addEventListener('dragstart',event=>this.dock.moveTab(tab.id,event));}
       node.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey){if(this.selected.has(tab.id))this.selected.delete(tab.id);else this.selected.add(tab.id);this.renderTabs();}else this.activateView(tab);});
       node.addEventListener('contextmenu',event=>{event.preventDefault();this.openTabMenu(tab,node,event);});
       node.addEventListener('keydown',event=>{if((event.shiftKey&&event.key==='F10')||event.key==='ContextMenu'){event.preventDefault();this.openTabMenu(tab,node,event);}});
@@ -100,7 +101,7 @@ export class WorkspaceShell extends SurfaceElement {
     }
     this.tabsHost.replaceChildren(tabs);this.tabsHost.scrollLeft=offset;
     if(this.pendingFocusId){const node=[...tabs.children].find(tab=>tab.dataset?.tabId===this.pendingFocusId);node?.focus();node?.scrollIntoView?.({block:'nearest',inline:'nearest'});this.pendingFocusId=null;}
-    this.updateOverflow();
+    this.updateOverflow();this.dock?.refresh();
   }
   openLayouts(){
     this.layouts?.open({model:this.model,language:this.language,onRestore:()=>{
@@ -120,6 +121,7 @@ export class WorkspaceShell extends SurfaceElement {
     {label:text('Close tab','關閉分頁'),disabled:tab.pinned,run:()=>{this.model.removeFromStrip?.(tab.id);this.render();}},
     {label:text('Restore closed tab','還原已關閉分頁'),shortcut:'Control+Shift+t',disabled:!this.model.getState().closedTabs.length,run:()=>{const id=this.model.restoreTab();if(id)this.activate(id);}},
     {label:text('Select or deselect tab','選取或取消選取分頁'),run:()=>{if(this.selected.has(tab.id))this.selected.delete(tab.id);else this.selected.add(tab.id);this.renderTabs();}},
+    ...(this.dock?[{label:text('Open in right pane','喺右邊窗格開啟'),run:()=>this.dock.selectFromTab(tab.id,'right')},{label:text('Open in lower pane','喺下方窗格開啟'),run:()=>this.dock.selectFromTab(tab.id,'down')},{label:text('Open in floating pane','喺浮動窗格開啟'),run:()=>this.dock.selectFromTab(tab.id,'float')}]:[]),
     {label:text('Move tab left','將分頁向左移'),run:()=>{this.model.moveTab(tab.id,this.model.getState().tabs.findIndex(t=>t.id===tab.id)-1);this.render();}},
     {label:text('Move tab right','將分頁向右移'),run:()=>{this.model.moveTab(tab.id,this.model.getState().tabs.findIndex(t=>t.id===tab.id)+1);this.render();}},
     {label:text('Close other unpinned tabs','關閉其他未固定分頁'),run:()=>{this.model.closeOtherTabs(tab.id);this.onActivate?.(this.model.getState().activeTabId);this.render();}},

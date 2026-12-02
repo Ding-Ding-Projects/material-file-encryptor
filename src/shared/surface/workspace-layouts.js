@@ -1,3 +1,4 @@
+import {normalizeDock} from './workspace-dock-state.js';
 const MAX_LAYOUTS = 20;
 const MAX_TABS = 100;
 const MAX_NAME = 64;
@@ -13,7 +14,7 @@ function sanitizeSnapshot(candidate) {
   const allowed = new Set(order);
   const active = allowed.has(candidate.active) ? candidate.active : null;
   const visible = unique(candidate.visible).filter(id => allowed.has(id));
-  return {order, active, visible};
+  return {order, active, visible,...(candidate.dock&&typeof candidate.dock==='object'?{dock:normalizeDock(candidate.dock)}:{})};
 }
 
 /** Stores only layout metadata; it never reads/imports vault data and does not restore a closed tab. */

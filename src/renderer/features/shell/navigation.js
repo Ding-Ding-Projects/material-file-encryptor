@@ -66,9 +66,14 @@ export class TopBar extends SurfaceElement {
   // Updates is a Settings category rather than a page of its own, so its row exists whenever Settings does.
   hasChild(id){return Boolean(this.labels?.has(id)||(id==='updates'&&this.labels?.has('settings')));}
   render(){this.setAttribute('role','group');
-    this.style('.glyph{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}:host{display:flex;align-items:center;gap:4px;min-width:0}.title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.search{display:flex;align-items:center;gap:6px;width:clamp(180px,24vw,300px);height:28px;padding:0 4px 0 8px;border:1px solid var(--v2-line,var(--md-sys-color-outline-variant));border-radius:4px;background:var(--v2-surface,var(--md-sys-color-surface));color:var(--v2-text2,var(--md-sys-color-on-surface-variant));box-sizing:border-box}.search:focus-within{border-color:var(--v2-accent,var(--md-sys-color-primary));box-shadow:0 0 0 1px var(--v2-accent,var(--md-sys-color-primary))}.search .field{flex:1;min-width:0;--md-outlined-text-field-top-space:3px;--md-outlined-text-field-bottom-space:3px;--md-outlined-text-field-input-text-size:13px;--md-outlined-text-field-input-text-line-height:18px;--md-outlined-text-field-outline-width:0px;--md-outlined-text-field-focus-outline-width:0px;--md-outlined-text-field-hover-outline-width:0px;--md-outlined-text-field-leading-space:2px;--md-outlined-text-field-trailing-space:2px}.hint{font-size:11px;color:var(--v2-text3,var(--md-sys-color-on-surface-variant));white-space:nowrap}.regex{min-width:0;--md-text-button-container-height:22px;--md-text-button-leading-space:5px;--md-text-button-trailing-space:5px;--md-text-button-container-shape:3px;--md-text-button-label-text-size:12px;--md-text-button-label-text-color:var(--v2-text2,currentColor);font-family:ui-monospace,Consolas,monospace}.regex[aria-pressed=true]{background:var(--v2-accent,var(--md-sys-color-primary));border-radius:3px;--md-text-button-label-text-color:var(--v2-on-accent,#fff);--md-text-button-hover-label-text-color:var(--v2-on-accent,#fff)}.icon{width:32px;height:32px;--md-icon-button-state-layer-width:32px;--md-icon-button-state-layer-height:32px;--md-icon-button-state-layer-shape:4px;--md-icon-button-icon-size:18px;color:var(--v2-text2,currentColor)}.icon .glyph{width:18px;height:18px}.drawer{display:none}::slotted(*){flex:none}@media(max-width:1100px){.hint{display:none}}@media(max-width:560px){.icon{width:32px;height:40px}}@media(max-width:839px){.drawer{display:grid}.search{width:32px;padding:0;border:0;background:none;justify-content:center}.search .field,.search .hint,.search .regex{display:none}}:host([data-no-navigation]) .drawer{display:none!important}');
+    this.style('.glyph{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}:host{display:flex;align-items:center;gap:4px;min-width:0}.title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.search{display:flex;align-items:center;gap:6px;width:clamp(180px,24vw,300px);height:28px;padding:0 4px 0 8px;border:1px solid var(--v2-line,var(--md-sys-color-outline-variant));border-radius:4px;background:var(--v2-surface,var(--md-sys-color-surface));color:var(--v2-text2,var(--md-sys-color-on-surface-variant));box-sizing:border-box}.search:focus-within{border-color:var(--v2-accent,var(--md-sys-color-primary));box-shadow:0 0 0 1px var(--v2-accent,var(--md-sys-color-primary))}.search .field{flex:1;min-width:0;--md-outlined-text-field-top-space:3px;--md-outlined-text-field-bottom-space:3px;--md-outlined-text-field-input-text-size:13px;--md-outlined-text-field-input-text-line-height:18px;--md-outlined-text-field-outline-width:0px;--md-outlined-text-field-focus-outline-width:0px;--md-outlined-text-field-hover-outline-width:0px;--md-outlined-text-field-leading-space:2px;--md-outlined-text-field-trailing-space:2px}.hint{font-size:11px;color:var(--v2-text3,var(--md-sys-color-on-surface-variant));white-space:nowrap}.regex{min-width:0;--md-text-button-container-height:22px;--md-text-button-leading-space:5px;--md-text-button-trailing-space:5px;--md-text-button-container-shape:3px;--md-text-button-label-text-size:12px;--md-text-button-label-text-color:var(--v2-text2,currentColor);font-family:ui-monospace,Consolas,monospace}.regex[aria-pressed=true]{background:var(--v2-accent,var(--md-sys-color-primary));border-radius:3px;--md-text-button-label-text-color:var(--v2-on-accent,#fff);--md-text-button-hover-label-text-color:var(--v2-on-accent,#fff)}.icon{width:32px;height:32px;--md-icon-button-state-layer-width:32px;--md-icon-button-state-layer-height:32px;--md-icon-button-state-layer-shape:4px;--md-icon-button-icon-size:18px;color:var(--v2-text2,currentColor)}.icon .glyph{width:18px;height:18px}.drawer{display:none;place-items:center;border:0;border-radius:8px;padding:0;background:transparent;cursor:pointer}.drawer:hover,.drawer:focus-visible{background:var(--md-sys-color-surface-container-high)}.drawer:focus-visible{outline:2px solid var(--md-sys-color-primary);outline-offset:-2px}::slotted(*){flex:none}@media(max-width:1100px){.hint{display:none}}@media(max-width:560px){.icon{width:32px;height:40px}}:host-context(html[data-max839]) .drawer{display:grid}:host-context(html[data-max839]) .search{width:32px;padding:0;border:0;background:none;justify-content:center}:host-context(html[data-max839]) :is(.search .field,.search .hint,.search .regex){display:none}:host([data-no-navigation]) .drawer{display:none!important}');
     this.titleNode=element('span',{class:'title',text:this.t('Workspace','工作區')});
-    const drawer=element('md-icon-button',{class:'icon drawer','aria-label':this.t('Open navigation','開啟導覽'),title:this.t('Open navigation','開啟導覽'),onclick:this.onDrawer},[glyphIcon('menu')]);
+    const drawer=this.ownerDocument.createElement('button');
+    drawer.type='button';drawer.className='icon drawer';drawer.title=this.t('Open navigation','開啟導覽');
+    drawer.setAttribute('aria-label',drawer.title);
+    drawer.setAttribute('aria-expanded',String(Boolean(this.drawerOpen)));
+    drawer.addEventListener('click',this.onDrawer);
+    drawer.append(glyphIcon('menu'));this.drawer=drawer;
     this.input=element('md-outlined-text-field',{class:'field',type:'text',placeholder:this.t('Search all drives','搜尋所有磁碟'),'aria-label':this.t('Search all drives and commands','搜尋所有磁碟及指令')});this.input.setAttribute('data-no-clear','');this.input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();this.submit();}});
     this.regex=element('md-text-button',{class:'regex','aria-pressed':'false','aria-label':this.t('Use a regular expression','使用正則表達式'),title:this.t('Use a regular expression','使用正則表達式'),text:'.*',onclick:()=>{const on=this.regex.getAttribute('aria-pressed')!=='true';this.regex.setAttribute('aria-pressed',String(on));}});
     const search=element('div',{class:'search',title:this.t('Search · Ctrl+Shift+F','搜尋 · Ctrl+Shift+F'),onclick:event=>{if(event.target===search&&getComputedStyle(this.input).display==='none')this.submit();}},[glyphIcon('search'),this.input,element('span',{class:'hint',text:'Ctrl+Shift+F'})]);
@@ -84,13 +89,62 @@ export function mountNavigationFrame({host,shell,build,toolbar,notifications,lab
  const doc=host.ownerDocument,sidebar=navigationHost||doc.querySelector('.sidebar'),rail=element('mfe-navigation-rail'),top=element('mfe-top-bar');let active='drive';
  const intro=createPageIntro({doc}),introHost=doc.querySelector?.('mfe-main-workspace');introHost?.prepend?.(intro.root);
  const titlebar=doc.querySelector?.('mfe-titlebar')||null,titleTools=doc.getElementById?.('titlebar-tools')||null;
- const closeDrawer=()=>{doc.body.classList.remove('navigation-open');backdrop.hidden=true;};const toggle=()=>{const open=doc.body.classList.toggle('navigation-open');backdrop.hidden=!open;};
- const activate=id=>{closeDrawer();onActivate(id);};const backdrop=element('md-text-button',{class:'navigation-backdrop',hidden:true,'aria-label':localized(text('Close navigation','關閉導覽'),language),onclick:closeDrawer});doc.body.append(backdrop);
- const configure=()=>{rail.configure({labels,language,onActivate:activate,onQuit,onAddDrive,onNewDrive});top.configure({language,onCommands,onNotifications,onDrawer:toggle,onSearch:onSearch||(()=>onCommands?.())});rail.setActive(active);};
- if(sidebar){const pane=sidebar.querySelector?.('.folder-pane');sidebar.replaceChildren(rail);if(pane){pane.slot='drives';rail.append(pane);}sidebar.setAttribute('aria-label',localized(text('Main navigation','主要導覽'),language));sidebar.append(build);}else{top.setAttribute('data-no-navigation','');host.insertBefore(build,shell);}
+ const root=doc.documentElement;
+ const modalBackground=[titlebar,introHost,doc.querySelector('.status-bar')].filter(Boolean);
+ const previousInert=new Map();
+ let drawerOpen=false;
+ function syncDrawerButton(){
+   top.drawerOpen=drawerOpen;
+   top.drawer?.setAttribute('aria-expanded',String(drawerOpen));
+ }
+ function closeDrawer({restoreFocus=false}={}){
+   if(!drawerOpen)return;
+   drawerOpen=false;
+   doc.body.classList.remove('navigation-open');
+   backdrop.hidden=true;
+   sidebar.removeAttribute('role');
+   sidebar.removeAttribute('aria-modal');
+   for(const [node,wasInert] of previousInert)node.inert=wasInert;
+   previousInert.clear();
+   syncDrawerButton();
+   if(restoreFocus){
+     if(root.hasAttribute('data-max839'))top.drawer?.focus();
+     else rail.nodes?.get(active)?.focus();
+   }
+ }
+ function toggle(){
+   if(drawerOpen){closeDrawer({restoreFocus:true});return;}
+   if(!sidebar||!root.hasAttribute('data-max839'))return;
+   closeContextMenu('navigation',{restoreFocus:false});
+   drawerOpen=true;
+   doc.body.classList.add('navigation-open');
+   sidebar.setAttribute('role','dialog');
+   sidebar.setAttribute('aria-modal','true');
+   backdrop.hidden=false;
+   syncDrawerButton();
+   close.focus();
+   for(const node of modalBackground){previousInert.set(node,node.inert);node.inert=true;}
+ }
+ const activate=id=>{closeDrawer({restoreFocus:true});onActivate(id);};
+ const dismiss=()=>closeDrawer({restoreFocus:true});
+ const backdrop=element('div',{class:'navigation-backdrop',hidden:true,'aria-hidden':'true',onclick:dismiss});doc.body.append(backdrop);
+ const close=doc.createElement('button');close.type='button';close.className='navigation-drawer-close';close.textContent='×';close.addEventListener('click',dismiss);
+ const configure=()=>{
+   close.setAttribute('aria-label',localized(text('Close navigation','關閉導覽'),language));
+   sidebar?.setAttribute('aria-label',localized(text('Main navigation','主要導覽'),language));
+   rail.configure({labels,language,onActivate:activate,onQuit,onAddDrive,onNewDrive});
+   top.configure({language,onCommands,onNotifications,onDrawer:toggle,onSearch:onSearch||(()=>onCommands?.()),drawerOpen});
+   if(sidebar&&top.drawer&&'ariaControlsElements' in top.drawer)top.drawer.ariaControlsElements=[sidebar];
+   rail.setActive(active);
+   if(drawerOpen)close.focus();
+ };
+ if(sidebar){const pane=sidebar.querySelector?.('.folder-pane');sidebar.id='workspace-navigation-drawer';sidebar.replaceChildren(close,rail);if(pane){pane.slot='drives';rail.append(pane);}sidebar.append(build);}else{top.setAttribute('data-no-navigation','');host.insertBefore(build,shell);}
  // The page tab strip and the search tools live in the title bar; without one (a paired surface) they stay above the page.
  if(titleTools){titleTools.before(shell);titleTools.append(top);const help=doc.getElementById?.('help-mode-toggle');if(help){help.slot='';top.append(help);}}else host.insertBefore(top,shell);
  void titlebar;host.append(notifications);toolbar.remove();notifications.classList.add('workspace-notifications');configure();
- const escape=event=>{if(event.key==='Escape'&&doc.body.classList.contains('navigation-open')){closeDrawer();top.shadowRoot.querySelector('.drawer')?.focus();}};doc.addEventListener('keydown',escape);
- return{rail,top,setOfflineCount(value){rail.setOfflineCount(value);},refreshNavigation(){rail.configure({labels,language,onActivate:activate,onQuit,onAddDrive,onNewDrive});rail.setActive(active);},setLogo(value){const valid=typeof value==='string'&&value.startsWith('data:image/png;base64,')&&value.length<8388608;const brand=doc.querySelector('.window-brand');if(!brand)return;let image=brand.querySelector('img[data-custom-logo]');const original=brand.querySelector('[data-icon]');if(!valid){image?.remove();if(original)original.hidden=false;return;}if(!image){image=doc.createElement('img');image.dataset.customLogo='true';image.alt='';image.width=20;image.height=20;brand.prepend(image);}image.src=value;if(original)original.hidden=true;},setActive(id){active=id;rail.setActive(id);intro.show(id,labels.get(id),language);if(top.titleNode)top.titleNode.textContent=localized(labels.get(id)||text('Workspace','工作區'),language);closeContextMenu('navigation',{restoreFocus:false});},setLanguage(value){language=value;configure();this.setActive(active);},destroy(){doc.removeEventListener('keydown',escape);closeDrawer();intro.destroy();backdrop.remove();top.remove();rail.remove();}};
+ const escape=event=>{if(event.key==='Escape'&&drawerOpen&&!event.defaultPrevented){event.preventDefault();dismiss();}};doc.addEventListener('keydown',escape);
+ const Observer=doc.defaultView?.MutationObserver;
+ const viewportObserver=sidebar&&Observer?new Observer(()=>{if(!root.hasAttribute('data-max839'))closeDrawer({restoreFocus:true});}):null;
+ viewportObserver?.observe(root,{attributes:true,attributeFilter:['data-max839']});
+ return{rail,top,setOfflineCount(value){rail.setOfflineCount(value);},refreshNavigation(){rail.configure({labels,language,onActivate:activate,onQuit,onAddDrive,onNewDrive});rail.setActive(active);},setLogo(value){const valid=typeof value==='string'&&value.startsWith('data:image/png;base64,')&&value.length<8388608;const brand=doc.querySelector('.window-brand');if(!brand)return;let image=brand.querySelector('img[data-custom-logo]');const original=brand.querySelector('[data-icon]');if(!valid){image?.remove();if(original)original.hidden=false;return;}if(!image){image=doc.createElement('img');image.dataset.customLogo='true';image.alt='';image.width=20;image.height=20;brand.prepend(image);}image.src=value;if(original)original.hidden=true;},setActive(id){active=id;rail.setActive(id);intro.show(id,labels.get(id),language);if(top.titleNode)top.titleNode.textContent=localized(labels.get(id)||text('Workspace','工作區'),language);closeContextMenu('navigation',{restoreFocus:false});},setLanguage(value){language=value;configure();this.setActive(active);},destroy(){doc.removeEventListener('keydown',escape);viewportObserver?.disconnect();closeDrawer();intro.destroy();backdrop.remove();close.remove();top.remove();rail.remove();}};
 }

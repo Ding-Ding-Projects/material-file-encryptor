@@ -394,3 +394,57 @@ test('scoped clear-control selectors use their actual owning wrappers', {timeout
   }
  }
 });
+
+test('Narrow design navigation is modal, focus-safe and uses effective width', {timeout:30000}, async t => {
+ if(executable){try{await fs.access(executable);}catch{return t.skip('Set CHROMIUM_PATH to an installed Chromium executable.');}}
+ const progress=await caseProgress(performance.now(),t.signal);
+ const server=createServer(serveRendererFixture);
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ let browser;
+ try{
+  const url=`http://127.0.0.1:${server.address().port}/`;
+  browser=await openRendererBrowser(url,{runtime:{sourceCommit:process.env.MFE_TEST_SOURCE_COMMIT}});
+  const page=browser.page, errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.setViewportSize({width:360,height:780});await fixture(page,progress);
+  await page.goto(url);
+  const toggle=page.locator('mfe-top-bar .drawer');
+  const drawer=page.locator('#workspace-navigation-drawer');
+  const dismiss=drawer.locator('.navigation-drawer-close');
+  for(const width of [360,600]){
+   await page.setViewportSize({width,height:780});
+   await toggle.waitFor({state:'visible'});await toggle.click();
+   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+   assert.equal(await drawer.getAttribute('role'),'dialog');
+   assert.equal(await drawer.getAttribute('aria-modal'),'true');
+   assert.equal(await dismiss.evaluate(activeWithin),true,'opening places focus in drawer');
+   assert.equal(await page.locator('mfe-main-workspace').evaluate(node=>node.inert),true,'background workspace is inert');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   await page.keyboard.press('Tab');
+   assert.equal(await drawer.evaluate(node=>node.contains(document.activeElement)),true);
+   await page.keyboard.press('Escape');
+   assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+   assert.equal(await toggle.evaluate(activeWithin),true,'Escape restores focus to its opener');
+   assert.equal(await page.locator('mfe-main-workspace').evaluate(node=>node.inert),false);
+  }
+  await toggle.click();await dismiss.click();assert.equal(await toggle.evaluate(activeWithin),true);
+  await toggle.click();await page.locator('.navigation-backdrop').click({position:{x:550,y:100}});
+  assert.equal(await toggle.evaluate(activeWithin),true);
+  await toggle.click();
+  await page.setViewportSize({width:960,height:780});
+  await page.waitForFunction(()=>!document.body.classList.contains('navigation-open'));
+  assert.equal(await toggle.isVisible(),false);
+  assert.equal(await drawer.getAttribute('aria-modal'),null);
+  assert.equal(await page.locator('mfe-main-workspace').evaluate(node=>node.inert),false);
+  await page.evaluate(()=>localStorage.setItem('mfe.shell.v1',JSON.stringify({textScale:200})));
+  await page.reload();await toggle.waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>innerWidth>=960&&document.documentElement.hasAttribute('data-max839')),true);
+  await toggle.focus();await page.keyboard.press('Enter');
+  assert.equal(await drawer.getAttribute('aria-modal'),'true','effective width exposes the same keyboard-operable drawer');
+  assert.equal(await dismiss.evaluate(activeWithin),true);
+  await page.keyboard.press('Escape');assert.equal(await toggle.evaluate(activeWithin),true);
+  assert.deepEqual(errors,[]);
+ } finally {
+  try{await browser?.close();}finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));try{await progress.flush();}finally{progress.dispose();}}
+ }
+});
