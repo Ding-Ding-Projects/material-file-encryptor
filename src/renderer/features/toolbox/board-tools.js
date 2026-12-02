@@ -7,7 +7,7 @@ import {emptyScene} from '../living-vault/scenes.js';
  */
 export const TOOL_SCENES = Object.freeze([
   // [selector inside the page, scene kind, tone]
-  ['#view-virtual-disks .studio-col>div>p:not(.studio-lede):not(.studio-status)', 'drives', ''],
+  ['#view-virtual-disks .vd-library>.vd-empty', 'drives', ''],
   ['#view-ollama .ollama-cart>p', 'recycle', ''],
   ['#view-server-manager .server-list>p', 'drives', ''],
   ['#view-converter #converter-panel-0>pre', 'files', '', 'always'],
@@ -92,7 +92,7 @@ export function decoratePairScene(doc) {
  * is ever removed, only folded away until its tab is chosen.
  */
 export const SECTION_TABS = Object.freeze([
-  {host: '#view-virtual-disks .studio-suite', id: 'virtual-disks', label: ['Virtual disk sections', '虛擬磁碟分頁'], tabs: [['attached', ['Attached disks', '已連接磁碟']], ['file', ['A selected file', '所選檔案']], ['create', ['Create', '建立']]]},
+  {host: '#view-virtual-disks .studio-suite', id: 'virtual-disks', label: ['Virtual disk sections', '虛擬磁碟分頁'], tabs: [['attached', ['Attached disks', '已連接磁碟']], ['file', ['A selected file', '所選檔案']], ['create', ['Create', '建立']], ['detach', ['Detach', '中斷連接']]]},
   {host: '#view-server-manager .feature-content', id: 'servers', label: ['Server sections', '伺服器分頁'], tabs: [['servers', ['Servers', '伺服器']], ['create', ['Create server', '建立伺服器']], ['world', ['World generator', '世界產生器']]]}
 ]);
 const chosenTabs = new Map();

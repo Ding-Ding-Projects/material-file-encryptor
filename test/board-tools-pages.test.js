@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createAccessDocument} from './helpers/local-access-dom.js';
+
+globalThis.HTMLElement = class {};
+const read = file => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const css = read('src/renderer/features/toolbox/board-tools.css');
+const flush = async () => { for (let index = 0; index < 8; index++) await new Promise(resolve => setImmediate(resolve)); };
+
+function scene() {
+  const doc = createAccessDocument(), create = doc.createElement.bind(doc);
+  doc.createElement = tag => {
+    const node = create(tag);
+    node.localName = tag; node.style = {}; node.classList = {add() {}}; node.hidden = false; node.disabled = false; node.checked = false; node.type = ''; node.tabIndex = 0; node.files = [];
+    node.click = async function () { if (!this.disabled) await this.dispatchEvent({type: 'click', target: this, preventDefault() {}}); };
+    if (tag === 'mfe-search') { node.query = ''; node.render = () => {}; node.filter = async rows => rows; node.generation = 0; }
+    return node;
+  };
+  globalThis.document = doc;
+  globalThis.getComputedStyle = () => ({getPropertyValue: () => ''});
+  const root = doc.createElement('main');
+  doc.body.append(root);
+  return {doc, root};
+}
+const buttons = (root, text) => root.querySelectorAll('md-outlined-button').concat(root.querySelectorAll('md-filled-button'), root.querySelectorAll('md-text-button')).filter(node => node.textContent.includes(text));
+
+test('virtual disks: a warning route notice, tool chips, a labelled table with a Detach column and a Detach tab list', async () => {
+  const {mountVirtualDisks} = await import('../src/renderer/features/virtual-disks/index.js');
+  const {root} = scene();
+  const calls = [], confirmations = [];
+  const request = async (action, payload) => {
+    calls.push({action, payload});
+    if (action === 'capabilities') return {supported: true, storage: true, hyperv: false, diskpart: true, elevated: false};
+    if (action === 'list') return {status: 'done', result: {disks: [{number: 2, path: 'D:\\vm\\Archive.vhdx', sizeBytes: 60 * 1024 ** 3, letters: ['X:'], readOnly: false}]}};
+    return {status: 'done', result: {}};
+  };
+  const mounted = mountVirtualDisks(root, {request, confirmDestructive: async (id, affected) => { confirmations.push({id, affected}); return true; }});
+  await flush();
+  const routes = root.querySelectorAll('p').find(node => node.dataset.role === 'routes');
+  assert.equal(routes.dataset.tone, 'warning');
+  const chips = root.querySelectorAll('span').filter(node => node.className === 'vd-chip');
+  assert.deepEqual(chips.map(chip => chip.dataset.found), ['true', 'false', 'true']);
+  // The table keeps the full path in the page and labels every cell for the narrow card layout.
+  assert.match(root.textContent, /D:\\vm\\Archive\.vhdx/);
+  const cells = root.querySelectorAll('td');
+  assert.ok(cells.length >= 6 && cells.every(cell => cell.dataset.label));
+  // The Detach tab lists the same disk with its own button; both buttons go through the named confirmation.
+  const detachPanel = root.querySelectorAll('div').find(node => node.dataset.role === 'detach');
+  assert.ok(detachPanel && /Archive\.vhdx/.test(detachPanel.textContent));
+  const detachButtons = buttons(root, 'Detach');
+  assert.equal(detachButtons.length, 2, 'one in the table, one in the Detach tab');
+  await detachButtons[0].click();
+  await flush();
+  assert.equal(confirmations[0].id, 'desktop.virtual-disk-detach');
+  assert.ok(calls.some(call => call.action === 'detach' && call.payload.path === 'D:\\vm\\Archive.vhdx'));
+  mounted.destroy();
+});
+
+test('virtual disks: the sheet folds the Detach panel to its own tab and turns the table into labelled cards when narrow', () => {
+  assert.match(css, /\[data-bt-tab=detach\] \.studio-grid>\.vd-detach\{display:grid\}/);
+  assert.match(css, /\.vd-routes\[data-tone=warning\]/);
+  assert.match(css, /content:attr\(data-label\)/);
+});

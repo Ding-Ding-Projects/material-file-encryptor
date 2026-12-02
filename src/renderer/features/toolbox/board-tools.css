@@ -163,6 +163,9 @@
   .studio-grid{grid-template-columns:minmax(0,1fr)}
   [data-bt-tab=attached] .studio-col:nth-child(2),[data-bt-tab=file] .studio-col:nth-child(2){display:none}
   [data-bt-tab=create] .studio-col:nth-child(1){display:none}
+  .studio-grid>.vd-detach{display:none}
+  [data-bt-tab=detach] .studio-col:is(:nth-child(1),:nth-child(2)){display:none}
+  [data-bt-tab=detach] .studio-grid>.vd-detach{display:grid}
   [data-bt-tab=file] .studio-col:nth-child(1)>:not(fieldset){display:none}
   [data-bt-tab=attached] .studio-col:nth-child(1)>fieldset{display:none}
 }
@@ -197,3 +200,58 @@
   :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button,md-primary-tab,.toolbox-button,.toolbox-card){transition:none!important}
   :is(#view-converter,#view-quicktype,#view-base64-tools,#view-drawing,#view-screen-recording,#view-ollama,#view-virtual-disks,#view-server-manager,#view-browser-pairing) :is(.toolbox-card,.toolbox-button):active{transform:none!important}
 }
+
+/* ---------- Virtual disks: a route notice, tool chips, the attached table with a Detach column, a Detach tab ---------- */
+#view-virtual-disks{
+  --bt-warn-bg:color-mix(in oklab,#c98a00 55%,#000);--bt-warn-on:#ffe3a3;
+  /* the header above names the page, so the page's own heading stays for screen readers only */
+  .studio-suite>h2{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .studio-col:nth-child(1)>.vd-attached{order:-1}
+  .vd-routes[data-tone=warning]{display:flex;align-items:flex-start;gap:10px;padding:10px 16px;border-radius:18px;background:var(--bt-warn-bg);color:var(--bt-warn-on)}
+  .vd-routes[data-tone=warning]::before{content:'i';flex:none;display:grid;place-items:center;inline-size:20px;block-size:20px;border-radius:50%;border:2px solid currentColor;font:700 12px/1 inherit;box-sizing:border-box;margin-block-start:1px}
+  .vd-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .vd-chip{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:12px;background:var(--bt-card);color:var(--m3-on-surface-variant);font-size:.9em;font-weight:600;overflow-wrap:anywhere;transition:border-radius var(--bt-fast) var(--bt-spring),background-color var(--bt-fast) linear}
+  .vd-chip[data-found=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+  .vd-chip:hover{border-radius:8px}
+  .vd-attached{display:grid;gap:12px;padding:16px 20px;border-radius:24px;background:var(--bt-card-high)}
+  .vd-attached>h3{display:flex;align-items:center;gap:12px}
+  .vd-attached>h3::before,.vd-detach>h3::before{content:'';flex:none;inline-size:40px;block-size:40px;border-radius:50%;background:radial-gradient(circle,var(--m3-on-secondary-container) 0 3px,transparent 3.5px 7px,var(--m3-on-secondary-container) 7.5px 9px,transparent 9.5px),var(--m3-secondary-container)}
+  .vd-detach>h3{display:flex;align-items:center;gap:12px}
+  .vd-library{display:grid;gap:12px;min-width:0}
+  .vd-library table{table-layout:auto;inline-size:100%;border-collapse:separate;border-spacing:0;border-radius:18px;overflow:hidden;background:var(--m3-surface-lowest,#0f1210)}
+  .vd-library th{text-align:start;padding:10px 12px;font-size:.85em;font-weight:700;color:var(--m3-on-surface)}
+  .vd-library :is(td,th){white-space:normal;text-overflow:clip;overflow:visible;max-inline-size:none}
+  .vd-library td{padding:6px 12px;vertical-align:middle;color:var(--m3-on-surface);overflow-wrap:anywhere}
+  .vd-library td :is(md-text-button,md-outlined-button){block-size:auto;min-block-size:40px;inline-size:auto;max-inline-size:100%}
+  .vd-file>md-text-button{border:0!important;margin-inline-start:-12px}
+  .vd-actions>*{min-inline-size:max-content;max-inline-size:none!important}
+  .vd-library td{block-size:auto}
+  .vd-num{font-variant-numeric:tabular-nums}
+  .vd-library th:first-child{inline-size:40%}
+  .vd-library tr>:not(:first-child){overflow-wrap:normal;white-space:nowrap;inline-size:1%}
+  .vd-file>md-text-button{white-space:normal;text-align:start}
+  .vd-library tr+tr td{border-top:1px solid color-mix(in srgb,var(--bt-line) 50%,transparent)}
+  .vd-library tr:not(:first-child){transition:background-color var(--bt-fast) linear}
+  .vd-library tr:not(:first-child):hover{background:color-mix(in srgb,var(--m3-primary) 8%,transparent)}
+  .vd-file{display:grid;gap:0;justify-items:start}
+  .vd-file>:first-child{font-weight:700}
+  .vd-path{font-size:.82em;color:var(--m3-on-surface-variant);overflow-wrap:anywhere}
+  .vd-actions{text-align:end}
+  .vd-detach-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .vd-detach-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:18px;background:var(--bt-card-high);transition:border-radius var(--bt-fast) var(--bt-spring)}
+  .vd-detach-item:hover{border-radius:12px}
+  .vd-detach-copy{display:grid;gap:2px;min-width:0;flex:1 1 200px}
+}
+:root[data-theme=light] #view-virtual-disks{--bt-warn-bg:#ffdf9a;--bt-warn-on:#3d2c00}
+/* narrow windows: the table turns into one card per disk, every value keeps a label */
+:root[data-max560] #view-virtual-disks{
+  .vd-library table,.vd-library tbody,.vd-library tr,.vd-library td{display:block;inline-size:auto}
+  .vd-library tr:first-child{display:none}
+  .vd-library tr{padding:8px 4px}
+  .vd-library td{padding:2px 12px;white-space:normal!important;inline-size:auto!important}
+  .vd-library td{border:0}
+  .vd-library td:not(.vd-file,.vd-actions)::before{content:attr(data-label) ': ';color:var(--m3-on-surface-variant)}
+  .vd-actions{text-align:start}
+}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #view-virtual-disks :is(.vd-chip,.vd-detach-item,.vd-library tr){transition:none!important}
+@media (prefers-reduced-motion:reduce){#view-virtual-disks :is(.vd-chip,.vd-detach-item,.vd-library tr){transition:none!important}}
