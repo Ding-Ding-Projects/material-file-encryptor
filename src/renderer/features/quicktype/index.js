@@ -68,10 +68,14 @@ export function mountQuicktype(root, {request, onExport, getLanguage = () => 'en
     return node;
   }
 
+  const outButtons = {copy: null, save: null};
   function updateOutput() {
     const out = section.querySelector('[data-role="output"]');
     const note = section.querySelector('[data-role="note"]');
     if (out) out.value = state.output;
+    // Copy and Save follow the output as it arrives; they were drawn before the first result and stayed disabled.
+    if (outButtons.copy) outButtons.copy.disabled = !state.output;
+    if (outButtons.save) outButtons.save.disabled = !state.output || typeof onExport !== 'function';
     if (note) note.textContent = state.message ? state.message : state.warnings.map(w => tr(w, '已經喺推斷之前移除註解或尾隨逗號。')).join(' ');
   }
 
@@ -138,23 +142,26 @@ export function mountQuicktype(root, {request, onExport, getLanguage = () => 'en
       const current = Object.hasOwn(state.inference, item.name) ? state.inference[item.name] : item.defaultValue;
       inference.append(kit.toggle(INFERENCE_LABELS[item.name]?.[0] ?? item.name, INFERENCE_LABELS[item.name]?.[1] ?? item.name, current, value => { state.inference[item.name] = value; schedule(); }));
     }
-    right.append(inference);
+    // As the Type generator board draws it: the inference switches sit under the source, the result card holds the output.
+    left.append(inference);
 
     const options = plain('fieldset', 'studio-fieldset');
     options.append(plain('legend', '', tr('Language options', '語言選項')));
     for (const option of languageRow()?.options ?? []) options.append(optionControl(option));
-    right.append(options);
+    const more = plain('details', 'studio-options');
+    more.append(plain('summary', '', tr('Language options', '語言選項')), options);
 
     const outHead = plain('div', 'studio-row');
     outHead.append(
       kit.button('Copy', '複製', async () => { try { await navigator.clipboard.writeText(state.output); state.message = tr('Copied to the clipboard.', '已複製到剪貼簿。'); } catch (error) { state.message = errorText(error); } updateOutput(); }, {disabled: !state.output, variant: 'primary'}),
       kit.button('Save as file', '儲存成檔案', () => { if (typeof onExport === 'function') onExport({name: (state.name.replace(/[^A-Za-z0-9_-]+/g, '') || 'types') + '.' + state.extension, mime: 'text/plain', content: state.output}); }, {disabled: !state.output || typeof onExport !== 'function'}));
-    section.append(outHead);
+    [outButtons.copy, outButtons.save] = outHead.children;
+    right.append(outHead);
     const out = kit.textField('Generated code', '產生嘅程式碼', state.output, () => {}, {multiline: true, rows: 18, readOnly: true});
     out.dataset.role = 'output';
     const note = kit.status();
     note.dataset.role = 'note';
-    section.append(out, note);
+    right.append(out, note, more);
     updateOutput();
   }
 

@@ -56,8 +56,8 @@ export function groupDrives(drives = []) {
 }
 
 /** The page summary and the matching status bar text. */
-export function summary(status, now = Date.now()) {
-  if (!status) return { key: 'Loading the drive list…', tone: 'muted' };
+export function summary(status, now = Date.now(), { readFailed = false } = {}) {
+  if (!status) return readFailed ? { key: 'The drive list could not be read. The details below still work.', tone: 'warn' } : { key: 'Loading the drive list…', tone: 'muted' };
   if (!status.signedIn) return { key: 'Sign in to Docker Hub to back up automatically', tone: 'muted' };
   if (status.noticeRequired) return { key: 'Read the notice below to turn on automatic backup', tone: 'warn' };
   if (!status.settings.enabled) return { key: 'Automatic backup is off', tone: 'muted' };

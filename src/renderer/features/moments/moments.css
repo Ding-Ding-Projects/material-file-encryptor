@@ -37,3 +37,12 @@
 .moment-alarm__actions button:focus-visible{outline:3px solid var(--md-sys-color-primary,#52643f);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.moment-stage{display:none}}
 :root[data-motion="reduced"] .moment-stage,:root[data-low-stimulation="true"] .moment-stage{display:none}
+
+/* The result card beside the moment, as the moment boards draw it: a large headline and the drive's name. */
+.moment-card{position:fixed;inset-block-start:50%;inset-inline-end:6vw;translate:0 -50%;box-sizing:border-box;inline-size:min(420px,38vw);padding:32px 34px;border-radius:36px;background:color-mix(in oklch,oklch(.30 .06 var(--moment-hue-a,160)) 92%,transparent);color:oklch(.95 .03 var(--moment-hue-a,160));pointer-events:none}
+:root:not([data-theme=dark]) .moment-card{background:color-mix(in oklch,oklch(.90 .05 var(--moment-hue-a,160)) 94%,transparent);color:oklch(.22 .03 var(--moment-hue-a,160))}
+.moment-card--refused{background:var(--m3-error-container,#8c1d18);color:var(--m3-on-error-container,#ffdad6)}
+.moment-card-title{margin:0;font:700 clamp(30px,4vw,48px)/1.05 var(--md-ref-typeface-brand,system-ui,sans-serif);letter-spacing:-.02em}
+.moment-card-line{margin:10px 0 0;font-size:18px;opacity:.85;overflow-wrap:anywhere}
+@media (max-width:720px){.moment-card{inset-block-start:auto;inset-block-end:24px;inset-inline:16px;translate:none;inline-size:auto;padding:22px}}
+@media (forced-colors:active){.moment-card{border:2px solid CanvasText;background:Canvas;color:CanvasText}}

@@ -12,7 +12,21 @@ import { MAP_STYLE } from './map-style.js';
 
 const POLL_MS = 1500;
 const SPLIT_BUTTON_ICONS = { addFolder: 'folder', addRegistry: 'cloud', addCheapLfs: 'cloud_upload', addRule: 'add', addMirrorFolder: 'folder', addMirrorRegistry: 'cloud', addMirrorCheapLfs: 'sync', updateMirrors: 'sync', openMirrorDrive: 'open', retry: 'refresh', preview: 'search', save: 'save', apply: 'check', cancelJob: 'cancel', verify: 'shield', bringBack: 'restore', load: 'refresh' };
-const COLORS = ['var(--md-sys-color-primary,#4b57c9)', 'var(--md-sys-color-tertiary,#8b4a00)', 'var(--md-sys-color-secondary,#00696b)', 'var(--md-sys-color-error,#a23b72)', '#6b7a00', '#7a4fb3'];
+// Four distinct location colours, as the Split storage board draws them: green, blue, orange and purple. Theme-aware.
+const TONE_STYLE = `:host{--split-tone-0:oklch(.55 .12 155);--split-tone-1:oklch(.52 .11 240);--split-tone-2:oklch(.60 .13 60);--split-tone-3:oklch(.52 .13 300)}
+:host-context([data-theme=dark]){--split-tone-0:oklch(.80 .11 155);--split-tone-1:oklch(.78 .09 235);--split-tone-2:oklch(.82 .12 75);--split-tone-3:oklch(.78 .10 300)}
+.bar>span[data-tone="0"],.legend i[data-tone="0"]{background:var(--split-tone-0)}
+.bar>span[data-tone="1"],.legend i[data-tone="1"]{background:var(--split-tone-1)}
+.bar>span[data-tone="2"],.legend i[data-tone="2"]{background:var(--split-tone-2)}
+.bar>span[data-tone="3"],.legend i[data-tone="3"]{background:var(--split-tone-3)}
+.map-island{--tone:var(--split-tone-0)}.map-island[data-tone="1"]{--tone:var(--split-tone-1)}.map-island[data-tone="2"]{--tone:var(--split-tone-2)}.map-island[data-tone="3"]{--tone:var(--split-tone-3)}
+.map-island:not([data-mirror=true]):not([data-state=offline]):not([data-state=off]){fill:var(--tone)}
+.loc{--tone:var(--split-tone-0)}.loc[data-tone="1"]{--tone:var(--split-tone-1)}.loc[data-tone="2"]{--tone:var(--split-tone-2)}.loc[data-tone="3"]{--tone:var(--split-tone-3)}
+/* Setup rows as the Split storage setup board: one location per full-width row, its fields side by side. */
+.locations{grid-template-columns:minmax(0,1fr)}
+.loc{background:var(--md-sys-color-surface-container-high,#e6e8f0)}
+.loc .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:start}
+@media (forced-colors:active){.bar>span{background:CanvasText}.legend i{background:CanvasText}}`;
 const STYLE = `
 section{display:grid;gap:12px;min-width:0}
 h2,h3,p,li{margin:0;overflow-wrap:anywhere}
@@ -67,7 +81,7 @@ export class SplitStoragePanel extends SurfaceElement {
     this.pollMs = POLL_MS; this.services = {}; this.translateText = value => value; this.getVaultState = () => null; this.disposed = false;
     this.status = null; this.draft = null; this.previewPlan = null; this.previewStale = false; this.error = ''; this.message = ''; this.pending = false; this.loading = false; this.failed = false;
     this.timer = null; this.rows = new Map(); this.ruleRows = []; this.infoIcons = null;
-    this.style(STYLE + MAP_STYLE + GITHUB_SIGN_IN_STYLE + SPLIT_SETUP_STYLE);
+    this.style(STYLE + MAP_STYLE + GITHUB_SIGN_IN_STYLE + SPLIT_SETUP_STYLE + TONE_STYLE);
     this.heading = element('h2', { id: 'split-title' }); this.intro = element('p', { class: 'meta' });
     this.unavailableText = element('p', { role: 'status', 'aria-live': 'polite' });
     this.body = element('div', { class: 'stack protect' });
@@ -76,7 +90,8 @@ export class SplitStoragePanel extends SurfaceElement {
     this.cheapCard = element('section', { class: 'card cheap-card', 'aria-label': 'Cheap LFS' }); this.cheapCard.hidden = true; this.cheapFor = null;
     this.ghCols = element('div', { class: 'gh-cols' }, [this.github.root, this.cheapCard]);
     this.github.onChange = () => this.renderCheap();
-    this.shadowRoot.append(element('section', { 'aria-labelledby': 'split-title' }, [this.heading, this.intro, this.ghCols, this.unavailableText, this.body]));
+    // The location map leads, as on the Split storage board; the Cheap LFS account follows it.
+    this.shadowRoot.append(element('section', { 'aria-labelledby': 'split-title' }, [this.heading, this.intro, this.unavailableText, this.body, this.ghCols]));
     this.build();
     this.render();
   }
@@ -295,9 +310,11 @@ export class SplitStoragePanel extends SurfaceElement {
       const percent = percents.get(loc.id) ?? 0, refs = this.rows.get(loc.id);
       if (refs?.percent) refs.percent.textContent = this.t('percent') + ' ' + percent + '%';
       if (percent > 0) {
-        const color = COLORS[index % COLORS.length];
-        segments.push(element('span', { style: `flex-grow:${percent};background:${color}` }));
-        legend.push(element('span', {}, [element('i', { style: `background:${color}` }), element('span', { text: (loc.id === 'main' ? this.t('main') : loc.label || loc.id) + ' ' + percent + '%' })]));
+        // The page forbids inline style attributes, so the share uses CSSOM and the colour comes from the tone rules.
+        const tone = String(index % 4), segment = element('span', { 'data-tone': tone });
+        segment.style?.setProperty?.('flex-grow', String(percent));
+        segments.push(segment);
+        legend.push(element('span', {}, [element('i', { 'data-tone': tone }), element('span', { text: (loc.id === 'main' ? this.t('main') : loc.label || loc.id) + ' ' + percent + '%' })]));
       }
     });
     this.bar.replaceChildren(...segments); this.legend.replaceChildren(...legend);

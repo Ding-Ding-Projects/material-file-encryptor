@@ -233,3 +233,115 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 :root[data-max560] .page-intro[data-has-avatar=true]{padding-inline-start:80px}
 :root[data-max560] .page-intro .page-intro-purpose{font-size:calc(14px*var(--mfe-text-scale,1))}
 :root[data-max560] .page-intro.page-intro.page-intro.page-intro :is(.page-intro-title,.page-intro-purpose){max-width:none}
+
+/* ---------- History and Recycle Bin rows as the board's dated timeline: day and time, a tile, the name, the action ---------- */
+:is(#view-history,#view-recycle) mfe-data-table table{border-collapse:separate;border-spacing:0}
+:is(#view-history,#view-recycle) mfe-data-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:is(#history-list,#recycle-list)>tr.archive-row{display:grid;grid-template-areas:"sel when name actions" "sel when avail actions";grid-template-columns:auto 84px minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:8px 10px;border-radius:20px;transition:background-color var(--motion-hover-duration,150ms) var(--motion-hover-easing,ease)}
+:is(#history-list,#recycle-list)>tr.archive-row:hover{background:var(--m3-surface-high)}
+:is(#history-list,#recycle-list)>tr.archive-row>td{display:block;height:auto;min-height:0;padding:0;border:0;min-width:0;background:transparent}
+:is(#history-list,#recycle-list)>tr.archive-row>td:first-child{grid-area:sel;display:flex;align-items:center;gap:4px}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-when{grid-area:when;display:grid;line-height:1.25;color:var(--m3-on-surface-variant);font-size:calc(13px*var(--mfe-text-scale,1))}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-name{grid-area:name}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-size{display:none}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-avail{grid-area:avail;display:none;justify-self:start;margin-top:4px}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-name{padding-inline-start:0;position:static}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-name::before,:is(#history-list,#recycle-list)>tr.archive-row>td.archive-name::after{display:none}
+:is(#history-list,#recycle-list)>tr.archive-row[data-available=false]>td.archive-avail{display:block;padding:3px 10px;border-radius:8px;background:var(--m3-error-container);color:var(--m3-on-error-container);font-size:calc(12px*var(--mfe-text-scale,1));font-weight:600}
+:is(#history-list,#recycle-list)>tr.archive-row>td.archive-actions{grid-area:actions;justify-self:end}
+.archive-entry{display:flex;align-items:center;gap:12px;min-width:0}
+.archive-tile{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:color-mix(in oklch,var(--m3-primary) 18%,var(--m3-surface-container));color:var(--m3-on-surface)}
+.archive-tile svg,.archive-tile svg.icon{width:18px;height:18px;margin:0;padding:0;border-radius:0;background:none;box-shadow:none}
+.archive-words{display:flex;flex-direction:column;min-width:0}
+.archive-main{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.archive-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--m3-on-surface-variant);font-size:calc(13px*var(--mfe-text-scale,1))}
+.archive-restore{min-height:36px;padding:0 16px;border:0;border-radius:18px;background:var(--m3-surface-highest,var(--m3-surface-high));color:var(--m3-on-surface);font-weight:600;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing)}
+.archive-restore:hover:not(:disabled){border-radius:12px}
+:root[data-max560] :is(#history-list,#recycle-list)>tr.archive-row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"sel name actions" "sel when when" "sel avail avail"}
+:root[data-max560] :is(#history-list,#recycle-list)>tr.archive-row>td.archive-when{display:flex;gap:6px}
+@media (prefers-reduced-motion:reduce){:is(#history-list,#recycle-list)>tr.archive-row{transition:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#history-list,#recycle-list)>tr.archive-row{transition:none}
+@media (forced-colors:active){:is(#history-list,#recycle-list)>tr.archive-row{border:1px solid CanvasText}}
+
+/* ---------- Available offline: a Remove offline copy button on each kept file, as the Offline board draws it ---------- */
+#drive-content #file-list td.parts.has-release{display:table-cell;width:auto;text-align:end;white-space:nowrap}
+#file-list .row-release{min-height:36px;padding:0 16px;border:0;border-radius:18px;background:var(--m3-surface-highest,var(--m3-surface-high));color:var(--m3-on-surface);font:inherit;font-weight:600;cursor:pointer;transition:border-radius var(--motion-hover-duration,150ms) var(--motion-hover-easing,ease)}
+#file-list .row-release:hover:not(:disabled){border-radius:12px}
+#file-list .row-release:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+#file-list .row-release:disabled{opacity:.45;cursor:default}
+:root[data-max560] #drive-content #file-list>tr>td.parts.has-release{display:block;grid-column:1/-1;grid-row:auto;justify-self:end}
+@media (prefers-reduced-motion:reduce){#file-list .row-release{transition:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #file-list .row-release{transition:none}
+/* Every kept file is on this PC, so Offline drops the availability and modified columns and gives the room to the button. */
+#drive-content:has(#file-list td.has-release) :is(thead th:nth-child(3),th.modified,#file-list td.availability,#file-list td.modified){display:none}
+
+/* ---------- a locked drive as the Files board draws it: a closed iris in its colours beside the unlock form ---------- */
+.drive-lock-hero{display:grid;grid-template-columns:minmax(160px,.8fr) minmax(0,1.2fr);gap:28px;align-items:center;margin:0 0 16px;padding:24px 34px;border-radius:36px;background:var(--m3-surface-container)}
+.drive-lock-hero[hidden]{display:none}
+.drive-lock-iris{width:100%;max-height:300px;--iris-ground:oklch(.90 .05 var(--art-hue-a));--iris-a:oklch(.66 .13 var(--art-hue-a));--iris-b:oklch(.50 .13 var(--art-hue-b))}
+:root[data-theme=dark] .drive-lock-iris{--iris-ground:oklch(.30 .055 var(--art-hue-a));--iris-a:oklch(.62 .12 var(--art-hue-a));--iris-b:oklch(.78 .12 var(--art-hue-b))}
+.drive-lock-iris .iris-ground{fill:var(--iris-ground)}
+.drive-lock-iris .iris-blade{stroke:var(--iris-ground);stroke-width:2;transition:transform var(--lv-slow) var(--lv-spring)}
+.drive-lock-iris .iris-blade-0{fill:color-mix(in oklab,var(--iris-ground) 82%,var(--iris-a))}
+.drive-lock-iris .iris-blade-1{fill:var(--iris-ground)}
+.drive-lock-iris .iris-ring{fill:none;stroke:var(--iris-a);stroke-width:5}
+.drive-lock-hero .iris-blade{transition:transform var(--lv-slow) var(--lv-spring)}
+.drive-lock-hero:hover .iris-blade{transform:translateY(-6px)}
+.drive-lock-form{display:flex;flex-direction:column;gap:10px;min-width:0}
+.drive-lock-form>h2{margin:0;font-size:calc(26px*var(--mfe-text-scale,1));font-weight:700;letter-spacing:-.01em}
+.drive-lock-text{margin:0;color:var(--m3-on-surface-variant)}
+.drive-lock-form>.unlock-card{margin:6px 0 0;padding:0;border:0;background:transparent;box-shadow:none}
+.drive-lock-form>.unlock-card .unlock-head{display:none}
+:root[data-max839] .drive-lock-hero{grid-template-columns:minmax(0,1fr);padding:18px;border-radius:28px}
+:root[data-max839] .drive-lock-iris{max-height:160px}
+@media (prefers-reduced-motion:reduce){.drive-lock-iris .iris-blade{transition:none!important;transform:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .drive-lock-iris .iris-blade{transition:none!important;transform:none!important}
+@media (forced-colors:active){.drive-lock-hero{border:1px solid CanvasText}.drive-lock-iris{display:none}}
+
+/* ---------- narrow Files toolbar in one row: the header already names the drive, so the search fills the row and
+   Filter, Sort and Details keep their icons (their names stay as accessible labels) ---------- */
+:root[data-max560] #drive-content .path-bar{flex-wrap:nowrap;gap:6px;padding:6px 8px;min-height:0}
+:root[data-max560] #drive-content .path-bar>#breadcrumb,:root[data-max560] #drive-content .path-bar>#file-count{display:none}
+:root[data-max560] #drive-content .path-bar .toolbar-actions{display:flex;flex:1 1 auto;flex-wrap:nowrap;align-items:center;gap:2px;min-width:0}
+:root[data-max560] #drive-content .path-bar .toolbar-actions>mfe-search{flex:1 1 auto;min-width:140px;width:auto}
+:root[data-max560] #drive-content .path-bar .toolbar-actions>md-text-button{flex:none;min-width:48px;min-height:48px;--md-text-button-leading-space:12px;--md-text-button-trailing-space:12px;--md-text-button-with-leading-icon-leading-space:12px;--md-text-button-with-leading-icon-trailing-space:12px;--md-text-button-icon-label-space:0px}
+:root[data-max560] #drive-content .path-bar .toolbar-actions>md-text-button>span:not([slot]):not(:has(svg)){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Text tools and Care tools as their boards: chip tabs that read as chips, the tool in a card, pill actions ---------- */
+md-tabs.bt-group-tabs{gap:8px;margin-block-end:12px}
+md-tabs.bt-group-tabs md-primary-tab{--md-primary-tab-label-text-size:calc(15px*var(--mfe-text-scale,1));padding-inline:4px;background:var(--m3-surface-high);border-radius:var(--bt-tab-radius,22px)}
+md-tabs.bt-group-tabs md-primary-tab[active]{background:var(--m3-primary-container)}
+:is(#view-live-charts,#view-status,#view-dimsum,#view-quicktype,#view-base64-tools)>.feature-content{box-sizing:border-box;padding:20px 24px;border-radius:28px;background:var(--m3-surface-container)}
+:is(#view-workflow,#view-live-charts,#view-status,#view-dimsum,#view-quicktype,#view-base64-tools)>.feature-content>h2{margin-top:0}
+:is(#view-status,#view-dimsum,#view-live-charts) .feature-content md-text-button{--md-text-button-label-text-color:var(--m3-on-secondary-container);--md-text-button-container-shape:20px;background:var(--m3-secondary-container);border-radius:20px;margin-inline-end:6px}
+:is(#view-status,#view-dimsum,#view-live-charts) .feature-content md-text-button[disabled]{background:color-mix(in srgb,var(--m3-on-surface) 8%,transparent)}
+@media (forced-colors:active){:is(#view-workflow,#view-live-charts,#view-status,#view-dimsum,#view-quicktype,#view-base64-tools)>.feature-content{border:1px solid CanvasText}}
+md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
+:is(#view-live-charts,#view-status,#view-dimsum,#view-quicktype,#view-base64-tools)>.feature-content{background:var(--m3-surface-high)}
+/* The data: URL media type field held "text/plain" in 64 px with its clear button on top; it now has room for it. */
+#view-base64-tools .toolbox-row>.clearable-field:has(>input[type=text]){flex:0 0 auto;min-width:170px}
+#view-base64-tools .toolbox-row>.clearable-field>input[type=text]{width:100%;min-width:120px;box-sizing:border-box;padding-inline-end:40px}
+
+/* ---------- Type generator as its board: inference switches as tiles under the source, language options folded ---------- */
+#view-quicktype .studio-col>.studio-fieldset{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px}
+#view-quicktype .studio-col>.studio-fieldset>legend{grid-column:1/-1}
+#view-quicktype .studio-col>.studio-fieldset>.studio-toggle{box-sizing:border-box;min-height:52px;padding:8px 12px;border-radius:16px;background:var(--m3-surface-container)}
+#view-quicktype .studio-options{border-radius:16px;background:var(--m3-surface-container)}
+#view-quicktype .studio-options>summary{min-height:44px;padding:10px 16px;font-weight:600;cursor:pointer}
+#view-quicktype .studio-options>.studio-fieldset{margin:0;border:0}
+#view-quicktype .studio-options>summary:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px;border-radius:16px}
+
+/* ---------- a narrow docked group: the name column keeps its room; availability steps aside before the name does ---------- */
+#drive-content #file-list td:nth-child(2){min-width:140px}
+@container (max-width:520px){#drive-content thead th:nth-child(3),#drive-content #file-list td.availability{display:none}#drive-content :is(thead th.numeric,#file-list td.numeric){width:76px!important;padding-inline:4px 8px;white-space:nowrap}#drive-content :is(thead th.select-column,#file-list td:first-child){width:40px!important;padding-inline:4px}#drive-content thead th:nth-child(2){width:calc(100% - 116px)}}
+
+/* ---------- Open folder as one split button: the main part and the arrow share one outline ---------- */
+.home-folder-split{display:inline-flex;align-items:stretch}
+.home-folder-split>md-outlined-button{--md-outlined-button-container-shape:0;min-width:0}
+.home-folder-split>.home-drive-folder-open{--md-outlined-button-container-shape-start-start:20px;--md-outlined-button-container-shape-end-start:20px;--md-outlined-button-container-shape-start-end:4px;--md-outlined-button-container-shape-end-end:4px}
+.home-folder-split>.home-drive-folders{margin-inline-start:2px;inline-size:48px;min-inline-size:48px;--md-outlined-button-container-width:48px;--md-outlined-button-leading-space:12px;--md-outlined-button-trailing-space:12px;--md-outlined-button-container-shape-start-start:4px;--md-outlined-button-container-shape-end-start:4px;--md-outlined-button-container-shape-start-end:20px;--md-outlined-button-container-shape-end-end:20px}
+/* With no storage folder chosen yet, the choose button keeps its words on one line and the note wraps under it. */
+.drive-lock-form .unlock-missing:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.drive-lock-form .unlock-missing>md-outlined-button{flex:none;white-space:nowrap}
+/* When the dock holds the drive details, the drive list takes the whole width instead of keeping an empty column. */
+#locked-state .drive-list-layout:not(:has(>.drive-list-details)){grid-template-columns:minmax(0,1fr)}

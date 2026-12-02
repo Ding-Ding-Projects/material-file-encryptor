@@ -20,6 +20,11 @@ export const MOMENT_KINDS = Object.freeze({
   restore: 'moment-restore', undo: 'moment-restore', delete: 'moment-delete', alarm: 'moment-alarm'
 });
 const MIN_MS = 120, MAX_MS = 3000;
+/** The headline of each moment's result card. */
+export const RESULT_TITLES = Object.freeze({
+  unlock: 'Unlocked', 'unlock-refused': 'Not unlocked', lock: 'Locked', create: 'Drive created', 'backup-start': 'Backup started',
+  'backup-done': 'Backed up', 'split-done': 'Split finished', restore: 'Restored', undo: 'Brought back', delete: 'Moved to the Recycle Bin'
+});
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export function createMomentStage({
@@ -193,7 +198,16 @@ export function createMomentStage({
       }
       default: break;
     }
-    if (opts.driveName) {
+    // The result card, as the moment boards draw it: what just happened in large type, and which drive. Decoration
+    // only: it takes no pointer events or focus, and the plain result elsewhere in the page stays the real result.
+    const title = RESULT_TITLES[kind];
+    if (title) {
+      const card = el('div', `moment-card${failing ? ' moment-card--refused' : ''}`);
+      card.append(el('p', 'moment-card-title', translate(title)));
+      if (opts.driveName) card.append(el('p', 'moment-card-line', String(opts.driveName).slice(0, 60)));
+      overlay.append(card);
+      run(card, [{opacity: 0, transform: 'translateY(16px) scale(0.96)'}, {opacity: 1, transform: 'none', offset: 0.25}, {opacity: 1, transform: 'none', offset: 0.82}, {opacity: 0, transform: 'translateY(-8px)'}], {duration, delay: values.delay, easing: 'linear'});
+    } else if (opts.driveName) {
       const label = el('div', 'moment-label', String(opts.driveName).slice(0, 60));
       stage.append(label);
       run(label, [{opacity: 0, transform: 'translateY(6px)'}, {opacity: 1, transform: 'none', offset: 0.3}, {opacity: 1, transform: 'none', offset: 0.8}, {opacity: 0, transform: 'translateY(-4px)'}], {duration, delay: values.delay, easing: 'linear'});

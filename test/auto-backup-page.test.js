@@ -29,6 +29,7 @@ test('each drive row names one honest state', () => {
 
 test('the summary line follows sign-in, the notice, connection, failures and the latest backup', () => {
   assert.equal(summary(null).key, 'Loading the drive list…');
+  assert.equal(summary(null, Date.now(), {readFailed: true}).key, 'The drive list could not be read. The details below still work.', 'a failed read is reported, not shown as still loading');
   assert.equal(summary(status([], { signedIn: false })).key, 'Sign in to Docker Hub to back up automatically');
   assert.equal(summary(status([], { noticeRequired: true })).key, 'Read the notice below to turn on automatic backup');
   assert.equal(summary(status([], { settings: { enabled: false } })).key, 'Automatic backup is off');

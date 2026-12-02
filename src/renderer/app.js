@@ -422,7 +422,8 @@ function renderAvailability() {
  $('drive-letter').setCustomValidity(validLetter ? '' : t('Choose an available drive letter'));
  const validName = normalizeDriveName($('drive-name').value) !== null;
  $('drive-name').setCustomValidity(validName ? '' : t(DRIVE_NAME_ERROR));
- $('drive-name-error').hidden = validName; setText('drive-name-error',DRIVE_NAME_ERROR);
+ // The name rule shows once the person has typed in or left the field, or tried to create; never on a fresh empty form.
+ $('drive-name-error').hidden = validName || $('drive-name').dataset.touched !== 'true'; setText('drive-name-error',DRIVE_NAME_ERROR);
  $('drive-name-count').textContent = `${$('drive-name').value.trim().length} / ${DRIVE_NAME_MAX_LENGTH}`;
  $('dialog-submit').disabled = busy || !validLetter || !validName;
  for (const id of ['save-version','empty-recycle','restore-recycled','history-retention-apply']) if ($(id)) $(id).disabled = busy || !unlocked;
@@ -478,7 +479,7 @@ async function renderFiles() {
  if(searchFailed)renderedFilesKey='';const visible=new Set(rows.map(row=>row.id));const filtered=candidates.filter(file=>visible.has(file.id));
  const selectedBefore = selected; fileSelection.prune(filtered.map(file => file.id)); selected = fileSelection.primary; if (selectedBefore && !selected) fileDetails?.selectEntry(null);
  const fileById=new Map(filtered.map(file=>[file.id,file]));
- const signature=file=>JSON.stringify([file.path,file.size,file.offline,file.modified,file.partCount,file.partSizeBytes,state?.partSizeBytes,shellScope?shellScope.nameFor(file):file.path,preferences.language]);
+ const signature=file=>JSON.stringify([file.path,file.size,file.offline,file.modified,file.partCount,file.partSizeBytes,state?.partSizeBytes,shellScope?shellScope.nameFor(file):file.path,preferences.language,fileView()]);
  patchRows($('file-list'),filtered.map(file=>({key:file.id,signature:signature(file)})),({key})=>{const file=fileById.get(key);
   const row = document.createElement('tr'); row.dataset.fileId=file.id;row.classList.toggle('selected',fileSelection.has(file.id));row.setAttribute('aria-selected',String(fileSelection.has(file.id)));
   const cell = () => { const td = document.createElement('td'); row.append(td); return td; };
@@ -490,6 +491,8 @@ async function renderFiles() {
   const sizeCell = cell(); sizeCell.className = 'numeric'; sizeCell.textContent = formatBytes(file.size); sizeCell.title = `${file.partCount ?? '?'} encrypted parts · ${formatBytes(file.partSizeBytes || state.partSizeBytes)} maximum`;
   const dateCell = cell(); dateCell.className = 'modified'; dateCell.textContent = shortWhen(file.modified,{language:preferences.language}); dateCell.title = formatDate(file.modified);
   const partsCell = cell(); partsCell.className = 'parts'; partsCell.textContent = Number.isFinite(file.partCount) ? String(file.partCount) : '';
+  // Available offline, as its board draws it: each kept file has its own Remove offline copy button, using the same confirmed route.
+  if (fileView() === 'offline' && file.offline) { const release = control('button'); release.type = 'button'; release.className = 'row-release'; release.textContent = t('Remove offline copy'); release.setAttribute('aria-label', `${t('Remove offline copy')}: ${file.path}`); release.disabled = busy; release.addEventListener('click', event => { event.stopPropagation(); fileSelection.only(file.id); syncSelection(); releaseOfflineCopies([file]).catch(error => showError(error)); }); partsCell.replaceChildren(release); partsCell.classList.add('has-release'); }
   [...row.cells].forEach((td,index) => { td.dataset.label = ['','Name','Availability','Size','Modified','Parts'][index] ? t(['','Name','Availability','Size','Modified','Parts'][index]) : ''; });
   row.addEventListener('click',event => { if (event.target === select || event.composedPath().includes(select)) return; if (event.shiftKey) fileSelection.range(visibleFileIds(),file.id,{additive:event.ctrlKey||event.metaKey}); else if (event.ctrlKey||event.metaKey) fileSelection.toggle(file.id); else fileSelection.only(file.id); syncSelection(); });
   row.addEventListener('dblclick',() => { if (!busy && state.mounted) openSelected(); });
@@ -622,6 +625,7 @@ function prepareVaultForm(mode) {
  updateDriveLetters(false);
  // A new drive starts unnamed, so it is named on purpose instead of every drive becoming the default name.
  $('drive-name').value = mode === 'create' ? '' : normalizeDriveName(state?.driveName) || normalizeDriveName(state?.defaults?.driveName) || DEFAULT_DRIVE_NAME;
+ delete $('drive-name').dataset.touched;
  updateDialog(); renderAvailability();
 }
 let hubDriveView = null;
@@ -774,7 +778,8 @@ listen('drive-letter','input',() => {
  driveLetterEdited = true; $('drive-letter').value = $('drive-letter').value.toUpperCase();
  activeDriveLetter = normalizedDriveLetter($('drive-letter').value); markDriveOption(); renderAvailability();
 });
-listen('drive-name','input',() => renderAvailability());
+listen('drive-name','input',() => { $('drive-name').dataset.touched = 'true'; renderAvailability(); });
+listen('drive-name','blur',() => { $('drive-name').dataset.touched = 'true'; renderAvailability(); });
 listen('drive-letter-toggle','click',() => { if ($('drive-letter-options').hidden) openDrivePicker(); else { closeDrivePicker(); $('drive-letter').focus(); } });
 $('drive-letter-options').addEventListener('mousedown',event => event.preventDefault());
 listen('drive-letter-options','click',event => { const option = event.target.closest('[data-letter]'); if (option) chooseDriveLetter(option.dataset.letter); });
@@ -800,7 +805,7 @@ listen('vault-form','submit',async event => {
  if (!isKey && dialogMode !== 'unlock' && $('password-input').value !== $('confirm-password').value) return showError('The passwords do not match.',true);
  const options = {transport:$('transport-mode').value,storageDir:$('storage-input').value,cacheDir:$('cache-input').value,driveLetter:`${normalizedDriveLetter($('drive-letter').value)}:`};
  const driveName = normalizeDriveName($('drive-name').value);
- if (driveName === null) return showError(t(DRIVE_NAME_ERROR),true);
+ if (driveName === null) { $('drive-name').dataset.touched = 'true'; renderAvailability(); return showError(t(DRIVE_NAME_ERROR),true); }
  options.driveName = driveName;
  if (options.transport === 'privateGit') { options.remoteRepository = $('remote-repository').value.trim(); if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}$/.test(options.remoteRepository)) return showError(t('Enter owner/repository.'),true); }
  const cheapLfsRepository = dialogMode === 'create' && $('cheap-lfs-enable').checked ? $('cheap-lfs-repository').value.trim() : '';
@@ -849,8 +854,9 @@ listen('export-button','click',async () => {
  await run('Exporting copy…',() => runForEach(files,file => api.exportFile({id:file.id,destination:base + '\\' + file.path.split(/[\\/]/).at(-1)})),'Export queued. Cancel unfinished work from Operations.');
 });
 listen('offline-button','click',() => { const files = selectedFiles().filter(file => !file.offline); if (!files.length) return; return run('Keeping encrypted parts offline…',() => runForEach(files,file => api.keepOffline(file.id)),'Offline copy retained.'); });
-listen('release-button','click',async () => {
- const chosen = selectedFiles().filter(file => file.offline);
+listen('release-button','click',() => releaseOfflineCopies(selectedFiles().filter(file => file.offline)));
+/** Removes the offline copy of the given kept files after the registered two-key confirmation. Used by the toolbar and by each Offline row. */
+async function releaseOfflineCopies(chosen) {
  if (chosen.length > 1) {
   if (!await superConfirm('desktop.release-offline-copy',chosen.map(file => file.name||file.path).join(', '))) return;
   const bulk = await run('Removing offline copy…',() => runForEach(chosen,file => api.releaseOffline(file.id)));
@@ -869,7 +875,7 @@ listen('release-button','click',async () => {
  } else {
   toast('Offline pin removed. No encrypted cache was released. Cache needed for safe or offline access stays encrypted.');
  }
-});
+}
 listen('delete-button','click',async () => {
  const files = selectedFiles(); if (!files.length) return;
  const shown = files.slice(0,5).map(file => file.path).join(', ');
@@ -1004,8 +1010,12 @@ async function renderArchive(kind) {
  if(kind==='history')historySelection.beginRows(rows);
  for(const version of rows) {const row=document.createElement('tr');const cell=text=>{const el=document.createElement('td');el.textContent=text;row.append(el);return el;};
  const selection=cell('');if(kind==='history')historySelection.bindRow(row,version,selection);if(kind==='history'){const check=control('input',{type:'checkbox'});check.type='checkbox';check.value=version.id;check.checked=historyBulk.has(version.id);check.setAttribute('aria-label',t('Select')+' '+version.path);bindBulkCheckbox(check,'history');selection.append(check);}if(kind==='recycle'){const check=control('input',{type:'checkbox'});check.type='checkbox';check.value=version.id;check.checked=recycledSelection.has(version.id);check.disabled=!version.isAvailable;check.setAttribute('aria-label',t('Select')+' '+version.path);bindBulkCheckbox(check,'recycle');selection.append(check);}
- cell(version.path);cell(formatDate(version.timestampUtc));cell(version.isDirectory?t('Folder'):formatBytes(version.length));cell(t(version.isAvailable?'Available':'Encrypted data unavailable'));const actions=cell('');
- if(kind==='history'){const restore=control('button');restore.className='button small';restore.textContent=t('Restore as new version');restore.disabled=busy||!version.isAvailable;restore.dataset.archiveRestore='true';restore.dataset.versionId=version.id;restore.dataset.available=String(version.isAvailable);restore.onclick=()=>restoreHistoryVersion(version.id);actions.append(restore);}fragment.append(row);}
+ row.className='archive-row';row.dataset.available=String(Boolean(version.isAvailable));const sizeText=version.isDirectory?t('Folder'):formatBytes(version.length);const shown=splitFilePath(version.path);
+ // Dated timeline rows, as the History board draws them: the day and time, then an icon tile with the name and a quieter line.
+ const nameCell=cell('');nameCell.className='archive-name';nameCell.title=version.path;const entry=document.createElement('div');entry.className='archive-entry';const tile=document.createElement('span');tile.className='archive-tile';tile.append(icon(version.isDirectory?'folder':'file'));const words=document.createElement('span');words.className='archive-words';const main=document.createElement('strong');main.className='archive-main';main.textContent=shown.name;const sub=document.createElement('span');sub.className='archive-sub';sub.textContent=[shown.folder,sizeText].filter(Boolean).join(' · ');words.append(main,sub);entry.append(tile,words);nameCell.append(entry);
+ const whenCell=cell('');whenCell.className='archive-when';whenCell.title=formatDate(version.timestampUtc);const whenText=shortWhen(version.timestampUtc,{language:preferences.language});const cut=whenText.lastIndexOf(' ');const day=document.createElement('span');day.className='archive-day';day.textContent=cut>0?whenText.slice(0,cut):whenText;const clock=document.createElement('span');clock.className='archive-clock';clock.textContent=cut>0?whenText.slice(cut+1):'';whenCell.append(day,clock);
+ const sizeCell=cell(sizeText);sizeCell.className='archive-size';const availCell=cell(t(version.isAvailable?'Available':'Encrypted data unavailable'));availCell.className='archive-avail';const actions=cell('');actions.className='archive-actions';
+ if(kind==='history'){const restore=control('button');restore.className='button small archive-restore';restore.textContent=t('Restore as new version');restore.disabled=busy||!version.isAvailable;restore.dataset.archiveRestore='true';restore.dataset.versionId=version.id;restore.dataset.available=String(version.isAvailable);restore.onclick=()=>restoreHistoryVersion(version.id);actions.append(restore);}fragment.append(row);}
  $(kind+'-list').replaceChildren(fragment);if(kind==='history')historySelection.refresh();setArchiveMessage(kind,rows.length?'':'No matching entries.');renderAvailability();$('view-'+kind).dataset.archiveRendered=String(generation);updateArchiveStatistics(kind,rows);(kind==='history'?historyBulk:recycleBulk).prune(bulkOrderedIds(kind));archiveBulk[kind]?.refresh();return result.outcome;
 }
 

@@ -9,6 +9,8 @@ export const STAGE_COPY = Object.freeze({
   emptyOffText: ['Turn it on in Backup settings to keep an encrypted copy outside this PC.', '喺備份設定開啟，就可以喺呢部電腦之外保留一份加密副本。'],
   emptyNothingTitle: ['Nothing is backed up yet', '仲未有任何備份'],
   emptyNothingText: ['Automatic backup is on and waits for a drive to go idle. Back up all now starts the first copy.', '自動備份已開啟，會等磁碟閒置先開始。按「立即全部備份」就會做第一份。'],
+  emptyUnreadableTitle: ['Backup status could not be read', '讀取唔到備份狀態'],
+  emptyUnreadableText: ['The drives and their copies are unchanged. Refresh to try again.', '磁碟同佢哋嘅副本都冇改變。請重新整理再試。'],
   waitingTitle: ['Waiting for connection', '等緊網絡連線'],
   waitingText: ['Backups continue when this PC is online again. Nothing is lost.', '呢部電腦再有網絡就會繼續備份，唔會有任何損失。'],
   runningUploading: ['Sending parts', '傳送緊分段'],

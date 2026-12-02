@@ -14,7 +14,7 @@ const normalize = source.match(/^const normalizedDriveLetter = .*;$/m)[0];
 function fixture() {
  const elements = new Map();
  const $ = id => {
-  if (!elements.has(id)) elements.set(id, {value: '', setCustomValidity(value) { this.validationMessage = value; }, querySelectorAll: () => []});
+  if (!elements.has(id)) elements.set(id, {value: '', dataset: {}, setCustomValidity(value) { this.validationMessage = value; }, querySelectorAll: () => []});
   return elements.get(id);
  };
  $('drive-name').value = 'Material Files';
@@ -56,6 +56,10 @@ test('busy upgrade stays disabled and free letters retain normal create and unlo
 test('an invalid drive name blocks submit and shows the inline error, a valid one restores it', () => {
  const f = fixture(); f.context.dialogMode = 'create';
  const name = f.context.$('drive-name');
+ // A fresh, untouched form does not shout about the empty name; the rule appears once the person types or leaves it.
+ name.value = ''; f.check('N:', false, true);
+ assert.equal(f.context.$('drive-name-error').hidden, true, 'no error on a fresh empty form');
+ name.dataset.touched = 'true';
  for (const bad of ['', '   ', 'x'.repeat(33), 'a|b', 'a:b', 'a\u0001b']) {
   name.value = bad; f.check('N:', false, true);
   assert.equal(name.validationMessage, 'Invalid drive name');
