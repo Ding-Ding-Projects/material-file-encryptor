@@ -130,3 +130,51 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 #empty-files .empty-scene{margin-inline:auto}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .hub-btn{transition:none}
 @media (prefers-reduced-motion:reduce){.hub-btn{transition:none!important}}
+
+/* ---------- header band as the boards draw it: the drive's colours, its picture, a display title ---------- */
+.page-intro{--band-ink:oklch(.2 .03 var(--lv-hue-a));--band-lobe:oklch(.86 .07 var(--lv-hue-a));min-height:136px;box-sizing:border-box;margin-block-end:12px;padding:20px 26px;border-radius:36px;background:var(--lv-ground);color:var(--band-ink)}
+:root[data-theme=dark] .page-intro{--band-ink:oklch(.95 .03 var(--lv-hue-a));--band-lobe:oklch(.37 .07 var(--lv-hue-a))}
+.page-intro .page-intro-title{color:var(--band-ink);font:700 clamp(32px,3.8vw,48px)/1.04 'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;font-size:calc(clamp(32px,3.8vw,48px)*var(--mfe-text-scale,1));letter-spacing:-.025em}
+.page-intro .page-intro-purpose{margin-top:6px;color:color-mix(in oklch,var(--band-ink) 82%,transparent);font-size:calc(16px*var(--mfe-text-scale,1))}
+.page-intro .page-intro-drift{background:var(--band-lobe);opacity:1}
+.page-intro .page-intro-drift+.page-intro-drift{background:var(--band-lobe);opacity:.75}
+.page-intro .page-intro-art{opacity:.3}
+.page-intro-avatar{position:absolute;inset-block-start:50%;inset-inline-start:26px;translate:0 -50%;width:92px;height:92px;border-radius:30px;overflow:hidden;transition:border-radius var(--lv-medium) var(--lv-spring)}
+.page-intro-avatar[hidden]{display:none}
+.page-intro-avatar>svg{width:100%;height:100%;transition:transform var(--lv-medium) var(--lv-spring)}
+.page-intro-avatar:hover{border-radius:46px}
+.page-intro-avatar:hover>svg{transform:scale(1.16) rotate(-8deg)}
+.page-intro[data-has-avatar=true]{padding-inline-start:138px}
+.page-intro.is-entering .page-intro-avatar{animation:lv-avatar-in var(--lv-slow) var(--lv-spring) both}
+@keyframes lv-avatar-in{from{opacity:0;transform:scale(.6) rotate(-12deg)}to{opacity:1;transform:none}}
+:root[data-max839] .page-intro{min-height:104px}
+:root[data-max839] .page-intro-avatar{width:60px;height:60px;border-radius:20px;inset-inline-start:18px}
+:root[data-max839] .page-intro[data-has-avatar=true]{padding-inline-start:94px}
+:root[data-max560] .page-intro{padding:18px;border-radius:28px}
+:root[data-max560] .page-intro .page-intro-title{font-size:calc(26px*var(--mfe-text-scale,1))}
+@media (max-height:620px){.page-intro{min-height:0;padding-block:12px}.page-intro .page-intro-title{font-size:calc(24px*var(--mfe-text-scale,1))}.page-intro-avatar{width:48px;height:48px;border-radius:16px}.page-intro[data-has-avatar=true]{padding-inline-start:84px}}
+@media (prefers-reduced-motion:reduce){.page-intro-avatar,.page-intro-avatar>svg{transition:none!important;animation:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.page-intro-avatar,.page-intro-avatar>svg){transition:none!important;animation:none!important;transform:none!important}
+@media (forced-colors:active){.page-intro{background:Canvas;color:CanvasText;border:1px solid CanvasText}.page-intro-avatar{display:none}}
+
+/* ---------- file rows as the Files board draws them: the name, then its folder in a quieter line ---------- */
+#file-list .file-name-text{display:flex;flex-direction:column;min-width:0;gap:1px}
+#file-list .file-name-main{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#file-list .file-name-folder{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(12px*var(--mfe-text-scale,1));color:var(--m3-on-surface-variant)}
+#file-list td.modified{white-space:nowrap}
+#file-list .file-name-folder{font-weight:400}
+
+/* ---------- Home as the board lays it out: drive cards across the top, then activity beside the side panels ---------- */
+.page-intro[data-page=home] .page-intro-avatar{display:none}
+.page-intro[data-page=home][data-has-avatar=true]{padding-inline-start:26px}
+.home-columns.home-columns-board{grid-template-columns:minmax(0,1fr) minmax(280px,340px)}
+.home-columns-board>.home-drives{grid-column:1/-1}
+.home-columns-board .home-drive-cards{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
+.home-drive-title{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0}
+.home-drive-title .home-drive-name{min-width:0;margin:0;overflow-wrap:anywhere}
+.home-drive-chip{flex:none;padding:3px 10px;border-radius:8px;background:var(--m3-surface-container-highest,var(--m3-surface-high));color:var(--m3-on-surface);font-size:calc(12px*var(--mfe-text-scale,1));font-weight:600;line-height:1.4}
+.home-drive-chip[data-state=unlocked]{background:color-mix(in oklch,var(--m3-primary) 22%,var(--m3-surface));color:var(--m3-on-surface)}
+.home-drive-chip[data-state=recovery]{background:var(--m3-error-container);color:var(--m3-on-error-container)}
+.home-drive-title+.home-drive-state{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.home-drive-line,.home-drive-space{margin:0;color:var(--m3-on-surface-variant);font-size:calc(13px*var(--mfe-text-scale,1))}
+:root[data-max839] .home-columns.home-columns-board{grid-template-columns:minmax(0,1fr)}

@@ -39,10 +39,13 @@ export const PAGE_PURPOSE=Object.freeze({
 export function createPageIntro({doc=globalThis.document}={}){
   // The open drive's picture sits behind the title; without an open drive the band stays plain.
   const band=element('div',{class:'page-intro-art','aria-hidden':'true'}),drift=()=>element('div',{class:'page-intro-drift','aria-hidden':'true'});
-  const showArt=()=>{const key=doc.documentElement?.dataset?.driveArt;band.replaceChildren(...(key?[renderDriveArt(doc,key)]:[]));};
+  // The open drive's own picture also stands beside the title as a large rounded avatar, as the boards draw it.
+  const avatar=element('span',{class:'page-intro-avatar','aria-hidden':'true'});
+  const showArt=()=>{const key=doc.documentElement?.dataset?.driveArt;band.replaceChildren(...(key?[renderDriveArt(doc,key)]:[]));
+    avatar.replaceChildren(...(key?[renderDriveArt(doc,key,{className:'drive-art page-intro-avatar-art',animated:false})]:[]));avatar.hidden=!key;if(root)root.dataset.hasAvatar=String(Boolean(key));};
   doc.addEventListener?.('mfe:drive-identity',showArt);
   const title=element('h1',{class:'page-intro-title'}),purpose=element('p',{class:'page-intro-purpose'}),slot=element('div',{class:'page-intro-action'});
-  const root=element('header',{id:'page-intro',class:'page-intro'},[drift(),drift(),band,title,purpose,slot]);
+  const root=element('header',{id:'page-intro',class:'page-intro'},[drift(),drift(),band,avatar,title,purpose,slot]);
   // A page may offer its one main action to the header: the control carries data-header-action and is moved here while
   // the page is open (never copied), then handed back. Only one control is claimed per page.
   let current='',moved=null;
@@ -52,13 +55,17 @@ export function createPageIntro({doc=globalThis.document}={}){
     if(node&&!slot.contains(node)){moved={node,page:current,parent:node.parentNode,next:node.nextSibling};slot.append(node);}
     slot.hidden=!slot.firstChild;root.dataset.hasAction=String(!slot.hidden);};
   doc.addEventListener?.('mfe:header-action',claim);
+  // On the Files page an unlocked drive's own name replaces the generic title, with the board's purpose line.
+  let drive={name:'',locked:true},lastLabel='',lastLanguage='en';
+  const render=()=>{const entry=PAGE_PURPOSE[current],named=current==='drive'&&drive.name&&!drive.locked;
+    title.textContent=named?drive.name:localized(entry?text(...entry[0]):lastLabel||text('Workspace','工作區'),lastLanguage);
+    purpose.textContent=named?localized(text('Files you can open, add to and organise.','可以開啟、加入同整理嘅檔案。'),lastLanguage):entry?localized(text(...entry[1]),lastLanguage):'';purpose.hidden=!purpose.textContent;};
+  const hearDrive=event=>{const next={name:String(event?.detail?.name||''),locked:event?.detail?.locked!==false};if(next.name===drive.name&&next.locked===drive.locked)return;drive=next;if(current==='drive')render();};
+  doc.addEventListener?.('mfe:drive-heading',hearDrive);
   slot.hidden=true;
   showArt();
-  return{root,destroy(){doc.removeEventListener?.('mfe:drive-identity',showArt);doc.removeEventListener?.('mfe:header-action',claim);release();root.remove();},
+  return{root,destroy(){doc.removeEventListener?.('mfe:drive-identity',showArt);doc.removeEventListener?.('mfe:header-action',claim);doc.removeEventListener?.('mfe:drive-heading',hearDrive);release();root.remove();},
     /** Unknown pages still get their own name; a purpose line is never made up for them. */
-    show(id,label,language){const entry=PAGE_PURPOSE[id];
-      title.textContent=localized(entry?text(...entry[0]):label||text('Workspace','工作區'),language);
-      purpose.textContent=entry?localized(text(...entry[1]),language):'';purpose.hidden=!entry;
-      current=id;claim();
+    show(id,label,language){current=id;lastLabel=label;lastLanguage=language;render();claim();
       if(root.dataset.page!==id){root.dataset.page=id;root.classList.remove('is-entering');void root.offsetWidth;root.classList.add('is-entering');}}};
 }
