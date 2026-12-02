@@ -844,6 +844,8 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
       }),
       api.onDidLayoutChange(() => { if (syncing) return; place(); for (const entry of actions) entry.render(); if (!dragging) afterLayout(); }),
       api.onDidMaximizedGroupChange(() => { if (!syncing) refresh(); }),
+      // Dockview scrolls a newly active tab into view before its Close label widens it; settle every activation.
+      api.onDidActivePanelChange(() => settleActiveTabs()),
       api.onDidRemovePanel(panel => { if (syncing || dragging) return; queueMicrotask(() => { if (disposed || syncing || api.getPanel(panel.id)) return; if (panel.id === DETAILS_PANEL) { detailsClosed = true; refresh(); } else if (!model.closeTab(panel.id)) model.removeFromStrip(panel.id); shell.render(); }); }),
       api.onDidMovePanel(event => { if (!syncing && event.panel) stripAdd(event.panel.id); }),
       api.onWillDragPanel(event => { if (isLocked(event.panel.id) || compact) { event.nativeEvent?.preventDefault?.(); if (isLocked(event.panel.id)) lockSay(event.panel.id); return; } beginDrag(); }),

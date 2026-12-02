@@ -21,3 +21,8 @@ test('every refresh settles the active tab after dockview has scrolled', () => {
   assert.match(source, /revealActiveTabs\(api\);\s*settleActiveTabs\(\);/);
   assert.match(source, /strip\.scrollLeft \+= tabOverhang\(tab\.getBoundingClientRect\(\), strip\.getBoundingClientRect\(\)\)/);
 });
+
+test('every activation settles the active tab, including activations that do not refresh the dock', () => {
+  const source = fs.readFileSync(new URL('../src/renderer/features/shell/dock-workspace.js', import.meta.url), 'utf8');
+  assert.match(source, /api\.onDidActivePanelChange\(\(\) => settleActiveTabs\(\)\)/);
+});
