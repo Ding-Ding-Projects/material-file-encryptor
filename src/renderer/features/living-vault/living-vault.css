@@ -372,3 +372,23 @@ md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
 @media (prefers-reduced-motion:reduce){#vault-form .wizard-step,.wizard-bar-fill{animation:none!important;transition:none!important}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#vault-form .wizard-step,.wizard-bar-fill){animation:none!important;transition:none!important}
 @media (forced-colors:active){.wizard-step-chip[data-state=current]{outline:2px solid CanvasText}.wizard-bar-fill{background:CanvasText}}
+
+/* ---------- the clean-up reminder card as its board: an amber tile with a drawn leaf, and a countdown line ---------- */
+.clean-mess-toast{overflow:hidden}
+.clean-mess-toast .clean-mess-mark{width:56px;height:56px;border-radius:16px;clip-path:none;background:oklch(.45 .09 70);color:oklch(.92 .08 80)}
+:root:not([data-theme=dark]) .clean-mess-toast .clean-mess-mark{background:oklch(.86 .1 80);color:oklch(.38 .09 60)}
+.clean-mess-art{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.clean-mess-art .clean-mess-ring{stroke-dasharray:3 5;opacity:.8}
+.clean-mess-art .clean-mess-leaf{fill:color-mix(in oklch,currentColor 22%,transparent)}
+.clean-mess-art .clean-mess-spark{stroke-width:4}
+.clean-mess-countdown{position:absolute;inset-inline:20px;inset-block-end:0;block-size:4px;border-radius:2px;background:color-mix(in srgb,var(--m3-primary) 22%,transparent);overflow:hidden}
+.clean-mess-countdown[hidden]{display:none}
+.clean-mess-countdown-fill{display:block;block-size:100%;background:var(--m3-primary);transform-origin:left center;animation:clean-mess-countdown 60000ms linear forwards}
+@keyframes clean-mess-countdown{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+/* Without motion the line stays full and still; the card still leaves at the same time. */
+@media (prefers-reduced-motion:reduce){.clean-mess-countdown-fill{animation:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .clean-mess-countdown-fill{animation:none!important}
+@media (forced-colors:active){.clean-mess-countdown-fill{background:CanvasText}}
+.clean-mess-toast .clean-mess-actions{gap:2px}
+.clean-mess-toast .clean-mess-actions>md-text-button{--md-text-button-leading-space:10px;--md-text-button-trailing-space:10px;--md-text-button-with-leading-icon-leading-space:10px;--md-text-button-with-leading-icon-trailing-space:10px}
+.clean-mess-toast .clean-mess-actions>md-text-button>[slot=icon]{display:none}
