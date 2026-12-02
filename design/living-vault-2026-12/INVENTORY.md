@@ -2,7 +2,7 @@
 
 Taken from the source on 1 December 2026: the `mountFeature(` list in `src/renderer/app.js`, the navigation groups in `src/renderer/features/shell/navigation.js`, the feature folders under `src/renderer/features`, the shared surfaces under `src/shared/surface`, the main-process dialog wording, and the browser extension. A board is a design, not shipped behaviour. "Stage" means a value of the board's stage Tweak.
 
-Totals: 128 entries, 126 with a board, 2 without (reasons at the end). 51 boards on 10 pages.
+Totals: 128 entries, 126 with a board, 2 without (reasons at the end). 51 boards on 10 pages, all 51 built in the app as of 2026-12-02; the named exceptions where a built page departs from its board are listed in `HANDOFF.md` under "Built status, 2026-12-02". The docked workspace uses the MIT dockview core from the clean public fork `Ding-Ding-Projects/dockview-material` (see `HANDOFF.md`, "Docking component source").
 
 ## Navigation destinations
 

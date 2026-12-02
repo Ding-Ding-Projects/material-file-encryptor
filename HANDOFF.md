@@ -1991,3 +1991,18 @@ Not wired any more, files kept for review: `src/renderer/features/shell/workspac
 
 Verification: every test file run on its own with a 240 s limit, on this merge and on `main`; see the merge commit message for the comparison.
 
+## README screenshot refresh from the packaged captures, 2026-12-02
+
+Branch `ai/feature/20261201-docs`, started from `8dfea8ac`. Documentation, the README image allowlist, the presentation inventory and one test only; no application code changed.
+
+Done:
+- Every README image now points into `docs/images/captures/packaged-20261202/` (source `f1900c52`): 80 distinct captures, every non-withheld one in that folder, grouped into Home and help, creating and unlocking drives, files, protection and sharing, local tools, settings and the 360 px window. New coverage: wizard steps 2 to 4, the Cheap LFS notice, Force Lock, File hosting, Shared files, the New tab catalogue and each local tool. Captions were written after viewing the images; the provenance file says which captures were viewed by eye and which were checked automatically.
+- The 77 images the README showed before are appended to `design/superseded-captures.md` with their original build, capture date, source commit, SHA-256 and size, and the nearest current page where the same state was not recaptured. No image file was deleted.
+- `docs/site/public-images.mjs` gained an entry with hash, size and dimensions for each new image (older entries kept for other pages).
+- `contracts/current-presentation-images.json` records the new set (`currentReadmeSet`) and, for each README record, the current image or why none matches. No record is marked accepted: the captures have a provenance file, not the receipts `verifyReplacement` requires.
+- `test/current-presentation-images.test.js`: two tests failed on `8dfea8ac` because the 24 old originals left the working tree in `7dfe3c41` and are no longer admitted by publication. The byte fixture now reads the original from Git history, and the pending-state test asserts that no old image is admitted and the missing originals keep the check red.
+- README: the Contents line moved above the first section (that test failed on `8dfea8ac` too) and the human-time estimate was refreshed with `node scripts/human-time-estimate.mjs --write`.
+
+Checks: `current-presentation-images`, `readme-public-images`, `readme-tabs-and-estimate`, `site-vocabulary-copy` and the site capture tests pass. Still failing, unchanged from `8dfea8ac`: `site-publication` "wiki underscore basename renders the actual continuation snapshot" and `documentation-translations` source inventory.
+
+Not done: recaptures listed in `ROADMAP.md` (bilingual, menus, signed-in Docker Hub and sharing states, wizard steps 1 and 5, the wrong-password dialog, and anything after `e626b31c` and `eb50af63`); the installer; real Cheap LFS and Docker Hub traffic; board comparison beyond a visual review. The Force Lock confirmation shows a Cantonese Keep running button in English mode (seen in the capture, not fixed). The estimate and captures describe this branch; the merged tip will differ.

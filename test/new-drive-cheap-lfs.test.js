@@ -52,3 +52,7 @@ test('the backup step lays out the checkbox beside its label and a full-width re
   assert.match(css, /#cheap-lfs-fields \.check-row\{display:flex;align-items:center;gap:12px\}/);
   assert.match(css, /#cheap-lfs-repository\{display:block;inline-size:100%;max-inline-size:520px\}/);
 });
+
+test('Force lock sends the language name the main process understands', () => {
+  assert.match(read('src/renderer/app.js'), /function forceLockOptions\(\)\{const language=[^;]*;return \{language:language==='zh-HK'\?'yue':language\};\}/);
+});
