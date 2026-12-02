@@ -238,7 +238,7 @@
 }
 :root[data-theme=light] :is(#view-virtual-disks,#view-server-manager,#view-ollama){--bt-warn-bg:#ffdf9a;--bt-warn-on:#3d2c00}
 /* narrow windows: the table turns into one card per disk, every value keeps a label */
-:root[data-max560] #view-virtual-disks{
+:root[data-max839] #view-virtual-disks{
   .vd-library table,.vd-library tbody,.vd-library tr,.vd-library td{display:block;inline-size:auto}
   .vd-library tr:first-child{display:none}
   .vd-library tr{padding:8px 4px}

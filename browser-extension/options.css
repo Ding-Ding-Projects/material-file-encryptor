@@ -181,3 +181,30 @@ mfe-control-guidance[data-info-icon]:has(+[hidden]){display:none}
 
 .activity-chart{transition:outline-color 180ms var(--md-sys-motion-easing-standard)}
 @media (prefers-reduced-motion:reduce){.activity-chart,#activity-details summary{transition:none}}
+/* Side navigation while a section is open: the ten sections stay listed in a rail beside the open section, the current
+   one shaped and filled. On Home the rail is hidden and the Home cards are the navigation. Narrow windows turn the rail
+   into a wrapping row of section chips above the section. */
+:root[data-view=section] main{max-width:1240px;grid-template-columns:minmax(200px,232px) minmax(0,1fr);column-gap:20px;align-items:start}
+:root[data-view=section] main>*{grid-column:2}
+:root[data-view=section] main>header{grid-column:1/-1}
+:root[data-view=section] main>.section-rail{grid-column:1;grid-row:2/span 30;position:sticky;top:8px}
+.section-rail{box-sizing:border-box;padding:8px;border-radius:28px;background:var(--md-sys-color-surface-container);animation:ext-rise 420ms var(--md-sys-motion-easing-emphasized-decelerate) both}
+.section-rail[hidden]{display:none}
+.section-rail ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.section-rail li{margin:0}
+.section-rail li{display:flex}
+.section-rail-entry{--md-text-button-container-height:44px;--md-text-button-label-text-color:var(--md-sys-color-on-surface);--md-text-button-icon-color:var(--md-sys-color-on-surface-variant);--md-text-button-container-shape:22px;justify-content:start;transition:--ext-radius var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate),background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);border-radius:22px}
+.section-rail-entry svg{inline-size:20px;block-size:20px;fill:currentColor}
+.section-rail-entry:hover{--md-text-button-container-shape:14px}
+.section-rail-entry:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
+.section-rail-entry[data-current=true]{background:var(--md-sys-color-secondary-container);--md-text-button-label-text-color:var(--md-sys-color-on-secondary-container);--md-text-button-icon-color:var(--md-sys-color-on-secondary-container);--md-text-button-container-shape:14px}
+.section-rail-name{white-space:normal;text-align:start;overflow-wrap:anywhere}
+@media(max-width:760px){
+ :root[data-view=section] main{grid-template-columns:minmax(0,1fr)}
+ :root[data-view=section] main>*,:root[data-view=section] main>.section-rail{grid-column:1;grid-row:auto;position:static}
+ .section-rail ul{display:flex;flex-wrap:wrap;gap:6px}
+ .section-rail-entry{inline-size:auto}
+}
+@media(prefers-reduced-motion:reduce){.section-rail{animation:none}.section-rail-entry{transition:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .section-rail{animation:none}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .section-rail-entry{transition:none}
