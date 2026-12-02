@@ -350,7 +350,7 @@ md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
 
 /* ---------- Create a drive as the Drive wizard board's five steps ---------- */
 #vault-form[data-wizard=off] .wizard-step{display:contents}
-#vault-form[data-wizard=off] :is(.wizard-step-title,.wizard-step-hint,.wizard-progress,.wizard-back,.wizard-next){display:none}
+#vault-form[data-wizard=off] :is(.wizard-step-title,.wizard-step-hint,.wizard-progress,.wizard-back,.wizard-next,.wizard-review){display:none}
 #vault-form[data-wizard=on] .wizard-step:not([hidden]){display:grid;gap:8px;align-content:start;animation:lv-wizard-in var(--lv-medium) var(--lv-emphasized) both}
 #vault-form[data-wizard=on] .wizard-step[hidden]{display:none}
 .wizard-step-title{margin:4px 0 0;font-size:calc(20px*var(--mfe-text-scale,1));font-weight:700}
