@@ -22,6 +22,10 @@ const TONE_STYLE = `:host{--split-tone-0:oklch(.55 .12 155);--split-tone-1:oklch
 .map-island{--tone:var(--split-tone-0)}.map-island[data-tone="1"]{--tone:var(--split-tone-1)}.map-island[data-tone="2"]{--tone:var(--split-tone-2)}.map-island[data-tone="3"]{--tone:var(--split-tone-3)}
 .map-island:not([data-mirror=true]):not([data-state=offline]):not([data-state=off]){fill:var(--tone)}
 .loc{--tone:var(--split-tone-0)}.loc[data-tone="1"]{--tone:var(--split-tone-1)}.loc[data-tone="2"]{--tone:var(--split-tone-2)}.loc[data-tone="3"]{--tone:var(--split-tone-3)}
+/* Setup rows as the Split storage setup board: one location per full-width row, its fields side by side. */
+.locations{grid-template-columns:minmax(0,1fr)}
+.loc{background:var(--md-sys-color-surface-container-high,#e6e8f0)}
+.loc .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:start}
 @media (forced-colors:active){.bar>span{background:CanvasText}.legend i{background:CanvasText}}`;
 const STYLE = `
 section{display:grid;gap:12px;min-width:0}
