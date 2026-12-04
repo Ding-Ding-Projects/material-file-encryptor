@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Docker Hub drive dialog: create and restore steps</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s,border-radius .25s cubic-bezier(.2,0,0,1)}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes scrim{from{opacity:0}}@keyframes shake{10%,50%,90%{transform:translateX(-6px)}30%,70%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.08);opacity:.75}}@keyframes draw{from{stroke-dashoffset:60}}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--onv)}.fld input,.fld select,.fld textarea{height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--ol);border-radius:12px;background:transparent;font-size:14px;font-weight:400;color:var(--on);transition:border-color .2s,box-shadow .2s}.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}.fld select option{background:var(--sc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border:0;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.btn .msr{font-size:18px}
+.fill{background:var(--p);color:var(--onp)}.ton{background:var(--secc);color:var(--onsecc)}.out{background:none;border:1px solid var(--ol);color:var(--p)}.txt{background:none;color:var(--p);padding:0 12px}.dng{background:var(--err);color:var(--onerr)}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv)}
+.lbl{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.2px}
+.h2{margin:0;font-size:16px;font-weight:600;line-height:24px}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes fly{0%{transform:translate(0,0);opacity:0}30%{opacity:1}100%{transform:translate(90px,-10px);opacity:0}}
+.opt{transition:border-color .25s,background-color .25s,border-radius .3s cubic-bezier(.2,0,0,1)}.opt:hover{border-radius:14px}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:960px;height:720px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<div aria-hidden="true" style="position:absolute;inset:20px;border-radius:24px;background:var(--scl);padding:20px 24px;opacity:.6">
+<div style="font-size:22px;font-weight:500;margin-bottom:14px">My drive</div>
+<sc-for list="{{bgRows}}" as="g" hint-placeholder-count="8"><div style="height:44px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--ov);color:var(--onv)"><span class="msr">{{g.i}}</span>{{g.t}}</div></sc-for>
+</div>
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,.5);animation:scrim 300ms both"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="dt" style="position:absolute;left:40px;top:28px;right:40px;bottom:28px;border-radius:28px;background:var(--sch);box-shadow:0 18px 48px var(--shc);display:flex;flex-direction:column;overflow:hidden;animation:dlg 380ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:12px;padding:20px 20px 6px 24px">
+<span style="width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--secc);color:var(--onsecc)"><span class="msr">{{hIcon}}</span></span>
+<span style="flex:1"><h2 id="dt" style="margin:0;font-size:22px;font-weight:500">{{title}}</h2><span style="font-size:13px;color:var(--onv)">{{stepTxt}}</span></span>
+<button class="b ib" aria-label="Close"><span class="msr">close</span></button>
+</div>
+<ol aria-label="Steps" style="display:flex;gap:6px;list-style:none;margin:0;padding:6px 24px 12px"><sc-for list="{{steps}}" as="s" hint-placeholder-count="5"><li style="{{s.st}}"><span class="msr {{s.fc}}" style="font-size:16px">{{s.i}}</span>{{s.l}}</li></sc-for></ol>
+<div style="flex:1;display:flex;gap:16px;padding:0 24px;min-height:0">
+<div style="flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{is.where}}" hint-placeholder-val="{{true}}">
+<b style="font-size:16px">Where should this drive keep its encrypted files?</b>
+<div role="radiogroup" aria-label="Storage place" style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{places}}" as="p" hint-placeholder-count="3"><button class="b opt" role="radio" aria-checked="{{p.on}}" onClick="{{p.pick}}" style="{{p.st}}"><span class="msr {{p.fc}}" style="color:var(--p);font-size:24px">{{p.i}}</span><span style="flex:1"><b style="display:block">{{p.l}}</b><span style="font-size:13px;color:var(--onv)">{{p.h}}</span></span><span style="font-size:12px;color:var(--p)">{{p.a}}</span></button></sc-for></div>
+<p style="margin:0;font-size:13px;color:var(--onv);display:flex;gap:8px;align-items:center"><span class="msr" style="font-size:18px">lock</span>Only encrypted files are sent. Nothing readable leaves this computer.</p>
+</sc-if>
+<sc-if value="{{is.details}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;background:var(--sc)"><span class="msr" style="color:var(--p)">inventory_2</span><span style="flex:1">Repository: ding/vault-g<span style="display:block;font-size:12px;color:var(--onv)">Already holds 2 drives. This adds another.</span></span><button class="b btn txt">Change</button></div>
+<label class="fld">Drive name (optional label, visible to anyone who can read the repository)<input value="Travel"></label>
+<div style="display:grid;grid-template-columns:120px 1fr 1fr;gap:10px"><label class="fld">Drive letter<select><option>T:</option><option>U:</option></select></label><label class="fld">Password<input type="password" value="correct horse battery"></label><label class="fld">Confirm password<input type="password" value="correct horse battery"></label></div>
+<button class="b btn txt" style="align-self:flex-start"><span class="msr">key</span>Or use a key file instead of a password</button>
+<p role="note" style="margin:0;padding:12px 14px;border-radius:14px;background:var(--errc);color:var(--onerrc);font-size:13px">This repository is public. Anyone can download the encrypted files, and vault.json allows offline password guessing, so use a long passphrase or a key file.</p>
+<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--onv)"><span class="msr">folder</span><span style="flex:1">Where the local copy lives · The folder is created when you press Create drive.</span><button class="b btn txt">Show folder</button></div>
+</sc-if>
+<sc-if value="{{runList}}" hint-placeholder-val="{{false}}">
+<b style="font-size:16px">{{runHead}}</b>
+<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px"><sc-for list="{{tasks}}" as="k" hint-placeholder-count="5"><li style="{{k.st}}"><span class="msr {{k.fc}}" style="color:{{k.fg}};{{k.an}}">{{k.i}}</span><span style="flex:1"><b style="display:block;font-size:14px">{{k.l}}</b><span style="font-size:12px;color:var(--onv)">{{k.d}}</span></span><span style="font-size:12px;color:{{k.fg}}">{{k.s}}</span></li></sc-for></ol>
+<sc-if value="{{is.restoring}}" hint-placeholder-val="{{false}}"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><sc-for list="{{stats}}" as="x" hint-placeholder-count="4"><span style="padding:10px;border-radius:14px;background:var(--sc)"><span class="lbl" style="display:block">{{x.l}}</span><b>{{x.v}}</b></span></sc-for></div><span role="progressbar" aria-label="Restore progress" aria-valuenow="{{pct}}" aria-valuemin="0" aria-valuemax="100" style="height:8px;border-radius:4px;background:var(--schh);position:relative;overflow:hidden"><span style="position:absolute;inset:0 {{rest}}% 0 0;background:var(--p);border-radius:4px;transition:right .6s cubic-bezier(.2,0,0,1)"></span></span><span style="font-size:12px;color:var(--onv)">The drive folder is written only after every file is verified. Cancel keeps nothing.</span></sc-if>
+</sc-if>
+<sc-if value="{{is.failed}}" hint-placeholder-val="{{false}}"><div role="alert" style="padding:14px;border-radius:16px;background:var(--errc);color:var(--onerrc);animation:shake 450ms both"><b style="display:block">The drive could not be completed</b>The drive exists and is mounted as T:. Nothing was lost. Fix the problem below, then retry.<span style="display:block;margin-top:6px;font-size:13px">Docker Hub could not be reached. Check the connection and try again.</span></div></sc-if>
+<sc-if value="{{doneMsg}}" hint-placeholder-val="{{false}}"><div role="status" style="display:flex;gap:14px;align-items:center;padding:18px;border-radius:20px;background:var(--secc);color:var(--onsecc);animation:pop 500ms cubic-bezier(.34,1.56,.64,1) both"><span style="width:52px;height:52px;border-radius:26px;background:var(--p);color:var(--onp);display:grid;place-items:center"><span class="msr f" style="font-size:30px;animation:ck 400ms 200ms cubic-bezier(.34,1.56,.64,1) both">check</span></span><span><b style="display:block;font-size:16px">{{doneT}}</b><span style="font-size:13px">{{doneB}}</span></span></div></sc-if>
+</div>
+<aside aria-label="What you are making" style="flex:0 0 230px;align-self:flex-start;border-radius:24px;background:var(--sc);padding:16px;display:flex;flex-direction:column;gap:10px;animation:sx 450ms 120ms cubic-bezier(.05,.7,.1,1) both">
+<span class="lbl">What you are making</span>
+<div style="position:relative;height:96px;border-radius:18px;background:var(--pc);display:grid;place-items:center;overflow:hidden"><span class="msr f" style="font-size:40px;color:var(--onpc)">hard_drive</span><sc-if value="{{busy}}" hint-placeholder-val="{{false}}"><sc-for list="{{fly}}" as="f" hint-placeholder-count="3"><span style="{{f.st}}"></span></sc-for></sc-if></div>
+<b>{{prevName}}</b>
+<span style="font-size:13px;display:flex;justify-content:space-between"><span style="color:var(--onv)">Storage place</span>{{prevPlace}}</span>
+<span style="font-size:13px;display:flex;justify-content:space-between"><span style="color:var(--onv)">Encryption</span>AES-256-GCM</span>
+<span style="font-size:11px;color:var(--onv)">A preview. The real picture is drawn once the drive exists.</span>
+</aside>
+</div>
+<div style="display:flex;gap:8px;justify-content:flex-end;padding:14px 24px 18px"><sc-for list="{{acts}}" as="a" hint-placeholder-count="2"><button class="b btn {{a.k}}" onClick="{{a.go}}">{{a.l}}</button></sc-for></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["where","details","creating","created","failed","restoring","mounted"],"default":"where","section":"Board"},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.defStage='where';this.state={place:'hub',pct:46};}
+componentDidMount(){this.iv=setInterval(()=>{if((this.props.motion??true)&&this.stg('where')==='restoring')this.setState({pct:this.state.pct>=96?30:this.state.pct+2});},700);}
+componentWillUnmount(){clearInterval(this.iv);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){const s=this.state,pp=this.props.stage??def;return (s.stg&&s.src===pp)?s.stg:pp;}
+go(x){this.setState({stg:x,src:this.props.stage??this.defStage});}
+flags(list,cur){const o={};list.forEach(k=>o[k]=k===cur);return o;}
+rail(cur){return [['drive','hard_drive','My drive'],['backup','cloud_upload','Backup'],['protect','shield_lock','Protect'],['share','share','Sharing'],['system','settings','Settings'],['help','help','How it works']].map(([id,icon,label],k)=>{const on=id===cur;return {icon,label,gap:k===4,cls:on?'msr f':'msr',cur:on?'page':'false',w:on?700:500,fg:on?'var(--on)':'var(--onv)',on};});}
+renderVals(){
+const t=this.th(),s=this.state,st=this.stg('where'),is=this.flags(['where','details','creating','created','failed','restoring','mounted'],st);
+const restore=is.restoring||is.mounted;
+const SN=restore?['Drive','Snapshot','Restore','Unlock']:['Where','Sign in','Repository','Details','Create'];
+const cur=restore?(is.restoring?2:3):{where:0,details:3,creating:4,created:4,failed:4}[st];
+const allDone=is.created||is.mounted;
+const ct=[['Creating the folders','Local storage and cache'],['Creating and mounting','Drive letter T:'],['Preparing the repository','ding/vault-g'],['Turning on automatic backup','Changes back up about a minute after the drive goes idle'],['First encrypted backup','Uploading the encrypted files']];
+const rt=[['Read the list of files in the snapshot','2,418 files · 4.1 GB'],['Download and verify every file',s.pct+'% of the download'],['Check the drive as a whole','This step reports no count'],['Write the drive folder','']];
+const L=restore?rt:ct;const at=is.creating?3:is.failed?4:is.restoring?1:L.length;
+const tasks=L.map(([l,d],k)=>{const fail=is.failed&&k===at,dn=k<at||(allDone),wk=!dn&&!fail&&k===at;return {l,d,i:fail?'error':dn?'check_circle':wk?'progress_activity':'radio_button_unchecked',fc:dn||fail?'f':'',fg:fail?'var(--err)':dn||wk?'var(--p)':'var(--onv)',s:fail?'Failed':dn?'Done':wk?'Working…':'Waiting',an:wk?'animation:spin 1.1s linear infinite':'',
+st:'display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:'+(wk?'14px':'20px')+';background:'+(wk?'var(--secc)':fail?'color-mix(in srgb,var(--errc) 50%,transparent)':'var(--sc)')+';transition:background-color .3s,border-radius .3s;animation:row 300ms '+(k*60)+'ms cubic-bezier(.05,.7,.1,1) both'};});
+const A={where:[['Cancel','txt',null],['Next','fill',()=>this.go('details')]],details:[['Back','txt',()=>this.go('where')],['Create drive','fill',()=>this.go('creating')]],creating:[['Cancel','out',()=>this.go('failed')]],created:[['Close','txt',null],['Open drive','fill',null]],failed:[['Close','txt',null],['Retry','fill',()=>this.go('created')]],restoring:[['Cancel restore','out',null]],mounted:[['Close','fill',null]]}[st];
+const places=[['pc','computer','On this computer','Choose a folder for the encrypted storage and a drive letter. Nothing leaves this computer.','Choose folder'],['hub','deployed_code','Docker Hub','No folder to choose. The app keeps the local encrypted copy in its own data area and backs it up to Docker Hub.','Needs a Docker Hub sign-in'],['open','cloud_download','Open from Docker Hub','Pick a drive found in one of your repositories. It is restored into the app.','']];
+return {...t,is,title:restore?'Open a drive from Docker Hub':'Create a drive',hIcon:restore?'cloud_download':'add_to_drive',stepTxt:'Step '+(cur+1)+' of '+SN.length,
+steps:SN.map((l,k)=>{const d=k<cur||allDone,c=k===cur&&!allDone;return {l,i:d?'check_circle':c?'radio_button_checked':'radio_button_unchecked',fc:d||c?'f':'',st:'display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;font-size:13px;font-weight:500;transition:background-color .3s;background:'+(c?'var(--secc)':'transparent')+';color:'+(d||c?'var(--on)':'var(--onv)')};}),
+places:places.map(([id,i,l,h,a])=>{const on=s.place===id;return {i,l,h,a,on,fc:on?'f':'',pick:()=>this.setState({place:id}),st:'display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;text-align:left;border:2px solid '+(on?'var(--p)':'var(--ov)')+';background:'+(on?'var(--secc)':'transparent')};}),
+runList:is.creating||is.failed||is.created||is.restoring||is.mounted,runHead:restore?(is.restoring?'Restoring Personal vault · From ding/vault-e, snapshot taken today 09:02':'Restored and verified'):'Creating your drive',tasks,
+stats:[['Files','1,104 of 2,418'],['Downloaded','1.9 GB'],['Average speed','18 MB/s'],['Download time left','About 2 min']].map(([l,v])=>({l,v})),pct:s.pct,rest:100-s.pct,
+doneMsg:allDone,doneT:is.mounted?'Mounted as P:':'Travel is ready as T:',doneB:is.mounted?'Restored from the today 09:02 snapshot. Review automatic backup in Backup settings.':'First encrypted backup finished. Automatic backup is on: changes back up about a minute after the drive goes idle.',
+busy:is.creating||is.restoring,fly:[0,1,2].map(k=>({st:'position:absolute;left:60px;top:'+(30+k*14)+'px;width:10px;height:10px;border-radius:3px;background:var(--onpc);animation:fly 1.4s '+(k*450)+'ms linear infinite'})),
+prevName:restore?'Personal vault':'Travel',prevPlace:s.place==='pc'?'On this computer':'Docker Hub',
+acts:A.map(([l,k,f])=>({l,k,go:f||(()=>{})})),
+bgRows:[['folder','Recipes'],['movie','Holiday 2026.mp4'],['picture_as_pdf','Tax return.pdf'],['folder_zip','Wedding album.zip'],['draft','Notes.md'],['table_chart','Budget.xlsx'],['image','Passport scan.png'],['description','Letters']].map(([i,t])=>({i,t}))};
+}
+}
+</script>
+</body>
+</html>

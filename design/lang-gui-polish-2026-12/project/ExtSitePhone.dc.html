@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Public website: home page, phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+.b:disabled{cursor:default;opacity:.38}.b:disabled::after{opacity:0}.b:disabled:active{transform:none}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes sheet{from{opacity:0;transform:translateY(40px) scale(.96)}}@keyframes ring{from{stroke-dashoffset:0}to{stroke-dashoffset:126}}@keyframes burst{from{opacity:.6;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes breathe{50%{opacity:.45}}@keyframes scanline{to{top:78%}}
+.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+.lk{color:var(--p);text-decoration:underline;text-underline-offset:3px;transition:color .15s,text-decoration-thickness .15s}.lk:hover{text-decoration-thickness:2px}
+.fld{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.fld span{font-size:12px;color:var(--onv)}.fld input,.fld select,.fld textarea{height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--ol);border-radius:12px;background:none;outline:none;transition:border-color .2s,box-shadow .2s}.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:16px;line-height:25px">
+<header style="position:absolute;left:0;right:0;top:0;z-index:4;height:60px;display:flex;align-items:center;gap:8px;padding:0 8px 0 20px;background:var(--bg);border-bottom:1px solid var(--ov);font-size:14px;line-height:20px">
+<a href="#" style="flex:1;display:flex;align-items:center;gap:8px;color:var(--on);text-decoration:none;font-weight:600;font-size:15px"><span class="msr" style="color:var(--p);font-size:22px">folder_managed</span>Material File Encryptor</a>
+<button class="b" aria-label="Website preferences" style="width:44px;height:44px;border:0;border-radius:22px;background:none;display:grid;place-items:center"><span class="msr">tune</span></button>
+<button class="b" aria-expanded="{{menu}}" aria-controls="m-nav" onClick="{{flip}}" style="height:44px;padding:0 14px 0 10px;border:0;border-radius:22px;background:{{menuBg}};display:flex;align-items:center;gap:6px;font-weight:600"><span class="msr" style="transition:transform .3s cubic-bezier(.2,0,0,1);transform:{{menuRot}}">{{menuI}}</span>Menu</button>
+</header>
+<main style="position:absolute;inset:60px 0 0;overflow-y:auto;padding:0 20px">
+<section style="padding:56px 0 48px">
+<p style="margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.6px;color:var(--p);animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">A Windows virtual drive · Preview</p>
+<h1 style="margin:0;font-size:38px;line-height:44px;font-weight:500;font-variation-settings:'wdth' 104,'opsz' 144"><span style="display:block;animation:up 600ms 120ms cubic-bezier(.05,.7,.1,1) both">Your files, readable in Explorer.</span><span style="display:block;color:var(--p);animation:up 600ms 220ms cubic-bezier(.05,.7,.1,1) both">Encrypted where they’re stored.</span></h1>
+<p style="margin:18px 0 24px;color:var(--onv);font-size:17px;line-height:27px;animation:up 500ms 320ms both">Open files through a mounted drive while their stored copies stay encrypted in a folder you choose.</p>
+<div style="display:flex;flex-direction:column;gap:10px;animation:up 500ms 400ms both"><a class="b" href="#" style="height:48px;border-radius:24px;background:var(--p);color:var(--onp);text-decoration:none;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px">How it works<span class="msr">arrow_downward</span></a><a class="b" href="#" style="height:48px;border:1px solid var(--ol);box-sizing:border-box;border-radius:24px;color:var(--p);text-decoration:none;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center">Read the documentation</a></div>
+<p style="margin:16px 0 0;font-size:14px;line-height:20px;color:var(--onv)">An open-source Windows preview. Verification is tied to exact source and installer bytes. <a class="lk" href="#">Explore the source</a></p>
+</section>
+<figure aria-label="Familiar files. Different storage." style="margin:0 0 48px;padding:16px;border-radius:24px;background:var(--scl);display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{stack}}" as="k" hint-placeholder-count="3"><div style="{{k.st}}"><span style="font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--p)">{{k.n}}</span><span style="font-weight:600;font-size:16px;line-height:22px">{{k.h}}</span><span style="font-size:13px;line-height:18px;color:var(--onv)">{{k.d}}</span></div></sc-for>
+<figcaption style="font-size:12px;line-height:16px;color:var(--onv);margin-top:4px">Conceptual architecture · not an app screenshot</figcaption></figure>
+<section style="padding:0 0 56px;border-top:1px solid var(--ov);padding-top:56px">
+<p style="margin:0 0 6px;font-size:13px;font-weight:600;color:var(--p)">01 / The workflow</p><h2 style="margin:0 0 10px;font-size:28px;line-height:36px;font-weight:500">One drive to work in. One folder to store it.</h2><p style="margin:0 0 20px;color:var(--onv)">Keep the familiar way you work with files. Choose where their encrypted copies live.</p>
+<div role="tablist" aria-label="Example" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px"><sc-for list="{{modes}}" as="m" hint-placeholder-count="5"><button class="b" role="tab" aria-selected="{{m.on}}" onClick="{{m.pick}}" style="{{m.st}}">{{m.l}}</button></sc-for></div>
+<p role="status" style="margin:14px 0 24px;padding:14px;border-radius:16px;background:var(--scl);font-size:14px;line-height:21px;color:var(--onv)"><b style="display:block;color:var(--on)">{{ex.h}}</b>{{ex.t}}</p>
+<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:24px"><sc-for list="{{steps}}" as="s" hint-placeholder-count="3"><li style="{{s.st}}"><span style="font-size:13px;font-weight:700;color:var(--p)">{{s.n}}</span><h3 style="margin:4px 0;font-size:19px;font-weight:600">{{s.h}}</h3><p style="margin:0;color:var(--onv);font-size:15px;line-height:23px">{{s.d}}</p></li></sc-for></ol>
+</section>
+<section style="padding:56px 0;border-top:1px solid var(--ov)"><p style="margin:0 0 6px;font-size:13px;font-weight:600;color:var(--p)">03 / Security and control</p><h2 style="margin:0 0 16px;font-size:28px;line-height:36px;font-weight:500">You hold the keys. You set the boundaries.</h2>
+<sc-for list="{{sec}}" as="r" hint-placeholder-count="3"><a href="#" style="display:block;padding:16px 0;border-top:1px solid var(--ov);color:var(--on);text-decoration:none"><b style="font-size:17px">{{r.h}}</b><span style="display:block;margin-top:4px;font-size:15px;line-height:23px;color:var(--onv)">{{r.d}}</span></a></sc-for></section>
+<section style="padding:56px 0;border-top:1px solid var(--ov)"><p style="margin:0 0 6px;font-size:13px;font-weight:600;color:var(--p)">02 / Beyond the connection</p><h2 style="margin:0 0 10px;font-size:28px;line-height:36px;font-weight:500">Keep what you need. Keep it encrypted.</h2><p style="margin:0 0 12px;font-size:15px;line-height:23px;color:var(--onv)">Pin a file to retain its encrypted bytes locally, then read it through the unlocked drive. Pinning cannot make unavailable bytes appear.</p><a class="lk" href="#" style="font-weight:600">Read about offline access</a></section>
+<section style="padding:56px 0;border-top:1px solid var(--ov)"><p style="margin:0 0 6px;font-size:13px;font-weight:600;color:var(--p)">04 / Documentation</p><h2 style="margin:0 0 14px;font-size:28px;line-height:36px;font-weight:500">A little context. A clearer starting point.</h2>
+<div style="display:flex;align-items:center;gap:4px;height:48px;padding:0 4px 0 14px;border-radius:24px;background:var(--sch);margin-bottom:8px"><span class="msr" style="color:var(--onv)">search</span><label for="mq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Find in the documentation</label><input id="mq" placeholder="Find in the documentation" style="flex:1;min-width:0;border:0;background:none;outline:none;height:44px"><button class="b" aria-label="Build a search pattern" style="width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv)"><span class="msr">regular_expression</span></button></div>
+<sc-for list="{{docs}}" as="g" hint-placeholder-count="4"><button class="b" style="width:100%;display:flex;align-items:center;gap:12px;padding:14px 4px;border:0;border-bottom:1px solid var(--ov);background:none;text-align:left"><span style="font-size:13px;font-weight:700;color:var(--p)">{{g.n}}</span><span style="flex:1;font-weight:600">{{g.h}}</span><span class="msr">add</span></button></sc-for>
+<h3 style="margin:32px 0 8px;font-size:20px;font-weight:500">Before you begin.</h3>
+<sc-for list="{{faq}}" as="f" hint-placeholder-count="4"><button class="b" style="width:100%;display:flex;align-items:center;gap:12px;padding:14px 4px;border:0;border-bottom:1px solid var(--ov);background:none;text-align:left"><span style="flex:1">{{f.q}}</span><span class="msr">add</span></button></sc-for></section>
+<section style="margin:0 0 40px;padding:24px 20px;border-radius:24px;background:var(--scl)"><p style="margin:0 0 6px;font-size:13px;font-weight:600;color:var(--p)">Published release · verification pending</p><h2 style="margin:0 0 10px;font-size:26px;line-height:32px;font-weight:500">Built in the open. Check the exact preview.</h2><p style="margin:0 0 14px;font-size:15px;line-height:23px;color:var(--onv)">Unsigned Squirrel.Windows preview. Windows may show an unknown-publisher warning. Material File Encryptor is free.</p><button class="b" disabled="true" style="width:100%;height:48px;border:0;border-radius:24px;background:var(--on);color:var(--bg);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px"><span class="msr">download</span>Download verified preview</button><p style="margin:10px 0 0;font-size:13px;line-height:19px;color:var(--onv)">Direct download stays disabled until a published normal release with a checksummed installer is available.</p></section>
+<footer style="padding:24px 0 40px;border-top:1px solid var(--ov);font-size:14px;line-height:20px;display:flex;flex-direction:column;gap:10px"><b>Material File Encryptor</b><span style="color:var(--onv)">A Windows desktop application by Ding Ding Projects.</span><span style="display:flex;gap:16px"><a class="lk" href="#">Source code</a><a class="lk" href="#">Documentation</a><a class="lk" href="#">FAQ</a></span></footer>
+</main>
+<sc-if value="{{menu}}" hint-placeholder-val="{{false}}">
+<div onClick="{{flip}}" style="position:absolute;inset:60px 0 0;z-index:3;background:rgba(0,0,0,.45);animation:fade 180ms both"></div>
+<nav id="m-nav" aria-label="Site" style="position:absolute;left:8px;right:8px;top:68px;z-index:5;padding:12px;border-radius:24px;background:var(--sch);box-shadow:0 12px 36px var(--shc);transform-origin:100% 0;animation:sheet 300ms cubic-bezier(.05,.7,.1,1) both">
+<p style="margin:4px 12px 6px;font-size:12px;font-weight:700;letter-spacing:.6px;color:var(--onv)">On this page</p>
+<sc-for list="{{pageNav}}" as="n" hint-placeholder-count="4"><a class="b" href="#" style="{{n.st}}"><span class="msr" style="color:var(--onv)">{{n.i}}</span>{{n.l}}</a></sc-for>
+<p style="margin:10px 12px 6px;font-size:12px;font-weight:700;letter-spacing:.6px;color:var(--onv)">Explore</p>
+<sc-for list="{{explore}}" as="n" hint-placeholder-count="7"><a class="b" href="#" style="{{n.st}}"><span class="msr" style="color:var(--onv)">{{n.i}}</span>{{n.l}}</a></sc-for>
+</nav></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["ready","menu-open"],"default":"ready","section":"Board"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={ov:null,ovFor:null,mode:0};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+
+renderVals(){
+const t=this.th(),s=this.state,c=t.compact,base=this.props.stage??'ready';
+const cur=(s.ov&&s.ovFor===base)?s.ov:base;const menu=cur==='menu-open';
+const M=[['Write','Write: encrypt changed file bytes','An edit through the unlocked drive is encrypted into parts in the chosen storage folder. Uploading those parts, if needed, is the sync provider’s separate job.'],['Read','Read: decrypt on demand','The mounted drive retrieves encrypted parts from reachable storage and decrypts the requested bytes for the application opening the file.'],['Offline','Offline: retain encrypted bytes','While storage is reachable, pinning can retrieve the encrypted parts needed for later offline reads. Wait for all required bytes before disconnecting.'],['Startup','Startup: start separately from unlock','Starting with Windows is enabled by default. Automatic unlock is optional and uses the current Windows user’s DPAPI protection.'],['Resplit','Resplit: rewrite existing parts explicitly','Changing the size limit affects new or edited files. Explicitly choosing Resplit recreates existing encrypted parts with the new limit.']];
+const ent=(k,b=0)=>'animation:up 500ms '+(b+k*80)+'ms cubic-bezier(.05,.7,.1,1) both';
+const item=(k)=>'display:flex;align-items:center;gap:12px;min-height:'+(c?40:48)+'px;padding:0 12px;border-radius:14px;color:var(--on);text-decoration:none;font-size:15px;animation:row 220ms '+(60+k*25)+'ms cubic-bezier(.05,.7,.1,1) both';
+return {...t,menu,menuBg:menu?'var(--secc)':'transparent',menuI:menu?'close':'menu',menuRot:menu?'rotate(90deg)':'none',flip:()=>this.setState({ov:menu?'ready':'menu-open',ovFor:base}),
+stack:[['01 / USE','Your everyday files','Open and edit in Windows Explorer.'],['02 / ENCRYPT','A mounted drive','Decryption happens on demand.'],['03 / STORE','A folder you choose','Encrypted parts, ready for your storage.']].map(([n,h,d],k)=>({n,h,d,st:'display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:'+(k===1?'var(--secc)':'var(--sc)')+';'+ent(k,200)})),
+modes:M.map(([l],k)=>({l,on:k===s.mode,pick:()=>this.setState({mode:k}),st:'flex:none;height:40px;padding:0 16px;border-radius:20px;font-size:14px;font-weight:600;border:'+(k===s.mode?'0':'1px solid var(--ol)')+';background:'+(k===s.mode?'var(--p)':'transparent')+';color:'+(k===s.mode?'var(--onp)':'var(--on)')})),
+ex:{h:M[s.mode][1],t:M[s.mode][2]},
+steps:[['01','Choose a storage folder','Use a local folder or one managed by OneDrive, Google Drive, or another sync service. A cloud account is optional.'],['02','Mount your drive','Unlock with a password or key file. The WinFsp integration presents the vault as a drive in Windows File Explorer.'],['03','Work with your files','Open and edit through the drive. Changes are encrypted automatically; your storage provider handles any cloud upload separately.']].map(([n,h,d],k)=>({n,h,d,st:ent(k)})),
+sec:[['Password or key file','Choose the credential that suits your vault. Keep a safe recovery copy.'],['A deliberate automatic unlock','Windows startup is enabled by default. Automatic unlock is a separate, optional setting protected by DPAPI.'],['Parts that fit your storage','Fixed encrypted chunks, 10 MiB by default. Existing parts stay as they are until you explicitly run Resplit.']].map(([h,d])=>({h,d})),
+docs:[['01','Getting started'],['02','Credentials and security'],['03','Offline access'],['04','Part sizes and resplitting']].map(([n,h])=>({n,h})),faq:['Do I need a cloud account?','Is this website the encryption app?','Does encrypted mean uploaded?','Can I download a verified release?'].map(q=>({q})),
+pageNav:[['route','How it works'],['shield','Security'],['menu_book','Docs'],['new_releases','Release status']].map(([i,l],k)=>({i,l,st:item(k)})),
+explore:[['library_books','Documentation library'],['public','Wiki'],['checklist','Features'],['touch_app','Interactive examples'],['extension','Browser workspace'],['photo_library','Capture gallery'],['settings','Settings']].map(([i,l],k)=>({i,l,st:item(k+4)}))};
+}
+}
+</script>
+</body>
+</html>

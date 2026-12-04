@@ -123,3 +123,32 @@ Installing a fresh copy of Stageshow was refused in this environment, so the pin
 used. The plan and the restraint, framing and icon rules from `references/craft.md` and `references/framing.md` were
 applied to app screens. The marketing-only rules did not apply: cursor choreography, bleed crops and the phone
 column. The rehearse and review steps did not run, because no frames could be rendered (see `REHEARSAL.md`).
+
+## Second pass: every page and dialog
+
+This pass adds 71 boards on 10 new category pages. All boards and notes are listed in `project/canvas.json`.
+
+| Page | What it covers | Boards |
+| --- | --- | --- |
+| Drive pages | Home, Available offline, History, Recycle Bin, Shared files, File details, drive list | 7 |
+| Drive dialogs | Create a drive wizard, Unlock existing drive, Share via Docker Hub, drive appearance, export and delete confirmation | 5 |
+| Moments, onboarding and reminders | Moments, installation takeover, setup guide, clean-up reminder | 4 |
+| Protect and storage | Docker Hub storage and backup stage, split storage and setup, Docker Hub drive picker and dialog, file hosting and its deploy dialog, local access (profile and authenticator, element locks, waiting ladder, support tickets) | 12 |
+| System | Data folders, updates, update coming soon, status, pair a browser, protect dialog, conflicts dialog | 7 |
+| Settings, Personalization and Help | Settings, Personalization page, appearance editor, motion editor, keyframe editor, colour picker, How it works, documentation, changelog | 9 |
+| Local tools | The hub and every tool page, including the world generator | 12 |
+| Shell overlays and docked workspace | Command palette, New tab catalog, layouts, tab groups, docked workspace, notifications, regex builder | 7 |
+| Browser extension | Popup, options home, connection, personalization, status | 5 |
+| Project website | Home page (desktop and phone) and a feature article | 3 |
+
+Every board has the shared Tweaks (`accent`, `motion`, `dark`, `density`) and a `stage` enum for the states of its surface. Each board has a sticky note that states what is not built or verified.
+
+The app code was updated in the same pass:
+- shell frame and drive pages (commit `85c4f7a`)
+- settings, tools and shared overlays (commit `2887f1c`)
+- protect and storage, the browser extension and the project website, which follow in later commits
+
+Known gaps:
+- **Proposed panels.** The console and logs on Update coming soon and the three conflict resolution choices are proposals; the real surfaces lack them.
+- **Options sections without boards.** Some browser extension options sections have no board of their own: changelog, notes, documentation, support, dim sum, models, progress and publication, and servers.
+- **Rendering.** Nothing has been rendered in the real canvas runtime or on Windows.

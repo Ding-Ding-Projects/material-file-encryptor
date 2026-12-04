@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Animation and transitions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.12)}}@keyframes grow{from{transform:scaleY(0)}}@keyframes draw{from{stroke-dashoffset:600}}
+.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}
+.fb,.tb,.ob,.xb{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.fb{border:0;background:var(--p);color:var(--onp)}.tb{border:0;background:var(--secc);color:var(--onsecc)}.ob{border:1px solid var(--ol);background:none;color:var(--p)}.xb{border:0;background:none;color:var(--p);padding:0 12px}.fb:hover{box-shadow:0 1px 3px var(--shc)}.fb:disabled,.tb:disabled,.ob:disabled{opacity:.38;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ov);border-radius:8px;background:none;font-size:13px;font-weight:500;color:var(--on)}.chip[aria-pressed=true]{background:var(--secc);color:var(--onsecc);border-color:transparent}
+.tf{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--onv);min-width:0}.tf input,.tf select,.tf textarea{box-sizing:border-box;min-height:44px;border:1px solid var(--ol);border-radius:12px;background:none;padding:0 14px;font-size:14px;font-weight:400;color:var(--on);transition:border-color .2s,box-shadow .2s}.tf textarea{padding:10px 14px;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:13px}.tf select{background:var(--sc)}.tf :is(input,select,textarea):focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+.card{background:var(--sc);border-radius:24px;padding:var(--pad)}.pane{background:var(--scl);border-radius:24px;min-width:0;box-sizing:border-box;padding:var(--pad)}
+.h1{margin:0;font-size:24px;font-weight:500;line-height:32px;font-variation-settings:'wdth' 110}.h2{margin:0;font-size:16px;font-weight:600;line-height:22px}.sub{margin:2px 0 0;color:var(--onv);font-size:13px}.lab{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.02em}
+.tab{height:40px;padding:0 16px;border:0;border-radius:20px;background:none;color:var(--onv);font-weight:500;display:inline-flex;align-items:center;gap:8px}.tab[aria-selected=true]{background:var(--secc);color:var(--onsecc)}
+.srow{display:flex;align-items:center;gap:16px;min-height:var(--rh);padding:10px 16px;border-radius:16px;flex-wrap:wrap}.srow>.cp{flex:1 1 260px;min-width:0}.srow .l{display:block;font-weight:500}.srow .d{display:block;font-size:12px;color:var(--onv);margin-top:2px;line-height:17px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rl{width:80px;border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:var(--onv)}.rl>span:first-child{position:relative;width:56px;height:32px;display:grid;place-items:center}.rl .msr{position:relative;font-size:22px}.rl>span+span{font-size:12px;font-weight:500;line-height:16px;text-align:center}.rl[aria-current=page]{color:var(--on)}.rl[aria-current=page]>span+span{font-weight:700}.rl i{position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both}
+.ht{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:18px;background:none;color:var(--onv);font-weight:500}.ht .msr{font-size:18px}.ht[aria-selected=true]{background:var(--secc);color:var(--onsecc)}.wc{width:46px;height:44px;border:0;background:none;display:grid;place-items:center}
+@keyframes kx{0%{transform:translateX(-120px) scale(.6);opacity:0}100%{transform:none}}
+
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px"><header style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both"><div style="display:flex;align-items:center;gap:10px;padding-right:8px"><span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span><span style="font-weight:600;font-size:14px;font-variation-settings:'wdth' 112">Material File Encryptor</span></div><div role="tablist" aria-label="Open pages" style="display:flex;align-items:center;gap:4px;flex:1;min-width:0;flex-wrap:wrap"><button class="b ht" role="tab" aria-selected="true"><span class="msr f">animation</span>Animation and transitions</button><button class="b ht" role="tab" aria-selected="false"><span class="msr">palette</span>Personalization</button><button class="b ht" role="tab" aria-selected="false"><span class="msr">hard_drive</span>E: Personal vault</button><button class="b ib" aria-label="New tab" style="width:36px;height:36px"><span class="msr">add</span></button></div><div style="display:flex"><button class="b wc" aria-label="Minimize"><span class="msr">minimize</span></button><button class="b wc" aria-label="Maximize"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b wc" aria-label="Close"><span class="msr">close</span></button></div></header><div style="flex:1;display:flex;flex-wrap:wrap;min-height:0"><nav aria-label="Sections" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 12px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both"><button class="b rl" aria-current="false"><span><span class="msr">hard_drive</span></span><span>My drive</span></button><button class="b rl" aria-current="false"><span><span class="msr">offline_pin</span></span><span>Available offline</span></button><button class="b rl" aria-current="false"><span><span class="msr">history</span></span><span>History</span></button><button class="b rl" aria-current="false"><span><span class="msr">delete</span></span><span>Recycle Bin</span></button><button class="b rl" aria-current="false"><span><span class="msr">construction</span></span><span>Local tools</span></button><span style="flex:1;min-height:12px"></span><button class="b rl" aria-current="page"><span><i aria-hidden="true"></i><span class="msr f">settings</span></span><span>Settings</span></button><button class="b rl" aria-current="false"><span><span class="msr">help</span></span><span>How it works</span></button></nav><div style="flex:999 1 640px;min-width:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:0 8px 8px 0"><main class="pane" style="flex:999 1 560px;display:flex;flex-direction:column;gap:10px;animation:up 500ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><p class="sub" style="margin:0 0 2px">Personalization › Colour and density</p><h1 class="h1">Animation and transitions</h1><p class="sub">Tune every moving part. Changes apply live across the app.</p></div>
+<label class="tf" style="width:220px">Motion profile<select><option>Expressive (default)</option><option>Calm</option><option>Snappy</option></select></label>
+<sc-if value="{{edited}}" hint-placeholder-val="{{false}}"><span class="chip" style="animation:pop 300ms cubic-bezier(.34,1.56,.64,1) both">Edited</span></sc-if></div>
+<div style="display:flex;flex-direction:column;gap:2px"><sc-for list="{{rows}}" as="r" hint-placeholder-count="4"><div class="srow rw" style="{{r.st}}">
+<span class="cp"><span class="l">{{r.l}}</span><span class="d">{{r.d}}</span></span>
+<sc-if value="{{r.isSw}}" hint-placeholder-val="{{true}}"><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.l}}" onClick="{{r.tog}}"><span class="tr"><span class="th"></span></span></button></sc-if>
+<sc-if value="{{r.isSeg}}" hint-placeholder-val="{{false}}"><div class="seg" role="group" aria-label="{{r.l}}" style="flex:0 1 360px"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:18px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{o.label}}</button></sc-for></div></sc-if>
+<sc-if value="{{r.isRange}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:10px;flex:0 1 280px"><input type="range" aria-label="{{r.l}}" min="{{r.min}}" max="{{r.max}}" step="{{r.step}}" value="{{r.val}}" onInput="{{r.set}}" style="flex:1"><span style="min-width:48px;text-align:right;font-variant-numeric:tabular-nums;font-weight:500">{{r.show}}</span></span></sc-if>
+<sc-if value="{{r.isSel}}" hint-placeholder-val="{{false}}"><label class="tf" style="flex:0 1 260px"><span class="sr">{{r.l}}</span><select><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3"><option>{{o.label}}</option></sc-for></select></label></sc-if>
+<sc-if value="{{r.isBtns}}" hint-placeholder-val="{{false}}"><span style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{r.btns}}" as="x" hint-placeholder-count="2"><button class="b {{x.cls}}" onClick="{{x.go}}">{{x.l}}</button></sc-for></span></sc-if>
+</div></sc-for></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;padding:4px 16px"><label class="tf" style="flex:0 1 220px">Profile name<input value="My calm evenings"></label><button class="b tb">Save as profile</button><button class="b ob">Delete profile</button><span style="flex:1"></span><button class="b xb">Import JSON</button><button class="b xb">Export JSON</button><button class="b xb" onClick="{{reset}}">Reset all</button></div>
+<h2 class="h2" style="padding:8px 16px 0">Element kinds</h2>
+<div role="listbox" aria-label="Element kinds" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;padding:0 8px">
+<sc-for list="{{kinds}}" as="k" hint-placeholder-count="8"><button class="b" role="option" aria-selected="{{k.on}}" onClick="{{k.pick}}" style="{{k.st}}"><span class="msr" style="color:var(--p)">{{k.i}}</span><span style="flex:1;text-align:left"><span style="display:block;font-weight:500">{{k.l}}</span><span style="font-size:12px;color:var(--onv)">{{k.m}}</span></span></button></sc-for>
+</div></main>
+<aside aria-label="Selected kind" class="pane" style="flex:1 1 360px;max-width:440px;display:flex;flex-direction:column;gap:12px;background:var(--sc);animation:sx 520ms 100ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:10px"><span class="lab" style="flex:1">Selected kind · {{kind.l}}</span><span style="font-size:13px">Enabled</span><button class="sw" role="switch" aria-checked="{{kOn}}" aria-label="Enabled" onClick="{{togK}}"><span class="tr"><span class="th"></span></span></button></div>
+<div aria-label="Preview" style="height:150px;border-radius:20px;background:var(--bg);position:relative;overflow:hidden;display:grid;place-items:center">
+<sc-if value="{{canPlay}}" hint-placeholder-val="{{true}}"><div style="{{demo}}"><span class="msr f" style="color:var(--onpc);font-size:28px">{{kind.i}}</span></div></sc-if>
+<sc-if value="{{noPlay}}" hint-placeholder-val="{{false}}"><p style="color:var(--onv);padding:0 24px;text-align:center;animation:fade 300ms both">Preview unavailable while motion is off.</p></sc-if>
+<button class="b tb" onClick="{{play}}" style="position:absolute;right:10px;bottom:10px;height:36px"><span class="msr">play_arrow</span>Preview</button></div>
+<label class="tf">Easing<select onChange="{{pickEase}}"><sc-for list="{{eases}}" as="e" hint-placeholder-count="5"><option selected="{{e.on}}">{{e.n}}</option></sc-for></select></label>
+<div><span class="lab">Easing curve</span>
+<svg viewBox="-10 -10 220 220" role="img" aria-label="Easing curve" style="width:100%;height:190px;display:block;margin-top:6px;border-radius:16px;background:var(--bg)"><path d="M0 200H200M0 0V200" stroke="var(--ov)" fill="none"/><path d="{{hand}}" stroke="var(--ol)" stroke-dasharray="4 4" fill="none"/><path d="{{curve}}" stroke="var(--p)" stroke-width="4" fill="none" stroke-linecap="round" style="stroke-dasharray:600;animation:draw 900ms cubic-bezier(.2,0,0,1) both"/><circle cx="{{p1x}}" cy="{{p1y}}" r="8" fill="var(--p)" style="transition:all .3s"/><circle cx="{{p2x}}" cy="{{p2y}}" r="8" fill="var(--p)" style="transition:all .3s"/></svg>
+<p class="sub">Control point. Starting point and end point of the curve, on a 0 to 1 scale: <code>{{bez}}</code></p></div>
+<label class="tf">Duration<span style="display:flex;gap:10px;align-items:center"><input type="range" min="50" max="1500" step="50" value="{{dur}}" onInput="{{setDur}}" style="flex:1;border:0;padding:0;min-height:0"><span style="color:var(--on);width:64px;text-align:right">{{dur}} ms</span></span></label>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b ob">Reset this kind</button><button class="b fb"><span class="msr">timeline</span>Advanced keyframe editor</button></div>
+</aside></div></div><footer role="status" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:28px;padding:0 20px;font-size:12px;color:var(--onv)"><span style="display:flex;align-items:center;gap:6px;color:var(--p)"><span class="msr f" style="font-size:16px">lock_open</span>Unlocked · E:</span><span>{{foot}}</span></footer></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["ready","edited","off"],"default":"ready","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={shown:true,k:0,ease:1,dur:420,pl:true,dis:{},v:{all:true,spd:1,drama:true,full:true}};}
+componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(){const p=this.props.stage??"ready";return (this.state.ov&&this.state.ovFrom===p)?this.state.ov:p;}
+go(v){this.setState({ov:v,ovFrom:this.props.stage??"ready"});}
+rp(){clearTimeout(this.tm);this.setState({shown:false});this.tm=setTimeout(()=>this.setState({shown:true}),80);}
+mk(list,b=60){const s=this.state,dl=(i)=>'animation:row 320ms '+(b+i*35)+'ms cubic-bezier(.05,.7,.1,1) both';return list.map((r,i)=>{const v=s.v[r.k];return {l:r.l,d:r.d,isSw:!!r.sw,isSeg:!!r.o&&!r.sel,isSel:!!r.sel,isRange:r.min!=null,isBtns:!!r.b,on:!!v,
+tog:()=>this.setState({v:{...s.v,[r.k]:!v}}),opts:r.o?this.seg(r.o,v??r.o[0],x=>this.setState({v:{...s.v,[r.k]:x}})):[],min:r.min,max:r.max,step:r.step||1,val:v??r.min,show:(v??r.min)+(r.u||''),
+set:e=>this.setState({v:{...s.v,[r.k]:+e.target.value}}),btns:(r.b||[]).map(([l,cls,go])=>({l,cls,go:go||(()=>{})})),st:dl(i)};});}
+renderVals(){
+const t=this.th(),s=this.state,c=t.compact,st=this.stg(),dl=(i,b=80,g=40)=>'animation:row 320ms '+(b+i*g)+'ms cubic-bezier(.05,.7,.1,1) both';
+
+const off=st==='off'||!s.v.all;
+const rows=this.mk([{k:'all',l:'All animations',d:'Off stills every animation; the screen still shows every state.',sw:1},{k:'spd',l:'Speed',d:'Multiplies every duration. 2 is twice as fast.',min:.25,max:3,step:.25,u:'×'},{k:'drama',l:'Dramatic moments',d:'Bigger motion for unlock, backup running, success and errors.',sw:1},{k:'full',l:'Show installation results as full-window messages',d:'Turn this off to receive a notification instead of a full-window message.',sw:1}]);
+if(st==='off'){rows[0].on=false;rows[0].tog=()=>this.go('ready');}
+const K=[['lock_open','Unlock and lock','420 ms · emphasized'],['cloud_upload','Backup running','loop · standard'],['check_circle','Success','520 ms · spring'],['error','Errors','420 ms · shake'],['dialogs','Dialogs and sheets','420 ms · decelerate'],['menu_open','Menus','220 ms · decelerate'],['tab','Tabs and rail','350 ms · overshoot'],['toggle_on','Switches and toggles','300 ms · spring']];
+const E=[['Emphasized',[.2,0,0,1]],['Emphasized decelerate',[.05,.7,.1,1]],['Emphasized accelerate',[.3,0,.8,.15]],['Standard',[.2,0,0,1]],['Overshoot',[.34,1.56,.64,1]]];
+const b=E[s.ease][1],X=v=>Math.round(v*200),Y=v=>Math.round(200-v*200);
+const kind=K[s.k];const kOn=!s.dis[s.k];
+const demo='width:64px;height:64px;border-radius:22px;background:var(--pc);display:grid;place-items:center;'+(s.pl?'animation:kx '+(s.v.spd?s.dur/s.v.spd:s.dur)+'ms cubic-bezier('+b.join(',')+') both':'');
+
+return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),foot:'Animation and transitions · '+(off?'motion off':'Speed '+s.v.spd+'×'),rows,edited:st==='edited',reset:()=>this.setState({v:{all:true,spd:1,drama:true,full:true}}),
+kinds:K.map(([i,l,m],k)=>{const on=k===s.k;return {i,l,m:s.dis[k]?'Off':m,on:on?'true':'false',pick:()=>this.setState({k}),st:'display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border:'+(on?'2px solid var(--p)':'1px solid var(--ov)')+';border-radius:18px;background:'+(on?'var(--secc)':'none')+';color:var(--on);'+dl(k,120,35)};}),
+kind:{l:kind[1],i:kind[0]},kOn,togK:()=>this.setState({dis:{...s.dis,[s.k]:kOn}}),canPlay:!off&&kOn,noPlay:off||!kOn,demo,
+play:()=>{clearTimeout(this.tm);this.setState({pl:false});this.tm=setTimeout(()=>this.setState({pl:true}),40);},
+eases:E.map(([n],k)=>({n,on:k===s.ease})),pickEase:e=>this.setState({ease:e.target.selectedIndex}),
+curve:'M0 200C'+X(b[0])+' '+Y(b[1])+' '+X(b[2])+' '+Y(b[3])+' 200 0',hand:'M0 200L'+X(b[0])+' '+Y(b[1])+'M200 0L'+X(b[2])+' '+Y(b[3]),p1x:X(b[0]),p1y:Y(b[1]),p2x:X(b[2]),p2y:Y(b[3]),bez:'cubic-bezier('+b.join(', ')+')',
+dur:s.dur,setDur:e=>this.setState({dur:+e.target.value})};
+}
+}
+</script>
+</body>
+</html>

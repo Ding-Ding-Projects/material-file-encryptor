@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Recycle Bin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.b:disabled{opacity:.38;cursor:default}.b:disabled::after{opacity:0}
+.bf,.bt,.bo,.bx{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;flex:none}
+.bf{border:0;background:var(--p);color:var(--onp)}.bt{border:0;background:var(--secc);color:var(--onsecc)}.bo{border:1px solid var(--ol);background:none;color:var(--p)}.bx{border:0;background:none;color:var(--p);padding:0 12px}
+.bf .msr,.bt .msr,.bo .msr,.bx .msr{font-size:18px;margin-left:-4px}
+.bi{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv);flex:none}
+.cd{background:var(--sc);border-radius:24px;padding:20px;box-sizing:border-box}
+.lb{font-size:12px;font-weight:500;color:var(--onv);margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};height:100vh;min-height:640px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<div style="display:flex;align-items:center;gap:10px;padding-right:8px"><span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span><span style="font-weight:600;font-size:14px;font-variation-settings:'wdth' 112">Material File Encryptor</span></div>
+<div role="tablist" aria-label="Open tabs" style="display:flex;align-items:center;gap:4px;flex:1;min-width:0">
+<button class="b" role="tab" aria-selected="true" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 14px;border:0;border-radius:18px;background:var(--secc);color:var(--onsecc);font-weight:500"><span class="msr f" style="font-size:18px">delete</span>Recycle Bin<span class="msr" aria-label="Close tab" style="font-size:18px;padding:3px;border-radius:12px">close</span></button>
+<button class="b bi" aria-label="New tab" style="width:36px;height:36px"><span class="msr">add</span></button>
+<span style="flex:1"></span>
+<button class="b" aria-label="Search pages and commands, Ctrl+Shift+F" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--sch);color:var(--onv);font-size:13px;min-width:220px"><span class="msr" style="font-size:18px">search</span>Search · Ctrl+Shift+F</button>
+</div>
+<div style="display:flex"><button class="b bi" aria-label="Minimize" style="border-radius:0;width:46px"><span class="msr">minimize</span></button><button class="b bi" aria-label="Maximize" style="border-radius:0;width:46px"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b bi" aria-label="Close" style="border-radius:0;width:46px"><span class="msr">close</span></button></div>
+</header>
+<div style="flex:1;display:flex;min-height:0">
+<nav aria-label="Main navigation" style="flex:0 0 244px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px;padding:4px 8px 12px 10px;overflow:auto;animation:up 450ms cubic-bezier(.05,.7,.1,1) both">
+<button class="b" onClick="{{newDrive}}" style="display:flex;align-items:center;gap:10px;height:52px;padding:0 20px 0 16px;margin:4px 0 10px;border:0;border-radius:16px;background:var(--pc);color:var(--onpc);font-weight:600;font-size:14px;align-self:flex-start;box-shadow:0 2px 6px var(--shc)"><span class="msr">add</span>New drive</button>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="16">
+<sc-if value="{{n.lbl}}" hint-placeholder-val="{{false}}"><p style="{{n.st}}">{{n.t}}</p></sc-if>
+<sc-if value="{{n.hd}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;justify-content:space-between;margin:10px 4px 2px 12px"><span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--onv)">{{n.t}}</span><button class="b bi" aria-label="Add a drive" style="width:32px;height:32px"><span class="msr" style="font-size:18px">add</span></button></div></sc-if>
+<sc-if value="{{n.row}}" hint-placeholder-val="{{true}}"><button class="b" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="{{n.st}};{{n.an}}"><span class="{{n.cls}}" style="font-size:20px;color:{{n.ic}}">{{n.i}}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{n.t}}</span><span style="font-size:12px;color:var(--onv)">{{n.c}}</span></button></sc-if>
+</sc-for>
+</nav>
+<main style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;margin:0 8px 8px 0;padding:20px 24px 24px;background:var(--scl);border-radius:28px;overflow:auto;animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;animation:up 450ms 100ms cubic-bezier(.05,.7,.1,1) both"><div style="flex:1;min-width:240px"><h1 style="margin:0;font-size:32px;line-height:40px;font-weight:500;font-variation-settings:'wdth' 112">Recycle Bin</h1><p style="margin:4px 0 0;color:var(--onv)">Deleted files you can still bring back.</p></div></div>
+<section aria-label="Deleted files wait here" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:18px 24px;border-radius:28px;background:var(--errc);color:var(--onerrc);animation:up 450ms 120ms cubic-bezier(.05,.7,.1,1) both"><span class="msr f" style="font-size:40px;animation:pop 500ms 260ms cubic-bezier(.34,1.56,.64,1) both">delete</span><div style="flex:1;min-width:200px"><h2 style="margin:0;font-size:20px;font-weight:600">Deleted files wait here</h2><p style="margin:2px 0 0">Until you remove them for good.</p></div><div style="display:flex;gap:28px"><div><p style="margin:0;font-size:12px">Size held</p><p style="margin:0;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums">{{held}}</p></div><div><p style="margin:0;font-size:12px">Oldest</p><p style="margin:0;font-size:22px;font-weight:600">{{oldest}}</p></div></div></section>
+<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:stretch;flex:1"><section class="cd" aria-label="{{listLabel}}" style="flex:3 1 560px;min-width:0;display:flex;flex-direction:column;gap:10px;padding:16px;animation:up 500ms 140ms cubic-bezier(.05,.7,.1,1) both">
+
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 14px;border-radius:22px;background:var(--sch);flex:1 1 260px"><span class="msr" style="color:var(--onv)">search</span><label class="sr" for="q">Search the Recycle Bin</label><input id="q" placeholder="Search the Recycle Bin" value="{{q}}" onInput="{{setQ}}" style="flex:1;min-width:0;border:0;background:none;outline:none;height:40px"><button class="b bi" aria-label="Use a regular expression" style="width:36px;height:36px"><span class="msr">regular_expression</span></button></div>
+<sc-for list="{{acts}}" as="ac" hint-placeholder-count="3"><button class="{{ac.cls}}" disabled="{{ac.off}}" onClick="{{ac.run}}" style="color:{{ac.fg}}"><span class="msr">{{ac.i}}</span>{{ac.l}}</button></sc-for>
+</div>
+<sc-if value="{{msg}}" hint-placeholder-val="{{false}}"><div role="status" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:56px 20px;text-align:center;animation:up 400ms cubic-bezier(.05,.7,.1,1) both"><span style="width:80px;height:80px;border-radius:28px;display:grid;place-items:center;background:var(--sch);color:var(--p);animation:pop 450ms 100ms cubic-bezier(.34,1.56,.64,1) both"><span class="msr" style="font-size:40px">{{msgIcon}}</span></span><h2 style="margin:0;font-size:18px;font-weight:500">{{msgTitle}}</h2><p style="margin:0;color:var(--onv)">{{msgText}}</p></div></sc-if>
+<sc-if value="{{busy}}" hint-placeholder-val="{{false}}"><div role="status" style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--sch)"><span class="msr" style="color:var(--p);animation:spin 1.2s linear infinite">progress_activity</span><span style="flex:1">{{busyText}}</span><span style="width:200px;height:6px;border-radius:3px;background:var(--schh);overflow:hidden;position:relative"><span style="position:absolute;inset:0;width:40%;border-radius:3px;background:var(--p);animation:shim 1.4s cubic-bezier(.2,0,0,1) infinite"></span></span></div></sc-if>
+<sc-if value="{{table}}" hint-placeholder-val="{{true}}"><div role="table" aria-label="{{listLabel}}" style="overflow-x:auto">
+<div role="row" style="display:grid;grid-template-columns:{{cols}};align-items:center;height:36px;font-size:12px;font-weight:500;color:var(--onv);border-bottom:1px solid var(--ov)"><sc-for list="{{heads}}" as="h" hint-placeholder-count="6"><span role="columnheader">{{h.t}}</span></sc-for></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><div role="row" class="rw" style="{{r.st}}">
+<span style="display:grid;place-items:center"><input type="checkbox" aria-label="Select {{r.n}}" checked="{{r.on}}" onChange="{{r.tick}}" style="width:18px;height:18px;margin:0"></span>
+<span style="display:flex;align-items:center;gap:12px;min-width:0"><span class="msr" style="font-size:22px;color:var(--onv)">{{r.i}}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500">{{r.n}}</span></span>
+<span style="color:var(--onv);font-size:13px">{{r.c2}}</span><span style="color:var(--onv);font-size:13px;font-variant-numeric:tabular-nums">{{r.c3}}</span>
+<span style="display:flex;align-items:center;gap:6px;color:var(--onv);font-size:13px"><span class="{{r.avc}}" style="font-size:18px;color:{{r.avf}}">{{r.avi}}</span>{{r.av}}</span>
+<span style="display:flex;justify-content:flex-end"><button class="{{r.bc}}" aria-label="{{r.bl}} {{r.n}}" onClick="{{r.run}}" title="{{r.bl}}" style="{{r.bs}};color:{{r.bf}}"><span class="msr">{{r.bi}}</span>{{r.bt}}</button></span>
+</div></sc-for></div></sc-if>
+<p class="lb" style="margin-top:auto">{{foot}}</p>
+</section><aside class="cd" aria-label="Details" style="flex:1 1 280px;max-width:360px;display:flex;flex-direction:column;gap:16px;animation:sx 500ms 220ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;gap:14px;align-items:center"><span style="width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:26px">{{sel.i}}</span></span><div style="min-width:0"><h2 style="margin:0;font-size:16px;font-weight:500;overflow-wrap:anywhere">{{sel.n}}</h2><p style="margin:2px 0 0;color:var(--onv);font-size:13px">{{sel.meta}}</p></div></div>
+<div><p class="lb" style="margin-bottom:8px">Encrypted parts</p><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px"><sc-for list="{{sel.parts}}" as="g" hint-placeholder-count="8"><span title="Part {{g.k}}" style="{{g.st}}"></span></sc-for></div><p class="lb" style="margin-top:8px;font-weight:400">{{sel.pn}}</p></div>
+<dl style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13px"><sc-for list="{{sel.facts}}" as="fa" hint-placeholder-count="3"><dt style="color:var(--onv)">{{fa.k}}</dt><dd style="margin:0;text-align:right;font-variant-numeric:tabular-nums">{{fa.v}}</dd></sc-for></dl>
+<p style="margin:auto 0 0;display:flex;gap:8px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--sch);font-size:13px"><span class="msr" style="color:var(--p)">encrypted</span>{{sel.note}}</p>
+</aside></div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["ready","emptying","empty","locked"],"default":"ready","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={mode:null,nav:null,q:'',ticks:{0:true},gone:false};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){return this.state.mode||this.props.stage||def;}
+go(m){return ()=>{clearTimeout(this.tm);this.setState({mode:m});};}
+componentDidUpdate(pp){if(pp.stage!==this.props.stage&&this.state.mode){clearTimeout(this.tm);this.setState({mode:null});}}
+componentWillUnmount(){clearTimeout(this.tm);}
+navTree(active,c,folders){
+const h=c?32:36,s=this.state,cur=s.nav||active;
+const R=(id,i,t,d,cnt,ic)=>({row:true,lbl:false,hd:false,id,t,i,c:cnt||'',cur:cur===id?'page':'false',cls:cur===id?'msr f':'msr',ic:ic||(cur===id?'var(--onsecc)':'var(--onv)'),pick:()=>this.setState({nav:id}),
+st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;height:'+h+'px;padding:0 12px 0 '+(12+d*18)+'px;border:0;border-radius:'+(h/2)+'px;text-align:left;font-size:13px;font-weight:'+(cur===id?600:400)+';'+(cur===id?'background:var(--secc);color:var(--onsecc)':'background:none;color:var(--on)')});
+const L=t=>({row:false,lbl:true,hd:false,t,st:'margin:10px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--onv)'});
+const out=[R('home','home','Home',0),{row:false,lbl:false,hd:true,t:'Drives'}];
+for(const [id,i,t] of [['drive-e','hard_drive','E: Personal vault'],['drive-f','hard_drive','F: Work archive'],['drive-g','lock','G: Family photos']]){out.push(R(id,i,t,1));if(folders&&id===cur)out.push(R('f-storage','folder','Encrypted storage',2),R('f-cache','folder','Encrypted cache',2),R('f-parts','folder','Encrypted parts',2));}
+out.push(
+L('This drive'),R('offline','offline_pin','Available offline',0,'3'),R('history','history','History',0),R('recycle','delete','Recycle Bin',0,'4'),
+L('Protect'),R('storage','cloud_upload','Docker Hub backup',0),R('split','call_split','Split storage',0),R('shared','share','Shared files',0),
+L('Workspace'),R('tools','construction','Local tools',0),R('settings','settings','Settings',0),R('help','help','Help',0));
+return out.map((n,k)=>({...n,an:'animation:row 300ms '+(60+k*18)+'ms cubic-bezier(.05,.7,.1,1) both'}));
+}
+renderVals(){
+const t=this.th(),c=t.compact,s=this.state,m=this.stg('ready'),h=c?40:52;
+const F=[['Old draft.docx','description','28 Nov 2026','46 KB','Online',0,1],['Screenshots','folder','24 Nov 2026','212 MB','Online',0,6],['Invoice 0423.pdf','picture_as_pdf','19 Nov 2026','310 KB','Offline',0,1],['Trip plan.xlsx','table_chart','2 Oct 2026','64 KB','Online',0,1]];
+const re=(()=>{try{return new RegExp(s.q,'i');}catch(e){return null;}})();
+const vis=F.filter(f=>!s.q||!re||re.test(f[0]));
+const blocked=m==='locked'||m==='empty',busy=m==='emptying';
+const nsel=Object.values(s.ticks).filter(Boolean).length;
+const msgs={locked:['lock','This drive is locked','Unlock a drive to view its history and recycle bin.'],empty:['delete','The Recycle Bin is empty','No files in the current listing.']};
+const nomatch=!blocked&&!vis.length;const mm=msgs[m]||(nomatch?['search_off','No matching entries.','Change the pattern or clear the search.']:null);
+const sel=F[Object.keys(s.ticks).find(k=>s.ticks[k])||0]||F[0];
+const parts=Array.from({length:sel[6]},(_,k)=>{const on=sel[4]==='Offline';return {k:k+1,st:'aspect-ratio:1;border-radius:7px;box-sizing:border-box;animation:pop 300ms '+(k*35)+'ms cubic-bezier(.34,1.56,.64,1) both;'+(on?'background:var(--p)':'border:2px solid var(--ol)')};});
+return {...t,nav:this.navTree('recycle',c),newDrive:()=>{},q:s.q,setQ:e=>this.setState({q:e.target.value}),listLabel:'Recycle Bin',
+cols:'44px minmax(200px,2fr) 130px 90px 120px 140px',heads:['','Name','Deleted','Size','Availability','Actions'].map(t=>({t})),
+acts:[['select_all','Select all visible','bx'],['restore','Restore selected','bt','',1],['delete_forever','Empty Recycle Bin','bo','var(--err)',0,'busy']].map(([i,l,cls,fg,need,run])=>({i,l,cls:'b '+cls,fg:fg||'',off:blocked||busy||(need&&!nsel),run:run==='busy'?this.go('emptying'):()=>{}})),
+msg:!!mm,msgIcon:mm?mm[0]:'',msgTitle:mm?mm[1]:'',msgText:mm?mm[2]:'',table:!mm,busy,busyText:'Emptying the Recycle Bin…',
+rows:vis.map((f,k)=>{const on=!!s.ticks[k],off=f[4]==='Offline',fly=busy&&(true);return {n:f[0],i:f[1],c2:f[2],c3:f[3],av:f[4],on,
+avi:off?'offline_pin':'cloud',avc:off?'msr f':'msr',avf:off?'var(--p)':'var(--onv)',bc:'b bt',bl:'Restore',bt:'Restore',bi:'restore_from_trash',bf:'var(--onsecc)',bs:'Restore'?'height:36px;padding:0 14px':'',run:()=>{},
+tick:()=>{const x={...s.ticks};x[k]=!x[k];this.setState({ticks:x});},
+st:'display:grid;grid-template-columns:44px minmax(200px,2fr) 130px 90px 120px 140px;align-items:center;min-height:'+h+'px;border-radius:12px;animation:'+(fly?'out 600ms '+(k*90)+'ms cubic-bezier(.3,0,.8,.15) forwards':'row 320ms '+(120+k*35)+'ms cubic-bezier(.05,.7,.1,1) both')+';'+(on?'background:var(--secc);color:var(--onsecc)':'')};}),
+foot:'Emptying the Bin asks twice and clears this list. Saved versions stay in History.'.replace('{n}',vis.length).replace('{s}',nsel),
+sel:{n:sel[0],i:sel[1],meta:sel[3]+' · '+sel[6]+(sel[6]>1?' parts':' part'),parts,pn:'Outlined parts are held in storage only.',note:'Deleted entry: still encrypted, removed for good only when the Bin is emptied.',facts:[{k:'Deleted',v:sel[2]},{k:'Original folder',v:'E:\\Documents'},{k:'Size',v:sel[3]}]},
+held:m==='empty'||m==='locked'?'0 B':'213 MB',oldest:m==='empty'||m==='locked'?'None':'2 Oct 2026'};
+}
+}
+</script>
+</body>
+</html>

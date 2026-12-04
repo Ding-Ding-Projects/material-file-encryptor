@@ -12,7 +12,7 @@
  "pages": [
   {
    "id": "window",
-   "name": "App window"
+   "name": "app window"
   },
   {
    "id": "icons",
@@ -29,6 +29,46 @@
   {
    "id": "motion",
    "name": "Dramatic motion"
+  },
+  {
+   "id": "drive",
+   "name": "Drive pages"
+  },
+  {
+   "id": "drive-dialogs",
+   "name": "Drive dialogs"
+  },
+  {
+   "id": "moments",
+   "name": "Moments, onboarding and reminders"
+  },
+  {
+   "id": "protect",
+   "name": "Protect and storage"
+  },
+  {
+   "id": "system",
+   "name": "System: folders, updates, status, pairing"
+  },
+  {
+   "id": "settings",
+   "name": "Settings, Personalization and Help"
+  },
+  {
+   "id": "tools",
+   "name": "Local tools"
+  },
+  {
+   "id": "shell-overlays",
+   "name": "Shell overlays and docked workspace"
+  },
+  {
+   "id": "extension",
+   "name": "Browser extension"
+  },
+  {
+   "id": "site",
+   "name": "project website site"
   }
  ],
  "boards": {
@@ -38,7 +78,7 @@
    "w": 1440,
    "h": 900,
    "page": "window",
-   "title": "App main window: drive unlocked",
+   "title": "app main window: drive unlocked",
    "is_interactive": true,
    "expand": "fill"
   },
@@ -48,7 +88,7 @@
    "w": 1440,
    "h": 900,
    "page": "window",
-   "title": "App unlock: locked, unlocking, unlocked",
+   "title": "app unlock: locked, unlocking, unlocked",
    "is_interactive": true,
    "expand": "fill"
   },
@@ -58,7 +98,7 @@
    "w": 1280,
    "h": 1240,
    "page": "icons",
-   "title": "Material 3 icon sheet for the app",
+   "title": "Material 3 icon sheet for app",
    "is_interactive": true
   },
   "ContextFile.dc.html": {
@@ -121,7 +161,694 @@
    "w": 1440,
    "h": 1080,
    "page": "motion",
-   "title": "App motion spec"
+   "title": "app motion spec"
+  },
+  "DrvHome.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "drive",
+   "title": "app Home dashboard: drives, activity, needs attention, backup",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "DrvOffline.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "drive",
+   "title": "app Available offline view",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "DrvHistory.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "drive",
+   "title": "app History: version timeline and restore",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "DrvRecycle.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "drive",
+   "title": "app Recycle Bin",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "DrvShared.dc.html": {
+   "x": 0,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "page": "drive",
+   "title": "app Shared files list",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "DrvFileDetails.dc.html": {
+   "x": 1520,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "page": "drive",
+   "title": "app File details: versions and activity",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "DrvDriveList.dc.html": {
+   "x": 3040,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "page": "drive",
+   "title": "app drive list and navigation tree with drive folders",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "DrvCreateWizard.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "page": "drive-dialogs",
+   "title": "Create a drive wizard: Where, Backup, Details, Unlock, Review",
+   "is_interactive": true
+  },
+  "DrvUnlockDialog.dc.html": {
+   "x": 1040,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "page": "drive-dialogs",
+   "title": "Unlock existing drive dialog",
+   "is_interactive": true
+  },
+  "DrvShareDialog.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "page": "drive-dialogs",
+   "title": "Share via Docker Hub dialog and its states",
+   "is_interactive": true
+  },
+  "DrvAppearance.dc.html": {
+   "x": 3120,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "page": "drive-dialogs",
+   "title": "Drive appearance dialog: icon and banner",
+   "is_interactive": true
+  },
+  "DrvConfirm.dc.html": {
+   "x": 0,
+   "y": 1540,
+   "w": 960,
+   "h": 720,
+   "page": "drive-dialogs",
+   "title": "Export copy and delete confirmation",
+   "is_interactive": true
+  },
+  "DrvMoments.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "page": "moments",
+   "title": "Moments: create, backup, delete, alarm",
+   "is_interactive": true
+  },
+  "DrvInstall.dc.html": {
+   "x": 1040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "moments",
+   "title": "Installation takeover: installed, update, failed",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "DrvOnboarding.dc.html": {
+   "x": 2560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "moments",
+   "title": "Setup guide onboarding wizard",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "DrvCleanMess.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "page": "moments",
+   "title": "Clean the mess reminder",
+   "is_interactive": true
+  },
+  "PrtHubOverview.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "protect",
+   "title": "Docker Hub storage hub overview",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtBackupStage.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "protect",
+   "title": "Docker Hub backup stage: empty, running, done, error",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtSplitStorage.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "protect",
+   "title": "Split storage panel",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtSplitSetup.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "protect",
+   "title": "Split storage setup: Cheap LFS and GitHub sign-in",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtHubDrivePicker.dc.html": {
+   "x": 0,
+   "y": 1720,
+   "w": 960,
+   "h": 720,
+   "page": "protect",
+   "title": "Docker Hub drive picker",
+   "is_interactive": true
+  },
+  "PrtHubDriveDialog.dc.html": {
+   "x": 1040,
+   "y": 1720,
+   "w": 960,
+   "h": 720,
+   "page": "protect",
+   "title": "Docker Hub drive dialog: create and restore",
+   "is_interactive": true
+  },
+  "PrtFileHosting.dc.html": {
+   "x": 2080,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "page": "protect",
+   "title": "File hosting page",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtFileHostDeploy.dc.html": {
+   "x": 3600,
+   "y": 1720,
+   "w": 960,
+   "h": 720,
+   "page": "protect",
+   "title": "File hosting deploy dialog with stages",
+   "is_interactive": true
+  },
+  "PrtAccessAuth.dc.html": {
+   "x": 0,
+   "y": 3440,
+   "w": 1440,
+   "h": 900,
+   "page": "protect",
+   "title": "Local access: profile and authenticator",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtAccessLocks.dc.html": {
+   "x": 1520,
+   "y": 3440,
+   "w": 1440,
+   "h": 900,
+   "page": "protect",
+   "title": "Local access: element locks and unlock",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtAccessLadder.dc.html": {
+   "x": 3040,
+   "y": 3440,
+   "w": 1440,
+   "h": 900,
+   "page": "protect",
+   "title": "Local access: waiting ladder",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtAccessTickets.dc.html": {
+   "x": 4560,
+   "y": 3440,
+   "w": 1440,
+   "h": 900,
+   "page": "protect",
+   "title": "Local access: support tickets and access history",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtDataFolders.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "system",
+   "title": "Data folders settings",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtUpdates.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "system",
+   "title": "Updates page",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtUpdateSoon.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "system",
+   "title": "Update coming soon: GitHub Actions progress, console and logs",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtStatusHub.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "system",
+   "title": "Status Hub page",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtPairBrowser.dc.html": {
+   "x": 0,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "page": "system",
+   "title": "Pair a browser",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "PrtProtectDialog.dc.html": {
+   "x": 1520,
+   "y": 1720,
+   "w": 960,
+   "h": 720,
+   "page": "system",
+   "title": "Storage maintenance protect dialog: shared files",
+   "is_interactive": true
+  },
+  "PrtConflictsDialog.dc.html": {
+   "x": 2560,
+   "y": 1720,
+   "w": 960,
+   "h": 720,
+   "page": "system",
+   "title": "Storage maintenance: review synchronization conflicts",
+   "is_interactive": true
+  },
+  "TlsSettings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "settings",
+   "title": "app Settings: categories, Quick add and search",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsPersPage.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "settings",
+   "title": "app Personalization page",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsPersAppearance.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "page": "settings",
+   "title": "Element appearance editor dialog",
+   "is_interactive": true
+  },
+  "TlsPersMotion.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "settings",
+   "title": "Animation and transitions editor",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsPersKeyframes.dc.html": {
+   "x": 0,
+   "y": 1720,
+   "w": 960,
+   "h": 720,
+   "page": "settings",
+   "title": "Advanced keyframe editor dialog",
+   "is_interactive": true
+  },
+  "TlsPersColor.dc.html": {
+   "x": 1040,
+   "y": 1720,
+   "w": 960,
+   "h": 720,
+   "page": "settings",
+   "title": "Colour picker dialog",
+   "is_interactive": true
+  },
+  "TlsHelp.dc.html": {
+   "x": 2080,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "page": "settings",
+   "title": "How it works page",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsDocs.dc.html": {
+   "x": 3600,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "page": "settings",
+   "title": "Documentation reader",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsChangelog.dc.html": {
+   "x": 0,
+   "y": 3440,
+   "w": 1440,
+   "h": 900,
+   "page": "settings",
+   "title": "Changelog",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsLocalTools.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "tools",
+   "title": "Local tools hub",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsConverter.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "tools",
+   "title": "Converter",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsOllama.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "tools",
+   "title": "Local models (Ollama)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsQuicktype.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "tools",
+   "title": "Type generator",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsVdisks.dc.html": {
+   "x": 0,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "page": "tools",
+   "title": "Virtual disks",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsServers.dc.html": {
+   "x": 1520,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "page": "tools",
+   "title": "Server preparation: servers on every target",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsWorldGen.dc.html": {
+   "x": 3040,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "page": "tools",
+   "title": "Server preparation: Java server and world generator",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsBase64.dc.html": {
+   "x": 4560,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "page": "tools",
+   "title": "Base64 toolkit",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsCharts.dc.html": {
+   "x": 0,
+   "y": 3440,
+   "w": 1440,
+   "h": 900,
+   "page": "tools",
+   "title": "Live charts",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsRecord.dc.html": {
+   "x": 1520,
+   "y": 3440,
+   "w": 1440,
+   "h": 900,
+   "page": "tools",
+   "title": "Screen recording",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsSketch.dc.html": {
+   "x": 3040,
+   "y": 3440,
+   "w": 1440,
+   "h": 900,
+   "page": "tools",
+   "title": "Sketch board",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsDimsum.dc.html": {
+   "x": 4560,
+   "y": 3440,
+   "w": 1440,
+   "h": 900,
+   "page": "tools",
+   "title": "Dim sum catalogue",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsPalette.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "page": "shell-overlays",
+   "title": "Command palette (Ctrl+Shift+F)",
+   "is_interactive": true
+  },
+  "TlsNewTab.dc.html": {
+   "x": 1040,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "page": "shell-overlays",
+   "title": "New tab catalog",
+   "is_interactive": true
+  },
+  "TlsLayouts.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "page": "shell-overlays",
+   "title": "Saved workspace layouts dialog",
+   "is_interactive": true
+  },
+  "TlsGroups.dc.html": {
+   "x": 3120,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "page": "shell-overlays",
+   "title": "Tab group manager",
+   "is_interactive": true
+  },
+  "TlsDock.dc.html": {
+   "x": 0,
+   "y": 1540,
+   "w": 1440,
+   "h": 900,
+   "page": "shell-overlays",
+   "title": "Docked workspace and tab strip",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TlsNotify.dc.html": {
+   "x": 1520,
+   "y": 1540,
+   "w": 960,
+   "h": 720,
+   "page": "shell-overlays",
+   "title": "Notifications centre and toasts",
+   "is_interactive": true
+  },
+  "TlsRegex.dc.html": {
+   "x": 2560,
+   "y": 1540,
+   "w": 960,
+   "h": 720,
+   "page": "shell-overlays",
+   "title": "Regular expression builder",
+   "is_interactive": true
+  },
+  "ExtPopup.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 400,
+   "h": 600,
+   "page": "extension",
+   "title": "Browser extension popup: download handoff (Material 3)",
+   "is_interactive": true
+  },
+  "ExtOptHome.dc.html": {
+   "x": 480,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "extension",
+   "title": "Extension workspace app: home (Material 3)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "ExtOptConnection.dc.html": {
+   "x": 2000,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "extension",
+   "title": "Extension workspace app: Connection (Material 3)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "ExtOptPersonal.dc.html": {
+   "x": 3520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "extension",
+   "title": "Extension workspace app: Personalization (Material 3)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "ExtOptStatus.dc.html": {
+   "x": 0,
+   "y": 1720,
+   "w": 1440,
+   "h": 900,
+   "page": "extension",
+   "title": "Extension workspace app: Status (Material 3)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "ExtSiteHome.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "site",
+   "title": "project website: home page, desktop 1440 (Material 3)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "ExtSiteArticle.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "site",
+   "title": "project website: feature article page, desktop 1440 (Material 3)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "ExtSitePhone.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "site",
+   "title": "project website: home page, phone 390 (Material 3)",
+   "is_interactive": true
   }
  },
  "order": [
@@ -134,7 +861,78 @@
   "AltMenuBar.dc.html",
   "Dropdowns.dc.html",
   "TrayMenu.dc.html",
-  "Motion.dc.html"
+  "Motion.dc.html",
+  "DrvHome.dc.html",
+  "DrvOffline.dc.html",
+  "DrvHistory.dc.html",
+  "DrvRecycle.dc.html",
+  "DrvShared.dc.html",
+  "DrvFileDetails.dc.html",
+  "DrvDriveList.dc.html",
+  "DrvCreateWizard.dc.html",
+  "DrvUnlockDialog.dc.html",
+  "DrvShareDialog.dc.html",
+  "DrvAppearance.dc.html",
+  "DrvConfirm.dc.html",
+  "DrvMoments.dc.html",
+  "DrvInstall.dc.html",
+  "DrvOnboarding.dc.html",
+  "DrvCleanMess.dc.html",
+  "PrtHubOverview.dc.html",
+  "PrtBackupStage.dc.html",
+  "PrtSplitStorage.dc.html",
+  "PrtSplitSetup.dc.html",
+  "PrtHubDrivePicker.dc.html",
+  "PrtHubDriveDialog.dc.html",
+  "PrtFileHosting.dc.html",
+  "PrtFileHostDeploy.dc.html",
+  "PrtAccessAuth.dc.html",
+  "PrtAccessLocks.dc.html",
+  "PrtAccessLadder.dc.html",
+  "PrtAccessTickets.dc.html",
+  "PrtDataFolders.dc.html",
+  "PrtUpdates.dc.html",
+  "PrtUpdateSoon.dc.html",
+  "PrtStatusHub.dc.html",
+  "PrtPairBrowser.dc.html",
+  "PrtProtectDialog.dc.html",
+  "PrtConflictsDialog.dc.html",
+  "TlsSettings.dc.html",
+  "TlsPersPage.dc.html",
+  "TlsPersAppearance.dc.html",
+  "TlsPersMotion.dc.html",
+  "TlsPersKeyframes.dc.html",
+  "TlsPersColor.dc.html",
+  "TlsHelp.dc.html",
+  "TlsDocs.dc.html",
+  "TlsChangelog.dc.html",
+  "TlsLocalTools.dc.html",
+  "TlsConverter.dc.html",
+  "TlsOllama.dc.html",
+  "TlsQuicktype.dc.html",
+  "TlsVdisks.dc.html",
+  "TlsServers.dc.html",
+  "TlsWorldGen.dc.html",
+  "TlsBase64.dc.html",
+  "TlsCharts.dc.html",
+  "TlsRecord.dc.html",
+  "TlsSketch.dc.html",
+  "TlsDimsum.dc.html",
+  "TlsPalette.dc.html",
+  "TlsNewTab.dc.html",
+  "TlsLayouts.dc.html",
+  "TlsGroups.dc.html",
+  "TlsDock.dc.html",
+  "TlsNotify.dc.html",
+  "TlsRegex.dc.html",
+  "ExtPopup.dc.html",
+  "ExtOptHome.dc.html",
+  "ExtOptConnection.dc.html",
+  "ExtOptPersonal.dc.html",
+  "ExtOptStatus.dc.html",
+  "ExtSiteHome.dc.html",
+  "ExtSiteArticle.dc.html",
+  "ExtSitePhone.dc.html"
  ],
  "notes": {
   "n_Main": {
@@ -149,7 +947,7 @@
    "x": 1520,
    "y": 960,
    "w": 360,
-   "text": "Shows: the locked drive with a centred unlock card over slow drifting tonal shapes, and the unlock moment.\nTry: Tweak stage locked, unlocking, unlocked; or press Unlock and mount to play it (lock morphs open, progress ring closes, ripple, then three rows reveal in a stagger). Switch Password or Key file, show or hide the password, Lock to go back. Also accent, dark, density, motion.\nStands for: App unlocking a drive and mounting it as E: in Windows File Explorer.\nNot built or verified: no real password check or error state here; key file picker, Unlock existing drive and Create a drive are not wired; timing not checked against real key derivation time.",
+   "text": "Shows: the locked drive with a centred unlock card over slow drifting tonal shapes, and the unlock moment.\nTry: Tweak stage locked, unlocking, unlocked; or press Unlock and mount to play it (lock morphs open, progress ring closes, ripple, then three rows reveal in a stagger). Switch Password or Key file, show or hide the password, Lock to go back. Also accent, dark, density, motion.\nStands for: app unlocking a drive and mounting it as E: in Windows File Explorer.\nNot built or verified: no real password check or error state here; key file picker, Unlock existing drive and Create a drive are not wired; timing not checked against real key derivation time.",
    "fill": "teal",
    "page": "window"
   },
@@ -157,7 +955,7 @@
    "x": 0,
    "y": 1300,
    "w": 360,
-   "text": "Shows: every the app icon name mapped to its Material Symbols Rounded glyph, in six groups, plus a selected-icon panel and a filled-vs-outlined rail sample.\nTry: Tweaks fill (FILL 0 or 1 on every tile), size 20, 24 or 40, accent, dark, density, motion. Click any tile to inspect it; click rail items to see the active item fill.\nStands for: the icon name table the app UI uses.\nNot built or verified: this sheet is not yet checked against the icon map in the code, and a few glyphs (push_pin, restore, expand_less) rely on font alias names that need a screenshot check.",
+   "text": "Shows: every app icon name mapped to its Material Symbols Rounded glyph, in six groups, plus a selected-icon panel and a filled-vs-outlined rail sample.\nTry: Tweaks fill (FILL 0 or 1 on every tile), size 20, 24 or 40, accent, dark, density, motion. Click any tile to inspect it; click rail items to see the active item fill.\nStands for: the icon name table the app UI uses.\nNot built or verified: this sheet is not yet checked against the icon map in the code, and a few glyphs (push_pin, restore, expand_less) rely on font alias names that need a screenshot check.",
    "fill": "orange",
    "page": "icons"
   },
@@ -189,7 +987,7 @@
    "x": 0,
    "y": 820,
    "w": 360,
-   "text": "Shows: pressing Alt reveals a slim menu bar under the titlebar: File, Edit, View, Drive, Tools, Help with underlined access keys. File menu with shortcuts; View menu with quick toggles.\nTry: Tweak open none, file or view; click the menu titles; in View flip Details panel, Density and Theme and watch the window change; Hide or Show menu bar replays the slide-in. Tweaks accent, dark, density, motion.\nStands for: the new the app Alt menu bar.\nNot built or verified: real Alt and letter keys are not bound here (no global key handlers on a canvas); Edit, Drive, Tools and Help menus are not drawn.",
+   "text": "Shows: pressing Alt reveals a slim menu bar under the titlebar: File, Edit, View, Drive, Tools, Help with underlined access keys. File menu with shortcuts; View menu with quick toggles.\nTry: Tweak open none, file or view; click the menu titles; in View flip Details panel, Density and Theme and watch the window change; Hide or Show menu bar replays the slide-in. Tweaks accent, dark, density, motion.\nStands for: the new app Alt menu bar.\nNot built or verified: real Alt and letter keys are not bound here (no global key handlers on a canvas); Edit, Drive, Tools and Help menus are not drawn.",
    "fill": "orange",
    "page": "menus"
   },
@@ -205,7 +1003,7 @@
    "x": 2720,
    "y": 700,
    "w": 360,
-   "text": "Shows: the tray popup redesigned as a Material 3 card anchored to the taskbar corner, rising on a spring.\nTry: toggle the three quick chips (shape morphs from round to squarer when on), Lock drive (status and badge change, Open drive in Explorer greys out), Back up now (ring then check), click the tray icon or Replay. Tweaks accent, dark, density, motion.\nStands for: replacing the Windows native tray menu of the app with an app-drawn card.\nNot built or verified: a custom tray window is not in the code; Windows positioning, focus loss closing and multi-monitor placement are not checked.",
+   "text": "Shows: the tray popup redesigned as a Material 3 card anchored to the taskbar corner, rising on a spring.\nTry: toggle the three quick chips (shape morphs from round to squarer when on), Lock drive (status and badge change, Open drive in Explorer greys out), Back up now (ring then check), click the tray icon or Replay. Tweaks accent, dark, density, motion.\nStands for: replacing the Windows native tray menu of app with an app-drawn card.\nNot built or verified: a custom tray window is not in the code; Windows positioning, focus loss closing and multi-monitor placement are not checked.",
    "fill": "orange",
    "page": "menus"
   },
@@ -213,14 +1011,14 @@
    "x": 0,
    "y": 1140,
    "w": 360,
-   "text": "Shows: eight motion tiles with live looping previews and labelled durations and easing: menu pop, row stagger, view enter, unlock moment, success burst, error shake, progress shimmer, nav indicator stretch.\nTry: Tweak motion off to still everything (each tile rests on its end state and still reads), speed 0.5x, 1x or 2x (durations and labels change), plus accent, dark, density.\nStands for: the motion rules every the app surface should follow.\nNot built or verified: these timings are proposals, not measured in the app; reduced-motion handling in the real code is not checked.",
+   "text": "Shows: eight motion tiles with live looping previews and labelled durations and easing: menu pop, row stagger, view enter, unlock moment, success burst, error shake, progress shimmer, nav indicator stretch.\nTry: Tweak motion off to still everything (each tile rests on its end state and still reads), speed 0.5x, 1x or 2x (durations and labels change), plus accent, dark, density.\nStands for: the motion rules every app surface should follow.\nNot built or verified: these timings are proposals, not measured in the app; reduced-motion handling in the real code is not checked.",
    "fill": "teal",
    "page": "motion"
   },
   "t_window": {
    "x": 0,
    "y": -300,
-   "text": "App window",
+   "text": "app window",
    "kind": "title1",
    "maxW": 2960,
    "page": "window"
@@ -256,6 +1054,654 @@
    "kind": "title1",
    "maxW": 1440,
    "page": "motion"
+  },
+  "n_DrvHome": {
+   "x": 0,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: Home as a Material 3 status board: New menu (Docker Hub drive, drive on this PC, open from Docker Hub, unlock existing), Back up drives, Open history; drive cards with storage ring, state chip, Open/Unlock and the Open folder split button; Recent activity (When/Event/Detail); Needs attention with Fix; Docker Hub backup wave; Status; Quick start. Try: stage ready / backing-up / loading / no-drives, open the New menu, press Back up drives. Stands for: features/home-dashboard. Not built or verified: the design is not implemented; the art is placeholder shapes.",
+   "fill": "orange",
+   "page": "drive"
+  },
+  "n_DrvOffline": {
+   "x": 1520,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: pinned files with search plus pattern builder, Select all shown / Invert / Clear selection / Export selected / Remove offline copy, a per-row remove button, and a details panel with filled encrypted parts. Try: stage ready / removing / empty / locked, type a pattern, tick rows. Stands for: Available offline (offline-board.css, page intro). Not built or verified.",
+   "fill": "teal",
+   "page": "drive"
+  },
+  "n_DrvHistory": {
+   "x": 3040,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: Save version now, Version timeline (First/Latest, Selected), Show history retention (Forever / Last 30 / Last 90 / Custom days) with Apply, Search and filters, Select all visible / Restore selected, rows with Restore as new version, and a version details panel. Try: stage ready / restoring / empty / locked, click timeline dots. Stands for: living-vault history-board and timeline. Not built or verified.",
+   "fill": "orange",
+   "page": "drive"
+  },
+  "n_DrvRecycle": {
+   "x": 4560,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: a 'Deleted files wait here' banner with Size held and Oldest, Search the Recycle Bin, Select all visible / Restore selected / Empty Recycle Bin, per-row Restore, a deleted-entry details panel, and the 'asks twice' footnote. Try: stage ready / emptying (rows fly out) / empty / locked. Stands for: recycle-board.css and the app.js recycle actions. Not built or verified.",
+   "fill": "teal",
+   "page": "drive"
+  },
+  "n_DrvShared": {
+   "x": 0,
+   "y": 2680,
+   "w": 360,
+   "text": "Shows: Shared files with Refresh, Revoke all, Receive a shared file…; tabs Shared files / Share a file / Receive; entries with Active/Revoked and Passphrase chips, Copy command, Revoke, Remove from list. Try: stage ready / revoking (snackbar) / empty / memory-only / revoke-unconfirmed (a error), switch tabs. Stands for: features/share list. Not built or verified.",
+   "fill": "orange",
+   "page": "drive"
+  },
+  "n_DrvFileDetails": {
+   "x": 1520,
+   "y": 2680,
+   "w": 360,
+   "text": "Shows: Files list (On this PC / Online only), file header, Versions / Activity tabs, From and Through date (UTC), Regular expression, Activity type, Select visible / Clear / Preview / compare / Export selected / Restore selected, Version label and Save label, the Newest chip, a compare preview, and Load more activity. Try: stage versions / activity / compare / no-file, pick files. Stands for: features/file-details. Not built or verified.",
+   "fill": "teal",
+   "page": "drive"
+  },
+  "n_DrvDriveList": {
+   "x": 3040,
+   "y": 2680,
+   "w": 360,
+   "text": "Shows: the navigation tree (New drive, Home, Drives with add, the drive's encrypted storage/cache/parts folders, This drive, Protect, Workspace); the drive table (Name/State/Drive letter/Folder); the Open a drive folder menu; a Details panel (Icon and banner…, three open-folder buttons, Remove from list with its rule, facts); the locked hero with an iris. Try: stage ready / folder-menu / locked / empty, click rows. Stands for: shell drive-list.js, drive-folders.js, navigation.js. Not built or verified.",
+   "fill": "orange",
+   "page": "drive"
+  },
+  "t_drive": {
+   "x": 0,
+   "y": -300,
+   "text": "Drive pages",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "drive"
+  },
+  "n_DrvCreateWizard": {
+   "x": 0,
+   "y": 780,
+   "w": 360,
+   "text": "Shows: the five-step wizard with step chips, a progress bar and Step n of 5. Where: place, transport, storage and cache folders. Backup: Cheap LFS on GitHub releases. Details: drive letter picker, Drive name, part size and unit. Unlock: Password or Key file. Review: a summary, then Create & mount. Try: stage where…review, plus error (a error shake); Next/Back work. Stands for: shell/create-wizard.js. Not built or verified.",
+   "fill": "orange",
+   "page": "drive-dialogs"
+  },
+  "n_DrvUnlockDialog": {
+   "x": 1040,
+   "y": 780,
+   "w": 360,
+   "text": "Shows: the vault dialog in unlock mode: transport, storage and cache folders with Browse, Drive letter, Unlock with Password/Key file, Show, Choose/Generate key file, the privacy note, Cancel / Unlock & mount. Try: stage password / key-file / unlocking / wrong-password (a error shake). Stands for: app.js vault-dialog. Not built or verified.",
+   "fill": "teal",
+   "page": "drive-dialogs"
+  },
+  "n_DrvShareDialog": {
+   "x": 2080,
+   "y": 780,
+   "w": 360,
+   "text": "Shows: share options (signed in, sign-in needed, passphrase plus mismatch), the five sharing phases, the shared result with its warning, the command and three copy buttons, Receive paste, Ready to save / Saved, and a tampered-file error. Try: all nine stages; tabs, the passphrase switch and Copy command react. Stands for: features/share/dialog.js. Not built or verified.",
+   "fill": "orange",
+   "page": "drive-dialogs"
+  },
+  "n_DrvAppearance": {
+   "x": 3120,
+   "y": 780,
+   "w": 360,
+   "text": "Shows: the hero banner and icon, the 'These images are public' warning, the acknowledgement checkbox that gates Choose icon… / Choose banner…, Remove, and the Saved / error notices. Try: stage consent / ready / saved / error, tick the checkbox. Stands for: features/drive-appearance/dialog.js. Not built or verified.",
+   "fill": "teal",
+   "page": "drive-dialogs"
+  },
+  "n_DrvConfirm": {
+   "x": 0,
+   "y": 2320,
+   "w": 360,
+   "text": "Shows: the Material 3 confirm (Export a decrypted copy? / copies?) and the two-key destructive confirm for Delete selected files and Empty the Recycle Bin, with Affected, two keys, the progress slider, Emergency exit and Execute, then Operation completed. Try: stage export / export-many / delete / empty-bin / done; turn both keys and slide to the end. Stands for: material-dialog.html and workflow-confirm. Not built or verified.",
+   "fill": "orange",
+   "page": "drive-dialogs"
+  },
+  "t_drive-dialogs": {
+   "x": 0,
+   "y": -300,
+   "text": "Drive dialogs",
+   "kind": "title1",
+   "maxW": 4080,
+   "page": "drive-dialogs"
+  },
+  "n_DrvMoments": {
+   "x": 0,
+   "y": 780,
+   "w": 360,
+   "text": "Shows: create (rings plus parts snapping into a drive), backup (parts rising to the cloud, Backed up), delete (file drops into the bin, Moved to the Recycle Bin), and the alarm alertdialog (Sync failed with What is safe / Next step / When, Open Split storage, Dismiss). Try: the stage enum and Replay moment. Stands for: features/moments. Not built or verified.",
+   "fill": "orange",
+   "page": "moments"
+  },
+  "n_DrvInstall": {
+   "x": 1040,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: a full-window result with burst and confetti and an auto-close countdown on success; a red error alarm on failure with What / Where / Exit code / Duration / Failing command, masked Last output, Copy details, Retry or Check for updates again / Open Updates, Dismiss; and the full-window setting switch. Try: stage installed / update-installed / failed / update-failed. Stands for: features/installation. Not built or verified.",
+   "fill": "teal",
+   "page": "moments"
+  },
+  "n_DrvOnboarding": {
+   "x": 2560,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the six-step guide (Welcome, Look and language, Requirements, Your drive, Browser, Finish) with step statuses, progress, Back / Skip this step / Next, Skip setup, Save and close, the keyboard hint, real action results (language and theme, Check now / Install WinFsp, create or unlock a drive, pairing code), and a summary. Try: stage per step; Next, Back, Skip and Check now work. Stands for: features/onboarding. Not built or verified.",
+   "fill": "orange",
+   "page": "moments"
+  },
+  "n_DrvCleanMess": {
+   "x": 4080,
+   "y": 780,
+   "w": 360,
+   "text": "Shows: the 'Did you clean the mess yet?' toast with the full reason, Cleaned / Remind me in 3 hours / Turn off, the snoozed and turned-off follow-ups (Turn on again), and the Clean-up reminder settings card (switch, 3/6/12/24 hours, Reset reminder, Saved.). Try: stage reminder / snoozed / turned-off / settings. Stands for: features/clean-mess-reminder. Not built or verified.",
+   "fill": "teal",
+   "page": "moments"
+  },
+  "t_moments": {
+   "x": 0,
+   "y": -300,
+   "text": "Moments, onboarding and reminders",
+   "kind": "title1",
+   "maxW": 5040,
+   "page": "moments"
+  },
+  "n_PrtHubOverview": {
+   "x": 0,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the Docker Hub backup page with toolbar, public-repository notice, tag-limit warning, pinned backing-up strip, filter chips with live counts, name search with regex switch and invalid-pattern error, sort, one row per drive expanding to its actions and per-drive backup switch, Advanced tiles. Try: chips, regex search, expand a row, flip a drive's switch, Back up all now, Stop. Stands for: storage-maintenance/hub-overview. Not built or verified.",
+   "fill": "orange",
+   "page": "protect"
+  },
+  "n_PrtBackupStage": {
+   "x": 1520,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the backup stage panel with its drawn road scene (empty road, parts travelling, sealed tick, broken road), phase list, part count, percent, estimate, plus empty reasons (signed out, notice, off, nothing yet, unreadable), waiting and loading. Try: the stage strip, the empty-reason segments, Cancel, Back up again. Stands for: storage-maintenance/backup-stage. Not built or verified.",
+   "fill": "teal",
+   "page": "protect"
+  },
+  "n_PrtSplitStorage": {
+   "x": 3040,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: Locations with share bar, connection state and Use this location switches; add folder, Docker Hub and Cheap LFS; copies stepper with 1-copy warning; rules; Safety backup with turn-off confirmation; plan preview; job progress, held error with Retry or Bring everything back; Mirrors. Try: toggle locations (bar regrows), copies, Safety backup off, Apply split. Stands for: features/split-storage panel. Not built or verified.",
+   "fill": "orange",
+   "page": "protect"
+  },
+  "n_PrtSplitSetup": {
+   "x": 4560,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the setup view with the GitHub account card (signed out, one-time code, signed in, error), Cheap LFS settings locked until sign-in, Real-time sync, and plan preview rows with icon tiles. Try: Sign in with GitHub, Copy code, Cancel sign-in, Real-time sync. Stands for: split-setup-view and github-sign-in-panel. Not built or verified.",
+   "fill": "teal",
+   "page": "protect"
+  },
+  "n_PrtHubDrivePicker": {
+   "x": 0,
+   "y": 2500,
+   "w": 360,
+   "text": "Shows: the repository picker step with step bar, signed-in line, search, filter chips (All, Has drives, Empty, Public, Private), scan progress, repository rows expanding to drive cards with Open latest snapshot, New repository row, scan summary and unreachable error. Try: chips, search, expand a repository, Refresh. Stands for: docker-hub-drive/picker. Not built or verified.",
+   "fill": "orange",
+   "page": "protect"
+  },
+  "n_PrtHubDriveDialog": {
+   "x": 1040,
+   "y": 2500,
+   "w": 360,
+   "text": "Shows: Create a drive (Where, details with public-repository warning, five-task creating list, created, failed but kept error) and Open a drive from Docker Hub (restore phases, stats and progress, mounted), with a What you are making preview. Try: storage-place radios, Next, Create drive, Retry. Stands for: docker-hub-drive/dialog. Not built or verified.",
+   "fill": "teal",
+   "page": "protect"
+  },
+  "n_PrtFileHosting": {
+   "x": 2080,
+   "y": 2680,
+   "w": 360,
+   "text": "Shows: the empty server scene, an instance card with health chip (Healthy, Checking, Not answering), LAN and public addresses, Check health, Start, Restart, Update, Logs, Stop and Remove, a logs drawer, and download links with state badges, Copy, QR and End now. Try: Check health, Restart, Logs, Copy, End now. Stands for: features/file-hosting page. Not built or verified.",
+   "fill": "orange",
+   "page": "protect"
+  },
+  "n_PrtFileHostDeploy": {
+   "x": 3600,
+   "y": 2500,
+   "w": 360,
+   "text": "Shows: the four-step setup (Where to host with SSH fields, Port and cache, Public address tunnel choices with named-tunnel fields, Deploy), six deploy phases, deployed result, start-failed error with recovery note, and Create a download link with expiry, limits, options and QR. Try: host and tunnel radios, Next, Deploy, Create link. Stands for: file-hosting/dialog. Not built or verified.",
+   "fill": "teal",
+   "page": "protect"
+  },
+  "n_PrtAccessAuth": {
+   "x": 0,
+   "y": 4400,
+   "w": 360,
+   "text": "Shows: the convenience-lock disclaimer, Local profile (locked or unlocked), What a profile protects, authenticator list with live codes and countdown ring, selection and export tools, Check clock alignment, and the register form with the reveal or hide QR. Try: Log out or Unlock, Add authenticator, Reveal registration QR. Stands for: features/access authenticator. Not built or verified.",
+   "fill": "orange",
+   "page": "protect"
+  },
+  "n_PrtAccessLocks": {
+   "x": 1520,
+   "y": 4400,
+   "w": 360,
+   "text": "Shows: element lock list with policy and session, unlock panel with PIN dots and keypad, mismatch error with Try the waiting ladder, unlock animation and Lock again, remove-lock super-confirmation (two keys, slider, Emergency exit), and the Lock an element form. Try: keypad, Unlock, Remove lock, Lock an element. Stands for: access/locks and index. Not built or verified.",
+   "fill": "teal",
+   "page": "protect"
+  },
+  "n_PrtAccessLadder": {
+   "x": 3040,
+   "y": 4400,
+   "w": 360,
+   "text": "Shows: the unlock ladder Dish, Sums, Moles, Clock with wait timer and three-per-hour budget; Choose the dumpling, ten sums, the mole grid with score and round timer, clock ring, won (wait over, credentials still required) and missed. Try: pick a dish, Submit answers, hit moles, Try the next challenge. Stands for: access/locks waiting ladder. Not built or verified.",
+   "fill": "orange",
+   "page": "protect"
+  },
+  "n_PrtAccessTickets": {
+   "x": 4560,
+   "y": 4400,
+   "w": 360,
+   "text": "Shows: local-only Support Tickets (create, search, select, export, remove, three-stage ticket bars with Advance, open data folder, limit 100), plus Access history locked or unlocked with filters, entries, label, restore, compare-two, export, retention and prune. Try: Advance local ticket, the Access history tab, select two entries. Stands for: access tickets and history-view. Not built or verified.",
+   "fill": "teal",
+   "page": "protect"
+  },
+  "t_protect": {
+   "x": 0,
+   "y": -300,
+   "text": "Protect and storage",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "protect"
+  },
+  "n_PrtDataFolders": {
+   "x": 0,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: Profile folder (current, default, new; Choose folder, Reset, Move or Copy or Start fresh), Restart needed with Quit now or Cancel, folder move progress with files hopping between folders, unfinished-change error, Old folder removal, Save folder and History status. Try: Choose folder, Apply, Quit now. Stands for: features/data-folders. Not built or verified.",
+   "fill": "orange",
+   "page": "system"
+  },
+  "n_PrtUpdates": {
+   "x": 1520,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: up to date, checking, available, downloading, staged, installing, error and unavailable states, unsigned warning, Restart to install, This installation facts, and release notes. Try: Check for updates, Download update (auto-advances to staged), Restart to install. Stands for: features/updates. Not built or verified.",
+   "fill": "teal",
+   "page": "system"
+  },
+  "n_PrtUpdateSoon": {
+   "x": 3040,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the coming build with Started, Running for and Estimate, segmented stage progress, a stage list (waiting, running, done, failed, skipped), What it will contain, and stalled, failed, replaced, offline and rate-limited messages. Try: Console or Logs tabs, Follow output, pick a stage. Stands for: features/update-coming-soon. Not built: the console and logs panel is a proposed addition the source lacks. Not verified.",
+   "fill": "orange",
+   "page": "system"
+  },
+  "n_PrtStatusHub": {
+   "x": 4560,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the Status page states (configured with last accepted update, reading, unavailable, read error) with ripple, spin and shake motion, and Refresh status. Try: Refresh status. Stands for: features/status. Not built or verified.",
+   "fill": "teal",
+   "page": "system"
+  },
+  "n_PrtPairBrowser": {
+   "x": 0,
+   "y": 2680,
+   "w": 360,
+   "text": "Shows: hidden, shown (grouped code, Valid for countdown bar, QR), expired and unavailable states, Show or Hide pairing code, and the three-step how-it-works. Try: Show pairing code (counts down to expired), Hide pairing code. Stands for: features/browser-pairing. Not built or verified.",
+   "fill": "orange",
+   "page": "system"
+  },
+  "n_PrtProtectDialog": {
+   "x": 1520,
+   "y": 2500,
+   "w": 360,
+   "text": "Shows: the shared protect dialog look (round icon tile that squares on hover, tabs, rising entry cards, state badges, drawn empty scene, phase list) through Shared files, Share a file progress and result, and Receive and saved. Try: tabs, Revoke or Revoke all, Copy command, Save into the drive. Stands for: storage-maintenance/protect-dialog-look with share/dialog. Not built or verified.",
+   "fill": "teal",
+   "page": "system"
+  },
+  "n_PrtConflictsDialog": {
+   "x": 2560,
+   "y": 2500,
+   "w": 360,
+   "text": "Shows: the related conflicts dialog with conflict list, Current file against Preserved change details, Choose a resolution, Apply, settling and resolved messages, empty, loading and read error. Try: pick a conflict, pick a resolution, Apply selected resolution, Refresh. Stands for: storage-maintenance/registry-conflicts. Not built: the resolution choices are placeholders for the native ones. Not verified.",
+   "fill": "orange",
+   "page": "system"
+  },
+  "t_system": {
+   "x": 0,
+   "y": -300,
+   "text": "System: folders, updates, status, pairing",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "system"
+  },
+  "n_TlsSettings": {
+   "x": 0,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: Settings with its category list (Startup & unlocking, Encrypted storage, Appearance & language, Transfer responsiveness, A little personality, Sound effects, Your vocabulary, Folders, Backup, Updates), links to the Personalization and Local access pages, the Quick add panel (Voices, Storage locations, Data folders with Open and Add) and the rows of the chosen category.\nTry: click categories, flip switches (a Saved. chip pops), drag sliders, open Quick add forms, type in Search settings. Tweaks: stage ready|search|saved|error.\nStands for: index.html view-settings plus features/settings-layout in Material 3.\nNot built or verified: a design board only; real saving, retention fields and the update check are not wired.",
+   "fill": "orange",
+   "page": "settings"
+  },
+  "n_TlsPersPage": {
+   "x": 1520,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: Personalization sections (Colour and density, Type, Name and logo, School mode, Language and voice, Narrator, Attention, Schedules), accent presets, type preview, logo block and a live preview card.\nTry: switch sections, pick accent swatches (corner morph), drag the size and weight sliders. Tweaks: stage ready|edited|error (error banner).\nStands for: features/personalization index and section heads.\nNot built or verified: accent swatches here do not retheme the board; voices and schedules are not wired.",
+   "fill": "teal",
+   "page": "settings"
+  },
+  "n_TlsPersAppearance": {
+   "x": 3040,
+   "y": 780,
+   "w": 360,
+   "text": "Shows: the Element appearance editor: 11 authoring sections, state previews (Rest to Disabled), Compare all states, Show before and after, property sliders with property locks, the Layer organization list, and the preset, export, import, reset and apply footer.\nTry: drag the Edges and elevation sliders and watch the button morph, pick states, hide or lock layers, Undo, Apply. Tweaks: stage editing|compare|saved|error.\nStands for: personalization appearance.js and appearance-copy.\nNot built or verified: masks, raster, mesh warp and history pages are listed but not drawn in depth.",
+   "fill": "orange",
+   "page": "settings"
+  },
+  "n_TlsPersMotion": {
+   "x": 4080,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: All animations, Speed, Dramatic moments, the full-window results switch, motion profiles, Element kinds and the selected kind's preview, easing and duration.\nTry: pick kinds, change easing (the curve redraws), Preview, toggle Enabled, drag duration. Tweaks: stage ready|edited|off (still preview message).\nStands for: personalization motion-editor and motion-profiles.\nNot built or verified: profile save, import and export are not wired.",
+   "fill": "teal",
+   "page": "settings"
+  },
+  "n_TlsPersKeyframes": {
+   "x": 0,
+   "y": 2500,
+   "w": 360,
+   "text": "Shows: Animation and Transition tabs, transport controls (play button morphs), Loop preview, zoom and snapping, a track timeline with ruler, keyframe diamonds and playhead, mute and solo per track, a keyframe inspector, Timing and easing fields, schedules and JSON export.\nTry: Play or Pause (the playhead runs), click keyframes, mute or solo tracks. Tweaks: stage paused|playing|error (cycle error).\nStands for: motion-editor, motion-keyframe-inspector and motion-schedules.\nNot built or verified: dragging keyframes and markers is not drawn.",
+   "fill": "orange",
+   "page": "settings"
+  },
+  "n_TlsPersColor": {
+   "x": 1040,
+   "y": 2500,
+   "w": 360,
+   "text": "Shows: colour preview, Color entry with an inline error, the 7 colour spaces, hue spectrum, saturation, brightness and alpha, a live contrast ratio, swatch grid, colour search, custom names, animated rainbow and Pick screen color.\nTry: drag the hue, type an invalid HEX, switch colour space, pick swatches, Pick screen color, Apply. Tweaks: stage draft|invalid|sampling|applied.\nStands for: personalization color-picker.\nNot built or verified: Lab, LCH and OK strings are samples; the real screen sampler is not wired.",
+   "fill": "teal",
+   "page": "settings"
+  },
+  "n_TlsHelp": {
+   "x": 2080,
+   "y": 2680,
+   "w": 360,
+   "text": "Shows: One drive. Encrypted underneath., the three steps, the Export copy note, Open the setup guide, the Price card (free, GPLv3, no advertising, no telemetry, when it goes online) and WinFsp attribution.\nTry: click steps (they lift and recolour), Open the setup guide. Tweaks: stage ready|guide.\nStands for: index.html view-help.\nNot built or verified: the guide and website links are not wired.",
+   "fill": "orange",
+   "page": "settings"
+  },
+  "n_TlsDocs": {
+   "x": 3600,
+   "y": 2680,
+   "w": 360,
+   "text": "Shows: collapsible Search and filters and Statistics, the article list, an article with Export article, a table, an external-link mark, and the Status strip with Refresh status.\nTry: search with a pattern, pick articles, Refresh status. Tweaks: stage ready|loading|empty|status-error.\nStands for: features/documentation.\nNot built or verified: the Markdown renderer and bundled catalog are not real.",
+   "fill": "teal",
+   "page": "settings"
+  },
+  "n_TlsChangelog": {
+   "x": 0,
+   "y": 4400,
+   "w": 360,
+   "text": "Shows: From date and To date, Category filter, Export filtered changes, and a dated timeline of entries.\nTry: change category, Export. Tweaks: stage ready|exported.\nStands for: documentation/changelog.js.\nNot built or verified: entries are sample copy, not CHANGELOG.md.",
+   "fill": "orange",
+   "page": "settings"
+  },
+  "t_settings": {
+   "x": 0,
+   "y": -300,
+   "text": "Settings, Personalization and Help",
+   "kind": "title1",
+   "maxW": 5520,
+   "page": "settings"
+  },
+  "n_TlsLocalTools": {
+   "x": 0,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: all 14 tools grouped by task (Convert and create, Text and data, Share and connect, Care for this PC, Just for fun) with shape badges, a Pinned group, Group by Task or Name, search, pins and Open in a new tab.\nTry: pin or unpin (star spins, toast), switch Group by, search. Tweaks: none beyond the shared ones.\nStands for: features/local-tools and local-tools-catalog.\nNot built or verified: opening tools does not navigate.",
+   "fill": "orange",
+   "page": "tools"
+  },
+  "n_TlsConverter": {
+   "x": 1520,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: Source files, Formats and Options tabs, the drop zone, 12 operations, all conversion options, and a queue and result history with progress.\nTry: switch tabs, pick a format, Choose output and convert. Tweaks: stage empty|ready|running|done|error.\nStands for: features/converter.\nNot built or verified: no real conversion or pickers.",
+   "fill": "teal",
+   "page": "tools"
+  },
+  "n_TlsOllama": {
+   "x": 3040,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: connection pill; Home, Model Store, Pull cart, Local chat, Profiles and Help tabs; filters (installed state, capability, hardware fit, sort); selected model panel with Add to pull cart, Chat, Copy and Delete; install progress.\nTry: switch tabs, pick models, add to the cart (badge pops), Review and start pulls. Tweaks: stage not-installed|installing|ready|pulling.\nStands for: features/ollama.\nNot built or verified: no runtime, downloads or chat.",
+   "fill": "orange",
+   "page": "tools"
+  },
+  "n_TlsQuicktype": {
+   "x": 4560,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: JSON samples or JSON Schema, sample tabs, JSON source, comments option, Top-level type name, filtered Target language list, 8 Inference switches, Generated code with Copy and Save as file.\nTry: pick languages (TypeScript, Go and Python show real output), Copy, Add sample. Tweaks: stage ready|empty|invalid|loading|unavailable.\nStands for: features/quicktype.\nNot built or verified: code is sample output, not quicktype.",
+   "fill": "teal",
+   "page": "tools"
+  },
+  "n_TlsVdisks": {
+   "x": 0,
+   "y": 2680,
+   "w": 360,
+   "text": "Shows: attached disks table with Detach and a confirm dialog, Attach or inspect, Resize, Compact (5 modes), Convert and Create a new virtual disk, the details panel, and routes.\nTry: select rows, Detach (alertdialog), switch actions, run Compact. Tweaks: stage ready|checking|empty|working|done|error.\nStands for: features/virtual-disks.\nNot built or verified: no Storage or Hyper-V calls.",
+   "fill": "orange",
+   "page": "tools"
+  },
+  "n_TlsServers": {
+   "x": 1520,
+   "y": 2680,
+   "w": 360,
+   "text": "Shows: Create a server (4 targets, flavor and version, port validation, memory, container mode, SSH fields), server chips, the status card with Start, Stop and Restart, and the Overview, Logs, Settings, Plugins and mods, Integrity, License and Build tabs.\nTry: pick SSH targets, type a bad port, Start (status pulses), Accept server license. Tweaks: stage ready|checking|empty|running|crashed (error).\nStands for: features/server-manager.\nNot built or verified: no Java, process or Modrinth calls.",
+   "fill": "teal",
+   "page": "tools"
+  },
+  "n_TlsWorldGen": {
+   "x": 3040,
+   "y": 2680,
+   "w": 360,
+   "text": "Shows: Prepare a local Java server (versions, source identity, SHA-256, Java runtime) and the Minecraft world generator (area map, width and depth, seed, preset, biome, sea level, features, game rules, 8-phase progress).\nTry: drag width and depth (area resizes), pick versions, Generate (chunks pop in). Tweaks: stage idle|generating|done|error.\nStands for: server-manager world-generator-panel and the preparation panel.\nNot built or verified: no downloads or generation.",
+   "fill": "orange",
+   "page": "tools"
+  },
+  "n_TlsBase64": {
+   "x": 4560,
+   "y": 2680,
+   "w": 360,
+   "text": "Shows: Encode and Decode, live Input and Output, Hex view, Paste, Copy, Save, Clear, Undo and Redo, file drop with SHA-256 round trip, Options (variant, padding, strict, encoding, data: URL) and size-only history.\nTry: type text (real Base64), flip direction (arrow turns), Hex view, padding. Tweaks: stage ready|binary|file.\nStands for: features/base64-tools.\nNot built or verified: file conversion is mock.",
+   "fill": "teal",
+   "page": "tools"
+  },
+  "n_TlsCharts": {
+   "x": 0,
+   "y": 4400,
+   "w": 360,
+   "text": "Shows: Drive used space ring, Operation progress live line, Transfer history bars, Pause charts and Resume charts.\nTry: watch the line tick each second, Pause. Tweaks: stage live|idle|locked.\nStands for: features/live-charts.\nNot built or verified: the data is generated, not real drive metrics.",
+   "fill": "orange",
+   "page": "tools"
+  },
+  "n_TlsRecord": {
+   "x": 1520,
+   "y": 4400,
+   "w": 360,
+   "text": "Shows: screen and window sources, Refresh sources, Include microphone, the consent checkbox, Start recording with a REC timer, Stop and save, the saved result.\nTry: tick consent, Start (timer runs, source pulses), Stop. Tweaks: stage ready|recording|saved|no-sources|error.\nStands for: features/screen-recording.\nNot built or verified: no capture.",
+   "fill": "teal",
+   "page": "tools"
+  },
+  "n_TlsSketch": {
+   "x": 3040,
+   "y": 4400,
+   "w": 360,
+   "text": "Shows: 8 drawing tools, a canvas with strokes and shapes drawn in, colour, stroke width, fill, PNG scale, Export SVG and PNG, Save PNG to the drive, and the Clear confirm.\nTry: pick tools (shape morph), colours, width; Clear then Undo. Tweaks: stage drawing|empty|too-large|locked.\nStands for: features/drawing.\nNot built or verified: freehand drawing on the canvas is not live.",
+   "fill": "orange",
+   "page": "tools"
+  },
+  "n_TlsDimsum": {
+   "x": 4560,
+   "y": 4400,
+   "w": 360,
+   "text": "Shows: catalogue load and refresh, search, category chips, Show my list, the dish list, a hero, ingredients, allergens and dietary notes, Add to my list.\nTry: pick dishes, filter, add to my list. Tweaks: stage ready|not-loaded|loading|stale|no-illustration.\nStands for: features/dimsum.\nNot built or verified: illustrations are text placeholders; no GitHub fetch.",
+   "fill": "teal",
+   "page": "tools"
+  },
+  "t_tools": {
+   "x": 0,
+   "y": -300,
+   "text": "Local tools",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "tools"
+  },
+  "n_TlsPalette": {
+   "x": 0,
+   "y": 780,
+   "w": 360,
+   "text": "Shows: search with the pattern builder, grouped results (Settings, Commands, Pages) with live switches, segmented controls and a Change size slider inside results, Show in page and shortcut on the active row, and a key hint footer.\nTry: type to filter, hover rows, flip settings in place, open pattern tokens. Tweaks: stage browse|search|empty.\nStands for: src/shared/surface/command-palette.js.\nNot built or verified: no teleport to page.",
+   "fill": "orange",
+   "page": "shell-overlays"
+  },
+  "n_TlsNewTab": {
+   "x": 1040,
+   "y": 780,
+   "w": 360,
+   "text": "Shows: search every page, tool and setting; Pages, Tools, Settings pages and options, Menu options and tab actions; Opened chips; Open every tab.\nTry: open items, Open every tab (cards pop). Tweaks: stage browse|all-open.\nStands for: new-tab-catalog.js.\nNot built or verified: the strip does not change.",
+   "fill": "teal",
+   "page": "shell-overlays"
+  },
+  "n_TlsLayouts": {
+   "x": 2080,
+   "y": 780,
+   "w": 360,
+   "text": "Shows: Layout name, Save layout, saved layouts with mini layout drawings, Restore and Remove, and limit and empty messages.\nTry: save (new row pops), remove, restore, save with an empty name. Tweaks: stage ready|empty|full.\nStands for: workspace-layouts-dialog.js.\nNot built or verified: restoring does not move tabs.",
+   "fill": "orange",
+   "page": "shell-overlays"
+  },
+  "n_TlsGroups": {
+   "x": 3120,
+   "y": 780,
+   "w": 360,
+   "text": "Shows: Search tab groups, New group name, Create group, editable group names, Collapse group, Remove group (keep tabs), and member tab chips.\nTry: create, collapse, remove, search. Tweaks: stage ready|empty.\nStands for: group-manager.js.\nNot built or verified: no real tab moves.",
+   "fill": "teal",
+   "page": "shell-overlays"
+  },
+  "n_TlsDock": {
+   "x": 0,
+   "y": 2500,
+   "w": 360,
+   "text": "Shows: two docked groups with tab strips (pinned and locked marks, close on active, hover or focus), focus ring, the group actions menu with all Alt+Shift shortcuts, maximise and restore, and the Open tabs and Layouts sheet (search, New tab, save, restore, Undo, Reset layout).\nTry: switch and close tabs, open the group menu, maximise, open the sheet. Tweaks: stage split|single|maximised|open-tabs|layouts.\nStands for: features/shell dock-workspace.js and dock-dialogs.js.\nNot built or verified: drag to split or float is not drawn.",
+   "fill": "orange",
+   "page": "shell-overlays"
+  },
+  "n_TlsNotify": {
+   "x": 1520,
+   "y": 2320,
+   "w": 360,
+   "text": "Shows: the notifications drawer with search, filters (All, Unread only, Information, Success, Warning, Errors), selection tools, mark read and dismiss, sound, export, Mark all read; stacked toasts with an action.\nTry: filter, select and dismiss, send sample toasts. Tweaks: stage inbox|toasts|empty.\nStands for: notification-center.js.\nNot built or verified: no sound or export.",
+   "fill": "teal",
+   "page": "shell-overlays"
+  },
+  "n_TlsRegex": {
+   "x": 2560,
+   "y": 2320,
+   "w": 360,
+   "text": "Shows: expression editor with 7 flags, validity line, flavor, and the Create, Test, Replace, Split, Grep, Debug, Analyze, Flavor, Generate code and Library sections, with live highlighting and a match list.\nTry: edit the expression (real JS matching), toggle flags, insert tokens, change the replacement. Tweaks: stage valid|invalid (error shake)|no-match|risky.\nStands for: regex-workbench.js and regex/ui tabs.\nNot built or verified: the worker time limit and other flavors are described, not run.",
+   "fill": "orange",
+   "page": "shell-overlays"
+  },
+  "t_shell-overlays": {
+   "x": 0,
+   "y": -300,
+   "text": "Shell overlays and docked workspace",
+   "kind": "title1",
+   "maxW": 4080,
+   "page": "shell-overlays"
+  },
+  "n_ExtPopup": {
+   "x": 0,
+   "y": 660,
+   "w": 360,
+   "text": "Shows: the 400×600 browser-extension popup. It has a pairing chip, the browser connection card with Pair browser and Disconnect, a 10-button section launcher, the Next download steps and disclosure, Find instructions search with the pattern builder, the language buttons and Open workspace. Try: switch stage between unpaired, busy and paired. Click Pair browser: busy shows a 35-second approval ring, then it lands on paired with a burst. Click Disconnect, confirm in the sheet, and it goes back to unpaired. Type a pattern in Find instructions to filter the steps. Stands for: popup.html, popup.js and popup.css. Not built or verified: the disconnect sheet stands in for the real super-confirm dialog, and the per-control info icons are not drawn.",
+   "fill": "orange",
+   "page": "extension"
+  },
+  "n_ExtOptHome": {
+   "x": 480,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the options page home with 11 section tiles (Alt+1 to Alt+9 hints), the workspace guidance search and Commands (Ctrl+K). Try: stage ready, locked or commands. The locked stage is the 'Notes is locked' notice, with Notes and Models showing as locked. The commands stage is the full Commands dialog with a pattern filter. Stands for: options.html home view, commandList() and the locked note in options.js. Not built or verified: which tabs are locked is sample data.",
+   "fill": "teal",
+   "page": "extension"
+  },
+  "n_ExtOptConnection": {
+   "x": 2000,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the Connection section. It has the link status card with the desktop handoff, Pairing code (type or Scan code / Stop scanning), Pair browser, Disconnect and Refresh observations, Protection observations, External editor, Authenticator, and Local file conversion with Source, Formats, Review and Jobs tabs. Try: stages unpaired, scanning, paired and reconnecting (reconnecting is the error style). Type an invalid code and press Pair to see the field shake with the real rule text; a valid 8-character code goes through to paired. Stands for: panel-connection, pairingTexts() and converter.js. Not built or verified: the conversion tab panels are reduced to one action each, the 42% handoff progress is sample data, and so is the Ready conversion line.",
+   "fill": "orange",
+   "page": "extension"
+  },
+  "n_ExtOptPersonal": {
+   "x": 3520,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: every Personalization group. That is language and theme, message playfulness with resets, the emoji switch, Preview message and Reset browser settings, name, accent and opacity, logo, attention modes, narration, scheduled changes, personal wording, sound effects with quiet hours, recent changes and about these settings. Try: stage ready, save-failed (header notice) or confirm-reset. In the Confirm reset dialog, Execute stays disabled until both switches are on and the slider is at 100, then a snackbar confirms the reset. Every slider and switch works. Stands for: panel-personalization and confirm-dialog. Not built or verified: the recent-changes entries, the voice names and the 'About these settings' line are sample text.",
+   "fill": "teal",
+   "page": "extension"
+  },
+  "n_ExtOptStatus": {
+   "x": 0,
+   "y": 2680,
+   "w": 360,
+   "text": "Shows: version and provenance, Price, Desktop (lock state, version, update, Refresh desktop status), School mode, Release code name with Check releases, Locks with per-tab Lock and Unlock, the Unlock level ladder, and Feature coverage with search and a status filter. Try: stage not-read, refreshing, refreshed or error (error). Refresh desktop status runs into refreshed, which enables the lock and school controls. Request next step fills the ladder. Filter the coverage list. Stands for: panel-status plus the locks and ladder sections. Not built or verified: the coverage ids and the release result line are sample data.",
+   "fill": "orange",
+   "page": "extension"
+  },
+  "t_extension": {
+   "x": 0,
+   "y": -300,
+   "text": "Browser extension",
+   "kind": "title1",
+   "maxW": 4960,
+   "page": "extension"
+  },
+  "n_ExtSiteHome": {
+   "x": 0,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the full public home page. That is the header with Explore and website preferences, the hero, the interactive architecture (Write, Read, Offline, Startup, Resplit with example availability), the three steps, offline, security rows, the interface captures strip, the searchable documentation accordion, the FAQ, release status with the download left disabled, and the footer. Try: stage ready, explore-menu or preferences (the Website preferences drawer). Click the mode buttons and availability options to change the diagram and its real explainer text. Stands for: docs/site/index.html and explainer.js. Not built or verified: the capture frames are placeholders, not screenshots; the board keeps the shared Material 3 palette instead of the site's own indigo palette in DESIGN.md.",
+   "fill": "orange",
+   "page": "site"
+  },
+  "n_ExtSiteArticle": {
+   "x": 1520,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the articlePage() template using the Offline access guide. It has the reading progress bar, breadcrumbs, title and meta with the 繁體中文 link, a sticky On this page list, the body sections, the 'See what you can read offline' example with Storage and Offline cache selects over 8 parts, What to read next, and Source and verification details. Try: stage reading, offline-example or details-open. Change the selects; storage unreachable plus an incomplete cache gives the error shake. Stands for: modern-pages.mjs articlePage and diagram('offline'). Not built or verified: reading times are made up, the SHA line is a placeholder, and two of the four explanation texts are mine (the two unreachable cases are real).",
+   "fill": "teal",
+   "page": "site"
+  },
+  "n_ExtSitePhone": {
+   "x": 3040,
+   "y": 904,
+   "w": 360,
+   "text": "Shows: the home page at 390px. It has the compact header with a Menu button, the stacked hero and actions, the concept stack, workflow modes with explanation, steps, offline, security, the docs list and FAQ, a release card with the download left disabled, and the footer. Try: stage ready or menu-open (a sheet with On this page and Explore links). Mode buttons change the explanation. Stands for: the site's responsive layout under 600px. Not built or verified: the captures strip is left out on phone, and the accordions are drawn closed.",
+   "fill": "orange",
+   "page": "site"
+  },
+  "t_site": {
+   "x": 0,
+   "y": -300,
+   "text": "project website site",
+   "kind": "title1",
+   "maxW": 3430,
+   "page": "site"
   }
  },
  "designSystems": []

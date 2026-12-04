@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drive appearance dialog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.b:disabled{opacity:.38;cursor:default}.b:disabled::after{opacity:0}
+.bf,.bt,.bo,.bx{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;flex:none}
+.bf{border:0;background:var(--p);color:var(--onp)}.bt{border:0;background:var(--secc);color:var(--onsecc)}.bo{border:1px solid var(--ol);background:none;color:var(--p)}.bx{border:0;background:none;color:var(--p);padding:0 12px}
+.bf .msr,.bt .msr,.bo .msr,.bx .msr{font-size:18px;margin-left:-4px}
+.bi{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv);flex:none}
+.ch{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--ov);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;box-sizing:border-box;background:none}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@keyframes tick{from{transform:scale(0)}60%{transform:scale(1.25)}}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:960px;height:720px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<div aria-hidden="true" style="position:absolute;inset:0;display:flex;gap:8px;padding:12px;box-sizing:border-box;opacity:.6">
+<div style="width:180px;display:flex;flex-direction:column;gap:8px;padding-top:8px"><span style="height:44px;width:130px;border-radius:14px;background:var(--pc)"></span><span style="height:28px;border-radius:14px;background:var(--secc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;width:120px;border-radius:14px;background:var(--sc)"></span></div>
+<div style="flex:1;border-radius:24px;background:var(--scl);padding:24px;display:flex;flex-direction:column;gap:10px"><span style="height:28px;width:220px;border-radius:8px;background:var(--schh)"></span><span style="height:14px;width:320px;border-radius:7px;background:var(--sch)"></span><span style="height:48px;border-radius:12px;background:var(--sc);margin-top:14px"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span></div>
+</div>
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,.5);animation:fade 250ms both"></div>
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}"><div style="position:absolute;inset:0;display:grid;place-items:center;padding:20px">
+<section role="dialog" aria-modal="true" aria-labelledby="dt" style="width:600px;max-height:680px;box-sizing:border-box;overflow:auto;border-radius:28px;background:var(--sch);--fb:var(--sch);box-shadow:0 24px 64px var(--shc);padding:24px;display:flex;flex-direction:column;gap:{{gap}};{{dlgAnim}}">
+<div aria-hidden="true" style="position:relative;height:{{heroH}};margin:-24px -24px 0;border-radius:28px 28px 0 0;overflow:hidden;background:{{heroBg}};transition:background .5s"><sc-if value="{{hasBanner}}" hint-placeholder-val="{{false}}"><span style="position:absolute;left:-40px;top:-60px;width:260px;height:260px;border-radius:50%;background:var(--pc);animation:pop 600ms cubic-bezier(.34,1.56,.64,1) both"></span><span style="position:absolute;right:40px;top:30px;width:160px;height:160px;border-radius:44px;transform:rotate(20deg);background:var(--p);opacity:.5;animation:pop 600ms 120ms cubic-bezier(.34,1.56,.64,1) both"></span></sc-if>
+<span style="position:absolute;left:24px;bottom:16px;width:72px;height:72px;border-radius:22px;display:grid;place-items:center;background:var(--secc);color:var(--onsecc);font-size:32px;font-weight:600;box-shadow:0 4px 12px var(--shc);animation:pop 500ms 200ms cubic-bezier(.34,1.56,.64,1) both">{{iconText}}</span>
+<button class="b bi" aria-label="Close" style="position:absolute;right:12px;top:12px;background:var(--sch)"><span class="msr">close</span></button></div>
+<h2 id="dt" style="margin:4px 0 0;font-size:22px;font-weight:400">Personal vault: icon and banner</h2>
+<div role="note" style="display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:var(--errc);color:var(--onerrc)"><span class="msr">public</span><p style="margin:0;font-size:13px"><b>These images are public.</b> They are uploaded unencrypted with this drive's backups to your public Docker Hub repository, so the drive can show them before it is unlocked. Anyone can see them. Don't use photos of people or anything private. Your files stay encrypted.</p></div>
+<label style="display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer"><input type="checkbox" id="appearance-ack" checked="{{ack}}" onChange="{{toggleAck}}" style="width:20px;height:20px"><span>I understand the icon and banner are public</span></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><sc-for list="{{cards}}" as="c" hint-placeholder-count="2"><div style="{{c.st}}"><b>{{c.t}}</b><span style="font-size:13px;color:var(--onv)">{{c.h}}</span><div style="display:flex;gap:8px;margin-top:auto"><button class="b bt" disabled="{{locked}}"><span class="msr">image</span>{{c.ch}}</button><button class="b bx" disabled="{{c.noRm}}">Remove</button></div></div></sc-for></div>
+<sc-if value="{{ok}}" hint-placeholder-val="{{false}}"><p role="status" style="margin:0;display:flex;gap:8px;align-items:center;color:var(--p);animation:up 350ms cubic-bezier(.05,.7,.1,1) both"><span class="msr f" style="animation:tick 400ms cubic-bezier(.34,1.56,.64,1) both">check_circle</span>Saved. The next backup publishes it.</p></sc-if>
+<sc-if value="{{err}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:0;display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:16px;background:var(--errc);color:var(--onerrc);animation:up 300ms cubic-bezier(.05,.7,.1,1) both"><span class="msr">error</span>{{errText}}</p></sc-if>
+<footer style="display:flex;justify-content:flex-end"><button class="b bf">Done</button></footer>
+</section></div></sc-if>
+<button class="b bo" onClick="{{replay}}" style="position:absolute;left:20px;bottom:20px;background:var(--bg);z-index:4"><span class="msr">replay</span>Replay opening</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["consent","ready","saved","error"],"default":"consent","section":"Board"},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={mode:null,open:true,ack:null};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){return this.state.mode||this.props.stage||def;}
+go(m){return ()=>{clearTimeout(this.tm);this.setState({mode:m});};}
+componentDidUpdate(pp){if(pp.stage!==this.props.stage&&this.state.mode){clearTimeout(this.tm);this.setState({mode:null});}}
+componentWillUnmount(){clearTimeout(this.tm);}
+dlg(t,s,shake){return {...t,open:s.open!==false,gap:t.compact?'12px':'16px',dlgAnim:shake?'animation:dlg 450ms cubic-bezier(.05,.7,.1,1) both,shake 500ms 450ms both':'animation:dlg 450ms cubic-bezier(.05,.7,.1,1) both',
+replay:()=>{clearTimeout(this.tm);this.setState({open:false});this.tm=setTimeout(()=>this.setState({open:true}),80);},
+pwType:s.show?'text':'password',show:String(!!s.show),showLabel:s.show?'Hide':'Show',toggleShow:()=>this.setState({show:!s.show})};}
+renderVals(){
+const t=this.th(),s=this.state,m=this.stg('consent'),ack=s.ack??(m!=='consent'),img=m==='saved';
+return {...this.dlg(t,s,m==='error'),ack,toggleAck:()=>this.setState({ack:!ack}),locked:!ack,hasBanner:img,heroBg:img?'var(--secc)':'var(--sc)',heroH:t.compact?'110px':'150px',iconText:img?'P':'P',
+cards:[['Icon','Square PNG, JPEG or WebP, up to 512 KB. Shown beside the drive name.','Choose icon…'],['Banner','Wide image, 3:1 works best, up to 1 MB. Shown behind the drive in lists.','Choose banner…']].map(([tt,h,ch],k)=>({t:tt,h,ch,noRm:!img,st:'display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:20px;background:var(--sc);min-height:150px;box-sizing:border-box;transition:opacity .3s;opacity:'+(ack?1:.6)+';animation:up 400ms '+(200+k*80)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+ok:img,err:m==='error',errText:'That image could not be used.'};
+}
+}
+</script>
+</body>
+</html>

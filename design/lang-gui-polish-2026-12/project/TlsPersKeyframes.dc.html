@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Advanced keyframe editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.12)}}@keyframes grow{from{transform:scaleY(0)}}@keyframes draw{from{stroke-dashoffset:600}}
+.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}
+.fb,.tb,.ob,.xb{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.fb{border:0;background:var(--p);color:var(--onp)}.tb{border:0;background:var(--secc);color:var(--onsecc)}.ob{border:1px solid var(--ol);background:none;color:var(--p)}.xb{border:0;background:none;color:var(--p);padding:0 12px}.fb:hover{box-shadow:0 1px 3px var(--shc)}.fb:disabled,.tb:disabled,.ob:disabled{opacity:.38;cursor:default}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:inline-grid;place-items:center;flex:none;color:var(--onv)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ov);border-radius:8px;background:none;font-size:13px;font-weight:500;color:var(--on)}.chip[aria-pressed=true]{background:var(--secc);color:var(--onsecc);border-color:transparent}
+.tf{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--onv);min-width:0}.tf input,.tf select,.tf textarea{box-sizing:border-box;min-height:44px;border:1px solid var(--ol);border-radius:12px;background:none;padding:0 14px;font-size:14px;font-weight:400;color:var(--on);transition:border-color .2s,box-shadow .2s}.tf textarea{padding:10px 14px;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:13px}.tf select{background:var(--sc)}.tf :is(input,select,textarea):focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+.h1{margin:0;font-size:24px;font-weight:500;line-height:32px;font-variation-settings:'wdth' 110}.h2{margin:0;font-size:16px;font-weight:600;line-height:22px}.sub{margin:2px 0 0;color:var(--onv);font-size:13px}.lab{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.02em}
+.tab{height:40px;padding:0 16px;border:0;border-radius:20px;background:none;color:var(--onv);font-weight:500;display:inline-flex;align-items:center;gap:8px}.tab[aria-selected=true]{background:var(--secc);color:var(--onsecc)}
+.bg p{display:flex;align-items:center;gap:14px;height:46px;margin:0;padding:0 12px;color:var(--onv)}
+
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:960px;height:720px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px"><div aria-hidden="true" style="position:absolute;inset:24px;display:flex;gap:12px;opacity:.6"><div style="width:72px;display:flex;flex-direction:column;gap:18px;align-items:center;padding-top:12px;color:var(--onv)"><span class="msr">hard_drive</span><span class="msr">offline_pin</span><span class="msr">history</span><span class="msr">construction</span><span class="msr">settings</span></div><div class="bg" style="flex:1;border-radius:24px;background:var(--scl);padding:16px"><p><span class="msr">movie</span><span style="flex:1">Holiday 2026.mp4</span>812 MB</p><p><span class="msr">picture_as_pdf</span><span style="flex:1">Tax return.pdf</span>2.4 MB</p><p><span class="msr">folder</span><span style="flex:1">Recipes</span>146 MB</p><p><span class="msr">folder_zip</span><span style="flex:1">Wedding album.zip</span>1.6 GB</p><p><span class="msr">draft</span><span style="flex:1">Notes.md</span>12 KB</p><p><span class="msr">table_chart</span><span style="flex:1">Budget.xlsx</span>88 KB</p><p><span class="msr">image</span><span style="flex:1">Passport scan.png</span>3.1 MB</p><p><span class="msr">folder</span><span style="flex:1">Invoices</span>52 MB</p><p><span class="msr">description</span><span style="flex:1">Lease.docx</span>640 KB</p><p><span class="msr">movie</span><span style="flex:1">Graduation.mp4</span>1.1 GB</p></div></div><div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,.42);animation:fade 300ms both"></div><sc-if value="{{shown}}" hint-placeholder-val="{{true}}"><div role="dialog" aria-modal="true" aria-labelledby="kft" style="position:absolute;left:28px;top:24px;right:28px;bottom:72px;display:flex;flex-direction:column;border-radius:28px;background:var(--sc);box-shadow:0 18px 48px var(--shc);overflow:hidden;animation:dlg 420ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:8px;padding:12px 12px 6px 20px;flex-wrap:wrap">
+<h2 id="kft" class="h2" style="flex:1">Advanced keyframe editor · Unlock and lock</h2>
+<div role="tablist" aria-label="Animation tracks and transition rules" style="display:flex;gap:4px"><button class="b tab" role="tab" aria-selected="{{tA}}" onClick="{{pickA}}">Animation</button><button class="b tab" role="tab" aria-selected="{{tT}}" onClick="{{pickT}}">Transition</button></div>
+<button class="b ib" aria-label="Close"><span class="msr">close</span></button></div>
+<div role="toolbar" aria-label="Timeline and playback" style="display:flex;align-items:center;gap:2px;padding:0 14px 8px;flex-wrap:wrap">
+<button class="b ib" aria-label="Previous frame"><span class="msr">skip_previous</span></button>
+<button class="b" aria-label="{{playL}}" onClick="{{togPlay}}" style="width:48px;height:48px;border:0;border-radius:{{playR}};background:var(--p);color:var(--onp);display:grid;place-items:center;transition:border-radius .35s cubic-bezier(.34,1.56,.64,1)"><span class="msr f" style="font-size:26px">{{playI}}</span></button>
+<button class="b ib" aria-label="Next frame"><span class="msr">skip_next</span></button><button class="b ib" aria-label="Stop" onClick="{{stop}}"><span class="msr">stop</span></button><button class="b ib" aria-label="Restart"><span class="msr">replay</span></button><button class="b ib" aria-label="Reverse"><span class="msr">swap_horiz</span></button>
+<button class="b chip" aria-pressed="{{loop}}" onClick="{{togLoop}}" style="margin-left:6px"><span class="msr" style="font-size:18px">repeat</span>Loop preview</button>
+<span style="font-variant-numeric:tabular-nums;margin-left:10px;font-weight:500">{{tc}}</span><span style="flex:1"></span>
+<label class="tf" style="flex-direction:row;align-items:center;gap:6px">Preview playback speed<select style="min-height:36px"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option></select></label>
+<label class="tf" style="flex-direction:row;align-items:center;gap:6px">Timeline zoom<input type="range" min="1" max="8" value="3" style="width:80px;border:0;padding:0;min-height:0"></label>
+<button class="b chip" aria-pressed="true">Timeline snapping</button></div>
+<div style="flex:1;min-height:0;display:flex;gap:8px;padding:0 12px">
+<section aria-label="Tracks" style="flex:1;min-width:0;display:flex;flex-direction:column;border-radius:20px;background:var(--bg);overflow:hidden">
+<div style="display:grid;grid-template-columns:190px 1fr;height:30px;align-items:end;font-size:11px;color:var(--onv);border-bottom:1px solid var(--ov)"><span style="padding:0 12px 6px">Track</span><div aria-label="Time ruler" style="position:relative;height:100%"><sc-for list="{{ticks}}" as="x" hint-placeholder-count="6"><span style="{{x.st}}">{{x.l}}</span></sc-for></div></div>
+<div style="flex:1;position:relative;overflow:hidden">
+<sc-for list="{{tracks}}" as="tr" hint-placeholder-count="4"><div style="{{tr.st}}"><span style="display:flex;align-items:center;gap:4px;padding:0 6px 0 12px;min-width:0"><span style="flex:1;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{tr.n}}</span><button class="b ib" aria-label="Muted" aria-pressed="{{tr.mu}}" onClick="{{tr.tm}}" style="width:28px;height:28px"><span class="msr" style="font-size:16px">{{tr.mi}}</span></button><button class="b ib" aria-label="Solo" aria-pressed="{{tr.so}}" onClick="{{tr.ts}}" style="width:28px;height:28px;{{tr.sst}}"><span style="font-size:11px;font-weight:700">S</span></button></span>
+<span style="position:relative;height:100%;{{tr.bar}}"><sc-for list="{{tr.keys}}" as="k" hint-placeholder-count="3"><button aria-label="Select keyframe {{k.o}}" onClick="{{k.pick}}" style="{{k.st}}"></button></sc-for></span></div></sc-for>
+<span aria-label="Playhead" style="{{head}}"><span style="position:absolute;top:-2px;left:-6px;width:14px;height:14px;border-radius:4px;background:var(--p)"></span></span>
+<sc-if value="{{isErr}}" hint-placeholder-val="{{false}}"><div role="alert" style="position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--errc);color:var(--onerrc);animation:shake 420ms cubic-bezier(.2,0,0,1) both"><span class="msr">error</span><span style="flex:1">Motion sequence contains a cycle. "Glow" waits for "Lift", which waits for "Glow".</span><button class="b xb" style="color:inherit">Reset track</button></div></sc-if>
+</div>
+<div style="display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--ov);flex-wrap:wrap"><button class="b xb"><span class="msr">add</span>Add animation track</button><button class="b xb"><span class="msr">bookmark_add</span>Add timeline marker</button><button class="b xb">Duplicate track</button><button class="b xb">Copy keyframes</button><button class="b xb">Paste keyframes</button><button class="b xb">Sort keyframes</button></div>
+</section>
+<section aria-label="Keyframes and timing" style="width:250px;flex:none;display:flex;flex-direction:column;gap:8px;overflow:hidden">
+<span class="lab">Keyframes</span>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="tf">Keyframe offset<input value="{{kfo}}"></label><label class="tf">Absolute keyframe time<input value="{{kft}}"></label></div>
+<label class="tf">Keyframe value<input value="{{kfv}}"></label>
+<label class="tf">Segment easing<select><option>Emphasized decelerate</option><option>Linear easing stops</option><option>Steps</option><option>Spring</option></select></label>
+<div style="display:flex;align-items:center;gap:8px"><span style="flex:1">Hold segment</span><button class="sw" role="switch" aria-checked="{{hold}}" aria-label="Hold segment" onClick="{{togHold}}"><span class="tr"><span class="th"></span></span></button></div>
+<span class="lab" style="margin-top:4px">Timing and easing</span>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="tf">Duration<input value="420 ms"></label><label class="tf">Start delay<input value="0 ms"></label><label class="tf">Repeat count<input value="{{rep}}"></label><label class="tf">Playback rate<input value="1"></label><label class="tf">Direction<select><option>Normal</option><option>Reverse</option><option>Alternate</option></select></label><label class="tf">Fill<select><option>Both</option><option>Forwards</option><option>None</option></select></label></div>
+<p class="sub">Total active time: {{total}}</p>
+</section></div>
+<div style="display:flex;align-items:center;gap:8px;padding:10px 16px 12px 20px;flex-wrap:wrap"><button class="b xb">Local motion schedules</button><button class="b xb">Export motion JSON</button><button class="b xb">Import motion JSON</button><span style="flex:1"></span><button class="b ob">Reset motion</button><button class="b fb">Save motion preset</button></div>
+</div></sc-if><button class="b" onClick="{{replay}}" style="position:absolute;left:24px;bottom:20px;height:40px;padding:0 16px 0 12px;border:1px solid var(--ol);border-radius:20px;background:var(--bg);display:flex;align-items:center;gap:8px;font-weight:500;color:var(--p);z-index:9"><span class="msr">replay</span>Replay opening</button></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["paused","playing","error"],"default":"paused","section":"Board"},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={shown:true,tt:false,play:false,t:0,loop:true,tr:0,kf:1,hold:false,mu:{},so:-1};}
+componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(){const p=this.props.stage??"paused";return (this.state.ov&&this.state.ovFrom===p)?this.state.ov:p;}
+go(v){this.setState({ov:v,ovFrom:this.props.stage??"paused"});}
+rp(){clearTimeout(this.tm);this.setState({shown:false});this.tm=setTimeout(()=>this.setState({shown:true}),80);}
+togPlay(){if(this.state.play){clearInterval(this.iv);this.setState({play:false});}else{clearInterval(this.iv);this.setState({play:true});this.iv=setInterval(()=>{let t=this.state.t+20;if(t>900){t=this.state.loop?0:900;if(!this.state.loop){clearInterval(this.iv);this.setState({t,play:false});return;}}this.setState({t});},40);}}
+renderVals(){
+const t=this.th(),s=this.state,c=t.compact,st=this.stg(),dl=(i,b=80,g=40)=>'animation:row 320ms '+(b+i*g)+'ms cubic-bezier(.05,.7,.1,1) both';
+
+const playing=s.play||st==='playing',ph=st==='playing'&&!s.play&&s.t===0?360:s.t,W=100/900;
+const T=[['Lift: transform',[[0,'translateY(12px)'],[420,'none']],1],['Fade: opacity',[[0,'0'],[300,'1']],0],['Glow: box-shadow',[[120,'0 0 0'],[520,'0 0 24px'],[900,'0 0 0']],0],['Icon: rotate',[[200,'-45deg'],[620,'0deg']],0]];
+const kf=T[s.tr][1][Math.min(s.kf,T[s.tr][1].length-1)];
+
+return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),tA:!s.tt,tT:s.tt,pickA:()=>this.setState({tt:false}),pickT:()=>this.setState({tt:true}),
+playL:playing?'Pause':'Play',playI:playing?'pause':'play_arrow',playR:playing?'16px':'24px',togPlay:()=>this.togPlay(),stop:()=>{clearInterval(this.iv);this.setState({play:false,t:0});},
+loop:s.loop,togLoop:()=>this.setState({loop:!s.loop}),tc:(ph/1000).toFixed(2)+' s / 0.90 s',
+ticks:[0,150,300,450,600,750,900].map(v=>({l:v+'',st:'position:absolute;left:'+(v*W)+'%;bottom:6px;transform:translateX(-50%)'})),
+tracks:T.map(([n,keys,sel],i)=>{const mu=!!s.mu[i],so=s.so===i;return {n,mu,so,mi:mu?'volume_off':'volume_up',tm:()=>this.setState({mu:{...s.mu,[i]:!mu}}),ts:()=>this.setState({so:so?-1:i}),sst:so?'background:var(--secc);color:var(--onsecc)':'',
+st:'display:grid;grid-template-columns:190px 1fr;height:52px;align-items:center;border-bottom:1px solid var(--ov);'+(i===s.tr?'background:color-mix(in srgb,var(--p) 8%,transparent);':'')+(mu||(s.so>=0&&!so)?'opacity:.45;':'')+dl(i,120,60),
+bar:'background:linear-gradient(var(--secc),var(--secc)) no-repeat '+(keys[0][0]*W)+'% 50%/'+((keys[keys.length-1][0]-keys[0][0])*W)+'% 8px',
+keys:keys.map(([o,v],k)=>{const on=i===s.tr&&k===s.kf;return {o,pick:()=>this.setState({tr:i,kf:k}),st:'position:absolute;top:50%;left:'+(o*W)+'%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid var(--p);border-radius:3px;transform:rotate(45deg) scale('+(on?1.3:1)+');background:'+(on?'var(--p)':'var(--sc)')+';cursor:pointer;padding:0;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s;animation:pop 300ms '+(200+k*60)+'ms cubic-bezier(.34,1.56,.64,1) both'};})};}),
+head:'position:absolute;top:0;bottom:0;left:calc(190px + (100% - 190px) * '+(ph/900).toFixed(3)+');width:2px;background:var(--p);transition:left 40ms linear',
+kfo:(kf[0]/900).toFixed(2),kft:kf[0]+' ms',kfv:kf[1],hold:s.hold,togHold:()=>this.setState({hold:!s.hold}),rep:s.loop?'Infinite':'1',total:s.loop?'Infinite':'900 ms',isErr:st==='error'};
+}
+}
+</script>
+</body>
+</html>

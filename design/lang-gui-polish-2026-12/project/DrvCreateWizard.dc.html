@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create a drive wizard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.b:disabled{opacity:.38;cursor:default}.b:disabled::after{opacity:0}
+.bf,.bt,.bo,.bx{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;flex:none}
+.bf{border:0;background:var(--p);color:var(--onp)}.bt{border:0;background:var(--secc);color:var(--onsecc)}.bo{border:1px solid var(--ol);background:none;color:var(--p)}.bx{border:0;background:none;color:var(--p);padding:0 12px}
+.bf .msr,.bt .msr,.bo .msr,.bx .msr{font-size:18px;margin-left:-4px}
+.bi{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv);flex:none}
+.lb{font-size:12px;font-weight:500;color:var(--onv);margin:0}
+.ch{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--ov);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;box-sizing:border-box;background:none}
+.tf{position:relative;display:block}.tf>span{position:absolute;left:12px;top:-8px;padding:0 4px;font-size:12px;line-height:16px;background:var(--fb,var(--sc));color:var(--onv);transition:color .2s}
+.tf input,.tf select,.tf textarea{width:100%;min-height:52px;box-sizing:border-box;border:1px solid var(--ol);border-radius:12px;background:none;padding:0 16px;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.tf textarea{padding:14px 16px;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.tf:hover input,.tf:hover select,.tf:hover textarea{border-color:var(--on)}.tf input:focus,.tf select:focus,.tf textarea:focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}.tf:focus-within>span{color:var(--p)}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@keyframes slide{from{opacity:0;transform:translateX(32px)}}@keyframes tick{from{transform:scale(0)}60%{transform:scale(1.25)}}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:960px;height:720px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<div aria-hidden="true" style="position:absolute;inset:0;display:flex;gap:8px;padding:12px;box-sizing:border-box;opacity:.6">
+<div style="width:180px;display:flex;flex-direction:column;gap:8px;padding-top:8px"><span style="height:44px;width:130px;border-radius:14px;background:var(--pc)"></span><span style="height:28px;border-radius:14px;background:var(--secc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;width:120px;border-radius:14px;background:var(--sc)"></span></div>
+<div style="flex:1;border-radius:24px;background:var(--scl);padding:24px;display:flex;flex-direction:column;gap:10px"><span style="height:28px;width:220px;border-radius:8px;background:var(--schh)"></span><span style="height:14px;width:320px;border-radius:7px;background:var(--sch)"></span><span style="height:48px;border-radius:12px;background:var(--sc);margin-top:14px"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span></div>
+</div>
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,.5);animation:fade 250ms both"></div>
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}"><div style="position:absolute;inset:0;display:grid;place-items:center;padding:20px">
+<section role="dialog" aria-modal="true" aria-labelledby="dt" style="width:720px;max-height:680px;box-sizing:border-box;overflow:auto;border-radius:28px;background:var(--sch);--fb:var(--sch);box-shadow:0 24px 64px var(--shc);padding:24px;display:flex;flex-direction:column;gap:{{gap}};{{dlgAnim}}">
+<header style="display:flex;align-items:center;gap:14px"><span style="width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--pc);color:var(--onpc);animation:pop 450ms 150ms cubic-bezier(.34,1.56,.64,1) both"><span class="msr f" style="font-size:26px">add_circle</span></span><h2 id="dt" style="margin:0;flex:1;font-size:24px;font-weight:400;line-height:32px">Create a drive</h2><button class="b bi" aria-label="Close dialog"><span class="msr">close</span></button></header>
+<ol aria-label="Create a drive" style="list-style:none;margin:0;padding:0;display:flex;gap:6px"><sc-for list="{{chips}}" as="c" hint-placeholder-count="5"><li aria-current="{{c.cur}}" style="flex:1;display:flex;align-items:center;gap:8px;min-width:0"><span style="{{c.dot}}"><sc-if value="{{c.done}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:18px;animation:tick 350ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if><sc-if value="{{c.todo}}" hint-placeholder-val="{{true}}">{{c.n}}</sc-if></span><span style="font-size:13px;font-weight:{{c.w}};white-space:nowrap">{{c.l}}</span></li></sc-for></ol>
+<div role="progressbar" aria-label="Create a drive" aria-valuenow="{{pct}}" aria-valuemin="0" aria-valuemax="100" style="height:4px;border-radius:2px;background:var(--schh);overflow:hidden"><span style="display:block;height:100%;width:{{pct}}%;border-radius:2px;background:var(--p);transition:width .5s cubic-bezier(.2,0,0,1)"></span></div>
+<div style="{{paneSt}}"><h3 style="margin:0;font-size:18px;font-weight:500">{{stepTitle}}</h3><p style="margin:-8px 0 0;color:var(--onv)">{{stepHint}}</p>
+<sc-if value="{{onWhere}}" hint-placeholder-val="{{true}}"><div style="display:flex;flex-direction:column;gap:6px"><p class="lb">Where to keep it</p><div class="seg" role="group" aria-label="Where to keep it"><sc-for list="{{places}}" as="o" hint-placeholder-count="2"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:18px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{o.label}}</button></sc-for></div></div>
+<label class="tf"><span>Encrypted storage transport</span><select><option>Local or cloud folder</option><option>Private GitHub repository</option></select></label>
+<div><div style="display:flex;gap:8px;align-items:center"><label class="tf" style="flex:1"><span>Encrypted storage folder</span><input value="D:\Encrypted\Personal"></label><button class="b bo"><span class="msr">folder_open</span>Browse</button></div><p class="lb" style="font-weight:400;margin:4px 16px 0">A local folder, or a folder managed by your cloud app.</p></div>
+<div><div style="display:flex;gap:8px;align-items:center"><label class="tf" style="flex:1"><span>Encrypted cache folder</span><input value="C:\Users\me\AppData\Local\MFE\Cache"></label><button class="b bo"><span class="msr">folder_open</span>Browse</button></div><p class="lb" style="font-weight:400;margin:4px 16px 0">Offline parts stay encrypted here. This is not a decrypted folder.</p></div></sc-if>
+<sc-if value="{{onBackup}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:var(--sc)"><span class="msr" style="color:var(--p)">cloud_sync</span><span style="flex:1;font-weight:500">Back up with Cheap LFS (GitHub releases)</span><button class="sw" role="switch" aria-checked="{{lfs}}" aria-label="Back up with Cheap LFS (GitHub releases)" onClick="{{toggleLfs}}"><span class="tr"><span class="th"></span></span></button></div>
+<sc-if value="{{lfsOn}}" hint-placeholder-val="{{false}}"><label class="tf" style="animation:up 300ms cubic-bezier(.05,.7,.1,1) both"><span>GitHub repository (owner/name)</span><input value="me/personal-vault-parts"></label></sc-if>
+<p style="margin:0;color:var(--onv);font-size:13px">Encrypted parts are uploaded to GitHub release files, up to 1.5 GB each, using the GitHub account signed in on this computer. Only ciphertext leaves the drive.</p></sc-if>
+<sc-if value="{{onDetails}}" hint-placeholder-val="{{false}}"><div style="display:flex;gap:12px;flex-wrap:wrap"><div style="flex:1 1 200px"><label class="tf"><span>Drive letter</span><input value="{{letter}}" placeholder="M:" aria-label="Choose an available drive letter"></label><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><sc-for list="{{letters}}" as="lt" hint-placeholder-count="5"><button class="b ch" aria-pressed="{{lt.on}}" onClick="{{lt.pick}}" style="{{lt.st}}">{{lt.l}}</button></sc-for></div><p class="lb" style="font-weight:400;margin-top:6px">Choose an available letter, or type one manually, such as M or M:.</p></div>
+<div style="flex:1 1 220px"><label class="tf"><span>Drive name</span><input value="Personal vault" maxlength="32"></label><p class="lb" style="font-weight:400;margin:4px 16px 0;display:flex;justify-content:space-between"><span>Shown in File Explorer.</span><span>14 / 32</span></p></div></div>
+<div style="display:flex;gap:8px;align-items:center"><label class="tf" style="width:220px"><span>Maximum encrypted part size</span><input type="number" value="80"></label><div class="seg" role="group" aria-label="Creation part size unit" style="width:200px"><sc-for list="{{units}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<p class="lb" style="font-weight:400">Default: 80 MiB. Limit: 1 KiB to 90,000,000 physical bytes, including encryption overhead.</p></sc-if>
+<sc-if value="{{onUnlock}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:6px"><p class="lb">Unlock with</p><div class="seg" role="group" aria-label="Unlock with"><sc-for list="{{methods}}" as="o" hint-placeholder-count="2"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:18px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{o.label}}</button></sc-for></div></div>
+<sc-if value="{{usePw}}" hint-placeholder-val="{{true}}"><div style="display:flex;gap:8px;align-items:center"><label class="tf" style="flex:1"><span>Password</span><input type="{{pwType}}" value="correct horse battery" autocomplete="new-password"></label><button class="b bx" aria-pressed="{{show}}" onClick="{{toggleShow}}">{{showLabel}}</button></div><label class="tf"><span>Confirm password</span><input type="{{pwType}}" value="correct horse battery"></label><p class="lb" style="font-weight:400">Use a long, unique password. Keep it safe: there is no recovery.</p></sc-if>
+<sc-if value="{{useKey}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:8px"><label class="tf"><span>Key file</span><input value="C:\Users\me\Keys\personal.key"></label><div style="display:flex;gap:8px"><button class="b bo"><span class="msr">key</span>Choose key file</button><button class="b bt"><span class="msr">key_vertical</span>Generate key file</button></div><p class="lb" style="font-weight:400">Keep the key file outside storage and cache. You need it to unlock this drive.</p></div></sc-if></sc-if>
+<sc-if value="{{onReview}}" hint-placeholder-val="{{false}}"><dl style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:0;border-radius:16px;overflow:hidden;background:var(--sc)"><sc-for list="{{review}}" as="r" hint-placeholder-count="7"><dt style="{{r.st}};color:var(--onv)">{{r.k}}</dt><dd style="{{r.st}};margin:0;font-weight:500;overflow-wrap:anywhere">{{r.v}}</dd></sc-for></dl></sc-if>
+<sc-if value="{{err}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:0;display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:16px;background:var(--errc);color:var(--onerrc);animation:up 300ms cubic-bezier(.05,.7,.1,1) both"><span class="msr">error</span>{{errText}}</p></sc-if>
+</div>
+<footer style="display:flex;align-items:center;gap:8px;margin-top:4px"><span aria-live="polite" class="lb" style="flex:1">Step {{num}} of 5</span><button class="b bx">Cancel</button><button class="b bo" disabled="{{first}}" onClick="{{back}}"><span class="msr">arrow_back</span>Back</button><button class="b bf" onClick="{{next}}">{{nextLabel}}<span class="msr" style="margin:0 -4px 0 0">{{nextIcon}}</span></button></footer>
+</section></div></sc-if>
+<button class="b bo" onClick="{{replay}}" style="position:absolute;left:20px;bottom:20px;background:var(--bg);z-index:4"><span class="msr">replay</span>Replay opening</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["where","backup","details","unlock","review","error"],"default":"where","section":"Board"},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={mode:null,open:true,place:'This PC',lfs:true,how:'Password',show:false,letter:'M:',unit:'MiB'};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){return this.state.mode||this.props.stage||def;}
+go(m){return ()=>{clearTimeout(this.tm);this.setState({mode:m});};}
+componentDidUpdate(pp){if(pp.stage!==this.props.stage&&this.state.mode){clearTimeout(this.tm);this.setState({mode:null});}}
+componentWillUnmount(){clearTimeout(this.tm);}
+dlg(t,s,shake){return {...t,open:s.open!==false,gap:t.compact?'12px':'16px',dlgAnim:shake?'animation:dlg 450ms cubic-bezier(.05,.7,.1,1) both,shake 500ms 450ms both':'animation:dlg 450ms cubic-bezier(.05,.7,.1,1) both',
+replay:()=>{clearTimeout(this.tm);this.setState({open:false});this.tm=setTimeout(()=>this.setState({open:true}),80);},
+pwType:s.show?'text':'password',show:String(!!s.show),showLabel:s.show?'Hide':'Show',toggleShow:()=>this.setState({show:!s.show})};}
+renderVals(){
+const t=this.th(),s=this.state,m=this.stg('where'),ids=['where','backup','details','unlock','review'],S=[['where','Where','Where the encrypted files are kept'],['backup','Backup','An optional copy on GitHub releases'],['details','Details','Its letter, name and part size'],['unlock','Unlock','How you will open it'],['review','Review','Check, then create']];
+const i=m==='error'?2:ids.indexOf(m),st=S[i],c=t.compact;
+return {...this.dlg(t,s,m==='error'),pct:String((i+1)*20),num:i+1,first:i===0,stepTitle:st[1],stepHint:st[2],
+paneSt:'display:flex;flex-direction:column;gap:'+(c?'12px':'16px')+';animation:slide 380ms cubic-bezier(.05,.7,.1,1) both',
+chips:S.map(([id,l],k)=>({n:k+1,l,done:k<i,todo:k>=i,cur:k===i?'step':'false',w:k===i?600:400,dot:'width:28px;height:28px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:13px;font-weight:600;transition:all .3s;'+(k<i?'background:var(--p);color:var(--onp)':k===i?'background:var(--secc);color:var(--onsecc);box-shadow:0 0 0 2px var(--p)':'border:1px solid var(--ol);color:var(--onv)')})),
+onWhere:i===0,onBackup:i===1,onDetails:i===2,onUnlock:i===3,onReview:i===4,
+places:this.seg(['This PC','Docker Hub'],s.place,v=>this.setState({place:v})),
+lfs:String(s.lfs),lfsOn:s.lfs,toggleLfs:()=>this.setState({lfs:!s.lfs}),
+letter:m==='error'?'E:':s.letter,letters:['M:','N:','P:','R:','X:'].map(l=>({l,on:String(l===s.letter),pick:()=>this.setState({letter:l,mode:m==='error'?'details':s.mode}),st:l===s.letter?'background:var(--secc);color:var(--onsecc);border-color:transparent':''})),
+units:this.seg(['KiB','MiB','GiB'],s.unit,v=>this.setState({unit:v})),
+methods:this.seg(['Password','Key file'],s.how,v=>this.setState({how:v})),usePw:s.how==='Password',useKey:s.how!=='Password',
+err:m==='error',errText:'Drive letter E: is already in use. Choose an available letter.',
+review:[['Encrypted storage folder','D:\\Encrypted\\Personal'],['Encrypted cache folder','C:\\Users\\me\\AppData\\Local\\MFE\\Cache'],['Back up with Cheap LFS (GitHub releases)',s.lfs?'me/personal-vault-parts':'Off'],['Drive letter',s.letter],['Drive name','Personal vault'],['Maximum encrypted part size','80 '+s.unit],['Unlock with',s.how]].map(([k,v],n)=>({k,v,st:'padding:'+(c?'8px':'12px')+' 16px;'+(n?'border-top:1px solid var(--ov);':'')+'animation:row 300ms '+(n*50)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+nextLabel:i===4?'Create & mount':'Next',nextIcon:i===4?'lock':'arrow_forward',
+back:()=>this.setState({mode:ids[Math.max(0,i-1)]}),next:()=>this.setState({mode:ids[Math.min(4,i+1)]})};
+}
+}
+</script>
+</body>
+</html>

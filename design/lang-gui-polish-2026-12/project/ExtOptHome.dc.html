@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Extension workspace: home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+.b:disabled{cursor:default;opacity:.38}.b:disabled::after{opacity:0}.b:disabled:active{transform:none}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes sheet{from{opacity:0;transform:translateY(40px) scale(.96)}}@keyframes ring{from{stroke-dashoffset:0}to{stroke-dashoffset:126}}@keyframes burst{from{opacity:.6;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes breathe{50%{opacity:.45}}@keyframes scanline{to{top:78%}}
+.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+.lk{color:var(--p);text-decoration:underline;text-underline-offset:3px;transition:color .15s,text-decoration-thickness .15s}.lk:hover{text-decoration-thickness:2px}
+.fld{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.fld span{font-size:12px;color:var(--onv)}.fld input,.fld select,.fld textarea{height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--ol);border-radius:12px;background:none;outline:none;transition:border-color .2s,box-shadow .2s}.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;position:relative;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:64px;padding:8px 24px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<span aria-hidden="true" style="width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f">extension</span></span>
+<div style="flex:1;min-width:220px"><h1 tabindex="-1" style="margin:0;font-size:22px;font-weight:500;line-height:28px;font-variation-settings:'wdth' 112">Extension workspace</h1><p role="status" style="margin:0;font-size:12px;color:var(--onv)">Settings apply only to this browser extension.</p></div>
+<sc-if value="{{searchOpen}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;gap:4px;height:44px;width:340px;padding:0 4px 0 14px;border-radius:22px;background:var(--sch);animation:sx 300ms cubic-bezier(.05,.7,.1,1) both"><span class="msr" style="color:var(--onv)">search</span><label for="hq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Find workspace guidance</label><input id="hq" placeholder="Find workspace guidance" value="{{q}}" onInput="{{setQ}}" style="flex:1;min-width:0;border:0;background:none;outline:none;height:40px"><button class="b" aria-label="Build a search pattern" style="width:36px;height:36px;border:0;border-radius:18px;background:none;display:grid;place-items:center;color:var(--onv)"><span class="msr">regular_expression</span></button></div></sc-if>
+<button class="b" aria-label="Search the workspace" aria-expanded="{{searchOpen}}" onClick="{{toggleSearch}}" style="width:44px;height:44px;border:0;border-radius:22px;display:grid;place-items:center;background:{{searchBg}}"><span class="msr">search</span></button>
+<button class="b" onClick="{{openCmd}}" style="height:40px;padding:0 16px 0 12px;border:1px solid var(--ol);border-radius:20px;background:none;color:var(--p);font-weight:600;display:flex;align-items:center;gap:8px"><span class="msr" style="font-size:18px">keyboard_command_key</span>Commands (Ctrl+K)</button>
+</header>
+<main style="flex:1;margin:0 16px 16px;padding:28px 32px 32px;border-radius:28px;background:var(--scl);animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<sc-if value="{{locked}}" hint-placeholder-val="{{false}}">
+<section role="status" aria-live="polite" style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:18px 20px;margin-bottom:24px;border-radius:24px;background:var(--errc);color:var(--onerrc);animation:sheet 420ms cubic-bezier(.05,.7,.1,1) both">
+<span class="msr f" style="font-size:28px;animation:shake 500ms 300ms both">lock</span>
+<div style="flex:1;min-width:280px"><h2 style="margin:0 0 4px;font-size:18px;font-weight:600">Notes is locked</h2><p style="margin:0;line-height:20px">The desktop has locked this tab. Open the Status tab, find Locks and ask the desktop to unlock it; you will be asked for your vault password there.</p></div>
+<button class="b" onClick="{{goStatus}}" style="height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--onerrc);color:var(--errc);font-weight:600">Open Status</button>
+</section>
+</sc-if>
+<div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px">
+<h2 style="margin:0;font-size:32px;font-weight:500;line-height:40px;font-variation-settings:'wdth' 108">Open a section</h2>
+<span style="color:var(--onv)">Alt+1 to Alt+9 jump straight to a section. Alt+0 returns here.</span>
+</div>
+<nav aria-label="Workspace"><ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:{{gridGap}}">
+<sc-for list="{{tiles}}" as="x" hint-placeholder-count="11"><li style="{{x.li}}"><button class="b" aria-label="{{x.aria}}" onClick="{{x.pick}}" style="{{x.st}}">
+<span style="display:flex;align-items:center;justify-content:space-between;width:100%"><span style="width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:{{x.ib}};color:{{x.if}};transition:border-radius .35s cubic-bezier(.34,1.56,.64,1)"><span class="{{x.cls}}" style="font-size:24px">{{x.i}}</span></span><span style="font-size:12px;color:var(--onv);font-variant-numeric:tabular-nums">{{x.k}}</span></span>
+<span style="font-size:18px;font-weight:500;line-height:24px">{{x.n}}</span>
+<span style="color:{{x.df}};line-height:20px">{{x.d}}</span>
+</button></li></sc-for>
+</ul></nav>
+<sc-if value="{{noTiles}}" hint-placeholder-val="{{false}}"><p style="color:var(--onv)">No section matches that pattern.</p></sc-if>
+</main>
+<sc-if value="{{cmd}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;inset:0;background:rgba(0,0,0,.5);animation:fade 220ms both"></div>
+<div role="dialog" aria-labelledby="pal-h" style="position:absolute;left:50%;top:96px;width:560px;margin-left:-280px;box-sizing:border-box;padding:24px 16px 12px;border-radius:28px;background:var(--sch);box-shadow:0 16px 48px var(--shc);transform-origin:50% 0;animation:menu 320ms cubic-bezier(.05,.7,.1,1) both">
+<h2 id="pal-h" style="margin:0 8px 14px;font-size:24px;font-weight:400">Commands</h2>
+<div style="display:flex;align-items:center;gap:4px;height:48px;padding:0 4px 0 14px;margin:0 8px 8px;border-radius:24px;background:var(--schh)"><span class="msr" style="color:var(--onv)">search</span><label for="cq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Find a command</label><input id="cq" placeholder="Find a command" value="{{cq}}" onInput="{{setCq}}" style="flex:1;min-width:0;border:0;background:none;outline:none;height:44px"><button class="b" aria-label="Build a search pattern" style="width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv)"><span class="msr">regular_expression</span></button></div>
+<div role="listbox" aria-label="Commands" style="max-height:420px;overflow-y:auto">
+<sc-for list="{{cmds}}" as="m" hint-placeholder-count="8"><button class="b" role="option" style="{{m.st}}"><span class="msr" style="color:var(--onv)">{{m.i}}</span><span style="flex:1">{{m.l}}</span><span style="{{m.ks}}">{{m.k}}</span></button></sc-for>
+<sc-if value="{{noCmds}}" hint-placeholder-val="{{false}}"><p style="margin:0;padding:12px 16px;color:var(--onv)">No command matches that pattern.</p></sc-if>
+</div>
+<div style="display:flex;justify-content:flex-end;padding:8px 8px 0"><button class="b" onClick="{{closeCmd}}" style="height:40px;padding:0 16px;border:0;border-radius:20px;background:none;color:var(--p);font-weight:600">Close</button></div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["ready","locked","commands"],"default":"ready","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={ov:null,ovFor:null,q:'',cq:'',search:false};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+
+renderVals(){
+const t=this.th(),s=this.state,c=t.compact,base=this.props.stage??'ready';
+const cur=(s.ov&&s.ovFor===base)?s.ov:base;const setCur=v=>this.setState({ov:v,ovFor:base});
+const locked=cur==='locked',lockSet=locked?['notes','models']:[];
+const T=[['connection','link','Connection','Pair this browser with the desktop and check the link.'],['personalization','palette','Personalization','Language, theme, accent, name and attention settings.'],['changelog','history','Changelog','See what changed in each release.'],['notes','edit_note','Notes','Keep private notes in this browser.'],['docs','menu_book','Documentation','Read the offline documentation.'],['support','support_agent','Support','Save tickets and record your screen.'],['dimsum','ramen_dining','Dim sum','Browse the dim sum catalogue.'],['models','memory','Models','Chat with a model running on this computer.'],['status','info','Status','Version, desktop status, locks and feature coverage.'],['publishing','campaign','Progress and publication','Write a sanitized progress note and send it to the desktop for approval.'],['servers','dns','Servers','Create and manage Minecraft servers on the desktop.']];
+let re=null;try{re=new RegExp(s.q,'i');}catch(e){re=null;}
+const vis=T.filter(([, ,n,d])=>!s.q||(re?re.test(n+' '+d):(n+d).toLowerCase().includes(s.q.toLowerCase())));
+const tiles=vis.map(([id,i,n,d],k)=>{const lk=lockSet.includes(id);return {i:lk?'lock':i,n,d:lk?'Locked by the desktop. Open it to see why.':d,k:k<9&&!s.q?'Alt+'+(k+1):'',aria:lk?n+', locked by the desktop':'Open '+n,cls:lk?'msr f':'msr',
+ib:lk?'var(--errc)':'var(--secc)',if:lk?'var(--onerrc)':'var(--onsecc)',df:lk?'var(--err)':'var(--onv)',pick:()=>{if(id==='status')setCur('ready');},
+li:'animation:pop 360ms '+(120+k*35)+'ms cubic-bezier(.34,1.56,.64,1) both',
+st:'width:100%;height:100%;box-sizing:border-box;min-height:'+(c?132:164)+'px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:'+(c?'14px 16px':'20px')+';border:0;border-radius:24px;text-align:left;background:var(--sc)'};});
+const C=[['home','Open Home','Alt+0'],['link','Open Connection','Alt+1'],['palette','Open Personalization','Alt+2'],['history','Open Changelog','Alt+3'],['edit_note','Open Notes','Alt+4'],['menu_book','Open Documentation','Alt+5'],['support_agent','Open Support','Alt+6'],['ramen_dining','Open Dim sum','Alt+7'],['memory','Open Models','Alt+8'],['info','Open Status','Alt+9'],['campaign','Open Progress and publication',''],['dns','Open Servers',''],['refresh','Refresh models',''],['record_voice_over','Read this tab','Alt+R'],['stop_circle','Stop reading',''],['translate','Use English',''],['translate','Use Cantonese',''],['translate','Use English and Cantonese',''],['brightness_auto','Use system theme',''],['light_mode','Use light theme',''],['dark_mode','Use dark theme','']];
+let cr=null;try{cr=new RegExp(s.cq,'i');}catch(e){cr=null;}
+const cv=C.filter(([,l])=>!s.cq||(cr?cr.test(l):l.toLowerCase().includes(s.cq.toLowerCase())));
+return {...t,locked,gridGap:c?'10px':'16px',tiles,noTiles:!tiles.length,q:s.q,setQ:e=>this.setState({q:e.target.value}),
+searchOpen:s.search,searchBg:s.search?'var(--secc)':'transparent',toggleSearch:()=>this.setState({search:!s.search}),
+goStatus:()=>setCur('ready'),cmd:cur==='commands',openCmd:()=>setCur('commands'),closeCmd:()=>setCur('ready'),
+cq:s.cq,setCq:e=>this.setState({cq:e.target.value}),noCmds:!cv.length,
+cmds:cv.map(([i,l,k],n)=>({i,l,k,ks:k?'font-size:12px;color:var(--onv);padding:2px 8px;border-radius:6px;background:var(--sc)':'display:none',st:'display:flex;align-items:center;gap:14px;width:100%;min-height:'+(c?40:48)+'px;padding:0 16px;border:0;border-radius:14px;background:none;text-align:left;animation:row 240ms '+(80+Math.min(n,10)*25)+'ms cubic-bezier(.05,.7,.1,1) both'}))};
+}
+}
+</script>
+</body>
+</html>

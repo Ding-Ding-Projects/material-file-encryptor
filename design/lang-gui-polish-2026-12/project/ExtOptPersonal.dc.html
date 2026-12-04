@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Extension workspace: Personalization</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+.b:disabled{cursor:default;opacity:.38}.b:disabled::after{opacity:0}.b:disabled:active{transform:none}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes sheet{from{opacity:0;transform:translateY(40px) scale(.96)}}@keyframes ring{from{stroke-dashoffset:0}to{stroke-dashoffset:126}}@keyframes burst{from{opacity:.6;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes breathe{50%{opacity:.45}}@keyframes scanline{to{top:78%}}
+.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+.lk{color:var(--p);text-decoration:underline;text-underline-offset:3px;transition:color .15s,text-decoration-thickness .15s}.lk:hover{text-decoration-thickness:2px}
+.fld{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.fld span{font-size:12px;color:var(--onv)}.fld input,.fld select,.fld textarea{height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--ol);border-radius:12px;background:none;outline:none;transition:border-color .2s,box-shadow .2s}.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;position:relative;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:64px;padding:8px 24px 8px 16px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<button class="b" aria-label="Back to the workspace home" style="width:44px;height:44px;border:0;border-radius:22px;background:none;display:grid;place-items:center"><span class="msr">arrow_back</span></button>
+<div style="flex:1;min-width:220px"><h1 tabindex="-1" style="margin:0;font-size:22px;font-weight:500;line-height:28px;font-variation-settings:'wdth' 112">Personalization</h1><p role="status" style="margin:0;font-size:12px;color:{{noticeFg}}">{{notice}}</p></div>
+<button class="b" aria-label="Search the workspace" style="width:44px;height:44px;border:0;border-radius:22px;background:none;display:grid;place-items:center"><span class="msr">search</span></button>
+<button class="b" style="height:40px;padding:0 16px 0 12px;border:1px solid var(--ol);border-radius:20px;background:none;color:var(--p);font-weight:600;display:flex;align-items:center;gap:8px"><span class="msr" style="font-size:18px">keyboard_command_key</span>Commands (Ctrl+K)</button>
+</header>
+<div style="flex:1;columns:3 340px;column-gap:12px;padding:0 16px 16px">
+<section style="{{card.a}}"><h2 style="margin:0;font-size:16px;font-weight:600">Language and theme</h2>
+<div class="seg" role="group" aria-label="Language"><sc-for list="{{langs}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:16px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{o.label}}</button></sc-for></div>
+<h3 style="margin:4px 0 0;font-size:13px;font-weight:600;color:var(--onv)">Theme</h3>
+<div class="seg" role="group" aria-label="Theme"><sc-for list="{{themes}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:16px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{o.label}}</button></sc-for></div></section>
+<section style="{{card.b}}"><h2 style="margin:0;font-size:16px;font-weight:600">Message playfulness</h2>
+<sc-for list="{{fun}}" as="f" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:2px"><label for="{{f.id}}" style="display:flex;justify-content:space-between"><span>{{f.l}}</span><span style="color:var(--p);font-weight:600;font-variant-numeric:tabular-nums">{{f.v}} / 5</span></label><input id="{{f.id}}" type="range" min="1" max="5" step="1" value="{{f.v}}" onInput="{{f.set}}" style="width:100%"><button class="b" onClick="{{f.reset}}" style="align-self:flex-start;height:36px;padding:0 12px;border:0;border-radius:18px;background:none;color:var(--p);font-weight:600">Reset {{f.short}} playfulness</button></div></sc-for>
+<div style="display:flex;align-items:center;gap:12px"><label for="emo" style="flex:1">Show emojis in dialogs and message boxes</label><button id="emo" class="sw" role="switch" aria-checked="{{emoji}}" onClick="{{toggleEmoji}}"><span class="tr"><span class="th"></span></span></button></div>
+<p style="margin:0;font-size:13px;color:var(--onv);line-height:19px">Defaults: both levels 5, emoji off. Message voice changes, facts and button labels stay unchanged.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" style="height:40px;padding:0 18px;border:1px solid var(--ol);border-radius:20px;background:none;color:var(--p);font-weight:600">Preview message</button><button class="b" onClick="{{askReset}}" style="height:40px;padding:0 18px;border:1px solid var(--err);border-radius:20px;background:none;color:var(--err);font-weight:600">Reset browser settings</button></div>
+<p style="margin:0;font-size:12px;color:var(--onv);line-height:17px">Settings stay in this extension origin without browser sync. Pairing is not profile authentication. Personal wording, shared mode, secrets and native settings remain unavailable until authenticated native mediation exists.</p></section>
+<section style="{{card.c}}"><h2 style="margin:0;font-size:16px;font-weight:600">Name and accent</h2>
+<label class="fld"><span>Product name</span><input maxlength="60" placeholder="Material File Encryptor"><span>Leave empty to use Material File Encryptor.</span></label>
+<div style="display:flex;gap:12px;align-items:flex-end"><span aria-hidden="true" style="width:48px;height:48px;border-radius:16px;flex:none;background:var(--p);opacity:{{alphaO}};transition:opacity .2s"></span><label class="fld"><span>Accent colour</span><input placeholder="#3a7d44" maxlength="7" value="{{accent}}"></label></div>
+<label for="aa" style="display:flex;justify-content:space-between"><span>Accent opacity</span><span style="color:var(--p);font-weight:600">{{alpha}}%</span></label><input id="aa" type="range" min="20" max="100" step="5" value="{{alpha}}" onInput="{{setAlpha}}">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" style="height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--secc);color:var(--onsecc);font-weight:600">Apply accent</button><button class="b" style="height:40px;padding:0 14px;border:0;border-radius:20px;background:none;color:var(--p);font-weight:600">Use default accent</button></div>
+<h3 style="margin:6px 0 0;font-size:13px;font-weight:600;color:var(--onv)">Logo</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" style="height:40px;padding:0 18px 0 14px;border:1px solid var(--ol);border-radius:20px;background:none;color:var(--p);font-weight:600;display:flex;align-items:center;gap:8px"><span class="msr" style="font-size:18px">image</span>Choose logo</button><button class="b" style="height:40px;padding:0 14px;border:0;border-radius:20px;background:none;color:var(--p);font-weight:600">Remove logo</button></div></section>
+<section style="{{card.d}}"><h2 style="margin:0;font-size:16px;font-weight:600">Attention</h2>
+<sc-for list="{{att}}" as="a" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:12px;min-height:{{rowH}}px"><span style="flex:1">{{a.l}}</span><button class="sw" role="switch" aria-label="{{a.l}}" aria-checked="{{a.on}}" onClick="{{a.flip}}"><span class="tr"><span class="th"></span></span></button></div></sc-for>
+<button class="b" onClick="{{attOff}}" style="align-self:flex-start;height:40px;padding:0 14px;border:0;border-radius:20px;background:none;color:var(--p);font-weight:600">Turn off attention modes</button></section>
+<section style="{{card.e}}"><h2 style="margin:0;font-size:16px;font-weight:600">Narration</h2>
+<label class="fld"><span>Voice</span><select><option>System default voice</option><option>English (Hong Kong)</option><option>Cantonese (Hong Kong)</option></select></label>
+<label for="nr" style="display:flex;justify-content:space-between"><span>Speaking rate</span><span style="color:var(--p);font-weight:600">{{rate}}×</span></label><input id="nr" type="range" min="0.5" max="2" step="0.1" value="{{rate}}" onInput="{{setRate}}">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" onClick="{{toggleRead}}" style="height:40px;padding:0 18px 0 14px;border:1px solid var(--ol);border-radius:20px;background:{{readBg}};color:var(--p);font-weight:600;display:flex;align-items:center;gap:8px"><span class="msr" style="font-size:18px;{{readIst}}">record_voice_over</span>Read this tab (Alt+R)</button><button class="b" onClick="{{stopRead}}" style="height:40px;padding:0 14px;border:0;border-radius:20px;background:none;color:var(--p);font-weight:600">Stop reading</button></div></section>
+<section style="{{card.f}}"><h2 style="margin:0;font-size:16px;font-weight:600">Scheduled changes</h2>
+<div style="display:flex;gap:10px"><label class="fld"><span>Setting</span><select><option>Theme</option><option>Language</option></select></label><label class="fld"><span>Value</span><select><option>Dark</option><option>Light</option><option>System</option></select></label></div>
+<label class="fld"><span>When</span><input type="datetime-local" value="2026-12-05T22:00"></label>
+<button class="b" style="align-self:flex-start;height:40px;padding:0 18px;border:1px solid var(--ol);border-radius:20px;background:none;color:var(--p);font-weight:600">Schedule change</button></section>
+<section style="{{card.g}}"><h2 style="margin:0;font-size:16px;font-weight:600">Personal wording</h2>
+<p style="margin:0;color:var(--onv);line-height:20px">Import a JSON file that swaps interface words for your own. It stays in this browser, changes interface text only, and Clear wording restores the original text.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b" style="height:40px;padding:0 18px 0 14px;border:1px solid var(--ol);border-radius:20px;background:none;color:var(--p);font-weight:600;display:flex;align-items:center;gap:8px"><span class="msr" style="font-size:18px">upload_file</span>Import wording file</button><button class="b" style="height:40px;padding:0 14px;border:0;border-radius:20px;background:none;color:var(--p);font-weight:600">Clear wording</button></div></section>
+<section style="{{card.h}}"><h2 style="margin:0;font-size:16px;font-weight:600">Sound effects</h2>
+<div style="display:flex;align-items:center;gap:12px"><span style="flex:1">Play short sounds for actions</span><button class="sw" role="switch" aria-label="Play short sounds for actions" aria-checked="{{snd}}" onClick="{{toggleSnd}}"><span class="tr"><span class="th"></span></span></button></div>
+<label for="sv" style="display:flex;justify-content:space-between"><span>Sound volume</span><span style="color:var(--p);font-weight:600">{{vol}}%</span></label><input id="sv" type="range" min="0" max="100" step="5" value="{{vol}}" onInput="{{setVol}}">
+<div style="display:flex;align-items:center;gap:12px"><span style="flex:1">Quiet hours</span><button class="sw" role="switch" aria-label="Quiet hours" aria-checked="{{quiet}}" onClick="{{toggleQuiet}}"><span class="tr"><span class="th"></span></span></button></div>
+<div style="display:flex;gap:10px;font-size:13px;color:var(--onv)"><span style="flex:1;padding:10px 12px;border-radius:12px;background:var(--sch)">Quiet from (hour, 24-hour clock)<b style="display:block;color:var(--on);font-size:16px">22:00</b></span><span style="flex:1;padding:10px 12px;border-radius:12px;background:var(--sch)">Quiet until (hour, 24-hour clock)<b style="display:block;color:var(--on);font-size:16px">07:00</b></span></div>
+<button class="b" style="align-self:flex-start;height:40px;padding:0 18px 0 14px;border:1px solid var(--ol);border-radius:20px;background:none;color:var(--p);font-weight:600;display:flex;align-items:center;gap:8px"><span class="msr" style="font-size:18px">volume_up</span>Play a test sound</button></section>
+<section style="{{card.i}}"><h2 style="margin:0;font-size:16px;font-weight:600">Recent changes</h2>
+<sc-for list="{{hist}}" as="h" hint-placeholder-count="3"><div class="rw" style="display:flex;gap:12px;align-items:center;min-height:{{rowH}}px;padding:0 8px;border-radius:12px"><span class="msr" style="color:var(--onv)">{{h.i}}</span><span style="flex:1">{{h.t}}</span><span style="font-size:12px;color:var(--onv)">{{h.w}}</span></div></sc-for>
+<button class="b" style="align-self:flex-start;height:40px;padding:0 14px;border:0;border-radius:20px;background:none;color:var(--p);font-weight:600">Clear history</button>
+<h3 style="margin:6px 0 0;font-size:13px;font-weight:600;color:var(--onv)">About these settings</h3><p style="margin:0;font-size:13px;color:var(--onv);line-height:19px">Each setting lists its default, where it is saved and what it changes.</p></section>
+</div>
+<sc-if value="{{confirm}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;inset:0;background:rgba(0,0,0,.55);animation:fade 220ms both"></div>
+<div role="dialog" aria-labelledby="cr-h" style="position:absolute;left:50%;top:150px;width:520px;margin-left:-260px;box-sizing:border-box;padding:24px;border-radius:28px;background:var(--sch);box-shadow:0 16px 48px var(--shc);display:flex;flex-direction:column;gap:14px;animation:sheet 420ms cubic-bezier(.05,.7,.1,1) both">
+<span class="msr f" style="font-size:28px;color:var(--err)">restart_alt</span>
+<h2 id="cr-h" style="margin:0;font-size:24px;font-weight:400">Confirm reset</h2>
+<p style="margin:0;color:var(--onv);line-height:20px">Turn on both confirmation switches, then move the slider fully right and choose Execute.</p>
+<div style="display:flex;align-items:center;gap:12px"><span style="flex:1">First confirmation key</span><button class="sw" role="switch" aria-label="First confirmation key" aria-checked="{{k1}}" onClick="{{flip1}}"><span class="tr"><span class="th"></span></span></button></div>
+<div style="display:flex;align-items:center;gap:12px"><span style="flex:1">Second confirmation key</span><button class="sw" role="switch" aria-label="Second confirmation key" aria-checked="{{k2}}" onClick="{{flip2}}"><span class="tr"><span class="th"></span></span></button></div>
+<label for="cs" style="font-size:13px;color:var(--onv)">Confirmation progress</label><input id="cs" type="range" min="0" max="100" value="{{sl}}" disabled="{{slOff}}" onInput="{{setSl}}" style="accent-color:var(--err)">
+<span role="progressbar" aria-label="Confirmation progress" aria-valuenow="{{prog}}" aria-valuemin="0" aria-valuemax="100" style="height:6px;border-radius:3px;background:var(--schh);overflow:hidden"><span style="display:block;height:100%;width:{{prog}}%;background:var(--err);transition:width .3s cubic-bezier(.2,0,0,1)"></span></span>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button class="b" onClick="{{closeReset}}" style="height:40px;padding:0 16px;border:0;border-radius:20px;background:none;color:var(--p);font-weight:600">Emergency exit</button><button class="b" onClick="{{exec}}" disabled="{{execOff}}" style="height:40px;padding:0 22px;border:0;border-radius:20px;background:var(--err);color:var(--onerr);font-weight:600">Execute</button></div>
+</div>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}"><div role="status" style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:14px 20px;border-radius:16px;background:var(--on);color:var(--bg);font-weight:500;animation:up 400ms cubic-bezier(.05,.7,.1,1) both"><span class="msr f" style="animation:ck 400ms cubic-bezier(.34,1.56,.64,1) both">check_circle</span>Browser settings reset to their defaults.</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["ready","save-failed","confirm-reset"],"default":"ready","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={ov:null,ovFor:null,lang:'English',theme:'Dark',en:5,yue:5,emoji:false,alpha:100,att:[false,false,false],rate:1,reading:false,snd:true,vol:60,quiet:true,k1:false,k2:false,sl:0,done:false};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+
+renderVals(){
+const t=this.th(),s=this.state,c=t.compact,base=this.props.stage??'ready';
+const cur=(s.ov&&s.ovFor===base)?s.ov:base;const setCur=v=>this.setState({ov:v,ovFor:base});
+const fail=cur==='save-failed';
+const cs=k=>'break-inside:avoid;display:flex;flex-direction:column;gap:'+(c?'8px':'12px')+';padding:'+(c?'16px':'20px 22px')+';margin:0 0 12px;border-radius:28px;background:var(--scl);animation:up 480ms '+(40+k*45)+'ms cubic-bezier(.05,.7,.1,1) both';
+const card={};'abcdefghi'.split('').forEach((x,k)=>card[x]=cs(k));
+const A=['Focus: hide explanatory text','Reduced stimulus: no motion or emoji decoration','Guided attention: highlight the open panel'];
+const k1=s.k1,k2=s.k2,armed=k1&&k2,prog=(k1?25:0)+(k2?25:0)+(armed?Math.round(s.sl/2):0);
+return {...t,card,rowH:c?40:48,
+notice:fail?'Change applied for this page but could not be saved.':'Settings apply only to this browser extension.',noticeFg:fail?'var(--err)':'var(--onv)',
+langs:this.seg(['English','廣東話','English / 廣東話'],s.lang,v=>this.setState({lang:v})),themes:this.seg(['System','Light','Dark'],s.theme,v=>this.setState({theme:v})),
+fun:[['en','English playfulness','English'],['yue','Cantonese playfulness','Cantonese']].map(([id,l,short])=>({id:'fun-'+id,l,short,v:s[id],set:e=>this.setState({[id]:+e.target.value}),reset:()=>this.setState({[id]:5})})),
+emoji:s.emoji,toggleEmoji:()=>this.setState({emoji:!s.emoji}),askReset:()=>{this.setState({k1:false,k2:false,sl:0,done:false});setCur('confirm-reset');},
+accent:t.accent,alpha:s.alpha,alphaO:s.alpha/100,setAlpha:e=>this.setState({alpha:+e.target.value}),
+att:A.map((l,k)=>({l,on:s.att[k],flip:()=>{const x=[...s.att];x[k]=!x[k];this.setState({att:x});}})),attOff:()=>this.setState({att:[false,false,false]}),
+rate:s.rate,setRate:e=>this.setState({rate:+e.target.value}),toggleRead:()=>this.setState({reading:!s.reading}),stopRead:()=>this.setState({reading:false}),readBg:s.reading?'var(--secc)':'transparent',readIst:s.reading?'animation:breathe 1.2s ease-in-out infinite':'',
+snd:s.snd,toggleSnd:()=>this.setState({snd:!s.snd}),vol:s.vol,setVol:e=>this.setState({vol:+e.target.value}),quiet:s.quiet,toggleQuiet:()=>this.setState({quiet:!s.quiet}),
+hist:[['dark_mode','Theme set to Dark','2 min ago'],['translate','Language set to English','Yesterday'],['volume_up','Sound volume set to 60%','2 Dec']].map(([i,tx,w])=>({i,t:tx,w})),
+confirm:cur==='confirm-reset',k1,k2,flip1:()=>this.setState({k1:!k1}),flip2:()=>this.setState({k2:!k2}),sl:s.sl,slOff:!armed,setSl:e=>this.setState({sl:+e.target.value}),prog,execOff:!(armed&&s.sl>=100),
+closeReset:()=>setCur('ready'),exec:()=>{this.setState({done:true});setCur('ready');},done:s.done};
+}
+}
+</script>
+</body>
+</html>

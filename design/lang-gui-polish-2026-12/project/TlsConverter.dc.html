@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Converter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.12)}}@keyframes grow{from{transform:scaleY(0)}}@keyframes draw{from{stroke-dashoffset:600}}
+.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}
+.fb,.tb,.ob,.xb{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.fb{border:0;background:var(--p);color:var(--onp)}.tb{border:0;background:var(--secc);color:var(--onsecc)}.ob{border:1px solid var(--ol);background:none;color:var(--p)}.xb{border:0;background:none;color:var(--p);padding:0 12px}.fb:hover{box-shadow:0 1px 3px var(--shc)}.fb:disabled,.tb:disabled,.ob:disabled{opacity:.38;cursor:default}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:inline-grid;place-items:center;flex:none;color:var(--onv)}
+.tf{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--onv);min-width:0}.tf input,.tf select,.tf textarea{box-sizing:border-box;min-height:44px;border:1px solid var(--ol);border-radius:12px;background:none;padding:0 14px;font-size:14px;font-weight:400;color:var(--on);transition:border-color .2s,box-shadow .2s}.tf textarea{padding:10px 14px;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:13px}.tf select{background:var(--sc)}.tf :is(input,select,textarea):focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+.card{background:var(--sc);border-radius:24px;padding:var(--pad)}.pane{background:var(--scl);border-radius:24px;min-width:0;box-sizing:border-box;padding:var(--pad)}
+.h1{margin:0;font-size:24px;font-weight:500;line-height:32px;font-variation-settings:'wdth' 110}.h2{margin:0;font-size:16px;font-weight:600;line-height:22px}.sub{margin:2px 0 0;color:var(--onv);font-size:13px}.lab{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.02em}
+.pg{display:block;height:6px;border-radius:3px;background:var(--schh);overflow:hidden;position:relative}.pg>span{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--p);transition:width .6s cubic-bezier(.2,0,0,1)}
+.tab{height:40px;padding:0 16px;border:0;border-radius:20px;background:none;color:var(--onv);font-weight:500;display:inline-flex;align-items:center;gap:8px}.tab[aria-selected=true]{background:var(--secc);color:var(--onsecc)}
+.rl{width:80px;border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:var(--onv)}.rl>span:first-child{position:relative;width:56px;height:32px;display:grid;place-items:center}.rl .msr{position:relative;font-size:22px}.rl>span+span{font-size:12px;font-weight:500;line-height:16px;text-align:center}.rl[aria-current=page]{color:var(--on)}.rl[aria-current=page]>span+span{font-weight:700}.rl i{position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both}
+.ht{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:18px;background:none;color:var(--onv);font-weight:500}.ht .msr{font-size:18px}.ht[aria-selected=true]{background:var(--secc);color:var(--onsecc)}.wc{width:46px;height:44px;border:0;background:none;display:grid;place-items:center}
+
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px"><header style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both"><div style="display:flex;align-items:center;gap:10px;padding-right:8px"><span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span><span style="font-weight:600;font-size:14px;font-variation-settings:'wdth' 112">Material File Encryptor</span></div><div role="tablist" aria-label="Open pages" style="display:flex;align-items:center;gap:4px;flex:1;min-width:0;flex-wrap:wrap"><button class="b ht" role="tab" aria-selected="true"><span class="msr f">sync_alt</span>Converter</button><button class="b ht" role="tab" aria-selected="false"><span class="msr">construction</span>Local tools</button><button class="b ht" role="tab" aria-selected="false"><span class="msr">hard_drive</span>E: Personal vault</button><button class="b ib" aria-label="New tab" style="width:36px;height:36px"><span class="msr">add</span></button></div><div style="display:flex"><button class="b wc" aria-label="Minimize"><span class="msr">minimize</span></button><button class="b wc" aria-label="Maximize"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b wc" aria-label="Close"><span class="msr">close</span></button></div></header><div style="flex:1;display:flex;flex-wrap:wrap;min-height:0"><nav aria-label="Sections" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 12px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both"><button class="b rl" aria-current="false"><span><span class="msr">hard_drive</span></span><span>My drive</span></button><button class="b rl" aria-current="false"><span><span class="msr">offline_pin</span></span><span>Available offline</span></button><button class="b rl" aria-current="false"><span><span class="msr">history</span></span><span>History</span></button><button class="b rl" aria-current="false"><span><span class="msr">delete</span></span><span>Recycle Bin</span></button><button class="b rl" aria-current="page"><span><i aria-hidden="true"></i><span class="msr f">construction</span></span><span>Local tools</span></button><span style="flex:1;min-height:12px"></span><button class="b rl" aria-current="false"><span><span class="msr">settings</span></span><span>Settings</span></button><button class="b rl" aria-current="false"><span><span class="msr">help</span></span><span>How it works</span></button></nav><div style="flex:999 1 640px;min-width:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:0 8px 8px 0"><main class="pane" style="flex:999 1 560px;display:flex;flex-direction:column;gap:14px;padding:24px 28px;animation:up 500ms cubic-bezier(.05,.7,.1,1) both">
+<div><h1 class="h1">Local file converter</h1><p class="sub">Choose source files. Sources stay unchanged. Processing happens locally with bounded resources.</p></div>
+<div role="tablist" aria-label="Converter sections" style="display:flex;gap:4px"><sc-for list="{{tabs}}" as="x" hint-placeholder-count="3"><button class="b tab" role="tab" aria-selected="{{x.on}}" onClick="{{x.pick}}">{{x.l}}</button></sc-for></div>
+<sc-if value="{{tSrc}}" hint-placeholder-val="{{true}}"><div style="display:flex;flex-direction:column;gap:10px;animation:fade 250ms both">
+<button class="b" onClick="{{choose}}" style="{{drop}}"><span class="msr" style="font-size:40px;color:var(--p);{{dropI}}">upload_file</span><span style="font-weight:600;font-size:16px">Choose source files</span><span style="color:var(--onv);font-size:13px">Images, PDF, CSV, TSV, JSON, ZIP, 7z and RAR</span></button>
+<sc-for list="{{files}}" as="f" hint-placeholder-count="3"><div class="rw" style="{{f.st}}"><span class="msr" style="color:var(--onv)">{{f.i}}</span><span style="flex:1">{{f.n}}</span><span style="color:var(--onv);font-size:13px">{{f.s}}</span><button class="b ib" aria-label="Remove {{f.n}}"><span class="msr">close</span></button></div></sc-for></div></sc-if>
+<sc-if value="{{tFmt}}" hint-placeholder-val="{{false}}"><div role="radiogroup" aria-label="Formats" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;animation:fade 250ms both"><sc-for list="{{fmts}}" as="f" hint-placeholder-count="9"><button class="b" role="radio" aria-checked="{{f.on}}" onClick="{{f.pick}}" style="{{f.st}}"><span class="msr">{{f.i}}</span>{{f.l}}</button></sc-for></div></sc-if>
+<sc-if value="{{tOpt}}" hint-placeholder-val="{{false}}"><div aria-label="Conversion options" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;animation:fade 250ms both">
+<label class="tf">PDF pages, for example 1,3-5<input value="1,3-5"></label><label class="tf">Rotation in degrees<select><option>0</option><option>90</option><option>180</option><option>270</option></select></label><label class="tf">PDF title<input value="Tax return 2026"></label>
+<label class="tf">CSV delimiter<select><option>Comma</option><option>Semicolon</option></select></label><label class="tf">Output line ending<select><option>CRLF</option><option>LF</option></select></label>
+<label class="tf">Spreadsheet formula handling<select><option>Reject formula-like cells</option><option>Prefix formula-like cells with apostrophe</option><option>Preserve formula-like cells with warning</option></select></label>
+<label class="tf">ZIP compression<select><option>Deflate</option><option>Store without compression</option></select></label>
+<label style="display:flex;gap:10px;align-items:center;grid-column:1/-1"><input type="checkbox" checked style="width:18px;height:18px">Confirm disclosed metadata and encoding changes</label>
+<label style="display:flex;gap:10px;align-items:center;grid-column:1/-1"><input type="checkbox" style="width:18px;height:18px">Allow replacing the selected output file</label></div></sc-if>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:auto"><span class="sub" style="flex:1">{{summary}}</span><button class="b fb" onClick="{{run}}" disabled="{{noRun}}"><span class="msr">transform</span>Choose output and convert</button></div>
+</main>
+<aside aria-label="Queue and result history" class="pane" style="flex:1 1 320px;max-width:420px;display:flex;flex-direction:column;gap:10px;background:var(--sc);animation:sx 520ms 100ms cubic-bezier(.05,.7,.1,1) both">
+<h2 class="h2">Queue and result history</h2>
+<sc-if value="{{noJobs}}" hint-placeholder-val="{{false}}"><p style="color:var(--onv)">No conversion jobs on this page.</p></sc-if>
+<sc-for list="{{jobs}}" as="j" hint-placeholder-count="3"><div style="{{j.st}}"><div style="display:flex;gap:10px;align-items:center"><span class="msr" style="{{j.ist}}">{{j.i}}</span><span style="flex:1;font-weight:500">{{j.n}}</span><span style="font-size:12px;color:var(--onv)">{{j.s}}</span></div><span class="pg" role="progressbar" aria-label="Conversion progress" aria-valuenow="{{j.p}}" style="margin-top:8px"><span style="width:{{j.p}}%;background:{{j.c}}"></span></span><sc-if value="{{j.err}}" hint-placeholder-val="{{false}}"><p style="margin:6px 0 0;color:var(--err);font-size:12px">Operation could not complete. Page 7 is outside this PDF.</p></sc-if></div></sc-for>
+<div style="display:flex;justify-content:space-between;margin-top:auto"><button class="b xb"><span class="msr">chevron_left</span>Previous page</button><button class="b xb">Next page<span class="msr">chevron_right</span></button></div>
+</aside></div></div><footer role="status" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:28px;padding:0 20px;font-size:12px;color:var(--onv)"><span style="display:flex;align-items:center;gap:6px;color:var(--p)"><span class="msr f" style="font-size:16px">lock_open</span>Unlocked · E:</span><span>{{foot}}</span></footer></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["empty","ready","running","done","error"],"default":"ready","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={shown:true,tab:'src',f:1};}
+componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(){const p=this.props.stage??"ready";return (this.state.ov&&this.state.ovFrom===p)?this.state.ov:p;}
+go(v){this.setState({ov:v,ovFrom:this.props.stage??"ready"});}
+rp(){clearTimeout(this.tm);this.setState({shown:false});this.tm=setTimeout(()=>this.setState({shown:true}),80);}
+
+renderVals(){
+const t=this.th(),s=this.state,c=t.compact,st=this.stg(),dl=(i,b=80,g=40)=>'animation:row 320ms '+(b+i*g)+'ms cubic-bezier(.05,.7,.1,1) both';
+
+const F=[['image','Images to PDF'],['call_merge','PDF merge'],['call_split','PDF split'],['rotate_right','PDF rotate'],['table','CSV to JSON'],['swap_horiz','CSV to TSV'],['data_array','JSON to CSV'],['folder_zip','ZIP extract'],['list','ZIP list'],['inventory_2','ZIP repack'],['unarchive','7z extract'],['unarchive','RAR extract']];
+const files=st==='empty'?[]:[['picture_as_pdf','Tax return.pdf','2.4 MB'],['picture_as_pdf','Lease.pdf','640 KB'],['image','Passport scan.png','3.1 MB']];
+const J={empty:[],ready:[['PDF merge','Done','check_circle',100,'var(--p)']],running:[['PDF merge','Converting… 64%','sync',64,'var(--p)'],['ZIP extract','Queued for local conversion.','schedule',0,'var(--p)']],done:[['PDF merge','Done · Tax and lease.pdf','check_circle',100,'var(--p)'],['ZIP extract','Done · 38 files','check_circle',100,'var(--p)']],error:[['PDF split','Stopped','error',30,'var(--err)']]}[st];
+
+return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),foot:'Converter · '+files.length+' sources',
+tabs:[['src','Source files'],['fmt','Formats'],['opt','Options']].map(([id,l])=>({l,on:s.tab===id,pick:()=>this.setState({tab:id})})),tSrc:s.tab==='src',tFmt:s.tab==='fmt',tOpt:s.tab==='opt',
+drop:'display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px;border:2px dashed var(--ol);border-radius:24px;background:none;'+(st==='empty'?'animation:pop 500ms cubic-bezier(.34,1.56,.64,1) both':''),dropI:st==='empty'?'animation:pulse 1.6s ease-in-out infinite':'',choose:()=>this.go('ready'),
+files:files.map(([i,n,sz],k)=>({i,n,s:sz,st:'display:flex;gap:12px;align-items:center;height:var(--rh);padding:0 8px 0 14px;border-radius:14px;background:var(--sc);'+dl(k)})),
+fmts:F.map(([i,l],k)=>{const on=k===s.f;return {i,l,on,pick:()=>this.setState({f:k}),st:'display:flex;gap:10px;align-items:center;height:52px;padding:0 14px;border-radius:16px;border:'+(on?'2px solid var(--p)':'1px solid var(--ov)')+';background:'+(on?'var(--secc)':'none')+';color:var(--on);font-weight:500;text-align:left;'+dl(k,40,20)};}),
+summary:files.length?files.length+' files · '+F[s.f][1]:'Choose source files to begin.',noRun:!files.length||st==='running',run:()=>this.go('running'),noJobs:!J.length,
+jobs:J.map(([n,sx,i,p,c],k)=>({n,s:sx,i,p,c,err:i==='error',ist:'color:'+c+';'+(i==='sync'?'animation:spin 1.2s linear infinite':i==='check_circle'?'animation:ck 400ms cubic-bezier(.34,1.56,.64,1) both':i==='error'?'animation:shake 420ms both':''),st:'padding:12px 14px;border-radius:16px;background:var(--sch);'+dl(k,120,80)}))};
+}
+}
+</script>
+</body>
+</html>

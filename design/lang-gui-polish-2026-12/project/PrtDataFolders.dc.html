@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Data folders settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s,border-radius .25s cubic-bezier(.2,0,0,1)}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes scrim{from{opacity:0}}@keyframes shake{10%,50%,90%{transform:translateX(-6px)}30%,70%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.08);opacity:.75}}@keyframes draw{from{stroke-dashoffset:60}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border:0;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.btn .msr{font-size:18px}
+.fill{background:var(--p);color:var(--onp)}.ton{background:var(--secc);color:var(--onsecc)}.out{background:none;border:1px solid var(--ol);color:var(--p)}.txt{background:none;color:var(--p);padding:0 12px}.dng{background:var(--err);color:var(--onerr)}
+.card{border-radius:24px;background:var(--sc);padding:20px;box-sizing:border-box}
+.lbl{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.2px}
+.h2{margin:0;font-size:16px;font-weight:600;line-height:24px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes hop{0%{transform:translate(0,0);opacity:0}15%{opacity:1}50%{transform:translate(60px,-28px)}85%{opacity:1}100%{transform:translate(120px,0);opacity:0}}
+.opt{transition:border-color .25s,background-color .25s,border-radius .3s cubic-bezier(.2,0,0,1)}.opt:hover{border-radius:14px}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span>
+<span style="font-weight:600;font-variation-settings:'wdth' 112">Material File Encryptor</span>
+<span class="msr" style="color:var(--onv);font-size:18px">chevron_right</span><span style="color:var(--onv)">Settings · Folders</span>
+<span style="flex:1"></span>
+<button class="b" aria-label="Minimize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">minimize</span></button><button class="b" aria-label="Maximize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b" aria-label="Close" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">close</span></button>
+</header>
+<div style="flex:1;display:flex;min-height:0">
+<nav aria-label="Sections" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 12px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+<sc-if value="{{n.gap}}" hint-placeholder-val="{{false}}"><span style="flex:1;min-height:12px"></span></sc-if>
+<button class="b" aria-current="{{n.cur}}" style="width:80px;border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:{{n.fg}}"><span style="position:relative;width:56px;height:32px;display:grid;place-items:center"><sc-if value="{{n.on}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both"></span></sc-if><span class="{{n.cls}}" style="position:relative;font-size:22px">{{n.icon}}</span></span><span style="font-size:12px;font-weight:{{n.w}}">{{n.label}}</span></button>
+</sc-for>
+</nav>
+<main style="flex:1;min-width:0;margin:0 8px 8px 0;background:var(--scl);border-radius:24px;padding:{{pad}};box-sizing:border-box;display:flex;flex-direction:column;gap:{{gap}};animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div><h1 style="margin:0;font-size:28px;font-weight:500;line-height:36px">Folders</h1><p style="margin:4px 0 0;color:var(--onv)">Where this application keeps its own data, and where save windows open first.</p></div>
+<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:16px">
+<section class="card" aria-label="Profile folder" style="display:flex;flex-direction:column;gap:12px;animation:up 450ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;gap:12px;align-items:flex-start"><span style="width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--secc);color:var(--onsecc)"><span class="msr">folder_managed</span></span><span style="flex:1"><h2 class="h2">Profile folder</h2><span style="font-size:13px;color:var(--onv)">Where this application keeps its settings and its own data. Changing it takes effect the next time the application starts.</span></span></div>
+<div style="display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:13px"><span class="lbl">Current folder</span><code>C:\Users\ding\AppData\Roaming\Material File Encryptor</code><span class="lbl">Default folder</span><code style="color:var(--onv)">C:\Users\ding\AppData\Roaming\Material File Encryptor</code><sc-if value="{{showNew}}" hint-placeholder-val="{{false}}"><span class="lbl" style="color:var(--p)">The new folder</span><code style="color:var(--p);animation:fade 300ms both">D:\Profiles\Encryptor</code></sc-if></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b btn ton" onClick="{{choose}}"><span class="msr">folder_open</span>Choose folder…</button><button class="b btn txt">Reset to default</button></div>
+<sc-if value="{{is.choose}}" hint-placeholder-val="{{false}}">
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;animation:up 350ms cubic-bezier(.05,.7,.1,1) both"><legend style="font-weight:600;margin-bottom:8px">What should happen to the existing data?</legend>
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3"><button class="b opt" role="radio" aria-checked="{{m.on}}" onClick="{{m.pick}}" style="{{m.st}}"><span class="msr {{m.fc}}" style="color:var(--p)">{{m.ri}}</span>{{m.l}}</button></sc-for>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="b btn txt" onClick="{{cancel}}">Cancel</button><button class="b btn fill" onClick="{{apply}}">Apply</button></div>
+</fieldset>
+</sc-if>
+<sc-if value="{{is.restart}}" hint-placeholder-val="{{false}}"><div role="status" style="padding:16px;border-radius:20px;background:var(--secc);color:var(--onsecc);display:flex;flex-direction:column;gap:8px;animation:pop 420ms cubic-bezier(.34,1.56,.64,1) both"><b style="display:flex;gap:8px;align-items:center"><span class="msr f" style="animation:spin 3s linear infinite">restart_alt</span>Restart needed</b><span style="font-size:13px">The change is saved. Restart the application to apply it: the data is copied and checked before the new folder is used, and the old folder stays live if anything goes wrong.</span><span style="font-size:12px">Waiting for restart: D:\Profiles\Encryptor</span><span style="display:flex;gap:8px"><button class="b btn out" onClick="{{cancel}}" style="color:var(--onsecc);border-color:currentColor">Cancel the pending change</button><button class="b btn fill" onClick="{{quit}}">Quit now</button></span></div></sc-if>
+<sc-if value="{{is.moving}}" hint-placeholder-val="{{false}}"><div role="group" aria-label="Folder move progress" style="padding:16px;border-radius:20px;background:var(--sch);display:flex;flex-direction:column;gap:10px">
+<b>Profile folder move</b>
+<div aria-hidden="true" style="position:relative;height:90px"><svg viewBox="0 0 240 90" style="position:absolute;left:0;top:0;width:240px;height:90px"><path d="M20 22h28l8 10h44v36H20z" fill="var(--pc)"/><path d="M140 22h28l8 10h44v36H140z" fill="var(--p)"/></svg><sc-for list="{{hops}}" as="h" hint-placeholder-count="3"><span style="{{h.st}}"></span></sc-for></div>
+<span role="progressbar" aria-label="Folder move progress" aria-valuenow="{{pct}}" aria-valuemin="0" aria-valuemax="100" style="height:8px;border-radius:4px;background:var(--schh);position:relative;overflow:hidden"><span style="position:absolute;inset:0 {{rest}}% 0 0;background:var(--p);border-radius:4px;transition:right .6s cubic-bezier(.2,0,0,1)"></span></span>
+<span style="font-size:13px">{{done}} of 1,820 files · Now: history\pack-0042.idx · New place: D:\Profiles\Encryptor</span>
+</div></sc-if>
+<sc-if value="{{is.failed}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:0;padding:14px;border-radius:16px;background:var(--errc);color:var(--onerrc);animation:shake 450ms both">The last folder change did not finish: the new folder ran out of space. The old folder is still in use.</p></sc-if>
+</section>
+<sc-if value="{{oldF}}" hint-placeholder-val="{{false}}"><section class="card" aria-label="Old folder" style="display:flex;gap:12px;align-items:center;animation:up 400ms cubic-bezier(.05,.7,.1,1) both"><span class="msr" style="font-size:28px;color:var(--onv)">folder_delete</span><span style="flex:1"><b style="display:block">Old folder</b><span style="font-size:13px;color:var(--onv)">The old folder is still on your computer. Remove it only after you have checked that the new folder has everything.</span></span><button class="b btn out" onClick="{{rm}}" style="color:var(--err)">{{rmL}}</button></section></sc-if>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<section class="card" aria-label="Save folder" style="display:flex;flex-direction:column;gap:12px;animation:sx 450ms 100ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;gap:12px;align-items:flex-start"><span style="width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--secc);color:var(--onsecc)"><span class="msr">save</span></span><span style="flex:1"><h2 class="h2">Save folder</h2><span style="font-size:13px;color:var(--onv)">The folder that save windows open in first, for files this application exports. It does not move files you already saved.</span></span></div>
+<code style="font-size:13px">C:\Users\ding\Documents\Exports</code>
+<div style="display:flex;gap:8px"><button class="b btn ton">Choose folder…</button><button class="b btn txt">Reset to default</button></div>
+</section>
+<section class="card" aria-label="History" style="display:flex;flex-direction:column;gap:8px;animation:sx 450ms 160ms cubic-bezier(.05,.7,.1,1) both">
+<h2 class="h2">History</h2><span style="font-size:13px;color:var(--onv)">Changes are recorded on this computer only. Nothing is sent anywhere.</span>
+<span role="status" style="display:flex;gap:8px;align-items:center"><span class="msr f" style="color:var(--p);font-size:18px">check_circle</span>Last history save: 14:06</span>
+</section>
+</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["ready","choose","restart","moving","old-folder","failed"],"default":"ready","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.defStage='ready';this.state={mode:0,pct:34,gone:false};}
+componentDidMount(){this.iv=setInterval(()=>{if((this.props.motion??true)&&this.stg('ready')==='moving')this.setState({pct:this.state.pct>=98?20:this.state.pct+2});},600);}
+componentWillUnmount(){clearInterval(this.iv);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){const s=this.state,pp=this.props.stage??def;return (s.stg&&s.src===pp)?s.stg:pp;}
+go(x){this.setState({stg:x,src:this.props.stage??this.defStage});}
+flags(list,cur){const o={};list.forEach(k=>o[k]=k===cur);return o;}
+rail(cur){return [['drive','hard_drive','My drive'],['backup','cloud_upload','Backup'],['protect','shield_lock','Protect'],['share','share','Sharing'],['system','settings','Settings'],['help','help','How it works']].map(([id,icon,label],k)=>{const on=id===cur;return {icon,label,gap:k===4,cls:on?'msr f':'msr',cur:on?'page':'false',w:on?700:500,fg:on?'var(--on)':'var(--onv)',on};});}
+renderVals(){
+const t=this.th(),s=this.state,st=this.stg('ready'),is=this.flags(['ready','choose','restart','moving','old-folder','failed'],st);
+const M=['Move it (the old folder is kept until you remove it)','Copy it (the old folder stays as it is)','Start fresh in the new folder'];
+return {...t,nav:this.rail('system'),pad:t.compact?'16px 20px':'24px 28px',gap:t.compact?'12px':'18px',is,showNew:is.choose||is.restart||is.moving,oldF:is['old-folder'],
+modes:M.map((l,k)=>{const on=s.mode===k;return {l,on,ri:on?'radio_button_checked':'radio_button_unchecked',fc:on?'f':'',pick:()=>this.setState({mode:k}),st:'display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;text-align:left;border:2px solid '+(on?'var(--p)':'var(--ov)')+';background:'+(on?'var(--secc)':'transparent')};}),
+choose:()=>this.go('choose'),cancel:()=>this.go('ready'),apply:()=>this.go('restart'),quit:()=>this.go('moving'),
+hops:[0,1,2].map(k=>({st:'position:absolute;left:52px;top:'+(34+k*8)+'px;width:14px;height:18px;border-radius:3px;background:var(--onpc);border:2px solid var(--p);animation:hop 1.5s '+(k*500)+'ms cubic-bezier(.4,0,.2,1) infinite'})),
+pct:s.pct,rest:100-s.pct,done:Math.round(1820*s.pct/100),rmL:s.gone?'The old folder was removed.':'Remove the old folder',rm:()=>this.setState({gone:true}),bgRows:[]};
+}
+}
+</script>
+</body>
+</html>

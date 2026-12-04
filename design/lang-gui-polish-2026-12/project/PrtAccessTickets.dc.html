@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Local access: support tickets and access history</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s,border-radius .25s cubic-bezier(.2,0,0,1)}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes scrim{from{opacity:0}}@keyframes shake{10%,50%,90%{transform:translateX(-6px)}30%,70%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.08);opacity:.75}}@keyframes draw{from{stroke-dashoffset:60}}
+.rw{transition:background-color .2s,border-radius .25s cubic-bezier(.2,0,0,1)}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--onv)}.fld input,.fld select,.fld textarea{height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--ol);border-radius:12px;background:transparent;font-size:14px;font-weight:400;color:var(--on);transition:border-color .2s,box-shadow .2s}.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}.fld select option{background:var(--sc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border:0;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.btn .msr{font-size:18px}
+.fill{background:var(--p);color:var(--onp)}.ton{background:var(--secc);color:var(--onsecc)}.out{background:none;border:1px solid var(--ol);color:var(--p)}.txt{background:none;color:var(--p);padding:0 12px}.dng{background:var(--err);color:var(--onerr)}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv)}
+.card{border-radius:24px;background:var(--sc);padding:20px;box-sizing:border-box}
+.h2{margin:0;font-size:16px;font-weight:600;line-height:24px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes fillx{from{transform:scaleX(0)}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span>
+<span style="font-weight:600;font-variation-settings:'wdth' 112">Material File Encryptor</span>
+<span class="msr" style="color:var(--onv);font-size:18px">chevron_right</span><span style="color:var(--onv)">Local access · Support Tickets</span>
+<span style="flex:1"></span>
+<button class="b" aria-label="Minimize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">minimize</span></button><button class="b" aria-label="Maximize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b" aria-label="Close" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">close</span></button>
+</header>
+<div style="flex:1;display:flex;min-height:0">
+<nav aria-label="Sections" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 12px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+<sc-if value="{{n.gap}}" hint-placeholder-val="{{false}}"><span style="flex:1;min-height:12px"></span></sc-if>
+<button class="b" aria-current="{{n.cur}}" style="width:80px;border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:{{n.fg}}"><span style="position:relative;width:56px;height:32px;display:grid;place-items:center"><sc-if value="{{n.on}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both"></span></sc-if><span class="{{n.cls}}" style="position:relative;font-size:22px">{{n.icon}}</span></span><span style="font-size:12px;font-weight:{{n.w}}">{{n.label}}</span></button>
+</sc-for>
+</nav>
+<main style="flex:1;min-width:0;margin:0 8px 8px 0;background:var(--scl);border-radius:24px;padding:{{pad}};box-sizing:border-box;display:flex;flex-direction:column;gap:{{gap}};animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<div style="flex:1;min-width:300px"><h1 style="margin:0;font-size:28px;font-weight:500;line-height:36px">{{h1}}</h1><p style="margin:4px 0 0;color:var(--onv)">{{lead}}</p></div>
+<div role="tablist" aria-label="Access workflows" style="display:flex;gap:4px;padding:4px;border-radius:24px;background:var(--sc)"><sc-for list="{{tabs}}" as="b" hint-placeholder-count="4"><button class="b" role="tab" aria-selected="{{b.on}}" onClick="{{b.go}}" style="{{b.st}}">{{b.l}}</button></sc-for></div>
+</div>
+<sc-if value="{{tk}}" hint-placeholder-val="{{true}}">
+<div style="display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start;flex:1">
+<section class="card" aria-label="Create local ticket" style="display:flex;flex-direction:column;gap:12px;animation:up 450ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<h2 class="h2">Create local ticket</h2>
+<label class="fld">Category<select><option>Unlock trouble</option><option>Authenticator</option><option>Element lock</option><option>Other</option></select></label>
+<label class="fld">Description<textarea style="height:120px;padding:12px 14px;resize:vertical">The Settings lock asks for a PIN I did not set.</textarea></label>
+<p style="margin:0;font-size:12px;color:var(--onv)">Export includes the selected descriptions. Review them for private information before sharing. Nothing is sent automatically.</p>
+<button class="b btn fill" onClick="{{add}}"><span class="msr">add</span>Create local ticket</button>
+<button class="b btn txt" style="align-self:flex-start"><span class="msr">folder_open</span>Open application data folder</button>
+</section>
+<section class="card" aria-label="Support Tickets" style="display:flex;flex-direction:column;gap:8px;animation:up 450ms 120ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:4px;height:40px;padding:0 4px 0 12px;border-radius:20px;background:var(--sch);flex:1;max-width:340px"><span class="msr" style="color:var(--onv)">search</span><label for="tq" class="vh">Search local tickets</label><input id="tq" placeholder="Search local tickets" style="flex:1;min-width:0;border:0;background:none;outline:none"><button class="b ib" aria-label="Build a search pattern" style="width:32px;height:32px"><span class="msr" style="font-size:18px">regular_expression</span></button></div><span style="flex:1"></span><button class="b btn txt">Select visible</button><button class="b btn txt">Export selected</button><button class="b btn txt" style="color:var(--err)">Remove selected</button></div>
+<sc-if value="{{is.empty}}" hint-placeholder-val="{{false}}"><div style="padding:48px;display:grid;place-items:center;gap:10px;color:var(--onv);text-align:center"><span class="msr" style="font-size:48px">support_agent</span>No local tickets yet. Tickets stay on this PC.</div></sc-if>
+<sc-for list="{{tickets}}" as="k" hint-placeholder-count="3"><div class="rw" style="{{k.st}}">
+<div style="display:flex;align-items:center;gap:12px"><input type="checkbox" aria-label="Select record {{k.n}}" style="width:18px;height:18px;margin:0"><span style="flex:1"><b>{{k.n}}</b> <span style="font-size:12px;color:var(--onv)">· {{k.c}} · {{k.w}}</span></span><button class="b btn ton" onClick="{{k.adv}}" disabled="{{k.fin}}" style="height:36px;opacity:{{k.op}}">Advance local ticket</button><button class="b ib" aria-label="Remove"><span class="msr">delete</span></button></div>
+<span style="font-size:13px;color:var(--onv);padding-left:30px">{{k.d}}</span>
+<ol aria-label="Ticket stage" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;margin:0;padding:0 0 0 30px"><sc-for list="{{k.stages}}" as="g" hint-placeholder-count="3"><li style="display:flex;flex-direction:column;gap:6px"><span style="height:6px;border-radius:3px;background:var(--schh);overflow:hidden"><span style="{{g.bar}}"></span></span><span style="font-size:12px;color:{{g.fg}}">{{g.l}}</span></li></sc-for></ol>
+</div></sc-for>
+<p style="margin:auto 0 0;padding:12px 14px;border-radius:14px;background:var(--sch);font-size:12px;color:var(--onv)">Remove a local ticket before creating another (limit 100).</p>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{hist}}" hint-placeholder-val="{{false}}">
+<section class="card" aria-label="Access history" style="flex:1;display:flex;flex-direction:column;gap:12px;animation:up 450ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<sc-if value="{{hlocked}}" hint-placeholder-val="{{false}}">
+<div style="max-width:420px;margin:40px auto;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center">
+<span style="width:72px;height:72px;border-radius:36px;display:grid;place-items:center;background:var(--secc);color:var(--onsecc);animation:pop 500ms cubic-bezier(.34,1.56,.64,1) both"><span class="msr f" style="font-size:36px">history</span></span>
+<b style="font-size:18px">History locked</b><span style="font-size:13px;color:var(--onv)">Access history has its own password. Snapshots are encrypted in the local application-data history. Nothing is synchronized.</span>
+<label class="fld" style="width:100%;text-align:left">History password<input type="password"></label>
+<div style="display:flex;gap:8px"><button class="b btn txt">Set up history password</button><button class="b btn fill" onClick="{{unlockH}}">Unlock history</button></div>
+<span style="font-size:12px;color:var(--onv)">Forgotten history passwords cannot be recovered.</span>
+</div>
+</sc-if>
+<sc-if value="{{is.history}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+<label class="fld" style="flex:1;min-width:220px">Search history<input placeholder="Search history"></label><label class="fld">From date<input type="date" value="2026-11-01"></label><label class="fld">To date<input type="date" value="2026-12-04"></label><label class="fld">Action filter<select><option>All actions</option><option>Lock created</option><option>Unlock</option><option>Authenticator</option></select></label>
+<button class="b btn out" onClick="{{lockH}}"><span class="msr">lock</span>Lock history</button>
+</div>
+<div role="list" style="display:flex;flex-direction:column;gap:4px"><sc-for list="{{hrows}}" as="h" hint-placeholder-count="5"><div role="listitem" class="rw" style="{{h.st}}"><input type="checkbox" aria-label="Select history entry" checked="{{h.sel}}" onChange="{{h.tog}}" style="width:18px;height:18px;margin:0"><span class="msr" style="color:var(--p)">{{h.i}}</span><span style="flex:1"><b style="display:block;font-size:14px">{{h.a}}</b><span style="font-size:12px;color:var(--onv)">{{h.w}}</span></span><span style="font-size:12px;padding:3px 10px;border-radius:10px;background:var(--sch)">{{h.lb}}</span><button class="b btn txt" style="height:34px">Restore</button></div></sc-for></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="fld">Entry label<input value="Before travel"></label><button class="b btn txt">Save label</button><button class="b btn ton" disabled="{{noCmp}}" style="opacity:{{cmpOp}}">Compare selected entries</button><button class="b btn txt">Export redacted history</button><span style="flex:1"></span><label class="fld" style="width:120px">Retention days<input value="365"></label><button class="b btn txt">Set retention</button><button class="b btn out">Prune expired entries</button></div>
+<p style="margin:0;font-size:12px;color:var(--onv)">{{cmpMsg}} Pruning hides expired records from the manager. Encrypted Git history is retained; this is not secure erasure or disk-space reclamation.</p>
+</sc-if>
+</section>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["tickets","empty","history","history-locked"],"default":"tickets","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.defStage='tickets';this.state={adv:{0:1,1:2,2:0},sel:{0:true}};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){const s=this.state,pp=this.props.stage??def;return (s.stg&&s.src===pp)?s.stg:pp;}
+go(x){this.setState({stg:x,src:this.props.stage??this.defStage});}
+flags(list,cur){const o={};list.forEach(k=>o[k]=k===cur);return o;}
+rail(cur){return [['drive','hard_drive','My drive'],['backup','cloud_upload','Backup'],['protect','shield_lock','Protect'],['share','share','Sharing'],['system','settings','Settings'],['help','help','How it works']].map(([id,icon,label],k)=>{const on=id===cur;return {icon,label,gap:k===4,cls:on?'msr f':'msr',cur:on?'page':'false',w:on?700:500,fg:on?'var(--on)':'var(--onv)',on};});}
+renderVals(){
+const t=this.th(),s=this.state,st=this.stg('tickets'),is=this.flags(['tickets','empty','history','history-locked'],st);
+const tk=is.tickets||is.empty,hist=!tk;
+const T=[['Ticket 3','Unlock trouble','Today, 10:14','The Settings lock asks for a PIN I did not set.'],['Ticket 2','Authenticator','2 Dec 2026','Docker Hub codes look out of step with my phone.'],['Ticket 1','Element lock','28 Nov 2026','Remove the lock on the Split storage tools.']];
+const SL=['Created locally','Reviewed by the local automated desk','Resolved: open the application data folder to reset local data'];
+const H=[['lock','Lock created: Settings','Today, 10:12 · PIN + password','Before travel'],['lock_open','Unlock: E: Personal vault tab','Today, 09:40 · One activation','—'],['pin','Authenticator added: Docker Hub','3 Dec 2026, 18:20','—'],['edit','Display name changed','1 Dec 2026, 08:02','—'],['delete','Lock removed: Recipes page','29 Nov 2026, 21:15','—']];
+const nsel=Object.values(s.sel).filter(Boolean).length;
+return {...t,nav:this.rail('protect'),pad:t.compact?'16px 20px':'24px 28px',gap:t.compact?'12px':'16px',is,tk,hist,
+hlocked:is["history-locked"],h1:tk?'Support Tickets':'Access history',lead:tk?'Nothing is sent anywhere. No ticket exists outside this machine, no network request is made, no data is collected, and nobody is reading it.':'Access history has its own password. Nothing is synchronized.',
+tabs:[['Authenticator',null],['Element locks',null],['Support Tickets','tickets'],['Access history','history']].map(([l,g])=>{const on=(g==='tickets'&&tk)||(g==='history'&&hist);return {l,on,go:()=>g&&this.go(g),st:'height:40px;padding:0 16px;border:0;border-radius:20px;font-weight:500;background:'+(on?'var(--secc)':'none')+';color:'+(on?'var(--onsecc)':'var(--onv)')};}),
+tickets:is.empty?[]:T.map(([n,c,w,d],k)=>{const a=s.adv[k]??0;return {n,c,w,d,fin:a>=2,op:a>=2?.5:1,adv:()=>this.setState({adv:{...s.adv,[k]:Math.min(2,a+1)}}),
+stages:SL.map((l,j)=>({l,fg:j<=a?'var(--on)':'var(--onv)',bar:'display:block;height:100%;border-radius:3px;background:var(--p);transform-origin:left;transition:transform .5s cubic-bezier(.2,0,0,1);transform:scaleX('+(j<=a?1:0)+');animation:fillx 600ms '+(200+j*120)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+st:'display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:20px;background:var(--sch);animation:row 320ms '+(140+k*60)+'ms cubic-bezier(.05,.7,.1,1) both'};}),
+add:()=>this.go('tickets'),unlockH:()=>this.go('history'),lockH:()=>this.go('history-locked'),
+hrows:H.map(([i,a,w,lb],k)=>({i,a,w,lb,sel:!!s.sel[k],tog:()=>this.setState({sel:{...s.sel,[k]:!s.sel[k]}}),st:'display:flex;align-items:center;gap:12px;min-height:'+(t.compact?48:58)+'px;padding:0 10px;border-radius:16px;'+(s.sel[k]?'background:var(--secc);':'')+'animation:row 300ms '+(100+k*50)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+noCmp:nsel!==2,cmpOp:nsel===2?1:.5,cmpMsg:nsel===2?'':'Select exactly two entries to compare.',bgRows:[]};
+}
+}
+</script>
+</body>
+</html>

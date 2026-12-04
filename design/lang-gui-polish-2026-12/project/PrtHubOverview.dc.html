@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Docker Hub storage hub overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s,border-radius .25s cubic-bezier(.2,0,0,1)}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes scrim{from{opacity:0}}@keyframes shake{10%,50%,90%{transform:translateX(-6px)}30%,70%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.08);opacity:.75}}@keyframes draw{from{stroke-dashoffset:60}}
+.rw{transition:background-color .2s,border-radius .25s cubic-bezier(.2,0,0,1)}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border:1px solid var(--ol);border-radius:8px;background:none;font-size:13px;font-weight:500;color:var(--onv)}.chip[aria-pressed=true]{background:var(--secc);border-color:var(--secc);color:var(--onsecc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border:0;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.btn .msr{font-size:18px}
+.fill{background:var(--p);color:var(--onp)}.ton{background:var(--secc);color:var(--onsecc)}.out{background:none;border:1px solid var(--ol);color:var(--p)}.txt{background:none;color:var(--p);padding:0 12px}.dng{background:var(--err);color:var(--onerr)}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv)}
+.lbl{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes travel{from{transform:translateX(0)}to{transform:translateX(28px)}}
+.xp{transition:grid-template-rows .35s cubic-bezier(.2,0,0,1)}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span>
+<span style="font-weight:600;font-variation-settings:'wdth' 112">Material File Encryptor</span>
+<span class="msr" style="color:var(--onv);font-size:18px">chevron_right</span><span style="color:var(--onv)">Docker Hub storage</span>
+<span style="flex:1"></span>
+<button class="b" aria-label="Minimize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">minimize</span></button><button class="b" aria-label="Maximize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b" aria-label="Close" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">close</span></button>
+</header>
+<div style="flex:1;display:flex;min-height:0">
+<nav aria-label="Sections" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 12px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+<sc-if value="{{n.gap}}" hint-placeholder-val="{{false}}"><span style="flex:1;min-height:12px"></span></sc-if>
+<button class="b" aria-current="{{n.cur}}" style="width:80px;border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:{{n.fg}}"><span style="position:relative;width:56px;height:32px;display:grid;place-items:center"><sc-if value="{{n.on}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both"></span></sc-if><span class="{{n.cls}}" style="position:relative;font-size:22px">{{n.icon}}</span></span><span style="font-size:12px;font-weight:{{n.w}}">{{n.label}}</span></button>
+</sc-for>
+</nav>
+<main style="flex:1;min-width:0;margin:0 8px 8px 0;background:var(--scl);border-radius:24px;padding:{{pad}};box-sizing:border-box;display:flex;flex-direction:column;gap:{{gap}};animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<div style="flex:1;min-width:260px"><h1 style="margin:0;font-size:28px;font-weight:500;line-height:36px;font-variation-settings:'wdth' 110">Docker Hub storage</h1><p style="margin:2px 0 0;color:var(--onv)">{{summary}}</p></div>
+<button class="b btn fill" onClick="{{runAll}}"><span class="msr">cloud_upload</span>Back up all now</button>
+<button class="b btn out" onClick="{{reload}}"><span class="msr">refresh</span>Refresh</button>
+<button class="b btn ton"><span class="msr">tune</span>Backup settings</button>
+<button class="b ib" aria-label="Copy list"><span class="msr">content_copy</span></button>
+<button class="b ib" aria-label="Docker Hub backup commands"><span class="msr">more_vert</span></button>
+</div>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-radius:16px;background:var(--sch);color:var(--onv);animation:up 400ms 120ms cubic-bezier(.05,.7,.1,1) both"><span class="msr" style="color:var(--p)">public</span><span style="flex:1">Backups go to a public Docker Hub repository. Only encrypted parts leave this PC.</span><span class="msr" style="color:var(--err)">warning</span><span>Backup is nearly at the tag limit in 1 repository.</span><button class="b btn txt">Move drives to their own repositories</button></div>
+<sc-if value="{{is.running}}" hint-placeholder-val="{{false}}">
+<section aria-label="Backing up now" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 18px;border-radius:20px;background:var(--secc);color:var(--onsecc);animation:up 450ms cubic-bezier(.34,1.56,.64,1) both">
+<span style="position:relative;width:40px;height:40px;border-radius:20px;background:var(--p);color:var(--onp);display:grid;place-items:center"><span class="msr f" style="animation:pulse 1.4s ease-in-out infinite">cloud_upload</span></span>
+<span style="min-width:180px"><b style="display:block">Backing up… {{pct}}%</b><span style="font-size:13px">Personal vault to ding/vault-e · Sending parts</span></span>
+<span style="display:flex;gap:6px;align-items:center" aria-hidden="true"><sc-for list="{{dots}}" as="d" hint-placeholder-count="4"><span style="{{d.st}}"></span></sc-for></span>
+<span role="progressbar" aria-label="Backup of Personal vault" aria-valuenow="{{pct}}" aria-valuemin="0" aria-valuemax="100" style="flex:1;min-width:160px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--onsecc) 20%,transparent);overflow:hidden;position:relative"><span style="position:absolute;inset:0 {{rest}}% 0 0;border-radius:4px;background:var(--p);transition:right .6s cubic-bezier(.2,0,0,1)"></span></span>
+<span style="font-size:13px">About 3 min left, estimate</span>
+<button class="b btn out" onClick="{{stop}}" style="color:var(--onsecc)">Stop backing up</button>
+</section>
+</sc-if>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<div role="group" aria-label="Filter drives" style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{chips}}" as="c" hint-placeholder-count="5"><button class="b chip" aria-pressed="{{c.on}}" onClick="{{c.pick}}"><sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:18px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{c.l}} <span style="opacity:.8">{{c.n}}</span></button></sc-for></div>
+<span style="flex:1"></span>
+<div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 14px;border-radius:22px;background:var(--sch);flex:0 1 340px"><span class="msr" style="color:var(--onv)">search</span><label for="hq" class="vh">Search drives by name</label><input id="hq" placeholder="Search drives by name" value="{{q}}" onInput="{{setQ}}" style="flex:1;min-width:0;border:0;background:none;outline:none;height:40px"><button class="b ib" aria-label="Use a regular expression" aria-pressed="{{rx}}" onClick="{{toggleRx}}" style="width:36px;height:36px;background:{{rxBg}}"><span class="msr">regular_expression</span></button></div>
+<button class="b btn out" aria-haspopup="menu" style="color:var(--on)"><span class="msr">sort</span>Sort: Needs attention first</button>
+</div>
+<sc-if value="{{badRx}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:-6px 0 0;color:var(--err);font-size:13px;animation:shake 400ms both">That regular expression is not valid.</p></sc-if>
+<sc-if value="{{is.loading}}" hint-placeholder-val="{{false}}"><div role="status" style="display:flex;align-items:center;gap:12px;padding:24px;color:var(--onv)"><span class="msr" style="animation:spin 1.2s linear infinite;color:var(--p)">progress_activity</span>Loading the drive list…</div></sc-if>
+<sc-if value="{{is.unreadable}}" hint-placeholder-val="{{false}}"><div role="alert" style="display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:16px;background:var(--errc);color:var(--onerrc);animation:shake 450ms both"><span class="msr">error</span><span style="flex:1">The drive list could not be read. The details below still work.</span><button class="b btn out" onClick="{{reload}}" style="color:var(--onerrc);border-color:currentColor">Refresh</button></div></sc-if>
+<sc-if value="{{showList}}" hint-placeholder-val="{{true}}">
+<div role="table" aria-label="Drive list" style="display:flex;flex-direction:column;gap:2px">
+<div role="row" style="display:grid;grid-template-columns:48px minmax(180px,1.6fr) 1.3fr 150px 130px 90px 100px 110px 44px;align-items:center;height:32px;font-size:12px;font-weight:500;color:var(--onv);padding:0 8px"><span></span><span>Drive</span><span>Repository</span><span>Status</span><span>Last backup</span><span>Size</span><span>Snapshots</span><span>Tags used</span><span></span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div style="{{r.wrap}}">
+<div role="row" class="rw" style="display:grid;grid-template-columns:48px minmax(180px,1.6fr) 1.3fr 150px 130px 90px 100px 110px 44px;align-items:center;min-height:{{rowH}};padding:0 8px;border-radius:16px">
+<span aria-hidden="true" style="width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--pc);color:var(--onpc);font-weight:700">{{r.av}}</span>
+<span style="font-weight:500">{{r.n}}</span><span style="color:var(--onv)">{{r.repo}}</span>
+<span style="display:flex;align-items:center;gap:6px;color:{{r.fg}}"><span class="msr f" style="font-size:18px;{{r.anim}}">{{r.i}}</span>{{r.st}}</span>
+<span style="color:var(--onv)">{{r.last}}</span><span style="color:var(--onv)">{{r.sz}}</span><span style="color:var(--onv)">{{r.snap}}</span><span style="color:{{r.tagFg}}">{{r.tags}}</span>
+<button class="b ib" aria-label="{{r.xl}}" aria-expanded="{{r.open}}" onClick="{{r.tog}}"><span class="msr" style="transition:transform .3s cubic-bezier(.2,0,0,1);{{r.rot}}">expand_more</span></button>
+</div>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 16px 16px 64px;animation:up 320ms cubic-bezier(.05,.7,.1,1) both">
+<span style="display:flex;gap:18px;flex-wrap:wrap;width:100%;color:var(--onv);font-size:13px;margin-bottom:4px"><span>Part size 32 MB</span><span>Repository Public</span><span>This PC</span><span>Last prune 2 days ago</span></span>
+<span style="display:flex;align-items:center;gap:4px;margin-right:8px"><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="Back up this drive automatically" onClick="{{r.sw}}"><span class="tr"><span class="th"></span></span></button>{{r.swl}}</span>
+<button class="b btn ton"><span class="msr">cloud_upload</span>Back up now</button><button class="b btn out"><span class="msr">settings_backup_restore</span>Restore…</button><button class="b btn txt">Open this drive</button><button class="b btn txt">Show details</button><button class="b btn txt">Move to its own repository</button><button class="b btn txt">Prune old snapshots now</button><button class="b btn txt" style="color:var(--err)">Remove this drive’s backups…</button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}"><p style="padding:20px;color:var(--onv);margin:0">No drives match this filter.</p></sc-if>
+</div>
+</sc-if>
+<section aria-label="Advanced" style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+<p class="lbl" style="margin:0">Advanced: destinations, one-off backups, restore and storage maintenance</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px"><sc-for list="{{adv}}" as="a" hint-placeholder-count="6"><button class="b" style="{{a.st}}"><span class="msr" style="color:var(--p);font-size:24px">{{a.i}}</span><span style="font-weight:500">{{a.l}}</span></button></sc-for></div>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["ready","running","loading","unreadable"],"default":"ready","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.defStage='ready';this.state={f:'all',q:'',rx:false,open:1,off:{3:true},stopped:false,pct:42};}
+componentDidMount(){this.iv=setInterval(()=>{if((this.props.motion??true)&&this.stg('ready')==='running'&&!this.state.stopped)this.setState({pct:this.state.pct>=96?42:this.state.pct+3});},900);}
+componentWillUnmount(){clearInterval(this.iv);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){const s=this.state,pp=this.props.stage??def;return (s.stg&&s.src===pp)?s.stg:pp;}
+go(x){this.setState({stg:x,src:this.props.stage??this.defStage});}
+flags(list,cur){const o={};list.forEach(k=>o[k]=k===cur);return o;}
+rail(cur){return [['drive','hard_drive','My drive'],['backup','cloud_upload','Backup'],['protect','shield_lock','Protect'],['share','share','Sharing'],['system','settings','Settings'],['help','help','How it works']].map(([id,icon,label],k)=>{const on=id===cur;return {icon,label,gap:k===4,cls:on?'msr f':'msr',cur:on?'page':'false',w:on?700:500,fg:on?'var(--on)':'var(--onv)',on};});}
+renderVals(){
+const t=this.th(),s=this.state,st=this.stg('ready'),is=this.flags(['ready','running','loading','unreadable'],st),run=is.running&&!s.stopped;
+const D=[['P','Personal vault','ding/vault-e',run?'running':'ok','12 min ago','4.1 GB','14','14 / 180'],['W','Work archive','ding/vault-f','attention','Yesterday, 18:02','22.6 GB','31','171 / 180'],['F','Family photos','ding/vault-g',run?'queued':'ok','1 hour ago','48.0 GB','9','9 / 180'],['S','Scratch','ding/vault-s','off','Not backed up','640 MB','0','0 / 180'],['R','Recipes','ding/vault-g','ok','3 hours ago','146 MB','6','6 / 180']];
+const L={ok:['cloud','Up to date','var(--p)'],running:['cloud_upload','Running','var(--p)'],queued:['sync','Queued','var(--onv)'],attention:['error','Needs attention','var(--err)'],off:['cloud_off','Backup off','var(--onv)']};
+let re=null,badRx=false;if(s.rx&&s.q){try{re=new RegExp(s.q,'i');}catch(e){badRx=true;}}
+const match=n=>!s.q||(s.rx?(re?re.test(n):true):n.toLowerCase().includes(s.q.toLowerCase()));
+const bk=d=>s.off[D.indexOf(d)]?'off':d[3];
+const vis=D.filter(d=>(s.f==='all'||bk(d)===s.f)&&match(d[1]));
+const cnt=k=>D.filter(d=>bk(d)===k).length;
+const rows=vis.map((d,k)=>{const i=D.indexOf(d),b=bk(d),[ic,lb,fg]=L[b],open=s.open===i,on=!s.off[i];return {av:d[0],n:d[1],repo:d[2],i:ic,st:lb,fg,last:d[4],sz:d[5],snap:d[6],tags:d[7],tagFg:d[7].startsWith('171')?'var(--err)':'var(--onv)',open,on,anim:b==='running'?'animation:pulse 1.2s ease-in-out infinite':b==='queued'?'animation:spin 2s linear infinite':'',
+xl:(open?'Hide details':'Show details')+' for '+d[1],rot:open?'transform:rotate(180deg)':'',swl:on?'Stop backing up':'Start backing up',
+wrap:'border-radius:'+(open?'20px':'16px')+';transition:background-color .25s,border-radius .25s;animation:row 320ms '+(100+k*40)+'ms cubic-bezier(.05,.7,.1,1) both;'+(open?'background:var(--sc)':''),
+tog:()=>this.setState({open:open?-1:i}),sw:()=>this.setState({off:{...s.off,[i]:on}})};});
+const adv=[['call_split','Split storage and mirrors'],['image','Vault image'],['build','Maintenance'],['merge_type','Conflicts'],['login','Sign in'],['restore_page','One-off backup']];
+return {...t,nav:this.rail('backup'),pad:t.compact?'16px 20px':'24px 28px',gap:t.compact?'12px':'18px',is,q:s.q,rx:s.rx,badRx,rxBg:s.rx?'var(--secc)':'transparent',rowH:t.compact?'48px':'60px',
+summary:is.loading?'Reading storage…':run?'Backing up 1 drive · 1 queued':'Backed up 3 drives; 1 need attention.',
+pct:s.pct,rest:100-s.pct,showList:!is.loading,none:!rows.length,rows,
+dots:[0,1,2,3].map(k=>({st:'width:8px;height:8px;border-radius:3px;background:var(--p);opacity:'+(1-k*.2)+';animation:travel 1.2s '+(k*150)+'ms cubic-bezier(.2,0,0,1) infinite alternate'})),
+chips:[['all','All'],['attention','Needs attention'],['running','Running'],['queued','Queued'],['ok','Up to date']].map(([id,l])=>({l,n:id==='all'?D.length:cnt(id),on:s.f===id,pick:()=>this.setState({f:id})})),
+adv:adv.map(([i,l],k)=>({i,l,st:'display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border:0;border-radius:20px;background:var(--sc);text-align:left;animation:up 400ms '+(200+k*40)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+setQ:e=>this.setState({q:e.target.value}),toggleRx:()=>this.setState({rx:!s.rx}),runAll:()=>{this.go('running');this.setState({stopped:false,pct:12});},stop:()=>this.setState({stopped:true}),reload:()=>this.go('loading'),bgRows:[]};
+}
+}
+</script>
+</body>
+</html>

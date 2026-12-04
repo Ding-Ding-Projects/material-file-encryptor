@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Extension workspace: Connection</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+.b:disabled{cursor:default;opacity:.38}.b:disabled::after{opacity:0}.b:disabled:active{transform:none}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes sheet{from{opacity:0;transform:translateY(40px) scale(.96)}}@keyframes ring{from{stroke-dashoffset:0}to{stroke-dashoffset:126}}@keyframes burst{from{opacity:.6;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes breathe{50%{opacity:.45}}@keyframes scanline{to{top:78%}}
+.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+.lk{color:var(--p);text-decoration:underline;text-underline-offset:3px;transition:color .15s,text-decoration-thickness .15s}.lk:hover{text-decoration-thickness:2px}
+.fld{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.fld span{font-size:12px;color:var(--onv)}.fld input,.fld select,.fld textarea{height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--ol);border-radius:12px;background:none;outline:none;transition:border-color .2s,box-shadow .2s}.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:64px;padding:8px 24px 8px 16px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<button class="b" aria-label="Back to the workspace home" style="width:44px;height:44px;border:0;border-radius:22px;background:none;display:grid;place-items:center"><span class="msr">arrow_back</span></button>
+<div style="flex:1;min-width:220px"><h1 tabindex="-1" style="margin:0;font-size:22px;font-weight:500;line-height:28px;font-variation-settings:'wdth' 112">Connection</h1><p style="margin:0;font-size:12px;color:var(--onv)">Extension workspace · Alt+1</p></div>
+<button class="b" aria-label="Search the workspace" style="width:44px;height:44px;border:0;border-radius:22px;background:none;display:grid;place-items:center"><span class="msr">search</span></button>
+<button class="b" style="height:40px;padding:0 16px 0 12px;border:1px solid var(--ol);border-radius:20px;background:none;color:var(--p);font-weight:600;display:flex;align-items:center;gap:8px"><span class="msr" style="font-size:18px">keyboard_command_key</span>Commands (Ctrl+K)</button>
+</header>
+<div style="flex:1;display:flex;flex-wrap:wrap;gap:12px;padding:0 16px 16px;align-items:flex-start">
+<main style="flex:3 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<section aria-label="Link" style="padding:22px 24px;border-radius:28px;background:{{hero.bg}};color:{{hero.fg}};display:flex;gap:18px;align-items:center;flex-wrap:wrap;transition:background .4s cubic-bezier(.2,0,0,1);animation:up 480ms 40ms cubic-bezier(.05,.7,.1,1) both">
+<span aria-hidden="true" style="position:relative;width:64px;height:64px;border-radius:22px;display:grid;place-items:center;background:var(--bg);color:{{hero.ic}}"><sc-if value="{{isPaired}}" hint-placeholder-val="{{false}}"><span style="position:absolute;inset:0;border-radius:22px;background:var(--p);animation:burst 1s cubic-bezier(.2,0,0,1) both"></span></sc-if><span class="msr f" style="font-size:32px;{{hero.ist}}">{{hero.i}}</span></span>
+<div style="flex:1;min-width:240px"><p role="status" style="margin:0;font-size:22px;font-weight:500;line-height:28px">{{hero.t}}</p><p style="margin:4px 0 0;line-height:20px;opacity:.85">{{hero.h}}</p></div>
+<sc-if value="{{showXfer}}" hint-placeholder-val="{{false}}"><span role="progressbar" aria-label="Desktop handoff progress" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100" style="flex:1 0 100%;height:6px;border-radius:3px;background:var(--bg);overflow:hidden;position:relative"><span style="position:absolute;inset:0 58% 0 0;background:var(--p);border-radius:3px;transform-origin:0 50%;animation:grow 900ms cubic-bezier(.05,.7,.1,1) both"></span></span></sc-if>
+</section>
+<section aria-labelledby="pc-h" style="padding:22px 24px;border-radius:28px;background:var(--scl);display:flex;flex-direction:column;gap:14px;animation:up 480ms 90ms cubic-bezier(.05,.7,.1,1) both">
+<h2 id="pc-h" style="margin:0;font-size:18px;font-weight:600">Pairing code</h2>
+<p style="margin:0;color:var(--onv);line-height:20px">If the desktop shows a pairing code, type it here or scan it. You still approve the pairing on the desktop, within 35 seconds.</p>
+<div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+<label class="fld" style="flex:0 1 300px;{{codeSt}}"><span>Pairing code (optional)</span><input value="{{code}}" onInput="{{setCode}}" maxlength="12" autocomplete="off" spellcheck="false" disabled="{{codeOff}}" placeholder="8 letters and digits" style="letter-spacing:3px;font-weight:600;text-transform:uppercase"></label>
+<button class="b" onClick="{{scan}}" disabled="{{scanOff}}" style="height:48px;padding:0 18px 0 14px;border:1px solid var(--ol);border-radius:24px;background:none;color:var(--p);font-weight:600;display:flex;align-items:center;gap:8px"><span class="msr">qr_code_scanner</span>Scan code</button>
+<sc-if value="{{scanning}}" hint-placeholder-val="{{false}}"><button class="b" onClick="{{stopScan}}" style="height:48px;padding:0 16px;border:0;border-radius:24px;background:none;color:var(--p);font-weight:600;animation:fade 250ms both">Stop scanning</button></sc-if>
+</div>
+<sc-if value="{{scanning}}" hint-placeholder-val="{{false}}"><div aria-hidden="true" style="position:relative;width:320px;max-width:100%;aspect-ratio:4/3;border-radius:20px;background:#0b0d0b;overflow:hidden;animation:pop 380ms cubic-bezier(.34,1.56,.64,1) both"><span style="position:absolute;inset:22%;border:3px solid var(--p);border-radius:16px"></span><span style="position:absolute;left:22%;right:22%;top:22%;height:3px;background:var(--p);box-shadow:0 0 16px var(--p);animation:scanline 1.8s cubic-bezier(.4,0,.2,1) infinite alternate"></span></div></sc-if>
+<p role="status" aria-live="polite" style="margin:0;min-height:20px;color:{{pcFg}};font-weight:500">{{pcState}}</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="b" onClick="{{pair}}" disabled="{{pairOff}}" style="height:44px;padding:0 22px 0 18px;border:0;border-radius:22px;background:var(--p);color:var(--onp);font-weight:600;display:flex;align-items:center;gap:8px"><span class="msr">link</span>Pair browser</button>
+<button class="b" onClick="{{disc}}" disabled="{{discOff}}" style="height:44px;padding:0 20px;border:1px solid var(--ol);border-radius:22px;background:none;color:var(--p);font-weight:600">Disconnect</button>
+<button class="b" onClick="{{refresh}}" style="height:44px;padding:0 20px 0 16px;border:1px solid var(--ol);border-radius:22px;background:none;color:var(--p);font-weight:600;display:flex;align-items:center;gap:8px"><span class="msr" style="{{rfSt}}">refresh</span>Refresh observations</button>
+</div>
+</section>
+<section aria-labelledby="po-h" style="padding:22px 24px;border-radius:28px;background:var(--scl);animation:up 480ms 140ms cubic-bezier(.05,.7,.1,1) both">
+<h2 id="po-h" style="margin:0 0 12px;font-size:18px;font-weight:600">Protection observations</h2>
+<sc-for list="{{obs}}" as="o" hint-placeholder-count="2"><div style="{{o.st}}"><span class="msr" style="color:{{o.fg}}">{{o.i}}</span><span style="flex:1">{{o.t}}</span></div></sc-for>
+<p style="margin:12px 0 0;font-size:13px;color:var(--onv);line-height:19px">Read-only observation. Refresh to read changes. Download pairing grants no browser profile permission; personal wording remains unavailable.</p>
+</section>
+</main>
+<aside style="flex:2 1 380px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{desk}}" as="d" hint-placeholder-count="2"><section aria-label="{{d.h}}" style="{{d.st}}"><div style="display:flex;gap:12px;align-items:center"><span style="width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--secc);color:var(--onsecc)"><span class="msr">{{d.i}}</span></span><h2 style="margin:0;font-size:16px;font-weight:600">{{d.h}}</h2></div><p style="margin:0;color:var(--onv);line-height:20px">{{d.help}}</p><button class="b" disabled="{{d.off}}" style="align-self:flex-start;height:40px;padding:0 18px;border:1px solid var(--ol);border-radius:20px;background:none;color:var(--p);font-weight:600">{{d.btn}}</button></section></sc-for>
+<section aria-label="Local file conversion" style="padding:20px;border-radius:28px;background:var(--sc);display:flex;flex-direction:column;gap:12px;animation:sx 480ms 200ms cubic-bezier(.05,.7,.1,1) both">
+<h2 style="margin:0;font-size:16px;font-weight:600">Local file conversion</h2>
+<p style="margin:0;color:var(--onv);line-height:20px">Choose the source and output on the desktop. No source bytes or paths are read here.</p>
+<div role="tablist" aria-label="Conversion steps" style="display:flex;border-bottom:1px solid var(--ov)"><sc-for list="{{ctabs}}" as="c" hint-placeholder-count="4"><button class="b" role="tab" aria-selected="{{c.on}}" onClick="{{c.pick}}" style="flex:1;height:44px;border:0;background:none;position:relative;font-weight:600;color:{{c.fg}}">{{c.l}}<sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;left:20%;right:20%;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--p);animation:ind 300ms cubic-bezier(.34,1.56,.64,1) both"></span></sc-if></button></sc-for></div>
+<div role="tabpanel" style="{{cpSt}}"><p style="margin:0;color:var(--onv);line-height:20px">{{cp.t}}</p><button class="b" disabled="{{convOff}}" style="align-self:flex-start;height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--secc);color:var(--onsecc);font-weight:600">{{cp.b}}</button></div>
+<p role="status" style="margin:0;font-size:13px;color:var(--onv)">{{convState}}</p>
+</section>
+<p style="margin:4px 8px;font-size:13px;color:var(--onv);line-height:19px">Open and unlock the desktop, pair explicitly, then use a public HTTPS link context menu. Confirm Start download in the desktop.</p>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["unpaired","scanning","paired","reconnecting"],"default":"unpaired","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={ov:null,ovFor:null,code:'',pc:null,ct:0,rf:0};}
+componentWillUnmount(){clearTimeout(this.tm);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+
+renderVals(){
+const t=this.th(),s=this.state,c=t.compact,base=this.props.stage??'unpaired';
+const cur=(s.ov&&s.ovFor===base)?s.ov:base;const setCur=(v,pc)=>this.setState({ov:v,ovFor:base,pc:pc??null});
+const paired=cur==='paired',scanning=cur==='scanning',rec=cur==='reconnecting';
+const PC={scanning:'Point the camera at the code on the desktop.',invalid:'The code must be 8 letters and digits, without 0, O, 1, I or L.',paired:'Pairing was approved on the desktop.',found:'Code read. Asking the desktop to approve the pairing.'};
+const pcKey=s.pc||(scanning?'scanning':paired?'paired':null);
+const hero=paired?{bg:'var(--secc)',fg:'var(--onsecc)',ic:'var(--p)',i:'link',ist:'animation:pop 500ms cubic-bezier(.34,1.56,.64,1) both',t:'Paired browser connection',h:'Desktop handoff: Downloading'}
+:rec?{bg:'var(--errc)',fg:'var(--onerrc)',ic:'var(--err)',i:'sync_problem',ist:'animation:spin 2.4s linear infinite',t:'Reconnecting to the desktop. Open and unlock it.',h:'If it was closed or locked since you paired, you will need to pair again.'}
+:{bg:'var(--sc)',fg:'var(--on)',ic:'var(--onv)',i:'link_off',ist:'',t:'Browser is not paired',h:'No current transfer observation. Pairing does not start a transfer.'};
+const valid=/^[A-HJKMNP-Z2-9]{8}$/;
+const pair=()=>{const v=s.code.trim().toUpperCase();if(v&&!valid.test(v)){this.setState({pc:'invalid',ov:cur,ovFor:base});return;}clearTimeout(this.tm);setCur(cur,'found');this.tm=setTimeout(()=>setCur('paired','paired'),1800);};
+const O=paired?[['verified_user','Desktop profile authenticated','var(--p)'],['group_off','Shared mode inactive','var(--onv)']]:[['help','Desktop profile observation unavailable','var(--onv)'],['help','Shared mode observation unavailable','var(--onv)']];
+const CT=[['Source','Choose source on desktop','Choose a source first.'],['Formats','Load verified formats','Documents/PDF · Images · Audio · Video · Archives · Structured data / spreadsheets · Code / text · Binary encodings'],['Review','Choose output and confirm on desktop','Format JSON: formats JSON as UTF-8. No embedded metadata is copied.'],['Jobs','Refresh this session’s jobs','Queued, running, paused, completed, failed or cancelled jobs from this session appear here.']];
+return {...t,isPaired:paired,scanning,hero,showXfer:paired,code:s.code,setCode:e=>this.setState({code:e.target.value,pc:null}),codeOff:paired,
+codeSt:s.pc==='invalid'?'animation:shake 420ms both':'',pcState:pcKey?PC[pcKey]:'',pcFg:s.pc==='invalid'?'var(--err)':pcKey==='paired'?'var(--p)':'var(--onv)',
+scan:()=>setCur('scanning'),stopScan:()=>setCur('unpaired'),scanOff:paired||scanning,
+pair,pairOff:paired,disc:()=>setCur('unpaired'),discOff:!paired,
+refresh:()=>this.setState({rf:s.rf+1}),rfSt:'transition:transform .6s cubic-bezier(.2,0,0,1);transform:rotate('+(s.rf*360)+'deg)',
+obs:O.map(([i,tx,fg],k)=>({i,t:tx,fg,st:'display:flex;gap:12px;align-items:center;min-height:'+(c?36:44)+'px;padding:0 12px;border-radius:12px;background:var(--sc);margin-bottom:6px;animation:row 300ms '+(200+k*60)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+desk:[['edit_square','External editor','Choose a file and a signed supported editor in the desktop pickers, then confirm launch there. File paths and content stay on the desktop. A request expires after two minutes.','Choose file and editor on desktop'],['passkey','Authenticator','Asks the desktop to bring its authenticator forward. You approve it on the desktop, where Reject is the default. No code, account name or secret is shown here.','Open authenticator on desktop']].map(([i,h,help,btn],k)=>({i,h,help,btn,off:!paired,st:'padding:20px;border-radius:28px;background:var(--sc);display:flex;flex-direction:column;gap:10px;animation:sx 480ms '+(80+k*60)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+ctabs:CT.map(([l],k)=>({l,on:k===s.ct,fg:k===s.ct?'var(--p)':'var(--onv)',pick:()=>this.setState({ct:k})})),
+cp:{b:CT[s.ct][1],t:CT[s.ct][2]},cpSt:'display:flex;flex-direction:column;gap:10px;min-height:92px;animation:up 260ms cubic-bezier(.05,.7,.1,1) both',convOff:!paired,
+convState:paired?'Ready. The desktop asks you to confirm before anything is written.':'Pair this browser to use conversion.'};
+}
+}
+</script>
+</body>
+</html>

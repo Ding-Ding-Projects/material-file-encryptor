@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Split storage setup: Cheap LFS and GitHub sign-in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s,border-radius .25s cubic-bezier(.2,0,0,1)}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes scrim{from{opacity:0}}@keyframes shake{10%,50%,90%{transform:translateX(-6px)}30%,70%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.08);opacity:.75}}@keyframes draw{from{stroke-dashoffset:60}}
+.rw{transition:background-color .2s,border-radius .25s cubic-bezier(.2,0,0,1)}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--onv)}.fld input,.fld select,.fld textarea{height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--ol);border-radius:12px;background:transparent;font-size:14px;font-weight:400;color:var(--on);transition:border-color .2s,box-shadow .2s}.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}.fld select option{background:var(--sc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border:0;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.btn .msr{font-size:18px}
+.fill{background:var(--p);color:var(--onp)}.ton{background:var(--secc);color:var(--onsecc)}.out{background:none;border:1px solid var(--ol);color:var(--p)}.txt{background:none;color:var(--p);padding:0 12px}.dng{background:var(--err);color:var(--onerr)}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv)}
+.card{border-radius:24px;background:var(--sc);padding:20px;box-sizing:border-box}
+.lbl{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.2px}
+.h2{margin:0;font-size:16px;font-weight:600;line-height:24px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes tick{from{opacity:0;transform:translateY(-8px)}}
+.code span{display:inline-block;animation:tick 300ms cubic-bezier(.34,1.56,.64,1) both}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span>
+<span style="font-weight:600;font-variation-settings:'wdth' 112">Material File Encryptor</span>
+<span class="msr" style="color:var(--onv);font-size:18px">chevron_right</span><span style="color:var(--onv)">Split storage · Set up Cheap LFS</span>
+<span style="flex:1"></span>
+<button class="b" aria-label="Minimize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">minimize</span></button><button class="b" aria-label="Maximize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b" aria-label="Close" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">close</span></button>
+</header>
+<div style="flex:1;display:flex;min-height:0">
+<nav aria-label="Sections" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 12px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+<sc-if value="{{n.gap}}" hint-placeholder-val="{{false}}"><span style="flex:1;min-height:12px"></span></sc-if>
+<button class="b" aria-current="{{n.cur}}" style="width:80px;border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:{{n.fg}}"><span style="position:relative;width:56px;height:32px;display:grid;place-items:center"><sc-if value="{{n.on}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both"></span></sc-if><span class="{{n.cls}}" style="position:relative;font-size:22px">{{n.icon}}</span></span><span style="font-size:12px;font-weight:{{n.w}}">{{n.label}}</span></button>
+</sc-for>
+</nav>
+<main style="flex:1;min-width:0;margin:0 8px 8px 0;background:var(--scl);border-radius:24px;padding:{{pad}};box-sizing:border-box;display:flex;flex-direction:column;gap:{{gap}};animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div><h1 style="margin:0;font-size:28px;font-weight:500;line-height:36px">Cheap LFS settings</h1><p style="margin:4px 0 0;color:var(--onv);max-width:760px">Each encrypted file is one GitHub release file, up to 1.5 GB. Larger parts stay in another location.</p></div>
+<div style="display:grid;grid-template-columns:minmax(380px,1fr) minmax(380px,1fr) minmax(300px,.8fr);gap:16px;align-items:start">
+<section class="card" aria-label="Cheap LFS: GitHub account" style="display:flex;flex-direction:column;gap:14px;animation:up 450ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:12px"><span style="width:48px;height:48px;border-radius:{{tileR}};display:grid;place-items:center;background:var(--pc);color:var(--onpc);transition:border-radius .4s cubic-bezier(.2,0,0,1)"><span class="msr f">{{acctIcon}}</span></span><span><h2 class="h2">GitHub account</h2><span style="font-size:13px;color:var(--onv)">Uses the GitHub account signed in on this computer. Only ciphertext is uploaded.</span></span></div>
+<p role="status" style="margin:0;padding:12px 14px;border-radius:14px;background:{{msgBg}};color:{{msgFg}};transition:background-color .3s">{{msg}}</p>
+<sc-if value="{{is.code}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start;animation:pop 400ms cubic-bezier(.34,1.56,.64,1) both">
+<span class="lbl">One-time code</span>
+<span class="code" aria-label="One-time code 4 F 2 B dash 9 C 1 D" style="font-size:36px;font-weight:700;letter-spacing:6px;font-variant-numeric:tabular-nums;font-family:'Roboto Flex';font-variation-settings:'wdth' 120"><sc-for list="{{chars}}" as="c" hint-placeholder-count="9"><span style="{{c.st}}">{{c.c}}</span></sc-for></span>
+<span style="font-size:13px;color:var(--onv)">Copy the code, open GitHub, paste it there and approve. This page continues by itself.</span>
+<span style="font-size:13px;color:var(--onv);display:flex;gap:6px;align-items:center"><span class="msr" style="font-size:16px;animation:spin 2s linear infinite">progress_activity</span>Waiting for your approval on GitHub until 14:32.</span>
+<span style="font-size:12px;color:var(--onv)">The code is shown only here. It is never written to a file or a log.</span>
+<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="b btn ton" onClick="{{copy}}"><span class="msr">{{copyI}}</span>{{copyL}}</button><button class="b btn fill"><span class="msr">open_in_new</span>Open GitHub</button><button class="b btn txt" onClick="{{cancel}}">Cancel sign-in</button></span>
+</div>
+</sc-if>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{acts}}" as="a" hint-placeholder-count="2"><button class="b btn {{a.k}}" onClick="{{a.go}}">{{a.l}}</button></sc-for></div>
+</section>
+<section class="card" aria-label="Cheap LFS settings" style="display:flex;flex-direction:column;gap:12px;opacity:{{formOp}};transition:opacity .4s;animation:up 450ms 120ms cubic-bezier(.05,.7,.1,1) both">
+<h2 class="h2">Location</h2>
+<label class="fld">GitHub repository (owner/name)<input value="ding/lfs-e" disabled="{{locked}}"></label>
+<label class="fld">Release name (optional)<input value="vault-e" disabled="{{locked}}"></label>
+<label class="fld">Label<input value="GitHub releases" disabled="{{locked}}"><span style="font-weight:400">Labels are visible to anyone who can read the storage folder.</span></label>
+<label class="fld">Share weight<input type="number" value="1" disabled="{{locked}}"></label>
+<div style="display:flex;align-items:center;gap:12px"><span style="flex:1"><b style="display:block;font-size:14px">Real-time sync</b><span style="font-size:12px;color:var(--onv)">Uploads changes a few seconds after the drive stops writing, instead of after two idle minutes.</span></span><button class="sw" role="switch" aria-checked="{{rt}}" aria-label="Real-time sync" onClick="{{togRt}}"><span class="tr"><span class="th"></span></span></button></div>
+<sc-if value="{{rtSync}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;color:var(--p);animation:fade 300ms both">Syncing now: 3 of 9 files, 412 MB uploaded</span></sc-if>
+<sc-if value="{{locked}}" hint-placeholder-val="{{true}}"><p style="margin:0;font-size:13px;color:var(--onv)">Sign in to GitHub first. Nothing is saved or uploaded until the sign-in is verified.</p></sc-if>
+<button class="b btn fill" disabled="{{locked}}" style="align-self:flex-start;opacity:{{formOp}}">Save settings</button>
+</section>
+<section class="card" aria-label="Plan preview" style="display:flex;flex-direction:column;gap:6px;animation:sx 450ms 180ms cubic-bezier(.05,.7,.1,1) both">
+<h2 class="h2" style="margin-bottom:6px">Plan preview</h2>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><div class="rw" style="{{r.st}}"><span style="width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:{{r.bg}};color:{{r.fg}}"><span class="msr" style="font-size:18px">{{r.i}}</span></span><span style="flex:1">{{r.l}}</span><b style="font-variant-numeric:tabular-nums;color:{{r.vf}}">{{r.v}}</b></div></sc-for>
+<p style="margin:6px 0 0;font-size:12px;color:var(--onv)">Preview is out of date. Press Preview to refresh it.</p>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["signed-out","code","signed-in","failed"],"default":"signed-out","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.defStage='signed-out';this.state={copied:false,rt:true};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){const s=this.state,pp=this.props.stage??def;return (s.stg&&s.src===pp)?s.stg:pp;}
+go(x){this.setState({stg:x,src:this.props.stage??this.defStage});}
+flags(list,cur){const o={};list.forEach(k=>o[k]=k===cur);return o;}
+rail(cur){return [['drive','hard_drive','My drive'],['backup','cloud_upload','Backup'],['protect','shield_lock','Protect'],['share','share','Sharing'],['system','settings','Settings'],['help','help','How it works']].map(([id,icon,label],k)=>{const on=id===cur;return {icon,label,gap:k===4,cls:on?'msr f':'msr',cur:on?'page':'false',w:on?700:500,fg:on?'var(--on)':'var(--onv)',on};});}
+renderVals(){
+const t=this.th(),s=this.state,st=this.stg('signed-out'),is=this.flags(['signed-out','code','signed-in','failed'],st);
+const M={'signed-out':['Not signed in to GitHub on this computer.','person_off'],code:['Open GitHub in your browser and type the code.','key'],'signed-in':['Signed in as ding-ding.','verified_user'],failed:['GitHub did not confirm the sign-in. Nothing changed. Try again for a new code.','error']}[st];
+const A={'signed-out':[['Sign in with GitHub','fill',()=>this.go('code')],['Check again','txt',null]],code:[],'signed-in':[['Use another account','out',()=>this.go('code')],['Check again','txt',null]],failed:[['Sign in again','fill',()=>this.go('code')],['Check again','txt',null]]}[st];
+const R=[['arrow_forward','Parts to move','188'],['database','Data to move','5.8 GB'],['warning','Files at risk if a place disconnects','0'],['location_on','Main storage folder','50% · 620'],['cloud','ding/split-e','25% · 188'],['cloud','ding/lfs-e','25% · 0']];
+const locked=!is['signed-in'];
+return {...t,nav:this.rail('backup'),pad:t.compact?'16px 20px':'24px 28px',gap:t.compact?'12px':'18px',is,msg:M[0],acctIcon:M[1],tileR:is['signed-in']?'14px':'24px',
+msgBg:is.failed?'var(--errc)':is['signed-in']?'var(--secc)':'var(--sch)',msgFg:is.failed?'var(--onerrc)':is['signed-in']?'var(--onsecc)':'var(--on)',
+chars:'4F2B-9C1D'.split('').map((c,k)=>({c,st:'animation-delay:'+(k*50)+'ms'})),
+copyI:s.copied?'check':'content_copy',copyL:s.copied?'Code copied.':'Copy code',copy:()=>this.setState({copied:true}),cancel:()=>this.go('signed-out'),
+acts:A.map(([l,k,f])=>({l,k,go:f||(()=>this.go(st))})),locked,formOp:locked?.55:1,rt:s.rt,rtSync:s.rt&&!locked,togRt:()=>this.setState({rt:!s.rt}),
+rows:R.map(([i,l,v],k)=>{const w=i==='warning';return {i,l,v,bg:w?'var(--sch)':k>2?'var(--pc)':'var(--secc)',fg:k>2?'var(--onpc)':'var(--onsecc)',vf:'var(--on)',st:'display:flex;align-items:center;gap:12px;min-height:'+(t.compact?44:52)+'px;padding:0 8px;border-radius:16px;animation:row 300ms '+(200+k*50)+'ms cubic-bezier(.05,.7,.1,1) both'};}),bgRows:[]};
+}
+}
+</script>
+</body>
+</html>

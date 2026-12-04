@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Local access: waiting ladder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s,border-radius .25s cubic-bezier(.2,0,0,1)}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes scrim{from{opacity:0}}@keyframes shake{10%,50%,90%{transform:translateX(-6px)}30%,70%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.08);opacity:.75}}@keyframes draw{from{stroke-dashoffset:60}}
+.rw{transition:background-color .2s,border-radius .25s cubic-bezier(.2,0,0,1)}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border:0;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.btn .msr{font-size:18px}
+.fill{background:var(--p);color:var(--onp)}.ton{background:var(--secc);color:var(--onsecc)}.out{background:none;border:1px solid var(--ol);color:var(--p)}.txt{background:none;color:var(--p);padding:0 12px}.dng{background:var(--err);color:var(--onerr)}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv)}
+.lbl{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes mole{from{transform:translateY(60%) scale(.6);opacity:0}}
+@keyframes conf{from{transform:translateY(0) rotate(0);opacity:1}to{transform:translateY(-90px) rotate(200deg);opacity:0}}
+.cell{transition:background-color .2s,border-radius .25s cubic-bezier(.2,0,0,1)}.cell:hover{border-radius:14px}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span>
+<span style="font-weight:600;font-variation-settings:'wdth' 112">Material File Encryptor</span>
+<span class="msr" style="color:var(--onv);font-size:18px">chevron_right</span><span style="color:var(--onv)">Local access · Waiting ladder</span>
+<span style="flex:1"></span>
+<button class="b" aria-label="Minimize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">minimize</span></button><button class="b" aria-label="Maximize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b" aria-label="Close" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">close</span></button>
+</header>
+<div style="flex:1;display:flex;min-height:0">
+<nav aria-label="Sections" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 12px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+<sc-if value="{{n.gap}}" hint-placeholder-val="{{false}}"><span style="flex:1;min-height:12px"></span></sc-if>
+<button class="b" aria-current="{{n.cur}}" style="width:80px;border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:{{n.fg}}"><span style="position:relative;width:56px;height:32px;display:grid;place-items:center"><sc-if value="{{n.on}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both"></span></sc-if><span class="{{n.cls}}" style="position:relative;font-size:22px">{{n.icon}}</span></span><span style="font-size:12px;font-weight:{{n.w}}">{{n.label}}</span></button>
+</sc-for>
+</nav>
+<main style="flex:1;min-width:0;margin:0 8px 8px 0;background:var(--scl);border-radius:24px;padding:{{pad}};box-sizing:border-box;display:flex;flex-direction:column;gap:{{gap}};animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap">
+<div style="flex:1;min-width:300px"><h1 style="margin:0;font-size:28px;font-weight:500;line-height:36px">Waiting ladder</h1><p style="margin:4px 0 0;color:var(--onv)">Winning ends the wait only. Your credentials are still required.</p></div>
+<div role="timer" aria-label="Wait remaining" style="display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:20px;background:var(--sc)"><span class="msr" style="color:var(--p)">hourglass_top</span><span><span class="lbl" style="display:block">Wait remaining</span><b style="font-variant-numeric:tabular-nums">{{wait}}</b></span></div>
+<div style="display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:20px;background:var(--sc)"><span class="lbl">Tries this hour</span><sc-for list="{{budget}}" as="b" hint-placeholder-count="3"><span style="{{b.st}}"></span></sc-for></div>
+</div>
+<ol aria-label="Ladder" style="display:flex;gap:8px;list-style:none;margin:0;padding:0;flex-wrap:wrap"><sc-for list="{{rungs}}" as="r" hint-placeholder-count="4"><li style="{{r.st}}"><span class="msr {{r.fc}}">{{r.i}}</span><span><b style="display:block;font-size:13px">{{r.l}}</b><span style="font-size:12px;opacity:.85">{{r.h}}</span></span></li><sc-if value="{{r.arrow}}" hint-placeholder-val="{{true}}"><span class="msr" aria-hidden="true" style="align-self:center;color:var(--onv)">arrow_forward</span></sc-if></sc-for></ol>
+<fieldset style="flex:1;border:0;margin:0;padding:24px;border-radius:28px;background:var(--sc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative;overflow:hidden;animation:up 450ms 80ms cubic-bezier(.05,.7,.1,1) both">
+<legend class="vh">Waiting ladder</legend>
+<sc-if value="{{is.dish}}" hint-placeholder-val="{{true}}">
+<b style="font-size:22px">Choose the dumpling</b>
+<div style="display:grid;grid-template-columns:repeat(4,180px);gap:14px"><sc-for list="{{dishes}}" as="d" hint-placeholder-count="4"><button class="b" onClick="{{d.go}}" style="{{d.st}}"><span style="width:96px;height:96px;border-radius:48px;display:grid;place-items:center;background:{{d.bg}}"><span class="msr f" style="font-size:48px;color:var(--onpc)">{{d.i}}</span></span><b>{{d.l}}</b></button></sc-for></div>
+<span style="font-size:12px;color:var(--onv)">Pictures come from the verified dish catalog. If it is unavailable, this challenge starts with arithmetic.</span>
+</sc-if>
+<sc-if value="{{is.sums}}" hint-placeholder-val="{{false}}">
+<b style="font-size:22px">Ten quick sums</b>
+<div style="display:grid;grid-template-columns:repeat(5,170px);gap:12px"><sc-for list="{{sums}}" as="m" hint-placeholder-count="10"><label style="{{m.st}}"><span style="font-variant-numeric:tabular-nums">{{m.q}}</span><input type="number" aria-label="{{m.q}}" value="{{m.v}}" style="width:60px;height:40px;border:1px solid var(--ol);border-radius:10px;background:none;text-align:center;font-size:16px"></label></sc-for></div>
+<button class="b btn fill" onClick="{{toMoles}}">Submit answers</button>
+</sc-if>
+<sc-if value="{{is.moles}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;gap:24px;align-items:center"><b style="font-size:22px">Hit visible moles</b><span role="status" style="font-variant-numeric:tabular-nums">Score {{score}} · Round remaining: {{round}} Seconds</span></div>
+<div role="group" aria-label="Moles" style="display:grid;grid-template-columns:repeat(3,120px);gap:12px"><sc-for list="{{cells}}" as="c" hint-placeholder-count="9"><button class="b cell" aria-label="{{c.a}}" disabled="{{c.off}}" onClick="{{c.hit}}" style="{{c.st}}"><sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><span style="width:64px;height:64px;border-radius:32px 32px 24px 24px;background:var(--p);display:grid;place-items:center;animation:mole 220ms cubic-bezier(.34,1.56,.64,1) both"><span class="msr f" style="font-size:36px;color:var(--onp)">pest_control_rodent</span></span></sc-if></button></sc-for></div>
+<button class="b btn out" onClick="{{toClock}}">Finish round</button>
+</sc-if>
+<sc-if value="{{is.clock}}" hint-placeholder-val="{{false}}">
+<div style="width:200px;height:200px;border-radius:100px;background:{{clockRing}};display:grid;place-items:center"><span style="width:168px;height:168px;border-radius:84px;background:var(--sc);display:grid;place-items:center;font-size:36px;font-weight:600;font-variant-numeric:tabular-nums">{{wait}}</span></div>
+<b style="font-size:18px">The clock is the only remaining route for this waiting period.</b>
+</sc-if>
+<sc-if value="{{is.won}}" hint-placeholder-val="{{false}}">
+<sc-for list="{{conf}}" as="f" hint-placeholder-count="10"><span aria-hidden="true" style="{{f.st}}"></span></sc-for>
+<span style="width:96px;height:96px;border-radius:48px;background:var(--p);color:var(--onp);display:grid;place-items:center;animation:pop 600ms cubic-bezier(.34,1.56,.64,1) both"><span class="msr f" style="font-size:52px;animation:ck 500ms 200ms cubic-bezier(.34,1.56,.64,1) both">hourglass_disabled</span></span>
+<b style="font-size:22px">The waiting period is over. Enter your credentials again.</b>
+<button class="b btn fill"><span class="msr">lock_open</span>Unlock</button>
+</sc-if>
+<sc-if value="{{is.missed}}" hint-placeholder-val="{{false}}">
+<span style="width:96px;height:96px;border-radius:48px;background:var(--errc);color:var(--onerrc);display:grid;place-items:center;animation:shake 500ms both"><span class="msr f" style="font-size:52px">timer_off</span></span>
+<b style="font-size:20px">Challenge expired or answer did not match.</b>
+<button class="b btn fill" onClick="{{next}}">Try the next challenge</button>
+</sc-if>
+</fieldset>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button class="b btn txt">Close</button></div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["dish","sums","moles","clock","won","missed"],"default":"dish","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.defStage='dish';this.state={t:2843,tick:0,score:3,pick:-1};}
+componentDidMount(){this.iv=setInterval(()=>{if(!(this.props.motion??true))return;this.setState({t:Math.max(0,this.state.t-1),tick:this.state.tick+1});},700);}
+componentWillUnmount(){clearInterval(this.iv);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){const s=this.state,pp=this.props.stage??def;return (s.stg&&s.src===pp)?s.stg:pp;}
+go(x){this.setState({stg:x,src:this.props.stage??this.defStage});}
+flags(list,cur){const o={};list.forEach(k=>o[k]=k===cur);return o;}
+rail(cur){return [['drive','hard_drive','My drive'],['backup','cloud_upload','Backup'],['protect','shield_lock','Protect'],['share','share','Sharing'],['system','settings','Settings'],['help','help','How it works']].map(([id,icon,label],k)=>{const on=id===cur;return {icon,label,gap:k===4,cls:on?'msr f':'msr',cur:on?'page':'false',w:on?700:500,fg:on?'var(--on)':'var(--onv)',on};});}
+renderVals(){
+const t=this.th(),s=this.state,st=this.stg('dish'),is=this.flags(['dish','sums','moles','clock','won','missed'],st);
+const R=[['dish','ramen_dining','Dish','Pick the right picture'],['sums','calculate','Sums','Ten additions'],['moles','pest_control_rodent','Moles','Hit 8 of 12'],['clock','schedule','Clock','Wait it out']];
+const ci=Math.max(0,R.findIndex(r=>r[0]===st)),fin=is.won||is.missed;
+const mm=String(Math.floor(s.t/60)).padStart(2,'0')+':'+String(s.t%60).padStart(2,'0');
+const active=[4,0,7,2,8,3,6,1,5][s.tick%9];
+const D=[['bakery_dining','Steamed bun'],['egg','Dumpling'],['ramen_dining','Rice roll'],['egg_alt','Egg tart']];
+const nums=[[12,31],[7,44],[25,19],[3,38],[40,9],[16,27],[33,14],[21,21],[8,49],[45,2]];
+return {...t,nav:this.rail('protect'),pad:t.compact?'16px 20px':'24px 28px',gap:t.compact?'12px':'16px',is,wait:mm,
+budget:[0,1,2].map(k=>({st:'width:14px;height:14px;border-radius:7px;background:'+(k<2?'var(--p)':'var(--schh)')+';animation:pop 300ms '+(k*80)+'ms cubic-bezier(.34,1.56,.64,1) both'})),
+rungs:R.map(([id,i,l,h],k)=>{const d=k<ci||is.won,c=k===ci&&!is.won;return {i:d?'check_circle':i,fc:d||c?'f':'',l,h,arrow:k<3,st:'display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:'+(c?'16px':'24px')+';transition:background-color .35s,border-radius .35s;background:'+(c?'var(--p)':d?'var(--secc)':'var(--sc)')+';color:'+(c?'var(--onp)':d?'var(--onsecc)':'var(--onv)')};}),
+dishes:D.map(([i,l],k)=>{const p=s.pick===k;return {i,l,bg:['color-mix(in oklab,#8a4f2a 50%,#000)','var(--pc)','color-mix(in oklab,#3a5ba0 50%,#000)','color-mix(in oklab,#b08a2a 55%,#000)'][k],go:()=>{this.setState({pick:k});this.go(k===1?'won':'missed');},st:'display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 12px;border:2px solid '+(p?'var(--p)':'transparent')+';border-radius:28px;background:var(--sch);animation:pop 400ms '+(k*70)+'ms cubic-bezier(.34,1.56,.64,1) both'};}),
+sums:nums.map(([a,b],k)=>({q:a+' + '+b+' =',v:k<4?String(a+b):'',st:'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 14px;border-radius:16px;background:var(--sch);font-size:16px;animation:row 300ms '+(k*40)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+toMoles:()=>this.go('moles'),toClock:()=>this.go(s.score>=8?'won':'clock'),next:()=>this.go(R[Math.min(3,ci+1)][0]),
+score:s.score,round:Math.max(0,8-(s.tick%9)),
+cells:Array.from({length:9},(_,k)=>{const on=k===active&&!!(this.props.motion??true)||(!(this.props.motion??true)&&k===4);return {on,off:!on,a:(k+1)+': '+(on?'Mole':'Empty cell'),hit:()=>this.setState({score:s.score+1}),st:'width:120px;height:110px;border:0;border-radius:24px;display:grid;place-items:end center;padding-bottom:14px;background:'+(on?'var(--secc)':'var(--sch)')};}),
+clockRing:'conic-gradient(var(--p) '+(s.t/3600*360)+'deg,var(--schh) 0)',
+conf:Array.from({length:10},(_,k)=>({st:'position:absolute;left:'+(30+k*4.5)+'%;top:55%;width:10px;height:14px;border-radius:3px;background:'+['var(--p)','#3a5ba0','#8a4f2a','var(--sec)'][k%4]+';opacity:0;animation:conf 1.2s '+(k*60)+'ms cubic-bezier(.2,0,0,1) both'})),bgRows:[]};
+}
+}
+</script>
+</body>
+</html>

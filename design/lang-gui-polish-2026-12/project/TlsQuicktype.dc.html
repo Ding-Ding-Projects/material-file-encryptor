@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Type generator</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.12)}}@keyframes grow{from{transform:scaleY(0)}}@keyframes draw{from{stroke-dashoffset:600}}
+.fb,.tb,.ob,.xb{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.fb{border:0;background:var(--p);color:var(--onp)}.tb{border:0;background:var(--secc);color:var(--onsecc)}.ob{border:1px solid var(--ol);background:none;color:var(--p)}.xb{border:0;background:none;color:var(--p);padding:0 12px}.fb:hover{box-shadow:0 1px 3px var(--shc)}.fb:disabled,.tb:disabled,.ob:disabled{opacity:.38;cursor:default}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:inline-grid;place-items:center;flex:none;color:var(--onv)}
+.tf{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--onv);min-width:0}.tf input,.tf select,.tf textarea{box-sizing:border-box;min-height:44px;border:1px solid var(--ol);border-radius:12px;background:none;padding:0 14px;font-size:14px;font-weight:400;color:var(--on);transition:border-color .2s,box-shadow .2s}.tf textarea{padding:10px 14px;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:13px}.tf select{background:var(--sc)}.tf :is(input,select,textarea):focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+.srch{display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 14px;border-radius:22px;background:var(--sch)}.srch input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px}
+.card{background:var(--sc);border-radius:24px;padding:var(--pad)}.pane{background:var(--scl);border-radius:24px;min-width:0;box-sizing:border-box;padding:var(--pad)}
+.h1{margin:0;font-size:24px;font-weight:500;line-height:32px;font-variation-settings:'wdth' 110}.h2{margin:0;font-size:16px;font-weight:600;line-height:22px}.sub{margin:2px 0 0;color:var(--onv);font-size:13px}.lab{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.02em}
+.tab{height:40px;padding:0 16px;border:0;border-radius:20px;background:none;color:var(--onv);font-weight:500;display:inline-flex;align-items:center;gap:8px}.tab[aria-selected=true]{background:var(--secc);color:var(--onsecc)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rl{width:80px;border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:var(--onv)}.rl>span:first-child{position:relative;width:56px;height:32px;display:grid;place-items:center}.rl .msr{position:relative;font-size:22px}.rl>span+span{font-size:12px;font-weight:500;line-height:16px;text-align:center}.rl[aria-current=page]{color:var(--on)}.rl[aria-current=page]>span+span{font-weight:700}.rl i{position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both}
+.ht{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:18px;background:none;color:var(--onv);font-weight:500}.ht .msr{font-size:18px}.ht[aria-selected=true]{background:var(--secc);color:var(--onsecc)}.wc{width:46px;height:44px;border:0;background:none;display:grid;place-items:center}
+
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px"><header style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both"><div style="display:flex;align-items:center;gap:10px;padding-right:8px"><span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span><span style="font-weight:600;font-size:14px;font-variation-settings:'wdth' 112">Material File Encryptor</span></div><div role="tablist" aria-label="Open pages" style="display:flex;align-items:center;gap:4px;flex:1;min-width:0;flex-wrap:wrap"><button class="b ht" role="tab" aria-selected="true"><span class="msr f">data_object</span>Type generator</button><button class="b ht" role="tab" aria-selected="false"><span class="msr">construction</span>Local tools</button><button class="b ht" role="tab" aria-selected="false"><span class="msr">hard_drive</span>E: Personal vault</button><button class="b ib" aria-label="New tab" style="width:36px;height:36px"><span class="msr">add</span></button></div><div style="display:flex"><button class="b wc" aria-label="Minimize"><span class="msr">minimize</span></button><button class="b wc" aria-label="Maximize"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b wc" aria-label="Close"><span class="msr">close</span></button></div></header><div style="flex:1;display:flex;flex-wrap:wrap;min-height:0"><nav aria-label="Sections" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 12px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both"><button class="b rl" aria-current="false"><span><span class="msr">hard_drive</span></span><span>My drive</span></button><button class="b rl" aria-current="false"><span><span class="msr">offline_pin</span></span><span>Available offline</span></button><button class="b rl" aria-current="false"><span><span class="msr">history</span></span><span>History</span></button><button class="b rl" aria-current="false"><span><span class="msr">delete</span></span><span>Recycle Bin</span></button><button class="b rl" aria-current="page"><span><i aria-hidden="true"></i><span class="msr f">construction</span></span><span>Local tools</span></button><span style="flex:1;min-height:12px"></span><button class="b rl" aria-current="false"><span><span class="msr">settings</span></span><span>Settings</span></button><button class="b rl" aria-current="false"><span><span class="msr">help</span></span><span>How it works</span></button></nav><div style="flex:999 1 640px;min-width:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:0 8px 8px 0"><main class="pane" style="flex:1 1 100%;display:flex;flex-direction:column;gap:12px;padding:20px 24px;animation:up 500ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h1 class="h1">Type generator</h1><p class="sub">Turn JSON samples or a schema into typed code.</p></div>
+<div class="seg" role="group" aria-label="Source type"><sc-for list="{{src}}" as="o" hint-placeholder-count="2"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<sc-if value="{{unavail}}" hint-placeholder-val="{{false}}"><div role="alert" style="display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--errc);color:var(--onerrc);animation:shake 420ms both"><span class="msr">error</span><span style="flex:1">The type generator is not available in this build.</span><button class="b xb" style="color:inherit">Technical detail</button></div></sc-if>
+<div style="flex:1;display:flex;gap:10px;flex-wrap:wrap;min-height:0">
+<section aria-label="Samples" style="flex:1 1 340px;display:flex;flex-direction:column;gap:8px;min-width:0">
+<div role="tablist" aria-label="Samples" style="display:flex;gap:4px;align-items:center;flex-wrap:wrap"><sc-for list="{{samples}}" as="x" hint-placeholder-count="2"><button class="b tab" role="tab" aria-selected="{{x.on}}" onClick="{{x.pick}}" style="height:34px">{{x.l}}</button></sc-for><button class="b xb" onClick="{{addS}}" style="height:34px"><span class="msr">add</span>Add sample</button><span style="flex:1"></span><button class="b ib" aria-label="Drop sample"><span class="msr">delete</span></button><button class="b ib" aria-label="Open JSON file"><span class="msr">file_open</span></button></div>
+<label class="tf" style="flex:1"><span class="sr">JSON source</span><textarea style="flex:1;min-height:300px;{{srcSt}}" value="{{json}}" onInput="{{typed}}"></textarea></label>
+<sc-if value="{{bad}}" hint-placeholder-val="{{false}}"><span role="alert" style="color:var(--err);font-size:13px;animation:shake 400ms both">Line 4: expected a comma or closing brace.</span></sc-if>
+<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" checked style="width:18px;height:18px">Accept comments and trailing commas</label>
+<label class="tf">Top-level type name<input value="Person"></label></section>
+<section aria-label="Target language and inference" style="flex:0 1 250px;display:flex;flex-direction:column;gap:8px">
+<div class="srch" style="height:40px"><span class="msr" style="color:var(--onv)">filter_list</span><label for="lf" class="sr">Filter languages</label><input id="lf" placeholder="Filter languages" style="font-size:13px"></div>
+<span class="lab">Target language</span>
+<div role="listbox" aria-label="Target language" style="display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:hidden"><sc-if value="{{loadingL}}" hint-placeholder-val="{{false}}"><p style="color:var(--onv);display:flex;gap:8px;align-items:center"><span class="msr" style="animation:spin 1s linear infinite">progress_activity</span>Loading languages…</p></sc-if><sc-for list="{{langs}}" as="l" hint-placeholder-count="7"><button class="b" role="option" aria-selected="{{l.on}}" onClick="{{l.pick}}" style="{{l.st}}">{{l.n}}</button></sc-for></div>
+<span class="lab" style="margin-top:6px">Inference</span>
+<sc-for list="{{inf}}" as="x" hint-placeholder-count="8"><div style="display:flex;align-items:center;gap:6px;min-height:32px;font-size:13px"><span style="flex:1">{{x.l}}</span><button class="sw" role="switch" aria-checked="{{x.on}}" aria-label="{{x.l}}" onClick="{{x.tog}}" style="transform:scale(.8);margin:-4px -6px"><span class="tr"><span class="th"></span></span></button></div></sc-for></section>
+<section aria-label="Generated code" style="flex:1 1 360px;display:flex;flex-direction:column;gap:8px;min-width:0">
+<div style="display:flex;gap:6px;align-items:center"><span class="lab" style="flex:1">Generated code · {{lang}}</span><button class="b tb" onClick="{{copy}}" style="height:36px"><span class="msr">{{copyI}}</span>{{copyL}}</button><button class="b ob" style="height:36px">Save as file</button></div>
+<pre style="{{codeSt}}"><code>{{code}}</code></pre>
+<button class="b xb" style="align-self:flex-start"><span class="msr">tune</span>Language options</button></section></div>
+</main></div></div><footer role="status" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:28px;padding:0 20px;font-size:12px;color:var(--onv)"><span style="display:flex;align-items:center;gap:6px;color:var(--p)"><span class="msr f" style="font-size:16px">lock_open</span>Unlocked · E:</span><span>{{foot}}</span></footer></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["ready","empty","invalid","loading","unavailable"],"default":"ready","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={shown:true,src:'JSON samples',n:2,sm:0,l:0,cp:false,inf:{0:true,2:true,6:true}};}
+componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(){const p=this.props.stage??"ready";return (this.state.ov&&this.state.ovFrom===p)?this.state.ov:p;}
+go(v){this.setState({ov:v,ovFrom:this.props.stage??"ready"});}
+rp(){clearTimeout(this.tm);this.setState({shown:false});this.tm=setTimeout(()=>this.setState({shown:true}),80);}
+
+renderVals(){
+const t=this.th(),s=this.state,c=t.compact,st=this.stg(),dl=(i,b=80,g=40)=>'animation:row 320ms '+(b+i*g)+'ms cubic-bezier(.05,.7,.1,1) both';
+
+const L=['TypeScript','C#','Go','Rust','Python','Kotlin','Swift','Java','Dart','JSON Schema'];
+const lang=L[s.l],bad=st==='invalid';
+const CODE={TypeScript:'export interface Person {\n  name:     string;\n  age:      number;\n  email?:   string;\n  joined:   Date;\n  tags:     string[];\n}',Go:'type Person struct {\n\tName   string    `json:"name"`\n\tAge    int64     `json:"age"`\n\tEmail  *string   `json:"email,omitempty"`\n\tJoined time.Time `json:"joined"`\n\tTags   []string  `json:"tags"`\n}',Python:'@dataclass\nclass Person:\n    name: str\n    age: int\n    joined: datetime\n    tags: List[str]\n    email: Optional[str] = None'};
+const code=st==='empty'||bad?'// Nothing to generate yet.':(CODE[lang]||'// '+lang+' output for Person\n// name, age, email?, joined, tags[]');
+const INF=['Infer enums','Infer maps','Infer dates and times','Infer UUIDs','Infer integers in strings','Infer booleans in strings','Combine similar classes','Make every property optional'];
+
+return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),foot:'Type generator · '+lang+' · '+(s.n)+' samples',src:this.seg(['JSON samples','JSON Schema'],s.src,v=>this.setState({src:v})),unavail:st==='unavailable',
+samples:Array.from({length:s.n},(_,k)=>({l:'Sample '+(k+1),on:k===s.sm,pick:()=>this.setState({sm:k})})),addS:()=>this.setState({n:s.n+1,sm:s.n}),
+json:st==='empty'?'':bad?'{\n  "name": "Ada",\n  "age": 36\n  "tags": ["admin"]\n}':'{\n  "name": "Ada Lovelace",\n  "age": 36,\n  "email": "ada@example.com",\n  "joined": "2026-11-28T09:14:00Z",\n  "tags": ["admin", "writer"]\n}',
+srcSt:bad?'border-color:var(--err);box-shadow:inset 0 0 0 1px var(--err)':'',typed:()=>{},bad,loadingL:st==='loading',
+langs:(st==='loading'?[]:L).map((n,k)=>({n,on:k===s.l,pick:()=>this.setState({l:k}),st:'height:34px;border:0;border-radius:17px;text-align:left;padding:0 14px;font-size:13px;background:'+(k===s.l?'var(--secc)':'none')+';color:'+(k===s.l?'var(--onsecc)':'var(--on)')+';'+dl(k,60,25)})),
+inf:INF.map((l,k)=>({l,on:!!s.inf[k],tog:()=>this.setState({inf:{...s.inf,[k]:!s.inf[k]}})})),lang,code,
+codeSt:'flex:1;margin:0;padding:16px;border-radius:20px;background:var(--bg);overflow:auto;line-height:20px;color:'+(code.startsWith('//')?'var(--onv)':'var(--on)')+';animation:fade 400ms both;'+(s.cp?'box-shadow:inset 0 0 0 2px var(--p);transition:box-shadow .3s':'transition:box-shadow .6s'),
+copyI:s.cp?'check':'content_copy',copyL:s.cp?'Copied to the clipboard.':'Copy',copy:()=>{clearTimeout(this.tm);this.setState({cp:true});this.tm=setTimeout(()=>this.setState({cp:false}),1600);}};
+}
+}
+</script>
+</body>
+</html>

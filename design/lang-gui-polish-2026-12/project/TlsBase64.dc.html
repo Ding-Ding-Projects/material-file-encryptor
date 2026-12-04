@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Base64 toolkit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.12)}}@keyframes grow{from{transform:scaleY(0)}}@keyframes draw{from{stroke-dashoffset:600}}
+.fb,.tb,.ob,.xb{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.fb{border:0;background:var(--p);color:var(--onp)}.tb{border:0;background:var(--secc);color:var(--onsecc)}.ob{border:1px solid var(--ol);background:none;color:var(--p)}.xb{border:0;background:none;color:var(--p);padding:0 12px}.fb:hover{box-shadow:0 1px 3px var(--shc)}.fb:disabled,.tb:disabled,.ob:disabled{opacity:.38;cursor:default}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:inline-grid;place-items:center;flex:none;color:var(--onv)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ov);border-radius:8px;background:none;font-size:13px;font-weight:500;color:var(--on)}.chip[aria-pressed=true]{background:var(--secc);color:var(--onsecc);border-color:transparent}
+.tf{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--onv);min-width:0}.tf input,.tf select,.tf textarea{box-sizing:border-box;min-height:44px;border:1px solid var(--ol);border-radius:12px;background:none;padding:0 14px;font-size:14px;font-weight:400;color:var(--on);transition:border-color .2s,box-shadow .2s}.tf textarea{padding:10px 14px;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:13px}.tf select{background:var(--sc)}.tf :is(input,select,textarea):focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+.card{background:var(--sc);border-radius:24px;padding:var(--pad)}.pane{background:var(--scl);border-radius:24px;min-width:0;box-sizing:border-box;padding:var(--pad)}
+.h1{margin:0;font-size:24px;font-weight:500;line-height:32px;font-variation-settings:'wdth' 110}.h2{margin:0;font-size:16px;font-weight:600;line-height:22px}.sub{margin:2px 0 0;color:var(--onv);font-size:13px}.lab{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.02em}
+.pg{display:block;height:6px;border-radius:3px;background:var(--schh);overflow:hidden;position:relative}.pg>span{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--p);transition:width .6s cubic-bezier(.2,0,0,1)}
+.rl{width:80px;border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:var(--onv)}.rl>span:first-child{position:relative;width:56px;height:32px;display:grid;place-items:center}.rl .msr{position:relative;font-size:22px}.rl>span+span{font-size:12px;font-weight:500;line-height:16px;text-align:center}.rl[aria-current=page]{color:var(--on)}.rl[aria-current=page]>span+span{font-weight:700}.rl i{position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both}
+.ht{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:18px;background:none;color:var(--onv);font-weight:500}.ht .msr{font-size:18px}.ht[aria-selected=true]{background:var(--secc);color:var(--onsecc)}.wc{width:46px;height:44px;border:0;background:none;display:grid;place-items:center}
+
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px"><header style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both"><div style="display:flex;align-items:center;gap:10px;padding-right:8px"><span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span><span style="font-weight:600;font-size:14px;font-variation-settings:'wdth' 112">Material File Encryptor</span></div><div role="tablist" aria-label="Open pages" style="display:flex;align-items:center;gap:4px;flex:1;min-width:0;flex-wrap:wrap"><button class="b ht" role="tab" aria-selected="true"><span class="msr f">code</span>Base64 toolkit</button><button class="b ht" role="tab" aria-selected="false"><span class="msr">construction</span>Local tools</button><button class="b ht" role="tab" aria-selected="false"><span class="msr">hard_drive</span>E: Personal vault</button><button class="b ib" aria-label="New tab" style="width:36px;height:36px"><span class="msr">add</span></button></div><div style="display:flex"><button class="b wc" aria-label="Minimize"><span class="msr">minimize</span></button><button class="b wc" aria-label="Maximize"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b wc" aria-label="Close"><span class="msr">close</span></button></div></header><div style="flex:1;display:flex;flex-wrap:wrap;min-height:0"><nav aria-label="Sections" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 12px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both"><button class="b rl" aria-current="false"><span><span class="msr">hard_drive</span></span><span>My drive</span></button><button class="b rl" aria-current="false"><span><span class="msr">offline_pin</span></span><span>Available offline</span></button><button class="b rl" aria-current="false"><span><span class="msr">history</span></span><span>History</span></button><button class="b rl" aria-current="false"><span><span class="msr">delete</span></span><span>Recycle Bin</span></button><button class="b rl" aria-current="page"><span><i aria-hidden="true"></i><span class="msr f">construction</span></span><span>Local tools</span></button><span style="flex:1;min-height:12px"></span><button class="b rl" aria-current="false"><span><span class="msr">settings</span></span><span>Settings</span></button><button class="b rl" aria-current="false"><span><span class="msr">help</span></span><span>How it works</span></button></nav><div style="flex:999 1 640px;min-width:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:0 8px 8px 0"><main class="pane" style="flex:999 1 600px;display:flex;flex-direction:column;gap:12px;padding:20px 24px;animation:up 500ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h1 class="h1">Base64 toolkit</h1><p class="sub">Everything runs on this device. Nothing is uploaded.</p></div>
+<div class="seg" role="group" aria-label="Direction" style="min-width:220px"><sc-for list="{{dir}}" as="o" hint-placeholder-count="2"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}"><span class="msr" style="font-size:18px">{{o.label}}</span></button></sc-for></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;flex:1">
+<label class="tf" style="flex:1 1 300px">Input<textarea value="{{inp}}" onInput="{{typed}}" style="min-height:220px;flex:1"></textarea></label>
+<div style="display:flex;flex-direction:column;justify-content:center;gap:6px"><span style="width:48px;height:48px;border-radius:16px;background:var(--pc);color:var(--onpc);display:grid;place-items:center;{{arrow}}"><span class="msr">arrow_forward</span></span></div>
+<label class="tf" style="flex:1 1 300px">Output<textarea readonly value="{{out}}" style="min-height:220px;flex:1;{{outSt}}"></textarea></label></div>
+<sc-if value="{{binary}}" hint-placeholder-val="{{false}}"><div role="status" style="display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--sch);animation:up 300ms both"><span class="msr" style="color:var(--p)">info</span>Decoded as binary data: the bytes are not valid text. See the hex view.</div></sc-if>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="b ob">Paste</button><button class="b tb" onClick="{{copy}}"><span class="msr">{{copyI}}</span>Copy output</button><button class="b ob">Save output as text</button><button class="b ob">Save decoded bytes</button><button class="b ob" onClick="{{clear}}">Clear</button><button class="b ib" aria-label="Undo"><span class="msr">undo</span></button><button class="b ib" aria-label="Redo"><span class="msr">redo</span></button><button class="b chip" aria-pressed="{{hex}}" onClick="{{togHex}}">Hex view</button></div>
+<sc-if value="{{hex}}" hint-placeholder-val="{{false}}"><pre aria-label="Hex view of the bytes" style="margin:0;padding:12px 14px;border-radius:16px;background:var(--bg);line-height:20px;animation:up 300ms cubic-bezier(.05,.7,.1,1) both">{{hexv}}</pre></sc-if>
+<button class="b" onClick="{{file}}" style="display:flex;gap:12px;align-items:center;padding:16px;border:2px dashed var(--ol);border-radius:20px;background:none"><span class="msr" style="color:var(--p);font-size:28px">upload_file</span><span style="flex:1;text-align:left"><b style="display:block">Drop a file to convert it</b><span style="font-size:12px;color:var(--onv)">Encode a file… · Decode a file… · SHA-256 round trip is checked</span></span></button>
+<sc-if value="{{fileRun}}" hint-placeholder-val="{{false}}"><div style="display:flex;gap:10px;align-items:center"><span class="pg" role="progressbar" aria-label="Conversion progress" style="flex:1"><span style="{{fileP}}"></span></span><span style="font-size:13px">{{fileMsg}}</span><button class="b xb">Cancel</button></div></sc-if>
+</main>
+<aside aria-label="Options" class="pane" style="flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:10px;background:var(--sc);animation:sx 520ms 100ms cubic-bezier(.05,.7,.1,1) both">
+<h2 class="h2">Options</h2>
+<label class="tf">Variant<select><option>Standard (RFC 4648)</option><option>URL-safe</option><option>MIME (76 columns)</option></select></label>
+<div style="display:flex;align-items:center"><span style="flex:1">Padding (=)</span><button class="sw" role="switch" aria-checked="{{pad}}" aria-label="Padding" onClick="{{togPad}}"><span class="tr"><span class="th"></span></span></button></div>
+<label class="tf">Line length (0 = single line)<input value="0"></label>
+<div style="display:flex;align-items:center"><span style="flex:1">Strict decoding</span><button class="sw" role="switch" aria-checked="{{strict}}" aria-label="Strict decoding" onClick="{{togStrict}}"><span class="tr"><span class="th"></span></span></button></div>
+<label class="tf">Text encoding<select><option>UTF-8</option><option>UTF-16 LE</option><option>Windows-1252</option><option>Latin-1</option></select></label>
+<label class="tf">Media type for data: URL<input value="image/png"></label><button class="b ob" style="align-self:flex-start">Build data: URL</button>
+<span class="lab" style="margin-top:6px">Conversion history (sizes only; no content is stored)</span>
+<sc-for list="{{hist}}" as="h" hint-placeholder-count="3"><div style="{{h.st}}"><span class="msr" style="font-size:18px;color:var(--onv)">{{h.i}}</span><span style="flex:1">{{h.t}}</span><span style="color:var(--onv)">{{h.s}}</span></div></sc-for></aside></div></div><footer role="status" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:28px;padding:0 20px;font-size:12px;color:var(--onv)"><span style="display:flex;align-items:center;gap:6px;color:var(--p)"><span class="msr f" style="font-size:16px">lock_open</span>Unlocked · E:</span><span>{{foot}}</span></footer></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["ready","binary","file"],"default":"ready","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={shown:true,dir:'Encode',inp:'Hello, drive E:',pad:true,strict:true,hex:false,cp:false};}
+componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(){const p=this.props.stage??"ready";return (this.state.ov&&this.state.ovFrom===p)?this.state.ov:p;}
+go(v){this.setState({ov:v,ovFrom:this.props.stage??"ready"});}
+rp(){clearTimeout(this.tm);this.setState({shown:false});this.tm=setTimeout(()=>this.setState({shown:true}),80);}
+
+renderVals(){
+const t=this.th(),s=this.state,c=t.compact,st=this.stg(),dl=(i,b=80,g=40)=>'animation:row 320ms '+(b+i*g)+'ms cubic-bezier(.05,.7,.1,1) both';
+
+const enc=s.dir==='Encode';const bin=st==='binary';
+let out='';try{out=enc?btoa(unescape(encodeURIComponent(s.inp))):(bin?'\uFFFD\uFFFDPNG\r\n\u001a\n':decodeURIComponent(escape(atob(s.inp.trim()))));}catch(e){out='';}
+if(enc&&!s.pad)out=out.replace(/=+$/,'');
+const bytes=Array.from(enc?unescape(encodeURIComponent(s.inp)):(bin?'\x89PNG\r\n\x1a\n':out)).slice(0,24).map(c=>c.charCodeAt(0).toString(16).padStart(2,'0'));
+const fr=st==='file';
+
+return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),foot:'Base64 toolkit · '+s.dir+' · '+s.inp.length+' characters in',
+dir:this.seg(['Encode','Decode'],s.dir,v=>this.setState({dir:v,inp:v==='Encode'?'Hello, drive E:':'SGVsbG8sIGRyaXZlIEU6'})).map(o=>({...o,label:o.label==='Encode'?'lock':'lock_open'})),
+inp:bin&&!enc?'iVBORw0KGgo=':s.inp,typed:e=>this.setState({inp:e.target.value}),out,outSt:'transition:box-shadow .4s;'+(s.cp?'box-shadow:inset 0 0 0 2px var(--p)':''),arrow:'transition:transform .4s cubic-bezier(.34,1.56,.64,1);transform:rotate('+(enc?0:180)+'deg)',
+binary:bin,hex:s.hex||bin,hexv:bytes.join(' '),togHex:()=>this.setState({hex:!s.hex}),
+copyI:s.cp?'check':'content_copy',copy:()=>{clearTimeout(this.tm);this.setState({cp:true});this.tm=setTimeout(()=>this.setState({cp:false}),1500);},clear:()=>this.setState({inp:''}),
+file:()=>this.go('file'),fileRun:fr,fileP:'width:'+(fr?72:0)+'%',fileMsg:'Encoding Passport scan.png · 72%',
+pad:s.pad,togPad:()=>this.setState({pad:!s.pad}),strict:s.strict,togStrict:()=>this.setState({strict:!s.strict}),
+hist:[['lock','Encoded text','15 B → 20 B'],['lock_open','Decoded file','4.1 MB → 3.1 MB'],['verified','SHA-256 round trip verified.','3.1 MB']].map(([i,t,sz],k)=>({i,t,s:sz,st:'display:flex;gap:8px;align-items:center;font-size:13px;min-height:32px;'+dl(k,200,60)}))};
+}
+}
+</script>
+</body>
+</html>

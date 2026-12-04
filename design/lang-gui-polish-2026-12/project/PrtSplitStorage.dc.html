@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Split storage panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s,border-radius .25s cubic-bezier(.2,0,0,1)}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes scrim{from{opacity:0}}@keyframes shake{10%,50%,90%{transform:translateX(-6px)}30%,70%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.08);opacity:.75}}@keyframes draw{from{stroke-dashoffset:60}}
+.rw{transition:background-color .2s,border-radius .25s cubic-bezier(.2,0,0,1)}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border:0;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.btn .msr{font-size:18px}
+.fill{background:var(--p);color:var(--onp)}.ton{background:var(--secc);color:var(--onsecc)}.out{background:none;border:1px solid var(--ol);color:var(--p)}.txt{background:none;color:var(--p);padding:0 12px}.dng{background:var(--err);color:var(--onerr)}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv)}
+.card{border-radius:24px;background:var(--sc);padding:20px;box-sizing:border-box}
+.lbl{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.2px}
+.h2{margin:0;font-size:16px;font-weight:600;line-height:24px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes grow{from{transform:scaleX(0)}}
+.seg2{transition:flex-grow .5s cubic-bezier(.2,0,0,1)}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span>
+<span style="font-weight:600;font-variation-settings:'wdth' 112">Material File Encryptor</span>
+<span class="msr" style="color:var(--onv);font-size:18px">chevron_right</span><span style="color:var(--onv)">Split storage</span>
+<span style="flex:1"></span>
+<button class="b" aria-label="Minimize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">minimize</span></button><button class="b" aria-label="Maximize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b" aria-label="Close" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">close</span></button>
+</header>
+<div style="flex:1;display:flex;min-height:0">
+<nav aria-label="Sections" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 12px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+<sc-if value="{{n.gap}}" hint-placeholder-val="{{false}}"><span style="flex:1;min-height:12px"></span></sc-if>
+<button class="b" aria-current="{{n.cur}}" style="width:80px;border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:{{n.fg}}"><span style="position:relative;width:56px;height:32px;display:grid;place-items:center"><sc-if value="{{n.on}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both"></span></sc-if><span class="{{n.cls}}" style="position:relative;font-size:22px">{{n.icon}}</span></span><span style="font-size:12px;font-weight:{{n.w}}">{{n.label}}</span></button>
+</sc-for>
+</nav>
+<main style="flex:1;min-width:0;margin:0 8px 8px 0;background:var(--scl);border-radius:24px;padding:{{pad}};box-sizing:border-box;display:flex;flex-direction:column;gap:{{gap}};animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">
+<div style="flex:1;min-width:320px"><h1 style="margin:0;font-size:28px;font-weight:500;line-height:36px">Split storage</h1><p style="margin:4px 0 0;color:var(--onv);max-width:820px;line-height:20px">Spread the encrypted parts of this drive across several places, for example half on this disk, a quarter on a USB drive and a quarter on Docker Hub. The key file, vault.json, history and activity records always stay in the main folder.</p></div>
+<button class="b btn out"><span class="msr">refresh</span>Refresh</button>
+</div>
+<sc-if value="{{is.loading}}" hint-placeholder-val="{{false}}"><div role="status" style="display:flex;gap:12px;align-items:center;padding:20px;color:var(--onv)"><span class="msr" style="color:var(--p);animation:spin 1.2s linear infinite">progress_activity</span>Reading split storage…</div></sc-if>
+<sc-if value="{{ready}}" hint-placeholder-val="{{true}}">
+<div style="display:grid;grid-template-columns:minmax(520px,1.5fr) minmax(320px,1fr);gap:16px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:16px">
+<section class="card" aria-label="Locations" style="display:flex;flex-direction:column;gap:12px;animation:up 450ms 80ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:8px"><h2 class="h2" style="flex:1">Locations</h2><span class="lbl">How the parts are split between locations</span></div>
+<div role="img" aria-label="Map of where the encrypted parts are stored" style="display:flex;height:20px;border-radius:10px;overflow:hidden;gap:3px"><sc-for list="{{locs}}" as="l" hint-placeholder-count="4"><span class="seg2" style="{{l.bar}}"></span></sc-for></div>
+<sc-for list="{{locs}}" as="l" hint-placeholder-count="4">
+<div class="rw" style="{{l.row}}">
+<span style="width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:{{l.tile}};color:var(--onpc)"><span class="msr f">{{l.i}}</span></span>
+<span style="flex:1;min-width:0"><b style="display:block">{{l.n}}</b><span style="font-size:12px;color:var(--onv)">{{l.k}} · {{l.meta}}</span></span>
+<span style="display:flex;align-items:center;gap:6px;font-size:12px;color:{{l.cfg}}"><span class="msr f" style="font-size:16px">{{l.ci}}</span>{{l.conn}}</span>
+<span style="width:64px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums">{{l.pct}}%</span>
+<sc-if value="{{l.main}}" hint-placeholder-val="{{false}}"><span class="lbl" style="width:60px;text-align:center">Always on</span></sc-if>
+<sc-if value="{{l.opt}}" hint-placeholder-val="{{true}}"><button class="sw" role="switch" aria-checked="{{l.on}}" aria-label="Use this location: {{l.n}}" onClick="{{l.tog}}"><span class="tr"><span class="th"></span></span></button></sc-if>
+<button class="b ib" aria-label="More about {{l.n}}: Share weight, Capacity cap, Label, Remove location"><span class="msr">more_vert</span></button>
+</div>
+</sc-for>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b btn ton"><span class="msr">usb</span>Add a drive or USB location</button><button class="b btn out"><span class="msr">deployed_code</span>Add Docker Hub</button><button class="b btn out"><span class="msr">cloud</span>Add Cheap LFS</button></div>
+</section>
+<section class="card" aria-label="Copies and rules" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;animation:up 450ms 140ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;flex-direction:column;gap:8px"><h2 class="h2">Copies of each part</h2><div style="display:flex;align-items:center;gap:8px"><button class="b ib" aria-label="Fewer copies" onClick="{{lessC}}" style="background:var(--sch)"><span class="msr">remove</span></button><span style="font-size:28px;font-weight:600;width:36px;text-align:center;font-variant-numeric:tabular-nums">{{copies}}</span><button class="b ib" aria-label="More copies" onClick="{{moreC}}" style="background:var(--sch)"><span class="msr">add</span></button></div><p style="margin:0;font-size:13px;color:var(--onv)">1 means split only. 2 or more stores extra copies in different locations.</p><sc-if value="{{oneCopy}}" hint-placeholder-val="{{true}}"><p style="margin:0;font-size:13px;color:var(--err);animation:fade 300ms both">With 1 copy, every location is needed to open the files stored on it.</p></sc-if></div>
+<div style="display:flex;flex-direction:column;gap:8px"><h2 class="h2">Rules (first match wins)</h2><sc-for list="{{rules}}" as="r" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:14px;background:var(--sch)"><code style="flex:1;color:var(--p)">{{r.p}}</code><span style="font-size:12px;color:var(--onv)">{{r.l}}</span><button class="b ib" aria-label="Move rule up" style="width:32px;height:32px"><span class="msr" style="font-size:18px">arrow_upward</span></button><button class="b ib" aria-label="Remove rule" style="width:32px;height:32px"><span class="msr" style="font-size:18px">close</span></button></div></sc-for><button class="b btn txt" style="align-self:flex-start"><span class="msr">add</span>Add rule</button></div>
+</section>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<section class="card" aria-label="Safety backup" style="display:flex;gap:12px;align-items:flex-start;animation:sx 450ms 100ms cubic-bezier(.05,.7,.1,1) both"><span class="msr f" style="color:var(--p);font-size:24px">shield</span><span style="flex:1"><b style="display:block">Safety backup</b><span style="font-size:13px;color:var(--onv)">Keep everything on the main disk until the split finishes. Copies are released only after all of them verified.</span></span><button class="sw" role="switch" aria-checked="{{safety}}" aria-label="Safety backup" onClick="{{togSafe}}"><span class="tr"><span class="th"></span></span></button></section>
+<sc-if value="{{safeAsk}}" hint-placeholder-val="{{false}}"><div role="alertdialog" aria-label="Turn off Safety backup?" style="padding:16px;border-radius:20px;background:var(--errc);color:var(--onerrc);display:flex;flex-direction:column;gap:10px;animation:pop 300ms cubic-bezier(.34,1.56,.64,1) both"><b>Turn off Safety backup?</b><span style="font-size:13px">Each part will be removed from the main disk as soon as its new copy verifies. If a USB drive fails midway, some files can be unavailable until it is connected again.</span><span style="display:flex;gap:8px;justify-content:flex-end"><button class="b btn txt" onClick="{{keepSafe}}" style="color:var(--onerrc)">Cancel</button><button class="b btn dng" onClick="{{dropSafe}}">Turn off</button></span></div></sc-if>
+<section class="card" aria-label="Plan preview" style="display:flex;flex-direction:column;gap:8px;animation:sx 450ms 160ms cubic-bezier(.05,.7,.1,1) both">
+<h2 class="h2">Plan preview</h2>
+<sc-for list="{{plan}}" as="p" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:12px;min-height:40px"><span class="msr" style="color:{{p.fg}}">{{p.i}}</span><span style="flex:1">{{p.l}}</span><b style="color:{{p.fg}}">{{p.v}}</b></div></sc-for>
+<p style="margin:0;font-size:13px;color:var(--onv)">Every file stays available if one location is disconnected.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="b btn out">Preview</button><button class="b btn ton">Save settings</button><button class="b btn fill" onClick="{{apply}}">Apply split</button></div>
+</section>
+<section class="card" aria-label="Job progress" style="display:flex;flex-direction:column;gap:10px;background:{{jobBg}};transition:background-color .4s;animation:sx 450ms 220ms cubic-bezier(.05,.7,.1,1) both">
+<h2 class="h2">Job progress</h2>
+<sc-if value="{{is.ready}}" hint-placeholder-val="{{true}}"><p style="margin:0;color:var(--onv)">No split job is running.</p></sc-if>
+<sc-if value="{{is.running}}" hint-placeholder-val="{{false}}"><b>Copying parts</b><span style="font-size:13px">{{jobN}} of 1,240 parts · Now at Kingston USB</span><span role="progressbar" aria-label="Job progress" aria-valuenow="{{jobP}}" aria-valuemin="0" aria-valuemax="100" style="height:8px;border-radius:4px;background:var(--schh);overflow:hidden;position:relative"><span style="position:absolute;inset:0 {{jobR}}% 0 0;background:var(--p);border-radius:4px;transition:right .6s cubic-bezier(.2,0,0,1)"></span></span><span style="font-size:12px;color:var(--onv)">Changes are paused while a job runs.</span><span style="display:flex;gap:8px"><button class="b btn out" onClick="{{cancel}}">Cancel</button><button class="b btn txt">Verify</button></span></sc-if>
+<sc-if value="{{is.held}}" hint-placeholder-val="{{false}}"><div role="alert" style="display:flex;flex-direction:column;gap:6px;animation:shake 450ms both"><b>Split not finished, your files are still all on the main disk.</b><span style="font-size:13px">Reason: Kingston USB was disconnected.</span><span style="display:flex;gap:8px"><button class="b btn fill" onClick="{{apply}}">Retry</button><button class="b btn txt">Bring everything back</button></span></div></sc-if>
+</section>
+<section class="card" aria-label="Mirrors" style="display:flex;flex-direction:column;gap:10px;animation:sx 450ms 280ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center"><h2 class="h2" style="flex:1">Mirrors</h2><span style="font-size:12px;padding:4px 10px;border-radius:10px;background:var(--secc);color:var(--onsecc)">Up to date</span></div>
+<p style="margin:0;font-size:13px;color:var(--onv)">A mirror keeps a complete copy of this drive’s encrypted storage folder, including vault.json, history and activity.</p>
+<div style="display:flex;align-items:center;gap:10px"><span class="msr" style="color:var(--p)">folder_copy</span><span style="flex:1">D:\Mirror\Personal <span style="display:block;font-size:12px;color:var(--onv)">Last updated 4 minutes ago</span></span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="b btn txt">Add a mirror folder</button><button class="b btn txt">Add a Docker Hub mirror</button><button class="b btn txt">Add a Cheap LFS mirror (real-time)</button><button class="b btn out">Update mirrors now</button><button class="b btn txt">Open a drive from a mirror…</button></div>
+</section>
+</div>
+</div>
+<p style="margin:0;font-size:12px;color:var(--onv)">Only encrypted parts leave the main folder. Public Docker Hub storage allows offline password guessing against vault.json, which never leaves the main folder in this feature.</p>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["ready","running","held","loading"],"default":"ready","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.defStage='ready';this.state={on:{1:true,2:true,3:true},copies:1,safety:true,ask:false,job:38};}
+componentDidMount(){this.iv=setInterval(()=>{if((this.props.motion??true)&&this.stg('ready')==='running')this.setState({job:this.state.job>=98?20:this.state.job+2});},800);}
+componentWillUnmount(){clearInterval(this.iv);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){const s=this.state,pp=this.props.stage??def;return (s.stg&&s.src===pp)?s.stg:pp;}
+go(x){this.setState({stg:x,src:this.props.stage??this.defStage});}
+flags(list,cur){const o={};list.forEach(k=>o[k]=k===cur);return o;}
+rail(cur){return [['drive','hard_drive','My drive'],['backup','cloud_upload','Backup'],['protect','shield_lock','Protect'],['share','share','Sharing'],['system','settings','Settings'],['help','help','How it works']].map(([id,icon,label],k)=>{const on=id===cur;return {icon,label,gap:k===4,cls:on?'msr f':'msr',cur:on?'page':'false',w:on?700:500,fg:on?'var(--on)':'var(--onv)',on};});}
+renderVals(){
+const t=this.th(),s=this.state,st=this.stg('ready'),is=this.flags(['ready','running','held','loading'],st);
+const L=[['Main storage folder','hard_drive','This PC','Always keeps vault.json, history and activity',2,'var(--pc)'],['Kingston USB','usb','Another drive or USB','Removable · 41 GB free · 310 parts, 9.6 GB stored',1,'color-mix(in oklab,var(--p) 45%,#000)'],['ding/split-e','deployed_code','Docker Hub','188 parts, 5.8 GB stored',1,'color-mix(in oklab,#3a5ba0 60%,#000)'],['ding/lfs-e','cloud','Cheap LFS (GitHub releases)','Release: vault-e · 0 parts',0.5,'color-mix(in oklab,#8a4f2a 60%,#000)']];
+const act=L.map((l,k)=>k===0||s.on[k]);const tot=L.reduce((a,l,k)=>a+(act[k]?l[4]:0),0);
+const locs=L.map((l,k)=>{const pct=act[k]?Math.round(l[4]/tot*100):0;const off=k===1&&is.held;return {n:l[0],i:l[1],k:l[2],meta:l[3],tile:l[5],pct,main:k===0,opt:k>0,on:!!s.on[k],conn:off?'Not connected':'Connected',ci:off?'link_off':'link',cfg:off?'var(--err)':'var(--p)',
+bar:'flex:'+(pct||0.001)+' 1 0;background:'+l[5]+';transform-origin:left;animation:grow 700ms '+(k*90)+'ms cubic-bezier(.05,.7,.1,1) both',
+row:'display:flex;align-items:center;gap:12px;min-height:'+(t.compact?52:64)+'px;padding:0 6px 0 10px;border-radius:18px;opacity:'+(act[k]?1:.55)+';transition:opacity .3s;animation:row 320ms '+(120+k*50)+'ms cubic-bezier(.05,.7,.1,1) both',
+tog:()=>this.setState({on:{...s.on,[k]:!s.on[k]}})};});
+return {...t,nav:this.rail('backup'),pad:t.compact?'16px 20px':'24px 28px',gap:t.compact?'12px':'18px',is,ready:!is.loading,locs,copies:s.copies,oneCopy:s.copies===1,
+lessC:()=>this.setState({copies:Math.max(1,s.copies-1)}),moreC:()=>this.setState({copies:Math.min(3,s.copies+1)}),
+rules:[{p:'Projects/**',l:'Main storage folder'},{p:'*.mp4',l:'Kingston USB'}],
+safety:s.safety,safeAsk:s.ask,togSafe:()=>s.safety?this.setState({ask:true}):this.setState({safety:true}),keepSafe:()=>this.setState({ask:false}),dropSafe:()=>this.setState({ask:false,safety:false}),
+plan:[['arrow_forward','Parts to move','312','var(--on)'],['database','Data to move','9.6 GB','var(--on)'],['warning','Files at risk if a place disconnects',s.copies>1?'0':'14',s.copies>1?'var(--on)':'var(--err)']].map(([i,l,v,fg])=>({i,l,v,fg})),
+jobN:Math.round(1240*s.job/100),jobP:s.job,jobR:100-s.job,jobBg:is.held?'color-mix(in srgb,var(--errc) 40%,var(--sc))':is.running?'var(--secc)':'var(--sc)',
+apply:()=>{this.setState({job:5});this.go('running');},cancel:()=>this.go('held'),bgRows:[]};
+}
+}
+</script>
+</body>
+</html>

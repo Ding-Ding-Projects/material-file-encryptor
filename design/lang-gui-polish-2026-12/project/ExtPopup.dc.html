@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browser extension popup: download handoff</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+.b:disabled{cursor:default;opacity:.38}.b:disabled::after{opacity:0}.b:disabled:active{transform:none}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes sheet{from{opacity:0;transform:translateY(40px) scale(.96)}}@keyframes ring{from{stroke-dashoffset:0}to{stroke-dashoffset:126}}@keyframes burst{from{opacity:.6;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes breathe{50%{opacity:.45}}@keyframes scanline{to{top:78%}}
+.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+.lk{color:var(--p);text-decoration:underline;text-underline-offset:3px;transition:color .15s,text-decoration-thickness .15s}.lk:hover{text-decoration-thickness:2px}
+.fld{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.fld span{font-size:12px;color:var(--onv)}.fld input,.fld select,.fld textarea{height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--ol);border-radius:12px;background:none;outline:none;transition:border-color .2s,box-shadow .2s}.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:400px;height:600px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<main style="height:100%;overflow-y:auto;box-sizing:border-box;padding:14px 14px 16px;display:flex;flex-direction:column;gap:{{gap}}">
+<header style="display:flex;align-items:center;gap:12px;animation:fade 350ms cubic-bezier(.2,0,0,1) both">
+<span aria-hidden="true" style="width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:22px">download</span></span>
+<div style="flex:1;min-width:0"><h1 style="margin:0;font-size:18px;font-weight:600;line-height:24px;font-variation-settings:'wdth' 110">Download handoff</h1><p style="margin:0;font-size:12px;color:var(--onv)">Material File Encryptor</p></div>
+<span aria-hidden="true" style="{{chip.st}}"><span class="{{chip.cls}}" style="font-size:16px;{{chip.ist}}">{{chip.i}}</span>{{chip.l}}</span>
+</header>
+<section aria-labelledby="conn-h" style="position:relative;padding:14px;border-radius:24px;background:var(--sc);display:flex;flex-direction:column;gap:10px;animation:up 450ms 40ms cubic-bezier(.05,.7,.1,1) both">
+<h2 id="conn-h" style="margin:0;font-size:12px;font-weight:600;letter-spacing:.4px;color:var(--onv)">Browser connection</h2>
+<div style="display:flex;gap:12px;align-items:flex-start">
+<span aria-hidden="true" style="position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center">
+<sc-if value="{{isBusy}}" hint-placeholder-val="{{false}}"><svg width="44" height="44" viewBox="0 0 44 44" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="22" cy="22" r="20" fill="none" stroke="var(--schh)" stroke-width="4"/><circle cx="22" cy="22" r="20" fill="none" stroke="var(--p)" stroke-width="4" stroke-linecap="round" stroke-dasharray="126" style="animation:ring 35s linear both"/></svg></sc-if>
+<sc-if value="{{isPaired}}" hint-placeholder-val="{{false}}"><span style="position:absolute;inset:0;border-radius:50%;background:var(--p);animation:burst 900ms cubic-bezier(.2,0,0,1) both"></span></sc-if>
+<span class="{{ico.cls}}" style="{{ico.st}}">{{ico.i}}</span>
+</span>
+<p role="status" aria-live="polite" style="margin:0;flex:1;line-height:20px;{{statusSt}}">{{status}}</p>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="b" onClick="{{pair}}" disabled="{{pairOff}}" style="height:40px;padding:0 20px;border:0;border-radius:20px;background:var(--p);color:var(--onp);font-weight:600;display:flex;align-items:center;gap:8px"><span class="msr" style="font-size:18px">link</span>Pair browser</button>
+<button class="b" onClick="{{askDisc}}" disabled="{{discOff}}" style="height:40px;padding:0 18px;border:1px solid var(--ol);border-radius:20px;background:none;color:var(--p);font-weight:600">Disconnect</button>
+</div>
+</section>
+<nav aria-labelledby="ln-h" style="animation:up 450ms 90ms cubic-bezier(.05,.7,.1,1) both">
+<h2 id="ln-h" style="margin:0 0 8px 4px;font-size:12px;font-weight:600;letter-spacing:.4px;color:var(--onv)">Open a workspace section</h2>
+<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:{{cellGap}}">
+<sc-for list="{{launch}}" as="l" hint-placeholder-count="10"><li style="{{l.st}}"><button class="b" aria-label="Open {{l.n}}" style="width:48px;height:{{cellH}}px;border:0;border-radius:16px;background:var(--sch);display:grid;place-items:center;color:var(--onsecc)"><span class="msr" style="font-size:22px">{{l.i}}</span></button><span aria-hidden="true" style="font-size:11px;line-height:14px;color:var(--onv);text-align:center">{{l.n}}</span></li></sc-for>
+</ul>
+</nav>
+<section aria-labelledby="nx-h" style="padding:14px;border-radius:24px;background:var(--scl);animation:up 450ms 140ms cubic-bezier(.05,.7,.1,1) both">
+<h2 id="nx-h" style="margin:0 0 8px;font-size:14px;font-weight:600">Next download</h2>
+<ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3"><li style="{{s.st}}"><span style="width:22px;height:22px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:700;background:{{s.bg}};color:{{s.fg}};transition:background .3s">{{s.k}}</span><span style="line-height:20px">{{s.t}}</span></li></sc-for>
+<sc-if value="{{noSteps}}" hint-placeholder-val="{{false}}"><li style="color:var(--onv);padding:4px 0">No instruction matches that pattern.</li></sc-if>
+</ol>
+<p style="margin:10px 0 0;font-size:12px;line-height:17px;color:var(--onv)">Only the link URL and suggested filename are sent. Review the source, choose a native destination, then confirm Start download in the desktop. No transfer starts from this popup.</p>
+</section>
+<div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 14px;border-radius:22px;background:var(--sch);flex:none;animation:up 450ms 180ms cubic-bezier(.05,.7,.1,1) both">
+<span class="msr" style="color:var(--onv)">search</span>
+<label for="pq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Find instructions</label>
+<input id="pq" placeholder="Find instructions" value="{{q}}" onInput="{{setQ}}" style="flex:1;min-width:0;border:0;background:none;outline:none;height:40px">
+<button class="b" aria-label="Build a search pattern" style="width:36px;height:36px;border:0;border-radius:18px;background:none;display:grid;place-items:center;color:var(--onv)"><span class="msr">regular_expression</span></button>
+</div>
+<div class="seg" role="group" aria-label="Language" style="flex:none;animation:up 450ms 210ms cubic-bezier(.05,.7,.1,1) both"><sc-for list="{{langs}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:16px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{o.label}}</button></sc-for></div>
+<button class="b" style="flex:none;height:40px;border:1px solid var(--ol);border-radius:20px;background:none;color:var(--p);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px"><span class="msr" style="font-size:18px">open_in_new</span>Open workspace</button>
+</main>
+<sc-if value="{{confirm}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;inset:0;background:rgba(0,0,0,.5);animation:fade 200ms both"></div>
+<div role="alertdialog" aria-labelledby="dc-h" style="position:absolute;left:16px;right:16px;bottom:16px;padding:20px;border-radius:28px;background:var(--sch);box-shadow:0 12px 40px var(--shc);animation:sheet 380ms cubic-bezier(.05,.7,.1,1) both">
+<span class="msr" style="font-size:24px;color:var(--err)">link_off</span>
+<h2 id="dc-h" style="margin:8px 0 6px;font-size:20px;font-weight:500">Disconnect this browser?</h2>
+<p style="margin:0 0 16px;color:var(--onv);line-height:20px">Links from this browser stop reaching the desktop until you pair again and approve it there.</p>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button class="b" onClick="{{cancelDisc}}" style="height:40px;padding:0 16px;border:0;border-radius:20px;background:none;color:var(--p);font-weight:600">Cancel</button><button class="b" onClick="{{doDisc}}" style="height:40px;padding:0 20px;border:0;border-radius:20px;background:var(--err);color:var(--onerr);font-weight:600">Disconnect</button></div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["unpaired","busy","paired"],"default":"unpaired","section":"Board"},"$preview":{"width":400,"height":600}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={ov:null,ovFor:null,q:'',lang:'English',confirm:false};}
+componentWillUnmount(){clearTimeout(this.tm);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+
+go(st,next,ms){clearTimeout(this.tm);const f=this.props.stage??'unpaired';this.setState({ov:st,ovFor:f,confirm:false});if(next)this.tm=setTimeout(()=>this.setState({ov:next,ovFor:f}),ms);}
+renderVals(){
+const t=this.th(),s=this.state,c=t.compact,base=this.props.stage??'unpaired';
+const cur=(s.ov&&s.ovFor===base)?s.ov:base;
+const paired=cur==='paired',busy=cur==='busy'||cur==='disc';
+const status={unpaired:'Not paired. Open and unlock the installed desktop first.',busy:'Waiting for desktop pairing approval. Approve it within 35 seconds.',disc:'Disconnecting…',paired:'Paired. Use the link context menu to propose a download.'}[cur];
+const chipK=paired?'p':busy?'c':'u';
+const chip={p:['Paired','check_circle','var(--secc)','var(--onsecc)'],c:['Checking','progress_activity','var(--sch)','var(--onv)'],u:['Not paired','link_off','var(--errc)','var(--onerrc)']}[chipK];
+const ico=paired?{i:'verified',cls:'msr f',st:'position:relative;font-size:26px;color:var(--p);animation:pop 500ms cubic-bezier(.34,1.56,.64,1) both'}:busy?{i:'phonelink_ring',cls:'msr',st:'position:relative;font-size:20px;color:var(--p);animation:breathe 1.6s ease-in-out infinite'}:{i:'link_off',cls:'msr',st:'position:relative;font-size:24px;color:var(--onv);animation:fade 300ms both'};
+const S=['Open and unlock the installed desktop application.','Pair this browser and approve the request in the desktop.','Right-click a public HTTPS link and choose Download with Material File Encryptor.'];
+let re=null;try{re=new RegExp(s.q,'i');}catch(e){re=null;}
+const vis=S.map((x,k)=>[x,k]).filter(([x])=>!s.q||(re?re.test(x):x.toLowerCase().includes(s.q.toLowerCase())));
+const done=paired?2:busy?1:0;
+const L=[['link','Connection'],['palette','Personalization'],['history','Changelog'],['edit_note','Notes'],['menu_book','Documentation'],['help','Support'],['ramen_dining','Dim sum'],['memory','Models'],['info','Status'],['dns','Servers']];
+return {...t,gap:c?'10px':'14px',cellGap:c?'6px 4px':'10px 4px',cellH:c?40:48,
+chip:{l:chip[0],i:chip[1],cls:chipK==='p'?'msr f':'msr',ist:chipK==='c'?'animation:spin 1.2s linear infinite':'',st:'display:flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 8px;border-radius:15px;font-size:12px;font-weight:600;background:'+chip[2]+';color:'+chip[3]+';transition:background .3s,color .3s;animation:pop 350ms cubic-bezier(.34,1.56,.64,1) both'},
+ico,isBusy:busy,isPaired:paired,status,statusSt:cur==='unpaired'?'color:var(--on)':'color:var(--on)',
+pairOff:busy||paired,discOff:busy||!paired,
+pair:()=>this.go('busy','paired',2600),askDisc:()=>this.setState({confirm:true,ov:cur,ovFor:base}),cancelDisc:()=>this.setState({confirm:false}),doDisc:()=>this.go('disc','unpaired',1200),confirm:s.confirm,
+launch:L.map(([i,n],k)=>({i,n,st:'display:flex;flex-direction:column;align-items:center;gap:4px;animation:pop 320ms '+(120+k*25)+'ms cubic-bezier(.34,1.56,.64,1) both'})),
+steps:vis.map(([x,k],n)=>{const ok=k<done;return {k:ok?'✓':String(k+1),t:x,bg:ok?'var(--p)':'var(--schh)',fg:ok?'var(--onp)':'var(--on)',st:'display:flex;gap:10px;align-items:flex-start;animation:row 280ms '+(180+n*40)+'ms cubic-bezier(.05,.7,.1,1) both'};}),
+noSteps:!vis.length,q:s.q,setQ:e=>this.setState({q:e.target.value}),
+langs:this.seg(['English','廣東話','English · 廣東話'],s.lang,v=>this.setState({lang:v}))};
+}
+}
+</script>
+</body>
+</html>

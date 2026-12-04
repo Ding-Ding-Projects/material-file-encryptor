@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moments: create, backup, delete, alarm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.b:disabled{opacity:.38;cursor:default}.b:disabled::after{opacity:0}
+.bf,.bt,.bo,.bx{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;flex:none}
+.bf{border:0;background:var(--p);color:var(--onp)}.bt{border:0;background:var(--secc);color:var(--onsecc)}.bo{border:1px solid var(--ol);background:none;color:var(--p)}.bx{border:0;background:none;color:var(--p);padding:0 12px}
+.bf .msr,.bt .msr,.bo .msr,.bx .msr{font-size:18px;margin-left:-4px}
+.lb{font-size:12px;font-weight:500;color:var(--onv);margin:0}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes fade{from{opacity:0}}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes breathe{50%{transform:scale(1.06)}}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(2.2);opacity:0}}@keyframes snap{from{opacity:0;transform:translate(var(--x),var(--y)) rotate(90deg) scale(.4)}}@keyframes fly{from{transform:translateY(0);opacity:0}20%{opacity:1}to{transform:translateY(-140px) scale(.5);opacity:0}}@keyframes drop{from{transform:translateY(-200px) rotate(-25deg)}70%{transform:translateY(6px) rotate(4deg)}}@keyframes lid{40%{transform:rotate(-38deg)}}@keyframes card{from{opacity:0;transform:translateY(40px) scale(.9)}}@keyframes veil{from{opacity:0}}@keyframes cloud{50%{transform:scale(1.12)}}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:960px;height:720px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<div aria-hidden="true" style="position:absolute;inset:0;display:flex;gap:8px;padding:12px;box-sizing:border-box;opacity:.6">
+<div style="width:180px;display:flex;flex-direction:column;gap:8px;padding-top:8px"><span style="height:44px;width:130px;border-radius:14px;background:var(--pc)"></span><span style="height:28px;border-radius:14px;background:var(--secc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;width:120px;border-radius:14px;background:var(--sc)"></span></div>
+<div style="flex:1;border-radius:24px;background:var(--scl);padding:24px;display:flex;flex-direction:column;gap:10px"><span style="height:28px;width:220px;border-radius:8px;background:var(--schh)"></span><span style="height:14px;width:320px;border-radius:7px;background:var(--sch)"></span><span style="height:48px;border-radius:12px;background:var(--sc);margin-top:14px"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span></div>
+</div>
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,.5);animation:fade 250ms both"></div>
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{play}}" hint-placeholder-val="{{true}}"><div aria-hidden="true" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:color-mix(in srgb,var(--bg) 70%,transparent);animation:veil 300ms both">
+<div style="position:relative;width:260px;height:240px;display:grid;place-items:center">
+<sc-if value="{{isCreate}}" hint-placeholder-val="{{true}}"><span style="position:absolute;width:160px;height:160px;border-radius:50%;border:3px solid var(--p);animation:ring 1400ms cubic-bezier(.2,0,0,1) both"></span><span style="position:absolute;width:160px;height:160px;border-radius:50%;border:3px solid var(--p);animation:ring 1400ms 300ms cubic-bezier(.2,0,0,1) both"></span>
+<div style="display:grid;grid-template-columns:repeat(3,44px);gap:8px;padding:18px;border-radius:32px;background:var(--pc)"><sc-for list="{{grid}}" as="g" hint-placeholder-count="9"><span style="{{g.st}}"></span></sc-for></div></sc-if>
+<sc-if value="{{isBackup}}" hint-placeholder-val="{{false}}"><span class="msr f" style="position:absolute;top:0;font-size:96px;color:var(--p);animation:cloud 1.6s 900ms ease-in-out both">cloud_upload</span><sc-for list="{{flying}}" as="g" hint-placeholder-count="6"><span style="{{g.st}}"></span></sc-for><span style="position:absolute;bottom:0;width:120px;height:56px;border-radius:18px;background:var(--pc);display:grid;place-items:center"><span class="msr f" style="font-size:32px;color:var(--onpc)">hard_drive</span></span></sc-if>
+<sc-if value="{{isDelete}}" hint-placeholder-val="{{false}}"><div style="position:relative;width:130px;height:150px;margin-top:60px"><span style="position:absolute;left:-10px;right:-10px;top:-16px;height:16px;z-index:2;border-radius:8px;background:var(--err);transform-origin:10% 100%;animation:lid 1200ms cubic-bezier(.2,0,0,1) both"></span><span style="position:absolute;inset:0;z-index:1;border-radius:0 0 28px 28px;background:var(--errc)"></span><span style="position:absolute;left:35px;top:-50px;width:60px;height:76px;border-radius:12px;background:var(--secc);display:grid;place-items:center;animation:drop 900ms 150ms cubic-bezier(.3,0,.2,1) both;z-index:0"><span class="msr f" style="font-size:30px;color:var(--onsecc)">description</span></span></div></sc-if>
+</div>
+<div style="display:flex;align-items:center;gap:14px;padding:16px 24px;border-radius:24px;background:var(--sch);box-shadow:0 12px 32px var(--shc);animation:card 500ms 700ms cubic-bezier(.05,.7,.1,1) both"><span class="msr f" style="font-size:28px;color:{{tone}}">{{cardIcon}}</span><span><span style="display:block;font-size:20px;font-weight:500">{{cardTitle}}</span><span style="color:var(--onv)">{{cardLine}}</span></span></div>
+<p class="lb" style="font-weight:400">Any key or click skips it. The action already happened.</p>
+</div></sc-if>
+<sc-if value="{{alarm}}" hint-placeholder-val="{{false}}"><div style="position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);animation:veil 250ms both">
+<section role="alertdialog" aria-modal="true" aria-labelledby="at" aria-describedby="ab" style="width:520px;box-sizing:border-box;padding:24px;border-radius:28px;background:var(--sch);box-shadow:0 0 0 2px var(--err),0 24px 64px var(--shc);display:flex;flex-direction:column;gap:14px;animation:dlg 400ms cubic-bezier(.05,.7,.1,1) both,shake 520ms 400ms both">
+<span style="width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--errc);color:var(--onerrc)"><span class="msr f" style="font-size:30px;animation:breathe 1.2s 900ms ease-in-out 3">sync_problem</span></span>
+<h2 id="at" style="margin:0;font-size:24px;font-weight:400">Sync failed</h2>
+<p id="ab" style="margin:0">Real-time sync to Backup disk stopped: Disk not found</p>
+<dl style="margin:0;display:grid;grid-template-columns:110px 1fr;gap:10px 12px;padding:14px 16px;border-radius:16px;background:var(--sc);font-size:13px"><sc-for list="{{rows}}" as="r" hint-placeholder-count="3"><dt style="color:var(--onv);font-weight:500">{{r.k}}</dt><dd style="margin:0">{{r.v}}</dd></sc-for></dl>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button class="b bt"><span class="msr">open_in_new</span>Open Split storage</button><button class="b bf" style="background:var(--err);color:var(--onerr)"><span class="msr">close</span>Dismiss</button></div>
+</section></div></sc-if>
+</sc-if>
+<button class="b bo" onClick="{{replay}}" style="position:absolute;left:20px;bottom:20px;background:var(--bg);z-index:9"><span class="msr">replay</span>Replay moment</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["create","backup","delete","alarm"],"default":"create","section":"Board"},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={mode:null,open:true};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){return this.state.mode||this.props.stage||def;}
+go(m){return ()=>{clearTimeout(this.tm);this.setState({mode:m});};}
+componentDidUpdate(pp){if(pp.stage!==this.props.stage&&this.state.mode){clearTimeout(this.tm);this.setState({mode:null});}}
+componentWillUnmount(){clearTimeout(this.tm);}
+replayer(){return ()=>{clearTimeout(this.tm);this.setState({open:false});this.tm=setTimeout(()=>this.setState({open:true}),80);};}
+componentDidUpdate(pp){if(pp.stage!==this.props.stage){this.replayer()();}}
+renderVals(){
+const t=this.th(),s=this.state,m=this.props.stage||'create';
+const C={create:['check_circle','Drive created','M: Personal vault · 64 GB','var(--p)'],backup:['cloud_done','Backed up','E: Personal vault · 23 encrypted parts on Docker Hub','var(--p)'],delete:['delete','Moved to the Recycle Bin','Old draft.docx · Undo from the Recycle Bin','var(--err)']}[m]||['','','',''];
+return {...t,open:s.open!==false,replay:this.replayer(),play:m!=='alarm',alarm:m==='alarm',isCreate:m==='create',isBackup:m==='backup',isDelete:m==='delete',
+cardIcon:C[0],cardTitle:C[1],cardLine:C[2],tone:C[3],
+grid:Array.from({length:9},(_,k)=>({st:'width:44px;height:44px;border-radius:12px;background:var(--p);--x:'+((k%3-1)*120)+'px;--y:'+((Math.floor(k/3)-1)*110)+'px;animation:snap 600ms '+(100+k*60)+'ms cubic-bezier(.34,1.56,.64,1) both'})),
+flying:Array.from({length:6},(_,k)=>({st:'position:absolute;left:'+(80+(k%3)*36)+'px;bottom:50px;width:22px;height:22px;border-radius:6px;background:var(--p);animation:fly 1300ms '+(k*200)+'ms cubic-bezier(.2,0,0,1) infinite'})),
+rows:[['What is safe','Your drive is not affected. The mirror updates again when the disk is back.'],['Next step','Reconnect the disk, then open Split storage and refresh.'],['When','Today, 09:41']].map(([k,v])=>({k,v}))};
+}
+}
+</script>
+</body>
+</html>

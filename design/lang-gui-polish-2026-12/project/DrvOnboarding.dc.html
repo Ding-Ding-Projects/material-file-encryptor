@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setup guide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.b:disabled{opacity:.38;cursor:default}.b:disabled::after{opacity:0}
+.bf,.bt,.bo,.bx{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;flex:none}
+.bf{border:0;background:var(--p);color:var(--onp)}.bt{border:0;background:var(--secc);color:var(--onsecc)}.bo{border:1px solid var(--ol);background:none;color:var(--p)}.bx{border:0;background:none;color:var(--p);padding:0 12px}
+.bf .msr,.bt .msr,.bo .msr,.bx .msr{font-size:18px;margin-left:-4px}
+.bi{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv);flex:none}
+.cd{background:var(--sc);border-radius:24px;padding:20px;box-sizing:border-box}
+.lb{font-size:12px;font-weight:500;color:var(--onv);margin:0}
+.tf{position:relative;display:block}.tf>span{position:absolute;left:12px;top:-8px;padding:0 4px;font-size:12px;line-height:16px;background:var(--fb,var(--sc));color:var(--onv);transition:color .2s}
+.tf input,.tf select,.tf textarea{width:100%;min-height:52px;box-sizing:border-box;border:1px solid var(--ol);border-radius:12px;background:none;padding:0 16px;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.tf textarea{padding:14px 16px;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.tf:hover input,.tf:hover select,.tf:hover textarea{border-color:var(--on)}.tf input:focus,.tf select:focus,.tf textarea:focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}.tf:focus-within>span{color:var(--p)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slide{from{opacity:0;transform:translateX(40px)}}@keyframes tick{from{transform:scale(0)}60%{transform:scale(1.25)}}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};height:100vh;min-height:640px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<div style="display:flex;align-items:center;gap:10px;padding-right:8px"><span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span><span style="font-weight:600;font-size:14px;font-variation-settings:'wdth' 112">Material File Encryptor</span></div>
+<div role="tablist" aria-label="Open tabs" style="display:flex;align-items:center;gap:4px;flex:1;min-width:0">
+<button class="b" role="tab" aria-selected="true" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 14px;border:0;border-radius:18px;background:var(--secc);color:var(--onsecc);font-weight:500"><span class="msr f" style="font-size:18px">rocket_launch</span>Setup guide<span class="msr" aria-label="Close tab" style="font-size:18px;padding:3px;border-radius:12px">close</span></button>
+<button class="b bi" aria-label="New tab" style="width:36px;height:36px"><span class="msr">add</span></button>
+<span style="flex:1"></span>
+<button class="b" aria-label="Search pages and commands, Ctrl+Shift+F" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--sch);color:var(--onv);font-size:13px;min-width:220px"><span class="msr" style="font-size:18px">search</span>Search · Ctrl+Shift+F</button>
+</div>
+<div style="display:flex"><button class="b bi" aria-label="Minimize" style="border-radius:0;width:46px"><span class="msr">minimize</span></button><button class="b bi" aria-label="Maximize" style="border-radius:0;width:46px"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b bi" aria-label="Close" style="border-radius:0;width:46px"><span class="msr">close</span></button></div>
+</header>
+<main style="flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;margin:0 8px 8px;padding:24px 32px;border-radius:28px;background:var(--scl);overflow:auto;animation:up 500ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;animation:up 450ms 100ms cubic-bezier(.05,.7,.1,1) both"><div style="flex:1;min-width:240px"><h1 style="margin:0;font-size:32px;line-height:40px;font-weight:500;font-variation-settings:'wdth' 112">Setup guide</h1><p style="margin:4px 0 0;color:var(--onv)">First run and setup, one step at a time.</p></div><div style="display:flex;gap:8px"><button class="b bx">Skip setup</button><button class="b bo"><span class="msr">save</span>Save and close</button></div></div>
+<div style="flex:1;display:flex;gap:20px;flex-wrap:wrap;align-items:stretch">
+<nav aria-label="Setup steps" class="cd" style="flex:0 1 300px;display:flex;flex-direction:column;gap:4px;padding:16px">
+<p class="lb" style="margin:0 8px 8px">Setup progress · Step {{num}} of 6</p>
+<div role="progressbar" aria-label="Setup progress" aria-valuenow="{{pct}}" aria-valuemin="0" aria-valuemax="100" style="height:6px;margin:0 8px 12px;border-radius:3px;background:var(--schh);overflow:hidden"><span style="display:block;height:100%;width:{{pct}}%;background:var(--p);border-radius:3px;transition:width .6s cubic-bezier(.2,0,0,1)"></span></div>
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="6"><button class="b" aria-current="{{st.cur}}" onClick="{{st.pick}}" style="{{st.row}}"><span style="{{st.dot}}"><span class="msr" style="font-size:18px">{{st.i}}</span></span><span style="flex:1;text-align:left"><span style="display:block;font-weight:500">{{st.l}}</span><span style="font-size:12px;color:var(--onv)">{{st.status}}</span></span></button></sc-for>
+<p class="lb" style="font-weight:400;margin:auto 8px 0;padding-top:12px">Alt+Left goes back and Alt+Right goes forward.</p></nav>
+<section class="cd" aria-labelledby="ot" style="flex:1 1 560px;display:flex;flex-direction:column;gap:18px;padding:32px;{{pane}}">
+<p class="lb">{{opt}}</p><h2 id="ot" style="margin:0;font-size:32px;line-height:40px;font-weight:400">{{h}}</h2><p style="margin:0;color:var(--onv);max-width:640px;font-size:15px;line-height:22px">{{p}}</p>
+<sc-if value="{{on.welcome}}" hint-placeholder-val="{{true}}"><p style="margin:0;max-width:640px">Every step except the first and the last can be skipped. Your progress is saved, and you can return at any time from Help or the command palette.</p><div style="display:flex;gap:12px;margin-top:8px"><sc-for list="{{tiles}}" as="ti" hint-placeholder-count="4"><span style="{{ti.st}}"><span class="msr f" style="font-size:28px;color:var(--p)">{{ti.i}}</span>{{ti.l}}</span></sc-for></div></sc-if>
+<sc-if value="{{on.look}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:6px;max-width:560px"><p class="lb">Language</p><div class="seg" role="group" aria-label="Language"><sc-for list="{{langs}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div><p class="lb" style="font-weight:400">Language applied.</p>
+<p class="lb" style="margin-top:10px">Appearance</p><div class="seg" role="group" aria-label="Appearance"><sc-for list="{{themes}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div><p class="lb" style="font-weight:400">Appearance applied.</p></div></sc-if>
+<sc-if value="{{on.requirements}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:10px;max-width:640px"><sc-for list="{{reqs}}" as="r" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--sch)"><span class="msr f" style="font-size:26px;color:{{r.fg}}">{{r.i}}</span><span style="flex:1"><span style="display:block;font-weight:500">{{r.l}}</span><span style="font-size:13px;color:var(--onv)">{{r.s}}</span></span><sc-if value="{{r.act}}" hint-placeholder-val="{{false}}"><button class="b bt"><span class="msr">download</span>Install WinFsp</button></sc-if></div></sc-for>
+<div style="display:flex;gap:12px;align-items:center"><button class="b bf" onClick="{{check}}"><span class="msr" style="{{spin}}">{{checkIcon}}</span>Check now</button><span role="status" style="color:var(--onv)">{{reqStatus}}</span></div></div></sc-if>
+<sc-if value="{{on.drive}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:14px;max-width:640px"><label class="tf"><span>Drive name</span><input value="Personal vault"></label>
+<div style="display:flex;gap:8px"><label class="tf" style="flex:1"><span>Encrypted storage folder</span><input placeholder="Leave empty to use the suggested folder."></label><button class="b bo">Browse</button></div>
+<div style="display:flex;gap:8px"><label class="tf" style="flex:1"><span>Encrypted cache folder</span><input placeholder="Leave empty to use the suggested folder."></label><button class="b bo">Browse</button></div>
+<div style="display:flex;gap:8px"><button class="b bf"><span class="msr">add</span>Create a drive</button><button class="b bo"><span class="msr">lock_open</span>Unlock existing drive</button></div>
+<p class="lb" style="font-weight:400">The app will switch to the new drive. The current drive's files are not deleted, but the app stops opening them until you unlock that folder again.</p>
+<p role="status" style="margin:0;display:flex;gap:8px;align-items:center;color:var(--p);font-weight:500;animation:up 400ms 300ms cubic-bezier(.05,.7,.1,1) both"><span class="msr f" style="animation:tick 400ms 400ms cubic-bezier(.34,1.56,.64,1) both">check_circle</span>Your drive is created and unlocked.</p></div></sc-if>
+<sc-if value="{{on.browser}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start"><button class="b bf"><span class="msr">qr_code_2</span>Show pairing code</button><div aria-label="Pairing code" style="display:flex;gap:10px"><sc-for list="{{code}}" as="d" hint-placeholder-count="6"><span style="{{d.st}}">{{d.v}}</span></sc-for></div><p role="status" style="margin:0;color:var(--onv)">A pairing code was shown. Enter it in the browser extension.</p></div></sc-if>
+<sc-if value="{{on.done}}" hint-placeholder-val="{{false}}"><ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-width:640px"><sc-for list="{{summary}}" as="r" hint-placeholder-count="4"><li style="{{r.st}}"><span class="msr f" style="color:{{r.fg}}">{{r.i}}</span><span style="flex:1"><b style="font-weight:500">{{r.l}}</b> · <span style="color:var(--onv)">{{r.v}}</span></span></li></sc-for></ul><p class="lb" style="font-weight:400">Your progress is saved on this device.</p></sc-if>
+<footer style="margin-top:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1"></span><button class="b bo" disabled="{{first}}" onClick="{{back}}"><span class="msr">arrow_back</span>Back</button><sc-if value="{{skippable}}" hint-placeholder-val="{{false}}"><button class="b bx" onClick="{{skip}}">Skip this step</button></sc-if><button class="b bf" onClick="{{next}}">{{nextLabel}}<span class="msr" style="margin:0 -4px 0 0">{{nextIcon}}</span></button></footer>
+</section></div></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["welcome","look","requirements","drive","browser","done"],"default":"welcome","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={mode:null,lang:'English',theme:'Dark',skipped:{browser:true}};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){return this.state.mode||this.props.stage||def;}
+go(m){return ()=>{clearTimeout(this.tm);this.setState({mode:m});};}
+componentDidUpdate(pp){if(pp.stage!==this.props.stage&&this.state.mode){clearTimeout(this.tm);this.setState({mode:null});}}
+componentWillUnmount(){clearTimeout(this.tm);}
+renderVals(){
+const t=this.th(),s=this.state,m=this.stg('welcome'),S=[['welcome','Welcome',0],['look','Look and language',1],['requirements','Requirements',1],['drive','Your drive',1],['browser','Browser',1],['done','Finish',0]],ids=S.map(x=>x[0]),i=ids.indexOf(m),c=t.compact;
+const H={welcome:['Welcome to Material File Encryptor','This short guide sets the app up in a few steps. Each step does a real setup action and shows its result.'],look:['Choose how it looks and reads','Pick a language and a colour theme. Both apply straight away, and you can change them later in Settings.'],requirements:['Check what this computer needs','Mounting a drive needs the WinFsp driver. Local game servers need the server runtime. This step only reads their status; installing the driver is your choice.'],drive:['Set up your drive','Name the drive and choose where its encrypted parts and cache live. The next window asks for the password or key file; this guide never sees it.'],browser:['Pair a browser','Show a pairing code, then type it or scan it in the browser extension. You still approve the pairing on this desktop.'],done:['You are ready','Here is what happened in each step. You can reopen this guide at any time.']}[m];
+const on={};ids.forEach(id=>on[id]=id===m);
+const status=(id,k)=>k===i?'Current':s.skipped[id]&&k<i?'Skipped':k<i?'Done':S[k][2]?'Optional':'Not started';
+return {...t,num:i+1,pct:String(Math.round((i+1)/6*100)),h:H[0],p:H[1],on,opt:S[i][2]?'Optional step':'Step '+(i+1),first:i===0,skippable:!!S[i][2],
+pane:'animation:slide 420ms cubic-bezier(.05,.7,.1,1) both',
+steps:S.map(([id,l],k)=>{const st=status(id,k),done=st==='Done',cur=k===i;return {l,status:st,cur:cur?'step':'false',i:done?'check':st==='Skipped'?'redo':['waving_hand','palette','memory','hard_drive','extension','flag'][k],pick:()=>this.setState({mode:id}),
+dot:'width:32px;height:32px;border-radius:16px;display:grid;place-items:center;flex:none;transition:all .3s;'+(done?'background:var(--p);color:var(--onp);animation:tick 400ms cubic-bezier(.34,1.56,.64,1) both':cur?'background:var(--secc);color:var(--onsecc);box-shadow:0 0 0 2px var(--p)':'border:1px solid var(--ol);color:var(--onv)'),
+row:'display:flex;align-items:center;gap:12px;width:100%;min-height:'+(c?44:56)+'px;padding:0 10px;border:0;border-radius:16px;'+(cur?'background:var(--sch)':'background:none')};}),
+tiles:[['palette','Look and language'],['memory','Requirements'],['hard_drive','Your drive'],['extension','Browser']].map(([ic,l],k)=>({i:ic,l,st:'flex:1;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:20px;background:var(--sch);font-weight:500;animation:up 400ms '+(250+k*70)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+langs:this.seg(['English','Cantonese','English and Cantonese'],s.lang,v=>this.setState({lang:v})),themes:this.seg(['Device setting','Light','Dark'],s.theme,v=>this.setState({theme:v})),
+reqs:[['WinFsp driver',s.checked?'WinFsp is not installed yet. Windows may still be asking for approval.':'Not installed','error','var(--err)',1],['Local server runtime','Available','check_circle','var(--p)',0]].map(([l,st,ic,fg,act])=>({l,s:st,i:ic,fg,act:!!act})),
+check:()=>{this.setState({busy:true});clearTimeout(this.tm);this.tm=setTimeout(()=>this.setState({busy:false,checked:true}),1200);},checkIcon:s.busy?'progress_activity':'refresh',spin:s.busy?'animation:spin 1s linear infinite':'',reqStatus:s.busy?'Working…':'Drive mounting needs WinFsp.',
+code:['4','7','2','9','1','8'].map((v,k)=>({v,st:'width:56px;height:72px;border-radius:16px;display:grid;place-items:center;font-size:36px;font-weight:600;background:var(--pc);color:var(--onpc);font-variant-numeric:tabular-nums;animation:pop 400ms '+(k*70)+'ms cubic-bezier(.34,1.56,.64,1) both'})),
+summary:[['Look and language','Language applied. Appearance applied.','check_circle','var(--p)'],['Requirements','Drive mounting needs WinFsp.','error','var(--err)'],['Your drive','Your drive is created and unlocked.','check_circle','var(--p)'],['Browser','Skipped','redo','var(--onv)']].map(([l,v,ic,fg],k)=>({l,v,i:ic,fg,st:'display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:16px;background:var(--sch);animation:up 350ms '+(k*80)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+nextLabel:m==='done'?'Open the workspace home':'Next',nextIcon:m==='done'?'home':'arrow_forward',
+back:()=>this.setState({mode:ids[Math.max(0,i-1)]}),next:()=>this.setState({mode:ids[Math.min(5,i+1)]}),skip:()=>this.setState({mode:ids[Math.min(5,i+1)],skipped:{...s.skipped,[m]:true}})};
+}
+}
+</script>
+</body>
+</html>

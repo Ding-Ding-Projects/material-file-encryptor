@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Element appearance editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.12)}}@keyframes grow{from{transform:scaleY(0)}}@keyframes draw{from{stroke-dashoffset:600}}
+.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}
+.fb,.tb,.ob,.xb{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.fb{border:0;background:var(--p);color:var(--onp)}.tb{border:0;background:var(--secc);color:var(--onsecc)}.ob{border:1px solid var(--ol);background:none;color:var(--p)}.xb{border:0;background:none;color:var(--p);padding:0 12px}.fb:hover{box-shadow:0 1px 3px var(--shc)}.fb:disabled,.tb:disabled,.ob:disabled{opacity:.38;cursor:default}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:inline-grid;place-items:center;flex:none;color:var(--onv)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ov);border-radius:8px;background:none;font-size:13px;font-weight:500;color:var(--on)}.chip[aria-pressed=true]{background:var(--secc);color:var(--onsecc);border-color:transparent}
+.tf{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--onv);min-width:0}.tf input,.tf select,.tf textarea{box-sizing:border-box;min-height:44px;border:1px solid var(--ol);border-radius:12px;background:none;padding:0 14px;font-size:14px;font-weight:400;color:var(--on);transition:border-color .2s,box-shadow .2s}.tf textarea{padding:10px 14px;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:13px}.tf select{background:var(--sc)}.tf :is(input,select,textarea):focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+.srch{display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 14px;border-radius:22px;background:var(--sch)}.srch input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px}
+.h1{margin:0;font-size:24px;font-weight:500;line-height:32px;font-variation-settings:'wdth' 110}.h2{margin:0;font-size:16px;font-weight:600;line-height:22px}.sub{margin:2px 0 0;color:var(--onv);font-size:13px}.lab{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.02em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bg p{display:flex;align-items:center;gap:14px;height:46px;margin:0;padding:0 12px;color:var(--onv)}
+
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:960px;height:720px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px"><div aria-hidden="true" style="position:absolute;inset:24px;display:flex;gap:12px;opacity:.6"><div style="width:72px;display:flex;flex-direction:column;gap:18px;align-items:center;padding-top:12px;color:var(--onv)"><span class="msr">hard_drive</span><span class="msr">offline_pin</span><span class="msr">history</span><span class="msr">construction</span><span class="msr">settings</span></div><div class="bg" style="flex:1;border-radius:24px;background:var(--scl);padding:16px"><p><span class="msr">movie</span><span style="flex:1">Holiday 2026.mp4</span>812 MB</p><p><span class="msr">picture_as_pdf</span><span style="flex:1">Tax return.pdf</span>2.4 MB</p><p><span class="msr">folder</span><span style="flex:1">Recipes</span>146 MB</p><p><span class="msr">folder_zip</span><span style="flex:1">Wedding album.zip</span>1.6 GB</p><p><span class="msr">draft</span><span style="flex:1">Notes.md</span>12 KB</p><p><span class="msr">table_chart</span><span style="flex:1">Budget.xlsx</span>88 KB</p><p><span class="msr">image</span><span style="flex:1">Passport scan.png</span>3.1 MB</p><p><span class="msr">folder</span><span style="flex:1">Invoices</span>52 MB</p><p><span class="msr">description</span><span style="flex:1">Lease.docx</span>640 KB</p><p><span class="msr">movie</span><span style="flex:1">Graduation.mp4</span>1.1 GB</p></div></div><div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,.42);animation:fade 300ms both"></div><sc-if value="{{shown}}" hint-placeholder-val="{{true}}"><div role="dialog" aria-modal="true" aria-labelledby="aet" style="position:absolute;left:40px;top:32px;right:40px;bottom:76px;display:flex;flex-direction:column;border-radius:28px;background:var(--sc);box-shadow:0 18px 48px var(--shc);overflow:hidden;animation:dlg 420ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:8px;padding:14px 12px 10px 20px">
+<span style="width:36px;height:36px;border-radius:12px;background:var(--pc);color:var(--onpc);display:grid;place-items:center"><span class="msr f">format_paint</span></span>
+<div style="flex:1"><h2 id="aet" class="h2">Element appearance</h2><p class="sub" style="margin:0">Unlock button · state: {{stateName}}</p></div>
+<button class="b ib" aria-label="Undo" onClick="{{undo}}"><span class="msr">undo</span></button><button class="b ib" aria-label="Redo"><span class="msr">redo</span></button>
+<button class="b ib" aria-label="Copy style"><span class="msr">content_copy</span></button><button class="b ib" aria-label="Paste style"><span class="msr">content_paste</span></button>
+<button class="b ib" aria-label="Close"><span class="msr">close</span></button></div>
+<div style="flex:1;display:flex;min-height:0;gap:8px;padding:0 12px">
+<nav aria-label="Appearance authoring sections" style="width:212px;flex:none;display:flex;flex-direction:column;gap:2px;overflow:hidden">
+<div class="srch" style="height:40px;margin-bottom:6px"><span class="msr" style="color:var(--onv)">search</span><label for="aq" class="sr">Search appearance controls</label><input id="aq" placeholder="Search appearance controls" style="font-size:13px"></div>
+<sc-for list="{{secs}}" as="k" hint-placeholder-count="11"><button class="b" aria-current="{{k.on}}" onClick="{{k.pick}}" style="{{k.st}}"><span class="msr" style="font-size:18px">{{k.i}}</span>{{k.l}}</button></sc-for>
+</nav>
+<section aria-label="Preview" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="lab" style="flex:1">State previews</span>
+<div class="seg" role="group" aria-label="Before and after" style="min-height:32px"><button aria-pressed="{{bef}}" onClick="{{showBef}}">Show before</button><button aria-pressed="{{aft}}" onClick="{{showAft}}">Show after</button></div>
+<button class="b chip" aria-pressed="{{cmp}}" onClick="{{togCmp}}"><span class="msr" style="font-size:18px">grid_view</span>Compare all states</button></div>
+<div style="flex:1;border-radius:20px;background:var(--bg);display:grid;place-items:center;position:relative;overflow:hidden;background-image:radial-gradient(var(--ov) 1px,transparent 1px);background-size:16px 16px">
+<sc-if value="{{single}}" hint-placeholder-val="{{true}}"><button style="{{pv}}"><span class="msr f">lock_open</span>Unlock</button></sc-if>
+<sc-if value="{{cmp}}" hint-placeholder-val="{{false}}"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:16px"><sc-for list="{{states}}" as="x" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;align-items:center;gap:8px;{{x.an}}"><button style="{{x.st}}"><span class="msr f">lock_open</span>Unlock</button><span style="font-size:12px;color:var(--onv)">{{x.n}}</span></div></sc-for></div></sc-if>
+<sc-if value="{{isErr}}" hint-placeholder-val="{{false}}"><div role="alert" style="position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--errc);color:var(--onerrc);animation:shake 420ms cubic-bezier(.2,0,0,1) both"><span class="msr">error</span>Unsafe appearance value. The last accepted look is kept.</div></sc-if>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{sts}}" as="x" hint-placeholder-count="6"><button class="b chip" aria-pressed="{{x.on}}" onClick="{{x.pick}}">{{x.n}}</button></sc-for><button class="b chip"><span class="msr" style="font-size:18px">link</span>Inherit state</button></div>
+</section>
+<section aria-label="Properties and layers" style="width:250px;flex:none;display:flex;flex-direction:column;gap:6px;overflow:hidden">
+<span class="lab">{{secName}}</span>
+<sc-for list="{{props}}" as="p" hint-placeholder-count="4"><label class="tf" style="{{p.an}}">{{p.l}}<span style="display:flex;gap:8px;align-items:center"><input type="range" min="0" max="{{p.max}}" value="{{p.v}}" onInput="{{p.set}}" style="flex:1;min-height:0;border:0;padding:0"><span style="width:42px;text-align:right;color:var(--on);font-variant-numeric:tabular-nums">{{p.show}}</span><button class="b ib" aria-label="Lock property" style="width:28px;height:28px"><span class="msr" style="font-size:16px">lock_open</span></button></span></label></sc-for>
+<div style="display:flex;align-items:center;gap:4px;margin-top:4px"><span class="lab" style="flex:1">Layer organization</span><button class="b ib" aria-label="Add layer" style="width:32px;height:32px"><span class="msr">add</span></button><button class="b ib" aria-label="Add group" style="width:32px;height:32px"><span class="msr">create_new_folder</span></button><button class="b ib" aria-label="Add adjustment layer" style="width:32px;height:32px"><span class="msr">tune</span></button></div>
+<sc-for list="{{layers}}" as="y" hint-placeholder-count="4"><div class="rw" style="{{y.st}}"><span class="msr" style="font-size:18px;color:var(--onv)">{{y.i}}</span><span style="flex:1;font-size:13px">{{y.n}}</span><button class="b ib" aria-label="{{y.vl}}" onClick="{{y.tv}}" style="width:30px;height:30px"><span class="msr" style="font-size:17px">{{y.vi}}</span></button><button class="b ib" aria-label="{{y.ll}}" onClick="{{y.tl}}" style="width:30px;height:30px"><span class="msr" style="font-size:17px">{{y.li}}</span></button></div></sc-for>
+<div style="display:flex;gap:4px"><button class="b ib" aria-label="Move layer up" style="width:32px;height:32px"><span class="msr">arrow_upward</span></button><button class="b ib" aria-label="Move layer down" style="width:32px;height:32px"><span class="msr">arrow_downward</span></button><button class="b ib" aria-label="Duplicate layer" style="width:32px;height:32px"><span class="msr">content_copy</span></button><button class="b ib" aria-label="Remove layer" style="width:32px;height:32px"><span class="msr">delete</span></button><button class="b ib" aria-label="Rasterize group" style="width:32px;height:32px"><span class="msr">grain</span></button></div>
+</section></div>
+<div style="display:flex;align-items:center;gap:8px;padding:12px 16px 14px 20px;flex-wrap:wrap">
+<label class="tf" style="width:150px"><span class="sr">Preset name</span><input placeholder="Preset name" style="min-height:36px"></label><button class="b xb">Save preset</button><button class="b xb">Export appearance</button><button class="b xb">Import appearance JSON</button>
+<span style="flex:1"></span><button class="b ob">Reset element</button><button class="b fb" onClick="{{apply}}"><sc-if value="{{saved}}" hint-placeholder-val="{{false}}"><span class="msr" style="animation:ck 350ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{applyL}}</button></div>
+</div></sc-if><button class="b" onClick="{{replay}}" style="position:absolute;left:24px;bottom:20px;height:40px;padding:0 16px 0 12px;border:1px solid var(--ol);border-radius:20px;background:var(--bg);display:flex;align-items:center;gap:8px;font-weight:500;color:var(--p);z-index:9"><span class="msr">replay</span>Replay opening</button></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["editing","compare","saved","error"],"default":"editing","section":"Board"},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={shown:true,sec:7,ps:0,bef:false,cmp:false,saved:false,hid:{},lk:{1:true},a:{r:28,e:6,bw:0,sh:16,h:52,pd:26,fs:15,fw:600,w:200,g:8,ls:0,cr:100,cg:100,cb:100,ca:100}};}
+componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(){const p=this.props.stage??"editing";return (this.state.ov&&this.state.ovFrom===p)?this.state.ov:p;}
+go(v){this.setState({ov:v,ovFrom:this.props.stage??"editing"});}
+rp(){clearTimeout(this.tm);this.setState({shown:false});this.tm=setTimeout(()=>this.setState({shown:true}),80);}
+
+renderVals(){
+const t=this.th(),s=this.state,c=t.compact,st=this.stg(),dl=(i,b=80,g=40)=>'animation:row 320ms '+(b+i*g)+'ms cubic-bezier(.05,.7,.1,1) both';
+
+const SEC=[['image','Images and groups'],['select','Selection and masks'],['tune','Channels and effects'],['title','Text and decoration presets'],['layers','Layer organization'],['text_fields','Font and typography'],['straighten','Size and spacing'],['rounded_corner','Edges and elevation'],['gradient','Background and blending'],['science','Advanced visual properties'],['history','History, presets and transfer']];
+const P={7:[['Corner radius',40,'r',' px'],['Elevation',12,'e',''],['Border width',8,'bw',' px'],['Shadow softness',40,'sh',' px']],6:[['Width',320,'w',' px'],['Height',80,'h',' px'],['Padding',48,'pd',' px'],['Gap',24,'g',' px']],5:[['Size',32,'fs',' px'],['Weight',900,'fw',''],['Letter spacing',10,'ls','']],2:[['Red',200,'cr','%'],['Green',200,'cg','%'],['Blue',200,'cb','%'],['Alpha',100,'ca','%']]};
+const pi=P[s.sec]?s.sec:7,a=s.a;
+const STS=['Rest','Hover','Focused','Pressed','Dragged','Disabled'];
+const btn=(k)=>{const o=[1,.92,1,.86,1,.38][k],sc=[1,1.02,1,.96,1.05,1][k];return 'display:flex;align-items:center;gap:8px;height:'+(a.h||48)+'px;padding:0 '+(a.pd||24)+'px;border:'+(a.bw||0)+'px solid var(--ol);border-radius:'+a.r+'px;background:var(--p);color:var(--onp);font-weight:'+(a.fw||500)+';font-size:'+(a.fs||15)+'px;box-shadow:0 '+(a.e/2)+'px '+(a.sh)+'px var(--shc);opacity:'+o+';transform:scale('+sc+');transition:all .35s cubic-bezier(.2,0,0,1);'+(k===2?'outline:3px solid var(--sec);outline-offset:3px;':'')+(s.bef?'border-radius:20px;box-shadow:none;':'');};
+const L=[['Base','crop_square'],['Glow','blur_on'],['Label group','folder'],['Tone adjustment','tune']];
+const cmp=st==='compare'||s.cmp;
+
+return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),foot:'',stateName:STS[s.ps],isErr:st==='error',cmp,single:!cmp,bef:s.bef,aft:!s.bef,showBef:()=>this.setState({bef:true}),showAft:()=>this.setState({bef:false}),togCmp:()=>this.setState({cmp:!cmp}),
+pv:btn(s.ps)+';animation:pop 420ms cubic-bezier(.34,1.56,.64,1) both',
+states:STS.map((n,k)=>({n,st:btn(k),an:'animation:pop 360ms '+(k*60)+'ms cubic-bezier(.34,1.56,.64,1) both'})),
+sts:STS.map((n,k)=>({n,on:s.ps===k,pick:()=>this.setState({ps:k})})),
+secName:SEC[pi][1],secs:SEC.map(([i,l],k)=>{const on=k===s.sec;return {i,l,on:on?'true':'false',pick:()=>this.setState({sec:k}),st:'display:flex;align-items:center;gap:10px;min-height:34px;padding:0 12px;border:0;border-radius:17px;text-align:left;font-size:13px;background:'+(on?'var(--secc)':'none')+';color:'+(on?'var(--onsecc)':'var(--on)')+';font-weight:'+(on?600:400)};}),
+props:P[pi].map(([l,max,k,u],i)=>({l,max,v:a[k]??0,show:(a[k]??0)+u,an:dl(i,100,50),set:e=>this.setState({a:{...a,[k]:+e.target.value},saved:false})})),
+layers:L.map(([n,i],k)=>{const h=s.hid[k],lk=s.lk[k];return {n,i,vi:h?'visibility_off':'visibility',vl:h?'Show':'Hide',li:lk?'lock':'lock_open',ll:lk?'Unlock layer':'Lock layer',tv:()=>this.setState({hid:{...s.hid,[k]:!h}}),tl:()=>this.setState({lk:{...s.lk,[k]:!lk}}),st:'display:flex;align-items:center;gap:6px;height:36px;padding:0 4px 0 10px;border-radius:12px;'+(k===0?'background:var(--sch);':'')+(h?'opacity:.5;':'')+dl(k,200,50)};}),
+undo:()=>this.setState({a:{r:20,e:2,bw:0,sh:6,h:48,pd:24,fs:15,fw:500}}),saved:s.saved||st==='saved',applyL:(s.saved||st==='saved')?'Applied':'Apply',apply:()=>this.setState({saved:true})};
+}
+}
+</script>
+</body>
+</html>

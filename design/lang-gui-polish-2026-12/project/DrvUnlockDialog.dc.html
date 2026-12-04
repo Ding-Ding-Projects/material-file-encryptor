@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unlock existing drive dialog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.b:disabled{opacity:.38;cursor:default}.b:disabled::after{opacity:0}
+.bf,.bt,.bo,.bx{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;flex:none}
+.bf{border:0;background:var(--p);color:var(--onp)}.bt{border:0;background:var(--secc);color:var(--onsecc)}.bo{border:1px solid var(--ol);background:none;color:var(--p)}.bx{border:0;background:none;color:var(--p);padding:0 12px}
+.bf .msr,.bt .msr,.bo .msr,.bx .msr{font-size:18px;margin-left:-4px}
+.bi{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv);flex:none}
+.lb{font-size:12px;font-weight:500;color:var(--onv);margin:0}
+.tf{position:relative;display:block}.tf>span{position:absolute;left:12px;top:-8px;padding:0 4px;font-size:12px;line-height:16px;background:var(--fb,var(--sc));color:var(--onv);transition:color .2s}
+.tf input,.tf select,.tf textarea{width:100%;min-height:52px;box-sizing:border-box;border:1px solid var(--ol);border-radius:12px;background:none;padding:0 16px;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.tf textarea{padding:14px 16px;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.tf:hover input,.tf:hover select,.tf:hover textarea{border-color:var(--on)}.tf input:focus,.tf select:focus,.tf textarea:focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}.tf:focus-within>span{color:var(--p)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:960px;height:720px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<div aria-hidden="true" style="position:absolute;inset:0;display:flex;gap:8px;padding:12px;box-sizing:border-box;opacity:.6">
+<div style="width:180px;display:flex;flex-direction:column;gap:8px;padding-top:8px"><span style="height:44px;width:130px;border-radius:14px;background:var(--pc)"></span><span style="height:28px;border-radius:14px;background:var(--secc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;width:120px;border-radius:14px;background:var(--sc)"></span></div>
+<div style="flex:1;border-radius:24px;background:var(--scl);padding:24px;display:flex;flex-direction:column;gap:10px"><span style="height:28px;width:220px;border-radius:8px;background:var(--schh)"></span><span style="height:14px;width:320px;border-radius:7px;background:var(--sch)"></span><span style="height:48px;border-radius:12px;background:var(--sc);margin-top:14px"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span></div>
+</div>
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,.5);animation:fade 250ms both"></div>
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}"><div style="position:absolute;inset:0;display:grid;place-items:center;padding:20px">
+<section role="dialog" aria-modal="true" aria-labelledby="dt" style="width:640px;max-height:680px;box-sizing:border-box;overflow:auto;border-radius:28px;background:var(--sch);--fb:var(--sch);box-shadow:0 24px 64px var(--shc);padding:24px;display:flex;flex-direction:column;gap:{{gap}};{{dlgAnim}}">
+<header style="display:flex;align-items:center;gap:14px"><span style="width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--pc);color:var(--onpc);animation:pop 450ms 150ms cubic-bezier(.34,1.56,.64,1) both"><span class="msr f" style="font-size:26px">lock_open</span></span><h2 id="dt" style="margin:0;flex:1;font-size:24px;font-weight:400;line-height:32px">Unlock existing drive</h2><button class="b bi" aria-label="Close dialog"><span class="msr">close</span></button></header>
+<p style="margin:-6px 0 0;color:var(--onv)">Choose the encrypted storage folder of a drive made earlier.</p>
+<label class="tf"><span>Encrypted storage transport</span><select><option>Local or cloud folder</option><option>Private GitHub repository</option></select></label>
+<div><div style="display:flex;gap:8px;align-items:center"><label class="tf" style="flex:1"><span>Encrypted storage folder</span><input value="D:\Encrypted\Family"></label><button class="b bo"><span class="msr">folder_open</span>Browse</button></div><p class="lb" style="font-weight:400;margin:4px 16px 0">A local folder, or a folder managed by your cloud app.</p></div>
+<div><div style="display:flex;gap:8px;align-items:center"><label class="tf" style="flex:1"><span>Encrypted cache folder</span><input value="C:\Users\me\AppData\Local\MFE\Family"></label><button class="b bo"><span class="msr">folder_open</span>Browse</button></div><p class="lb" style="font-weight:400;margin:4px 16px 0">Offline parts stay encrypted here. This is not a decrypted folder.</p></div>
+<div style="display:flex;gap:12px"><label class="tf" style="width:140px"><span>Drive letter</span><input value="G:" aria-label="Choose an available drive letter"></label><div style="flex:1"><div style="display:flex;flex-direction:column;gap:6px"><p class="lb">Unlock with</p><div class="seg" role="group" aria-label="Unlock with"><sc-for list="{{methods}}" as="o" hint-placeholder-count="2"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:18px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{o.label}}</button></sc-for></div></div></div></div>
+<sc-if value="{{usePw}}" hint-placeholder-val="{{true}}"><div style="display:flex;gap:8px;align-items:center"><label class="tf" style="flex:1"><span>Password</span><input type="{{pwType}}" value="correct horse battery" autocomplete="new-password"></label><button class="b bx" aria-pressed="{{show}}" onClick="{{toggleShow}}">{{showLabel}}</button></div></sc-if>
+<sc-if value="{{useKey}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:8px"><label class="tf"><span>Key file</span><input value="C:\Users\me\Keys\personal.key"></label><div style="display:flex;gap:8px"><button class="b bo"><span class="msr">key</span>Choose key file</button><button class="b bt"><span class="msr">key_vertical</span>Generate key file</button></div><p class="lb" style="font-weight:400">Keep the key file outside storage and cache. You need it to unlock this drive.</p></div></sc-if>
+<sc-if value="{{err}}" hint-placeholder-val="{{false}}"><p role="alert" style="margin:0;display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:16px;background:var(--errc);color:var(--onerrc);animation:up 300ms cubic-bezier(.05,.7,.1,1) both"><span class="msr">error</span>{{errText}}</p></sc-if>
+<p class="lb" style="font-weight:400">Your password and key-file contents are never saved in interface preferences or logs.</p>
+<footer style="display:flex;justify-content:flex-end;gap:8px"><button class="b bx">Cancel</button><button class="b bf" onClick="{{submit}}" style="min-width:170px"><span class="msr" style="{{spin}}">{{subIcon}}</span>{{subLabel}}</button></footer>
+</section></div></sc-if>
+<button class="b bo" onClick="{{replay}}" style="position:absolute;left:20px;bottom:20px;background:var(--bg);z-index:4"><span class="msr">replay</span>Replay opening</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["password","key-file","unlocking","wrong-password"],"default":"password","section":"Board"},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={mode:null,open:true,show:false};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){return this.state.mode||this.props.stage||def;}
+go(m){return ()=>{clearTimeout(this.tm);this.setState({mode:m});};}
+componentDidUpdate(pp){if(pp.stage!==this.props.stage&&this.state.mode){clearTimeout(this.tm);this.setState({mode:null});}}
+componentWillUnmount(){clearTimeout(this.tm);}
+dlg(t,s,shake){return {...t,open:s.open!==false,gap:t.compact?'12px':'16px',dlgAnim:shake?'animation:dlg 450ms cubic-bezier(.05,.7,.1,1) both,shake 500ms 450ms both':'animation:dlg 450ms cubic-bezier(.05,.7,.1,1) both',
+replay:()=>{clearTimeout(this.tm);this.setState({open:false});this.tm=setTimeout(()=>this.setState({open:true}),80);},
+pwType:s.show?'text':'password',show:String(!!s.show),showLabel:s.show?'Hide':'Show',toggleShow:()=>this.setState({show:!s.show})};}
+renderVals(){
+const t=this.th(),s=this.state,m=this.stg('password'),key=m==='key-file',busy=m==='unlocking';
+return {...this.dlg(t,s,m==='wrong-password'),methods:this.seg(['Password','Key file'],key?'Key file':'Password',v=>this.setState({mode:v==='Key file'?'key-file':'password'})),usePw:!key,useKey:key,
+err:m==='wrong-password',errText:'That password does not unlock this drive. Nothing was changed.',
+subLabel:busy?'Unlocking…':'Unlock & mount',subIcon:busy?'progress_activity':'lock_open',spin:busy?'animation:spin 1s linear infinite':'',submit:this.go('unlocking')};
+}
+}
+</script>
+</body>
+</html>

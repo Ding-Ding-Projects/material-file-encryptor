@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Export copy and delete confirmation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.b:disabled{opacity:.38;cursor:default}.b:disabled::after{opacity:0}
+.bf,.bt,.bo,.bx{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;flex:none}
+.bf{border:0;background:var(--p);color:var(--onp)}.bt{border:0;background:var(--secc);color:var(--onsecc)}.bo{border:1px solid var(--ol);background:none;color:var(--p)}.bx{border:0;background:none;color:var(--p);padding:0 12px}
+.bf .msr,.bt .msr,.bo .msr,.bx .msr{font-size:18px;margin-left:-4px}
+.lb{font-size:12px;font-weight:500;color:var(--onv);margin:0}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@keyframes tick{from{transform:scale(0)}60%{transform:scale(1.25)}}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:960px;height:720px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<div aria-hidden="true" style="position:absolute;inset:0;display:flex;gap:8px;padding:12px;box-sizing:border-box;opacity:.6">
+<div style="width:180px;display:flex;flex-direction:column;gap:8px;padding-top:8px"><span style="height:44px;width:130px;border-radius:14px;background:var(--pc)"></span><span style="height:28px;border-radius:14px;background:var(--secc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;border-radius:14px;background:var(--sc)"></span><span style="height:28px;width:120px;border-radius:14px;background:var(--sc)"></span></div>
+<div style="flex:1;border-radius:24px;background:var(--scl);padding:24px;display:flex;flex-direction:column;gap:10px"><span style="height:28px;width:220px;border-radius:8px;background:var(--schh)"></span><span style="height:14px;width:320px;border-radius:7px;background:var(--sch)"></span><span style="height:48px;border-radius:12px;background:var(--sc);margin-top:14px"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span><span style="height:48px;border-radius:12px;background:var(--sc)"></span></div>
+</div>
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,.5);animation:fade 250ms both"></div>
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}"><div style="position:absolute;inset:0;display:grid;place-items:center;padding:20px">
+<section role="dialog" aria-modal="true" aria-labelledby="dt" style="width:520px;max-height:680px;box-sizing:border-box;overflow:auto;border-radius:28px;background:var(--sch);--fb:var(--sch);box-shadow:0 24px 64px var(--shc);padding:24px;display:flex;flex-direction:column;gap:{{gap}};{{dlgAnim}}">
+<p class="lb" style="text-transform:uppercase;letter-spacing:.08em">{{c.small}}</p>
+<span aria-hidden="true" style="align-self:center;width:64px;height:64px;border-radius:22px;display:grid;place-items:center;background:{{c.tile}};animation:pop 450ms 120ms cubic-bezier(.34,1.56,.64,1) both"><span class="msr f" style="font-size:32px">{{c.icon}}</span></span>
+<h1 id="dt" style="margin:0;text-align:center;font-size:24px;font-weight:400;line-height:32px">{{c.msg}}</h1>
+<p style="margin:0;text-align:center;color:var(--onv)">{{c.detail}}</p>
+<sc-if value="{{two}}" hint-placeholder-val="{{false}}"><p style="margin:0;padding:10px 14px;border-radius:12px;background:var(--sc);font-size:13px;overflow-wrap:anywhere"><b>Affected:</b> {{c.affected}}</p>
+<p class="lb" style="font-weight:400;text-align:center">Operate both keys, then move the slider fully right and choose Execute.</p>
+<div style="display:flex;gap:12px"><sc-for list="{{keys}}" as="k" hint-placeholder-count="2"><button class="b" role="switch" aria-checked="{{k.on}}" aria-label="{{k.l}}" onClick="{{k.flip}}" style="{{k.st}}"><span class="msr f" style="font-size:28px;transition:transform .45s cubic-bezier(.34,1.56,.64,1);{{k.rot}}">key</span><span style="font-size:13px;font-weight:500">{{k.l}}</span></button></sc-for></div>
+<label style="display:flex;flex-direction:column;gap:6px"><span class="lb">Confirmation progress</span><input type="range" min="0" max="100" value="{{slide}}" onInput="{{setSlide}}" disabled="{{noSlide}}" aria-label="Confirmation progress" style="width:100%;height:28px"></label></sc-if>
+<sc-if value="{{doneMsg}}" hint-placeholder-val="{{false}}"><p role="status" style="margin:0;display:flex;gap:8px;justify-content:center;align-items:center;color:var(--p);font-weight:500;animation:up 350ms cubic-bezier(.05,.7,.1,1) both"><span class="msr f" style="animation:tick 400ms cubic-bezier(.34,1.56,.64,1) both">check_circle</span>Operation completed.</p></sc-if>
+<footer style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button class="b {{c.cc}}" style="{{c.cst}}"><span class="msr">{{c.ci}}</span>{{c.cancel}}</button><button class="b bf" disabled="{{blocked}}" onClick="{{act}}" style="{{c.ast}}">{{c.action}}</button></footer>
+<sc-if value="{{two}}" hint-placeholder-val="{{false}}"><p class="lb" style="font-weight:400;text-align:center">Press Escape or choose Emergency exit to leave without changes.</p></sc-if>
+</section></div></sc-if>
+<button class="b bo" onClick="{{replay}}" style="position:absolute;left:20px;bottom:20px;background:var(--bg);z-index:4"><span class="msr">replay</span>Replay opening</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["export","export-many","delete","empty-bin","done"],"default":"export","section":"Board"},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={mode:null,open:true,k1:false,k2:false,slide:0};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(def){return this.state.mode||this.props.stage||def;}
+go(m){return ()=>{clearTimeout(this.tm);this.setState({mode:m});};}
+componentDidUpdate(pp){if(pp.stage!==this.props.stage&&this.state.mode){clearTimeout(this.tm);this.setState({mode:null});}}
+componentWillUnmount(){clearTimeout(this.tm);}
+dlg(t,s,shake){return {...t,open:s.open!==false,gap:t.compact?'12px':'16px',dlgAnim:shake?'animation:dlg 450ms cubic-bezier(.05,.7,.1,1) both,shake 500ms 450ms both':'animation:dlg 450ms cubic-bezier(.05,.7,.1,1) both',
+replay:()=>{clearTimeout(this.tm);this.setState({open:false});this.tm=setTimeout(()=>this.setState({open:true}),80);},
+pwType:s.show?'text':'password',show:String(!!s.show),showLabel:s.show?'Hide':'Show',toggleShow:()=>this.setState({show:!s.show})};}
+renderVals(){
+const t=this.th(),s=this.state,m=this.stg('export');
+const C={export:['Export copy','warning','Export a decrypted copy?','The destination will contain an ordinary readable file. Choose a location you trust.','Continue',''],
+'export-many':['Export copy','warning','Export decrypted copies?','The destination folder will contain ordinary readable files. Choose a location you trust.','Continue',''],
+delete:['Confirm destructive action','delete','Delete the selected files','The selected files move to the drive Recycle Bin. They are removed for good when the Recycle Bin is emptied.','Execute','Holiday 2026.mp4, Old draft.docx'],
+'empty-bin':['Confirm destructive action','delete_forever','Empty the Recycle Bin','All entries are removed from the Recycle Bin. Saved versions remain in History.','Execute','4 entries · 213 MB'],
+done:['Confirm destructive action','delete','Delete the selected files','The selected files move to the drive Recycle Bin. They are removed for good when the Recycle Bin is emptied.','Done','Holiday 2026.mp4, Old draft.docx']}[m];
+const two=m==='delete'||m==='empty-bin',done=m==='done',armed=s.k1&&s.k2,dz=two||done;
+return {...this.dlg(t,s,false),two,doneMsg:done,
+c:{small:C[0],icon:C[1],msg:C[2],detail:C[3],action:C[4],affected:C[5],tile:dz?'var(--errc);color:var(--onerrc)':'var(--secc);color:var(--onsecc)',
+cancel:two?'Emergency exit':'Cancel',ci:two?'logout':'close',cc:two?'bo':'bx',cst:two?'color:var(--err)':'',ast:two?'background:var(--err);color:var(--onerr)':''},
+keys:[['k1','First confirmation key'],['k2','Second confirmation key']].map(([id,l])=>{const on=!!s[id];return {l,on:String(on),flip:()=>this.setState({[id]:!on}),rot:on?'transform:rotate(-90deg)':'',st:'flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border-radius:20px;border:2px solid '+(on?'var(--p)':'var(--ov)')+';background:'+(on?'var(--secc)':'var(--sc)')+';color:'+(on?'var(--onsecc)':'var(--on)')};}),
+slide:String(s.slide),setSlide:e=>this.setState({slide:Number(e.target.value)}),noSlide:!armed,blocked:two&&!(armed&&s.slide>=100),act:two?this.go('done'):()=>{}};
+}
+}
+</script>
+</body>
+</html>
