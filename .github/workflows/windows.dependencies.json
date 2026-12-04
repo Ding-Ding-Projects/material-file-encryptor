@@ -5,14 +5,16 @@
   "jobs": {
     "select-runner": {
       "tools": [
-        "Node.js"
+        "Node.js",
+        "Git"
       ],
-      "versions": "Node.js 24.19.0 from dependencies.json; the selector uses only the built-in fetch of that runtime; ubuntu-24.04 hosted image",
+      "versions": "Node.js 24.19.0 from dependencies.json; the selector uses only the built-in fetch of that runtime; the line counter uses the hosted image Git; ubuntu-24.04 hosted image",
       "bootstrapMarkers": [
         "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-        "run: node scripts/select-runner.mjs"
+        "run: node scripts/select-runner.mjs",
+        "run: node scripts/count-lines.mjs"
       ],
-      "route": "Pinned Node setup, then the selector reads the live runner inventory through the REST API and writes the decision to the job summary. No package installation, tests or lint."
+      "route": "Pinned Node setup, then the selector reads the live runner inventory through the REST API and writes the decision to the job summary. Then the line counter runs git blame over the full-history checkout and uploads its table for the release notes. No package installation, tests or lint."
     },
     "windows": {
       "tools": [

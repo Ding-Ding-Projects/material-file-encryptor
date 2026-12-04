@@ -118,3 +118,60 @@ export function assertGuidanceCoverage(required,registered){
  const ids=new Set(registered.map(row=>row.id));for(const row of required){if(!row.id||!ids.has(row.id))throw Error(`Missing guidance: ${row.id}`);if(!row.capable&&!row.reason)throw Error(`Missing capability reason: ${row.id}`);if(row.capable&&(!row.help||!row.steps?.length))throw Error(`Missing optional wizard: ${row.id}`);for(const field of ['purpose','options','default','effects','example','validation','recovery'])if(!row[field])throw Error(`Missing explanation ${field}: ${row.id}`);}
  const purposes=required.map(row=>row.purpose);if(new Set(purposes).size!==purposes.length)throw Error('Duplicate generic guidance purpose.');return true;
 }
+
+/**
+ * Honest novice control over expert values (guided forms). `levels` is an ordered list of
+ * {level, label, values: {key: value}}; every level sets the same keys. Reading the raw values never writes them:
+ * when they match no level the control reports 'custom', and only a deliberate set(level) writes the mapped values.
+ */
+export function createNoviceLevels({levels, read, write, defaults} = {}) {
+ assertNoviceLevels(levels, defaults);
+ if (typeof read !== 'function' || typeof write !== 'function') throw Error('A novice control needs read and write.');
+ const keys = Object.keys(levels[0].values), same = (a, b) => Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b);
+ const current = () => levels.find(row => keys.every(key => same(read(key), row.values[key])))?.level ?? 'custom';
+ return {
+  levels, keys, current,
+  /** Writes the mapped advanced values of one level. Unknown levels and 'custom' write nothing. */
+  set(level) { const row = levels.find(item => item.level === level); if (!row) throw Error('Choose one of the documented levels.'); for (const key of keys) write(key, row.values[key]); return current(); },
+  /** The checkable mapping table: which values each level writes. */
+  table: () => levels.map(row => ({level: row.level, label: row.label, values: {...row.values}, isDefault: defaults ? keys.every(key => same(defaults[key], row.values[key])) : false}))
+ };
+}
+
+/** Throws unless the levels are distinct, set the same keys and exactly one reproduces the shipped defaults. */
+export function assertNoviceLevels(levels, defaults) {
+ if (!Array.isArray(levels) || levels.length < 2) throw Error('A novice control needs at least two levels.');
+ const keys = Object.keys(levels[0].values || {}).sort().join(',');
+ if (!keys) throw Error('A novice level must set at least one advanced value.');
+ const seen = new Set();
+ for (const row of levels) {
+  if (row.level === 'custom' || !row.label) throw Error('Each level needs its own name and label.');
+  if (Object.keys(row.values || {}).sort().join(',') !== keys) throw Error(`Level ${row.level} sets different values.`);
+  const signature = JSON.stringify(Object.keys(row.values).sort().map(key => row.values[key]));
+  if (seen.has(signature)) throw Error(`Level ${row.level} repeats another level.`); seen.add(signature);
+ }
+ if (defaults) {
+  const matching = levels.filter(row => Object.keys(row.values).every(key => JSON.stringify(row.values[key]) === JSON.stringify(defaults[key])));
+  if (matching.length !== 1) throw Error('Exactly one level must reproduce the shipped defaults.');
+ }
+ return true;
+}
+
+/**
+ * Control-complexity inventory check: every interactive row records whether it is simple or complicated and why,
+ * has its above-control entry, steps, worked example and playground; complicated rows need the full step sequence.
+ */
+export function assertComplexityInventory(rows) {
+ const ids = new Set();
+ for (const row of rows) {
+  if (!row?.id || ids.has(row.id)) throw Error(`Duplicate or missing complexity row: ${row?.id}`); ids.add(row.id);
+  if (row.capable === false) { if (!row.reason) throw Error(`Missing capability reason: ${row.id}`); continue; }
+  if (!['simple', 'complicated'].includes(row.complexity)) throw Error(`Missing complexity decision: ${row.id}`);
+  if (!row.complexityReason) throw Error(`Missing complexity reason: ${row.id}`);
+  if (!row.help || !row.label) throw Error(`Missing above-control entry: ${row.id}`);
+  if (!row.example) throw Error(`Missing worked example: ${row.id}`);
+  if (!row.practice) throw Error(`Missing playground: ${row.id}`);
+  if (!Array.isArray(row.steps) || row.steps.length < (row.complexity === 'complicated' ? 3 : 1)) throw Error(`Missing guided steps: ${row.id}`);
+ }
+ return true;
+}

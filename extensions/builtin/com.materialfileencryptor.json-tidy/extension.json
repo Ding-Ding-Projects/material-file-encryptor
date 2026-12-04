@@ -1,0 +1,19 @@
+{
+  "manifestVersion": 1,
+  "id": "com.materialfileencryptor.json-tidy",
+  "name": "Tidy JSON",
+  "nameYue": "整理 JSON",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "Checks a JSON file and saves a neatly indented copy beside it. The original file is never changed.",
+  "descriptionYue": "檢查 JSON 檔案，再喺隔籬儲存一份排版整齊嘅副本。原本嘅檔案永遠唔會改。",
+  "author": "Material File Encryptor",
+  "runtime": "node",
+  "entry": "main.cjs",
+  "hooks": ["file.action"],
+  "actions": [
+    {"id": "tidy", "hook": "file.action", "title": "Save a tidy copy", "titleYue": "儲存整齊副本", "fileKinds": [".json"]}
+  ],
+  "permissions": ["file.path", "files.create"],
+  "timeoutMs": 15000
+}

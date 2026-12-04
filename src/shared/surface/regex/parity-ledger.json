@@ -1,0 +1,1200 @@
+{
+ "title": "RegexBuddy parity ledger",
+ "reviewedOn": "2026-12-04",
+ "manual": {
+  "url": "https://www.regexbuddy.com/manual.html",
+  "reviewedOn": "2026-10-17",
+  "version": "unavailable: the reviewed manual pages state no product version, so none is claimed"
+ },
+ "method": "Hand-written. Every functional topic of the official manual has one row with its source page, the engine it runs on, its implementation files, its tests, its built evidence and the next action. Statuses copy coverage.json; topics the manual documents that coverage.json did not list are added here as open rows. A row is complete only when it is implemented and has captured built evidence; no row is complete yet.",
+ "engines": [
+  {
+   "id": "ecmascript-v8",
+   "name": "ECMAScript RegExp as implemented by V8",
+   "runtime": "Electron 44.7.0 renderer (Chromium); the exact V8 version is read at run time by engineIdentity() in engine.js and shown on the Flavors tab",
+   "flags": "d g i m s u v y",
+   "unicode": "Unicode data of the running V8 build",
+   "limits": "pattern 512 characters, test text 65536 characters, 1000 matches, 1000 ms per run in a terminable worker"
+  }
+ ],
+ "reconciled": [
+  {
+   "on": "2026-12-04",
+   "change": "Ledger created from coverage.json; added testing.line-endings, grep.backup-restore, integration.automation and construction.free-spacing-comments; help.preferences-and-layout moves to partial because the builder panel now resizes, moves and remembers its size per search field."
+  }
+ ],
+ "topics": [
+  {
+   "id": "construction.token-insertion",
+   "family": "construction",
+   "topic": "Guided insertion of syntax at the selection, wrapping the selected text",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/inserttoken.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/tokens.js",
+    "src/shared/surface/regex/ui/create-tab.js"
+   ],
+   "tests": [
+    "token palette explains every token and inserts selection-aware syntax",
+    "Create inserts a token at the selection, explains it and adds a needed flag"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "construction.token-explanations",
+   "family": "construction",
+   "topic": "Plain-language explanation for every palette token in English and Cantonese",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/inserttoken.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/tokens.js"
+   ],
+   "tests": [
+    "token palette explains every token and inserts selection-aware syntax"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "construction.literal-escaping",
+   "family": "construction",
+   "topic": "Insert literal text with every special character escaped",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/inserttoken.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/tokens.js"
+   ],
+   "tests": [
+    "escaped literal text can never change the expression structure"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "construction.javascript-syntax",
+   "family": "construction",
+   "topic": "Characters, shorthand and Unicode property classes, anchors, groups, quantifiers, lookarounds, references, v-flag class sets, inline modifiers",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/inserttoken.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/tokens.js",
+    "src/shared/surface/regex/parser.js"
+   ],
+   "tests": [
+    "syntax tree covers groups, classes, quantifiers, references and lookarounds",
+    "v flag class operators and nested classes are parsed"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Every JavaScript construct has a palette entry or parses, but the palette is not a complete property browser: only three Unicode property examples are offered, and no per-flavor palette exists.",
+   "nextAction": "Add a per-flavor palette and complete the Unicode property list in the palette."
+  },
+  {
+   "id": "construction.unicode-property-browser",
+   "family": "construction",
+   "topic": "Browse every documented Unicode property, script and block",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/inserttoken.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "No property catalogue is bundled. Properties can be typed and are validated by the engine, but they are not browsable.",
+   "nextAction": "Bundle a generated Unicode property catalogue (names, aliases, scripts) checked against the running engine."
+  },
+  {
+   "id": "construction.non-javascript-syntax",
+   "family": "construction",
+   "topic": "Atomic groups, possessive quantifiers, recursion, subroutines, balancing groups, conditionals, comments and free-spacing mode",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/inserttoken.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "The JavaScript engine rejects these constructs, and no other engine is bundled. The capability matrix reports each one as unsupported by this engine.",
+   "nextAction": "Needs a second real engine (for example PCRE2 compiled to WebAssembly) bound by version before these constructs can run."
+  },
+  {
+   "id": "construction.selected-flavor-syntax",
+   "family": "construction",
+   "topic": "Syntax assistance that follows the selected flavor",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/inserttoken.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Only the JavaScript flavor has a palette and a parser; other flavors are reached by static conversion.",
+   "nextAction": "Same engine dependency as construction.non-javascript-syntax."
+  },
+  {
+   "id": "replacement.parse-explain",
+   "family": "replacement",
+   "topic": "Replacement text parsed independently and explained part by part",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/insertreplace.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/replacement.js",
+    "src/shared/surface/regex/ui/replace-tab.js"
+   ],
+   "tests": [
+    "replacement templates parse into explained parts matching JavaScript rules"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "replacement.preview",
+   "family": "replacement",
+   "topic": "Replacement preview matching the native result, with whole-match, group, named group, before and after context",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/insertreplace.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/engine.js"
+   ],
+   "tests": [
+    "replacement preview equals the native replacement including backreferences"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "replacement.flavor-conversion",
+   "family": "replacement",
+   "topic": "Convert replacement text to other flavors and refuse constructs without an equivalent",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/insertreplace.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/flavors.js"
+   ],
+   "tests": [
+    "replacement templates convert per flavor and refuse what has no equivalent"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "replacement.conditionals",
+   "family": "replacement",
+   "topic": "Conditional and case-changing replacement syntax",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/insertreplace.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "JavaScript replacement strings have no conditionals or case conversion.",
+   "nextAction": "Only possible with a flavor whose engine supports replacement conditionals; blocked on a second engine."
+  },
+  {
+   "id": "replacement.insert-helper",
+   "family": "replacement",
+   "topic": "Guided insertion into the replacement text",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/insertreplace.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/ui/replace-tab.js"
+   ],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "The replacement is typed by hand; the tab explains each part but offers no insertion palette.",
+   "nextAction": "Add an insertion palette for replacement parts beside the replacement field."
+  },
+  {
+   "id": "analysis.syntax-tree",
+   "family": "analysis",
+   "topic": "Syntax tree with source positions for every node",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/create.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/parser.js"
+   ],
+   "tests": [
+    "syntax tree covers groups, classes, quantifiers, references and lookarounds",
+    "every node carries its source range so the tree can select pattern text"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "analysis.explanations",
+   "family": "analysis",
+   "topic": "English and Cantonese explanation for every node kind",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/create.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/explain.js"
+   ],
+   "tests": [
+    "every node kind has an English and Cantonese explanation"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "analysis.invalid-intermediate",
+   "family": "analysis",
+   "topic": "Report syntax problems in unfinished or invalid expressions without failing",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/create.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/parser.js"
+   ],
+   "tests": [
+    "invalid intermediate edits are reported as structured errors without throwing"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "analysis.diagnostics",
+   "family": "analysis",
+   "topic": "Backtracking and cost warnings",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/create.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/explain.js"
+   ],
+   "tests": [
+    "risk notes flag nested repetition and long expressions as heuristics"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Warnings are static heuristics. They do not measure the pattern.",
+   "nextAction": "Measure costs with bounded worker runs instead of static heuristics."
+  },
+  {
+   "id": "analysis.selection-sync",
+   "family": "analysis",
+   "topic": "Selecting a node selects its text, and moving the caret highlights the node",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/create.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/ui/analyze-tab.js"
+   ],
+   "tests": [
+    "Analyze renders a tree for the pattern and selects source text when a node is activated"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Verified only against a fake DOM in Node; not observed in the built application.",
+   "nextAction": "Capture the built application syncing a tree selection and the expression selection."
+  },
+  {
+   "id": "analysis.detail-and-export",
+   "family": "analysis",
+   "topic": "Adjustable explanation detail and export as text, Markdown and JSON",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/create.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/ui/analyze-tab.js"
+   ],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Implemented in the interface but exercised by no test; downloads were not observed.",
+   "nextAction": "Add a test for each export format and capture a real download in the built application."
+  },
+  {
+   "id": "analysis.editable-tree",
+   "family": "analysis",
+   "topic": "Edit the pattern by editing tree nodes",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/create.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "The tree is read-only; edits are made in the expression editor.",
+   "nextAction": "Allow editing a node from the tree and writing it back to the expression."
+  },
+  {
+   "id": "flavors.selection",
+   "family": "flavors",
+   "topic": "Select a target flavor with honest execution status",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/compare.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/flavors.js",
+    "src/shared/surface/regex/ui/index.js"
+   ],
+   "tests": [
+    "only the JavaScript flavor is marked as executing",
+    "flavors other than JavaScript are never executed and say so"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "flavors.conversion-syntax",
+   "family": "flavors",
+   "topic": "Static conversion to Python, .NET, Java, PCRE2, Ruby, Go and Rust syntax with incompatibility reports",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/convert.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/flavors.js"
+   ],
+   "tests": [
+    "named groups and references use each flavor syntax",
+    "anchors become exact end-of-text anchors and flags become inline modifiers",
+    "lookaround and backreference support is reported per engine",
+    "lookbehind width rules are enforced per engine",
+    "Unicode escapes and properties are converted or refused with a reason",
+    "JavaScript-specific syntax is refused instead of mistranslated",
+    "class characters that mean something else in the target are escaped"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "flavors.semantic-differences",
+   "family": "flavors",
+   "topic": "Warn about matching differences (shorthand classes, dot, line anchors, unmatched references)",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/compare.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/flavors.js"
+   ],
+   "tests": [
+    "semantic differences are warned about, not hidden"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "flavors.comparison",
+   "family": "flavors",
+   "topic": "Compare the current expression and replacement across every flavor",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/compare.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/flavors.js",
+    "src/shared/surface/regex/ui/flavor-tab.js"
+   ],
+   "tests": [
+    "flavor comparison reports every flavor for the current expression",
+    "Use generates code and Flavors compares every target for the current expression"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "flavors.engine-capability-matrix",
+   "family": "flavors",
+   "topic": "Show the real engine and probe its capabilities",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/compare.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex-workbench.js",
+    "src/shared/surface/regex/ui/flavor-tab.js"
+   ],
+   "tests": [
+    "lexical explanation identifies groups and warns about nested repetition"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "flavors.execute-other-engines",
+   "family": "flavors",
+   "topic": "Run matches in Python, .NET, Java, PCRE2, Ruby, Go or Rust engines",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/compare.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "No other engine is bundled or reachable from the renderer. Converted patterns are shown but never executed, and conversion cannot prove equal matching.",
+   "nextAction": "Bundle and version-bind at least one other engine in an isolated worker."
+  },
+  {
+   "id": "flavors.accept-conversion",
+   "family": "flavors",
+   "topic": "Accept a converted pattern as the working expression",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/convert.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "The search field and the test engine are JavaScript; a converted pattern would not run. The original is always preserved and the converted text can be copied.",
+   "nextAction": "Allow accepting a conversion only for a flavor whose engine can run here."
+  },
+  {
+   "id": "flavors.version-selection",
+   "family": "flavors",
+   "topic": "Choose exact engine versions",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/compare.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Flavors are not versioned; only the running JavaScript engine version string is shown.",
+   "nextAction": "Record engine versions per flavor once a second engine exists."
+  },
+  {
+   "id": "testing.matches-and-groups",
+   "family": "testing",
+   "topic": "Match list with positions, line and column, and a capture group table including unmatched groups",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/test.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/engine.js"
+   ],
+   "tests": [
+    "match results expose positions, line and column, groups and unmatched captures",
+    "no-match, empty pattern and plain text behave",
+    "match count is capped and reported as truncated"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "testing.zero-width-and-unicode",
+   "family": "testing",
+   "topic": "Zero-width matches and astral characters handled by code point",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/test.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/engine.js"
+   ],
+   "tests": [
+    "zero-width matches terminate and advance by whole code points",
+    "Unicode and astral text keep correct indices"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "testing.highlighting",
+   "family": "testing",
+   "topic": "Live highlighting of matches and groups in the test text",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/test.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/highlight.js",
+    "src/shared/surface/regex/ui/test-tab.js"
+   ],
+   "tests": [
+    "highlight segments split text at match and group boundaries without markup",
+    "Test shows matches, group data and highlighting from the engine"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Segmentation is tested; the rendered colours and underlines were not observed in the built application.",
+   "nextAction": "Capture rendered highlighting in the built application in both themes."
+  },
+  {
+   "id": "testing.navigation",
+   "family": "testing",
+   "topic": "Previous and next match navigation",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/test.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/ui/test-tab.js"
+   ],
+   "tests": [
+    "Test shows matches, group data and highlighting from the engine"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Navigation text is tested against a fake DOM; keyboard behavior in the built application was not observed.",
+   "nextAction": "Capture keyboard match navigation in the built application."
+  },
+  {
+   "id": "testing.replace",
+   "family": "testing",
+   "topic": "Replace mode with a preview of the result",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/test.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/engine.js",
+    "src/shared/surface/regex/ui/replace-tab.js"
+   ],
+   "tests": [
+    "replacement preview equals the native replacement including backreferences",
+    "Replace, Split and Debug each produce their result for the same expression"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "testing.split",
+   "family": "testing",
+   "topic": "Split mode, including capture pieces",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/test.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/engine.js",
+    "src/shared/surface/regex/ui/split-tab.js"
+   ],
+   "tests": [
+    "split behaves like JavaScript split, including capture pieces"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "testing.expected-outcomes",
+   "family": "testing",
+   "topic": "Reusable test cases with expected match or no-match outcomes",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/test.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/engine.js"
+   ],
+   "tests": [
+    "expected outcome cases pass and fail correctly"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "testing.bounds",
+   "family": "testing",
+   "topic": "Bounded pattern, text, matches and runtime",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/test.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/engine.js",
+    "src/shared/surface/regex-worker.js",
+    "src/shared/surface/warm-worker.js"
+   ],
+   "tests": [
+    "invalid patterns, flags and oversized input are rejected before running",
+    "isolated regex protocol preserves Unicode captures and replacement previews"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "testing.hex-and-encoding",
+   "family": "testing",
+   "topic": "Hexadecimal view, encodings and line-ending controls",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/test.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Test text is a JavaScript string; byte encodings and a hexadecimal view are not offered.",
+   "nextAction": "Add a hexadecimal view and byte-encoding choice for the test text."
+  },
+  {
+   "id": "testing.scopes",
+   "family": "testing",
+   "topic": "Line and page scopes, continue-from-cursor matching",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/test.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Matching always covers the whole test text. The Debug tab can start from a position.",
+   "nextAction": "Add line and page scopes to the Test tab."
+  },
+  {
+   "id": "testing.file-and-clipboard-io",
+   "family": "testing",
+   "topic": "Load test text from files and the clipboard; write results to files",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/test.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/ui/grep-tab.js",
+    "src/shared/surface/regex/ui/shared.js"
+   ],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Results can be copied and a text file can be loaded for Grep; the main test text is typed or pasted and no result file output exists. Not exercised by a test.",
+   "nextAction": "Load and save the test text from a file and the clipboard with an explicit privacy notice."
+  },
+  {
+   "id": "debugger.attempt-trace",
+   "family": "debugger",
+   "topic": "Attempt-level trace: every start position tried, with leading elements matched on failure",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/debug.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/engine.js"
+   ],
+   "tests": [
+    "attempt trace finds exactly the matches a native scan finds",
+    "failed attempts report how far the leading elements matched",
+    "attempt trace is bounded"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "debugger.stepper-interface",
+   "family": "debugger",
+   "topic": "Step forward and backward through attempts and jump to the next match",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/debug.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/ui/debug-tab.js"
+   ],
+   "tests": [
+    "Replace, Split and Debug each produce their result for the same expression"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Stepping is only smoke-tested against a fake DOM; not observed in the built application.",
+   "nextAction": "Capture stepping in the built application."
+  },
+  {
+   "id": "debugger.internal-steps",
+   "family": "debugger",
+   "topic": "Internal backtracking steps, expandable attempts and synchronized tree selection",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/debug.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "The JavaScript engine exposes no internal steps. The tab states that it shows attempts only and does not reproduce engine optimizations.",
+   "nextAction": "Blocked: V8 exposes no backtracking hook. Needs an engine that can report steps."
+  },
+  {
+   "id": "benchmark.growth-timing",
+   "family": "benchmark",
+   "topic": "Measured time of the expression on growing copies of the test text, within a time budget",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/benchmark.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/engine.js",
+    "src/shared/surface/regex/ui/test-tab.js"
+   ],
+   "tests": [
+    "benchmark times growing copies of the sample and states what it cannot count"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "benchmark.step-counts",
+   "family": "benchmark",
+   "topic": "Step and backtracking counts",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/benchmark.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "The engine does not expose them; only wall-clock timing is reported and labelled as such.",
+   "nextAction": "Blocked on an engine that reports step counts."
+  },
+  {
+   "id": "benchmark.compare-patterns",
+   "family": "benchmark",
+   "topic": "Compare several patterns on matching and non-matching subjects",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/benchmark.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Only the current expression is timed, on the current test text.",
+   "nextAction": "Time two expressions on matching and non-matching text side by side."
+  },
+  {
+   "id": "code.generation",
+   "family": "code",
+   "topic": "Match, first match, all matches, replace and split snippets for JavaScript, Python, C# and PowerShell",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/use.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/codegen.js",
+    "src/shared/surface/regex/ui/use-tab.js"
+   ],
+   "tests": [
+    "generated JavaScript is executable and does what the action says",
+    "generated code exists for every language and action, or states why not"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "code.escaping",
+   "family": "code",
+   "topic": "Language-correct quoting of patterns and replacements",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/copypaste.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/codegen.js"
+   ],
+   "tests": [
+    "string quoting follows each language rules",
+    "generated Python and C# literals round-trip the converted pattern"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "code.unsupported-targets",
+   "family": "code",
+   "topic": "Refuse to generate code when conversion is unsupported",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/use.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/codegen.js"
+   ],
+   "tests": [
+    "generated code exists for every language and action, or states why not"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "code.more-languages",
+   "family": "code",
+   "topic": "Java, PHP, Ruby, Go, Rust and other language snippets",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/use.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Only four languages have snippet templates, although patterns can be converted for seven flavors.",
+   "nextAction": "Add snippet templates for every flavor that has a conversion."
+  },
+  {
+   "id": "code.template-editor",
+   "family": "code",
+   "topic": "Edit code templates and function choices",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/useedit.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Templates are fixed in source.",
+   "nextAction": "Make snippet templates editable and stored per user."
+  },
+  {
+   "id": "library.save-load",
+   "family": "library",
+   "topic": "Save, load, remove and search named expressions with description, replacement and flavor",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/library.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex-workbench.js",
+    "src/shared/surface/regex/ui/library-tab.js"
+   ],
+   "tests": [
+    "saved expressions keep description, replacement and flavor and survive a reload",
+    "library search, update and rejection of invalid entries",
+    "Library saves an expression locally and loads it back"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "library.import-export",
+   "family": "library",
+   "topic": "Import and export a library as JSON with validation",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/library.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex-workbench.js"
+   ],
+   "tests": [
+    "import and export round-trip without losing extra fields and reject bad documents"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "library.parameters",
+   "family": "library",
+   "topic": "Parameters with defaults, substituted as escaped literals",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/library-params.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/library.js",
+    "src/shared/surface/regex/ui/library-tab.js"
+   ],
+   "tests": [
+    "parameters are listed with defaults and substituted as escaped literals"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "library.isolation",
+   "family": "library",
+   "topic": "Each search field owns its own library, history and state",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/library.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/ui/index.js"
+   ],
+   "tests": [
+    "each builder keeps its own state, history and library",
+    "saved expressions keep description, replacement and flavor and survive a reload"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Isolation is tested with a fake DOM and in-memory storage; a real window with two live search fields was not observed.",
+   "nextAction": "Capture two live search fields with separate libraries in the built application."
+  },
+  {
+   "id": "library.test-data",
+   "family": "library",
+   "topic": "Store test text with a saved expression",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/library.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Test text is deliberately never saved, for privacy.",
+   "nextAction": "Offer opt-in saving of test text with a privacy explanation."
+  },
+  {
+   "id": "library.multiple-collections",
+   "family": "library",
+   "topic": "Several named collection files with tags and folders",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/library.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Each search field has a single local library.",
+   "nextAction": "Allow several named collections per search field."
+  },
+  {
+   "id": "grep.text-list",
+   "family": "grep",
+   "topic": "Grep a supplied list of lines with counts and invert",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/greprxb.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/engine.js",
+    "src/shared/surface/regex/ui/grep-tab.js"
+   ],
+   "tests": [
+    "grep over a supplied list counts lines and matches and can invert",
+    "Grep filters a supplied list"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "grep.files-and-folders",
+   "family": "grep",
+   "topic": "Search files and folders with masks, recursion and encodings",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/greprxb.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "The renderer has no folder access. A main-process route with preview, cancellation and backups would be required and does not exist.",
+   "nextAction": "Add a main-process grep with folder choice, masks, preview and cancellation."
+  },
+  {
+   "id": "grep.replace-in-files",
+   "family": "grep",
+   "topic": "Replace in files with preview, backups and restore",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/greprxb.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "No file replacement is offered, so no original data can be changed.",
+   "nextAction": "Add file replacement with preview, two-key confirmation and verified backups."
+  },
+  {
+   "id": "history.undo-redo",
+   "family": "history",
+   "topic": "Undo and redo of pattern, flags and replacement",
+   "status": "implemented",
+   "source": "https://www.regexbuddy.com/manual/history.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/edit-history.js"
+   ],
+   "tests": [
+    "undo and redo walk the edit history and branch on new edits",
+    "history is capped and one instance never affects another"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "",
+   "nextAction": "Capture built-application evidence."
+  },
+  {
+   "id": "history.recall",
+   "family": "history",
+   "topic": "Recall recent expressions, with opt-in persistent history that never stores test text",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/history.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/ui/library-tab.js",
+    "src/shared/surface/regex-workbench.js"
+   ],
+   "tests": [
+    "saved expressions keep description, replacement and flavor and survive a reload"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "The persistent opt-in store is tested; the recall list in the interface is only smoke-tested.",
+   "nextAction": "Capture the recall list in the built application."
+  },
+  {
+   "id": "history.parallel-experiments",
+   "family": "history",
+   "topic": "Several independent experiments side by side",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/history.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "A builder holds one experiment per search field.",
+   "nextAction": "Allow several experiments per field with independent state."
+  },
+  {
+   "id": "integration.external-tools",
+   "family": "integration",
+   "topic": "Launch from and return results to external tools",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/integration.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "No external tool integration exists in this application.",
+   "nextAction": "Define a supported route for opening the builder from other tools."
+  },
+  {
+   "id": "integration.command-line",
+   "family": "integration",
+   "topic": "Command-line arguments, action files and automation interfaces",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/integration.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "The builder runs inside the application only.",
+   "nextAction": "Add a command-line entry that runs the same engine module."
+  },
+  {
+   "id": "integration.clipboard",
+   "family": "integration",
+   "topic": "Copy patterns, results and code to the clipboard",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/copypaste.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/ui/shared.js"
+   ],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Copy buttons exist; no test exercises the clipboard and the unavailable-clipboard message was not observed.",
+   "nextAction": "Test copy with and without clipboard permission."
+  },
+  {
+   "id": "help.contextual-explanations",
+   "family": "help-preferences",
+   "topic": "Explanations beside every token, flag, replacement part and tree node",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/preferences.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/explain.js",
+    "src/shared/surface/regex/tokens.js",
+    "src/shared/surface/regex/ui/index.js"
+   ],
+   "tests": [
+    "every node kind has an English and Cantonese explanation",
+    "token palette explains every token and inserts selection-aware syntax"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Inline explanations exist; there is no context-sensitive help window.",
+   "nextAction": "Add context-sensitive help for the selected token."
+  },
+  {
+   "id": "help.localization",
+   "family": "help-preferences",
+   "topic": "English and Cantonese copy",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/preferences.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/ui/index.js"
+   ],
+   "tests": [
+    "the builder mounts one panel per mode and every mode has English and Cantonese labels"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Strings go through the surface's two-language helper, but bilingual mode and personal wording were not observed in the built application.",
+   "nextAction": "Test bilingual mode and personal vocabulary in every builder string."
+  },
+  {
+   "id": "help.keyboard-and-accessibility",
+   "family": "help-preferences",
+   "topic": "Keyboard access, focus order, accessible names and live regions",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/view.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/regex/ui/index.js",
+    "src/shared/surface/regex/ui/analyze-tab.js"
+   ],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Controls are Material components with accessible names and tree rows handle Enter and Space, but no screen reader or keyboard pass was run.",
+   "nextAction": "Run a keyboard and screen-reader walk of every tab in the built application."
+  },
+  {
+   "id": "help.preferences-and-layout",
+   "family": "help-preferences",
+   "topic": "Configurable panels, docking, fonts, palettes and editor preferences",
+   "status": "partial",
+   "source": "https://www.regexbuddy.com/manual/view.html",
+   "engine": "ecmascript-v8",
+   "implementation": [
+    "src/shared/surface/search.js",
+    "src/shared/surface/panel-layout.js"
+   ],
+   "tests": [
+    "regex builder panel resizes from edges and keeps its size per search scope"
+   ],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "The builder panel now resizes from its edges and corners, drags by its heading and remembers its size and position per search field, with keyboard move, resize and reset. Font, text direction and tab layout preferences are still missing, and resizing was not observed in the built application.",
+   "nextAction": "Add font, text direction and tab layout preferences; capture resizing in the built application."
+  },
+  {
+   "id": "help.commercial-support",
+   "family": "help-preferences",
+   "topic": "Vendor support, sales and community services",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/preferences.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Not applicable: these are services of another vendor, not behavior of this builder.",
+   "nextAction": "None: vendor services are out of scope by design."
+  },
+  {
+   "id": "testing.line-endings",
+   "family": "testing",
+   "topic": "Line-ending choice (CRLF, LF, CR) for the test text",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/test.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "Test text uses whatever line endings the field holds; there is no explicit choice or display of them.",
+   "nextAction": "Show and convert line endings in the Test tab."
+  },
+  {
+   "id": "grep.backup-restore",
+   "family": "grep",
+   "topic": "Backup policies and verified restoration for file replacement",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/greprxb.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "No file replacement exists, so there is nothing to back up yet.",
+   "nextAction": "Build with grep.replace-in-files."
+  },
+  {
+   "id": "integration.automation",
+   "family": "integration",
+   "topic": "Automation interface and action files for other programs",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/integration.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "The builder exposes no automation interface or action-file format.",
+   "nextAction": "Define an action-file format validated before use."
+  },
+  {
+   "id": "construction.free-spacing-comments",
+   "family": "construction",
+   "topic": "Free-spacing mode and inline comments",
+   "status": "unsupported",
+   "source": "https://www.regexbuddy.com/manual/inserttoken.html",
+   "engine": "ecmascript-v8",
+   "implementation": [],
+   "tests": [],
+   "builtEvidence": "not captured: the built application cannot run in this Linux workspace",
+   "gap": "JavaScript RegExp has no free-spacing flag or comment groups, and no other engine is bundled.",
+   "nextAction": "Blocked on a second engine; the Flavors tab already lists the gap."
+  }
+ ]
+}

@@ -30,7 +30,20 @@ export const BULK_LABELS = Object.freeze({
   removeLockedVaults: ['Remove selected locked vaults', '移除所選已鎖定保險庫'],
   mainVault: ['The main vault cannot be removed', '主保險庫不可以移除'],
   notLocked: ['Only a locked vault that is not mounted can be removed', '只可以移除已鎖定而且未掛載嘅保險庫'],
-  needsRecovery: ['Finish the recovery first', '請先完成復原']
+  needsRecovery: ['Finish the recovery first', '請先完成復原'],
+  selectPage: ['Select all on this page', '選取呢頁所有項目'],
+  selectMatches: ['Select every match', '選取所有符合項目'],
+  willChange: ['will change', '會改變'],
+  selected: ['selected', '已選取'],
+  cancelled: ['cancelled', '已取消'],
+  notConfirmed: ['Nothing was changed because the confirmation was not completed.', '確認未完成，所以冇改變任何嘢。'],
+  undoUnavailable: ['This batch cannot be undone through history', '呢批操作唔可以透過記錄還原'],
+  progress: ['Processing', '處理緊'],
+  filterNamed: ['Only items matching the active filter are included', '只包括符合目前篩選嘅項目'],
+  delete: ['Delete', '刪除'], export: ['Export', '匯出'], move: ['Move', '移動'], copy: ['Copy', '複製'],
+  duplicate: ['Duplicate', '複製一份'], rename: ['Rename by pattern', '按規則重新命名'], tag: ['Add tag', '加標籤'],
+  untag: ['Remove tag', '移除標籤'], enable: ['Enable', '啟用'], disable: ['Disable', '停用'], retry: ['Retry', '重試'],
+  dismiss: ['Dismiss', '關閉']
 });
 
 /** English to Cantonese pairs, for dictionaries keyed by the English text. */
@@ -183,4 +196,94 @@ export function mountBulkBar({doc = globalThis.document, host, labels: labelSour
     showReport(text) { report.textContent = text || ''; report.hidden = !text; },
     destroy() { bar.remove(); report.remove(); }
   };
+}
+
+/** The whole bulk action set. A surface offers every one it offers singly; `destructive` ones need the super confirmation. */
+export const BULK_ACTION_SET = Object.freeze([
+  {id: 'delete', destructive: true}, {id: 'export', destructive: false}, {id: 'move', destructive: false}, {id: 'copy', destructive: false},
+  {id: 'duplicate', destructive: false}, {id: 'rename', destructive: false}, {id: 'tag', destructive: false}, {id: 'untag', destructive: false},
+  {id: 'enable', destructive: false}, {id: 'disable', destructive: false}, {id: 'retry', destructive: false}, {id: 'dismiss', destructive: false}
+]);
+
+/**
+ * Honest select-all: `scope` is 'page' (the items shown now) or 'matches' (every item matching the active search or
+ * filter, including ones on other pages). The wording always says which one was used and how many.
+ */
+export function selectScope(selection, {scope = 'page', shown = [], matches = shown} = {}) {
+  const ids = scope === 'matches' ? matches : shown;
+  selection.selectAll(ids);
+  return {scope, count: ids.length};
+}
+export function scopeText({scope, count}, {labels = bulkLabels(en => en), noun = 'items'} = {}) {
+  return `${scope === 'matches' ? labels.selectMatches : labels.selectPage}: ${count} ${noun}`;
+}
+
+/**
+ * The preview shown before a bulk run: exactly how many are selected, how many will change and every item that will
+ * be skipped with its reason. `skip(item)` returns a reason string or null.
+ */
+export function planBulk(items, {skip = () => null} = {}) {
+  const change = [], skipped = [];
+  for (const item of items) { const reason = skip(item); if (reason) skipped.push({item, reason: String(reason)}); else change.push(item); }
+  return {selected: items.length, willChange: change.length, change, skipped};
+}
+export function previewText(plan, {labels = bulkLabels(en => en), noun = 'items', describe = item => String(item?.id ?? item)} = {}) {
+  const head = `${plan.selected} ${labels.selected}, ${plan.willChange} ${labels.willChange}`;
+  return plan.skipped.length ? `${head}. ${labels.skippedHeading}: ${plan.skipped.map(row => `${describe(row.item)} (${row.reason})`).join('; ')}` : `${head} (${noun}).`;
+}
+
+/**
+ * Runs one bulk action end to end with the contract's guarantees:
+ *  - destructive batches wait for `confirm(plan)` (the caller's two-key super confirmation) and change nothing if it
+ *    resolves false;
+ *  - progress is reported after every item and an AbortSignal cancels the rest, which are reported as skipped;
+ *  - a finished batch is recorded once in local history through `history.record({action, items, undo})`, or the result
+ *    says plainly that it cannot be undone.
+ */
+export async function runBulkAction({action, items, task, skip, destructive = false, confirm, history, undo, signal, onProgress = () => {}} = {}) {
+  const plan = planBulk(items, {skip});
+  if (destructive) {
+    if (typeof confirm !== 'function') throw Error('A destructive bulk action needs the super confirmation.');
+    if (!(await confirm(plan))) return {...plan, confirmed: false, done: [], failed: [], total: items.length};
+  }
+  let index = 0;
+  const result = await runBulk(plan.change, async item => { await task(item); }, {signal});
+  for (const _ of plan.change) onProgress({done: ++index, total: plan.change.length});
+  result.skipped.unshift(...plan.skipped); result.total = items.length;
+  let recorded = false;
+  if (result.done.length && history?.record) { try { await history.record({action, items: result.done, ...(undo ? {undo} : {})}); recorded = true; } catch { recorded = false; } }
+  return {...result, confirmed: true, selected: plan.selected, willChange: plan.willChange, undoable: recorded, ...(recorded ? {} : {undoReason: 'undoUnavailable'})};
+}
+
+/** Pattern rename: {n} is the 1-based position, {name} the old name without extension, {ext} its extension. */
+export function renameByPattern(name, pattern, index) {
+  if (typeof pattern !== 'string' || !pattern.trim() || /[\\/:*?"<>|\x00-\x1f]/.test(pattern.replace(/\{(n|name|ext)\}/g, ''))) throw Error('The pattern contains characters a file name cannot hold.');
+  const dot = name.lastIndexOf('.'), base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot + 1) : '';
+  return pattern.replaceAll('{n}', String(index + 1)).replaceAll('{name}', base).replaceAll('{ext}', ext);
+}
+
+/**
+ * Keyboard and pointer wiring for a list's rows. Rows carry `data-bulk-id`. Click toggles, Shift+click selects a range,
+ * Space toggles the focused row, Shift+ArrowUp/Down extend, Ctrl+A selects what is shown, Ctrl+I inverts and Escape
+ * clears. `refresh()` repaints the list and its bar.
+ */
+export function bindBulkRows(container, {selection, getShown, refresh = () => {}} = {}) {
+  if (!container || !selection || typeof getShown !== 'function') throw Error('Bulk rows need a container, a selection and the shown list.');
+  const idOf = node => node?.closest?.('[data-bulk-id]')?.getAttribute('data-bulk-id') ?? null;
+  const onClick = event => { const id = idOf(event.target); if (id === null) return; selection.click(getShown(), id, {shift: event.shiftKey === true}); refresh(); };
+  const onKey = event => {
+    const shown = getShown(), id = idOf(event.target), key = event.key, mod = event.ctrlKey || event.metaKey;
+    if (mod && (key === 'a' || key === 'A')) { selection.selectAll(shown); }
+    else if (mod && (key === 'i' || key === 'I')) { selection.invert(shown); }
+    else if (key === 'Escape' && selection.size) { selection.clear(); }
+    else if (key === ' ' && id !== null) { selection.toggle(id); }
+    else if (event.shiftKey && (key === 'ArrowDown' || key === 'ArrowUp') && id !== null) {
+      const next = shown[shown.indexOf(id) + (key === 'ArrowDown' ? 1 : -1)]; if (next === undefined) return;
+      selection.toggle(id, true); selection.range(shown, next);
+      container.querySelector?.(`[data-bulk-id="${String(next).replace(/"/g, '\\"')}"]`)?.focus?.();
+    } else return;
+    event.preventDefault?.(); refresh();
+  };
+  container.addEventListener('click', onClick); container.addEventListener('keydown', onKey);
+  return () => { container.removeEventListener('click', onClick); container.removeEventListener('keydown', onKey); };
 }

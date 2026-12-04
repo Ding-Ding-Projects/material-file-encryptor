@@ -46,6 +46,9 @@ import { icon, initializeIcons } from './icons.js';
 import { cantonese } from './i18n.js';
 import { mountSurfaceFoundation } from './features/shell/index.js';
 import { mountDockWorkspace } from './features/shell/dock-workspace.js';
+import { mountShellAssistance } from './features/shell/assistance.js';
+import { driverNotice, driverText, installBundledDriver } from './features/shell/driver-install.js';
+import { playInstallMoment } from './features/moments/install-moment.js';
 import { mountFileDetails } from './features/file-details/index.js';
 import { createTranslator } from '../shared/local-ux/language.js';
 import { DEFAULTS as LOCAL_DEFAULTS } from '../shared/local-ux/store.js';
@@ -146,11 +149,13 @@ const protectWatcher=createProtectWatcher({gate:protectGate,normalize:normalizeS
 protectWatcher.start();
 const unlockMotion=createUnlockChoreography({controller:motionController,getBadge:()=>document.getElementById('vault-badge'),getForm:()=>document.getElementById('vault-form')});
 let installTakeover=null;
-let driverInstall=null;
+let driverInstall=null,driverInstalling=false;
 // A WinFsp install started here is reported as finished once the driver is actually available.
 function reportDriverInstalled(){if(!driverInstall||state?.driver?.available!==true)return;const done=driverInstall;driverInstall=null;getInstallTakeover().success({what:'WinFsp driver',where:t('Windows driver service'),durationMs:sinceMs(done.startedAt)});}
 // Every render first checks whether a driver install started in this session has finished.
-render = (baseRender => function (...args) { if (state) reportDriverInstalled(); return baseRender.apply(this, args); })(render);
+render = (baseRender => function (...args) { if (state) { reportDriverInstalled(); maybeInstallMoment(); } return baseRender.apply(this, args); })(render);
+// The first start of a newly installed or updated version plays the installation moment once (see install-moment.js).
+function maybeInstallMoment(){if(installMomentDone||!startupReady||!state?.build?.version)return;installMomentDone=true;playInstallMoment({storage:localStorage,version:state.build.version,firstLaunch,takeover:getInstallTakeover(),notify:input=>foundation?.notify(input),calm:effectiveLocalSettings.school?.enabled===true||effectiveLocalSettings.attention?.lowStimulation===true,translate:source=>t(source)});}
 let cleanMess=null,quickAdd=null;
 const getInstallTakeover=()=>installTakeover??=createInstallationTakeover({doc:document,translate:(source,options)=>t(source,options),preference:takeoverPreference,notify:input=>foundation?.notify(input),playCue:kind=>foundation?.playCue?.(kind)});
 const sinceMs=started=>started>0?Math.max(0,Date.now()-started):undefined;
@@ -158,6 +163,7 @@ let chrome=null,unlockCard=null,driveList=null,boardWorkspace=null,boardPanels=n
 let settingsLayoutHandle=null;
 /** Opens Settings on its Updates category, the one place that checks for and installs updates. */
 function openUpdatesSettings(){if(!foundation)return false;foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});const shown=foundation.shell.activate('settings');settingsLayoutHandle?.select('updates');document.querySelector('.settings-category[data-category="updates"]')?.focus?.();return shown;}
+let shellAssistance=null,installMomentDone=false;const pageLabels=new Map([['drive',{en:'My drive',yue:'我嘅磁碟'}],['offline',{en:'Available offline',yue:'可離線使用'}],['history',{en:'History',yue:'歷史記錄'}],['recycle',{en:'Recycle Bin',yue:'資源回收筒'}],['settings',{en:'Settings',yue:'設定'}],['help',{en:'How it works',yue:'使用方法'}]]);
 let foundation=null,fileDetails=null,fileSearch=null,renderedFilesKey='',pagedFiles=null,fileNextCursor=null,filePageRevision=null,filePageRequest=0;
 const featureMounts=new Map(),featureRoots=new Map(),workspaceDisposers=[];
 const operationNotifications=new Map();
@@ -213,7 +219,7 @@ const translateWorkspace=createTranslator(()=>({...effectiveLocalSettings,...pre
 const mappedWholeLabel=createWholeLabelMapper({getVocabulary:()=>preferences.vocabulary,isActive:()=>wordingActive()});
 function t(source,options) { return mappedWholeLabel(source) ?? translateWorkspace(source,options); }
 /** Quits the whole application (not just the window). Ctrl+Q, the Help and Settings menus, the New tab menu and the command palette all use this. */
-function quitApplication() { return api.quit ? api.quit() : api.windowControl('close'); }
+async function quitApplication() { if (shellAssistance && !await shellAssistance.beforeQuit()) return false; return api.quit ? api.quit() : api.windowControl('close'); }
 // Private wording shows after authentication, or at once when no local profile was ever set up (see wording-gate.js).
 let profileExists;
 const wordingGateNow=()=>wordingGate({school:effectiveLocalSettings.school.enabled,authenticated:featureMounts.get('access')?.authenticated===true,profileExists,hasWording:preferences.vocabulary.replacements.length>0});
@@ -294,7 +300,7 @@ function applyPreferences() {
  if($('history-retention'))$('history-retention').label=t('Show history');$('history-retention')?.setAttribute('aria-label',t('Show history'));
  $('history-days')?.setAttribute('aria-label',t('Custom days'));
  clearFields.refresh();
- foundation?.setLanguage(preferences.language);shellInfoIcons?.setLanguage(preferences.language);fileSearch?.setAttribute('label',t('Search files'));fileSearch?.setLanguage(preferences.language);fileDetails?.setLanguage?.(preferences.language);renderedFilesKey='';
+ foundation?.setLanguage(preferences.language);shellAssistance?.setLanguage();shellInfoIcons?.setLanguage(preferences.language);fileSearch?.setAttribute('label',t('Search files'));fileSearch?.setLanguage(preferences.language);fileDetails?.setLanguage?.(preferences.language);renderedFilesKey='';
  for(const module of featureMounts.values()){module.setLanguage?.(preferences.language);module.refresh?.();}
  if (state) { render(); changeView(view); }
  if ($('vault-dialog').open) updateDialog();
@@ -462,9 +468,10 @@ function render() {
  const status = mountState(); setText('vault-badge',status); $('vault-badge').dataset.state = state.mounted ? 'mounted' : 'locked';
  $('locked-state').hidden = !state.locked; $('drive-content').hidden = state.locked; $('lock-button').hidden = state.locked;
  $('driver-notice').hidden = state.driver?.checking || state.driver?.available !== false;
- $('install-driver').hidden = !api.installDriver || state.driver?.available !== false || !/Windows/i.test(navigator.userAgent);
+ const driverInfo = driverNotice({driver: state.driver, windows: /Windows/i.test(navigator.userAgent), canInstall: Boolean(api.installDriver), installing: driverInstalling});
+ $('install-driver').hidden = !driverInfo.action;
  $('mount-button').hidden = state.locked || state.mounted;
- $('driver-error').textContent = state.driver?.error || 'Install WinFsp on Windows to mount this drive. Encrypted storage can still be configured.';
+ if (driverInfo.show) { const notice = $('driver-notice'), heading = notice.querySelector('strong'); if (heading) heading.textContent = driverText(driverInfo.title, preferences.language); $('driver-error').textContent = driverText(driverInfo.text, preferences.language); if (driverInfo.action) { const label = $('install-driver').querySelector('span:not([data-icon])'); if (label) label.textContent = driverText(driverInfo.action, preferences.language); } }
  $('storage-path').textContent = state.storageDir || ''; $('storage-path').title = state.storageDir || '';
  $('vault-storage-status').hidden = state.locked;
  const transfer = t(state.transport?.mode === 'privateGit' ? 'Private repository' : 'Synchronized folder');
@@ -909,10 +916,18 @@ window.addEventListener('mfe:open-cloud-backup',() => { if(!foundation)return; c
 listen('mount-button','click',() => run('Mounting drive…',() => api.mount({driveLetter:state.driveLetter || state.defaults?.driveLetter,...(normalizeDriveName(state.driveName) ? {driveName:normalizeDriveName(state.driveName)} : {})}),'Drive unlocked.'));
 listen('project-website-link','click',() => api.openExternal('https://ding-ding-projects.github.io/material-file-encryptor/'));
 listen('winfsp-link','click',() => api.openExternal('https://winfsp.dev/'));
+// The bundled WinFsp installs in place: the main process runs the hash-checked MSI and returns its exit code.
 listen('install-driver','click',() => run('Working…',async () => {
- const startedAt=Date.now();
- try{const result=await api.installDriver();driverInstall={startedAt};return result;}
- catch(error){driverInstall=null;getInstallTakeover().failure({title:'Installation failed',what:'WinFsp driver',command:'installDriver',reason:error?.message,output:[plainErrorMessage(error)],durationMs:sinceMs(startedAt),recovery:[{label:t('Retry'),run:()=>$('install-driver').click(),dismiss:true}]});throw error;}
+ const startedAt=Date.now();driverInstalling=true;render();
+ let result;
+ try{result=await installBundledDriver({run:()=>api.installDriver(),refresh:()=>refresh(),isAvailable:()=>state?.driver?.available===true});}
+ finally{driverInstalling=false;}
+ const language=preferences.language;
+ if(result.outcome==='installed'){driverInstall=null;getInstallTakeover().success({what:'WinFsp driver',where:t('Windows driver service'),durationMs:sinceMs(startedAt)});if(result.restart)foundation?.notify({title:driverText('WinFsp installed',language),message:driverText('WinFsp installed. Restart Windows to finish, then mount the drive.',language),level:'info'});}
+ else if(result.outcome==='started'){driverInstall={startedAt};foundation?.notify({title:driverText('Installing the bundled WinFsp driver',language),message:driverText('The WinFsp installer is open. Finish it there; the drive page updates by itself.',language),level:'info'});}
+ else if(result.outcome==='cancelled'){driverInstall=null;foundation?.notify({title:driverText('WinFsp is not installed yet',language),message:driverText('WinFsp installation cancelled. Nothing was changed.',language),level:'warning'});}
+ else{driverInstall=null;getInstallTakeover().failure({title:'Installation failed',what:'WinFsp driver',command:'installDriver',reason:result.reason,output:[String(result.reason||'')],durationMs:sinceMs(startedAt),recovery:[{label:t('Retry'),run:()=>$('install-driver').click(),dismiss:true}]});}
+ render();
 }));
 listen('explorer-button','click',() => run('Working…',() => api.openExplorer()));
 listen('import-button','click',importFiles); listen('empty-import-button','click',importFiles); listen('open-button','click',openSelected);
@@ -1246,7 +1261,7 @@ function attachEnhancedSearch(input,area) {
  search.addEventListener('search-change',update);const labelSource=input.dataset.labelSource;const offLanguage=labelSource?subscribeLanguage(()=>{search.setAttribute('label',t(labelSource));search.setLanguage(preferences.language);}):null;return()=>{generation++;offLanguage?.();restore();search.remove();input.hidden=false;};
 }
 function addFeatureRoot(id,label,labelYue) {
- const root=document.createElement('mfe-content-panel');root.id=`view-${id}`;root.className='view enhanced-feature-view';root.hidden=true;root.setAttribute('aria-label',label);document.querySelector('mfe-main-workspace').append(root);featureRoots.set(id,root);
+ const root=document.createElement('mfe-content-panel');root.id=`view-${id}`;root.className='view enhanced-feature-view';root.hidden=true;root.setAttribute('aria-label',label);document.querySelector('mfe-main-workspace').append(root);featureRoots.set(id,root);pageLabels.set(id,{en:label,yue:labelYue});
  foundation.model.registerCanonicalTab(id,label);foundation.registerViews([{id,label:{en:label,yue:labelYue},root}]);return root;
 }
 async function mountFeature(id,label,labelYue,loader,mount) {
@@ -1430,6 +1445,15 @@ function setupEnhancedWorkspace() {
   openHome:()=>foundation.shell.openHome()
  }});
  const openOnboarding=()=>{foundation.model.openTab({id:'onboarding',label:canonicalViewLabels.onboarding});foundation.shell.activate('onboarding');};
+ // Accessibility tools, Take a tour and the discard history (features/shell/assistance.js).
+ shellAssistance=mountShellAssistance({doc:document,storage:localStorage,getLanguage:()=>preferences.language,foundation,onboarding:onboardingSession,labels:()=>pageLabels,
+  textSize:{get:()=>shellPreferences.textScale,set:value=>setShellPreference('textScale',value)},
+  contrast:{get:()=>shellPreferences.highContrast,set:value=>setShellPreference('highContrast',value)},
+  motion:{get:()=>effectiveLocalSettings.motion,set:value=>{localSettings.update({motion:value},'accessibility motion changed');document.documentElement.dataset.motion=value;}},
+  confirm:(title,description,action)=>confirmAction(title,description,action),isLocked:()=>state?.locked!==false,
+  reducedMotion:()=>startupState().reducedMotion||effectiveLocalSettings.attention?.lowStimulation===true,
+  isBlocked:()=>busy||Boolean(document.querySelector('mfe-dialog[open],md-dialog[open],dialog[open]')),school:()=>effectiveLocalSettings.school.enabled===true});
+ workspaceDisposers.push(()=>{shellAssistance?.destroy();shellAssistance=null;});
  openSetupGuide=()=>{onboardingSession.open();openOnboarding();};
  const mounts=[
   mountFeature('onboarding','Setup guide','設定指南',()=>import('./features/onboarding/index.js'),(module,root)=>{const view=module.mountOnboarding(root,{session:onboardingSession,translate:source=>t(source),chooseFolder:kind=>api.chooseFolder(kind),getDefaults:()=>({cacheDir:state?.cacheDir||state?.defaults?.cacheDir||'',driveName:normalizeDriveName(state?.driveName)||normalizeDriveName(state?.defaults?.driveName)||''}),mountPairing:slot=>{let shown=null,gone=false;pairingModule.then(pairing=>{if(gone)return;shown=pairing.mountBrowserPairing(slot,{translate:source=>t(source),subscribeLanguage,request:async action=>{const value=await featureRequest('browser-pairing',action,{});if(action==='issue'&&value?.code)onboardingSession.notePairingCodeShown();return value;}});}).catch(()=>{});return {destroy(){gone=true;shown?.destroy();shown=null;}};}});return {render:view.render,setLanguage:()=>view.render(),destroy:()=>view.destroy()};}),
@@ -1462,7 +1486,7 @@ function setupEnhancedWorkspace() {
  decorateToolPages();
  foundation.registerCommands([...TOOLBOX_DESTINATIONS.map(d=>({id:`tool:${d.id}`,label:d.label,description:d.description,group:d.group,keywords:[...d.keywords],run:()=>{foundation.model.openTab({id:d.id,label:d.label.en});foundation.shell.activate(d.id);}})),{id:'onboarding:open',label:{en:'Open the setup guide',yue:'開啟設定指南'},run:()=>openSetupGuide()},{id:'split-storage:mirrors',label:{en:'Mirrors',yue:'鏡像備份'},description:{en:'Keep complete mirror copies of the encrypted storage folder.',yue:'保留加密儲存資料夾嘅完整鏡像副本。'},group:{en:'Storage',yue:'儲存'},keywords:['mirror','backup','copy','鏡像','備份'],run:()=>{foundation.model.openTab({id:'split-storage',label:canonicalViewLabels['split-storage']});foundation.shell.activate('split-storage');}},{id:'vault:force-lock',label:{en:'Force lock',yue:'強制鎖定'},run:async()=>{if(await superConfirm('desktop.force-lock'))return run('Locking drive…',()=>api.forceLock(forceLockOptions()));}},{id:'application:quit',label:{en:'Quit application',yue:'結束程式'},shortcut:'Control+q',run:()=>quitApplication()}]);
  // First launch opens the setup guide once every feature has mounted. Skipping or finishing it keeps it from opening again.
- Promise.allSettled(mounts).then(()=>{if(onboardingSession.shouldAutoOpen&&!effectiveLocalSettings.school.enabled&&!startupInteracted){onboardingSession.open();openOnboarding();}});
+ Promise.allSettled(mounts).then(()=>{if(onboardingSession.shouldAutoOpen&&!effectiveLocalSettings.school.enabled&&!startupInteracted){onboardingSession.open();openOnboarding();}shellAssistance?.refreshCommands();shellAssistance?.offer();});
  const paletteShortcut=event=>{if((event.ctrlKey||event.metaKey)&&event.shiftKey&&event.key.toLowerCase()==='f')refreshPaletteInventory();};document.addEventListener('keydown',paletteShortcut,true);workspaceDisposers.push(()=>document.removeEventListener('keydown',paletteShortcut,true));
  onPageDiscard(window,()=>{timingLifetime.abort();rendererTiming.dispose();narrationEvents.destroy();startupPresentation.destroy();privateWordingView.destroy();settingsIntegrity.destroy();fileDetails?.destroy();foundation?.destroy();for(const module of featureMounts.values())module.destroy?.();for(const dispose of workspaceDisposers)dispose();});
 }

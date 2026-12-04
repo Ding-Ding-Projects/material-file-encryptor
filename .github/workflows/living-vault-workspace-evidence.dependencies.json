@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "workflow": ".github/workflows/living-vault-workspace-evidence.yml",
+  "jobs": {
+    "workspace-proof": {
+      "tools": [
+        "Windows PowerShell 5.1",
+        "cmd.exe",
+        "Git",
+        "Node.js",
+        "npm",
+        "pinned .NET SDK"
+      ],
+      "versions": "windows-2022 hosted image; build.bat /s installs the pinned Node.js, npm packages and .NET SDK from dependencies.json; the capture script runs under the bootstrapped Node.js",
+      "bootstrapMarkers": [
+        "run: build.bat /s",
+        ". ./scripts/bootstrap.ps1",
+        "node scripts/capture-workspace-panes.mjs"
+      ],
+      "route": "Build the exact public commit with build.bat /s, bootstrap the pinned toolchain, capture the packaged workspace panes and upload the raw captures with their source receipt. No release, tests or lint."
+    }
+  }
+}

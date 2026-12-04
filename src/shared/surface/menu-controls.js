@@ -4,6 +4,9 @@ import {element,localized} from './registry.js';
 //   {type:'switch', get():boolean, set(boolean)}
 //   {type:'choice', options:[{value,label,icon?}], get():value, set(value)}
 //   {type:'slider', min, max, step, get():number, set(number), format?(number):string}
+//   {type:'stepper', min, max, step, get():number, set(number), format?(number):string}
+//   {type:'color', get():string, set(string), options?:[{value,label}], open?():void}  (swatch; Left and Right step
+//     through the preset colours, Enter or a click opens the full picker through `open`)
 // `set` is the owning surface's own writer, so the menu changes, persists and announces the value exactly as that surface
 // does. The menu stays open so several values can be adjusted in one visit. A control that cannot change for this target
 // carries `disabledReason` and is shown disabled with that reason, never hidden.
@@ -23,6 +26,8 @@ export const QUICK_CONTROL_STYLE=
  +'.segmented button[aria-checked=true]{border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}.segmented button svg{width:18px;height:18px;fill:currentColor}'
  +'.segmented button .tick{display:inline-flex;width:0;overflow:hidden;transition:width var(--motion-control-duration,180ms) var(--motion-spring,cubic-bezier(.34,1.3,.64,1))}.segmented button[aria-checked=true] .tick{width:18px}'
  +'.quick-slider{flex:0 1 150px;min-width:110px;--md-slider-handle-width:16px;--md-slider-handle-height:16px}.quick-value{flex:none;min-width:44px;text-align:end;font:500 12px/16px var(--mfe-font,system-ui);font-variant-numeric:tabular-nums;color:var(--md-sys-color-on-surface-variant)}'
+ +'.stepper{display:inline-flex;align-items:center;gap:2px;flex:none}.stepper button{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:var(--shape-corner-full,999px);color:var(--md-sys-color-on-surface-variant);cursor:pointer}.stepper button:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}.stepper button:focus-visible{outline:3px solid var(--md-sys-color-secondary);outline-offset:1px}.stepper button svg{width:18px;height:18px;fill:currentColor}'
+ +'.swatch{flex:none;width:28px;height:28px;border-radius:var(--shape-corner-medium,12px);border:1px solid var(--md-sys-color-outline);box-shadow:inset 0 0 0 2px var(--md-sys-color-surface-container,#fff)}.quick-row.color{cursor:pointer}'
  +'@keyframes quick-flash{from{background:color-mix(in srgb,var(--md-sys-color-primary) 18%,transparent)}to{background:transparent}}.quick-row.changed{animation:quick-flash 420ms var(--motion-emphasized-decelerate,cubic-bezier(.05,.7,.1,1))}'
  +':host-context(html[data-motion=off]) :is(.segmented button,.segmented button .tick),:host-context(html[data-motion=reduced]) :is(.segmented button,.segmented button .tick),:host-context(html[data-low-stimulation=true]) :is(.segmented button,.segmented button .tick){transition:none;transform:none}'
  +'@media (prefers-reduced-motion:reduce){.quick-row,.segmented button,.segmented button .tick{transition:none}.segmented button:active{transform:none}.quick-row.changed{animation:none}}';
@@ -30,9 +35,9 @@ export const QUICK_CONTROL_STYLE=
 const text=(value,language)=>typeof value==='string'?value:localized(value,language);
 
 /** Builds one live control row, or returns null when the control description is not usable. */
-export function renderQuickControl(item,{label,language='en',icon,onError=()=>{},admitted=()=>true,alive=()=>true}={}){
+export function renderQuickControl(item,{label,shortcut,language='en',icon,onError=()=>{},admitted=()=>true,alive=()=>true}={}){
  const control=item?.control;if(!control||typeof control.get!=='function'||typeof control.set!=='function')return null;
- const kind=control.type;if(!['switch','choice','slider'].includes(kind))return null;
+ const kind=control.type;if(!['switch','choice','slider','stepper','color'].includes(kind))return null;
  const disabled=Boolean(item.disabled||control.disabledReason);
  const row=element('div',{class:`quick-row ${kind}`,tabindex:'-1','aria-disabled':String(disabled)});
  if(item.icon&&icon){const glyph=icon(item.icon);glyph.setAttribute('class','item-icon');row.append(glyph);}
@@ -40,7 +45,9 @@ export function renderQuickControl(item,{label,language='en',icon,onError=()=>{}
  const sub=control.disabledReason?text(control.disabledReason,language):item.description?text(item.description,language):'';
  if(sub){words.append(element('span',{class:'quick-sub',text:sub}));row.setAttribute('aria-description',sub);}
  row.append(words);
- if(item.shortcut){row.setAttribute('aria-keyshortcuts',item.shortcut);row.append(element('span',{class:'shortcut','aria-hidden':'true',text:item.shortcut}));}
+ // The shortcut comes from the shortcut registry through the menu; a bare written one is shown only as a fallback.
+ const keys=shortcut===undefined?(item.shortcut?{label:String(item.shortcut),aria:String(item.shortcut)}:null):shortcut;
+ if(keys){row.setAttribute('aria-keyshortcuts',keys.aria);row.append(element('span',{class:'shortcut','aria-hidden':'true',text:keys.label}));}
  let busy=false;
  const read=()=>{try{return control.get();}catch{return undefined;}};
  const commit=async value=>{if(disabled||busy||!alive()||!admitted())return;busy=true;try{await control.set(value);row.classList.remove('changed');void row.offsetWidth;row.classList.add('changed');}catch(error){onError(error);}finally{busy=false;if(alive())paint();}};
@@ -71,6 +78,25 @@ export function renderQuickControl(item,{label,language='en',icon,onError=()=>{}
   slider.addEventListener('change',event=>{event.stopPropagation();commit(Number(slider.value));});
   slider.addEventListener('click',event=>event.stopPropagation());
   row.quickStep=direction=>{const value=Number(read());commit(Math.min(max,Math.max(min,(Number.isFinite(value)?value:min)+direction*step)));};
+ }
+ if(kind==='stepper'){
+  const min=Number(control.min??0),max=Number(control.max??100),step=Number(control.step??1);
+  const format=value=>typeof control.format==='function'?String(control.format(value)):String(value);
+  row.setAttribute('role','spinbutton');row.setAttribute('aria-label',label);row.setAttribute('aria-valuemin',String(min));row.setAttribute('aria-valuemax',String(max));
+  const box=element('div',{class:'stepper'});const output=element('span',{class:'quick-value','aria-hidden':'true'});
+  const press=(name,direction,words)=>{const button=element('button',{type:'button',tabindex:'-1','aria-hidden':'true',title:text(words,language)});const glyph=icon?icon(name):null;if(glyph)button.append(glyph);else button.textContent=direction>0?'+':'−';button.disabled=disabled;button.addEventListener('click',event=>{event.stopPropagation();row.quickStep(direction);});return button;};
+  box.append(press('remove',-1,{en:'Decrease',yue:'減少'}),output,press('add',1,{en:'Increase',yue:'增加'}));row.append(box);
+  paint=()=>{const value=Number(read());if(!Number.isFinite(value))return;output.textContent=format(value);row.setAttribute('aria-valuenow',String(value));row.setAttribute('aria-valuetext',format(value));};
+  row.quickStep=direction=>{const value=Number(read());commit(Math.min(max,Math.max(min,(Number.isFinite(value)?value:min)+direction*step)));};
+ }
+ if(kind==='color'){
+  const presets=(control.options||[]).filter(option=>option&&typeof option.value==='string');
+  row.setAttribute('role','menuitem');row.setAttribute('aria-haspopup','dialog');
+  const swatch=element('span',{class:'swatch','aria-hidden':'true'});row.append(swatch);
+  paint=()=>{const value=String(read()??'');swatch.style.background=value||'transparent';const preset=presets.find(option=>option.value.toLowerCase()===value.toLowerCase());row.setAttribute('aria-label',`${label}, ${preset?text(preset.label??preset.value,language):value||text({en:'no colour',yue:'冇顏色'},language)}`);};
+  const openPicker=()=>{if(disabled||!alive()||!admitted())return;try{control.open?.();}catch(error){onError(error);}};
+  row.quickStep=direction=>{if(!presets.length){if(direction>0)openPicker();return;}const at=presets.findIndex(option=>option.value.toLowerCase()===String(read()??'').toLowerCase());commit(presets[(Math.max(at,0)+direction+presets.length)%presets.length].value);};
+  row.quickOpen=openPicker;row.addEventListener('click',event=>{event.stopPropagation();openPicker();});
  }
  paint();return row;
 }

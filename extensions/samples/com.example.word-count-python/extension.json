@@ -1,0 +1,13 @@
+{
+  "manifestVersion": 1,
+  "id": "com.example.word-count-python",
+  "name": "Word count",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "Counts the words, lines and characters in a text file.",
+  "runtime": "python",
+  "entry": "main.py",
+  "hooks": ["file.action"],
+  "actions": [{"id": "count", "hook": "file.action", "title": "Count words", "fileKinds": [".txt", ".md"]}],
+  "permissions": ["file.path"]
+}

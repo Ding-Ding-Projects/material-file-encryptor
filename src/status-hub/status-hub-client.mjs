@@ -473,6 +473,7 @@ export class StatusHubClient {
   #options; #state; #sessionKey; #created = false; #terminal = false; #closed = false;
   #cursor = 0; #questionIds = new Set(); #bucket; #lastSentJson = ''; #lastSentAt = 0; #sending = null; #pollPromise = null; #finishPromise = null;
   #heartbeatTimer = null; #degradedUntil = 0; #exitHook = null; #finishController = null;
+  #accepted = null; #inboxReadAt = '';
   lastError = ''; lastSuccessAt = ''; degradedSince = ''; warnings = [];
 
   constructor(options) {
@@ -542,6 +543,17 @@ export class StatusHubClient {
   }
 
   get degraded() { return this.#degradedUntil === Infinity || this.#options.nowMs() < this.#degradedUntil; }
+
+  /**
+   * What the Hub has accepted from this client, as evidence: the last session body the Hub answered with success, the
+   * time and HTTP status of that answer, and when the reply inbox was last read. Worktree paths are reduced to a count.
+   * Nothing here is intent: a field that was never accepted is absent.
+   */
+  accepted() {
+    if (!this.#accepted) return { accepted: false, inboxReadAt: this.#inboxReadAt || '' };
+    const { worktrees, ...session } = this.#accepted.session;
+    return { accepted: true, at: this.#accepted.at, httpStatus: this.#accepted.httpStatus, inboxReadAt: this.#inboxReadAt || '', session: { ...structuredClone(session), worktreeCount: Array.isArray(worktrees) ? worktrees.length : 0 } };
+  }
 
   status() {
     return {
@@ -691,7 +703,7 @@ export class StatusHubClient {
       this.#sending = sending;
       const result = await sending;
       if (this.#sending === sending) this.#sending = null;
-      if (result.ok) { this.#created = true; this.#lastSentJson = desired; this.#lastSentAt = this.#options.nowMs(); }
+      if (result.ok) { this.#created = true; this.#lastSentJson = desired; this.#lastSentAt = this.#options.nowMs(); this.#accepted = { at: new Date(this.#lastSentAt).toISOString(), httpStatus: Number(result.status) || 0, session: JSON.parse(desired) }; }
       return result;
     } catch (error) {
       return fail(error?.code || 'CLIENT', error?.message || 'The client could not update the session.');
@@ -755,6 +767,7 @@ export class StatusHubClient {
           this.#recover();
           const replies = Array.isArray(result.data?.replies) ? result.data.replies : [];
           if (Number.isSafeInteger(result.data?.latest)) this.#cursor = Math.max(this.#cursor, result.data.latest);
+          this.#inboxReadAt = new Date(this.#options.nowMs()).toISOString();
           return ok({ replies, latest: this.#cursor });
         }
         if (result.status === 409 && result.oldestSequence > 0) { this.#cursor = Math.max(0, result.oldestSequence - 1); continue; }

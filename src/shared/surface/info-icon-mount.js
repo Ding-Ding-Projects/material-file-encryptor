@@ -14,21 +14,25 @@ import {assertPracticeCoverage} from './guidance-playground.js';
  * The result reports what was mounted, what has no target on this page and
  * what failed, so a missing target is visible instead of silently skipped.
  */
-export function mountInfoIcons(root, {inventory, t = value => value, query = (scope, selector) => scope.querySelector(selector), registerHelp, registerCommands, openHelp, onOpen, onClose, pair = false, presentation = 'icon'} = {}) {
+export function mountInfoIcons(root, {inventory, t = value => value, query = (scope, selector) => scope.querySelector(selector), queryAll = null, registerHelp, registerCommands, openHelp, onOpen, onClose, pair = false, presentation = 'icon'} = {}) {
   const hint = presentation === 'hint';
   if (!inventory?.descriptors) throw Error('An information icon inventory is required.');
   const mounted = [], missing = [], errors = [], modules = [], wrappers = [];
   for (const descriptor of inventory.descriptors) {
-    const target = query(root, descriptor.selector);
-    if (!target) { missing.push(descriptor.id); continue; }
-    const existing = hint ? hintAnchor(target).nextElementSibling : target.previousElementSibling;
-    if (existing?.dataset?.guidanceId === descriptor.id) { mounted.push(descriptor.id); continue; }
-    try {
-      if (pair && !hint && !descriptor.noPair) { const wrapper = pairWithTarget(target, pair); if (wrapper) wrappers.push({wrapper, target}); }
-      const module = mountControlGuidance(target, {descriptor, t, registerHelp, registerCommands, openHelp, onOpen, onClose, presentation});
-      module.host.setAttribute?.('data-info-icon', descriptor.surface);
-      modules.push(module); mounted.push(descriptor.id);
-    } catch (error) { errors.push({id: descriptor.id, message: String(error?.message || error)}); }
+    // A repeated control (one per list row) gets an icon on every copy; only the first copy registers the palette
+    // commands, so the palette lists the explanation once.
+    const targets = descriptor.repeat && typeof queryAll === 'function' ? [...queryAll(root, descriptor)] : [query(root, descriptor.selector)].filter(Boolean);
+    if (!targets.length) { missing.push(descriptor.id); continue; }
+    targets.forEach((target, index) => {
+      const existing = hint ? hintAnchor(target).nextElementSibling : target.previousElementSibling;
+      if (existing?.dataset?.guidanceId === descriptor.id) { if (index === 0) mounted.push(descriptor.id); return; }
+      try {
+        if (pair && !hint && !descriptor.noPair) { const wrapper = pairWithTarget(target, pair); if (wrapper) wrappers.push({wrapper, target}); }
+        const module = mountControlGuidance(target, {descriptor, t, registerHelp: index === 0 ? registerHelp : undefined, registerCommands: index === 0 ? registerCommands : undefined, openHelp, onOpen, onClose, presentation});
+        module.host.setAttribute?.('data-info-icon', descriptor.surface);
+        modules.push(module); if (index === 0) mounted.push(descriptor.id);
+      } catch (error) { errors.push({id: descriptor.id, message: String(error?.message || error)}); }
+    });
   }
   return {
     mounted, missing, errors, modules,

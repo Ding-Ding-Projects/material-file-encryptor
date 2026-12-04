@@ -143,7 +143,19 @@
         "drawesome-drawing",
         "animation-editor",
         "paired-hosted-forms",
-        "three-delivery-forms"
+        "three-delivery-forms",
+        "clean-mess-reminder",
+        "data-folder-choice",
+        "site-pdf-edition",
+        "vm-manager",
+        "dockview-workspace",
+        "first-account-owner",
+        "install-on-path",
+        "interactive-setup",
+        "minecraft-whitelist-approval",
+        "rich-text-editor",
+        "settings-quick-add",
+        "update-coming-soon"
       ]
     }
   },
@@ -446,6 +458,402 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/batch-j/authenticator",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/authenticator",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/authenticator.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/authenticator.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/base64-tools",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/base64-tools",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/base64-tools.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/base64-tools.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/command-palette",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/command-palette",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/command-palette.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/command-palette.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/context-menus",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/context-menus",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/context-menus.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/context-menus.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/dim-sum",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/dim-sum",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/dim-sum.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/dim-sum.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/drawing-board",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/drawing-board",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/drawing-board.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/drawing-board.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/extension-support",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/extension-support",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/extension-support.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/extension-support.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/file-hosting-setup",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/file-hosting-setup",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/file-hosting-setup.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/file-hosting-setup.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/minecraft-whitelist",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/minecraft-whitelist",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/minecraft-whitelist.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/minecraft-whitelist.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/narration",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/narration",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/narration.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/narration.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/onboarding-wizard",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/onboarding-wizard",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/onboarding-wizard.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/onboarding-wizard.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/quicktype-studio",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/quicktype-studio",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/quicktype-studio.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/quicktype-studio.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/README",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/README",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/README.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/README.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/release-line-counts",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/release-line-counts",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/release-line-counts.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/release-line-counts.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/school-mode",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/school-mode",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/school-mode.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/school-mode.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/status-hub",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/status-hub",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/status-hub.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/status-hub.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/tabs",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/tabs",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/tabs.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/tabs.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/take-a-tour",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/take-a-tour",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/take-a-tour.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/take-a-tour.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/unlock-ladder",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/unlock-ladder",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/unlock-ladder.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/unlock-ladder.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/virtual-disks",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/virtual-disks",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/virtual-disks.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/virtual-disks.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/vm-manager",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/vm-manager",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/vm-manager.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/vm-manager.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/browser/action-sound-effects",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/browser/action-sound-effects",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/browser/action-sound-effects.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/browser/action-sound-effects.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/browser/external-editor",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -478,6 +886,24 @@
       "route": "src/renderer/index.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/browser/file-conversion.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/browser/live-charts",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/browser/live-charts",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/browser/live-charts.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/browser/live-charts.zh-HK",
       "template": "required-families",
       "proofs": {}
     },
@@ -680,6 +1106,42 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/desktop/install-on-path",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/desktop/install-on-path",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/desktop/install-on-path.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/desktop/install-on-path.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/desktop/installed-icons",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/desktop/installed-icons",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/desktop/installed-icons.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/desktop/installed-icons.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/desktop/owned-exit-handles",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -770,6 +1232,24 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/drive/encrypted-folder-images",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/drive/encrypted-folder-images",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/drive/multiple-vaults",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/drive/multiple-vaults",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/drive/README",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -842,6 +1322,24 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/interface/clean-mess-reminder",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/clean-mess-reminder",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/interface/clean-mess-reminder.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/clean-mess-reminder.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/interface/color-picker",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -860,6 +1358,24 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/interface/current-presentation-images",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/current-presentation-images",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/interface/current-presentation-images.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/current-presentation-images.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/interface/destructive-actions",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -874,6 +1390,24 @@
       "route": "src/renderer/index.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/interface/destructive-actions.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/interface/dramatic-moments",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/dramatic-moments",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/interface/dramatic-moments.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/dramatic-moments.zh-HK",
       "template": "required-families",
       "proofs": {}
     },
@@ -1184,6 +1718,24 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/interface/settings-quick-add",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/settings-quick-add",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/interface/settings-quick-add.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/settings-quick-add.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/interface/setup-guide",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -1360,6 +1912,24 @@
       "route": "src/renderer/index.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/interface/workbench-guidance.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/interface/workspace-panes",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/workspace-panes",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/interface/workspace-panes.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/workspace-panes.zh-HK",
       "template": "required-families",
       "proofs": {}
     },
@@ -1832,6 +2402,24 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/release/update-coming-soon",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/update-coming-soon",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/release/update-coming-soon.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/update-coming-soon.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/schedules/customization",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -1976,6 +2564,42 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/storage/automatic-backup",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/automatic-backup",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/automatic-backup.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/automatic-backup.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/docker-hub-drive",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/docker-hub-drive",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/docker-hub-drive.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/docker-hub-drive.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/storage/file-history-activity",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -1990,6 +2614,24 @@
       "route": "src/renderer/index.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/storage/file-history-activity.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/file-hosting",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/file-hosting",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/file-hosting.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/file-hosting.zh-HK",
       "template": "required-families",
       "proofs": {}
     },
@@ -2048,6 +2690,24 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/storage/part-reclaim",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/part-reclaim",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/part-reclaim.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/part-reclaim.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/storage/physical-packing",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -2066,6 +2726,24 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/storage/profile-and-save-folders",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/profile-and-save-folders",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/profile-and-save-folders.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/profile-and-save-folders.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/storage/README",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -2080,6 +2758,78 @@
       "route": "src/renderer/index.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/storage/README.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/registry-sync",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/registry-sync",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/registry-sync.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/registry-sync.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/share-via-docker-hub",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/share-via-docker-hub",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/share-via-docker-hub.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/share-via-docker-hub.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/split-storage",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/split-storage",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/split-storage-internals",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/split-storage-internals",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/split-storage-internals.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/split-storage-internals.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/storage/split-storage.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/split-storage.zh-HK",
       "template": "required-families",
       "proofs": {}
     },
@@ -2228,15 +2978,6 @@
       "proofs": {}
     },
     {
-      "id": "desktop:document:docs/features/workflows/browser-extension-local-models",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/workflows/browser-extension-local-models",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
       "id": "desktop:document:docs/features/workflows/browser-extension-evidence",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -2246,20 +2987,29 @@
       "proofs": {}
     },
     {
-      "id": "desktop:document:docs/features/workflows/browser-extension-local-models.zh-HK",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/workflows/browser-extension-local-models.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
       "id": "desktop:document:docs/features/workflows/browser-extension-evidence.zh-HK",
       "family": "desktop",
       "route": "src/renderer/index.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/workflows/browser-extension-evidence.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/workflows/browser-extension-local-models",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/workflows/browser-extension-local-models",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/workflows/browser-extension-local-models.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/workflows/browser-extension-local-models.zh-HK",
       "template": "required-families",
       "proofs": {}
     },
@@ -2354,6 +3104,15 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/screenshots-archive",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/screenshots-archive",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/site/articles/interface/local-tools-workspaces",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -2390,6 +3149,15 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/site/wiki/Browser-extension",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/site/wiki/Browser-extension",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/site/wiki/CLOSEOUT_PROMPT",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -2404,15 +3172,6 @@
       "route": "src/renderer/index.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/site/wiki/Home",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/site/wiki/Browser-extension",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/site/wiki/Browser-extension",
       "template": "required-families",
       "proofs": {}
     },
@@ -2561,6 +3320,15 @@
       "proofs": {}
     },
     {
+      "id": "desktop:view-dimsum",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/app.js",
+      "selector": "#view-dimsum",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:view-documentation",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -2656,6 +3424,15 @@
       "route": "src/renderer/index.html",
       "owner": "src/renderer/app.js",
       "selector": "#view-settings",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:view-shared",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/app.js",
+      "selector": "#view-shared",
       "template": "required-families",
       "proofs": {}
     },
@@ -3339,6 +4116,798 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/batch-j/authenticator.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--authenticator.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/authenticator.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--authenticator.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/authenticator.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--authenticator.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/authenticator.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--authenticator.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/base64-tools.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--base64-tools.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/base64-tools.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--base64-tools.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/base64-tools.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--base64-tools.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/base64-tools.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--base64-tools.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/command-palette.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--command-palette.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/command-palette.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--command-palette.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/command-palette.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--command-palette.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/command-palette.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--command-palette.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/context-menus.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--context-menus.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/context-menus.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--context-menus.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/context-menus.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--context-menus.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/context-menus.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--context-menus.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/dim-sum.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--dim-sum.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/dim-sum.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--dim-sum.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/dim-sum.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--dim-sum.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/dim-sum.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--dim-sum.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/drawing-board.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--drawing-board.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/drawing-board.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--drawing-board.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/drawing-board.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--drawing-board.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/drawing-board.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--drawing-board.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/extension-support.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--extension-support.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/extension-support.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--extension-support.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/extension-support.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--extension-support.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/extension-support.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--extension-support.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/file-hosting-setup.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--file-hosting-setup.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/file-hosting-setup.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--file-hosting-setup.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/file-hosting-setup.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--file-hosting-setup.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/file-hosting-setup.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--file-hosting-setup.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/minecraft-whitelist.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--minecraft-whitelist.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/minecraft-whitelist.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--minecraft-whitelist.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/minecraft-whitelist.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--minecraft-whitelist.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/minecraft-whitelist.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--minecraft-whitelist.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/narration.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--narration.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/narration.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--narration.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/narration.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--narration.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/narration.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--narration.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/onboarding-wizard.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--onboarding-wizard.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/onboarding-wizard.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--onboarding-wizard.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/onboarding-wizard.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--onboarding-wizard.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/onboarding-wizard.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--onboarding-wizard.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/quicktype-studio.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--quicktype-studio.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/quicktype-studio.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--quicktype-studio.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/quicktype-studio.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--quicktype-studio.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/quicktype-studio.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--quicktype-studio.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/README.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--README.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/README.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--README.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/README.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--README.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/README.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--README.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/release-line-counts.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--release-line-counts.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/release-line-counts.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--release-line-counts.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/release-line-counts.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--release-line-counts.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/release-line-counts.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--release-line-counts.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/school-mode.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--school-mode.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/school-mode.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--school-mode.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/school-mode.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--school-mode.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/school-mode.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--school-mode.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/status-hub.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--status-hub.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/status-hub.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--status-hub.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/status-hub.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--status-hub.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/status-hub.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--status-hub.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/tabs.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--tabs.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/tabs.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--tabs.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/tabs.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--tabs.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/tabs.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--tabs.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/take-a-tour.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--take-a-tour.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/take-a-tour.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--take-a-tour.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/take-a-tour.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--take-a-tour.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/take-a-tour.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--take-a-tour.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/unlock-ladder.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--unlock-ladder.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/unlock-ladder.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--unlock-ladder.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/unlock-ladder.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--unlock-ladder.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/unlock-ladder.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--unlock-ladder.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/virtual-disks.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--virtual-disks.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/virtual-disks.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--virtual-disks.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/virtual-disks.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--virtual-disks.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/virtual-disks.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--virtual-disks.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/vm-manager.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--vm-manager.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/vm-manager.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--vm-manager.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/vm-manager.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--vm-manager.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/vm-manager.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--vm-manager.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/browser/action-sound-effects.md",
+      "family": "site",
+      "route": "articles/docs--features--browser--action-sound-effects.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/browser/action-sound-effects.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--browser--action-sound-effects.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/browser/action-sound-effects.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--browser--action-sound-effects.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/browser/action-sound-effects.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--browser--action-sound-effects.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/browser/external-editor.md",
       "family": "site",
       "route": "articles/docs--features--browser--external-editor.html",
@@ -3405,6 +4974,42 @@
       "id": "site:article:docs/features/browser/file-conversion.zh-HK.md:preferences",
       "family": "site",
       "route": "articles/docs--features--browser--file-conversion.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/browser/live-charts.md",
+      "family": "site",
+      "route": "articles/docs--features--browser--live-charts.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/browser/live-charts.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--browser--live-charts.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/browser/live-charts.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--browser--live-charts.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/browser/live-charts.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--browser--live-charts.zh-HK.html",
       "owner": "docs/site/preferences.js",
       "selector": "#preferences-dialog",
       "template": "required-families",
@@ -3807,6 +5412,78 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/desktop/install-on-path.md",
+      "family": "site",
+      "route": "articles/docs--features--desktop--install-on-path.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/desktop/install-on-path.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--desktop--install-on-path.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/desktop/install-on-path.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--desktop--install-on-path.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/desktop/install-on-path.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--desktop--install-on-path.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/desktop/installed-icons.md",
+      "family": "site",
+      "route": "articles/docs--features--desktop--installed-icons.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/desktop/installed-icons.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--desktop--installed-icons.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/desktop/installed-icons.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--desktop--installed-icons.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/desktop/installed-icons.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--desktop--installed-icons.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/desktop/owned-exit-handles.md",
       "family": "site",
       "route": "articles/docs--features--desktop--owned-exit-handles.html",
@@ -3987,6 +5664,42 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/drive/encrypted-folder-images.md",
+      "family": "site",
+      "route": "articles/docs--features--drive--encrypted-folder-images.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/drive/encrypted-folder-images.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--drive--encrypted-folder-images.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/drive/multiple-vaults.md",
+      "family": "site",
+      "route": "articles/docs--features--drive--multiple-vaults.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/drive/multiple-vaults.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--drive--multiple-vaults.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/drive/README.md",
       "family": "site",
       "route": "articles/docs--features--drive--README.html",
@@ -4131,6 +5844,42 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/interface/clean-mess-reminder.md",
+      "family": "site",
+      "route": "articles/docs--features--interface--clean-mess-reminder.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/clean-mess-reminder.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--interface--clean-mess-reminder.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/clean-mess-reminder.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--interface--clean-mess-reminder.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/clean-mess-reminder.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--interface--clean-mess-reminder.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/interface/color-picker.md",
       "family": "site",
       "route": "articles/docs--features--interface--color-picker.html",
@@ -4167,6 +5916,42 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/interface/current-presentation-images.md",
+      "family": "site",
+      "route": "articles/docs--features--interface--current-presentation-images.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/current-presentation-images.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--interface--current-presentation-images.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/current-presentation-images.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--interface--current-presentation-images.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/current-presentation-images.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--interface--current-presentation-images.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/interface/destructive-actions.md",
       "family": "site",
       "route": "articles/docs--features--interface--destructive-actions.html",
@@ -4197,6 +5982,42 @@
       "id": "site:article:docs/features/interface/destructive-actions.zh-HK.md:preferences",
       "family": "site",
       "route": "articles/docs--features--interface--destructive-actions.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/dramatic-moments.md",
+      "family": "site",
+      "route": "articles/docs--features--interface--dramatic-moments.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/dramatic-moments.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--interface--dramatic-moments.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/dramatic-moments.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--interface--dramatic-moments.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/dramatic-moments.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--interface--dramatic-moments.zh-HK.html",
       "owner": "docs/site/preferences.js",
       "selector": "#preferences-dialog",
       "template": "required-families",
@@ -4815,6 +6636,42 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/interface/settings-quick-add.md",
+      "family": "site",
+      "route": "articles/docs--features--interface--settings-quick-add.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/settings-quick-add.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--interface--settings-quick-add.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/settings-quick-add.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--interface--settings-quick-add.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/settings-quick-add.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--interface--settings-quick-add.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/interface/setup-guide.md",
       "family": "site",
       "route": "articles/docs--features--interface--setup-guide.html",
@@ -5169,6 +7026,42 @@
       "id": "site:article:docs/features/interface/workbench-guidance.zh-HK.md:preferences",
       "family": "site",
       "route": "articles/docs--features--interface--workbench-guidance.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/workspace-panes.md",
+      "family": "site",
+      "route": "articles/docs--features--interface--workspace-panes.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/workspace-panes.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--interface--workspace-panes.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/workspace-panes.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--interface--workspace-panes.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/interface/workspace-panes.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--interface--workspace-panes.zh-HK.html",
       "owner": "docs/site/preferences.js",
       "selector": "#preferences-dialog",
       "template": "required-families",
@@ -6111,6 +8004,42 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/release/update-coming-soon.md",
+      "family": "site",
+      "route": "articles/docs--features--release--update-coming-soon.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/release/update-coming-soon.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--release--update-coming-soon.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/release/update-coming-soon.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--release--update-coming-soon.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/release/update-coming-soon.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--release--update-coming-soon.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/schedules/customization.md",
       "family": "site",
       "route": "articles/docs--features--schedules--customization.html",
@@ -6399,6 +8328,78 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/storage/automatic-backup.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--automatic-backup.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/automatic-backup.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--automatic-backup.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/automatic-backup.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--automatic-backup.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/automatic-backup.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--automatic-backup.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/docker-hub-drive.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--docker-hub-drive.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/docker-hub-drive.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--docker-hub-drive.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/docker-hub-drive.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--docker-hub-drive.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/docker-hub-drive.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--docker-hub-drive.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/storage/file-history-activity.md",
       "family": "site",
       "route": "articles/docs--features--storage--file-history-activity.html",
@@ -6429,6 +8430,42 @@
       "id": "site:article:docs/features/storage/file-history-activity.zh-HK.md:preferences",
       "family": "site",
       "route": "articles/docs--features--storage--file-history-activity.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/file-hosting.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--file-hosting.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/file-hosting.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--file-hosting.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/file-hosting.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--file-hosting.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/file-hosting.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--file-hosting.zh-HK.html",
       "owner": "docs/site/preferences.js",
       "selector": "#preferences-dialog",
       "template": "required-families",
@@ -6543,6 +8580,42 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/storage/part-reclaim.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--part-reclaim.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/part-reclaim.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--part-reclaim.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/part-reclaim.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--part-reclaim.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/part-reclaim.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--part-reclaim.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/storage/physical-packing.md",
       "family": "site",
       "route": "articles/docs--features--storage--physical-packing.html",
@@ -6579,6 +8652,42 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/storage/profile-and-save-folders.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--profile-and-save-folders.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/profile-and-save-folders.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--profile-and-save-folders.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/profile-and-save-folders.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--profile-and-save-folders.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/profile-and-save-folders.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--profile-and-save-folders.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/storage/README.md",
       "family": "site",
       "route": "articles/docs--features--storage--README.html",
@@ -6609,6 +8718,150 @@
       "id": "site:article:docs/features/storage/README.zh-HK.md:preferences",
       "family": "site",
       "route": "articles/docs--features--storage--README.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/registry-sync.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--registry-sync.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/registry-sync.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--registry-sync.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/registry-sync.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--registry-sync.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/registry-sync.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--registry-sync.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/share-via-docker-hub.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--share-via-docker-hub.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/share-via-docker-hub.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--share-via-docker-hub.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/share-via-docker-hub.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--share-via-docker-hub.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/share-via-docker-hub.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--share-via-docker-hub.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/split-storage-internals.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--split-storage-internals.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/split-storage-internals.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--split-storage-internals.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/split-storage-internals.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--split-storage-internals.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/split-storage-internals.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--split-storage-internals.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/split-storage.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--split-storage.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/split-storage.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--split-storage.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/split-storage.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--storage--split-storage.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/storage/split-storage.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--storage--split-storage.zh-HK.html",
       "owner": "docs/site/preferences.js",
       "selector": "#preferences-dialog",
       "template": "required-families",
@@ -6903,18 +9156,45 @@
       "proofs": {}
     },
     {
-      "id": "site:article:docs/features/workflows/browser-extension-local-models.md",
+      "id": "site:article:docs/features/workflows/browser-extension-evidence.md",
       "family": "site",
-      "route": "articles/docs--features--workflows--browser-extension-local-models.html",
+      "route": "articles/docs--features--workflows--browser-extension-evidence.html",
       "owner": "docs/site/publication.mjs",
       "selector": "",
       "template": "required-families",
       "proofs": {}
     },
     {
-      "id": "site:article:docs/features/workflows/browser-extension-evidence.md",
+      "id": "site:article:docs/features/workflows/browser-extension-evidence.md:preferences",
       "family": "site",
       "route": "articles/docs--features--workflows--browser-extension-evidence.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/workflows/browser-extension-evidence.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--workflows--browser-extension-evidence.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/workflows/browser-extension-evidence.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--workflows--browser-extension-evidence.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/workflows/browser-extension-local-models.md",
+      "family": "site",
+      "route": "articles/docs--features--workflows--browser-extension-local-models.html",
       "owner": "docs/site/publication.mjs",
       "selector": "",
       "template": "required-families",
@@ -6930,15 +9210,6 @@
       "proofs": {}
     },
     {
-      "id": "site:article:docs/features/workflows/browser-extension-evidence.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--workflows--browser-extension-evidence.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
       "id": "site:article:docs/features/workflows/browser-extension-local-models.zh-HK.md",
       "family": "site",
       "route": "articles/docs--features--workflows--browser-extension-local-models.zh-HK.html",
@@ -6948,27 +9219,9 @@
       "proofs": {}
     },
     {
-      "id": "site:article:docs/features/workflows/browser-extension-evidence.zh-HK.md",
-      "family": "site",
-      "route": "articles/docs--features--workflows--browser-extension-evidence.zh-HK.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
       "id": "site:article:docs/features/workflows/browser-extension-local-models.zh-HK.md:preferences",
       "family": "site",
       "route": "articles/docs--features--workflows--browser-extension-local-models.zh-HK.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/workflows/browser-extension-evidence.zh-HK.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--workflows--browser-extension-evidence.zh-HK.html",
       "owner": "docs/site/preferences.js",
       "selector": "#preferences-dialog",
       "template": "required-families",
@@ -7203,6 +9456,24 @@
       "id": "site:category:appearance:preferences",
       "family": "site",
       "route": "categories/appearance.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:category:batch-j",
+      "family": "site",
+      "route": "categories/batch-j.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:category:batch-j:preferences",
+      "family": "site",
+      "route": "categories/batch-j.html",
       "owner": "docs/site/preferences.js",
       "selector": "#preferences-dialog",
       "template": "required-families",
@@ -7606,6 +9877,24 @@
       }
     },
     {
+      "id": "site:wiki:Browser-extension.md",
+      "family": "site",
+      "route": "articles/wiki--Browser-extension.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:wiki:Browser-extension.md:preferences",
+      "family": "site",
+      "route": "articles/wiki--Browser-extension.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:wiki:CLOSEOUT_PROMPT.md",
       "family": "site",
       "route": "articles/wiki--CLOSEOUT_PROMPT.html",
@@ -7633,27 +9922,9 @@
       "proofs": {}
     },
     {
-      "id": "site:wiki:Browser-extension.md",
-      "family": "site",
-      "route": "articles/wiki--Browser-extension.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
       "id": "site:wiki:Home.md:preferences",
       "family": "site",
       "route": "articles/wiki--Home.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:wiki:Browser-extension.md:preferences",
-      "family": "site",
-      "route": "articles/wiki--Browser-extension.html",
       "owner": "docs/site/preferences.js",
       "selector": "#preferences-dialog",
       "template": "required-families",
@@ -8002,6 +10273,402 @@
       "proofs": {}
     },
     {
+      "id": "site:workspace:document:docs/features/batch-j/authenticator",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/authenticator",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/authenticator.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/authenticator.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/base64-tools",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/base64-tools",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/base64-tools.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/base64-tools.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/command-palette",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/command-palette",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/command-palette.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/command-palette.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/context-menus",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/context-menus",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/context-menus.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/context-menus.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/dim-sum",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/dim-sum",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/dim-sum.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/dim-sum.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/drawing-board",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/drawing-board",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/drawing-board.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/drawing-board.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/extension-support",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/extension-support",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/extension-support.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/extension-support.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/file-hosting-setup",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/file-hosting-setup",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/file-hosting-setup.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/file-hosting-setup.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/minecraft-whitelist",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/minecraft-whitelist",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/minecraft-whitelist.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/minecraft-whitelist.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/narration",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/narration",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/narration.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/narration.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/onboarding-wizard",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/onboarding-wizard",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/onboarding-wizard.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/onboarding-wizard.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/quicktype-studio",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/quicktype-studio",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/quicktype-studio.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/quicktype-studio.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/README",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/README",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/README.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/README.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/release-line-counts",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/release-line-counts",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/release-line-counts.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/release-line-counts.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/school-mode",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/school-mode",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/school-mode.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/school-mode.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/status-hub",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/status-hub",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/status-hub.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/status-hub.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/tabs",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/tabs",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/tabs.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/tabs.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/take-a-tour",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/take-a-tour",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/take-a-tour.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/take-a-tour.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/unlock-ladder",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/unlock-ladder",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/unlock-ladder.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/unlock-ladder.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/virtual-disks",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/virtual-disks",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/virtual-disks.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/virtual-disks.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/vm-manager",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/vm-manager",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/vm-manager.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/vm-manager.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/browser/action-sound-effects",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/browser/action-sound-effects",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/browser/action-sound-effects.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/browser/action-sound-effects.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:workspace:document:docs/features/browser/external-editor",
       "family": "site",
       "route": "workspace.html",
@@ -8034,6 +10701,24 @@
       "route": "workspace.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/browser/file-conversion.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/browser/live-charts",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/browser/live-charts",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/browser/live-charts.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/browser/live-charts.zh-HK",
       "template": "required-families",
       "proofs": {}
     },
@@ -8236,6 +10921,42 @@
       "proofs": {}
     },
     {
+      "id": "site:workspace:document:docs/features/desktop/install-on-path",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/desktop/install-on-path",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/desktop/install-on-path.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/desktop/install-on-path.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/desktop/installed-icons",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/desktop/installed-icons",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/desktop/installed-icons.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/desktop/installed-icons.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:workspace:document:docs/features/desktop/owned-exit-handles",
       "family": "site",
       "route": "workspace.html",
@@ -8326,6 +11047,24 @@
       "proofs": {}
     },
     {
+      "id": "site:workspace:document:docs/features/drive/encrypted-folder-images",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/drive/encrypted-folder-images",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/drive/multiple-vaults",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/drive/multiple-vaults",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:workspace:document:docs/features/drive/README",
       "family": "site",
       "route": "workspace.html",
@@ -8398,6 +11137,24 @@
       "proofs": {}
     },
     {
+      "id": "site:workspace:document:docs/features/interface/clean-mess-reminder",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/clean-mess-reminder",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/interface/clean-mess-reminder.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/clean-mess-reminder.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:workspace:document:docs/features/interface/color-picker",
       "family": "site",
       "route": "workspace.html",
@@ -8416,6 +11173,24 @@
       "proofs": {}
     },
     {
+      "id": "site:workspace:document:docs/features/interface/current-presentation-images",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/current-presentation-images",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/interface/current-presentation-images.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/current-presentation-images.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:workspace:document:docs/features/interface/destructive-actions",
       "family": "site",
       "route": "workspace.html",
@@ -8430,6 +11205,24 @@
       "route": "workspace.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/interface/destructive-actions.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/interface/dramatic-moments",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/dramatic-moments",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/interface/dramatic-moments.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/dramatic-moments.zh-HK",
       "template": "required-families",
       "proofs": {}
     },
@@ -8740,6 +11533,24 @@
       "proofs": {}
     },
     {
+      "id": "site:workspace:document:docs/features/interface/settings-quick-add",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/settings-quick-add",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/interface/settings-quick-add.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/settings-quick-add.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:workspace:document:docs/features/interface/setup-guide",
       "family": "site",
       "route": "workspace.html",
@@ -8916,6 +11727,24 @@
       "route": "workspace.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/interface/workbench-guidance.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/interface/workspace-panes",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/workspace-panes",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/interface/workspace-panes.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/interface/workspace-panes.zh-HK",
       "template": "required-families",
       "proofs": {}
     },
@@ -9388,6 +12217,24 @@
       "proofs": {}
     },
     {
+      "id": "site:workspace:document:docs/features/release/update-coming-soon",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/update-coming-soon",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/release/update-coming-soon.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/update-coming-soon.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:workspace:document:docs/features/schedules/customization",
       "family": "site",
       "route": "workspace.html",
@@ -9532,6 +12379,42 @@
       "proofs": {}
     },
     {
+      "id": "site:workspace:document:docs/features/storage/automatic-backup",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/automatic-backup",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/automatic-backup.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/automatic-backup.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/docker-hub-drive",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/docker-hub-drive",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/docker-hub-drive.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/docker-hub-drive.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:workspace:document:docs/features/storage/file-history-activity",
       "family": "site",
       "route": "workspace.html",
@@ -9546,6 +12429,24 @@
       "route": "workspace.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/storage/file-history-activity.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/file-hosting",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/file-hosting",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/file-hosting.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/file-hosting.zh-HK",
       "template": "required-families",
       "proofs": {}
     },
@@ -9604,6 +12505,24 @@
       "proofs": {}
     },
     {
+      "id": "site:workspace:document:docs/features/storage/part-reclaim",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/part-reclaim",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/part-reclaim.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/part-reclaim.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:workspace:document:docs/features/storage/physical-packing",
       "family": "site",
       "route": "workspace.html",
@@ -9622,6 +12541,24 @@
       "proofs": {}
     },
     {
+      "id": "site:workspace:document:docs/features/storage/profile-and-save-folders",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/profile-and-save-folders",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/profile-and-save-folders.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/profile-and-save-folders.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:workspace:document:docs/features/storage/README",
       "family": "site",
       "route": "workspace.html",
@@ -9636,6 +12573,78 @@
       "route": "workspace.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/storage/README.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/registry-sync",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/registry-sync",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/registry-sync.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/registry-sync.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/share-via-docker-hub",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/share-via-docker-hub",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/share-via-docker-hub.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/share-via-docker-hub.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/split-storage",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/split-storage",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/split-storage-internals",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/split-storage-internals",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/split-storage-internals.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/split-storage-internals.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/storage/split-storage.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/storage/split-storage.zh-HK",
       "template": "required-families",
       "proofs": {}
     },
@@ -9784,15 +12793,6 @@
       "proofs": {}
     },
     {
-      "id": "site:workspace:document:docs/features/workflows/browser-extension-local-models",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/workflows/browser-extension-local-models",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
       "id": "site:workspace:document:docs/features/workflows/browser-extension-evidence",
       "family": "site",
       "route": "workspace.html",
@@ -9802,20 +12802,29 @@
       "proofs": {}
     },
     {
-      "id": "site:workspace:document:docs/features/workflows/browser-extension-local-models.zh-HK",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/workflows/browser-extension-local-models.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
       "id": "site:workspace:document:docs/features/workflows/browser-extension-evidence.zh-HK",
       "family": "site",
       "route": "workspace.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/workflows/browser-extension-evidence.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/workflows/browser-extension-local-models",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/workflows/browser-extension-local-models",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/workflows/browser-extension-local-models.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/workflows/browser-extension-local-models.zh-HK",
       "template": "required-families",
       "proofs": {}
     },
@@ -9910,6 +12919,15 @@
       "proofs": {}
     },
     {
+      "id": "site:workspace:document:docs/screenshots-archive",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/screenshots-archive",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:workspace:document:docs/site/articles/interface/local-tools-workspaces",
       "family": "site",
       "route": "workspace.html",
@@ -9946,6 +12964,15 @@
       "proofs": {}
     },
     {
+      "id": "site:workspace:document:docs/site/wiki/Browser-extension",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/site/wiki/Browser-extension",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:workspace:document:docs/site/wiki/CLOSEOUT_PROMPT",
       "family": "site",
       "route": "workspace.html",
@@ -9960,15 +12987,6 @@
       "route": "workspace.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/site/wiki/Home",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/site/wiki/Browser-extension",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/site/wiki/Browser-extension",
       "template": "required-families",
       "proofs": {}
     },
@@ -10095,519 +13113,6 @@
       "route": "workspace.html",
       "owner": "docs/site/workspace.js",
       "selector": "view:status",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/desktop/installed-icons",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/desktop/installed-icons",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/desktop/installed-icons.zh-HK",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/desktop/installed-icons.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/drive/encrypted-folder-images",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/drive/encrypted-folder-images",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/drive/multiple-vaults",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/drive/multiple-vaults",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/interface/current-presentation-images",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/interface/current-presentation-images",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/interface/current-presentation-images.zh-HK",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/interface/current-presentation-images.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/storage/registry-sync",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/registry-sync",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/storage/docker-hub-drive",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/docker-hub-drive",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/storage/share-via-docker-hub",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/share-via-docker-hub",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/storage/split-storage",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/split-storage",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/storage/registry-sync.zh-HK",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/registry-sync.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/storage/docker-hub-drive.zh-HK",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/docker-hub-drive.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/storage/share-via-docker-hub.zh-HK",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/share-via-docker-hub.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:document:docs/features/storage/split-storage.zh-HK",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/split-storage.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/desktop/installed-icons.md",
-      "family": "site",
-      "route": "articles/docs--features--desktop--installed-icons.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/desktop/installed-icons.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--desktop--installed-icons.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/desktop/installed-icons.zh-HK.md",
-      "family": "site",
-      "route": "articles/docs--features--desktop--installed-icons.zh-HK.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/desktop/installed-icons.zh-HK.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--desktop--installed-icons.zh-HK.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/drive/encrypted-folder-images.md",
-      "family": "site",
-      "route": "articles/docs--features--drive--encrypted-folder-images.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/drive/encrypted-folder-images.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--drive--encrypted-folder-images.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/drive/multiple-vaults.md",
-      "family": "site",
-      "route": "articles/docs--features--drive--multiple-vaults.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/drive/multiple-vaults.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--drive--multiple-vaults.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/interface/current-presentation-images.md",
-      "family": "site",
-      "route": "articles/docs--features--interface--current-presentation-images.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/interface/current-presentation-images.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--interface--current-presentation-images.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/interface/current-presentation-images.zh-HK.md",
-      "family": "site",
-      "route": "articles/docs--features--interface--current-presentation-images.zh-HK.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/interface/current-presentation-images.zh-HK.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--interface--current-presentation-images.zh-HK.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/registry-sync.md",
-      "family": "site",
-      "route": "articles/docs--features--storage--registry-sync.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/docker-hub-drive.md",
-      "family": "site",
-      "route": "articles/docs--features--storage--docker-hub-drive.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/share-via-docker-hub.md",
-      "family": "site",
-      "route": "articles/docs--features--storage--share-via-docker-hub.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/split-storage.md",
-      "family": "site",
-      "route": "articles/docs--features--storage--split-storage.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/registry-sync.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--storage--registry-sync.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/docker-hub-drive.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--storage--docker-hub-drive.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/share-via-docker-hub.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--storage--share-via-docker-hub.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/split-storage.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--storage--split-storage.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/registry-sync.zh-HK.md",
-      "family": "site",
-      "route": "articles/docs--features--storage--registry-sync.zh-HK.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/docker-hub-drive.zh-HK.md",
-      "family": "site",
-      "route": "articles/docs--features--storage--docker-hub-drive.zh-HK.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/share-via-docker-hub.zh-HK.md",
-      "family": "site",
-      "route": "articles/docs--features--storage--share-via-docker-hub.zh-HK.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/split-storage.zh-HK.md",
-      "family": "site",
-      "route": "articles/docs--features--storage--split-storage.zh-HK.html",
-      "owner": "docs/site/publication.mjs",
-      "selector": "",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/registry-sync.zh-HK.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--storage--registry-sync.zh-HK.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/docker-hub-drive.zh-HK.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--storage--docker-hub-drive.zh-HK.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/share-via-docker-hub.zh-HK.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--storage--share-via-docker-hub.zh-HK.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:article:docs/features/storage/split-storage.zh-HK.md:preferences",
-      "family": "site",
-      "route": "articles/docs--features--storage--split-storage.zh-HK.html",
-      "owner": "docs/site/preferences.js",
-      "selector": "#preferences-dialog",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/desktop/installed-icons",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/desktop/installed-icons",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/desktop/installed-icons.zh-HK",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/desktop/installed-icons.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/drive/encrypted-folder-images",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/drive/encrypted-folder-images",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/drive/multiple-vaults",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/drive/multiple-vaults",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/interface/current-presentation-images",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/interface/current-presentation-images",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/interface/current-presentation-images.zh-HK",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/interface/current-presentation-images.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/storage/registry-sync",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/registry-sync",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/storage/docker-hub-drive",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/docker-hub-drive",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/storage/share-via-docker-hub",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/share-via-docker-hub",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/storage/split-storage",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/split-storage",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/storage/registry-sync.zh-HK",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/registry-sync.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/storage/docker-hub-drive.zh-HK",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/docker-hub-drive.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/storage/share-via-docker-hub.zh-HK",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/share-via-docker-hub.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "site:workspace:document:docs/features/storage/split-storage.zh-HK",
-      "family": "site",
-      "route": "workspace.html",
-      "owner": "src/renderer/features/documentation/index.js",
-      "selector": "document:docs/features/storage/split-storage.zh-HK",
-      "template": "required-families",
-      "proofs": {}
-    },
-    {
-      "id": "desktop:view-dimsum",
-      "family": "desktop",
-      "route": "src/renderer/index.html",
-      "owner": "src/renderer/app.js",
-      "selector": "#view-dimsum",
       "template": "required-families",
       "proofs": {}
     }

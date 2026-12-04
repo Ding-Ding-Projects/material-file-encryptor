@@ -1,0 +1,19 @@
+{
+  "manifestVersion": 1,
+  "id": "com.materialfileencryptor.storage-copy",
+  "name": "Copy encrypted storage",
+  "nameYue": "複製加密儲存",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "Copies the encrypted storage folder (scrambled data only) into a new dated folder in a place you choose, such as a USB drive or a network share, and checks every file size.",
+  "descriptionYue": "將加密儲存資料夾（只係加密咗嘅資料）複製去你揀嘅地方入面一個新嘅日期資料夾，例如 USB 磁碟或者網絡共用資料夾，並逐個核對檔案大小。",
+  "author": "Material File Encryptor",
+  "runtime": "node",
+  "entry": "main.cjs",
+  "hooks": ["backup.target"],
+  "actions": [
+    {"id": "copy", "hook": "backup.target", "title": "Copy encrypted storage to a folder", "titleYue": "將加密儲存複製去資料夾"}
+  ],
+  "permissions": ["destination.path", "storage.encrypted-path"],
+  "timeoutMs": 60000
+}

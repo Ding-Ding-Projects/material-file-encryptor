@@ -1,0 +1,16 @@
+{
+  "manifestVersion": 1,
+  "id": "com.materialfileencryptor.unlock-summary",
+  "name": "Unlock summary",
+  "nameYue": "解鎖摘要",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "After a drive is unlocked, shows how many items are at its top level and how much free space it has.",
+  "descriptionYue": "解鎖磁碟之後，顯示最上層有幾多項目同仲有幾多可用空間。",
+  "author": "Material File Encryptor",
+  "runtime": "node",
+  "entry": "main.cjs",
+  "hooks": ["drive.unlocked"],
+  "permissions": ["drive.info", "drive.root", "notify"],
+  "timeoutMs": 10000
+}

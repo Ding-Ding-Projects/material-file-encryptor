@@ -250,3 +250,23 @@ export function runOperation(data) {
   if (!run) throw Error('Unknown operation');
   return run(data);
 }
+
+/**
+ * The engine this builder actually runs, as far as the host reveals it. The renderer reports the Chromium and
+ * Electron versions from its user agent (V8 ships inside that Chromium); Node reports V8 and Unicode directly.
+ * Unknown parts stay null rather than guessed.
+ */
+export function engineIdentity(env = globalThis) {
+  const agent = String(env?.navigator?.userAgent || '');
+  const versions = env?.process?.versions || {};
+  const flags = [...'dgimsuvy'].filter(flag => { try { new RegExp('', flag); return true; } catch { return false; } }).join('');
+  return Object.freeze({
+    binding: 'ecmascript-v8',
+    engine: 'ECMAScript RegExp (V8)',
+    v8: versions.v8 || null,
+    chromium: /Chrome\/([\d.]+)/.exec(agent)?.[1] || versions.chrome || null,
+    electron: /Electron\/([\d.]+)/.exec(agent)?.[1] || versions.electron || null,
+    unicode: versions.unicode || null,
+    flags
+  });
+}

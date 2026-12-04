@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "workflow": ".github/workflows/publication-language.yml",
+  "jobs": {
+    "publication-language": {
+      "tools": [
+        "Node.js",
+        "Git",
+        "POSIX shell (bash)"
+      ],
+      "versions": "Node.js 24.19.0 through the pinned setup-node action; ubuntu-24.04 hosted image Git and bash",
+      "bootstrapMarkers": [
+        "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "git init --bare"
+      ],
+      "route": "Validate the trusted policy pin, read the pinned scanner, fetch candidate objects into a bare repository without checking out source, then scan with the protected policy and print only a count summary."
+    }
+  }
+}

@@ -7,7 +7,7 @@ import { builderCss as boardBuilderCss } from './overlay-styles.js';
 export class SurfaceSearch extends SurfaceElement {
   constructor() { super(); this.query = ''; this.regex = false; this.flags = 'iu'; this.pending = new Map(); this.generation = 0; }
   connectedCallback() { this.render(); }
-  disconnectedCallback() { this.closeBuilder();this.generation++; for (const stop of this.pending.values()) stop(); this.pending.clear(); this.releaseRunner(); }
+  disconnectedCallback() { this.builderLayout?.destroy?.();this.builderLayout=null;this.builderLayoutFor=null;this.closeBuilder();this.generation++; for (const stop of this.pending.values()) stop(); this.pending.clear(); this.releaseRunner(); }
   setLanguage(language) { this.language=language; this.render(); }
   render() {
     this.closeBuilder();this.generation++;for(const stop of this.pending.values())stop();this.pending.clear();
@@ -30,8 +30,18 @@ export class SurfaceSearch extends SurfaceElement {
     this.workbench=mountWorkbenchTools(this,{enabled});
   }
   openBuilder(){
-    this.builder.hidden=false;this.toggle.setAttribute('aria-expanded','true');const rect=this.toggle.getBoundingClientRect();this.builder.style.left=Math.max(12,Math.min(rect.left,innerWidth-Math.min(1040,innerWidth-24)-12))+'px';this.builder.style.top=Math.min(rect.bottom+8,Math.max(12,innerHeight-260))+'px';this.builder.style.maxHeight=Math.max(120,innerHeight-parseFloat(this.builder.style.top)-12)+'px';this.builder.showPopover?.();this.builderController?.abort();this.builderController=new AbortController();const options={capture:true,signal:this.builderController.signal};this.ownerDocument.addEventListener('pointerdown',event=>{if(!event.composedPath().includes(this.builder)&&!event.composedPath().includes(this.toggle))this.closeBuilder();},options);this.ownerDocument.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();this.closeBuilder();this.toggle.focus();}},options);
+    this.builder.hidden=false;this.toggle.setAttribute('aria-expanded','true');const rect=this.toggle.getBoundingClientRect();this.builder.style.left=Math.max(12,Math.min(rect.left,innerWidth-Math.min(1040,innerWidth-24)-12))+'px';this.builder.style.top=Math.min(rect.bottom+8,Math.max(12,innerHeight-260))+'px';this.builder.style.maxHeight=Math.max(120,innerHeight-parseFloat(this.builder.style.top)-12)+'px';this.builder.showPopover?.();this.mountBuilderLayout();this.builderController?.abort();this.builderController=new AbortController();const options={capture:true,signal:this.builderController.signal};this.ownerDocument.addEventListener('pointerdown',event=>{if(!event.composedPath().includes(this.builder)&&!event.composedPath().includes(this.toggle))this.closeBuilder();},options);this.ownerDocument.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();this.closeBuilder();this.toggle.focus();}},options);
   }
+  /** The anchored builder resizes from its edges and corners and drags by its heading; size and position persist per
+   * search scope, with keyboard move, resize and reset in its context menu. */
+  mountBuilderLayout(){
+    const builder=this.builder;if(!builder||this.builderLayoutFor===builder)return;this.builderLayoutFor=builder;this.builderLayout?.destroy?.();this.builderLayout=null;
+    const scope=this.getAttribute?.('scope')||this.getAttribute?.('data-search-scope')||this.getAttribute?.('label')||'search';
+    let storage=null;try{storage=globalThis.localStorage;}catch{}
+    Promise.all([import('./panel-layout.js'),import('./overlay.js')]).then(([{mountPanelLayout},{registerContextActions}])=>{if(this.builder!==builder)return;this.builderLayout=mountPanelLayout(builder,{id:'regex-builder:'+scope,storage,language:this.language,header:builder.querySelector?.('h3')||null,registerContextActions});}).catch(()=>{});
+  }
+  /** Empties the query, keeping the regex mode and flags, and tells listeners. */
+  clear(){this.query='';if(this.input)this.input.value='';this.syncCounter();this.emitChange();}
   /** Shows the character counter only near the limit. */
   syncCounter(){if(!this.input)return;const near=String(this.input.value??'').length>=460;this.input.maxLength=near?512:-1;}
   closeBuilder(){this.builderController?.abort();this.builderController=null;if(this.builder){try{this.builder.hidePopover?.();}catch{}this.builder.hidden=true;}this.toggle?.setAttribute('aria-expanded','false');}

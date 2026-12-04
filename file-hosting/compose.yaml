@@ -1,11 +1,14 @@
 # File hosting for Material File Encryptor shares.
 #
-# The desktop app writes this file and hosting.env for you. To run it by hand:
-#   1. Create hosting.env next to this file with ADMIN_TOKEN=<at least 32 random characters>
-#      For your own Cloudflare tunnel, also create tunnel.env with TUNNEL_TOKEN=<token>.
-#   2. docker compose up -d                                 network only
-#      docker compose --profile quick-tunnel up -d          temporary trycloudflare.com address
-#      docker compose --profile named-tunnel up -d          your own Cloudflare tunnel
+# The desktop app writes this file and hosting.env for you. To set it up without the app, run one command in the
+# file-hosting folder of the source repository and answer its questions (Back and a review screen included):
+#   node setup.mjs
+# It writes .env, hosting.env and tunnel.env, generates the administrator token, keeps existing values on a re-run,
+# starts the containers and prints the address that answered its health check. `node setup.mjs --help` lists the
+# plain-prompt and no-question (--yes) forms. What it runs underneath:
+#   docker compose up -d                                 network only
+#   docker compose --profile quick-tunnel up -d          temporary trycloudflare.com address
+#   docker compose --profile named-tunnel up -d          your own Cloudflare tunnel
 #
 # Settings (environment or .env): INSTANCE, PORT, CACHE_MAX_GB, FILE_HOSTING_IMAGE.
 name: ${INSTANCE:-file-hosting}

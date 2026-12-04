@@ -1,0 +1,5 @@
+# Written by setup.mjs when the server is set up from this folder. They hold settings and secrets.
+.env
+hosting.env
+tunnel.env
+*.part

@@ -14,5 +14,7 @@
     "dockview.css": "f8d55092f8a8f8a73386f41f228bfe7f322ef0e7950bd43d47f1e723f089a411",
     "LICENCE.md": "1d56757fdc06c9b33c0f80821efe4f4b11960dd7fb6544232cff61752101f513"
   },
-  "normalization": "LF line endings"
+  "normalization": "LF line endings",
+  "pinCheckedAt": "2026-12-04",
+  "pinCheck": "The pinned commit equals the current head of the public material branch (git ls-remote). This public repository consumes only that public, MIT-licensed build."
 }

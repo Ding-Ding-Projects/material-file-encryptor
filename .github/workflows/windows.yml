@@ -18,7 +18,7 @@ jobs:
   select-runner:
     if: github.event.deleted != true
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     outputs:
       runner: ${{ steps.select.outputs.runner }}
       kind: ${{ steps.select.outputs.kind }}
@@ -26,6 +26,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          # Full history, so git blame can attribute every surviving line in the release line count.
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.19.0'
@@ -36,6 +38,15 @@ jobs:
           REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
           RUNNER_EVIDENCE_DIRECTORY: ${{ runner.temp }}/runner-selection
         run: node scripts/select-runner.mjs
+      - name: Count lines with git blame attribution
+        run: node scripts/count-lines.mjs --rev "$GITHUB_SHA" --json "$RUNNER_TEMP/line-counts/line-counts.json" --markdown "$RUNNER_TEMP/line-counts/line-counts.md"
+      - name: Preserve line counts for the release notes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: line-counts
+          path: ${{ runner.temp }}/line-counts/
+          if-no-files-found: error
+          retention-days: 14
       - name: Preserve runner selection evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -56,6 +67,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Receive line counts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: line-counts
+          path: release-output/line-counts
       - name: Verify publication source
         shell: powershell
         env:

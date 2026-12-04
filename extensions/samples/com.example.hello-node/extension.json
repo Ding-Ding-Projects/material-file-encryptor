@@ -1,0 +1,12 @@
+{
+  "manifestVersion": 1,
+  "id": "com.example.hello-node",
+  "name": "Hello from Node",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "Says hello when a drive is unlocked.",
+  "runtime": "node",
+  "entry": "main.cjs",
+  "hooks": ["drive.unlocked"],
+  "permissions": ["drive.info", "notify"]
+}

@@ -1,0 +1,34 @@
+/* Extensions manager: tonal cards on the Material 3 Expressive surfaces, state chips in colour roles, and motion that stops
+   under reduced motion, motion off and low stimulation. */
+.extensions-manager .ext-header{display:grid;gap:8px}
+.extensions-manager .ext-header h2{font:var(--md-sys-typescale-headline-small-font,500 24px/32px system-ui)}
+.extensions-manager .ext-toolbar{padding:8px;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-surface-container-low)}
+.extensions-manager .ext-list{display:grid;gap:12px}
+.extensions-manager .ext-card{display:grid;gap:10px;padding:16px 20px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container);outline:none;transition:background-color var(--motion-control-duration,180ms) var(--motion-emphasized,ease),box-shadow var(--motion-control-duration,180ms) var(--motion-emphasized,ease);animation:ext-enter var(--motion-medium,400ms) var(--motion-emphasized-decelerate,ease-out) both}
+.extensions-manager .ext-card:hover{background:var(--md-sys-color-surface-container-high)}
+.extensions-manager .ext-card:focus-visible{box-shadow:0 0 0 3px var(--md-sys-color-secondary)}
+.extensions-manager .ext-card[data-state=error]{background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container)}
+.extensions-manager .ext-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.extensions-manager .ext-head h3{font:var(--md-sys-typescale-title-medium-font,500 16px/24px system-ui);margin-inline-end:auto}
+.extensions-manager .ext-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);transition:background-color var(--motion-medium,400ms) var(--motion-emphasized,ease)}
+.extensions-manager .ext-chip[data-state=on]{background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
+.extensions-manager .ext-chip:is([data-state=needs-consent],[data-state=changed]){background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+.extensions-manager .ext-chip[data-state=error]{background:var(--md-sys-color-error);color:var(--md-sys-color-on-error)}
+.extensions-manager .ext-glyph svg{width:18px;height:18px;display:block}
+.extensions-manager .ext-meta{color:var(--md-sys-color-on-surface-variant);font-size:.875rem}
+.extensions-manager .ext-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0}
+.extensions-manager .ext-facts dt{color:var(--md-sys-color-on-surface-variant)}
+.extensions-manager .ext-facts dd{margin:0;overflow-wrap:anywhere}
+.extensions-manager .ext-error{color:inherit;font-weight:500}
+.extensions-manager .ext-runs summary{cursor:pointer;min-height:40px;display:flex;align-items:center;border-radius:var(--shape-corner-full,999px);padding-inline:12px;transition:background-color var(--motion-control-duration,180ms) var(--motion-emphasized,ease)}
+.extensions-manager .ext-runs summary:hover{background:var(--md-sys-color-surface-container-highest)}
+.extensions-manager .ext-runs[open] ol{animation:ext-enter var(--motion-medium,400ms) var(--motion-emphasized-decelerate,ease-out) both}
+.extensions-manager .ext-runs li.is-failure{color:var(--md-sys-color-error)}
+.extensions-manager .ext-caveat,.extensions-consent .ext-caveat{color:var(--md-sys-color-on-surface-variant);font-size:.875rem}
+.extensions-manager .ext-empty{padding:24px;text-align:center;color:var(--md-sys-color-on-surface-variant)}
+.extensions-consent .ext-permission-list{display:grid;gap:6px;padding-inline-start:20px}
+.extensions-consent .ext-permission-list .is-new{color:var(--md-sys-color-primary)}
+@container (max-width:560px){.extensions-manager .ext-facts{grid-template-columns:minmax(0,1fr)}}
+@keyframes ext-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.extensions-manager .ext-card,.extensions-manager .ext-chip,.extensions-manager .ext-runs summary,.extensions-manager .ext-runs[open] ol{transition:none;animation:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .extensions-manager :is(.ext-card,.ext-chip,.ext-runs summary,.ext-runs[open] ol){transition:none;animation:none}

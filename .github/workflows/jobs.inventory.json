@@ -49,6 +49,18 @@
       "job": "publish",
       "inventory": ".github/workflows/file-hosting-image.dependencies.json",
       "record": "jobs.publish"
+    },
+    {
+      "workflow": ".github/workflows/living-vault-workspace-evidence.yml",
+      "job": "workspace-proof",
+      "inventory": ".github/workflows/living-vault-workspace-evidence.dependencies.json",
+      "record": "jobs.workspace-proof"
+    },
+    {
+      "workflow": ".github/workflows/publication-language.yml",
+      "job": "publication-language",
+      "inventory": ".github/workflows/publication-language.dependencies.json",
+      "record": "jobs.publication-language"
     }
   ]
 }

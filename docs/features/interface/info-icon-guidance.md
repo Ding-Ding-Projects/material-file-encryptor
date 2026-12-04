@@ -22,13 +22,13 @@ An icon never reads the live value of its control, never copies private text suc
 
 The inventories below cover the static markup of each page and the controls that the page code creates at start-up. A coverage check reads each page as text and fails when a capable control has neither an explanation nor a stated reason.
 
-- Desktop app (`src/renderer/index.html`): 94 explanations (1 for groups of related controls), 9 stated exemptions.
+- Desktop app (`src/renderer/index.html`): 101 explanations (1 for groups of related controls), 9 stated exemptions.
 - Split storage page (`src/renderer/features/split-storage/panel.js`): 2 explanations (0 for groups of related controls), 0 stated exemptions.
 - Docker Hub drive dialog (`src/renderer/features/docker-hub-drive/dialog.js`): 4 explanations (0 for groups of related controls), 0 stated exemptions.
 - Share via Docker Hub dialog (`src/renderer/features/share/dialog.js`): 7 explanations (0 for groups of related controls), 0 stated exemptions.
 - Website (`docs/site/index.html`): 22 explanations (0 for groups of related controls), 7 stated exemptions.
 - Browser extension popup (`browser-extension/popup.html`): 15 explanations (1 for groups of related controls), 0 stated exemptions.
-- Browser extension workspace (`browser-extension/options.html`): 146 explanations (3 for groups of related controls), 3 stated exemptions.
+- Browser extension workspace (`browser-extension/options.html`): 148 explanations (3 for groups of related controls), 3 stated exemptions.
 
 ## Controls not yet covered
 
@@ -1037,6 +1037,76 @@ Source checks mount every icon on a document fixture and open it from the keyboa
 - Effects: The fields are checked first and the first problem is shown. A success closes the dialog.
 - Default: Not invoked
 - Example: Example for "Create, unlock or upgrade": the fields are checked first and the first problem is shown. A success closes the dialog.
+
+### desktop-offline-select-all
+
+**Select all shown pinned files** — `#offline-select-all`
+
+- Kind: button
+- Purpose: Tick every pinned offline file the list shows now. Files hidden by the search stay unticked.
+- Effects: Only the ticks change. The count beside the buttons says how many of the shown files are selected.
+- Default: Not invoked
+- Example: Example for "Select all shown pinned files": only the ticks change. The count beside the buttons says how many of the shown files are selected.
+
+### desktop-offline-invert
+
+**Invert pinned file selection** — `#offline-invert`
+
+- Kind: button
+- Purpose: Swap ticked and unticked among the pinned files the list shows now.
+- Effects: Shown files change state; hidden files keep none selected. Nothing is unpinned.
+- Default: Not invoked
+- Example: Example for "Invert pinned file selection": shown files change state; hidden files keep none selected. Nothing is unpinned.
+
+### desktop-offline-clear
+
+**Clear pinned file selection** — `#offline-clear`
+
+- Kind: button
+- Purpose: Untick every pinned file so nothing is selected.
+- Effects: The bulk buttons become unavailable until something is ticked again. No file changes.
+- Default: Not invoked
+- Example: Example for "Clear pinned file selection": the bulk buttons become unavailable until something is ticked again. No file changes.
+
+### desktop-offline-export
+
+**Export selected pinned files list** — `#offline-export`
+
+- Kind: button
+- Purpose: Save the list of ticked pinned files, with their names, sizes and pin state, as a file you choose.
+- Effects: Only the list is written. File contents stay encrypted in the drive and are not copied.
+- Default: Not invoked
+- Example: Example for "Export selected pinned files list": only the list is written. File contents stay encrypted in the drive and are not copied.
+
+### desktop-accessibility-button
+
+**Accessibility tools** — `#accessibility-button`
+
+- Kind: button
+- Purpose: Open the accessibility menu: text size, contrast, motion, focus and reading aids in one place.
+- Effects: Each change applies at once and is saved with your other settings. Closing the menu keeps them.
+- Default: Not invoked
+- Example: Example for "Accessibility tools": each change applies at once and is saved with your other settings. Closing the menu keeps them.
+
+### desktop-accessibility-button-setting
+
+**Show accessibility button** — `#accessibility-button-setting`
+
+- Kind: toggle
+- Purpose: Show or hide the accessibility button in the title bar.
+- Effects: Hiding it removes only the button. The same tools stay reachable from Settings and the command palette.
+- Default: Off
+- Example: Example for "Show accessibility button": hiding it removes only the button. The same tools stay reachable from Settings and the command palette.
+
+### desktop-open-accessibility-tools
+
+**Open accessibility tools** — `#open-accessibility-tools`
+
+- Kind: button
+- Purpose: Open the accessibility menu from Settings.
+- Effects: Nothing changes until you pick an option in the menu.
+- Default: Not invoked
+- Example: Example for "Open accessibility tools": nothing changes until you pick an option in the menu.
 
 ### desktop-confirm-action
 
@@ -2242,25 +2312,45 @@ Source checks mount every icon on a document fixture and open it from the keyboa
 - Default: Off
 - Example: Example for "Reduced stimulus: no motion or emoji decoration": animations stop and emoji decoration is hidden. Facts and labels are unchanged.
 
-### extension-options-attention-guided
+### extension-options-attention-time
 
-**Guided attention: highlight the open panel** — `#attention-guided`
+**Time awareness: show time in this session** — `#attention-time`
 
 - Kind: toggle
-- Purpose: Draw a clear outline around the section you are working in.
-- Effects: Only the open section is highlighted. Nothing else on the page changes.
+- Purpose: Show how long this workspace has been open and how long it has been idle.
+- Effects: A small clock line appears. It counts only while the page is open and is not stored.
 - Default: Off
-- Example: Example for "Guided attention: highlight the open panel": only the open section is highlighted. Nothing else on the page changes.
+- Example: Example for "Time awareness: show time in this session": a small clock line appears. It counts only while the page is open and is not stored.
+
+### extension-options-attention-one
+
+**One thing at a time: keep one panel in view** — `#attention-one`
+
+- Kind: toggle
+- Purpose: Keep only the section you are working in visible and fold the others away.
+- Effects: Other sections stay one click away in the rail. No data or setting in them changes.
+- Default: Off
+- Example: Example for "One thing at a time: keep one panel in view": other sections stay one click away in the rail. No data or setting in them changes.
+
+### extension-options-attention-momentum
+
+**Momentum: idle reminder** — `#attention-momentum`
+
+- Kind: toggle
+- Purpose: Offer a gentle reminder of your next step after a long pause.
+- Effects: One quiet reminder appears after the idle time; dismissing it never closes your work.
+- Default: Off
+- Example: Example for "Momentum: idle reminder": one quiet reminder appears after the idle time; dismissing it never closes your work.
 
 ### extension-options-attention-reset
 
 **Turn off attention modes** — `#attention-reset`
 
 - Kind: button
-- Purpose: Switch off Focus, Reduced stimulus and Guided attention together.
-- Effects: All three attention switches return to off in one step.
+- Purpose: Switch off every attention mode together.
+- Effects: All five attention switches return to off in one step.
 - Default: Not invoked
-- Example: Example for "Turn off attention modes": all three attention switches return to off in one step.
+- Example: Example for "Turn off attention modes": all five attention switches return to off in one step.
 
 ### extension-options-narration-voice
 

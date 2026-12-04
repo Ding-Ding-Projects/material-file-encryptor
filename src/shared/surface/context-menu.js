@@ -4,6 +4,9 @@ import './search.js';
 import {placeMenu,menuCorner} from './menu-placement.js';
 import {icon as menuIcon} from '../../renderer/icons.js';
 import {renderQuickControl,QUICK_CONTROL_STYLE} from './menu-controls.js';
+import {menuShortcut} from './menu-shortcuts.js';
+// The shortcut a row shows comes from the one shortcut registry, so the label cannot drift from the binding.
+export function rowShortcut(item,scope){return typeof menuShortcut==='function'?menuShortcut(item,{scope}):(item?.shortcut?{label:String(item.shortcut),aria:String(item.shortcut),source:'declared'}:null);}
 // Per-event action ownership is private metadata, not a mutable provider item field.
 const actionTargets=new WeakMap();
 export function bindContextActionTarget(item,target){const bound={...item};actionTargets.set(bound,target);return bound;}
@@ -21,6 +24,7 @@ const MENU_STYLE=':host{position:fixed;inset:0;margin:0;padding:0;border:0;backg
  +'.header-icon{flex:0 0 auto;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}'
  +'.header-icon svg{width:24px;height:24px}.item-icon{width:20px;height:20px;color:var(--md-sys-color-on-surface-variant)}.header-text{min-width:0}'
  +'.header-title{font-size:16px;line-height:24px;font-weight:600;color:var(--md-sys-color-on-surface);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.header-sub{font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant)}'
+ +'.filtered-keep{opacity:.62}.count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}'
  +'.divider{height:1px;margin:6px 16px;background:var(--md-sys-color-outline-variant)}'
  +'md-menu-item.danger{--md-menu-item-label-text-color:var(--md-sys-color-error);--md-menu-item-leading-icon-color:var(--md-sys-color-error);--md-menu-item-trailing-supporting-text-color:var(--md-sys-color-error);--md-menu-item-hover-state-layer-color:var(--md-sys-color-error)}md-menu-item.danger .item-icon,md-menu-item.danger .shortcut{color:var(--md-sys-color-error)}'
  +'.customize-toggle .item-icon{transition:transform var(--motion-control-duration,200ms) var(--motion-emphasized,cubic-bezier(.2,0,0,1))}.customize-toggle[aria-expanded=true] .item-icon{transform:rotate(180deg)}'
@@ -42,12 +46,12 @@ export class ContextMenu extends SurfaceElement {
     this.point=element('span',{class:'point','aria-hidden':'true'});this.menu=element('md-menu',{positioning:'fixed',quick:true,'aria-label':this.t('Context actions','操作選單')});
     this.menu.noNavigationWrap=false;this.menu.typeaheadActive=false;this.menu.stayOpenOnOutsideClick=true;this.menu.stayOpenOnFocusout=true;
     this.search=element('mfe-search',{label:this.t('Filter actions','篩選操作')});this.search.language=this.language;this.search.setAttribute('data-menu-search','');
-    this.itemsHost=this.menu;this.menu.append(this.search);this.shadowRoot.append(this.point,this.menu);
+    this.itemsHost=this.menu;this.count=element('div',{class:'count',role:'status','aria-live':'polite'});this.menu.append(this.search);this.shadowRoot.append(this.count);this.shadowRoot.append(this.point,this.menu);
     this.search.addEventListener('search-change',()=>this.renderItems());this.search.addEventListener('keydown',event=>event.stopPropagation());
     const ownedMenu=this.menu;this.menu.addEventListener('closed',()=>{if(this.hidden||this.menu!==ownedMenu||this.menu.open)return;this.close('dismiss');});
   }
-  open({items=[],anchor,event,target,language='en',align='start',header,label,onClose,onError}={}) {
-    this.close('replace',{restoreFocus:false});this.language=language;this.render();this.items=items.slice();this.header=header||null;this.target=target||anchor||event?.composedPath?.().find(node=>node instanceof Element);this.anchor=anchor||this.target;this.returnFocus=this.ownerDocument.activeElement;this.onClose=onClose;this.onError=onError;this.hidden=false;this.setAttribute('popover','manual');this.showPopover?.();const epoch=++this.epoch;
+  open({items=[],anchor,event,target,language='en',align='start',header,label,scope,onClose,onError}={}) {
+    this.close('replace',{restoreFocus:false});this.language=language;this.scope=scope;this.render();this.items=items.slice();this.header=header||null;this.target=target||anchor||event?.composedPath?.().find(node=>node instanceof Element);this.anchor=anchor||this.target;this.returnFocus=this.ownerDocument.activeElement;this.onClose=onClose;this.onError=onError;this.hidden=false;this.setAttribute('popover','manual');this.showPopover?.();const epoch=++this.epoch;
     if(label)this.menu.setAttribute('aria-label',localized(label,language));
     const rect=this.anchor?.getBoundingClientRect?.();const pointer=event&&event.type==='contextmenu'&&(event.clientX||event.clientY);
     const anchorRect=pointer?{left:event.clientX,right:event.clientX,top:event.clientY,bottom:event.clientY}:rect?{left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom}:{left:12,right:12,top:12,bottom:12};
@@ -69,15 +73,17 @@ export class ContextMenu extends SurfaceElement {
     if(wasOpen)this.onClose?.(reason);this.onClose=null;
   }
   /** Rows the arrow keys move between: plain items, switch rows and the choice and slider rows. */
-  navigableRows(){return [...this.itemsHost.querySelectorAll('md-menu-item,.quick-row')].filter(node=>!node.disabled&&!node.hidden&&node.getAttribute('aria-disabled')!=='true');}
+  navigableRows(){return [...this.itemsHost.querySelectorAll('md-menu-item,.quick-row')].filter(node=>!node.disabled&&!node.hidden&&node.getAttribute?.('aria-disabled')!=='true');}
   handleKey(event){
     if(this.hidden)return;
-    if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();this.close('escape');return;}
+    // Escape clears the filter first, then closes and returns focus to the opener.
+    if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();if(this.search?.query&&typeof this.search.clear==='function'){this.search.clear();this.search.input?.focus?.();return;}this.close('escape');return;}
     const path=event.composedPath();if(!path.includes(this))return;
     if(event.key==='Tab')return;
     const nodes=this.navigableRows();if(!nodes.length)return;
     const active=nodes.findIndex(node=>path.includes(node));const inSearch=path.includes(this.search),searching=inSearch&&path.includes(this.search.input);
     if(inSearch&&!searching)return;
+    if(searching&&event.key==='Enter'){const first=nodes[0];if(first){event.preventDefault();event.stopImmediatePropagation();if(first.classList?.contains('quick-row'))first.quickStep?.(1);else first.click?.();}return;}
     if(searching&&!['ArrowDown','ArrowUp'].includes(event.key))return;
     const row=active>=0?nodes[active]:null;
     // Choice and slider rows take Left and Right; the value changes at once and the menu stays open.
@@ -87,13 +93,16 @@ export class ContextMenu extends SurfaceElement {
     else if(event.key==='ArrowUp')index=active<0?nodes.length-1:(active-1+nodes.length)%nodes.length;
     else if(event.key==='Home')index=0;
     else if(event.key==='End')index=nodes.length-1;
-    else if((event.key==='Enter'||event.key===' ')&&row){event.preventDefault();event.stopImmediatePropagation();if(row.classList.contains('quick-row'))row.quickStep?.(1);else row.click();return;}
+    else if((event.key==='Enter'||event.key===' ')&&row){event.preventDefault();event.stopImmediatePropagation();if(row.classList.contains('quick-row')){if(event.key==='Enter'&&row.quickOpen)row.quickOpen();else row.quickStep?.(1);}else row.click();return;}
     else return;
     event.preventDefault();event.stopImmediatePropagation();nodes[index].focus();
   }
   buildHeader({icon:name,title,subtitle}={}){const box=element('div',{class:'header row-in',role:'presentation'});const badge=element('span',{class:'header-icon','aria-hidden':'true'});if(name&&typeof menuIcon==='function')badge.append(menuIcon(name,{filled:true}));const text=element('div',{class:'header-text'});text.append(element('div',{class:'header-title',text:String(title??'')}));if(subtitle)text.append(element('div',{class:'header-sub',text:String(subtitle)}));box.append(badge,text);return box;}
   async renderItems(){
-    const epoch=this.epoch,items=this.items||[];const list=await this.search.filter(items.map((item,index)=>({id:String(index),text:localized(item.label,this.language)})));if(!list||epoch!==this.epoch)return;
+    const epoch=this.epoch,items=this.items||[];const matched=await this.search.filter(items.map((item,index)=>({id:String(index),text:localized(item.label,this.language)})));if(!matched||epoch!==this.epoch)return;
+    // A destructive item whose shortcut stays live is never filtered into invisibility: it stays in place, dimmed.
+    const matchedIds=new Set(matched.map(row=>row.id));const kept=new Set();const list=this.search?.query?items.map((item,index)=>({id:String(index),text:localized(item.label,this.language)})).filter(row=>{if(matchedIds.has(row.id))return true;const item=items[Number(row.id)];if(item?.danger&&rowShortcut(item,this.scope)){kept.add(row.id);return true;}return false;}):matched;
+    if(this.count)this.count.textContent=this.search?.query?this.t(`${matched.length} matching actions`,`${matched.length} 個相符操作`):this.t(`${items.length} actions`,`${items.length} 個操作`);
     // Actions on the thing clicked come first. Layout and appearance tools (group "customize") wait behind one Customize
     // row until it is opened; typing to filter still reaches them directly.
     if(this.customizeEpoch!==epoch){this.customizeEpoch=epoch;this.customizeOpen=false;}
@@ -106,10 +115,10 @@ export class ContextMenu extends SurfaceElement {
       if(row.customize){const label=localized(this.customizeOpen?{en:'Customize',yue:'自訂'}:{en:'Customize',yue:'自訂'},this.language);const toggle=element('md-menu-item',{keepOpen:true,class:'customize-toggle','aria-label':label,'aria-expanded':String(Boolean(this.customizeOpen))});if(typeof menuIcon==='function'){const glyph=menuIcon('tune');glyph.setAttribute('class','item-icon');glyph.setAttribute('slot','start');toggle.append(glyph);}toggle.append(element('span',{slot:'headline',text:label}));if(typeof menuIcon==='function'){const caret=menuIcon('expand');caret.setAttribute('class','item-icon');caret.setAttribute('slot','end');toggle.append(caret);}toggle.addEventListener('click',event=>{event.stopPropagation();if(this.hidden||epoch!==this.epoch)return;this.customizeOpen=!this.customizeOpen;void this.renderItems();},{capture:true});this.itemsHost.append(stagger(toggle));continue;}
       const item=items[Number(row.id)],capturedTarget=actionTargets.has(item)?actionTargets.get(item):this.target;
       // A value or state shows its live control beside the label (switch, choice or slider) and the menu stays open.
-      if(item.control){const quick=renderQuickControl(item,{label:row.text,language:this.language,icon:menuIcon,onError:error=>this.onError?this.onError(error):this.emit('context-action-error',{error}),admitted:()=>!(capturedTarget instanceof Element)||(capturedTarget.isConnected&&requestControlAdmission(capturedTarget)),alive:()=>!this.hidden&&epoch===this.epoch});if(quick){this.itemsHost.append(stagger(quick));continue;}}
-      const button=element('md-menu-item',{disabled:!!item.disabled,keepOpen:true,'aria-label':row.text});if(item.danger)button.classList.add('danger');if(item.icon){const glyph=menuIcon(item.icon);glyph.setAttribute('class','item-icon');glyph.setAttribute('slot','start');button.append(glyph);}button.append(element('span',{slot:'headline',text:row.text}));if(item.description){const detail=localized(item.description,this.language);button.setAttribute('aria-description',detail);button.append(element('span',{slot:'supporting-text',text:detail}));}if(item.shortcut){button.setAttribute('aria-keyshortcuts',item.shortcut);button.append(element('span',{slot:'end',class:'shortcut','aria-hidden':'true',text:item.shortcut}));}
+      if(item.control){const quick=renderQuickControl(item,{label:row.text,shortcut:rowShortcut(item,this.scope),language:this.language,icon:menuIcon,onError:error=>this.onError?this.onError(error):this.emit('context-action-error',{error}),admitted:()=>!(capturedTarget instanceof Element)||(capturedTarget.isConnected&&requestControlAdmission(capturedTarget)),alive:()=>!this.hidden&&epoch===this.epoch});if(quick){this.itemsHost.append(stagger(quick));continue;}}
+      const button=element('md-menu-item',{disabled:!!item.disabled,keepOpen:true,'aria-label':row.text});if(item.danger)button.classList.add('danger');if(item.icon){const glyph=menuIcon(item.icon);glyph.setAttribute('class','item-icon');glyph.setAttribute('slot','start');button.append(glyph);}button.append(element('span',{slot:'headline',text:row.text}));if(item.description){const detail=localized(item.description,this.language);button.setAttribute('aria-description',detail);button.append(element('span',{slot:'supporting-text',text:detail}));}const shortcut=rowShortcut(item,this.scope);if(shortcut){button.setAttribute('aria-keyshortcuts',shortcut.aria);button.append(element('span',{slot:'end',class:'shortcut','aria-hidden':'true',text:shortcut.label}));}if(kept.has(row.id)){button.classList.add('filtered-keep');button.setAttribute('aria-description',this.t('Does not match the filter. Shown because its shortcut still works.','唔符合篩選，但快捷鍵仍然有效，所以照樣顯示。'));}
       button.addEventListener('click',()=>{if(item.disabled||button.disabled||this.hidden||epoch!==this.epoch||!button.isConnected)return;if(capturedTarget instanceof Element&&(!capturedTarget.isConnected||!requestControlAdmission(capturedTarget))){this.close('admission');return;}const onError=this.onError;this.close('selection',{restoreFocus:true});Promise.resolve().then(()=>item.run?.(capturedTarget)).catch(error=>onError?onError(error):this.emit('context-action-error',{error}));},{capture:true});this.itemsHost.append(stagger(button));}
-    if(!list.length)this.itemsHost.append(element('div',{class:'empty',role:'status',text:this.t('No matching actions','沒有相符操作')}));
+    if(!matched.length)this.itemsHost.append(element('div',{class:'empty',role:'status',text:this.t('No matching actions','沒有相符操作')}));
   }
 }
 register('mfe-context-menu',ContextMenu);

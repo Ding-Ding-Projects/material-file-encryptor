@@ -98,6 +98,15 @@ Code name: $($photoReference.nameEnglish) / $($photoReference.nameTraditionalChi
 
 ![$($photoReference.nameEnglish) $($photoReference.nameTraditionalChinese)]($imageUrl)
 "@
+# Line counts come from the counter the workflow ran on this exact commit (scripts/count-lines.mjs); never typed by hand.
+$lineCountJson=Join-Path $output 'line-counts/line-counts.json'; $lineCountMarkdown=Join-Path $output 'line-counts/line-counts.md'
+if ((Test-Path -LiteralPath $lineCountJson -PathType Leaf) -and (Test-Path -LiteralPath $lineCountMarkdown -PathType Leaf)) {
+ $lineCounts=Get-Content -LiteralPath $lineCountJson -Raw | ConvertFrom-Json
+ Assert ($lineCounts.commit -ceq $source) 'LINE_COUNT_SOURCE_MISMATCH'
+ $notes += "`n" + (Get-Content -LiteralPath $lineCountMarkdown -Raw)
+} else {
+ $notes += "`n## Line counts`n`nUnavailable: the line counter produced no result for this run, so no figure is stated.`n"
+}
 $notes | Set-Content "$output/release-notes.md" -Encoding utf8
 $assets+=@("$output/build-provenance.json")
 @{tag=$tag;sourceCommit=$source;isDraft=$false;isPrerelease=$false;latest='false-until-verified-current-main';overwriteAllowed=$false;assets=@($assets | ForEach-Object {Split-Path $_ -Leaf})} | ConvertTo-Json -Depth 5 | Set-Content "$output/release-plan.json" -Encoding utf8

@@ -15,7 +15,7 @@ export const INFO_ICON_COPY = {};
 const pair = (en, yue) => { INFO_ICON_COPY[en] = yue; return en; };
 export const infoIconSlug = value => String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export const INFO_ICON_KINDS = Object.freeze(['button', 'toggle', 'text', 'search', 'number', 'choice', 'credential', 'file', 'link', 'navigation']);
+export const INFO_ICON_KINDS = Object.freeze(['button', 'toggle', 'text', 'search', 'number', 'choice', 'credential', 'file', 'link', 'navigation', 'readout']);
 
 const KIND_WORDING = {
   button: {
@@ -72,6 +72,12 @@ const KIND_WORDING = {
     validation: ['Only entries in the list can be chosen, so a choice cannot be invalid.', '只能選擇清單內的項目，所以選擇不會無效。'],
     recovery: ['Open the list again and choose the previous entry.', '再次展開清單，選回原來的項目。']
   },
+  readout: {
+    options: ['This shows a value or progress. It has nothing to change here; the control that owns the value is named in the explanation.', '這裡只顯示數值或進度，不能在這裡更改；擁有這個數值的控制項會在說明中列明。'],
+    default: ['Shows the current state', '顯示目前狀態'],
+    validation: ['A readout cannot hold an invalid value. When the value is unknown it says so instead of showing a guess.', '讀數不會有無效數值；數值未知時會直接說明，而不會顯示估計。'],
+    recovery: ['Nothing to undo here. Wait for the value to update, or use the control that owns it.', '這裡沒有需要還原的內容。等待數值更新，或使用擁有它的控制項。']
+  },
   credential: {
     options: ['A secret you type once. It is hidden while you type.', '你只需輸入一次的機密內容，輸入時會隱藏。'],
     default: ['Empty', '空白'],
@@ -94,7 +100,7 @@ for (const wording of Object.values(KIND_WORDING)) for (const [en, yue] of Objec
 const STEPS = {
   button: ['find', 'read', 'press'], file: ['find', 'read', 'press'], link: ['find', 'read', 'press'], navigation: ['find', 'read', 'press'],
   toggle: ['find', 'read', 'press'], text: ['find', 'set', 'check'], search: ['find', 'set', 'check'], number: ['find', 'set', 'check'],
-  choice: ['find', 'choose', 'check'], credential: ['find', 'set', 'check']
+  choice: ['find', 'choose', 'check'], credential: ['find', 'set', 'check'], readout: ['find', 'read', 'check']
 };
 
 function sample(kind, key, label, labelYue, extra) {
@@ -112,6 +118,19 @@ function sample(kind, key, label, labelYue, extra) {
       input: q(`Sample of "${label}": it has not run yet.`, `「${labelYue}」樣本：尚未執行。`),
       action: q('Choose Run the sample.', '選擇「執行樣本」。'),
       expected: q('Only this sample reports a result. The real control and its data are untouched.', '只有這個樣本會顯示結果，真正的控制項和資料完全不受影響。')
+    });
+  }
+  if (kind === 'readout') {
+    const waiting = q('Sample value waiting', '樣本數值等待中'), done = q('Sample value updated', '樣本數值已更新');
+    return definePractice({
+      ...base, kind: 'choice', primitive: 'buttons', initial: 'waiting',
+      choices: [
+        {value: 'waiting', label: waiting, result: q(`Sample "${label}": waiting for the first value.`, `樣本「${labelYue}」：等待第一個數值。`)},
+        {value: 'done', label: done, result: q(`Sample "${label}": the value updated. The real readout is untouched.`, `樣本「${labelYue}」：數值已更新，真正的讀數不受影響。`)}
+      ],
+      input: q(`Sample readout "${label}": waiting.`, `樣本讀數「${labelYue}」：等待中。`),
+      action: q('Choose Sample value updated.', '選擇「樣本數值已更新」。'),
+      expected: q('The sample readout changes. The real value is only ever changed by its owner.', '樣本讀數會改變，真正的數值只會由擁有者更改。')
     });
   }
   if (kind === 'toggle') {
@@ -181,6 +200,9 @@ export function infoIconDescriptor(row, {surface}) {
     practice: sample(kind, key, label, labelYue, extra),
     unavailableReason: pair('This control is unavailable right now. Read its explanation here, then return to it when it is available.', '這個控制項暫時無法使用，請先在這裡閱讀說明，待它可用時再回到控制項。'),
     group: Boolean(extra.covers || extra.group), noPair: extra.noPair === true,
+    ...(extra.match ? {match: Object.freeze({...extra.match, labels: Object.freeze([...(extra.match.labels || [])])})} : {}),
+    ...(extra.repeat ? {repeat: true} : {}),
+    ...(extra.complexity ? {complexity: extra.complexity, complexityReason: pair(...extra.complexityReason)} : {}),
     ...(extra.covers ? {covers: extra.covers} : {})
   };
 }

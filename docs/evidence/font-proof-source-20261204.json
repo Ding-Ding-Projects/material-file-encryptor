@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-12-04T19:20:14.881Z",
+  "command": "node scripts/check-font-proof.mjs",
+  "manifest": "src/shared/fonts/manifest.js",
+  "assets": [
+    {
+      "name": "NotoSans-VF.ttf",
+      "bytes": 2754632,
+      "sha256": "2af0393ceff5554cbcd6a51a017046f624525046cb0a218f5c7f94fe2324d673",
+      "axes": [
+        "wght",
+        "wdth",
+        "CTGR"
+      ]
+    },
+    {
+      "name": "NotoSans-Italic-VF.ttf",
+      "bytes": 2840336,
+      "sha256": "79fbb24b91750e3ada1a5a5a30a8c6fcd1a88574515d77fcb541d4289e0c2f86",
+      "axes": [
+        "wght",
+        "wdth",
+        "CTGR"
+      ]
+    },
+    {
+      "name": "NotoSansCJKhk-VF.ttf",
+      "bytes": 36135040,
+      "sha256": "c485d72ca089ce65a83c483c1ddbf1791828b4c8e3c45ea5eae8063fe2164495",
+      "axes": [
+        "wght"
+      ]
+    },
+    {
+      "name": "NotoSans-LICENSE.txt",
+      "bytes": 4377,
+      "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb",
+      "axes": null
+    },
+    {
+      "name": "NotoSansCJKhk-LICENSE.txt",
+      "bytes": 4301,
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
+      "axes": null
+    }
+  ],
+  "targets": [
+    {
+      "identity": "03148a3b4a0f1e270afc9fcd27927068a36e54aa267ec836943e1ee56ea8184f",
+      "target": "renderer",
+      "problems": []
+    },
+    {
+      "identity": "03148a3b4a0f1e270afc9fcd27927068a36e54aa267ec836943e1ee56ea8184f",
+      "target": "site",
+      "problems": []
+    }
+  ],
+  "sourceVerdict": "passed",
+  "builtApplicationVerdict": "unverified",
+  "builtApplicationPending": "Confirm \"MFE Noto Sans Regular\", \"MFE Noto Sans Italic\" and \"MFE Noto Sans CJK HK\" with document.fonts.check and the computed fontFamily in the packaged application and on the website at every weight the design uses (400, 500, 700 at least). The browser extension still has no Hong Kong Chinese face."
+}

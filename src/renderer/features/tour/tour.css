@@ -1,0 +1,32 @@
+/* Take a tour: a small anchored coach card and a highlight ring on the live element. Material 3 Expressive roles,
+   shape and motion tokens; every movement stops under reduced motion, data-motion=off/reduced and low stimulation. */
+.tour-ring{position:fixed;z-index:2147483000;pointer-events:none;border-radius:var(--shape-corner-medium,12px);box-shadow:0 0 0 3px var(--md-sys-color-primary,#52643f),0 0 0 9999px color-mix(in srgb,var(--md-sys-color-scrim,#000) 18%,transparent);transition:top var(--motion-control-duration,220ms) var(--md-sys-motion-easing-emphasized,cubic-bezier(.2,0,0,1)),left var(--motion-control-duration,220ms) var(--md-sys-motion-easing-emphasized,cubic-bezier(.2,0,0,1)),width var(--motion-control-duration,220ms) var(--md-sys-motion-easing-emphasized,cubic-bezier(.2,0,0,1)),height var(--motion-control-duration,220ms) var(--md-sys-motion-easing-emphasized,cubic-bezier(.2,0,0,1))}
+.tour-ring[hidden],.tour-card[hidden]{display:none}
+:root[data-contrast=high] .tour-ring{box-shadow:0 0 0 4px CanvasText,0 0 0 7px Canvas}
+@media (forced-colors:active){.tour-ring{outline:4px solid Highlight;box-shadow:none}}
+[data-tour-target]{scroll-margin:24px}
+.tour-card{position:fixed;z-index:2147483001;inline-size:min(360px,calc(100vw - 16px));box-sizing:border-box;display:grid;gap:8px;padding:16px 16px 12px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container-high,#ece9e0);color:var(--md-sys-color-on-surface,#1b1c18);box-shadow:var(--md-sys-elevation-level3,0 6px 18px rgba(0,0,0,.22));overflow-wrap:anywhere;animation:tour-enter var(--motion-control-duration,240ms) var(--md-sys-motion-easing-emphasized-decelerate,cubic-bezier(.05,.7,.1,1))}
+.tour-head{display:flex;align-items:center;gap:8px}
+.tour-count{flex:1;margin:0;font:var(--md-sys-typescale-label-large-font,500 14px/20px inherit);color:var(--md-sys-color-primary,#52643f)}
+.tour-title{margin:0;font:var(--md-sys-typescale-title-large-font,500 22px/28px inherit);outline:3px solid transparent;outline-offset:2px;border-radius:var(--shape-corner-small,8px);transition:outline-color var(--motion-control-duration,150ms) var(--md-sys-motion-easing-standard,ease)}
+.tour-title:focus-visible{outline-color:var(--md-sys-color-primary)}
+.tour-body,.tour-missing{margin:0;font-size:calc(14px*var(--mfe-text-scale,1));line-height:1.45}
+.tour-missing{padding:8px 12px;border-radius:var(--shape-corner-medium,12px);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+.tour-missing[hidden],.tour-reveal[hidden]{display:none}
+.tour-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.tour-actions>*,.tour-reveal{min-block-size:40px}
+.tour-glyph{inline-size:18px;block-size:18px;fill:currentColor}
+.tour-back .tour-glyph{transform:none}
+.tour-close{flex:none;transition:background-color var(--motion-control-duration,150ms) var(--md-sys-motion-easing-standard,ease)}
+.tour-close:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}
+.tour-live{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tour-offer{position:fixed;inset-inline-end:16px;inset-block-end:16px;z-index:2147482000;inline-size:min(340px,calc(100vw - 32px));box-sizing:border-box;display:grid;gap:8px;padding:16px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-tertiary-container,#d9e7c9);color:var(--md-sys-color-on-tertiary-container,#141e0c);box-shadow:var(--md-sys-elevation-level2,0 3px 10px rgba(0,0,0,.18));animation:tour-enter var(--motion-control-duration,240ms) var(--md-sys-motion-easing-emphasized-decelerate,cubic-bezier(.05,.7,.1,1))}
+.tour-offer h2{margin:0;font:var(--md-sys-typescale-title-medium-font,500 16px/24px inherit)}
+.tour-offer p{margin:0}
+.tour-start{transition:background-color var(--motion-control-duration,150ms) var(--md-sys-motion-easing-standard,ease)}
+.tour-start:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent)}
+@keyframes tour-enter{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.tour-card[data-instant],.tour-ring[data-instant]{animation:none;transition:none}
+@media (prefers-reduced-motion:reduce){.tour-card,.tour-offer{animation:none}.tour-ring,.tour-title,.tour-close,.tour-start{transition:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.tour-card,.tour-offer){animation:none}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.tour-ring,.tour-title,.tour-close,.tour-start){transition:none}

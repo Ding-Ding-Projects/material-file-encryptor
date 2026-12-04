@@ -100,7 +100,7 @@ export function wikiPage(wiki, {sourceCommit, sections}) {
 const MAX_BODY = 2200;
 const plain = markdown => markdown.replace(/```[\s\S]*?```/g, ' ').replace(/`([^`]*)`/g, '$1').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[#*_>|]/g, ' ').replace(/\s+/g, ' ').trim();
 /** Bounded full-text index: title, headings and a leading excerpt per article. */
-export function buildSearchIndex(articles, limitBytes = 900_000) {
+export function buildSearchIndex(articles, limitBytes = 1_200_000) {
  const items = articles.filter(article => !article.moved).map(article => {
   const headings = [...article.markdown.matchAll(/^#{2,4}\s+(.+)$/gm)].map(match => match[1].replace(/[`*_]/g, '')).slice(0, 24);
   return {t: article.title, u: article.url, c: article.cantonese ? 'zh-HK' : article.category, h: headings, x: plain(article.markdown).slice(0, MAX_BODY)};

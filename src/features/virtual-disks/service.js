@@ -4,14 +4,19 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {COMPACT_MODES, validateCreate, validateResize, validateConvert, validateWindowsPath, formatForPath} from './limits.js';
 import {encodeCommand, equivalentScript} from './scripts.js';
+import {advancedScript, advancedEquivalent} from './advanced-scripts.js';
+import {createAdvancedHandlers, ADVANCED_KEYS} from './advanced-service.js';
 
-const ACTIONS = ['capabilities', 'list', 'inspect', 'pickDisk', 'pickNewDisk', 'create', 'attach', 'detach', 'mountIso', 'resize', 'compact', 'convert', 'script'];
+const BASE_ACTIONS = ['capabilities', 'list', 'inspect', 'pickDisk', 'pickNewDisk', 'create', 'attach', 'detach', 'mountIso', 'resize', 'compact', 'convert', 'script'];
 const KEYS = {
   capabilities: [], list: ['elevate'], inspect: ['path'], pickDisk: ['kind'], pickNewDisk: [],
-  create: ['path', 'format', 'type', 'sizeBytes', 'size', 'blockSizeBytes', 'logicalSectorSize', 'physicalSectorSize', 'initialize'],
+  create: ['path', 'format', 'type', 'sizeBytes', 'size', 'blockSizeBytes', 'logicalSectorSize', 'physicalSectorSize', 'initialize', 'sddl'],
   attach: ['path', 'readOnly'], detach: ['path'], mountIso: ['path'], resize: ['path', 'sizeBytes', 'extendPartition', 'confirmShrink'],
-  compact: ['path', 'mode'], convert: ['path', 'destination', 'type'], script: ['op', 'params', 'route']
+  compact: ['path', 'mode'], convert: ['path', 'destination', 'type', 'blockSizeBytes', 'deleteSource', 'confirmed'], script: ['op', 'params', 'route']
 };
+/** Every action the host accepts; the request validator in the main process admits exactly these. */
+export const VIRTUAL_DISK_ACTIONS = Object.freeze([...BASE_ACTIONS, ...Object.keys(ADVANCED_KEYS)]);
+const ACTIONS = VIRTUAL_DISK_ACTIONS;
 const TIMEOUT = {capabilities: 20000, list: 30000, inspect: 30000, default: 20 * 60 * 1000};
 
 export class ElevationCancelled extends Error {
@@ -21,7 +26,27 @@ export class ElevationCancelled extends Error {
 /** The default PowerShell runner. Elevation goes through the supported RunAs route and the person answers the native prompt. */
 export function createPowerShellRunner({execFileImpl = execFile, readFile = fs.readFile, rm = fs.rm, resultDirectory = null} = {}) {
   const exec = (file, args, options) => new Promise((resolve, reject) => execFileImpl(file, args, options, (error, stdout, stderr) => error ? reject(Object.assign(error, {stdout, stderr})) : resolve({stdout, stderr})));
+  const writeFile = fs.writeFile;
   return {
+    /** Run a long script from a private file in the app's data folder (scripts with the VirtDisk helper exceed a command line). */
+    async runScript(text, {elevated = false, resultFile = null, timeoutMs = 60000, scriptFile} = {}) {
+      if (!scriptFile || !resultDirectory) throw new Error('A script run needs the app data folder.');
+      await writeFile(scriptFile, '\ufeff' + text, {encoding: 'utf8', mode: 0o600, flag: 'wx'});
+      const base = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', scriptFile];
+      try {
+        if (!elevated) { const {stdout} = await exec('powershell.exe', base, {windowsHide: true, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024}); return stdout; }
+        if (!resultFile) throw new Error('An elevated run needs a result file.');
+        const list = base.map(item => "'" + item.replace(/'/g, "''") + "'").join(',');
+        try { await exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', "Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList @(" + list + ')'], {windowsHide: true, timeout: timeoutMs}); }
+        catch (error) {
+          if (/canceled by the user|cancelled by the user|1223/i.test(String(error.stderr || '') + String(error.message || ''))) throw new ElevationCancelled();
+          throw error;
+        }
+        try { return await readFile(resultFile, 'utf8'); }
+        catch { throw Object.assign(new Error('The administrator step finished without a result, so it is reported as incomplete.'), {incomplete: true}); }
+        finally { await rm(resultFile, {force: true}).catch(() => {}); }
+      } finally { await rm(scriptFile, {force: true}).catch(() => {}); }
+    },
     async run(encoded, {elevated = false, resultFile = null, timeoutMs = 60000} = {}) {
       if (!/^[A-Za-z0-9+/=]+$/.test(encoded)) throw new Error('The encoded command is invalid.');
       const base = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded];
@@ -52,10 +77,11 @@ function exact(payload, keys) {
 export function chooseRoute(op, caps) {
   const need = reason => { throw new Error(reason); };
   switch (op) {
-    case 'create': return caps.hyperv ? 'hyperv' : caps.diskpart ? 'diskpart' : need('No disk creation route is available on this computer.');
-    case 'resize': return caps.hyperv ? 'hyperv' : caps.diskpart ? 'diskpart' : need('No resize route is available on this computer.');
+    case 'create': return caps.hyperv ? 'hyperv' : caps.virtdisk ? 'virtdisk' : caps.diskpart ? 'diskpart' : need('No disk creation route is available on this computer.');
+    case 'resize': return caps.hyperv ? 'hyperv' : caps.virtdisk ? 'virtdisk' : caps.diskpart ? 'diskpart' : need('No resize route is available on this computer.');
+    case 'virtdisk': return caps.virtdisk ? 'virtdisk' : need('This needs the VirtDisk API (virtdisk.dll), which this computer does not have.');
     case 'compact': return caps.optimize ? 'hyperv' : caps.diskpart ? 'diskpart' : need('No compact route is available on this computer.');
-    case 'convert': return caps.hyperv ? 'hyperv' : need('Converting a disk needs the Hyper-V PowerShell module, which this computer does not have. Turn on the Hyper-V management tools in Windows features, or use an equivalent tool.');
+    case 'convert': return caps.hyperv ? 'hyperv' : caps.virtdisk ? 'virtdisk' : need('Converting a disk needs the Hyper-V PowerShell module, which this computer does not have. Turn on the Hyper-V management tools in Windows features, or use an equivalent tool.');
     default: return caps.storage ? 'storage' : need('The Storage PowerShell module is not available on this computer.');
   }
 }
@@ -64,7 +90,7 @@ export function chooseRoute(op, caps) {
  * Host side of the virtual disk manager. Every file path must come from a native picker in this session or from the list of
  * disks Windows reports as attached, so a renderer can never point an operation at an arbitrary path.
  */
-export function createVirtualDiskService({platform = process.platform, runner, pick = {}, exists = async file => fs.access(file).then(() => true, () => false), resultDirectory, emit = () => {}} = {}) {
+export function createVirtualDiskService({platform = process.platform, runner, pick = {}, exists = async file => fs.access(file).then(() => true, () => false), resultDirectory, emit = () => {}, files = fs, now = () => Date.now()} = {}) {
   const granted = new Set();
   const known = new Set();
   let caps = null, busy = false;
@@ -91,6 +117,25 @@ export function createVirtualDiskService({platform = process.platform, runner, p
     return {status: 'done', result: parsed.result, elevated};
   }
 
+  /** Same contract as execute, for the long scripts that run from a private file. */
+  async function executeScript(name, params, {elevate = false, timeoutMs = TIMEOUT.default} = {}) {
+    const elevated = elevate && caps?.elevated !== true;
+    const resultFile = elevated ? resultPath() : null;
+    const scriptFile = path.join(resultDirectory, 'op-' + randomUUID() + '.ps1');
+    let raw;
+    try { raw = await runner.runScript(advancedScript(name, resultFile ? {...params, resultFile} : params), {elevated, resultFile, timeoutMs, scriptFile}); }
+    catch (error) {
+      if (error instanceof ElevationCancelled) return {status: 'incomplete', reason: error.message, elevated: true, cancelled: true};
+      if (error.incomplete) return {status: 'incomplete', reason: error.message, elevated: true};
+      throw new Error('The Windows command did not finish: ' + String(error.stderr || error.message).slice(0, 400));
+    }
+    let parsed;
+    try { parsed = JSON.parse(String(raw).replace(/^\ufeff/, '').trim().split(/\r?\n/).filter(Boolean).pop() ?? ''); }
+    catch { throw new Error('The Windows command returned an unreadable result.'); }
+    if (!parsed.ok) return {status: 'failed', reason: String(parsed.error ?? 'The operation failed.').slice(0, 500), elevated};
+    return {status: 'done', result: parsed.result, elevated};
+  }
+
   async function probe() {
     supported();
     const outcome = await execute('capabilities', {}, {timeoutMs: TIMEOUT.capabilities});
@@ -100,22 +145,32 @@ export function createVirtualDiskService({platform = process.platform, runner, p
   }
   const capabilities = async () => caps ?? probe();
 
-  async function mutate(op, names, params, {elevate = true, equivalent} = {}) {
+  async function mutate(op, names, params, {elevate = true, equivalent, script = false, timeoutMs} = {}) {
     if (busy) throw new Error('Another virtual disk operation is running. Wait for it to finish.');
     busy = true;
     emit({type: 'busy', op});
+    const started = now();
     try {
-      const outcome = await execute(names, params, {elevate});
-      return {op, ...outcome, equivalent};
+      const outcome = script ? await executeScript(names, params, {elevate, timeoutMs}) : await execute(names, params, {elevate});
+      const result = {op, ...outcome, equivalent};
+      await advanced.record({op, status: outcome.status, path: params.path ?? params.target ?? null, route: outcome.result?.route ?? null, at: started, ms: now() - started}).catch(() => {});
+      return result;
     } finally { busy = false; emit({type: 'idle', op}); }
   }
 
+  const advanced = createAdvancedHandlers({
+    execute, executeScript, mutate, capabilities: () => capabilities(), supported, exact,
+    need, grant: file => granted.add(key(file)), know: file => known.add(key(file)), isGranted: file => granted.has(key(file)) || known.has(key(file)),
+    exists, pick, emit, files, resultDirectory, now, platform, isBusy: () => busy
+  });
+
   const handlers = {
+    ...advanced.handlers,
     async capabilities(payload) {
       exact(payload, KEYS.capabilities);
       if (platform !== 'win32') return {supported: false, reason: 'The virtual disk manager needs Windows.'};
       const fresh = await probe();
-      return {supported: true, ...fresh, routes: {storage: fresh.storage, hyperv: fresh.hyperv, diskpart: fresh.diskpart}};
+      return {supported: true, ...fresh, routes: {storage: fresh.storage, hyperv: fresh.hyperv, diskpart: fresh.diskpart, virtdisk: fresh.virtdisk === true}};
     },
     async list(payload) {
       exact(payload, KEYS.list);
@@ -158,7 +213,17 @@ export function createVirtualDiskService({platform = process.platform, runner, p
       need(request.path);
       if (await exists(request.path)) throw new Error('That file already exists. A new disk never replaces a file.');
       const current = await capabilities();
-      const route = chooseRoute('create', current);
+      let route = chooseRoute('create', current);
+      if (request.format === 'vhdset' && route === 'diskpart') throw new Error('A VHD Set needs the VirtDisk API or the Hyper-V PowerShell module.');
+      if (request.sddl !== undefined || (route === 'diskpart' && current.virtdisk)) route = chooseRoute('virtdisk', current);
+      if (route === 'virtdisk') {
+        const outcome = await mutate('create', 'create_virtdisk', {...request, type: request.type, blockSizeBytes: request.blockSizeBytes ?? 0, logicalSectorSize: request.logicalSectorSize ?? 0, physicalSectorSize: request.physicalSectorSize ?? 0, parentPath: '', sddl: request.sddl ?? ''}, {script: true, equivalent: equivalentScript('create', request, 'hyperv')});
+        if (outcome.status === 'done' && request.initialize) {
+          const formatted = await mutate('create', 'initialize', request, {equivalent: outcome.equivalent});
+          return {...formatted, route, created: true};
+        }
+        return {...outcome, route};
+      }
       const steps = ['create_' + route];
       if (request.initialize) { if (!current.storage) throw new Error('Formatting needs the Storage PowerShell module, which is not available.'); steps.push('initialize'); }
       const outcome = await mutate('create', steps, request, {equivalent: equivalentScript('create', request, route)});
@@ -198,8 +263,12 @@ export function createVirtualDiskService({platform = process.platform, runner, p
       if (info.status !== 'done') throw new Error(info.reason ?? 'The disk could not be inspected.');
       const request = validateResize({path: payload.path, sizeBytes: payload.sizeBytes, currentBytes: info.result.sizeBytes, minimumBytes: info.result.minimumBytes});
       if (request.shrinking && payload.confirmShrink !== true) throw new Error('Shrinking needs an explicit confirmation naming the disk.');
-      if (request.shrinking && !current.hyperv) throw new Error('Shrinking needs the Hyper-V PowerShell module, which this computer does not have.');
-      const route = chooseRoute('resize', current);
+      if (request.shrinking && !current.hyperv && !current.virtdisk) throw new Error('Shrinking needs the VirtDisk API or the Hyper-V PowerShell module, which this computer does not have.');
+      const route = request.shrinking && !current.hyperv ? 'virtdisk' : chooseRoute('resize', current);
+      if (route === 'virtdisk') {
+        const outcome = await mutate('resize', 'resize_virtdisk', {path: payload.path, sizeBytes: request.sizeBytes, shrink: request.shrinking, extendPartition: payload.extendPartition === true, unsafe: false}, {script: true, equivalent: advancedEquivalent('resize', {path: payload.path, sizeBytes: request.sizeBytes, shrink: request.shrinking})});
+        return {...outcome, route, shrank: request.shrinking};
+      }
       if (route === 'diskpart' && request.shrinking) throw new Error('Shrinking needs the Hyper-V PowerShell module, which this computer does not have.');
       const extend = payload.extendPartition === true && !request.shrinking && route === 'hyperv';
       const outcome = await mutate('resize', 'resize_' + route, {path: payload.path, sizeBytes: request.sizeBytes, extendPartition: extend}, {equivalent: equivalentScript('resize', {...payload, sizeBytes: request.sizeBytes}, route)});
@@ -227,7 +296,12 @@ export function createVirtualDiskService({platform = process.platform, runner, p
       const request = validateConvert({path: payload.path, destination: payload.destination, type: payload.type, sizeBytes: info.result.sizeBytes});
       granted.add(key(request.destination));
       if (await exists(request.destination)) throw new Error('The destination already exists. Choose a new file name.');
-      return {...await mutate('convert', 'convert', request, {equivalent: equivalentScript('convert', request, route)}), route};
+      if (info.result.attached) throw new Error('Detach the disk first; converting runs offline.');
+      if (route === 'virtdisk') {
+        const outcome = await mutate('convert', 'create_virtdisk', {path: request.destination, type: request.type, sizeBytes: 0, blockSizeBytes: payload.blockSizeBytes ?? 0, logicalSectorSize: 0, physicalSectorSize: 0, parentPath: '', sourcePath: request.path, sddl: ''}, {script: true, equivalent: equivalentScript('convert', request, 'hyperv')});
+        return advanced.afterConvert({...outcome, route}, request, payload);
+      }
+      return advanced.afterConvert({...await mutate('convert', 'convert', request, {equivalent: equivalentScript('convert', request, route)}), route}, request, payload);
     },
     async script(payload) {
       exact(payload, KEYS.script);

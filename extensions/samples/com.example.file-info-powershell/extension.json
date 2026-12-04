@@ -1,0 +1,13 @@
+{
+  "manifestVersion": 1,
+  "id": "com.example.file-info-powershell",
+  "name": "File info report",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "Saves a short text report about a file beside it, using Windows PowerShell.",
+  "runtime": "powershell",
+  "entry": "main.ps1",
+  "hooks": ["file.action"],
+  "actions": [{"id": "report", "hook": "file.action", "title": "Save file info report", "fileKinds": ["*"]}],
+  "permissions": ["file.path", "files.create"]
+}

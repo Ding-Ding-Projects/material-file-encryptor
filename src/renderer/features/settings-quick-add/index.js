@@ -1,5 +1,6 @@
 import { createQuickAdd } from './quick-add.js';
 import { POINTERS } from './pointers.js';
+export { POINTERS, SWITCH_VALUE_PAIRS } from './pointers.js';
 export { QUICK_ADD_COPY } from './copy.js';
 export const QUICK_ADD_ACTION_PREFIX = 'quick-add:';
 
@@ -28,4 +29,23 @@ export function mountQuickAdd({ doc = globalThis.document, parent = doc?.body, w
     quick, pointers: POINTERS,
     destroy() { host?.remove?.(); host = null; },
   };
+}
+
+/**
+ * Places the quick entry for one pointer directly after the message element that points at Settings (an empty
+ * state, a disabled-feature note, a refusal). The entry writes through the shared writers, so it and the Settings
+ * row share one stored key. Returns null for an exempt or unknown pointer, so a caller can mount unconditionally.
+ *
+ * Optional `registerCommands` receives one palette command that moves focus to the quick entry.
+ */
+export function mountInlineQuickAdd({ doc = globalThis.document, anchor, pointerId, writers, notify, translate = text => text, readCurrent, getOptions, registerCommands } = {}) {
+  if (!anchor?.after) throw new Error('An inline quick entry needs the message element it belongs to.');
+  const quick = createQuickAdd({ doc, writers, notify, t: translate, readCurrent, getOptions });
+  const built = quick.build(pointerId);
+  if (!built) return null;
+  built.element.classList?.add?.('quick-add-inline');
+  built.element.setAttribute('data-quick-add', pointerId);
+  anchor.after(built.element);
+  const off = typeof registerCommands === 'function' ? registerCommands([{ id: `quick-add:${pointerId}`, label: { en: `Quick add: ${built.pointer.label}`, yue: `快速加入：${translate(built.pointer.label)}` }, run: () => built.element.querySelector?.('.quick-add-control')?.focus?.() }]) : null;
+  return { ...built, destroy() { if (typeof off === 'function') off(); built.element.remove?.(); } };
 }

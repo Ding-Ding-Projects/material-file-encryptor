@@ -2,6 +2,7 @@
 // expression across target flavors. Converted patterns are shown for review, never executed here.
 import { element } from '../../registry.js';
 import { compareFlavors } from '../flavors.js';
+import { engineIdentity } from '../engine.js';
 import { capabilities } from '../../regex-workbench.js';
 import { heading, panel, copyText } from './shared.js';
 
@@ -35,7 +36,9 @@ export function mount(ctx) {
       for (const n of c.notes) box.append(element('p', { class: 'muted', text: t(n.en, n.yue) }));
       table.append(box);
     }
-    caps.replaceChildren(element('p', { text: `ECMAScript RegExp · ${globalThis.navigator?.userAgent || t('Version unavailable', '無法取得版本')}` }));
+    const id = engineIdentity();
+    const unknown = t('unknown', '未知');
+    caps.replaceChildren(element('p', { text: `${id.engine} · V8 ${id.v8 || t('inside Chromium', '喺 Chromium 入面')} · Chromium ${id.chromium || unknown} · Electron ${id.electron || unknown} · ${t('flags', '旗標')} ${id.flags}` }));
     for (const cap of capabilities) caps.append(element('p', { text: `${t(cap.en, cap.yue)}: ${cap.supported ? t('Supported', '支援') : t('Unsupported by this engine', '此引擎不支援')} · ${cap.pattern}` }));
   }
   const node = panel(id, [heading(ctx, 'Compare and convert', '比較及轉換'),

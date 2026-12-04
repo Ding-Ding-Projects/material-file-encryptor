@@ -3,6 +3,7 @@ import {tabOverhang, SETTLE_DELAYS} from './tab-overhang.js';
 import {element, localized, text} from '../../../shared/surface/registry.js';
 import {createDockStore, DETAILS_PANEL, VIEW_COMPONENT, FIRST_GROUP, FIRST_TABS, dropCell, layoutPanels, readLayout, wantedPanels} from './dock-layouts.js';
 import {createDockDialogs} from './dock-dialogs.js';
+import {planStripOffers, closedPages, createOfferStore} from './tab-offers.js';
 import {dockIcon} from './dock-icons.js';
 import {symbol} from '../../material-symbols.js';
 
@@ -41,7 +42,8 @@ export const DOCK_COMMANDS = Object.freeze([
   ['layouts', 'Layouts', '版面', 'Alt+Shift+Y', 'KeyY'],
   ['details', 'Show or hide Details', '顯示或隱藏詳細資料', 'Alt+Shift+D', 'KeyD'],
   ['undo', 'Undo layout change', '還原上次版面改動', 'Alt+Shift+Z', 'KeyZ'],
-  ['reset', 'Reset layout', '重設版面', '', '']
+  ['reset', 'Reset layout', '重設版面', '', ''],
+  ['open-every', 'Open every tab', '開啟所有分頁', '', '']
 ]);
 // Surface elements define their own style() method, so read the element's inline style through HTMLElement.
 const STYLE = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'style').get;
@@ -60,6 +62,8 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
   if (!win.CSS?.supports?.('position-anchor: --a')) throw new Error('This browser cannot place pages over dock panels.');
   const t = (en, yue) => localized(text(en, yue), getLanguage());
   const store = createDockStore({storage, person});
+  const offers = createOfferStore({storage, person});
+  let offeredRecord = offers.read();
   const disposers = [];
   const listen = (target, type, handler, options) => { target.addEventListener(type, handler, options); disposers.push(() => target.removeEventListener(type, handler, options)); };
 
@@ -76,7 +80,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
 
   const tabs = new Set(), actions = new Set();
   let md = null, api = null, syncing = 0, passive = false, compact = false, wide = null, saveTimer = 0, snackTimer = 0;
-  let seeding = false, mainGroupId = '', sharedOwner = 'drive', pick = null, dragging = false, detailsClosed = false, seeded = false, undoStack = [], visibleIds = new Set(), started = false, disposed = false;
+  let mainGroupId = '', sharedOwner = 'drive', pick = null, dragging = false, detailsClosed = false, seeded = false, undoStack = [], visibleIds = new Set(), started = false, disposed = false;
   const quietly = run => { syncing += 1; try { return run(); } finally { syncing -= 1; } };
   const isNarrow = () => root.hasAttribute('data-max839');
   const inspector = () => doc.getElementById('inspector');
@@ -229,20 +233,31 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     api.addPanel({id: DETAILS_PANEL, component: VIEW_COMPONENT, title: nameOf(DETAILS_PANEL), inactive: true, position: {direction: 'right'}, initialWidth: detailsWidth(), minimumWidth: 220});
   }
 
-  /** The first docked start shows the drive's own pages, and the protection pages together in one named group. */
+  /**
+   * Every page starts as a tab. A fresh install opens every page in page order, with the protection pages together in
+   * one named group; after an update only pages the strip has never offered join it, once; a closed tab stays closed.
+   */
   function seed() {
-    if (seeded) return;
-    const state = model.getState(), open = new Set(state.tabs.map(tab => tab.id));
-    const fresh = !state.stripTabIds.length;
-    if (seeding || fresh) {
-      seeding = true;
-      model.addToStrip(FIRST_TABS.filter(id => open.has(id)));
-      if (!state.groups.some(group => group.id === FIRST_GROUP_ID)) model.createGroup({id: FIRST_GROUP_ID, label: t('Keep safe', '保持安全'), collapsed: true, color: GROUP_COLOR});
-      const members = FIRST_GROUP.filter(id => open.has(id) && !state.stripTabIds.includes(id));
-      model.addToStrip(members);
-      for (const id of members) model.groupTab(id, FIRST_GROUP_ID);
-    } else { model.addToStrip(open.has('drive') ? ['drive'] : []); seeded = true; }
-    if (FIRST_GROUP.every(id => model.getState().stripTabIds.includes(id))) { seeded = true; seeding = false; }
+    const state = model.getState(), freshStart = offeredRecord === null && !seeded && !state.stripTabIds.length;
+    if (freshStart && !state.groups.some(group => group.id === FIRST_GROUP_ID)) model.createGroup({id: FIRST_GROUP_ID, label: t('Keep safe', '保持安全'), collapsed: true, color: GROUP_COLOR});
+    const plan = planStripOffers({pageOrder: state.tabs.map(tab => tab.id), strip: state.stripTabIds, offered: offeredRecord, closed: [...state.closedTabIds, ...state.closedTabs.map(tab => tab.id)], migrating: offeredRecord === null && !freshStart});
+    if (plan.add.length) {
+      model.addToStrip(plan.add);
+      const grouped = model.getState().groups.some(group => group.id === FIRST_GROUP_ID);
+      if (grouped) for (const id of plan.add) if (FIRST_GROUP.includes(id)) model.groupTab(id, FIRST_GROUP_ID);
+    }
+    if (plan.changed) { offeredRecord = plan.offered; offers.write(plan.offered); }
+    seeded = true;
+  }
+  /** Pages that are closed or not in the strip, in page order. Open every tab brings them back. */
+  const missingPages = () => { const state = model.getState(); return closedPages({pageOrder: state.tabs.map(tab => tab.id), strip: state.stripTabIds, closed: state.closedTabIds}); };
+  function openEveryTab() {
+    const before = missingPages().length;
+    if (typeof shell.openEveryTab === 'function') shell.openEveryTab();
+    const state = model.getState();
+    model.addToStrip(state.tabs.map(tab => tab.id).filter(id => id !== 'home' && !state.stripTabIds.includes(id)));
+    sync();
+    say(before ? t('Every tab is open', '所有分頁已經開咗') : t('Every tab was already open', '所有分頁本來已經開咗'));
   }
 
   function syncTabGroups(state) {
@@ -497,7 +512,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     refresh();
   }
   function run(id, panel = currentPanel()) {
-    if (!panel && !['search-tabs', 'layouts', 'reset', 'undo', 'details'].includes(id)) return;
+    if (!panel && !['search-tabs', 'layouts', 'reset', 'undo', 'details', 'open-every'].includes(id)) return;
     const group = panel?.group, tabId = panel?.id;
     switch (id) {
       case 'close': closePanel(tabId); break;
@@ -529,6 +544,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
       case 'details': toggleDetails(); break;
       case 'undo': undo(); break;
       case 'reset': resetLayout(); break;
+      case 'open-every': openEveryTab(); break;
     }
   }
   function floatGroup(group) {
@@ -573,6 +589,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
       item('close-others', why(single, 'No other tab here', '呢度冇其他分頁')),
       {id: 'dock-close-right', label: text('Close unpinned tabs to the right', '關閉右方未固定分頁'), ...why(panel.group.panels.at(-1) === panel, 'No tab to the right', '右邊冇分頁'), run: () => closeMany(panel.group.panels.slice(panel.group.panels.indexOf(panel) + 1).map(row => row.id))},
       {id: 'dock-reopen', label: text('Restore closed tab', '還原已關閉分頁'), shortcut: 'Control+Shift+t', disabled: !state.closedTabs.length, run: () => shell.restoreTab()},
+      ...(missingPages().length ? [{id: 'dock-open-every', label: text('Open every tab', '開啟所有分頁'), description: text(`${missingPages().length} closed`, `${missingPages().length} 個已關閉`), run: () => openEveryTab()}] : []),
       ...(details ? [] : [
         {...item('pin'), label: tab?.pinned ? text('Unpin tab', '取消固定分頁') : text('Pin tab', '固定分頁')},
         {...item('lock'), label: locked ? text('Unlock tab', '解鎖分頁') : text('Lock tab', '鎖定分頁')},
@@ -928,6 +945,6 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     fileView: view => view === 'drive' || view === 'offline' ? view : visibleIds.has('offline') && !visibleIds.has('drive') ? 'offline' : view,
     commands: () => DOCK_COMMANDS.map(([id, en, yue, shortcut]) => ({id: 'dock:' + id, label: text(en, yue), description: text('Workspace layout', '工作區版面'), ...(shortcut ? {shortcut} : {}), run: () => run(id)})),
     setLanguage() { sync(); },
-    restoreLayout, resetLayout, undo, saveNamed, layout: currentLayout, saveNow, destroy
+    openEveryTab, missingPages, restoreLayout, resetLayout, undo, saveNamed, layout: currentLayout, saveNow, destroy
   };
 }

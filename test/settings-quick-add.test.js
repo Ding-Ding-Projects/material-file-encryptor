@@ -32,7 +32,7 @@ function fakeStore() {
 
 // Hand-written list. A pointer added to the application without an entry here, or listed here with no quick entry
 // and no exemption reason, must turn this red. It is the list that catches the "not done at all" case.
-const EXPECTED_POINTERS = ['narration-voice', 'narration-voice-yue', 'clean-mess-turned-off', 'local-access-loading', 'backup-sign-in', 'backup-turn-on', 'onboarding-change-later'];
+const EXPECTED_POINTERS = ['narration-voice', 'narration-voice-yue', 'clean-mess-turned-off', 'local-access-loading', 'backup-sign-in', 'backup-turn-on', 'cloud-backup-not-set-up', 'docker-credential-store', 'drive-settings-explanation', 'onboarding-change-later'];
 
 test('the hand-written pointer list is complete and every pointer has a quick entry or a specific reason', () => {
   assert.deepEqual(POINTERS.map(pointer => pointer.id), EXPECTED_POINTERS);
