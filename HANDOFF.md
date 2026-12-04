@@ -1,3 +1,42 @@
+## Redesign and new feature pages: hand-off for testing on a real Windows PC, 2026-12-04
+
+Everything below is on `main` at `5b68484` and was tested only on Linux with unit and source tests. None of it has run on Windows, in a packaged build or against real VMware, VirtualBox, Hyper-V, Minecraft or Docker. The next person should test each item on a real Windows 11 PC and record the result here.
+
+### Build and install
+
+1. Build with `build.bat /s`, then package with `build-installer.bat /s`. Check that every generated `Setup.exe` reports `NotSigned`.
+2. Run `scripts/verify-local.ps1`.
+3. Install over an existing installation through the normal updater or `Setup.exe`. Record the existing version, settings and drive list first, and confirm they survive.
+4. Before reporting, read the actual Windows release delivery and documentation runs for `0b63811`, `96864c3`, `c55f2a8`, `3172421` and `5b68484`. They were still running or not yet read when this was written.
+
+### What to test
+
+- **Look and motion.** The design references are in `design/lang-gui-polish-2026-12/` (open the `.dc.html` boards; `HANDOFF.md` there lists them). Walk every page and dialog in light, dark, compact and high contrast, with motion on, reduced and off, and with the Windows "show animations" setting off. Take a screenshot of anything that still looks rough or does not match its board.
+- **Menus.** Right-click a file, the workspace, a tab and the tray icon; press Alt for the menu bar; open every dropdown. Each should open with a filter field and a pattern builder, keep quick switches and sliders live, and close with Esc back to its button.
+- **Lock this element** (`src/renderer/features/access/lock-wizard.js`). Right-click a button, choose Lock this element, and step through every policy: PIN, password, both together, password plus authenticator, PIN plus authenticator, and all three. Then unlock it by clicking, keyboard, shortcut, command palette and screen reader. Every route must ask for that element's own credentials. Check that the wizard sits beside the element at every window size.
+- **Virtual machines** (`src/renderer/features/vm-manager/`, `src/features/vm-manager/`). With VMware Workstation and VirtualBox installed, create Windows Server Core as a domain controller and Ubuntu Server. Check the downloads and checksums, the one administrator prompt, the health checks, the snapshots and the show-once sign-in. Then stop, start, reconfigure, restore and remove. Cancelling the administrator prompt must change nothing. Machines the app did not create must never appear or change.
+- **Extensions** (`src/main/extensions-host/`, `src/renderer/features/extensions/`). Load the built-in extensions, add one from a folder, change its permissions to trigger consent, hit the time limit, turn the master switch off, and run its file action from the file menu.
+- **Virtual disks** (`src/renderer/features/virtual-disks/index.js`):
+  - Quick pack: drop a folder of mixed files, pause, cancel, fill the disk until it grows by itself, and verify the result.
+  - Chains: create a child, test the chain, merge into the parent and into an older ancestor.
+  - VHD Sets: create a set, take a checkpoint, then attach, apply and delete it.
+  - Dev Drive: check the requirements, then create a trusted Dev Drive.
+
+  Record which route ran: VirtDisk API, the Storage module or DiskPart.
+- **Whitelist** (`src/main/whitelist-approval-server.js`, `src/features/server-manager/whitelist/`). On a Paper server running as a local process in online mode:
+  - Switch the whitelist on and allow visitor approval. Allow the approval page through the Windows firewall when Windows asks.
+  - From a second device, get a code, join once (you will be refused), and confirm you are added and can then join.
+  - Confirm banned players, operators and an offline-mode server are refused.
+- **Sketch board** (`src/renderer/features/drawing/index.js`). Draw with all eight pens using a mouse and a pen tablet. Check the thinning and the fountain nib, Shift snapping, the palette, opacity, shrinking the toolbar, and that PNG and SVG exports match.
+- **Tour, accessibility tools, update coming soon.** Run Take a tour from Help, Settings and Ctrl+Shift+F. Open the accessibility tools while a drive is locked. Watch a build go through waiting, running, failed and published.
+
+### Known state
+
+- These test files already fail on the commit before these changes and still fail the same way: clear-layout, desktop-home, dock-workspace, rail-status-render, ui-renderer, protect-pages, destructive-actions-audit, documentation-translations, board-settings and inline-unlock-browser. The full suite was not run.
+- The motion audit allowlist now has six entries. The visitor approval page runs in a visitor's own browser with a strict content security policy, so it cannot load Material Web.
+- Visitors approve themselves differently from the design board. The board put the code in the server's turn-away message, which a server without a plugin cannot do for each player. Instead, the visitor gets the code on the approval page, and their next refused join proves the account.
+- The branch `wip/lock-wizard-and-vm-manager` on GitHub is superseded by `0b63811` and can be deleted.
+
 ## Cheap LFS storage location, 2026-12-01
 
 Added a `cheaplfs` location kind to Split storage: `src/main/split-storage/cheap-lfs-location.js` (GitHub release client, share adapter and real-time mirror sync), wired through `config.js`, `planner.js`, `service.js`, `ipc.js`, the renderer model, copy and panel, and `SplitPlacement.IsRemote` in the native engine. The token comes from the bundled GitHub CLI's active account through `captureActiveForgeCredential` in `forge-transport.js`.
