@@ -42,7 +42,7 @@ body>.app-shell{display:grid;grid-template-columns:232px minmax(0,1fr);flex:1 1 
 .tree-row:hover{background:var(--container-high)}
 .tree-row[aria-selected=true]{background:var(--primary-container);color:var(--on-primary-container);font-weight:600}
 .tree-row:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
-.tree-caret{flex:none;width:14px;text-align:center;color:var(--muted)}
+.tree-caret{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;color:var(--md-sys-color-on-surface-variant,var(--muted))}.tree-caret .icon{width:18px;height:18px}
 .tree-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tree-count{flex:none;font-size:var(--fs-label);color:var(--muted)}
 .sidebar mfe-build-provenance{padding:6px 14px 8px;border-top:1px solid var(--line)}
@@ -193,14 +193,15 @@ mfe-workspace-shell{--md-primary-tab-container-height:36px;min-height:38px!impor
 
 :root[data-max839] .sidebar{position:fixed;width:min(280px,calc(100vw - 48px));background:var(--frame);z-index:50;transform:translateX(-105%);transition:transform 180ms var(--ease);visibility:hidden}
 :root[data-max839] .navigation-open .sidebar{transform:none;visibility:visible}
-:root[data-max839] .navigation-backdrop{position:fixed;inset:var(--bar-height) 0 0;display:block!important;z-index:40;background:#0006;border-radius:0}
+:root[data-max839] .navigation-backdrop{position:fixed;inset:var(--bar-height) 0 0;display:block!important;z-index:40;background:color-mix(in srgb,var(--md-sys-color-scrim,#000) 40%,transparent);border-radius:0}
 :root[data-max839] .navigation-backdrop[hidden]{display:none!important}
 :root[data-max839] body>.app-shell{grid-template-columns:minmax(0,1fr);padding:0}
 /* The drawer owns keyboard focus when open and keeps a visible touch-sized close control. */
 .navigation-drawer-close{display:none}
-:root[data-max839] .navigation-open .navigation-drawer-close{display:grid;place-items:center;align-self:flex-end;flex:none;width:48px;height:48px;margin:4px 8px 0;border:0;border-radius:50%;color:var(--text);background:transparent;font-size:26px;cursor:pointer}
-.navigation-drawer-close:hover,.navigation-drawer-close:focus-visible{background:var(--container-high)}
-.navigation-drawer-close:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+:root[data-max839] .navigation-open .navigation-drawer-close{display:inline-flex;align-self:flex-end;flex:none;width:48px;height:48px;margin:4px 8px 0;--md-icon-button-icon-size:24px;--md-icon-button-state-layer-width:48px;--md-icon-button-state-layer-height:48px;color:var(--md-sys-color-on-surface-variant,var(--text));border-radius:var(--shape-corner-full,50%);cursor:pointer;transition:background-color var(--motion-control-duration,180ms) var(--motion-emphasized),transform var(--motion-control-duration,180ms) var(--motion-emphasized)}
+.navigation-drawer-close{transition:background-color var(--motion-control-duration,180ms) var(--motion-emphasized),transform var(--motion-control-duration,180ms) var(--motion-emphasized)}
+.navigation-drawer-close:active{transform:scale(.92)}
+.navigation-drawer-close .icon{width:24px;height:24px}
 /* The navigation drawer from the shell frame sits under the title bar. */
 :root[data-max839] .sidebar{inset:var(--bar-height) auto 0 0!important;height:auto!important}
 :root[data-max839] .navigation-backdrop{inset:var(--bar-height) 0 0!important}
@@ -274,7 +275,8 @@ mfe-workspace-shell{--md-primary-tab-container-height:36px;min-height:38px!impor
 }
 
 /* ---------- motion: the sheet slides only when motion is allowed ---------- */
-@media(prefers-reduced-motion:reduce){.inspector,.inspector[data-open],.sidebar{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.inspector,.inspector[data-open],.sidebar,.navigation-drawer-close{transition:none!important;transform:none!important}}
+:root:is([data-motion=off],[data-low-stimulation=true]) :is(.sidebar,.navigation-drawer-close){transition:none!important}
 [data-low-stimulation=true] .inspector,[data-motion=reduced] .inspector{transition:none!important}
 
 /* State changes ease in with the shared motion tokens; reduced motion and low stimulation turn them off. */

@@ -4,45 +4,61 @@
 .moment-stage__origin{position:absolute;inline-size:0;block-size:0}
 .moment-stage{--moment-hue-a:160;--moment-hue-b:210;--mo-deep:oklch(.24 .07 var(--moment-hue-a));--mo-flood:oklch(.42 .12 var(--moment-hue-a));--mo-a:oklch(.80 .15 var(--moment-hue-a));--mo-b:oklch(.86 .13 var(--moment-hue-b));--mo-size:min(46vmin,360px)}
 .moment-veil{position:absolute;inset:0;background:color-mix(in srgb,var(--mo-deep) 82%,transparent)}
-.moment-art{position:absolute;inset-inline-start:calc(var(--mo-size) / -2);inset-block-start:calc(var(--mo-size) / -2);inline-size:var(--mo-size);block-size:var(--mo-size);border-radius:50%;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.45);background:var(--mo-flood)}
+.moment-art{position:absolute;inset-inline-start:calc(var(--mo-size) / -2);inset-block-start:calc(var(--mo-size) / -2);inline-size:var(--mo-size);block-size:var(--mo-size);border-radius:50%;overflow:hidden;box-shadow:0 24px 80px color-mix(in srgb,var(--md-sys-color-shadow) 45%,transparent);background:var(--mo-flood)}
 .moment-art svg{display:block;inline-size:100%;block-size:100%}
-.moment-art--refused{box-shadow:0 0 0 6px var(--md-sys-color-error,#ffb4ab),0 24px 80px rgba(0,0,0,.45)}
+.moment-art--refused{box-shadow:0 0 0 6px var(--md-sys-color-error),0 24px 80px color-mix(in srgb,var(--md-sys-color-shadow) 45%,transparent)}
 .moment-flood{position:absolute;inset-inline-start:-160px;inset-block-start:-160px;inline-size:320px;block-size:320px;border-radius:50%;background:var(--mo-flood)}
-.moment-flood--refused{background:var(--md-sys-color-error-container,#93000a)}
+.moment-flood--refused{background:var(--md-sys-color-error-container)}
 .moment-dial{position:absolute;border-radius:50%;box-sizing:border-box;border:10px solid var(--mo-a);border-block-start-color:transparent;inset-inline-start:calc(var(--mo-dial) / -2);inset-block-start:calc(var(--mo-dial) / -2);inline-size:var(--mo-dial);block-size:var(--mo-dial);--mo-dial:calc(var(--mo-size)*1.16)}
 .moment-dial--1{--mo-dial:calc(var(--mo-size)*1.34);border-width:6px;border-style:dashed;border-color:var(--mo-b)}
 .moment-dial--2{--mo-dial:calc(var(--mo-size)*1.52);border-width:14px;border-color:var(--mo-a);border-inline-color:transparent}
 .moment-wave{position:absolute;inset-inline-start:-110px;inset-block-start:-110px;inline-size:220px;block-size:220px;box-sizing:border-box;border-radius:50%;border:5px solid var(--mo-b)}
-.moment-part{position:absolute;inset-inline-start:-14px;inset-block-start:-14px;inline-size:28px;block-size:28px;border-radius:8px;background:var(--mo-a);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.moment-part{position:absolute;inset-inline-start:-14px;inset-block-start:-14px;inline-size:28px;block-size:28px;border-radius:8px;background:var(--mo-a);box-shadow:0 4px 14px color-mix(in srgb,var(--md-sys-color-shadow) 30%,transparent)}
 .moment-part--1{background:var(--mo-b);border-radius:50%}
 .moment-part--2{background:oklch(.95 .04 var(--moment-hue-b));border-radius:8px 14px 8px 14px}
 .moment-ring{position:absolute;inset-inline-start:calc(var(--mo-size) / -1.7);inset-block-start:calc(var(--mo-size) / -1.7);inline-size:calc(var(--mo-size)*1.18);block-size:calc(var(--mo-size)*1.18);box-sizing:border-box;border-radius:50%;border:8px solid var(--mo-b)}
-.moment-ring--refused{border-color:var(--md-sys-color-error,#ffb4ab);border-style:dashed}
-.moment-shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%)}
-.moment-label{position:absolute;inset-block-start:calc(var(--mo-size) / 2 + 24px);inset-inline-start:calc(min(80vw,560px) / -2);inline-size:min(80vw,560px);text-align:center;font:600 32px/1.2 var(--md-ref-typeface-brand,system-ui,sans-serif);color:#fff;overflow-wrap:anywhere}
+.moment-ring--refused{border-color:var(--md-sys-color-error);border-style:dashed}
+.moment-shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,color-mix(in oklch,oklch(.98 .02 var(--moment-hue-b)) 75%,transparent) 50%,transparent 65%)}
+.moment-label{position:absolute;inset-block-start:calc(var(--mo-size) / 2 + 24px);inset-inline-start:calc(min(80vw,560px) / -2);inline-size:min(80vw,560px);text-align:center;font:500 32px/40px var(--md-ref-typeface-brand,inherit);color:oklch(.97 .02 var(--moment-hue-a));overflow-wrap:anywhere}
 :is(.moment-stage--unlock,.moment-stage--lock) .moment-label{inset-block-start:calc(var(--mo-size) / -2 - 84px)}
 
-.moment-alarm{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--md-sys-color-scrim,#000) 70%,var(--md-sys-color-error,#b3261e) 14%)}
-.moment-alarm__card{box-sizing:border-box;inline-size:min(480px,100%);max-block-size:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:28px;outline:2px solid var(--md-sys-color-error,#b3261e);background:var(--md-sys-color-surface-container-high,#fff);color:var(--md-sys-color-on-surface,#1a1c18);box-shadow:0 24px 64px rgba(0,0,0,.35)}
-.moment-alarm__title{margin:0;font-size:22px;font-weight:600;color:var(--md-sys-color-error,#b3261e)}
+.moment-alarm{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--md-sys-color-scrim) 70%,var(--md-sys-color-error) 14%)}
+.moment-alarm__card{box-sizing:border-box;inline-size:min(480px,100%);max-block-size:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:28px;outline:2px solid var(--md-sys-color-error);background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);box-shadow:0 24px 64px rgba(0,0,0,.35)}
+.moment-alarm__title{margin:0;font-size:24px;line-height:32px;font-weight:500;color:var(--md-sys-color-error)}
 .moment-alarm__body{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
-.moment-alarm__actions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
-.moment-alarm__details{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--md-sys-color-error-container,#ffdad6) 55%,transparent)}
-.moment-alarm__label{font-weight:600;color:var(--md-sys-color-on-surface-variant,#44483d)}
+.moment-alarm__actions svg{width:18px;height:18px;fill:currentColor;stroke:none}
+.moment-alarm__details{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--md-sys-color-error-container) 55%,transparent)}
+.moment-alarm__label{font-weight:600;color:var(--md-sys-color-on-surface-variant)}
 .moment-alarm__value{margin:0;overflow-wrap:anywhere}
 @media (max-width:420px){.moment-alarm__details{grid-template-columns:minmax(0,1fr)}.moment-alarm__label{margin-block-start:4px}}
 .moment-alarm__actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-.moment-alarm__actions button{min-block-size:48px;min-inline-size:48px;padding:0 20px;border-radius:24px;border:1px solid var(--md-sys-color-outline,#75796c);background:transparent;color:var(--md-sys-color-primary,#52643f);font:inherit;cursor:pointer}
-.moment-alarm__actions .moment-alarm__dismiss{background:var(--md-sys-color-error,#b3261e);border-color:transparent;color:var(--md-sys-color-on-error,#fff)}
-.moment-alarm__actions button:focus-visible{outline:3px solid var(--md-sys-color-primary,#52643f);outline-offset:2px}
+.moment-alarm__actions button{min-block-size:48px;min-inline-size:48px;padding:0 20px;border-radius:24px;border:1px solid var(--md-sys-color-outline);background:transparent;color:var(--md-sys-color-primary);font:inherit;cursor:pointer}
+.moment-alarm__actions .moment-alarm__dismiss{background:var(--md-sys-color-error);border-color:transparent;color:var(--md-sys-color-on-error)}
+.moment-alarm__actions button:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.moment-stage{display:none}}
 :root[data-motion="reduced"] .moment-stage,:root[data-low-stimulation="true"] .moment-stage{display:none}
 
 /* The result card beside the moment, as the moment boards draw it: a large headline and the drive's name. */
 .moment-card{position:fixed;inset-block-start:50%;inset-inline-end:6vw;translate:0 -50%;box-sizing:border-box;inline-size:min(420px,38vw);padding:32px 34px;border-radius:36px;background:color-mix(in oklch,oklch(.30 .06 var(--moment-hue-a,160)) 92%,transparent);color:oklch(.95 .03 var(--moment-hue-a,160));pointer-events:none}
 :root:not([data-theme=dark]) .moment-card{background:color-mix(in oklch,oklch(.90 .05 var(--moment-hue-a,160)) 94%,transparent);color:oklch(.22 .03 var(--moment-hue-a,160))}
-.moment-card--refused{background:var(--m3-error-container,#8c1d18);color:var(--m3-on-error-container,#ffdad6)}
-.moment-card-title{margin:0;font:700 clamp(30px,4vw,48px)/1.05 var(--md-ref-typeface-brand,system-ui,sans-serif);letter-spacing:-.02em}
+.moment-card--refused{background:var(--md-sys-color-error-container,var(--m3-error-container));color:var(--md-sys-color-on-error-container,var(--m3-on-error-container))}
+.moment-card-title{margin:0;font:700 clamp(32px,4vw,48px)/1.05 var(--md-ref-typeface-brand,inherit);letter-spacing:-.02em}
 .moment-card-line{margin:10px 0 0;font-size:18px;opacity:.85;overflow-wrap:anywhere}
 @media (max-width:720px){.moment-card{inset-block-start:auto;inset-block-end:24px;inset-inline:16px;translate:none;inline-size:auto;padding:22px}}
 @media (forced-colors:active){.moment-card{border:2px solid CanvasText;background:Canvas;color:CanvasText}}
+
+/* Material 3 alarm: an error tile beside the title, pill actions with a state layer, a filled dismiss, a focus ring. */
+.moment-alarm__head{display:flex;align-items:center;gap:16px}
+.moment-alarm__tile{flex:none;display:grid;place-items:center;inline-size:48px;block-size:48px;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container)}
+.moment-alarm__tile svg{inline-size:24px;block-size:24px;fill:currentColor;stroke:none}
+.moment-alarm__card{outline:0;box-shadow:0 0 0 2px var(--md-sys-color-error),0 24px 64px color-mix(in srgb,var(--md-sys-color-shadow) 35%,transparent)}
+.moment-alarm__actions button{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:8px;min-block-size:48px;padding:0 24px 0 16px;border-radius:var(--shape-corner-full,999px);border:1px solid var(--md-sys-color-outline);font-size:14px;font-weight:500;transition:border-radius var(--motion-control-duration) var(--motion-emphasized),transform var(--motion-control-duration) var(--motion-emphasized)}
+.moment-alarm__actions button::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:currentColor;opacity:0;transition:opacity var(--motion-control-duration) var(--motion-emphasized);pointer-events:none}
+.moment-alarm__actions button:hover{border-radius:var(--shape-corner-medium,12px)}
+.moment-alarm__actions button:hover::after{opacity:.08}
+.moment-alarm__actions button:active{transform:scale(.96)}
+.moment-alarm__actions button:active::after{opacity:.12}
+.moment-alarm__actions [slot=icon]{display:inline-grid;place-items:center}
+@media (prefers-reduced-motion:reduce){.moment-alarm__actions button,.moment-alarm__actions button::after{transition:none!important;transform:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.moment-alarm__actions button,.moment-alarm__actions button::after){transition:none!important;transform:none!important}
+@media (forced-colors:active){.moment-alarm__card{outline:2px solid CanvasText}.moment-alarm__actions button{border:1px solid ButtonText}}

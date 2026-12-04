@@ -3,41 +3,51 @@ import { RegistryLoginPanel } from '../storage-maintenance/registry-login-panel.
 import { registryLoginText } from '../storage-maintenance/registry-login-text.js';
 import { createInfoIconController } from '../../../shared/surface/info-icon-controller.js';
 import { SHARE_INFO_ICON_INVENTORY } from '../../../shared/local-ux/info-icon-share.js';
-import { withKeyIcon } from '../../icons.js';
+import { icon, withKeyIcon } from '../../icons.js';
 import { BACKUP_ADVANCED_LOOK } from '../storage-maintenance/backup-advanced-look.js';
 import { PROTECT_DIALOG_STYLE, PROTECT_PAGE_STYLE, protectHeadTile, protectEmptyScene, staggerChildren, protectTabs } from '../storage-maintenance/protect-dialog-look.js';
 import { SHARE_COPY } from './copy.js';
 import { fill, formatBytes, formatTime, shareErrorKey, passphraseProblems, shareBlocker, looksLikeShare, SHARE_LIMIT_BYTES } from './model.js';
+
+// The close button draws the filled Material Symbol; a document without SVG support keeps a plain cross.
+function closeSymbol(button) { try { if (typeof document?.createElementNS !== 'function') throw new Error('no svg'); button.append(icon('close')); } catch { button.textContent = '×'; } }
 
 let infoIconFactory = createInfoIconController;
 /** Lets a test replace the information icon mounting, which needs a real document. */
 export const setInfoIconFactory = factory => { infoIconFactory = factory; };
 
 const STYLE = `
-dialog{--md-dialog-container-shape:20px}
-.frame{display:grid;gap:14px;min-width:min(640px,92vw);max-width:96vw;max-height:80vh;overflow:auto;padding:4px 8px 4px 4px}
+dialog{--md-dialog-container-shape:var(--shape-corner-extra-large,28px);--md-dialog-container-color:var(--md-sys-color-surface-container-high)}
+.frame{display:grid;gap:16px;min-width:min(640px,92vw);max-width:96vw;max-height:80vh;overflow:auto;padding:4px 8px 8px 4px}
 h2,h3,p{margin:0;overflow-wrap:anywhere}
-.head{display:flex;align-items:center;gap:10px}.head h2{flex:1;font-size:18px}
-.head md-icon-button{width:48px;height:48px;--md-icon-button-state-layer-width:48px;--md-icon-button-state-layer-height:48px;font-size:28px}
-.file{font-weight:700}
-.ok{padding:10px 12px;border-radius:10px;background:var(--md-sys-color-tertiary-container,#cdefe3);color:var(--md-sys-color-on-tertiary-container,#063d31)}
-.warn{padding:10px 12px;border-radius:10px;background:var(--md-sys-color-error-container,#ffdad6);color:var(--md-sys-color-on-error-container,#410002);font-weight:600;line-height:1.5}
-.note{padding:10px 12px;border-radius:10px;background:var(--md-sys-color-surface-container,#f1f2f8);line-height:1.5}
-.error{color:var(--md-sys-color-error,#b3261e)}
-.command{font-family:var(--mfe-mono,ui-monospace,monospace);font-size:12px;user-select:all;overflow-wrap:anywhere;padding:10px 12px;border-radius:10px;border:1px solid var(--md-sys-color-outline-variant,#c6c8d8)}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h3{font-size:16px;line-height:24px;font-weight:500}
+.head{display:flex;align-items:center;gap:16px}.head h2{flex:1;min-width:0}
+.head md-icon-button{width:48px;height:48px;--md-icon-button-state-layer-width:48px;--md-icon-button-state-layer-height:48px;--md-icon-button-icon-size:24px}
+.file{font-size:16px;line-height:24px;font-weight:500}
+.meta{font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant)}
+.ok,.warn,.note{padding:12px 16px;border-radius:var(--shape-corner-large,16px);font-size:14px;line-height:20px;transition:border-radius var(--motion-medium) var(--motion-spring)}
+.ok{background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);animation:share-pop var(--motion-medium) var(--motion-spring) both}
+.warn{background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container);font-weight:500}
+.note{background:var(--md-sys-color-surface-container)}
+.error{color:var(--md-sys-color-error);font-weight:500;animation:share-shake var(--motion-medium) var(--motion-emphasized) both}
+.command{font-family:var(--mfe-mono,ui-monospace,monospace);font-size:13px;line-height:20px;user-select:all;overflow-wrap:anywhere;padding:12px 16px;border-radius:var(--shape-corner-medium,12px);border:0;background:var(--md-sys-color-surface-container-highest);color:var(--md-sys-color-on-surface)}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .with-info{display:flex;align-items:flex-start;gap:8px;min-width:0}
 .with-info>:not(mfe-control-guidance){flex:1;min-width:0}
-.actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:6px}
+.actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:8px}
 .actions>*,.entry-actions>*{min-height:48px}
 .entries{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px;border-radius:12px;background:var(--md-sys-color-surface-container,#f1f2f8)}
-.entry[data-state=revoked]{opacity:.75}
-.entry-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.badge{padding:2px 8px;border-radius:8px;font-size:12px;font-weight:700;background:var(--md-sys-color-secondary-container,#e6e8ff);color:var(--md-sys-color-on-secondary-container,#26318f)}
-label.switch{display:flex;align-items:center;gap:12px;min-height:48px}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:12px 16px;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-surface-container)}
+.entry[data-state=revoked]{opacity:.72}
+.entry-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.badge{padding:0 12px;border-radius:var(--shape-corner-full,999px);font-size:12px;line-height:16px;font-weight:500;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+label.switch{display:flex;align-items:center;gap:16px;min-height:56px;padding:0 4px;font-size:14px;line-height:20px;font-weight:500}
+md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-active-indicator-height:8px;--md-linear-progress-track-shape:var(--shape-corner-full,999px);width:100%}
+md-outlined-text-field{--md-outlined-text-field-container-shape:var(--shape-corner-medium,12px);width:100%}
+@keyframes share-pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes share-shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media(max-width:600px){.entry{grid-template-columns:minmax(0,1fr)}.entry-actions{justify-content:flex-start}}
-:host-context([data-motion=reduced]) *,:host-context([data-low-stimulation=true]) *{animation:none!important;transition:none!important}
+:host-context([data-motion=off]) *,:host-context([data-motion=reduced]) *,:host-context([data-low-stimulation=true]) *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
 
 
@@ -122,7 +132,7 @@ export class ShareDialog extends SurfaceElement {
   render() {
     if (this.disposed) return;
     const title = this.t(this.mode === 'receive' ? 'receiveTitle' : this.mode === 'list' ? 'listTitle' : 'shareTitle');
-    const close = element('md-icon-button', { 'aria-label': this.t('close'), text: '×' }); close.addEventListener('click', () => this.close());
+    const close = element('md-icon-button', { 'aria-label': this.t('close') }); closeSymbol(close); close.addEventListener('click', () => this.close());
     const head = element('div', { class: 'head' }, [protectHeadTile(this.mode === 'receive' ? 'receive' : 'share'), element('h2', { id: 'share-title', text: title }), close].filter(Boolean));
     const body = this[`${this.mode}_${this.stage}`]?.() ?? [];
     const tabs = protectTabs([{ id: 'list', label: this.t('tabShared') }, { id: 'share', label: this.t('tabShare') }, { id: 'receive', label: this.t('tabReceive') }], this.mode, id => this.selectTab(id), { disabled: this.busy, label: this.t('tabLabel') });

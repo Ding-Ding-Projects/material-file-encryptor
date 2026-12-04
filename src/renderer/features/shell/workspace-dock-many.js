@@ -49,7 +49,7 @@ export function mountAdditionalPanes({host,getView,getLabel,labels,onActivate,on
   for(const [id,el] of sashes)if(!ids.has(id)){if(drag?.id===id){const old=drag;drag=null;queueMicrotask(()=>{if(byId.has(id))onChange(id,{ratio:old.ratio},{transient:true});});}unmark(el);el.remove();sashes.delete(id);}
  }
  const button=(word,invoke)=>{
-  const e=doc.createElement('button');e.type='button';e.textContent=labels(word);e.addEventListener('click',invoke);return e;
+  const e=doc.createElement('md-text-button');e.type='button';e.className='workspace-dock-tool';e.textContent=labels(word);e.addEventListener('click',invoke);return e;
  };
  function mark(root,rect,offset=0){
   if(!root)return;

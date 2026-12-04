@@ -27,7 +27,7 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
   const toolbar = node('div', {class: 'v2-toolbar', role: 'toolbar', 'aria-label': t('Drive commands')});
   const newButton = node('md-filled-button', {id: 'drive-new-menu', 'aria-haspopup': 'menu', type: 'button', 'has-icon': ''});
   const newLabel = node('span', {text: t('New')});
-  newButton.append(slotIcon('add'), newLabel, node('span', {class: 'caret', 'aria-hidden': 'true', text: '▾'}));
+  newButton.append(slotIcon('add'), newLabel, node('span', {class: 'caret', 'aria-hidden': 'true'}, [icon('expand', {doc})]));
   const secondary = card.querySelector('.unlock-secondary');
   const settingsButton = node('md-text-button', {id: 'drive-list-settings', type: 'button', 'has-icon': ''});
   const settingsLabel = node('span', {text: t('Drive settings')});

@@ -133,7 +133,7 @@ mfe-main-workspace>mfe-top-bar{display:none}
 .breadcrumb{font-size:13px}
 #view-drive th,table th{height:28px;font-size:12px;font-weight:600;color:var(--v2-text2);background:var(--v2-surface);border-bottom:1px solid var(--v2-line)}
 #file-list>tr>td,table td{height:var(--v2-row);font-size:13px;border-bottom:1px solid var(--v2-line2)}
-#file-list>tr.selected{background:var(--v2-selected);box-shadow:inset 3px 0 0 var(--v2-accent)}
+#file-list>tr.selected{background:var(--v2-selected)}
 #file-list>tr:hover:not(.selected){background:var(--v2-hover)}
 .inspector{background:var(--v2-surface);border-inline-start:1px solid var(--v2-line)}
 .inspector-section{padding:10px 12px;border-bottom:1px solid var(--v2-line2)}
@@ -155,9 +155,9 @@ mfe-control-guidance[data-presentation=hint]{display:none}
 :root[data-help-mode=on] mfe-control-guidance[data-presentation=hint][data-open=true]{max-width:none}
 :root[data-help-mode=on] td>mfe-control-guidance[data-presentation=hint],:root[data-help-mode=on] .drive-tabs-host mfe-control-guidance,:root[data-help-mode=on] .titlebar mfe-control-guidance{display:none}
 mfe-control-guidance[data-presentation=hint][data-open=true]{display:block;flex:1 0 100%;grid-column:1/-1}
-.help-tooltip{position:fixed;z-index:12000;max-width:320px;padding:6px 8px;border-radius:4px;background:#24272E;color:#F3F4F7;font-size:12px;line-height:1.35;pointer-events:none;box-shadow:0 4px 12px #0003;opacity:0;transform:translateY(-2px);transition:opacity var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard),transform var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard)}
+.help-tooltip{position:fixed;z-index:12000;max-width:320px;padding:6px 8px;border-radius:4px;background:var(--md-sys-color-inverse-surface,#24272E);color:#F3F4F7;font-size:12px;line-height:1.35;pointer-events:none;box-shadow:0 4px 12px #0003;opacity:0;transform:translateY(-2px);transition:opacity var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard),transform var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard)}
 .help-tooltip.visible{opacity:1;transform:none}
-:root[data-theme=dark] .help-tooltip{background:#E4E6EB;color:#16181C}
+:root[data-theme=dark] .help-tooltip{background:var(--md-sys-color-inverse-surface,#E4E6EB);color:#16181C}
 @media (prefers-reduced-motion:reduce){.help-tooltip{transition:none;transform:none}}
 :root[data-motion=reduced] .help-tooltip,:root[data-low-stimulation=true] .help-tooltip{transition:none;transform:none}
 

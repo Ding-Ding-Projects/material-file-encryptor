@@ -14,7 +14,7 @@ export function mountWorkspacePlacement({host,mime,labels,getLabel,mayPlace,plac
  const instructions=doc.createElement('p');
  const actions=doc.createElement('div');actions.className='workspace-placement-actions';
  const buttons=new Map();
- const cancel=doc.createElement('button');cancel.type='button';cancel.className='workspace-placement-cancel';
+ const cancel=doc.createElement('md-text-button');cancel.type='button';cancel.className='workspace-placement-cancel';
  dialog.append(title,instructions,actions,cancel);
  let current='',dragged='',opener=null,done=false;
  const hideDrag=()=>{dragged='';preview.hidden=true;delete preview.dataset.position;};
@@ -43,7 +43,7 @@ export function mountWorkspacePlacement({host,mime,labels,getLabel,mayPlace,plac
    e.preventDefault();e.stopPropagation();hideDrag();place(id,mode);
   });
   preview.append(zone);
-  const b=doc.createElement('button');b.type='button';b.dataset.position=mode;b.addEventListener('click',()=>confirm(mode));actions.append(b);buttons.set(mode,b);
+  const b=doc.createElement('md-filled-tonal-button');b.type='button';b.className='workspace-placement-choice';b.dataset.position=mode;b.addEventListener('click',()=>confirm(mode));actions.append(b);buttons.set(mode,b);
  }
  cancel.addEventListener('click',()=>dialog.close());
  dialog.addEventListener('keydown',e=>{

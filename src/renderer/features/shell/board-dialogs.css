@@ -15,7 +15,7 @@ md-dialog,mfe-dialog{--md-dialog-container-shape:32px;--md-dialog-container-colo
 /* A destructive confirmation opens with its warning as a red band, so the consequence is the first thing read. */
 md-dialog[data-destructive-id] [slot=content]>p:first-child,[data-super-confirmation][data-destructive-id]>div>p:first-child{margin:0 0 12px;padding:12px 16px;border-radius:20px;background:var(--m3-error-container);color:var(--m3-on-error-container);font-weight:600;overflow-wrap:anywhere}
 md-dialog[data-destructive-id] [slot=content]>p:not(:first-child){color:var(--m3-on-surface-variant)}
-[data-super-confirmation]{border-radius:32px;background:var(--m3-surface-high);box-shadow:0 24px 60px color-mix(in srgb,#000 45%,transparent)}
+[data-super-confirmation]{border-radius:32px;background:var(--m3-surface-high);box-shadow:0 24px 60px color-mix(in srgb,var(--md-sys-color-shadow,#000) 45%,transparent)}
 md-dialog[data-destructive-id]>:is(md-filled-button,md-text-button){--md-filled-button-container-shape:20px;--md-text-button-container-shape:20px}
 md-dialog[data-destructive-id] md-switch{transition:transform var(--motion-switch-duration) var(--lv-spring)}
 md-dialog[data-destructive-id] md-switch:active{transform:scale(var(--motion-switch-scale))}

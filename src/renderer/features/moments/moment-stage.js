@@ -10,7 +10,7 @@
 //  - Reduced motion, the master motion switch, a disabled kind and the Dramatic moments switch all mean nothing
 //    animates, and the existing plain result is the only result.
 import {driveArt, renderDriveArt} from '../../../shared/drive-art.js';
-import {withIcon} from '../../icons.js';
+import {icon, withIcon} from '../../icons.js';
 import {effectiveKind} from '../../motion/motion-tokens.js';
 
 export const MAX_ANIMATED_NODES = 60;
@@ -299,7 +299,11 @@ export function createMomentStage({
       rows.id = 'moment-alarm-details';
       for (const detail of item.details) { rows.append(el('dt', 'moment-alarm__label', detail.label), el('dd', 'moment-alarm__value', detail.value)); }
     }
-    card.append(...[title, body, rows, row].filter(Boolean));
+    // The title sits beside a filled error symbol tile, as the alarm board draws it. A document without SVG keeps the title alone.
+    const head = el('div', 'moment-alarm__head');
+    if (typeof doc.createElementNS === 'function') { try { const tile = el('span', 'moment-alarm__tile'); tile.setAttribute('aria-hidden', 'true'); tile.append(icon('error', {doc, filled: true})); head.append(tile); } catch { /* the title stands alone */ } }
+    head.append(title);
+    card.append(...[head, body, rows, row].filter(Boolean));
     root.append(card);
     const returnFocus = doc.activeElement;
     const onKey = event => {

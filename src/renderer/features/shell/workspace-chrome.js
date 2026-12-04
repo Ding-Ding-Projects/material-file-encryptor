@@ -276,7 +276,7 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
       item.tabIndex = row.path === scope.folder || (index === 0 && !scope.folder) ? 0 : -1;
       item.style.setProperty('--tree-depth', String(Math.max(0, row.depth - 1)));
       item.title = row.path || row.name;
-      const caret = doc.createElement('span'); caret.className = 'tree-caret'; caret.setAttribute('aria-hidden', 'true'); caret.textContent = row.hasChildren ? (row.expanded ? '▾' : '▸') : '';
+      const caret = doc.createElement('span'); caret.className = 'tree-caret'; caret.setAttribute('aria-hidden', 'true'); if (row.hasChildren) caret.replaceChildren(icon(row.expanded ? 'expand' : 'right', {doc})); else caret.replaceChildren();
       const name = doc.createElement('span'); name.className = 'tree-name'; name.textContent = row.name;
       const count = doc.createElement('span'); count.className = 'tree-count'; count.textContent = String(row.count);
       item.append(caret, name, count);

@@ -132,3 +132,8 @@ md-switch:active{transform:scale(var(--motion-switch-scale))}
 :root[data-low-stimulation="true"] .view:not([hidden]),:root[data-low-stimulation="true"] [role="tabpanel"]:not([hidden]),:root[data-low-stimulation="true"] tbody tr,
 :root[data-low-stimulation="true"] [data-motion-kind],:root[data-low-stimulation="true"] .progress-indicator,:root[data-low-stimulation="true"] .install-takeover,:root[data-low-stimulation="true"] .install-takeover *{animation:none!important}
 :root[data-motion-layer="off"] .card:hover,:root[data-motion-layer="off"] .entry:hover,:root[data-motion-layer="off"] .button:hover{transform:none}
+/* The Expressive finishing layer's own timing tokens (--motion-control-duration, --motion-medium) settle to zero when
+   motion is reduced, switched off or low stimulation is on, so every transition that reads them stops in place. The
+   doubled root selector outranks the finishing layer's plain :root declaration, which loads later. */
+@media (prefers-reduced-motion:reduce){html:root{--motion-control-duration:0ms;--motion-medium:0ms}}
+html:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]){--motion-control-duration:0ms;--motion-medium:0ms}

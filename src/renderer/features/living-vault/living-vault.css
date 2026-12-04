@@ -49,11 +49,6 @@ md-filled-button{--md-filled-button-container-shape:18px}md-filled-button:hover{
 :focus-visible{outline-offset:3px;transition:outline-offset var(--lv-fast) var(--lv-spring)}
 
 /* ---------- Home: drive cards and live panels ---------- */
-.home-view{background:var(--m3-surface-low)}
-.home-dashboard>.v2-toolbar{background:transparent;border:0;padding:16px 16px 0;gap:8px}
-.home-columns{gap:20px;padding:16px}
-.home-panel{background:var(--m3-surface-container);border:0;border-radius:24px}
-.home-panel-head{min-height:52px;padding:0 20px;border:0}.home-panel-head h2{font-size:16px;font-weight:600}
 .home-drive-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px;list-style:none;margin:0;padding:0}
 .home-drive-card{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:28px;overflow:hidden;background:var(--m3-surface-container);transition:border-radius var(--lv-medium) var(--lv-spring),transform var(--lv-medium) var(--lv-spring)}
 .home-drive-card:hover,.home-drive-card:focus-within{border-radius:36px 36px 20px 20px;transform:translateY(-4px)}
@@ -74,7 +69,6 @@ md-filled-button{--md-filled-button-container-shape:18px}md-filled-button:hover{
 .home-calm{display:flex;align-items:center;gap:16px;padding:4px 20px 20px}.home-calm .empty-scene{width:104px}
 .home-calm p{margin:0}
 .home-empty .empty-scene{width:min(280px,70%);margin-inline:auto}
-.home-attention li{border:0;margin:0 12px 8px;border-radius:16px;background:color-mix(in srgb,var(--v2-warn) 12%,var(--m3-surface-high))}
 
 /* ---------- tables keep their density and gain shape ---------- */
 #file-list>tr{transition:background-color var(--lv-fast) linear}
@@ -376,8 +370,8 @@ md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
 
 /* ---------- the clean-up reminder card as its board: an amber tile with a drawn leaf, and a countdown line ---------- */
 .clean-mess-toast{overflow:hidden}
-.clean-mess-toast .clean-mess-mark{width:56px;height:56px;border-radius:16px;clip-path:none;background:oklch(.45 .09 70);color:oklch(.92 .08 80)}
-:root:not([data-theme=dark]) .clean-mess-toast .clean-mess-mark{background:oklch(.86 .1 80);color:oklch(.38 .09 60)}
+.clean-mess-toast .clean-mess-mark{width:56px;height:56px;border-radius:var(--shape-corner-large,16px);clip-path:none;background:var(--md-sys-color-tertiary-container,var(--m3-tertiary-container));color:var(--md-sys-color-on-tertiary-container,var(--m3-on-tertiary-container));transition:border-radius var(--motion-medium) var(--motion-spring),transform var(--motion-medium) var(--motion-spring)}
+.clean-mess-toast:hover .clean-mess-mark{border-radius:var(--shape-corner-full,999px);transform:rotate(-8deg)}
 .clean-mess-art{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .clean-mess-art .clean-mess-ring{stroke-dasharray:3 5;opacity:.8}
 .clean-mess-art .clean-mess-leaf{fill:color-mix(in oklch,currentColor 22%,transparent)}
@@ -397,3 +391,26 @@ md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
 /* Pinned file selection on the Offline page: select, invert, clear and export what is ticked. */
 .offline-list-actions:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:3px 0}
 .offline-list-actions #offline-export{margin-inline-start:auto}
+
+/* ---------- Material 3 finishing for History, Recycle Bin and Available offline ---------- */
+/* Restore and Remove offline copy are pills with a state layer, a 40 px target, a press and a focus ring. */
+:is(.archive-restore,#file-list .row-release){position:relative;isolation:isolate;min-height:40px;padding:0 20px;border-radius:var(--shape-corner-full,999px);font-size:14px;font-weight:500;cursor:pointer;transition:border-radius var(--motion-control-duration) var(--motion-emphasized),transform var(--motion-control-duration) var(--motion-emphasized),background-color var(--motion-control-duration) var(--motion-emphasized)}
+:is(.archive-restore,#file-list .row-release)::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:currentColor;opacity:0;transition:opacity var(--motion-control-duration) var(--motion-emphasized);pointer-events:none}
+:is(.archive-restore,#file-list .row-release):hover:not(:disabled){border-radius:var(--shape-corner-medium,12px)}
+:is(.archive-restore,#file-list .row-release):hover:not(:disabled)::after{opacity:.08}
+:is(.archive-restore,#file-list .row-release):active:not(:disabled){transform:scale(.96)}
+:is(.archive-restore,#file-list .row-release):active:not(:disabled)::after{opacity:.12}
+.archive-restore:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+.archive-restore:disabled{opacity:.45;cursor:default}
+.archive-tile{transition:border-radius var(--motion-medium) var(--motion-spring)}
+:is(#history-list,#recycle-list)>tr.archive-row:hover .archive-tile{border-radius:var(--shape-corner-full,999px)}
+.archive-tile svg,.archive-tile svg.icon{fill:currentColor;stroke:none}
+/* Archive rows arrive top to bottom, the timeline card rises with them. */
+@keyframes lv-archive-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+:is(#history-list,#recycle-list)>tr.archive-row{animation:lv-archive-in 260ms var(--motion-emphasized-decelerate) both}
+:is(#history-list,#recycle-list)>tr.archive-row:nth-child(2){animation-delay:30ms}:is(#history-list,#recycle-list)>tr.archive-row:nth-child(3){animation-delay:60ms}:is(#history-list,#recycle-list)>tr.archive-row:nth-child(n+4){animation-delay:90ms}
+.history-timeline:not([hidden]),:is(#view-history,#view-recycle) .archive-scene{animation:lv-rise var(--motion-medium) var(--motion-emphasized-decelerate) both}
+@media (prefers-reduced-motion:reduce){:is(#history-list,#recycle-list)>tr.archive-row,.history-timeline,:is(#view-history,#view-recycle) .archive-scene{animation:none!important}:is(.archive-restore,#file-list .row-release,.archive-tile,.clean-mess-toast .clean-mess-mark),:is(.archive-restore,#file-list .row-release)::after{transition:none!important;transform:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(:is(#history-list,#recycle-list)>tr.archive-row,.history-timeline,#view-history .archive-scene,#view-recycle .archive-scene){animation:none!important}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.archive-restore,#file-list .row-release,.archive-tile,.clean-mess-toast .clean-mess-mark,.archive-restore::after,#file-list .row-release::after){transition:none!important;transform:none!important}
+@media (forced-colors:active){:is(.archive-restore,#file-list .row-release){border:1px solid ButtonText}}

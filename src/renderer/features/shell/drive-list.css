@@ -3,7 +3,7 @@
 .drive-list-view>.v2-toolbar{display:flex;align-items:center;gap:2px;flex-wrap:wrap;min-height:40px;padding:4px 8px;border-bottom:1px solid var(--v2-line);background:var(--v2-surface)}
 .drive-list-view>.v2-toolbar>*{flex:none}
 .drive-list-view>.v2-toolbar #drive-new-menu{margin-inline-end:6px}
-.drive-list-view>.v2-toolbar #drive-new-menu .caret{margin-inline-start:4px;font-size:10px}
+.drive-list-view>.v2-toolbar #drive-new-menu .caret{display:inline-flex;margin-inline-start:4px}.drive-list-view>.v2-toolbar #drive-new-menu .caret .icon{width:18px;height:18px}
 .drive-list-view>.v2-toolbar .icon{width:16px;height:16px}
 .drive-list-view>.v2-toolbar md-outlined-button{--md-outlined-button-outline-width:0px}
 .drive-list-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;flex:1 1 auto;min-height:0}
@@ -18,13 +18,13 @@
 .drive-list-table tr[data-session-id]{cursor:pointer;transition:background-color var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard)}
 .drive-list-table tr[data-session-id]:hover{background:var(--v2-hover)}
 .drive-list-table tr[data-session-id]:focus-visible{outline:2px solid var(--v2-accent);outline-offset:-2px}
-.drive-list-table tr.selected{background:var(--v2-selected);box-shadow:inset 3px 0 0 var(--v2-accent)}
+.drive-list-table tr.selected{background:var(--v2-selected)}
 .drive-list-table td .icon{display:inline-block;width:15px;height:15px;vertical-align:-3px;margin-inline-end:8px;color:var(--v2-text2)}
 .drive-list-table td.drive-name strong{font-weight:600}
 .drive-list-table td.drive-state[data-state=mounted],.drive-list-table td.drive-state[data-state=unlocked]{color:var(--v2-ok)}
 .drive-list-table td.drive-state[data-state=recovery]{color:var(--v2-bad)}
 .drive-list-table td.drive-folder{color:var(--v2-text2)}
-.unlock-bar-row>td{padding:0;white-space:normal;overflow:visible;height:auto;background:var(--v2-selected);border-bottom:1px solid var(--v2-selected-line);box-shadow:inset 3px 0 0 var(--v2-accent)}
+.unlock-bar-row>td{padding:0;white-space:normal;overflow:visible;height:auto;background:var(--v2-selected);border-bottom:0;border-radius:var(--shape-corner-large,16px)}
 .drive-list-details{border-inline-start:1px solid var(--v2-line);padding:10px 12px;overflow:auto;background:var(--v2-surface)}
 .drive-list-details .inspector-name{font-weight:600;margin:6px 0 2px}
 .drive-list-details .muted{margin:0 0 10px;color:var(--v2-text2);font-size:12px}

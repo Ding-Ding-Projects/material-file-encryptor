@@ -75,3 +75,10 @@ md-dialog{--md-dialog-container-shape:var(--shape-corner-extra-large)}
   & .nav-count:not(:empty){animation:expressive-pop 300ms var(--motion-spring) both}
  }
 }
+
+/* The drive switcher's caret is a Material Symbols chevron that turns when its menu is open. */
+.drive-switcher-caret{display:inline-grid;place-items:center}
+.drive-switcher-caret svg.icon{width:18px;height:18px;transition:transform var(--motion-control-duration) var(--motion-emphasized)}
+.drive-switcher[aria-expanded=true] .drive-switcher-caret svg.icon{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.drive-switcher-caret svg.icon{transition:none}}
+:root[data-motion=off] .drive-switcher-caret svg.icon,:root[data-motion=reduced] .drive-switcher-caret svg.icon,:root[data-low-stimulation=true] .drive-switcher-caret svg.icon{transition:none}

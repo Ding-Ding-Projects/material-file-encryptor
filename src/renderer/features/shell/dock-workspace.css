@@ -55,11 +55,11 @@ mfe-main-workspace[data-docked][data-dock-dragging]>:is(.view,.home-view,.dock-d
 .dock-tab-badge{display:inline-flex;flex:none;color:var(--m3-primary)}
 .dock-tab-badge .dock-icon{width:16px;height:16px}
 .dock-tab[data-passing] .dock-tab-title{font-style:italic;font-weight:500}
-.dock-tab[data-selected]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-.dock-tab-close{min-width:0;flex:none;--md-text-button-container-height:28px;--md-text-button-leading-space:6px;--md-text-button-trailing-space:6px;--md-text-button-with-leading-icon-leading-space:6px;--md-text-button-with-leading-icon-trailing-space:8px;--md-text-button-icon-size:16px;--md-text-button-label-text-size:calc(12.5px*var(--mfe-text-scale,1));--md-text-button-label-text-color:currentColor;--md-text-button-icon-color:currentColor;--md-text-button-hover-label-text-color:currentColor;--md-text-button-focus-label-text-color:currentColor;--md-text-button-pressed-label-text-color:currentColor;--md-text-button-hover-icon-color:currentColor;--md-text-button-focus-icon-color:currentColor;--md-text-button-pressed-icon-color:currentColor;--md-text-button-container-shape:14px}
+.dock-tab[data-selected]{border-radius:18px;box-shadow:inset 0 0 0 2px var(--md-sys-color-primary)}
+.dock-tab-close{min-width:0;flex:none;--md-text-button-container-height:32px;--md-text-button-leading-space:6px;--md-text-button-trailing-space:6px;--md-text-button-with-leading-icon-leading-space:6px;--md-text-button-with-leading-icon-trailing-space:8px;--md-text-button-icon-size:16px;--md-text-button-label-text-size:calc(12.5px*var(--mfe-text-scale,1));--md-text-button-label-text-color:currentColor;--md-text-button-icon-color:currentColor;--md-text-button-hover-label-text-color:currentColor;--md-text-button-focus-label-text-color:currentColor;--md-text-button-pressed-label-text-color:currentColor;--md-text-button-hover-icon-color:currentColor;--md-text-button-focus-icon-color:currentColor;--md-text-button-pressed-icon-color:currentColor;--md-text-button-container-shape:14px}
 .dv-tab:not(.dv-active-tab) .dock-tab-close-text{display:none}
-.dv-tab:not(.dv-active-tab) .dock-tab-close{width:28px;overflow:hidden;--md-text-button-with-leading-icon-leading-space:6px;--md-text-button-with-leading-icon-trailing-space:6px}
-.dock-icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dv-tab:not(.dv-active-tab) .dock-tab-close{width:32px;overflow:hidden;--md-text-button-with-leading-icon-leading-space:6px;--md-text-button-with-leading-icon-trailing-space:6px}
+.dock-icon{width:20px;height:20px;flex:none;fill:currentColor;stroke:none}
 [data-color=primary]{--dock-tone:var(--m3-primary)}[data-color=secondary]{--dock-tone:var(--m3-secondary,var(--m3-primary))}[data-color=tertiary]{--dock-tone:var(--m3-tertiary,var(--m3-primary))}[data-color=error]{--dock-tone:var(--m3-error)}[data-color=green]{--dock-tone:#3f8a56}[data-color=blue]{--dock-tone:#2f6fb0}[data-color=amber]{--dock-tone:#9a6a00}[data-color=teal]{--dock-tone:#1b7a7a}[data-color=outline]{--dock-tone:var(--m3-outline)}
 :root[data-theme=dark] [data-color=green]{--dock-tone:#8fd3a3}:root[data-theme=dark] [data-color=blue]{--dock-tone:#9ccaff}:root[data-theme=dark] [data-color=amber]{--dock-tone:#f3c46c}:root[data-theme=dark] [data-color=teal]{--dock-tone:#82d5d5}
 
@@ -90,7 +90,7 @@ mfe-main-workspace[data-docked][data-dock-dragging]>:is(.view,.home-view,.dock-d
 .dock-place[data-filled=true]>*{visibility:hidden}
 .dock-place-note{max-width:34ch;margin:0;color:var(--m3-on-surface-variant)}
 .dock-empty{display:grid;place-content:center;justify-items:center;gap:12px;height:100%;color:var(--m3-on-surface-variant)}
-.dock-empty>.dock-icon{width:48px;height:48px;stroke-width:1.4}
+.dock-empty>.dock-icon{width:48px;height:48px}
 
 /* The five drop places: each side splits, the middle joins the group. */
 .dock-zones{position:absolute;top:anchor(top);right:anchor(right);bottom:anchor(bottom);left:anchor(left);z-index:1990;display:grid;grid-template:"t t t" 22% "l c r" 1fr "b b b" 22%/25% 1fr 25%;gap:10px;padding:10px;box-sizing:border-box;pointer-events:none}

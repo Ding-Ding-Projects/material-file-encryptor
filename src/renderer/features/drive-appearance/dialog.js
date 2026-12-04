@@ -1,5 +1,8 @@
 import { SurfaceElement, element, localized, register } from '../../../shared/surface/registry.js';
-import { withKeyIcon } from '../../icons.js';
+import { icon, withKeyIcon } from '../../icons.js';
+
+// The close button draws the filled Material Symbol; a document without SVG support keeps a plain cross.
+function closeSymbol(button) { try { if (typeof document?.createElementNS !== 'function') throw new Error('no svg'); button.append(icon('close')); } catch { button.textContent = '×'; } }
 
 // Pairs are [English, Cantonese].
 export const APPEARANCE_COPY = {
@@ -16,30 +19,36 @@ export const APPEARANCE_COPY = {
 const fill = (text, values = {}) => String(text).replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
 
 const STYLE = `
-dialog{--md-dialog-container-shape:32px;--md-dialog-container-color:var(--m3-surface-high,var(--md-sys-color-surface-container-high))}
+dialog{--md-dialog-container-shape:var(--shape-corner-extra-large,28px);--md-dialog-container-color:var(--md-sys-color-surface-container-high)}
+dialog[open]{animation:ap-dialog var(--motion-medium,400ms) var(--motion-emphasized-decelerate) both}
 .frame{display:grid;gap:16px;width:min(880px,94vw);max-height:84vh;overflow:auto;padding:0 6px 6px 0}
 h2,p{margin:0;overflow-wrap:anywhere}
-.hero{position:relative;height:160px;border-radius:20px;background:var(--md-sys-color-surface-container-high,#2a2b33) center/cover no-repeat;margin-bottom:36px;border-radius:28px;overflow:visible}
-.hero .icon{position:absolute;left:24px;bottom:-36px;width:88px;height:88px;border-radius:22px;border:4px solid var(--md-sys-color-surface,#1e1f26);background:var(--md-sys-color-primary-container,#2d3768) center/cover no-repeat;display:grid;place-items:center;font-size:36px;font-weight:700}
-.hero md-icon-button{position:absolute;right:12px;top:12px;width:48px;height:48px;background:rgba(0,0,0,.35);border-radius:24px;color:#fff}
-.warn{display:flex;gap:12px;padding:14px 16px;border-radius:14px;background:var(--md-sys-color-error-container,#5c1a15);color:var(--md-sys-color-on-error-container,#ffdad6);line-height:1.5}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.card{padding:16px;border-radius:16px;background:var(--md-sys-color-surface-container,#2a2b33);display:grid;gap:10px;align-content:start}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.ok{padding:12px 14px;border-radius:12px;background:var(--md-sys-color-tertiary-container,#0f4a3b);color:var(--md-sys-color-on-tertiary-container,#b6f0dc)}
-.error{color:var(--md-sys-color-error,#ffb4ab);font-weight:600}
-label.check{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600}
-.actions{display:flex;justify-content:flex-end;gap:8px}
-
-.hero .icon{border-radius:26px;transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out),transform var(--lv-medium,320ms) var(--lv-spring,ease-out)}
+.hero{position:relative;height:160px;margin-bottom:40px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container-highest) center/cover no-repeat;overflow:visible}
+.hero .icon{position:absolute;inset-inline-start:24px;bottom:-40px;width:88px;height:88px;box-sizing:border-box;border-radius:26px;border:4px solid var(--md-sys-color-surface-container-high);background:var(--md-sys-color-primary-container) center/cover no-repeat;color:var(--md-sys-color-on-primary-container);display:grid;place-items:center;font-size:36px;line-height:1;font-weight:500;transition:border-radius var(--motion-medium,400ms) var(--motion-spring),transform var(--motion-medium,400ms) var(--motion-spring)}
 .hero:hover .icon{border-radius:50%;transform:rotate(-4deg)}
-.warn{border-radius:22px}
-.card{border-radius:24px;transition:border-radius var(--lv-medium,320ms) var(--lv-spring,ease-out),transform var(--lv-fast,180ms) var(--lv-spring,ease-out)}
-.card:hover{border-radius:16px 32px 16px 32px;transform:translateY(-3px)}
-.ok{border-radius:18px}
-.frame>*{animation:rise var(--motion-list-duration,300ms) var(--lv-spring,ease-out) calc(var(--i,0) * var(--motion-list-stagger,40ms)) both}
+.hero md-icon-button{position:absolute;inset-inline-end:12px;top:12px;width:48px;height:48px;border-radius:var(--shape-corner-full,999px);background:color-mix(in srgb,var(--md-sys-color-inverse-surface) 72%,transparent);--md-icon-button-icon-color:var(--md-sys-color-inverse-on-surface);--md-icon-button-hover-icon-color:var(--md-sys-color-inverse-on-surface);--md-icon-button-focus-icon-color:var(--md-sys-color-inverse-on-surface);--md-icon-button-pressed-icon-color:var(--md-sys-color-inverse-on-surface);color:var(--md-sys-color-inverse-on-surface)}
+.hero md-icon-button svg{width:24px;height:24px;fill:currentColor}
+.warn{display:flex;gap:12px;padding:16px 20px;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container);font-size:14px;line-height:20px}
+.warn b{font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{display:grid;gap:8px;align-content:start;padding:20px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container);font-size:14px;line-height:20px;transition:border-radius var(--motion-medium,400ms) var(--motion-spring),background-color var(--motion-control-duration,180ms) var(--motion-emphasized)}
+.card:hover{border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-surface-container-highest)}
+.card>b{font-size:16px;line-height:24px;font-weight:500}
+.card>span{color:var(--md-sys-color-on-surface-variant)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.row>*,.actions>*{min-height:40px}
+.ok{padding:12px 16px;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);font-size:14px;line-height:20px;animation:ap-pop var(--motion-medium,400ms) var(--motion-spring) both}
+.error{color:var(--md-sys-color-error);font-weight:500;animation:ap-shake var(--motion-medium,400ms) var(--motion-emphasized) both}
+label.check{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 4px;border-radius:var(--shape-corner-medium,12px);font-size:14px;line-height:20px;font-weight:500;cursor:pointer;transition:background-color var(--motion-control-duration,180ms) var(--motion-emphasized)}
+label.check:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 6%,transparent)}
+.actions{display:flex;justify-content:flex-end;gap:8px;padding-top:4px}
+.frame>*{animation:rise var(--motion-medium,400ms) var(--motion-emphasized-decelerate) calc(var(--i,0) * 40ms) both}
 .frame>:nth-child(1){--i:0}.frame>:nth-child(2){--i:1}.frame>:nth-child(3){--i:2}.frame>:nth-child(4){--i:3}.frame>:nth-child(n+5){--i:4}
-@keyframes rise{from{opacity:0;transform:translateY(var(--motion-list-distance,12px))}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes ap-dialog{from{opacity:0;transform:scale(.92) translateY(16px)}to{opacity:1;transform:none}}
+@keyframes ap-pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes ap-shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (forced-colors:active){.card,.warn,.ok,.hero{border:1px solid CanvasText}}
 :host-context([data-motion=off]) *,:host-context([data-motion=reduced]) *,:host-context([data-low-stimulation=true]) *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
 
@@ -68,7 +77,7 @@ export class DriveAppearanceDialog extends SurfaceElement {
     const hero = element('div', { class: 'hero' }), icon = element('div', { class: 'icon', 'aria-hidden': 'true', text: this.images.icon ? '' : (this.name || '?').slice(0, 1).toUpperCase() });
     if (this.images.banner) hero.style.backgroundImage = `url("${this.images.banner}")`;
     if (this.images.icon) icon.style.backgroundImage = `url("${this.images.icon}")`;
-    const close = element('md-icon-button', { 'aria-label': this.t('close'), text: '×' }); close.addEventListener('click', () => this.dialog.close?.());
+    const close = element('md-icon-button', { 'aria-label': this.t('close') }); closeSymbol(close); close.addEventListener('click', () => this.dialog.close?.());
     hero.append(icon, close);
     const warn = element('div', { class: 'warn', role: 'note' }, [element('div', {}, [element('b', { text: this.t('publicTitle') + ' ' }), element('span', { text: this.t('publicBody') })])]);
     const box = element('input', { type: 'checkbox', id: 'appearance-ack', 'aria-label': this.t('acknowledge') }); box.checked = this.acknowledged;

@@ -1,65 +1,130 @@
-/* Home status dashboard: tables and short lists, no cards with hero text. */
-.home-view{padding:0!important;background:var(--v2-bg);min-height:100%;box-sizing:border-box}
-.home-dashboard{display:flex;flex-direction:column;min-height:100%}
-.home-dashboard>.v2-toolbar{display:flex;align-items:center;gap:2px;flex-wrap:wrap;min-height:40px;padding:4px 8px;border-bottom:1px solid var(--v2-line);background:var(--v2-surface)}
-.home-dashboard>.v2-toolbar #home-new-menu{margin-inline-end:6px}
-.home-dashboard .caret{margin-inline-start:4px;font-size:10px}
-.home-columns{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px;align-items:start}
-.home-main,.home-side{display:grid;gap:16px;min-width:0}
-.home-panel{background:var(--v2-surface);border:1px solid var(--v2-line);border-radius:6px;overflow:hidden}
-.home-panel-head{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-bottom:1px solid var(--v2-line2)}
-.home-panel-head h2{margin:0;font-size:13px;font-weight:600}
-.home-panel-head .muted{font-size:12px;color:var(--v2-text2)}
-.home-panel-head md-text-button{margin-inline-start:auto}
-.home-panel-head .count{min-width:18px;padding:0 6px;border-radius:9px;background:color-mix(in srgb,var(--v2-warn) 18%,var(--v2-surface));color:var(--v2-warn);font-size:12px;text-align:center}
-.home-table{width:100%;border-collapse:collapse;table-layout:auto}
-.home-table th{text-align:start;padding:0 12px;height:28px;font-size:12px;font-weight:600;color:var(--v2-text2);border-bottom:1px solid var(--v2-line)}
-.home-table td{padding:0 12px;height:var(--v2-row);font-size:13px;border-bottom:1px solid var(--v2-line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.home-table tr:last-child td{border-bottom:0}
-.home-table td.name{width:40%}
-.home-table td.name strong{font-weight:600}
-.home-table td.numeric{text-align:end;width:80px}
-.home-table td.action{width:96px;text-align:end;overflow:visible}
-.home-table td.when{width:150px;color:var(--v2-text2)}
-.home-table td.detail{color:var(--v2-text2)}
-.home-table tr[data-state=mounted] td.state,.home-table tr[data-state=unlocked] td.state{color:var(--v2-ok)}
-.home-table .row-action{--md-outlined-button-container-height:24px;min-height:24px;--md-outlined-button-label-text-size:12px}
-.home-note{margin:0;padding:10px 12px;font-size:12px;color:var(--v2-text2)}
-.home-attention{list-style:none;margin:0;padding:0}
-.home-attention li{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--v2-line2);font-size:13px}
-.home-attention li:last-child{border-bottom:0}
-.home-attention .attention-text{flex:1;color:var(--v2-warn)}
-.home-status-row{display:flex;justify-content:space-between;gap:12px;padding:6px 12px;font-size:13px;border-bottom:1px solid var(--v2-line2)}
-.home-status-row:last-child{border-bottom:0}
-.home-status-row .value{color:var(--v2-text2);text-align:end}
-.home-status-row[data-tone=ok] .value{color:var(--v2-ok)}
-.home-status-row[data-tone=warn] .value{color:var(--v2-warn)}
-.home-quick{display:grid;padding:4px;container-type:inline-size}
-.home-quick md-text-button>span:not([slot]){display:block;width:calc(100cqi - 56px);text-align:start}
-.home-quick md-text-button>span[slot=icon]{width:auto;flex:none}
-.home-quick md-text-button{justify-content:flex-start}
-.home-empty{background:var(--v2-surface);border:1px solid var(--v2-line);border-radius:6px;padding:16px}
-.home-empty h2{margin:0 0 4px;font-size:15px}
-.home-empty p{margin:0 0 12px;color:var(--v2-text2)}
-.home-empty-actions{display:flex;gap:8px;flex-wrap:wrap}
-:root[data-max1100] .home-columns{grid-template-columns:minmax(0,1fr)}
-:root[data-max560] .home-columns{padding:8px;gap:8px}
-:root[data-max560] .home-table td.when{width:90px}
+/* Home, as Material 3 (Material 3 Expressive) draws it: drive cards across the top, then activity beside the side panels.
+   Tonal surfaces without borders, large corners that soften on hover, the type scale, filled Material Symbols and
+   emphasized motion. Rules are scoped to #view-home so they settle over the shared shell layers; every animation and
+   transition stops under reduced motion, motion off and low stimulation. */
+.home-view{padding:0!important;background:var(--md-sys-color-surface,var(--m3-surface));min-height:100%;box-sizing:border-box}
+.home-dashboard{display:flex;flex-direction:column;min-height:100%;color:var(--md-sys-color-on-surface,var(--m3-on-surface))}
 
-/* Docker Hub backup card in the Home side column: live status from the backup service, polled only while Home is shown. */
-.home-backup{--home-backup-bg:var(--m3-primary-container);display:grid;align-content:start;gap:10px;padding:20px 22px;border-radius:32px;background:var(--home-backup-bg);color:var(--m3-on-primary-container)}
-.home-backup-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+/* ---------- toolbar: one filled main action, tonal and text pills after it, 40 px targets ---------- */
+#view-home .home-dashboard>.v2-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:56px;padding:16px 20px 4px;border:0;background:transparent}
+#view-home .home-dashboard>.v2-toolbar #home-new-menu{margin-inline-end:4px}
+#view-home .home-dashboard .caret{display:inline-grid;place-items:center;margin-inline-start:4px;inline-size:18px;block-size:18px}
+#view-home .home-dashboard .caret>svg{inline-size:18px;block-size:18px;fill:currentColor}
+#view-home #home-backup-all{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:40px;padding:0 24px 0 16px;border:0;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;font-size:14px;font-weight:500;letter-spacing:.006em;cursor:pointer;transition:border-radius var(--motion-control-duration) var(--motion-emphasized),transform var(--motion-control-duration) var(--motion-emphasized),box-shadow var(--motion-control-duration) var(--motion-emphasized)}
+#view-home #home-backup-all::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:currentColor;opacity:0;transition:opacity var(--motion-control-duration) var(--motion-emphasized);pointer-events:none}
+#view-home #home-backup-all:hover{border-radius:var(--shape-corner-medium,12px)}
+#view-home #home-backup-all:hover::after{opacity:.08}
+#view-home #home-backup-all:active{transform:scale(.96)}
+#view-home #home-backup-all:active::after{opacity:.12}
+#view-home #home-backup-all:focus-visible{outline:3px solid var(--md-sys-color-secondary);outline-offset:2px}
+#view-home #home-backup-all [data-icon]>svg{fill:currentColor}
+
+/* ---------- columns ---------- */
+#view-home .home-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:20px;padding:16px 20px 24px;align-items:start}
+#view-home .home-main,#view-home .home-side{display:grid;gap:16px;min-width:0;align-content:start}
+
+/* ---------- panels: tonal cards, 28 px corners, a title-medium head ---------- */
+#view-home .home-panel{border:0;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container);overflow:hidden;transition:border-radius var(--motion-medium) var(--motion-spring),background-color var(--motion-control-duration) var(--motion-emphasized)}
+#view-home .home-panel-head{display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 12px 0 20px;border:0}
+#view-home .home-panel-head h2{margin:0;font-size:16px;line-height:24px;font-weight:500;letter-spacing:.009em}
+#view-home .home-panel-head .muted{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+#view-home .home-panel-head md-text-button{margin-inline-start:auto}
+#view-home .home-panel-head .count{display:inline-grid;place-items:center;min-width:24px;height:24px;box-sizing:border-box;padding:0 8px;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ---------- activity table: label-medium heads, 52 px rows with a state layer, rounded row ends ---------- */
+#view-home .home-table{width:calc(100% - 16px);margin:0 8px 8px;border-collapse:separate;border-spacing:0;table-layout:auto}
+#view-home .home-table th{text-align:start;padding:0 12px;height:40px;font-size:12px;line-height:16px;font-weight:500;letter-spacing:.04em;color:var(--md-sys-color-on-surface-variant);border:0}
+#view-home .home-table td{padding:0 12px;height:var(--v2-row,52px);font-size:14px;line-height:20px;border:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color var(--motion-control-duration) var(--motion-emphasized)}
+#view-home .home-table tbody tr:hover td{background:color-mix(in srgb,var(--md-sys-color-on-surface) 6%,transparent)}
+#view-home .home-table tbody tr td:first-child{border-start-start-radius:var(--shape-corner-medium,12px);border-end-start-radius:var(--shape-corner-medium,12px)}
+#view-home .home-table tbody tr td:last-child{border-start-end-radius:var(--shape-corner-medium,12px);border-end-end-radius:var(--shape-corner-medium,12px)}
+#view-home .home-table td.name{width:40%}
+#view-home .home-table td.name strong{font-weight:600}
+#view-home .home-table td.numeric{text-align:end;width:80px;font-variant-numeric:tabular-nums}
+#view-home .home-table td.action{width:112px;text-align:end;overflow:visible}
+#view-home .home-table td.when{width:150px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums}
+#view-home .home-table td.detail{color:var(--md-sys-color-on-surface-variant)}
+#view-home .home-table tr:is([data-state=mounted],[data-state=unlocked]) td.state{color:var(--md-sys-color-primary)}
+#view-home .row-action{min-height:40px;--md-filled-button-container-height:40px;--md-filled-tonal-button-container-height:40px;--md-outlined-button-container-height:40px}
+#view-home .home-note{margin:0;padding:0 20px 20px;font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant)}
+
+/* ---------- needs attention: error-container tiles with a filled symbol, no text glyph ---------- */
+#view-home .home-attention{display:grid;gap:8px;list-style:none;margin:0;padding:0 12px 12px}
+#view-home .home-attention li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 16px;margin:0;padding:12px 12px 8px;border:0;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-surface-container-high);font-size:14px;line-height:20px;transition:border-radius var(--motion-medium) var(--motion-spring),background-color var(--motion-control-duration) var(--motion-emphasized)}
+#view-home .home-attention li:hover{border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container-highest)}
+#view-home .home-attention li::before{content:none;display:none}
+#view-home .home-attention .attention-icon{grid-row:1/3;display:grid;place-items:center;inline-size:44px;block-size:44px;border-radius:var(--shape-corner-medium,12px);background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container);transition:border-radius var(--motion-medium) var(--motion-spring)}
+#view-home .home-attention li:hover .attention-icon{border-radius:var(--shape-corner-full,999px)}
+#view-home .home-attention .attention-icon>svg{inline-size:24px;block-size:24px;fill:currentColor}
+#view-home .home-attention .attention-text{grid-column:2;flex:1;color:var(--md-sys-color-on-surface);font-weight:500;overflow-wrap:anywhere}
+#view-home .home-attention md-text-button{grid-column:2;justify-self:start;margin-inline-start:-12px}
+
+/* ---------- status and quick start ---------- */
+#view-home .home-status-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin:0 8px;padding:0 12px;border:0;border-radius:var(--shape-corner-medium,12px);font-size:14px;line-height:20px;transition:background-color var(--motion-control-duration) var(--motion-emphasized)}
+#view-home .home-status-row:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 6%,transparent)}
+#view-home .home-status-row:last-child{margin-bottom:12px}
+#view-home .home-status-row .value{color:var(--md-sys-color-on-surface-variant);text-align:end;overflow-wrap:anywhere}
+#view-home .home-status-row[data-tone=ok] .value{color:var(--md-sys-color-primary);font-weight:500}
+#view-home .home-status-row[data-tone=warn] .value{color:var(--md-sys-color-tertiary);font-weight:500}
+#view-home .home-status-row[data-tone=error] .value{color:var(--md-sys-color-error);font-weight:500}
+#view-home .home-quick{display:grid;gap:2px;padding:0 8px 12px;container-type:inline-size}
+#view-home .home-quick md-text-button{justify-content:flex-start;min-height:48px;--md-text-button-container-height:48px}
+#view-home .home-quick md-text-button>span:not([slot]){display:block;width:calc(100cqi - 56px);text-align:start;overflow:hidden;text-overflow:ellipsis}
+#view-home .home-quick md-text-button>span[slot=icon]{width:auto;flex:none}
+
+/* ---------- no drives yet: one centred card with a drawn scene ---------- */
+#view-home .home-empty{display:grid;justify-items:center;gap:8px;max-width:640px;margin-inline:auto;padding:32px 28px;border:0;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container);text-align:center}
+#view-home .home-empty h2{margin:8px 0 0;font-size:28px;line-height:36px;font-weight:500}
+#view-home .home-empty p{margin:0 0 12px;max-width:44ch;font-size:16px;line-height:24px;color:var(--md-sys-color-on-surface-variant)}
+#view-home .home-empty-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#view-home .home-empty-actions>*{min-height:48px;--md-filled-button-container-height:48px;--md-outlined-button-container-height:48px}
+
+/* ---------- Docker Hub backup card: a primary-container hero with the travel drawing and a wavy progress line ---------- */
+.home-backup{--home-backup-bg:var(--md-sys-color-primary-container,var(--m3-primary-container));display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;padding:20px 24px 24px;border-radius:var(--shape-corner-extra-large,28px);background:var(--home-backup-bg);color:var(--md-sys-color-on-primary-container,var(--m3-on-primary-container));transition:border-radius var(--motion-medium) var(--motion-spring)}
+.home-backup:hover{border-radius:36px 36px var(--shape-corner-large,16px) var(--shape-corner-large,16px)}
+.home-backup-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.home-backup-head>div{min-width:0;flex:1 1 160px}
 .home-backup-head h2,.home-backup-head p,.home-backup-progress{margin:0}
-.home-backup-head h2{font-size:22px;line-height:1.2}
-.home-backup-head p{margin-top:3px}
-.home-backup-button{min-height:44px;padding:0 17px;border:0;border-radius:22px;background:var(--m3-on-primary-container);color:var(--home-backup-bg);font-weight:650;cursor:pointer}
-.home-backup-button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+.home-backup-head h2{font-size:22px;line-height:28px;font-weight:500;overflow-wrap:anywhere}
+.home-backup-head p{margin-top:4px;font-size:14px;line-height:20px;opacity:.86}
+.home-backup-button{position:relative;isolation:isolate;min-height:40px;padding:0 20px;border:0;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-on-primary-container,var(--m3-on-primary-container));color:var(--home-backup-bg);font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:border-radius var(--motion-control-duration) var(--motion-emphasized),transform var(--motion-control-duration) var(--motion-emphasized)}
+.home-backup-button::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:currentColor;opacity:0;transition:opacity var(--motion-control-duration) var(--motion-emphasized);pointer-events:none}
+.home-backup-button:hover{border-radius:var(--shape-corner-medium,12px)}
+.home-backup-button:hover::after{opacity:.1}
+.home-backup-button:active{transform:scale(.96)}
+.home-backup-button:active::after{opacity:.16}
+.home-backup-button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .home-backup-art{width:100%;height:clamp(95px,12vw,150px);fill:currentColor}
-.home-wave{position:relative;display:flex;height:14px;align-items:center}
-.home-wave::before{content:"";position:absolute;inset-inline:0;height:4px;border-radius:4px;background:currentColor;opacity:.25}
-.home-wave-fill{position:relative;height:14px;overflow:hidden}
-.home-wave svg{display:block;width:1000px;height:14px;fill:none;stroke:currentColor;stroke-width:3}
-.home-backup-progress{font-variant-numeric:tabular-nums}
-.home-backup{grid-template-columns:minmax(0,1fr)}
-.home-wave,.home-wave-fill{min-width:0}
-@media (forced-colors:active){.home-backup{border:1px solid CanvasText}.home-backup-art{display:none}}
+.home-backup-parts{transition:opacity var(--motion-medium) var(--motion-emphasized)}
+.home-wave{position:relative;display:flex;height:14px;align-items:center;min-width:0}
+.home-wave::before{content:"";position:absolute;inset-inline:0;height:4px;border-radius:var(--shape-corner-full,999px);background:currentColor;opacity:.25}
+.home-wave-fill{position:relative;height:14px;min-width:0;overflow:hidden;transition:width var(--motion-medium) var(--motion-emphasized)}
+/* The wave is a drawn line, not an icon, so it keeps its stroke. */
+.home-wave svg{display:block;width:1000px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.home-backup-progress{font-size:14px;line-height:20px;font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- motion: panels rise in order, the running backup's parts travel and its wave moves ---------- */
+@keyframes home-panel-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes home-attention-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes home-parts-travel{0%{transform:translateX(-24px)}100%{transform:translateX(24px)}}
+@keyframes home-wave-run{from{transform:translateX(0)}to{transform:translateX(-20px)}}
+#view-home :is(.home-panel,.home-backup,.home-empty){animation:home-panel-in var(--motion-medium) var(--motion-emphasized-decelerate) both}
+#view-home .home-side>:nth-child(2){animation-delay:60ms}#view-home .home-side>:nth-child(3){animation-delay:120ms}#view-home .home-side>:nth-child(n+4){animation-delay:180ms}
+#view-home .home-attention li{animation:home-attention-in var(--motion-medium) var(--motion-spring) both}
+.home-backup[data-running=true] .home-backup-parts{animation:home-parts-travel 1.6s var(--motion-emphasized) infinite alternate}
+.home-backup[data-running=true] .home-wave svg{animation:home-wave-run 900ms linear infinite}
+@media (prefers-reduced-motion:reduce){
+ #view-home :is(.home-panel,.home-backup,.home-empty,.home-attention li),.home-backup[data-running=true] :is(.home-backup-parts,.home-wave svg){animation:none!important}
+ #view-home :is(#home-backup-all,#home-backup-all::after,.home-panel,.home-table td,.home-attention li,.attention-icon,.home-status-row),.home-backup,.home-backup-button,.home-backup-button::after,.home-backup-parts,.home-wave-fill{transition:none!important}
+}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#view-home .home-panel,#view-home .home-backup,#view-home .home-empty,#view-home .home-attention li,.home-backup-parts,.home-wave svg){animation:none!important}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#home-backup-all,#home-backup-all::after,#view-home .home-panel,#view-home .home-table td,#view-home .home-attention li,#view-home .attention-icon,#view-home .home-status-row,.home-backup,.home-backup-button,.home-backup-button::after,.home-backup-parts,.home-wave-fill){transition:none!important}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#home-backup-all,.home-backup-button){transform:none!important}
+
+/* ---------- narrow windows ---------- */
+:root[data-max1100] #view-home .home-columns{grid-template-columns:minmax(0,1fr)}
+:root[data-max560] #view-home .home-columns{padding:8px 12px 16px;gap:12px}
+:root[data-max560] #view-home .home-dashboard>.v2-toolbar{padding:12px 12px 0}
+:root[data-max560] #view-home .home-table td.when{width:90px}
+:root[data-max560] #view-home .home-empty{padding:24px 16px}
+@media (forced-colors:active){#view-home :is(.home-panel,.home-empty,.home-attention li),.home-backup{border:1px solid CanvasText}.home-backup-art{display:none}#view-home #home-backup-all,.home-backup-button{border:1px solid ButtonText}}

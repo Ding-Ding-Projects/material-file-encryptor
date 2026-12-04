@@ -1,7 +1,7 @@
 // Full-window installation takeover. A success celebrates and closes by itself; a failure raises an alarm that stays
 // until it is dismissed. Both show only real values: a row is omitted when its value is not known. The surface needs
 // only a small DOM subset, so it is exercised by tests with a minimal document.
-import {withIcon, iconForLabel} from '../../icons.js';
+import {icon, withIcon, iconForLabel} from '../../icons.js';
 import {lastOutputLines, maskSecrets} from './mask-secrets.js';
 
 export const SUCCESS_AUTO_DISMISS_MS = 6000;
@@ -113,7 +113,10 @@ export function createInstallationTakeover({
 
     const badge = el('div', 'install-takeover__badge');
     badge.setAttribute('aria-hidden', 'true');
-    badge.append(el('span', 'install-takeover__ring'), el('span', 'install-takeover__glyph', failure ? '!' : '✓'));
+    // The badge draws a filled Material Symbol; a document without SVG support keeps the plain mark.
+    const glyph = el('span', 'install-takeover__glyph');
+    try { if (typeof doc.createElementNS !== 'function') throw new Error('no svg'); glyph.append(icon(failure ? 'error' : 'check', {doc, filled: true})); } catch { glyph.textContent = failure ? '!' : '✓'; }
+    badge.append(el('span', 'install-takeover__ring'), glyph);
     const title = el('h2', 'install-takeover__title', item.title);
     title.id = titleId;
     const body = el('div', 'install-takeover__body');

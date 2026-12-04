@@ -116,7 +116,7 @@ export function mountHomeDashboard(root, {hooks}) {
     const sessions = state?.sessions?.length ? state.sessions : state ? [{sessionId: state.sessionId, driveName: state.driveName, driveLetter: state.driveLetter, locked: state.locked, mounted: state.mounted}] : [];
     const unlocked = sessions.filter(session => !session.locked).length;
     const toolbar = el('div', {class: 'v2-toolbar', role: 'toolbar', 'aria-label': L('Home commands')}, [
-      withIcon(el('md-filled-button', {id: 'home-new-menu', type: 'button', 'aria-haspopup': 'menu', onclick: event => newMenu(event.currentTarget, event)}, [el('span', {text: L('New')}), el('span', {class: 'caret', 'aria-hidden': 'true', text: '▾'})]), 'add'),
+      withIcon(el('md-filled-button', {id: 'home-new-menu', type: 'button', 'aria-haspopup': 'menu', onclick: event => newMenu(event.currentTarget, event)}, [el('span', {text: L('New')}), el('span', {class: 'caret', 'aria-hidden': 'true'}, [icon('arrow_down', {doc})])]), 'add'),
       withIcon(el('button', {id: 'home-backup-all', class: 'button', 'data-header-action': '', type: 'button', onclick: () => hooks.backupAll()}, [el('span', {text: L('Back up drives')})]), 'cloud_upload'),
       withIcon(el('md-text-button', {id: 'home-open-history', type: 'button', onclick: () => hooks.openView('history')}, [el('span', {text: L('Open history')})]), 'history')
     ]);
@@ -156,7 +156,7 @@ export function mountHomeDashboard(root, {hooks}) {
       // folder, the arrow offers all three folders.
       const folders = hooks.openFolder ? el('div', {class: 'home-folder-split', role: 'group', 'aria-label': `${L('Open a drive folder')}: ${letter} ${name}`}, [
         withIcon(el('md-outlined-button', {type: 'button', class: 'home-drive-folder-open', onclick: () => hooks.openFolder(session.sessionId, 'storage')}, [el('span', {text: L('Open folder')})]), 'folder'),
-        el('md-outlined-button', {type: 'button', class: 'home-drive-folders', 'aria-haspopup': 'menu', 'aria-label': `${L('Choose a folder to open')}: ${letter} ${name}`, onclick: event => openDriveFolderMenu({anchor: event.currentTarget, event, language, sessionId: session.sessionId, open: hooks.openFolder})}, [el('span', {class: 'caret', 'aria-hidden': 'true', text: '▾'})])
+        el('md-outlined-button', {type: 'button', class: 'home-drive-folders', 'aria-haspopup': 'menu', 'aria-label': `${L('Choose a folder to open')}: ${letter} ${name}`, onclick: event => openDriveFolderMenu({anchor: event.currentTarget, event, language, sessionId: session.sessionId, open: hooks.openFolder})}, [el('span', {class: 'caret', 'aria-hidden': 'true'}, [icon('arrow_down', {doc})])])
       ]) : null;
       // The drive's own size, when the drive reports it and is unlocked.
       const measured = !session.locked && Number.isFinite(session.usedBytes) && Number.isFinite(session.capacityBytes) && session.usedBytes >= 0 && session.capacityBytes > 0;
@@ -175,7 +175,7 @@ export function mountHomeDashboard(root, {hooks}) {
       activityRows.length ? table(['When', 'Event', 'Detail'], activityRows, L('Recent activity')) : el('div', {class: 'home-scene-row'}, [emptyScene(doc, 'history'), el('p', {text: recent === null ? L('Loading recent activity…') : L('No recent activity on this PC yet.')})])
     ]);
     const attention = Object.entries(status).filter(([, row]) => row?.tone === 'warn' || row?.tone === 'error');
-    const attentionList = el('ul', {class: 'home-attention'}, attention.map(([id, row]) => el('li', {}, [el('span', {class: 'attention-text', text: localized(row.text, language)}), withIcon(el('md-text-button', {type: 'button', onclick: () => hooks.openView(id === 'storage' ? 'storage' : 'drive')}, [el('span', {text: L('Fix')})]), 'settings')])));
+    const attentionList = el('ul', {class: 'home-attention'}, attention.map(([id, row]) => el('li', {}, [el('span', {class: 'attention-icon', 'aria-hidden': 'true'}, [icon(row?.tone === 'error' ? 'error' : 'info', {doc})]), el('span', {class: 'attention-text', text: localized(row.text, language)}), withIcon(el('md-text-button', {type: 'button', onclick: () => hooks.openView(id === 'storage' ? 'storage' : 'drive')}, [el('span', {text: L('Fix')})]), 'settings')])));
     const needs = panel(L('Needs attention'), attention.length ? [el('span', {class: 'count', text: String(attention.length)})] : [], [attention.length ? attentionList : el('div', {class: 'home-calm'}, [emptyScene(doc, 'calm'), el('p', {text: L('Nothing needs attention.')})])]);
     const statusRows = Object.entries(status).filter(([, row]) => row?.text).map(([id, row]) => el('div', {class: 'home-status-row', 'data-tone': row.tone || 'off'}, [el('span', {text: L(STATUS_LABELS[id] || id)}), el('span', {class: 'value', text: localized(row.text, language)})]));
     const statusPanel = panel(L('Status'), [], statusRows.length ? statusRows : [el('p', {class: 'home-note', text: L('Status appears once a drive is open.')})]);
