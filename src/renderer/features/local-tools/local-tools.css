@@ -1,16 +1,16 @@
 /* Local tools as cards grouped by task. External file because the page policy forbids inline styles. Every curve and
    duration comes from the shared motion tokens, and every moving part has a still state for reduced motion. */
 #view-tools{padding:0!important}
-.local-tools{display:flex;flex-direction:column;min-height:100%;background:var(--m3-surface-low)}
+.local-tools{display:flex;flex-direction:column;min-height:100%;background:var(--md-sys-color-surface-container-low,var(--m3-surface-low));animation:tools-rise var(--motion-card-duration) var(--motion-card-easing) both}
 .local-tools-toolbar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;min-height:48px;padding:12px 16px 4px;border:0;background:transparent}
 .local-tools-search{flex:0 1 360px;min-width:min(200px,100%)}
-.local-tools-group-label{font-size:13px;color:var(--m3-on-surface-variant);padding-inline-start:12px}
-.segmented{display:inline-flex;border:1px solid var(--m3-outline-variant);border-radius:20px;overflow:hidden}
-.segmented button{all:unset;box-sizing:border-box;padding:0 14px;height:32px;line-height:32px;font-size:13px;cursor:pointer;color:var(--m3-on-surface);transition:background-color var(--motion-hover-duration) var(--motion-hover-easing),color var(--motion-hover-duration) var(--motion-hover-easing)}
-.segmented button+button{border-inline-start:1px solid var(--m3-outline-variant)}
-.segmented button:hover{background:color-mix(in srgb,var(--m3-on-surface) 8%,transparent)}
-.segmented button[aria-checked=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);font-weight:600}
-.segmented button:focus-visible{outline:2px solid var(--m3-primary);outline-offset:-2px}
+.local-tools-group-label{font-size:14px;font-weight:500;color:var(--md-sys-color-on-surface-variant,var(--m3-on-surface-variant));padding-inline-start:12px}
+.segmented{display:inline-flex;gap:2px;padding:4px;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-surface-container-high,var(--m3-surface-high))}
+.segmented button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 18px;min-height:40px;font-size:14px;font-weight:500;letter-spacing:.01em;cursor:pointer;border-radius:var(--shape-corner-full,999px);color:var(--md-sys-color-on-surface-variant,var(--m3-on-surface-variant));transition:background-color var(--motion-hover-duration) var(--motion-hover-easing),color var(--motion-hover-duration) var(--motion-hover-easing),border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
+.segmented button:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface,var(--m3-on-surface)) 8%,transparent);border-radius:var(--shape-corner-medium,12px)}
+.segmented button:active{transform:scale(.95)}
+.segmented button[aria-checked=true]{background:var(--md-sys-color-secondary-container,var(--m3-secondary-container));color:var(--md-sys-color-on-secondary-container,var(--m3-on-secondary-container));font-weight:600;border-radius:var(--shape-corner-full,999px)}
+.segmented button:focus-visible{outline:3px solid var(--md-sys-color-primary,var(--m3-primary));outline-offset:2px}
 #local-tools-open-tab{margin-inline-start:auto}
 .local-tools-main{min-width:0;padding:8px 16px 24px}
 .local-tools-board{display:flex;flex-direction:column;gap:12px}
@@ -18,7 +18,7 @@
 .tool-group[data-tile=false]{grid-template-columns:minmax(0,1fr)}
 .tool-group-tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-width:0;padding:12px 16px;border-radius:28px;overflow:hidden;background:var(--m3-primary-container);color:var(--m3-on-primary-container);transition:border-radius var(--motion-card-duration) var(--motion-list-easing)}
 .tool-group-tile h2{margin:0;font-size:calc(17px*var(--mfe-text-scale,1));line-height:1.2;font-weight:600;overflow-wrap:anywhere}
-.tool-group-count{font-size:12px;opacity:.75}
+.tool-group-count{align-self:flex-start;display:inline-grid;place-items:center;min-inline-size:28px;block-size:24px;padding:0 8px;box-sizing:border-box;border-radius:var(--shape-corner-full,999px);background:color-mix(in srgb,currentColor 14%,transparent);font-size:12px;font-weight:600}
 .tool-shape{width:40px;height:40px;fill:currentColor;opacity:.85;transition:transform var(--motion-card-duration) var(--motion-list-easing)}
 .tool-group:hover .tool-shape,.tool-group:focus-within .tool-shape{transform:rotate(60deg) scale(1.15)}
 .tool-group:hover .tool-group-tile{border-radius:20px 36px 20px 36px}
@@ -31,19 +31,20 @@
 .tool-open:focus-visible{outline:3px solid var(--m3-primary);outline-offset:-3px}
 .tool-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:23px;background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);transition:border-radius var(--motion-card-duration) var(--motion-list-easing),transform var(--motion-card-duration) var(--motion-list-easing)}
 .tool-card:hover .tool-icon,.tool-card:focus-within .tool-icon{border-radius:13px;transform:rotate(-10deg) scale(1.08)}
-.tool-glyph{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool-glyph{width:24px;height:24px;fill:currentColor;stroke:none}
 .tool-copy{display:grid;gap:2px;min-width:0}
 .tool-name{font-size:calc(15px*var(--mfe-text-scale,1));font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .tool-summary{font-size:calc(13px*var(--mfe-text-scale,1));line-height:1.35;color:var(--m3-on-surface-variant);overflow-wrap:anywhere}
 .tool-pin{position:relative;z-index:1;margin-inline-end:4px;color:var(--m3-on-surface-variant)}
 .tool-pin[data-pinned=true]{color:var(--m3-primary)}
-.tool-pin-glyph{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;transition:transform var(--motion-card-duration) var(--motion-list-easing),fill var(--motion-hover-duration) var(--motion-hover-easing)}
-.tool-pin[data-pinned=true] .tool-pin-glyph{fill:currentColor;transform:rotate(72deg) scale(1.15)}
+.tool-pin-glyph{width:22px;height:22px;fill:currentColor;stroke:none;opacity:.7;transition:transform var(--motion-card-duration) var(--motion-list-easing),opacity var(--motion-hover-duration) var(--motion-hover-easing)}
+.tool-pin[data-pinned=true] .tool-pin-glyph{opacity:1;transform:rotate(-20deg) scale(1.1)}
 .tool-pin:hover .tool-pin-glyph{transform:scale(1.2)}
-.tool-pin[data-pinned=true]:hover .tool-pin-glyph{transform:rotate(72deg) scale(1.3)}
+.tool-pin[data-pinned=true]:hover .tool-pin-glyph{transform:rotate(-20deg) scale(1.25)}
+.tool-pin[data-pinned=true]{--md-icon-button-icon-color:var(--md-sys-color-on-primary-container,var(--m3-on-primary-container));background:var(--md-sys-color-primary-container,var(--m3-primary-container));border-radius:var(--shape-corner-full,999px)}
 .local-tools-empty{display:grid;justify-items:center;gap:8px;padding:32px 16px;color:var(--m3-on-surface-variant)}
 .local-tools-empty .empty-scene{width:min(220px,70%)}
-.local-tools-status{margin:0;padding:12px 4px 0;font-size:13px;color:var(--m3-on-surface-variant)}
+.local-tools-status{margin:0;padding:16px 4px 0;font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant,var(--m3-on-surface-variant))}
 .local-tools-board.is-entering .tool-group{animation:tools-rise var(--motion-card-duration) var(--motion-card-easing) both}
 .local-tools-board.is-entering .tool-card{animation:tools-rise var(--motion-card-duration) var(--motion-card-easing) calc(var(--tool-i,0)*var(--motion-card-stagger)) both}
 @keyframes tools-rise{from{opacity:0;transform:translateY(var(--motion-card-distance)) scale(var(--motion-card-scale))}}
@@ -59,7 +60,7 @@
 :root[data-max560] #local-tools-open-tab{margin-inline-start:0}
 
 /* Reduced motion, motion off and low stimulation: everything stays where it is, in its finished shape. */
-@media (prefers-reduced-motion:reduce){.local-tools-board.is-entering :is(.tool-group,.tool-card),.tool-card,.tool-icon,.tool-shape,.tool-group-tile,.tool-pin-glyph,.segmented button{animation:none!important;transition:none!important}.tool-card:hover,.tool-card:focus-within,.tool-card:hover .tool-icon,.tool-group:hover .tool-shape,.tool-pin:hover .tool-pin-glyph,.tool-pin[data-pinned=true] .tool-pin-glyph{transform:none!important}}
-:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.local-tools-board.is-entering .tool-group,.local-tools-board.is-entering .tool-card,.tool-card,.tool-icon,.tool-shape,.tool-group-tile,.tool-pin-glyph,.segmented button){animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.local-tools,.local-tools-board.is-entering :is(.tool-group,.tool-card),.tool-card,.tool-icon,.tool-shape,.tool-group-tile,.tool-pin-glyph,.segmented button{animation:none!important;transition:none!important}.segmented button:active,.tool-card:hover,.tool-card:focus-within,.tool-card:hover .tool-icon,.tool-group:hover .tool-shape,.tool-pin:hover .tool-pin-glyph,.tool-pin[data-pinned=true] .tool-pin-glyph{transform:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.local-tools,.local-tools-board.is-entering .tool-group,.local-tools-board.is-entering .tool-card,.tool-card,.tool-icon,.tool-shape,.tool-group-tile,.tool-pin-glyph,.segmented button){animation:none!important;transition:none!important}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.tool-card,.tool-icon,.tool-shape,.tool-pin-glyph){transform:none!important}
 @media (forced-colors:active){.tool-card{border:1px solid CanvasText}.tool-group-tile{border:1px solid CanvasText}.tool-open:focus-visible{outline-color:Highlight}}

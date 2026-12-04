@@ -1,9 +1,9 @@
 import {localized, text} from '../../../shared/surface/registry.js';
 import {LOCAL_TOOL_LABELS, LOCAL_TOOL_SUMMARIES, LOCAL_TOOL_KEYWORDS, localToolIds, LOCAL_TOOLS_LABEL} from '../../../shared/surface/local-tools-catalog.js';
 import '../../../shared/surface/search.js';
-import {withIcon} from '../../icons.js';
+import {withIcon, icon} from '../../icons.js';
 import {emptyScene} from '../living-vault/scenes.js';
-import {arrangeTools, groupShape, TOOL_GLYPHS, FALLBACK_GLYPH, PIN_PATH} from './groups.js';
+import {arrangeTools, groupShape, TOOL_GLYPHS, FALLBACK_GLYPH, PIN_ICON} from './groups.js';
 import {createPinStore} from './pins.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -30,6 +30,8 @@ export function mountLocalTools(host, {isRegistered = () => true, open = () => {
     for (const d of paths) { const path = doc.createElementNS(SVG_NS, 'path'); path.setAttribute('d', d); svg.append(path); }
     return svg;
   };
+  // Tool and pin icons are Material Symbols Rounded, filled, from the shared icon set.
+  const symbolGlyph = (name, className) => { const svg = icon(name, {doc, filled: true}); svg.setAttribute('class', `icon ${className}`); svg.setAttribute('aria-hidden', 'true'); return svg; };
 
   const root = el('section', {class: 'local-tools'});
   const toolbar = el('div', {class: 'v2-toolbar local-tools-toolbar', role: 'toolbar'});
@@ -71,11 +73,11 @@ export function mountLocalTools(host, {isRegistered = () => true, open = () => {
   function card(id, index) {
     const item = entry(id), label = localized(item.label, language()), pinned = pinStore.has(id);
     const open_ = el('button', {type: 'button', class: 'tool-open', 'data-tool': id, tabindex: id === selected ? '0' : '-1', 'aria-current': String(id === selected)});
-    open_.append(el('span', {class: 'tool-icon', 'aria-hidden': 'true'}, [glyph(TOOL_GLYPHS[id] || FALLBACK_GLYPH, 'tool-glyph')]), el('span', {class: 'tool-copy'}, [el('span', {class: 'tool-name', text: label}), el('span', {class: 'tool-summary', text: localized(item.summary, language())})]));
+    open_.append(el('span', {class: 'tool-icon', 'aria-hidden': 'true'}, [symbolGlyph(TOOL_GLYPHS[id] || FALLBACK_GLYPH, 'tool-glyph')]), el('span', {class: 'tool-copy'}, [el('span', {class: 'tool-name', text: label}), el('span', {class: 'tool-summary', text: localized(item.summary, language())})]));
     open_.addEventListener('click', () => { select(id); open(id); });
     open_.addEventListener('focus', () => { if (selected !== id) select(id); });
     open_.addEventListener('keydown', event => keydown(event, id));
-    const pin = el('md-icon-button', {class: 'tool-pin', type: 'button', 'data-pin': id, 'data-pinned': String(pinned), 'aria-pressed': String(pinned), 'aria-label': pinned ? t('Unpin {name}', '取消釘選{name}').replaceAll('{name}', label) : t('Pin {name}', '釘選{name}').replaceAll('{name}', label)}, [glyph([PIN_PATH], 'tool-pin-glyph')]);
+    const pin = el('md-icon-button', {class: 'tool-pin', type: 'button', 'data-pin': id, 'data-pinned': String(pinned), 'aria-pressed': String(pinned), 'aria-label': pinned ? t('Unpin {name}', '取消釘選{name}').replaceAll('{name}', label) : t('Pin {name}', '釘選{name}').replaceAll('{name}', label)}, [symbolGlyph(PIN_ICON, 'tool-pin-glyph')]);
     pin.addEventListener('click', () => togglePin(id, label));
     const li = el('li', {class: 'tool-card', 'data-tool': id, 'data-pinned': String(pinned)}, [open_, pin]);
     li.style.setProperty('--tool-i', String(Math.min(index, 11)));

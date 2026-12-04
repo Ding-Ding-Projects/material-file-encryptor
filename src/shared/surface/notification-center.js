@@ -1,4 +1,5 @@
 import { SurfaceElement, element, register } from './registry.js';
+import { withIcon } from '../../renderer/icons.js';
 import './search.js';
 import {notificationsCss} from './overlay-styles.js';
 import {noMatchScene} from './overlay-scenes.js';
@@ -13,14 +14,14 @@ export class NotificationCenter extends SurfaceElement {
     for(const level of ['all','info','success','warning','error'])filters.append(element('md-text-button',{text:({all:this.t('All','全部'),info:this.t('Information','資訊'),success:this.t('Success','完成'),warning:this.t('Warning','警告'),error:this.t('Errors','錯誤')})[level],'aria-pressed':String((this.level||'all')===level),onclick:()=>{this.level=level;this.render();}}));
     this.entries=element('div',{'aria-live':'polite'});
     const actions=element('div',{class:'row actions-row'},[
-      element('md-text-button',{text:this.t('Select visible','選取可見通知'),onclick:()=>{this.selected=new Set([...(this.selected||[]),...(this.visibleIds||[])]);this.renderEntries();}}),
-      element('md-text-button',{text:this.t('Invert selection','反轉選取'),onclick:()=>{const next=new Set(this.selected||[]);for(const id of this.visibleIds||[])next.has(id)?next.delete(id):next.add(id);this.selected=next;this.renderEntries();}}),
-      element('md-text-button',{text:this.t('Clear selection','清除選取'),onclick:()=>{this.selected=new Set();this.lastSelectedId=null;this.renderEntries();}}),
-      element('md-text-button',{text:this.t('Mark selected read','所選標示為已讀'),onclick:()=>{this.model.readNotifications([...this.selected]);this.renderEntries();}}),
-      element('md-text-button',{text:this.t('Dismiss selected','移除所選通知'),onclick:()=>{this.model.dismissNotifications([...this.selected]);this.selected.clear();this.renderEntries();}}),
+      withIcon(element('md-text-button',{text:this.t('Select visible','選取可見通知'),onclick:()=>{this.selected=new Set([...(this.selected||[]),...(this.visibleIds||[])]);this.renderEntries();}}),'check'),
+      withIcon(element('md-text-button',{text:this.t('Invert selection','反轉選取'),onclick:()=>{const next=new Set(this.selected||[]);for(const id of this.visibleIds||[])next.has(id)?next.delete(id):next.add(id);this.selected=next;this.renderEntries();}}),'sync'),
+      withIcon(element('md-text-button',{text:this.t('Clear selection','清除選取'),onclick:()=>{this.selected=new Set();this.lastSelectedId=null;this.renderEntries();}}),'close'),
+      withIcon(element('md-text-button',{text:this.t('Mark selected read','所選標示為已讀'),onclick:()=>{this.model.readNotifications([...this.selected]);this.renderEntries();}}),'visibility'),
+      withIcon(element('md-text-button',{text:this.t('Dismiss selected','移除所選通知'),onclick:()=>{this.model.dismissNotifications([...this.selected]);this.selected.clear();this.renderEntries();}}),'delete'),
       element('md-switch',{selected:this.model?.getState().notificationAudio,'aria-label':this.t('Notification sound','通知聲音'),onchange:async event=>{const enabled=event.target.selected;const accepted=await this.onAudio?.(enabled);this.model.setNotificationAudio(enabled&&accepted===true);event.target.selected=this.model.getState().notificationAudio;}}),element('span',{text:this.t('Notification sound','通知聲音')}),
-      element('md-text-button',{text:this.t('Mark all read','全部標示為已讀'),onclick:()=>{for(const n of this.model?.getState().notifications||[])this.model.readNotification(n.id);this.renderEntries();}}),
-      ...['json','csv'].map(format=>element('md-outlined-button',{text:`${this.t('Export','匯出')} ${format.toUpperCase()}`,disabled:!this.onExport,onclick:()=>this.onExport?.({name:`notifications.${format}`,mime:format==='json'?'application/json':'text/csv',content:this.model.exportNotifications(format)})}))]);
+      withIcon(element('md-text-button',{text:this.t('Mark all read','全部標示為已讀'),onclick:()=>{for(const n of this.model?.getState().notifications||[])this.model.readNotification(n.id);this.renderEntries();}}),'check'),
+      ...['json','csv'].map(format=>withIcon(element('md-outlined-button',{text:`${this.t('Export','匯出')} ${format.toUpperCase()}`,disabled:!this.onExport,onclick:()=>this.onExport?.({name:`notifications.${format}`,mime:format==='json'?'application/json':'text/csv',content:this.model.exportNotifications(format)})}),'export'))]);
     this.bulkStatus=element('p',{role:'status','aria-live':'polite',class:'muted'});this.shadowRoot.append(element('h2',{text:this.t('Notifications','通知')}),this.search,filters,this.bulkStatus,this.entries,actions);
     this.search.addEventListener('search-change',()=>this.renderEntries());this.renderEntries();
   }

@@ -2,14 +2,21 @@ import {element} from './registry.js';
 import {canConfirm} from './workflow-model.js';
 import {destructiveAction, localizedPair} from '../destructive-actions.js';
 
+// Still when the platform asks for reduced motion, and when the app's own Motion or Low stimulation setting says so.
 const reducedMotion = doc => {
-  try { return Boolean(doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches); } catch { return false; }
+  try {
+    const root = doc.documentElement, motion = root?.getAttribute?.('data-motion');
+    if (motion === 'off' || motion === 'reduced' || root?.getAttribute?.('data-low-stimulation') === 'true') return true;
+    return Boolean(doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  } catch { return false; }
 };
+// The emphasized curve and the control duration from the shared motion tokens (shell/expressive.css).
+const tokenOf = (doc, name, fallback) => { try { return doc.defaultView?.getComputedStyle?.(doc.documentElement)?.getPropertyValue?.(name)?.trim() || fallback; } catch { return fallback; } };
 
 /** Animate a node once, unless the person asked the platform for reduced motion. */
 function animateOnce(doc, node, frames) {
   if (reducedMotion(doc) || typeof node?.animate !== 'function') return;
-  try { node.animate(frames, {duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)'}); } catch { /* animation is decoration only */ }
+  try { node.animate(frames, {duration: parseFloat(tokenOf(doc, '--motion-control-duration', '200')) || 200, easing: tokenOf(doc, '--motion-emphasized', 'cubic-bezier(0.2, 0, 0, 1)')}); } catch { /* animation is decoration only */ }
 }
 
 /** Registered copy follows the translator when the caller gives no explicit language: the known key comes back plain, doubled or translated. */

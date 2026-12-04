@@ -1,9 +1,22 @@
+import {control} from '../../shared/surface/controls.js';
 // Small shared helpers for the toolbox views: bilingual text, element builders and chunked saving.
 export function createCopy(getLanguage = () => 'en') {
   return (en, yue) => { const lang = getLanguage(); return lang === 'yue' ? yue : lang === 'bilingual' && yue !== en ? `${en} · ${yue}` : en; };
 }
 
+// Form fields are drawn as Material controls (outlined text field, outlined select, checkbox, slider) through the shared
+// control kit, so no tool page shows a bare browser field. Buttons stay native and take the toolbox button look; a colour
+// well and a file input have no Material control and stay native, drawn by board-tools.css.
+const NATIVE_INPUT_TYPES = new Set(['color', 'file', 'hidden']);
+const MATERIAL_FIELD = tag => tag === 'select' || tag === 'option' || tag === 'textarea';
+
 export function el(tag, props = {}, children = []) {
+  if (MATERIAL_FIELD(tag) || (tag === 'input' && !NATIVE_INPUT_TYPES.has(String(props?.type || 'text').toLowerCase()))) {
+    const {text, ...rest} = props || {};
+    const node = control(tag, text === undefined ? rest : {...rest, text}, [], document);
+    node.append(...children.filter(Boolean));
+    return node;
+  }
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
     if (key === 'text') node.textContent = value;
@@ -20,8 +33,17 @@ export function createLabels(getLanguage) {
   const tr = createCopy(getLanguage), items = [];
   return {
     tr,
-    text(node, en, yue) { items.push([node, en, yue, null]); node.textContent = tr(en, yue); return node; },
-    attr(node, name, en, yue) { items.push([node, en, yue, name]); node.setAttribute(name, tr(en, yue)); return node; },
+    text(node, en, yue) {
+      // A Material select option keeps its words in its headline slot.
+      const target = node.localName === 'md-select-option' ? (node.querySelector('[slot=headline]') || node.appendChild(Object.assign(node.ownerDocument.createElement('span'), {slot: 'headline'}))) : node;
+      items.push([target, en, yue, null]); target.textContent = tr(en, yue); return node;
+    },
+    attr(node, name, en, yue) {
+      // A Material field also shows its accessible name as its floating label, so it is never an unlabelled box.
+      const floating = name === 'aria-label' && /^md-outlined-(text-field|select)$/.test(node.localName || '');
+      items.push([node, en, yue, name]); if (floating) items.push([node, en, yue, 'label']);
+      node.setAttribute(name, tr(en, yue)); if (floating) node.setAttribute('label', tr(en, yue)); return node;
+    },
     refresh() { for (const [node, en, yue, name] of items) { const value = tr(en, yue); if (name) node.setAttribute(name, value); else node.textContent = value; } },
   };
 }

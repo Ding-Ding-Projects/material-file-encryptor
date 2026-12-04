@@ -17,7 +17,7 @@ export function mountChangelog(host, { entries = [], translate = value => value,
   for (const value of ['', ...new Set(entries.map(row => row.category).filter(Boolean))]) { const option = control('option'); option.value = value; option.textContent = value || translate('All categories'); category.append(option); }
   const exportButton = withIcon(control('button', {type:'button'}), 'export'); exportButton.type = 'button'; exportButton.textContent = translate('Export filtered changes');
   const stopSelectSearch = connectSelectSearch(category, {language});
-  controls.style.cssText='display:flex;flex-wrap:wrap;gap:12px;align-items:center'; content.style.cssText='max-height:60dvh;overflow:auto;overflow-wrap:anywhere';
+  controls.className='changelog-controls'; content.className='changelog-content';
   controls.append(category, exportButton);
   // Search and filters fold away and still say when they exclude entries; the statistics describe the log and start closed.
   const storage = (() => { try { return globalThis.localStorage; } catch { return undefined; } })();
@@ -35,7 +35,7 @@ export function mountChangelog(host, { entries = [], translate = value => value,
     renderStatistics(document, statsSection.body, [[translate('Entries'), entries.length], [translate('Shown'), rows.length], [translate('Dated entries'), dated], [translate('Categories'), categoryCount]]);
     filterSection.setActive(activeFilterText(translate('Filter active'), rows.length, entries.length));
     if (!rows.length) { const empty = document.createElement('p'); empty.textContent = translate('No matching changes.'); content.append(empty); }
-    for (const row of rows) { const section = document.createElement('section'), heading = document.createElement('h3'), body = document.createElement('article'); heading.textContent = row.title; renderMarkdown(body,row.markdown,{translate,catalog:{documents:[],assets:[]},source:'CHANGELOG.md',headings:[],open:()=>false}); section.append(heading, body); content.append(section); }
+    for (const row of rows) { const section = Object.assign(document.createElement('section'), {className: 'changelog-entry'}), heading = document.createElement('h3'), body = document.createElement('article'); heading.textContent = row.title; renderMarkdown(body,row.markdown,{translate,catalog:{documents:[],assets:[]},source:'CHANGELOG.md',headings:[],open:()=>false}); section.append(heading, body); content.append(section); }
     exportButton.disabled = !rows.length;finishReady(result.outcome);
     }catch(error){if(!disposed&&request===generation)finishReady('failed');throw error;}
   }

@@ -12,8 +12,8 @@ export function mountDocumentation(host, { catalog, translate = value => value, 
   const actions = element('div'), exportButton = withIcon(element('button', translate('Export article')), 'export');
   exportButton.type = 'button'; actions.append(exportButton);
   navigation.setAttribute('aria-label', translate('Documentation articles')); navigation.className = 'docs-nav'; article.tabIndex = -1;
-  const workspace = element('div'); workspace.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;min-height:0;max-height:65dvh;overflow:auto';
-  navigation.style.cssText = 'display:flex;flex-direction:column;min-width:0;overflow:auto'; article.style.cssText = 'min-width:0;overflow:auto;overflow-wrap:anywhere';
+  // Layout lives in toolbox/board-tools.css (Documentation section): a tonal article rail beside the article card.
+  const workspace = element('div', undefined, 'docs-workspace'); article.className = 'docs-article'; actions.className = 'docs-actions'; message.className = 'docs-message';
   workspace.append(navigation, article);
   const storage = (() => { try { return globalThis.localStorage; } catch { return undefined; } })();
   const filterSection = createCollapsibleSection({doc: document, id: 'desktop-documentation-filters', title: translate('Search and filters'), storage, open: true, children: [searchHost]});
