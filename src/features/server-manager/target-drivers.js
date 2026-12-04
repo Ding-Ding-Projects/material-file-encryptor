@@ -154,6 +154,14 @@ function localProcessDriver(deps, {dataRoot, onExit}) {
       if (!stopped) throw Error('The server did not stop within the bound; no forced termination was attempted.');
       return {state: 'stopped'};
     },
+    /** One fixed console line for a running local server; the service only ever sends whitelist reload. */
+    async command(record, line) {
+      if (!['whitelist reload'].includes(line)) throw Error('Unsupported console command.');
+      const entry = children.get(record.id);
+      if (!entry || entry.child.exitCode !== null || entry.exit) return {sent: false};
+      await new Promise((resolve, reject) => entry.child.stdin.write(line + '\n', error => error ? reject(error) : resolve()));
+      return {sent: true};
+    },
     async logs(record, lines) {
       const entry = children.get(record.id);
       if (entry?.lines.length) return entry.lines.slice(-lines);

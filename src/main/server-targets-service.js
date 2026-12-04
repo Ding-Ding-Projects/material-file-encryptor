@@ -9,8 +9,9 @@ import {applySetting, describeSettings, readSettings} from '../features/server-m
 import {extensionKind, inspectLocalExtension, resolveModrinthFile, searchExtensions, validProjectSlug, EXTENSION_HOSTS, MAX_EXTENSION_BYTES} from '../features/server-manager/extensions.js';
 import {createTargetDrivers, defaultDeps} from '../features/server-manager/target-drivers.js';
 import {TARGET_IDS} from '../features/server-manager/targets.js';
+import {addToWhitelist, removeFromWhitelist, parseList, parseJoinEvents, blockedNames, createVisitorApprovals, validateSettings, DEFAULT_SETTINGS, PLAYER_NAME} from '../features/server-manager/whitelist/visitor-approval.js';
 
-export const MANAGED_ACTIONS = Object.freeze(['targets', 'servers', 'flavorVersions', 'chooseSshKey', 'createServer', 'cancelServer', 'acceptServerLicense', 'startServer', 'stopServer', 'restartServer', 'serverStatus', 'serverLogs', 'serverSettings', 'changeServerSetting', 'searchExtensions', 'installExtension', 'listExtensions']);
+export const MANAGED_ACTIONS = Object.freeze(['targets', 'servers', 'flavorVersions', 'chooseSshKey', 'createServer', 'cancelServer', 'acceptServerLicense', 'startServer', 'stopServer', 'restartServer', 'serverStatus', 'serverLogs', 'serverSettings', 'changeServerSetting', 'whitelist', 'setWhitelistEnforced', 'setVisitorApproval', 'revokePlayer', 'cancelVisitorCodes', 'searchExtensions', 'installExtension', 'listExtensions']);
 const EULA = 'https://www.minecraft.net/en-us/eula';
 const LIVE = new Set(['starting', 'running', 'stopping']);
 const MAX_SERVERS = 50, MAX_EXTENSIONS = 100, MAX_KEYS = 16;
@@ -332,6 +333,35 @@ export function createServerTargetsService({
         return {key: payload.key, applied: LIVE.has(rec.state) ? 'after-restart' : 'next-start'};
       });
     }
+    if (action === 'whitelist') { record(payload, ['serverId']); return whitelistView(owned(payload.serverId)); }
+    if (action === 'setWhitelistEnforced') {
+      record(payload, ['serverId', 'enabled']); const rec = owned(payload.serverId);
+      if (typeof payload.enabled !== 'boolean') throw Error('Invalid server request.');
+      if (rec.state === 'preparing') throw Error('The server is still being prepared.');
+      return withOperation(rec, async () => {
+        const driver = driverOf(rec), source = await driver.readText(rec, 'server.properties').catch(() => '');
+        await driver.writeText(rec, 'server.properties', applySetting(source, 'white-list', payload.enabled, rec.target));
+        changed(rec.id); return {...await whitelistView(rec), applied: LIVE.has(rec.state) ? 'after-restart' : 'next-start'};
+      });
+    }
+    if (action === 'setVisitorApproval') {
+      record(payload, ['serverId'], ['enabled', 'lifeMinutes', 'triesPerCode', 'codesPerHour', 'port']); const rec = owned(payload.serverId);
+      const {serverId, ...patch} = payload; void serverId;
+      rec.visitor = validateSettings({...(rec.visitor ?? DEFAULT_SETTINGS), ...patch});
+      if (!rec.visitor.enabled) approvalsOf(rec).cancelAll();
+      await persist(); changed(rec.id); visitorChanged(rec);
+      return whitelistView(rec);
+    }
+    if (action === 'cancelVisitorCodes') { record(payload, ['serverId']); const rec = owned(payload.serverId); approvalsOf(rec).cancelAll(); return whitelistView(rec); }
+    if (action === 'revokePlayer') {
+      record(payload, ['serverId', 'name']); const rec = owned(payload.serverId);
+      if (!PLAYER_NAME.test(payload.name ?? '')) throw Error('That is not a Minecraft player name.');
+      return withOperation(rec, async () => {
+        const driver = driverOf(rec), next = removeFromWhitelist(await driver.readText(rec, 'whitelist.json').catch(() => ''), payload.name);
+        if (next.removed) { await driver.writeText(rec, 'whitelist.json', next.text); await driver.command?.(rec, 'whitelist reload').catch(() => {}); }
+        changed(rec.id); return {...await whitelistView(rec), removed: next.removed};
+      });
+    }
     if (action === 'searchExtensions') {
       record(payload, ['serverId', 'query']); const rec = owned(payload.serverId);
       const controller = new AbortController();
@@ -373,8 +403,55 @@ export function createServerTargetsService({
     throw Error('Unsupported managed server action.');
   }
 
+  /* Whitelist and visitor approval. Codes live only in memory, per server. */
+  const approvals = new Map();
+  const approvalsOf = rec => { if (!approvals.has(rec.id)) approvals.set(rec.id, createVisitorApprovals({now: () => Date.parse(now())})); return approvals.get(rec.id); };
+  const visitorListeners = new Set();
+  const visitorChanged = rec => { for (const listener of visitorListeners) try { listener(rec.id); } catch { /* a listener never breaks the service */ } };
+  async function whitelistView(rec) {
+    const driver = driverOf(rec), read = name => driver.readText(rec, name).catch(() => '');
+    const [properties, list] = await Promise.all([read('server.properties'), read('whitelist.json')]);
+    const values = readSettings(properties);
+    let players = [], listError = null;
+    try { players = parseList(list, 'whitelist.json').map(entry => ({name: entry.name, uuid: entry.uuid ?? null})); } catch (error) { listError = error.message; }
+    const visitor = rec.visitor ?? {...DEFAULT_SETTINGS};
+    return {serverId: rec.id, enforced: String(values['white-list']) === 'true', onlineMode: String(values['online-mode'] ?? 'true') !== 'false', players, listError,
+      readAt: now(), visitor, openCodes: approvalsOf(rec).openCount, history: approvalsOf(rec).history, liveReload: typeof driver.command === 'function' && rec.target === 'local-process'};
+  }
+  async function visitorContext(rec) {
+    const driver = driverOf(rec), read = name => driver.readText(rec, name).catch(() => '');
+    const [properties, list, banned, ops] = await Promise.all([read('server.properties'), read('whitelist.json'), read('banned-players.json'), read('ops.json')]);
+    let whitelisted = new Set(); try { whitelisted = new Set(parseList(list, 'whitelist.json').map(entry => entry.name.toLowerCase())); } catch { /* a broken list approves nobody */ }
+    return {settings: rec.visitor ?? {...DEFAULT_SETTINGS}, onlineMode: String(readSettings(properties)['online-mode'] ?? 'true') !== 'false', blocked: blockedNames({bannedText: banned, opsText: ops}), whitelisted};
+  }
+  /** Reads recent log lines, approves names whose refused join followed their code, writes whitelist.json and reads it back. */
+  async function visitorPoll(rec) {
+    const pending = approvalsOf(rec);
+    if (!pending.openCount) return;
+    const lines = await driverOf(rec).logs(rec, 300, {signal: AbortSignal.timeout(10000)}).catch(() => []);
+    for (const ready of pending.confirm(parseJoinEvents(lines))) {
+      try {
+        const driver = driverOf(rec), next = addToWhitelist(await driver.readText(rec, 'whitelist.json').catch(() => ''), ready);
+        if (next.added) await driver.writeText(rec, 'whitelist.json', next.text);
+        const back = parseList(await driver.readText(rec, 'whitelist.json'), 'whitelist.json');
+        const ok = back.some(entry => String(entry.name).toLowerCase() === ready.name.toLowerCase());
+        if (ok) await driver.command?.(rec, 'whitelist reload').catch(() => {});
+        pending.settle(ready.name, {ok, reason: ok ? null : 'The whitelist did not read back with this name.'});
+      } catch (error) { pending.settle(ready.name, {ok: false, reason: String(error.message ?? error).slice(0, 200)}); }
+      changed(rec.id);
+    }
+  }
+  /** What the approval page may do. It names a server id, a player name and a code; nothing else crosses. */
+  const visitor = {
+    servers() { return [...records.values()].filter(rec => rec.visitor?.enabled).map(rec => ({serverId: rec.id, name: rec.name, port: rec.visitor.port})); },
+    async request(serverId, name) { const rec = owned(serverId); const result = approvalsOf(rec).request(name, await visitorContext(rec)); changed(rec.id); return result; },
+    async check(serverId, name, code) { const rec = owned(serverId); await visitorPoll(rec); return approvalsOf(rec).check(name, code, {settings: rec.visitor ?? DEFAULT_SETTINGS}); },
+    onChange(listener) { visitorListeners.add(listener); return () => visitorListeners.delete(listener); }
+  };
+
   return {
     dispatch,
+    visitor,
     get pending() { return flights.size; },
     /** Resolves when every in-flight preparation has finished. Used by tests and by shutdown. */
     async idle() { while (flights.size) await Promise.allSettled([...flights]); },

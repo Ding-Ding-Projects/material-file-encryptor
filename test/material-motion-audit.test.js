@@ -14,7 +14,8 @@ test('the browser extension, renderer, documentation site and verification page 
 });
 
 test('every native control allowlist entry states a reason and stays minimal', () => {
-  assert.ok(NATIVE_CONTROL_ALLOWLIST.length <= 5);
+  // Six: the five page baselines plus the visitor approval page, which cannot load Material Web in a visitor's browser.
+  assert.ok(NATIVE_CONTROL_ALLOWLIST.length <= 6);
   for (const entry of NATIVE_CONTROL_ALLOWLIST) {
     assert.ok(entry.reason && entry.reason.length > 30, `allowlist entry for ${entry.file} needs a real reason`);
     assert.ok(entry.file && entry.tag && entry.match instanceof RegExp);

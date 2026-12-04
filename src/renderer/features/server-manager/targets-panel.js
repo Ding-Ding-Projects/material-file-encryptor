@@ -11,7 +11,7 @@ const INTEGRITY = {
   'verified-sha256': 'Verified against the published SHA-256', 'verified-sha1': 'Verified against the published SHA-1', 'verified-md5-weak': 'Verified against a published MD5 only (weak)',
   'unverified-upstream': 'The source publishes no digest; the received bytes are pinned by their own SHA-256', 'delegated-to-image': 'The container image downloads the server; the desktop did not verify it',
 };
-const TABS = [['overview', 'Overview'], ['logs', 'Logs'], ['settings', 'Settings'], ['plugins', 'Plugins and mods']];
+const TABS = [['overview', 'Overview'], ['logs', 'Logs'], ['settings', 'Settings'], ['whitelist', 'Whitelist'], ['plugins', 'Plugins and mods']];
 
 /** The multi-target server manager panel: target picker, flavor and version selects, live state chips, logs, a settings form
  * and plugin or mod installation. It only ever sends fixed identifiers and bounded values to the main process. Key files and
@@ -185,6 +185,7 @@ export function mountServerTargets(host, services = {}) {
     if (ctx.tab === 'overview') renderOverview(panel, server);
     if (ctx.tab === 'logs') renderLogs(panel, server, ctx);
     if (ctx.tab === 'settings') renderSettings(panel, server, ctx);
+    if (ctx.tab === 'whitelist') renderWhitelist(panel, server, ctx);
     if (ctx.tab === 'plugins') renderPlugins(panel, server, ctx, live);
     parent.append(card);
   }
@@ -225,6 +226,57 @@ export function mountServerTargets(host, services = {}) {
       panel.append(row);
     }
   }
+  const OUTCOMES = {'code-issued': 'Code issued from the approval page', approved: 'Approved · read back from whitelist.json', 'not-added': 'Not added: the server did not confirm', expired: 'Code expired before use', refused: 'Refused: banned, operator or reserved name', 'too-many-tries': 'Closed after too many wrong codes', cancelled: 'Code cancelled'};
+  function renderWhitelist(panel, server, ctx) {
+    const list = ctx.whitelist;
+    if (!list) { button(panel, 'Load whitelist', async () => { ctx.whitelist = await request('whitelist', {serverId: server.serverId}); }, {kind: 'primary', disabled: server.state === 'preparing'}); return; }
+    const head = el('p', fill('Read back from whitelist.json at {time} · {count} players', {time: new Date(list.readAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false}), count: list.players.length}), 'server-whitelist-note'); head.setAttribute('role', 'status'); panel.append(head);
+    if (list.listError) { const note = el('p', list.listError); note.setAttribute('role', 'alert'); panel.append(note); }
+    const enforce = el('div', '', 'server-setting-row');
+    const enforceSwitch = control('md-switch', {}, [], doc); enforceSwitch.selected = list.enforced; enforceSwitch.setAttribute('aria-label', t('Use the whitelist'));
+    enforceSwitch.addEventListener('change', () => void attempt(async () => { if (!await confirmed('desktop.server-change-setting', server.name + ': white-list')) { enforceSwitch.selected = list.enforced; return; } ctx.whitelist = await request('setWhitelistEnforced', {serverId: server.serverId, enabled: enforceSwitch.selected}); message = t(ctx.whitelist.applied === 'after-restart' ? 'Applies after a restart.' : 'Applies on the next start.'); }));
+    enforce.append(el('span', t('Use the whitelist')), enforceSwitch); panel.append(enforce);
+    const visitor = list.visitor, online = list.onlineMode;
+    const visit = el('div', '', 'server-setting-row');
+    const visitSwitch = control('md-switch', {}, [], doc); visitSwitch.selected = visitor.enabled; visitSwitch.disabled = !online; visitSwitch.setAttribute('aria-label', t('Let visitors approve themselves'));
+    visitSwitch.addEventListener('change', () => void attempt(async () => { ctx.whitelist = await request('setVisitorApproval', {serverId: server.serverId, enabled: visitSwitch.selected}); }));
+    visit.append(el('span', t('Let visitors approve themselves')), visitSwitch); panel.append(visit);
+    panel.append(el('p', t(online ? 'A turned-away player asks for a code on the approval page, then joins once more. The server has already checked their account, so that join proves who they are. Banned players and operators can never approve themselves.' : 'This server is in offline mode, where names are not verified, so visitors cannot approve themselves.'), 'server-whitelist-note'));
+    if (visitor.enabled) {
+      const page = list.page;
+      if (page?.error) { const note = el('p', page.error); note.setAttribute('role', 'alert'); panel.append(note); }
+      for (const address of page?.addresses ?? []) {
+        const url = 'http://' + address + ':' + visitor.port + '/approve', row = el('div', '', 'server-setting-row');
+        row.append(el('code', url)); button(row, 'Copy', async () => { await navigator.clipboard?.writeText(url); message = t('Copied.'); }, {kind: 'text'}); panel.append(row);
+      }
+      panel.append(el('p', t('Share the approval page address yourself, for example in your group chat. It is never put in the game. Only the approval page is reachable; the console stays private.'), 'server-whitelist-note'));
+      const limits = el('div', '', 'server-form-grid');
+      for (const [key, label, min, max] of [['lifeMinutes', 'Code lifetime (minutes)', 1, 15], ['triesPerCode', 'Tries per code', 1, 5], ['codesPerHour', 'Codes per player per hour', 1, 10], ['port', 'Approval page port', 1024, 65535]]) {
+        field(limits, label, String(visitor[key]), value => { ctx.drafts['visitor.' + key] = value; }, {type: 'number', maxLength: 5});
+        void min; void max;
+      }
+      button(limits, 'Apply', async () => {
+        const patch = {}; for (const key of ['lifeMinutes', 'triesPerCode', 'codesPerHour', 'port']) if (ctx.drafts['visitor.' + key] !== undefined) { patch[key] = Number.parseInt(ctx.drafts['visitor.' + key], 10); delete ctx.drafts['visitor.' + key]; }
+        ctx.whitelist = await request('setVisitorApproval', {serverId: server.serverId, ...patch});
+      }, {kind: 'text'});
+      panel.append(limits);
+      const codes = el('div', '', 'server-card-actions');
+      panel.append(el('p', fill('{count} open codes', {count: list.openCodes})));
+      button(codes, 'Cancel every open code', async () => { ctx.whitelist = await request('cancelVisitorCodes', {serverId: server.serverId}); }, {kind: 'text', disabled: !list.openCodes});
+      panel.append(codes);
+    }
+    panel.append(el('h4', t('Players')));
+    if (!list.players.length) panel.append(el('p', t('Nobody is on the whitelist yet.')));
+    for (const player of list.players) {
+      const row = el('div', '', 'server-setting-row'); row.append(el('span', player.name));
+      button(row, 'Revoke…', async () => { if (!await confirmed('desktop.server-whitelist-revoke', server.name + ': ' + player.name)) return; ctx.whitelist = await request('revokePlayer', {serverId: server.serverId, name: player.name}); }, {kind: 'text'});
+      panel.append(row);
+    }
+    panel.append(el('h4', t('Approval history · codes are never kept')));
+    if (!list.history.length) panel.append(el('p', t('No visitor has asked yet.')));
+    for (const item of list.history.slice(0, 20)) panel.append(el('p', item.name + ' · ' + t(OUTCOMES[item.outcome] ?? item.outcome) + ' · ' + new Date(item.at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false})));
+    button(panel, 'Refresh', async () => { ctx.whitelist = await request('whitelist', {serverId: server.serverId}); }, {kind: 'text'});
+  }
   function renderPlugins(panel, server, ctx, live) {
     if (server.flavor === 'vanilla') { panel.append(el('p', t('This flavor has no plugins or mods.'))); return; }
     if (live) panel.append(el('p', t('Stop the server before installing.')));
@@ -244,6 +296,7 @@ export function mountServerTargets(host, services = {}) {
   }
   async function loadTab(server, ctx, force = false) {
     if (ctx.tab === 'settings' && (force || !ctx.settings)) await attempt(async () => { ctx.settings = await request('serverSettings', {serverId: server.serverId}); });
+    if (ctx.tab === 'whitelist' && (force || !ctx.whitelist) && server.state !== 'preparing') await attempt(async () => { ctx.whitelist = await request('whitelist', {serverId: server.serverId}); });
     if (ctx.tab === 'logs' && !ctx.logs && server.state !== 'preparing') await attempt(async () => { ctx.logs = (await request('serverLogs', {serverId: server.serverId, lines: 100})).lines; });
   }
 

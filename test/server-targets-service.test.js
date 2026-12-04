@@ -365,3 +365,33 @@ test('flavor versions are listed through the injected fetch and an operation can
   await assert.rejects(h.call('stopServer', {serverId: server.serverId}), /already active/);
   await first;
 });
+
+test('whitelist: a visitor code approves only after a verified refused join, the list is read back and reloaded live', async () => {
+  const h = await harness();
+  const server = await created(h, {target: 'local-process', flavor: 'paper', version: '1.21.4'});
+  const data = path.join(h.dataDirectory, 'server-manager', 'managed', 'servers', server.serverId, 'data');
+  await h.call('acceptServerLicense', {serverId: server.serverId});
+  await fs.writeFile(path.join(data, 'ops.json'), JSON.stringify([{name: 'Op_Admin', uuid: '11111111-1111-4111-8111-111111111111'}]));
+  assert.equal((await h.call('setWhitelistEnforced', {serverId: server.serverId, enabled: true})).enforced, true);
+  await assert.rejects(h.service.visitor.request(server.serverId, 'Steve_42'), /off on this server/);
+  const view = await h.call('setVisitorApproval', {serverId: server.serverId, enabled: true, lifeMinutes: 5});
+  assert.equal(view.visitor.enabled, true);
+  assert.deepEqual(h.service.visitor.servers().map(item => item.serverId), [server.serverId]);
+  await assert.rejects(h.service.visitor.request(server.serverId, 'Op_Admin'), /cannot approve itself/);
+  assert.equal((await h.call('startServer', {serverId: server.serverId})).state, 'running');
+  const {code} = await h.service.visitor.request(server.serverId, 'Steve_42');
+  assert.equal((await h.service.visitor.check(server.serverId, 'Steve_42', code)).state, 'waiting');
+  const time = new Date().toTimeString().slice(0, 8), uuid = '0f8fad5b-d9cb-469f-a165-70867728950e';
+  const child = h.spawn.calls[0].child;
+  child.stdout.write(`[${time}] [User Authenticator #1/INFO]: UUID of player Steve_42 is ${uuid}\n[${time}] [Server thread/INFO]: Steve_42 (/10.0.0.5:5000) lost connection: You are not white-listed on this server!\n`);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal((await h.service.visitor.check(server.serverId, 'Steve_42', code)).state, 'approved');
+  assert.deepEqual(JSON.parse(await fs.readFile(path.join(data, 'whitelist.json'), 'utf8')), [{uuid, name: 'Steve_42'}]);
+  assert.ok(child.written.includes('whitelist reload\n'), 'a running local server reloads the list at once');
+  const listed = await h.call('whitelist', {serverId: server.serverId});
+  assert.deepEqual(listed.players.map(player => player.name), ['Steve_42']);
+  assert.ok(!JSON.stringify(listed).includes(code), 'the window never sees a code');
+  assert.equal((await h.call('revokePlayer', {serverId: server.serverId, name: 'Steve_42'})).removed, true);
+  assert.deepEqual(JSON.parse(await fs.readFile(path.join(data, 'whitelist.json'), 'utf8')), []);
+  await h.call('stopServer', {serverId: server.serverId});
+});
