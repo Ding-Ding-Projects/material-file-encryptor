@@ -3,6 +3,7 @@ import {readJson, writeJson, removeKey} from './storage.js';
 import {toast} from './toast.js';
 import {playCue} from './sound.js';
 import {pick} from './i18n.js';
+import {symbolMarkup} from './symbols.js';
 export const READING_KEY = 'mfe.site.reading.v1';
 const DEFAULTS = {width: 'standard', progress: true};
 export const loadReading = () => readJson(READING_KEY, DEFAULTS);
@@ -44,8 +45,9 @@ function mountToc() {
  for (const heading of headings) observer.observe(heading);
  mark();
 }
-const COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
-const CHECK_ICON = '<svg viewBox="0 0 24 24" class="check-draw" aria-hidden="true"><path pathLength="1" d="M5 12.5 10 17.5 19 7"/></svg>';
+// Filled Material Symbols Rounded, the same glyphs the desktop draws.
+const COPY_ICON = symbolMarkup('copy');
+const CHECK_ICON = symbolMarkup('check', 'check-draw');
 function mountCopy() {
  for (const pre of document.querySelectorAll('.reading-body pre')) {
   const button = document.createElement('md-icon-button');

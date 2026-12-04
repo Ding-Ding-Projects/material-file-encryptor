@@ -1,8 +1,22 @@
 .visitor-access{min-inline-size:0;display:grid;gap:1rem;overflow-wrap:anywhere}
 .visitor-access>h2,.visitor-access>p{margin:0}
-.visitor-access fieldset{min-inline-size:0;max-inline-size:100%;border:1px solid var(--md-sys-color-outline-variant,#777);border-radius:1rem;padding:1rem}
+.visitor-access fieldset{min-inline-size:0;max-inline-size:100%;border:1px solid var(--md-sys-color-outline-variant,var(--line));border-radius:1rem;padding:1rem}
 .visitor-access label{display:grid;gap:.4rem;margin-block:.5rem}
 .visitor-access input,.visitor-access select,.visitor-access button{box-sizing:border-box;max-inline-size:100%;min-block-size:44px;font:inherit}
 .visitor-access input,.visitor-access select{inline-size:100%}
 .visitor-access button{margin:.25rem;padding:.5rem .9rem;white-space:normal;border-radius:1rem;cursor:pointer}
 .visitor-access [hidden]{display:none!important}
+/* Material 3 Expressive finish: tonal pill buttons with a state layer, rounded outlined fields, and a fieldset in the
+   rounded card family instead of a hairline box. Colours are Material roles only. */
+.visitor-access fieldset{border:0;border-radius:var(--shape-corner-large-increased,20px);background:var(--md-sys-color-surface-container,var(--surface-container));padding:16px 20px}
+.visitor-access legend{padding:0 4px;font-weight:600}
+.visitor-access input,.visitor-access select{min-block-size:48px;padding:0 14px;border:1px solid var(--md-sys-color-outline,var(--outline));border-radius:var(--shape-corner-medium,12px);background:transparent;color:inherit;transition:border-color var(--md-sys-motion-duration-short3,150ms) var(--md-sys-motion-easing-standard,ease),box-shadow var(--md-sys-motion-duration-short3,150ms) var(--md-sys-motion-easing-standard,ease)}
+.visitor-access input:hover,.visitor-access select:hover{border-color:var(--md-sys-color-on-surface,var(--on-surface))}
+.visitor-access input:focus-visible,.visitor-access select:focus-visible{outline:none;border-color:var(--md-sys-color-primary,var(--primary));box-shadow:inset 0 0 0 1px var(--md-sys-color-primary,var(--primary))}
+.visitor-access button{min-block-size:44px;padding:0 20px;border:0;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-secondary-container,var(--md-sys-color-primary-container,var(--primary-container)));color:var(--md-sys-color-on-secondary-container,var(--md-sys-color-on-primary-container,var(--on-primary-container)));font-weight:600;transition:border-radius var(--md-sys-motion-duration-short3,150ms) var(--md-sys-motion-easing-standard,ease),box-shadow var(--md-sys-motion-duration-short3,150ms) var(--md-sys-motion-easing-standard,ease)}
+.visitor-access button:hover{box-shadow:inset 0 0 0 40px color-mix(in srgb,currentColor 8%,transparent);border-radius:var(--shape-corner-medium,12px)}
+.visitor-access button:active{box-shadow:inset 0 0 0 40px color-mix(in srgb,currentColor 12%,transparent);border-radius:var(--shape-corner-small,8px)}
+.visitor-access button:focus-visible{outline:3px solid var(--md-sys-color-primary,var(--primary));outline-offset:2px}
+.visitor-access button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.visitor-access input,.visitor-access select,.visitor-access button{transition:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.visitor-access input,.visitor-access select,.visitor-access button){transition:none}

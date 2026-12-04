@@ -29,19 +29,19 @@
 @media(prefers-reduced-motion:reduce){[role=status]:not([hidden]),[role=alert]:not([hidden]){animation:none}}
 
 /* Drop-to-apply personal wording: the drop target and the celebration. Both ignore pointer input and never take focus. */
-.wording-drop-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;pointer-events:none;background:color-mix(in srgb,var(--md-sys-color-scrim,#000) 32%,transparent);opacity:0;visibility:hidden;transition:opacity var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,cubic-bezier(.2,0,0,1)),visibility 0s linear var(--md-sys-motion-duration-short4,200ms)}
+.wording-drop-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;pointer-events:none;background:color-mix(in srgb,var(--md-sys-color-scrim) 32%,transparent);opacity:0;visibility:hidden;transition:opacity var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,cubic-bezier(.2,0,0,1)),visibility 0s linear var(--md-sys-motion-duration-short4,200ms)}
 .wording-drop-overlay[data-active=true]{opacity:1;visibility:visible;transition-delay:0s}
-.wording-drop-overlay__card{box-sizing:border-box;max-inline-size:min(420px,calc(100vw - 32px));padding:32px 40px;border:2px dashed var(--md-sys-color-primary,#6750a4);border-radius:28px;background:var(--md-sys-color-surface-container-high,#ece6f0);color:var(--md-sys-color-on-surface,#1d1b20);text-align:center;font-weight:500;font-size:1.25rem;line-height:1.4;transform:scale(.96);transition:transform var(--md-sys-motion-duration-medium2,300ms) var(--md-sys-motion-easing-emphasized-decelerate,cubic-bezier(.05,.7,.1,1))}
+.wording-drop-overlay__card{box-sizing:border-box;max-inline-size:min(420px,calc(100vw - 32px));padding:32px 40px;border:2px dashed var(--md-sys-color-primary);border-radius:28px;background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);text-align:center;font-weight:500;font-size:1.25rem;line-height:1.4;transform:scale(.96);transition:transform var(--md-sys-motion-duration-medium2,300ms) var(--md-sys-motion-easing-emphasized-decelerate,cubic-bezier(.05,.7,.1,1))}
 .wording-drop-overlay[data-active=true] .wording-drop-overlay__card{transform:scale(1)}
 .wording-drop-overlay__card p{margin:0}
 .wording-celebration{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;pointer-events:none;padding:16px;box-sizing:border-box}
-.wording-celebration__headline{margin:0;max-inline-size:100%;padding:16px 32px;border-radius:28px;background:color-mix(in srgb,var(--md-sys-color-primary-container,#eaddff) 92%,transparent);color:var(--md-sys-color-on-primary-container,#21005d);font-weight:700;font-size:clamp(1.75rem,6vw,3.5rem);line-height:1.15;text-align:center;overflow-wrap:anywhere;box-shadow:0 0 48px 8px color-mix(in srgb,var(--md-sys-color-primary,#6750a4) 55%,transparent)}
+.wording-celebration__headline{margin:0;max-inline-size:100%;padding:16px 32px;border-radius:28px;background:color-mix(in srgb,var(--md-sys-color-primary-container) 92%,transparent);color:var(--md-sys-color-on-primary-container);font-weight:700;font-size:clamp(1.75rem,6vw,3.5rem);line-height:1.15;text-align:center;overflow-wrap:anywhere;box-shadow:0 0 48px 8px color-mix(in srgb,var(--md-sys-color-primary) 55%,transparent)}
 .wording-celebration[data-phase=in] .wording-celebration__headline{animation:wording-level-in var(--md-sys-motion-duration-medium4,400ms) var(--md-sys-motion-easing-emphasized-decelerate,cubic-bezier(.05,.7,.1,1)) both}
 .wording-celebration[data-phase=out] .wording-celebration__headline{animation:wording-level-out 300ms var(--md-sys-motion-easing-emphasized-accelerate,cubic-bezier(.3,0,.8,.15)) both}
-@keyframes wording-level-in{from{opacity:0;transform:scale(.6);box-shadow:0 0 0 0 transparent}60%{transform:scale(1.06)}to{opacity:1;transform:scale(1);box-shadow:0 0 48px 8px color-mix(in srgb,var(--md-sys-color-primary,#6750a4) 55%,transparent)}}
+@keyframes wording-level-in{from{opacity:0;transform:scale(.6);box-shadow:0 0 0 0 transparent}60%{transform:scale(1.06)}to{opacity:1;transform:scale(1);box-shadow:0 0 48px 8px color-mix(in srgb,var(--md-sys-color-primary) 55%,transparent)}}
 @keyframes wording-level-out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.wording-drop-overlay,.wording-drop-overlay__card{transition:none}.wording-celebration[data-phase=in] .wording-celebration__headline,.wording-celebration[data-phase=out] .wording-celebration__headline{animation:none;box-shadow:none}}
-.wording-notice{position:fixed;inset-block-end:16px;inset-inline:16px;z-index:2147483001;margin:0 auto;box-sizing:border-box;max-inline-size:480px;padding:12px 16px;border-radius:4px;background:var(--md-sys-color-inverse-surface,#322f35);color:var(--md-sys-color-inverse-on-surface,#f5eff7);pointer-events:none;animation:wording-level-in var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,cubic-bezier(.2,0,0,1)) both}
+.wording-notice{position:fixed;inset-block-end:16px;inset-inline:16px;z-index:2147483001;margin:0 auto;box-sizing:border-box;max-inline-size:480px;padding:14px 20px;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-inverse-surface);color:var(--md-sys-color-inverse-on-surface);pointer-events:none;animation:wording-level-in var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,cubic-bezier(.2,0,0,1)) both}
 @media(prefers-reduced-motion:reduce){.wording-notice{animation:none}}
 
 /* Information icons: one compact icon directly before each capable control; an open explanation takes the full row. */
@@ -91,3 +91,69 @@ section[aria-labelledby=next-heading] ol{padding-inline-start:18px}
 .launcher-grid md-icon-button{--md-icon-button-state-layer-width:36px;--md-icon-button-state-layer-height:36px}
 @media(prefers-reduced-motion:reduce){.pair-chip{transition:none}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .pair-chip{transition:none}
+/* Material 3 Expressive finishing layer, shared by the popup and the options workspace (options.css builds on it).
+   Shape, type and motion tokens mirror the desktop's expressive layer; every colour is a Material role defined above. */
+:root{--shape-corner-extra-small:4px;--shape-corner-small:8px;--shape-corner-medium:12px;--shape-corner-large:16px;--shape-corner-large-increased:20px;--shape-corner-extra-large:28px;--shape-corner-full:999px;
+ --motion-emphasized:cubic-bezier(.2,0,0,1);--motion-emphasized-decelerate:cubic-bezier(.05,.7,.1,1);--motion-emphasized-accelerate:cubic-bezier(.3,0,.8,.15);--motion-spring:cubic-bezier(.34,1.3,.64,1);--motion-control-duration:180ms;--motion-medium:400ms;
+ --type-title-large:22px;--type-title-medium:16px;--type-title-small:14px;--type-body:14px;--type-label:12px;
+ /* Material Web shapes: no square text fields, selects or menus beside rounded cards. */
+ --md-outlined-text-field-container-shape:var(--shape-corner-medium);--md-filled-text-field-container-shape:var(--shape-corner-medium) var(--shape-corner-medium) 0 0;
+ --md-outlined-select-text-field-container-shape:var(--shape-corner-medium);--md-filled-select-text-field-container-shape:var(--shape-corner-medium) var(--shape-corner-medium) 0 0;
+ --md-menu-container-shape:var(--shape-corner-large);--md-dialog-container-shape:var(--shape-corner-extra-large);--md-list-item-container-shape:var(--shape-corner-large);
+ --md-icon-button-state-layer-shape:var(--shape-corner-full);--md-switch-track-shape:var(--shape-corner-full);
+ --md-filled-button-container-height:44px;--md-outlined-button-container-height:44px;--md-filled-tonal-button-container-height:44px;--md-text-button-container-height:44px;
+ --md-filled-button-label-text-size:var(--type-body);--md-outlined-button-label-text-size:var(--type-body);--md-filled-tonal-button-label-text-size:var(--type-body);--md-text-button-label-text-size:var(--type-body);
+ --md-outlined-button-outline-color:var(--md-sys-color-outline-variant)}
+h1{font-size:var(--type-title-large);line-height:28px;font-weight:650;letter-spacing:0}
+h2{font-size:var(--type-title-medium);line-height:24px;font-weight:650}
+/* Popup: one 12 pixel rhythm between cards instead of a 20 pixel gap plus 8 pixel margins. */
+main:has(>.launcher){gap:12px;padding:16px}
+main:has(>.launcher)>:is(section,nav){margin-block:0;padding:16px;border-radius:var(--shape-corner-extra-large)}
+main:has(>.launcher)>header{margin-block-end:0}
+main:has(>.launcher) h1{font-size:20px;line-height:26px}
+/* Popup header: the title takes the full row beside the mark; the pairing chip sits beside the product line. */
+main:has(>.launcher)>header{display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center}
+main:has(>.launcher)>header>div{display:contents}
+main:has(>.launcher)>header>.app-mark{grid-row:1/span 2}
+main:has(>.launcher)>header h1{grid-column:2/-1;align-self:end}
+main:has(>.launcher)>header #product{grid-column:2;margin:0;align-self:center}
+main:has(>.launcher)>header>.pair-chip{grid-column:3;grid-row:2}
+#product{font-size:var(--type-label);line-height:16px;color:var(--md-sys-color-on-surface-variant)}
+/* App mark: the download glyph is a filled symbol in a squircle that rounds into a circle under the pointer. */
+.app-mark{flex:none;inline-size:48px;block-size:48px;border-radius:var(--shape-corner-large);overflow:hidden;transition:border-radius var(--motion-control-duration) var(--motion-spring)}
+header:hover .app-mark{border-radius:var(--shape-corner-full)}
+.app-mark svg{display:block;inline-size:24px;block-size:24px;fill:currentColor}
+#popup-mark{display:grid;place-items:center}
+#popup-logo{inline-size:48px;block-size:48px;border-radius:inherit}
+/* Pairing chip: Material chip shape with a state dot that changes colour with the pairing state. */
+.pair-chip{gap:6px;min-block-size:32px;padding:0 12px 0 10px;border-radius:var(--shape-corner-small);font-size:var(--type-label);font-weight:600;letter-spacing:.1px;transition:background-color var(--motion-control-duration) var(--motion-emphasized),color var(--motion-control-duration) var(--motion-emphasized),border-radius var(--motion-control-duration) var(--motion-spring)}
+.pair-chip:hover{border-radius:var(--shape-corner-medium)}
+.pair-chip::before{content:"";inline-size:8px;block-size:8px;border-radius:50%;background:var(--md-sys-color-outline);transition:background-color var(--motion-control-duration) var(--motion-emphasized),transform var(--motion-control-duration) var(--motion-spring)}
+.pair-chip[data-state=paired]::before{background:var(--md-sys-color-primary);transform:scale(1.25)}
+.pair-chip[data-state=unpaired]{background:color-mix(in srgb,var(--md-sys-color-error) 14%,var(--md-sys-color-surface-container))}
+.pair-chip[data-state=unpaired]::before{background:var(--md-sys-color-error)}
+#status{border-radius:0;margin-block:4px 0}
+.connection .actions{margin-top:12px}
+/* Next download: the badge draws the filled download symbol instead of a gradient-built arrow. */
+section[aria-labelledby=next-heading]{position:relative;row-gap:4px}
+section[aria-labelledby=next-heading]::before{background:var(--md-sys-color-secondary-container);border-radius:var(--shape-corner-large)}
+section[aria-labelledby=next-heading]::after{content:"";position:absolute;inset-inline-start:24px;inset-block-start:24px;inline-size:24px;block-size:24px;background:var(--md-sys-color-on-secondary-container);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M469-327q-5-2-10-7L308-485q-9-9.27-8.5-21.64.5-12.36 9.11-21.36 9.39-9 21.89-9t21.5 9l98 99v-341q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v341l99-99q8.8-9 20.9-8.5 12.1.5 21.49 9.5 8.61 9 8.61 21.5t-9 21.5L501-334q-5 5-10.13 7-5.14 2-11 2-5.87 0-10.87-2ZM220-160q-24 0-42-18t-18-42v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113h520v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113q0 24-18 42t-42 18H220Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M469-327q-5-2-10-7L308-485q-9-9.27-8.5-21.64.5-12.36 9.11-21.36 9.39-9 21.89-9t21.5 9l98 99v-341q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v341l99-99q8.8-9 20.9-8.5 12.1.5 21.49 9.5 8.61 9 8.61 21.5t-9 21.5L501-334q-5 5-10.13 7-5.14 2-11 2-5.87 0-10.87-2ZM220-160q-24 0-42-18t-18-42v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113h520v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113q0 24-18 42t-42 18H220Z'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+section[aria-labelledby=next-heading] li{line-height:20px}
+.disclosure{margin-block-start:8px;padding:12px 14px;border-radius:var(--shape-corner-large);background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface-variant);font-size:var(--type-label);line-height:18px}
+/* Launcher cells: equal tonal tiles, label below a filled symbol; the tile squeezes on press and morphs on hover. */
+.launcher-grid>li{min-block-size:72px;border-radius:var(--shape-corner-large-increased);transition:border-radius var(--motion-control-duration) var(--motion-spring),transform var(--motion-control-duration) var(--motion-spring),background-color var(--motion-control-duration) var(--motion-emphasized)}
+.launcher-grid>li::before{transition:opacity var(--motion-control-duration) var(--motion-emphasized)}
+.launcher-grid>li:hover{border-radius:var(--shape-corner-medium)}.launcher-grid>li:active{border-radius:var(--shape-corner-small)}
+.launcher-grid>li:focus-within{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
+.launcher-grid>li>span{font-size:var(--type-label);line-height:16px;font-weight:500;color:var(--md-sys-color-on-surface)}
+/* Language choice: a connected segmented row; the chosen language is filled. */
+.languages{display:flex;gap:2px;padding:4px;border-radius:var(--shape-corner-full);background:var(--md-sys-color-surface-container)}
+.languages>md-text-button{flex:1 1 auto;min-inline-size:0;white-space:nowrap;--md-text-button-container-shape:var(--shape-corner-full);--md-text-button-container-height:40px;--md-text-button-leading-space:8px;--md-text-button-trailing-space:8px;border-radius:var(--shape-corner-full);transition:background-color var(--motion-control-duration) var(--motion-emphasized),color var(--motion-control-duration) var(--motion-emphasized)}
+.languages>md-text-button[aria-pressed=true]{background:var(--md-sys-color-secondary-container);--md-text-button-label-text-color:var(--md-sys-color-on-secondary-container);--md-text-button-hover-label-text-color:var(--md-sys-color-on-secondary-container);--md-text-button-focus-label-text-color:var(--md-sys-color-on-secondary-container)}
+#preferences-status:empty{display:none}
+main:has(>.launcher)>#workspace{--md-outlined-button-container-height:48px;inline-size:100%}
+/* Focus rings ease in on every hand-built target. */
+:is(.launcher-grid>li,.app-mark){outline-color:var(--md-sys-color-primary)}
+@media(prefers-reduced-motion:reduce){.app-mark,.pair-chip,.pair-chip::before,.launcher-grid>li,.launcher-grid>li::before,.languages>md-text-button{transition:none}.launcher-grid>li:active{transform:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true],[data-reduced-stimulus=true]) :is(.app-mark,.pair-chip,.pair-chip::before,.launcher-grid>li,.launcher-grid>li::before,.languages>md-text-button){transition:none}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true],[data-reduced-stimulus=true]) body>main>:is(header,section,nav){animation:none}

@@ -26,11 +26,12 @@ html.motion-on.js-reveal [data-reveal]:not(.is-in){opacity:0;transform:translate
 html.motion-on.js-reveal [data-reveal]{transition:opacity var(--m-reveal-dur) var(--m-reveal-ease),transform var(--m-reveal-dur) var(--m-reveal-ease)}
 /* Stroke draw. Shapes carry pathLength=1, so one dash value suits every path. */
 html.motion-on .draw path,html.motion-on .draw circle,html.motion-on .draw polyline,html.motion-on .draw rect{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--m-draw-dur) var(--m-draw-ease) forwards;animation-delay:calc(var(--m-page-delay) + 300ms + var(--i,0) * 160ms)}
-html.motion-on .check-draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 420ms var(--m-draw-ease) forwards}
+html.motion-on .check-draw{transform-origin:center;animation:check-pop var(--m-popup-dur) var(--m-toast-ease) both}
+@keyframes check-pop{from{opacity:0;transform:scale(.4) rotate(-12deg)}to{opacity:1;transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
 /* Hover lift. */
 html.motion-on .lift{transition:transform var(--m-card-dur) var(--m-card-ease),box-shadow var(--m-card-dur) var(--m-card-ease)}
-html.motion-on .lift:hover,html.motion-on .lift:focus-visible{transform:translateY(calc(var(--m-card-dist) * -1));box-shadow:0 12px 28px #0000001f}
+html.motion-on .lift:hover,html.motion-on .lift:focus-visible{transform:translateY(calc(var(--m-card-dist) * -1));box-shadow:0 12px 28px color-mix(in srgb,var(--md-sys-color-shadow) 12%,transparent)}
 /* Popups and dialogs grow from their trigger. */
 html.motion-on .popup.is-open,html.motion-on dialog#preferences-dialog[open]{animation:pop var(--m-popup-dur) var(--m-popup-ease) both;transform-origin:var(--origin-x,50%) var(--origin-y,10%)}
 @keyframes pop{from{opacity:0;transform:scale(var(--m-popup-scale))}to{opacity:1;transform:none}}

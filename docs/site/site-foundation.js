@@ -25,7 +25,7 @@ export function preparePublicDocumentControls(document){
   const icon=old.classList.contains('icon-button')||['search-clear','part-limit-clear'].includes(old.id);
   const primitive=icon?'md-icon-button':old.classList.contains('button-tonal')?'md-filled-tonal-button':old.classList.contains('button-outline')?'md-outlined-button':'md-filled-button';
   const children=[...old.childNodes];
-  if(icon&&!old.querySelector('svg')){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','24');svg.setAttribute('height','24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');path.setAttribute('fill','currentColor');path.setAttribute('d','M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12Z');svg.append(path);children.splice(0,children.length,svg);}
+  if(icon&&!old.querySelector('svg')){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');svg.setAttribute('viewBox','0 -960 960 960');svg.setAttribute('width','24');svg.setAttribute('height','24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');path.setAttribute('fill','currentColor');path.setAttribute('d','M480-438 270-228q-9 9-21 9t-21-9q-9-9-9-21t9-21l210-210-210-210q-9-9-9-21t9-21q9-9 21-9t21 9l210 210 210-210q9-9 21-9t21 9q9 9 9 21t-9 21L522-480l210 210q9 9 9 21t-9 21q-9 9-21 9t-21-9L480-438Z');svg.append(path);children.splice(0,children.length,svg);}
   const next=materialControl(primitive,props,children,document);old.replaceWith(next);
  }
  upgradeControls(document);

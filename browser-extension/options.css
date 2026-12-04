@@ -71,7 +71,7 @@ md-primary-tab[aria-disabled=true]{opacity:.62}
 :root[data-guided=true] [role=tabpanel]:not([hidden]){outline:3px solid var(--md-sys-color-primary);outline-offset:4px}
 /* Notes list and the new-note side sheet, which slides in above the current tab. */
 .note-entry{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;margin-top:8px;border-radius:12px;background:var(--md-sys-color-surface);animation:mfe-panel-in 200ms var(--md-sys-motion-easing-standard) both}.note-entry h3{margin:0 0 4px;font-size:15px}.note-entry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--md-sys-color-on-surface-variant)}
-.side-sheet{position:fixed;inset-block:0;inset-inline-end:0;z-index:10;box-sizing:border-box;inline-size:min(420px,100vw);display:grid;align-content:start;gap:12px;padding:24px;background:var(--md-sys-color-surface-container-low);border-inline-start:1px solid var(--md-sys-color-outline-variant);border-radius:16px 0 0 16px;box-shadow:0 8px 24px rgb(0 0 0 / .18);overflow:auto;animation:mfe-sheet-in 300ms var(--md-sys-motion-easing-emphasized-decelerate) both}
+.side-sheet{position:fixed;inset-block:0;inset-inline-end:0;z-index:10;box-sizing:border-box;inline-size:min(420px,100vw);display:grid;align-content:start;gap:12px;padding:24px;background:var(--md-sys-color-surface-container-low);border-inline-start:1px solid var(--md-sys-color-outline-variant);border-radius:16px 0 0 16px;box-shadow:0 8px 24px color-mix(in srgb,var(--md-sys-color-shadow) 18%,transparent);overflow:auto;animation:mfe-sheet-in 300ms var(--md-sys-motion-easing-emphasized-decelerate) both}
 .side-sheet[hidden]{display:none}.side-sheet md-outlined-text-field{inline-size:100%}.note-step{margin:0;color:var(--md-sys-color-on-surface-variant)}.note-review-body{white-space:pre-wrap;overflow-wrap:anywhere}#note-error{color:var(--md-sys-color-error);min-block-size:1.5em;margin:0}
 @keyframes mfe-sheet-in{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.side-sheet,.note-entry{animation:none}}
@@ -163,20 +163,20 @@ mfe-control-guidance[data-info-icon]:has(+[hidden]){display:none}
 .activity-figure{margin:12px 0;padding:0;min-inline-size:0;max-inline-size:100%}
 .activity-chart{display:block;inline-size:100%;max-inline-size:100%;block-size:auto;color:var(--md-sys-color-primary);overflow:visible;touch-action:pan-y}
 .activity-chart:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px;border-radius:8px}
-.activity-grid line{stroke:var(--md-sys-color-outline-variant,#c4c7c5);stroke-width:1;stroke-dasharray:2 4}
-.activity-grid text{fill:var(--md-sys-color-on-surface-variant,#444);font-size:9px;font-variant-numeric:tabular-nums}
+.activity-grid line{stroke:var(--md-sys-color-outline-variant);stroke-width:1;stroke-dasharray:2 4}
+.activity-grid text{fill:var(--md-sys-color-on-surface-variant);font-size:9px;font-variant-numeric:tabular-nums}
 .activity-badge{fill:var(--md-sys-color-primary);font-weight:600;font-size:10px;font-variant-numeric:tabular-nums}
 .activity-line{stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.activity-cross{stroke:var(--md-sys-color-on-surface-variant,#444);stroke-width:1}
+.activity-cross{stroke:var(--md-sys-color-on-surface-variant);stroke-width:1}
 .activity-dot{fill:currentColor}
 .activity-pulse{fill:currentColor;opacity:.4;transform-box:fill-box;transform-origin:center;animation:activity-pulse 1.8s var(--md-sys-motion-easing-standard) infinite}
 .activity-pulse-still{animation:none;opacity:0}
 @keyframes activity-pulse{from{transform:scale(1);opacity:.45}to{transform:scale(3.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){.activity-pulse{animation:none;opacity:0}}
 .activity-tooltip{min-block-size:1.5em;margin:4px 0;font-variant-numeric:tabular-nums}
-.activity-hint,.activity-updated{margin:2px 0;color:var(--md-sys-color-on-surface-variant,#444);font-size:.85em}
+.activity-hint,.activity-updated{margin:2px 0;color:var(--md-sys-color-on-surface-variant);font-size:.85em}
 #activity-table{inline-size:100%;border-collapse:collapse;margin-top:8px}
-#activity-table th,#activity-table td{padding:4px 8px;text-align:start;border-block-end:1px solid var(--md-sys-color-outline-variant,#c4c7c5);font-variant-numeric:tabular-nums}
+#activity-table th,#activity-table td{padding:4px 8px;text-align:start;border-block-end:1px solid var(--md-sys-color-outline-variant);font-variant-numeric:tabular-nums}
 #activity-details summary{cursor:pointer;padding-block:6px;transition:color 180ms var(--md-sys-motion-easing-standard)}#activity-details summary:hover{color:var(--md-sys-color-primary)}
 
 .activity-chart{transition:outline-color 180ms var(--md-sys-motion-easing-standard)}
@@ -208,3 +208,88 @@ mfe-control-guidance[data-info-icon]:has(+[hidden]){display:none}
 @media(prefers-reduced-motion:reduce){.section-rail{animation:none}.section-rail-entry{transition:none}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .section-rail{animation:none}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .section-rail-entry{transition:none}
+/* Material 3 Expressive finishing layer for the workspace. Builds on the shape, type and motion tokens in popup.css. */
+/* App bar: title, Commands and search share one 56 pixel line, so the outlined pill no longer floats above the field. */
+.app-bar{gap:8px 16px;padding-block:4px}
+.app-bar>#palette-open{--md-outlined-button-container-height:56px;--md-outlined-button-container-shape:var(--shape-corner-extra-large);--md-outlined-button-leading-space:24px;--md-outlined-button-trailing-space:24px}
+.app-bar h1{font-size:var(--type-title-large);line-height:28px}
+#home-back,.app-bar>.compact-only{--md-icon-button-icon-size:24px}
+.workspace-logo{inline-size:48px;block-size:48px;border-radius:var(--shape-corner-large)}
+/* Home cards: tonal containers with no hairline, an icon squircle that turns round, and a squeeze on press. */
+.home{padding:16px}
+.home-heading{font-size:var(--type-title-small);line-height:20px;font-weight:600;letter-spacing:.1px;padding-inline:4px}
+.home-card{border:1px solid transparent;border-radius:var(--shape-corner-extra-large);background:var(--md-sys-color-surface);padding:20px;min-block-size:144px;transition:border-radius var(--motion-control-duration) var(--motion-spring),transform var(--motion-control-duration) var(--motion-spring),background-color var(--motion-control-duration) var(--motion-emphasized),border-color var(--motion-control-duration) var(--motion-emphasized),outline-offset var(--motion-control-duration) var(--motion-emphasized)}
+.home-card::before{transition:opacity var(--motion-control-duration) var(--motion-emphasized)}
+.home-card:hover{border-color:transparent;border-radius:var(--shape-corner-large-increased)}
+.home-card:active{border-radius:var(--shape-corner-large);transform:scale(.98)}
+.home-card[aria-disabled=true]{border-color:var(--md-sys-color-outline-variant);border-style:dashed}
+.home-icon{inline-size:48px;block-size:48px;border-radius:var(--shape-corner-large);transition:border-radius var(--motion-control-duration) var(--motion-spring),background-color var(--motion-control-duration) var(--motion-emphasized),color var(--motion-control-duration) var(--motion-emphasized)}
+.home-card:hover .home-icon,.home-card:focus-visible .home-icon{border-radius:var(--shape-corner-full);background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+.home-name{font-size:var(--type-title-medium);line-height:24px}
+.home-desc{font-size:var(--type-body);line-height:20px}
+/* Section rail: the current indicator is a full-width pill on the row, so every entry lines up at the same start. */
+.section-rail{padding:12px}
+.section-rail li{display:flex;border-radius:var(--shape-corner-full);transition:background-color var(--motion-control-duration) var(--motion-emphasized),border-radius var(--motion-control-duration) var(--motion-spring)}
+.section-rail li:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);border-radius:var(--shape-corner-large)}
+.section-rail li:has(>.section-rail-entry[data-current=true]){background:var(--md-sys-color-secondary-container)}
+.section-rail-entry{--md-text-button-container-height:48px;--md-text-button-label-text-size:var(--type-body);--md-text-button-label-text-weight:500;--md-text-button-leading-space:16px;--md-text-button-with-leading-icon-leading-space:16px;--md-text-button-trailing-space:16px;--md-text-button-container-shape:var(--shape-corner-full);--md-text-button-hover-state-layer-opacity:0;border-radius:var(--shape-corner-full)}
+.section-rail-entry:hover{--md-text-button-container-shape:var(--shape-corner-full)}
+.section-rail-entry[data-current=true]{background:transparent;--md-text-button-label-text-weight:650}
+.section-rail-entry svg{inline-size:24px;block-size:24px}
+/* Panels: one heading scale, even spacing, and sub-cards that read as nested containers instead of a second tint. */
+[role=tabpanel]{padding:20px}
+[role=tabpanel] h3{font-size:var(--type-title-medium);line-height:24px;font-weight:650;margin-block:16px 4px}
+[role=tabpanel]>h3:first-of-type,[role=tabpanel]>h2+h3{margin-block-start:0}
+[role=tabpanel] h4{font-size:var(--type-title-small);line-height:20px;font-weight:650}
+[role=tabpanel] section{padding:16px;border-radius:var(--shape-corner-large-increased);background:var(--md-sys-color-surface-container-low);margin-block:12px}
+[role=tabpanel] section>h3:first-child{margin-block-start:0}
+.actions{gap:8px;align-items:center}
+/* Choice rows (language, theme): connected segmented pills; the chosen one is filled. */
+#language-group,#theme-group{display:inline-flex;gap:2px;padding:4px;border-radius:var(--shape-corner-full);background:var(--md-sys-color-surface-container-high);margin-block:4px}
+md-text-button:is([data-language],[data-theme]){--md-text-button-container-shape:var(--shape-corner-full);--md-text-button-container-height:40px;border-radius:var(--shape-corner-full);min-height:40px;transition:background-color var(--motion-control-duration) var(--motion-emphasized)}
+md-text-button:is([data-language],[data-theme])[aria-pressed=true]{background:var(--md-sys-color-secondary-container);--md-text-button-label-text-color:var(--md-sys-color-on-secondary-container);--md-text-button-hover-label-text-color:var(--md-sys-color-on-secondary-container);--md-text-button-focus-label-text-color:var(--md-sys-color-on-secondary-container)}
+/* Tabs inside a card: transparent strip with a rounded top, no white bar across a tinted card. */
+md-tabs{--md-primary-tab-container-color:transparent;--md-secondary-tab-container-color:transparent;--md-primary-tab-active-indicator-height:3px;--md-primary-tab-active-indicator-shape:3px 3px 0 0;border-radius:var(--shape-corner-large) var(--shape-corner-large) 0 0;overflow:hidden;background:transparent}
+/* List rows and result cards share one shape and one surface; no hairline borders on some and not others. */
+:is(.changelog-entry,.history-entry,.note-entry,.release-result,.server-row,.ops-card,.setting-detail,.chat-message,.docs-article){border:0;border-radius:var(--shape-corner-large-increased)}
+.changelog-entry,.ops-card{background:var(--md-sys-color-surface)}
+.history-entry,.note-entry{padding:12px 16px;margin-top:8px}
+.lock-row{min-block-size:56px;padding:8px 8px 8px 16px;border:0;border-radius:var(--shape-corner-large);background:var(--md-sys-color-surface);transition:background-color var(--motion-control-duration) var(--motion-emphasized)}
+.lock-row:hover{background:var(--md-sys-color-surface-container-lowest)}
+.lock-list{gap:4px}
+.locked-note{border:0;border-radius:var(--shape-corner-large-increased);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);padding:16px 20px}
+/* Chips: one Material chip shape everywhere (status, server state, operations). */
+:is(.status-chip,.server-state,.ops-chip){display:inline-flex;align-items:center;min-block-size:28px;padding:0 12px;border-radius:var(--shape-corner-small);font-size:var(--type-label);font-weight:600;line-height:16px;letter-spacing:.1px}
+.status-chip{border-color:transparent}.status-chip[data-status=missing]{border-color:var(--md-sys-color-error)}
+.ops-chip{background:var(--md-sys-color-surface-container-high)}
+/* Code and exports keep the rounded family. */
+:is(.export-text,.docs-article pre,.chat-code,.publishing-preview-body,.publishing-state){border-radius:var(--shape-corner-large)}
+.chat-rich code{border-radius:var(--shape-corner-small)}
+/* Side sheet: an expressive modal sheet with a rounded leading edge and a tokenised shadow. */
+.side-sheet{border-inline-start:0;border-radius:var(--shape-corner-extra-large) 0 0 var(--shape-corner-extra-large);padding:28px 24px}
+/* Native details summary and the activity table, styled as Material rows. */
+#activity-details summary{display:flex;align-items:center;gap:8px;min-block-size:48px;padding-inline:16px;border-radius:var(--shape-corner-full);list-style:none;font-weight:500;transition:background-color var(--motion-control-duration) var(--motion-emphasized),color var(--motion-control-duration) var(--motion-emphasized)}
+#activity-details summary::-webkit-details-marker{display:none}
+#activity-details summary::before{content:"";inline-size:0;block-size:0;border-block:5px solid transparent;border-inline-start:6px solid currentColor;transition:transform var(--motion-control-duration) var(--motion-emphasized)}
+#activity-details[open] summary::before{transform:rotate(90deg)}
+#activity-details summary:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}
+#activity-details summary:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
+#activity-table{border-radius:var(--shape-corner-large);overflow:hidden;background:var(--md-sys-color-surface)}
+#activity-table th{font-weight:600;color:var(--md-sys-color-on-surface-variant);font-size:var(--type-label)}
+#activity-table :is(th,td){padding:8px 12px}
+/* Sliders and their readouts line up; sound rows keep a 48 pixel line. */
+.sound-row{min-block-size:48px}
+.sound-row>output{padding:4px 10px;border-radius:var(--shape-corner-small);background:var(--md-sys-color-surface-container-high);font-size:var(--type-label)}
+/* Dialogs: palette, export and confirm share the expressive shape and a clear title scale. */
+md-dialog{--md-dialog-headline-size:22px;--md-dialog-container-color:var(--md-sys-color-surface-container-high)}
+.confirm-key{min-height:48px;padding:4px 12px;border-radius:var(--shape-corner-large);transition:background-color var(--motion-control-duration) var(--motion-emphasized)}
+.confirm-key:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 6%,transparent)}
+/* Media keep the rounded family. */
+:is(.recording-preview,.pair-video,.dimsum-figure img,.logo-preview,.release-result img){border-radius:var(--shape-corner-large)}
+.dimsum-missing{border-radius:var(--shape-corner-large-increased)}
+@media(prefers-reduced-motion:reduce){.home-card,.home-card::before,.home-icon,.section-rail li,md-text-button:is([data-language],[data-theme]),.lock-row,#activity-details summary,#activity-details summary::before,.confirm-key{transition:none}.home-card:active{transform:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true],[data-reduced-stimulus=true]) :is(.home-card,.home-card::before,.home-icon,.section-rail li,md-text-button[data-language],md-text-button[data-theme],.lock-row,#activity-details summary,#activity-details summary::before,.confirm-key){transition:none}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true],[data-reduced-stimulus=true]) :is([role=tabpanel]:not([hidden]),#home-view:not([hidden]),.changelog-entry,.history-entry,.note-entry,.server-row,.ops-card,.release-result,.coverage-row,.chat-message,.docs-article,.side-sheet,[role=status]:not([hidden]),[role=alert]:not([hidden])){animation:none}
+:root[data-view=section] main{grid-template-columns:minmax(220px,264px) minmax(0,1fr)}
+.section-rail-name{white-space:nowrap}
+@media(max-width:760px){:root[data-view=section] main{grid-template-columns:minmax(0,1fr)}}

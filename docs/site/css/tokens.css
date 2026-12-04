@@ -1,6 +1,6 @@
 /* Design tokens for the editorial layer. Colour roles come from site.css, so light, dark and system themes keep working. */
 :root{
- --font-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Noto Serif CJK HK","MFE Noto Sans CJK HK",serif;
+ --font-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Noto Serif","Liberation Serif","DejaVu Serif","Noto Serif CJK HK","MFE Noto Sans CJK HK",serif;
  --font-text:var(--local-ux-font,"MFE Noto Sans Regular","MFE Noto Sans CJK HK",system-ui,sans-serif);
  --font-mono:ui-monospace,"Cascadia Mono",Consolas,"SFMono-Regular",monospace;
  --measure:68ch;

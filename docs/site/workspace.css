@@ -22,4 +22,11 @@ details[open]>:not(summary){animation:workspace-surface-in var(--md-sys-motion-d
 /* The article list reads as a list: entries hug the start edge, take the Material pill shape, and the open article is highlighted. */
 .docs-nav{align-items:flex-start;gap:2px}
 .docs-nav>md-text-button{--md-text-button-label-text-color:var(--md-sys-color-on-surface-variant);--md-text-button-container-shape:999px;border-radius:999px;transition:background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard)}
-.docs-nav>md-text-button[data-current]{background:var(--md-sys-color-primary-container);--md-text-button-label-text-color:var(--md-sys-color-on-primary-container)}
+.docs-nav>md-text-button[data-current]{background:var(--md-sys-color-primary-container);--md-text-button-label-text-color:var(--md-sys-color-on-primary-container)}/* Material 3 Expressive finish: work views are tonal rounded containers instead of hairline boxes, and the frame
+   edges are surface changes rather than grey rules. */
+.workspace-view{border:0;border-radius:28px;background:var(--md-sys-color-surface-container);animation:workspace-surface-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate) both}
+.workspace-header{border-bottom:0;background:var(--md-sys-color-surface)}
+.sidebar{border-right:0;border-radius:0 28px 28px 0}
+.docs-nav>md-text-button{--md-text-button-container-height:44px;min-height:44px}
+@media(prefers-reduced-motion:reduce){.workspace-view{animation:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .workspace-view{animation:none}
