@@ -10,7 +10,7 @@ const folders = read('src/renderer/features/data-folders/index.js');
 
 test('the settings sheet is linked just before the clear layout sheet', () => {
   const links = [...read('src/renderer/index.html').matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(links.slice(-4), ['features/settings-layout/board-settings.css', 'features/shell/clear-layout.css', 'features/living-vault/living-pages.css', 'features/living-vault/living-vault.css']);
+  assert.deepEqual(links.slice(-5), ['features/settings-layout/board-settings.css', 'features/shell/clear-layout.css', 'features/living-vault/living-pages.css', 'features/living-vault/living-vault.css', 'features/shell/expressive.css']);
 });
 
 test('the sheet uses motion tokens only: no literal easing curve and no literal animation duration', () => {

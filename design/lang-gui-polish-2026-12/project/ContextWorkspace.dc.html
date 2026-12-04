@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workspace context menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes menu{from{opacity:0;transform:scale(.55)}}
+.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}
+.seg.sm{min-height:36px;flex:0 0 auto}.seg.sm button{padding:0 10px;font-size:12px}
+input[type=range]{width:100%;height:40px;margin:0;cursor:pointer}input[type=range]:disabled{opacity:.38;cursor:default}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motionAttr}}" style="{{vars}};width:960px;height:860px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px;transition:background-color .4s,color .4s">
+<div aria-hidden="true" style="position:absolute;inset:24px;display:flex;gap:8px;opacity:.75">
+<div style="flex:0 0 80px;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:12px;color:var(--onv)">
+<span style="width:56px;height:32px;border-radius:16px;background:var(--secc);color:var(--onsecc);display:grid;place-items:center"><span class="msr f">hard_drive</span></span><span class="msr">offline_pin</span><span class="msr">history</span><span class="msr">delete</span>
+</div>
+<div style="flex:1;border-radius:24px;background:var(--scl);padding:16px;font-size:{{bgFont}}px;transition:font-size .3s cubic-bezier(.2,0,0,1)">
+<p style="margin:0 0 10px;font-size:1.6em;font-weight:500">Recipes</p>
+<sc-for list="{{bg}}" as="b" hint-placeholder-count="3"><div style="{{b.st}}"><span class="msr" style="color:var(--onv)">{{b.i}}</span><span style="flex:1">{{b.n}}</span><span style="color:var(--onv)">{{b.s}}</span></div></sc-for>
+</div>
+</div>
+<span class="msr f" aria-hidden="true" style="position:absolute;left:404px;top:150px;font-size:24px;z-index:3">arrow_selector_tool</span>
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}">
+<div role="menu" aria-label="Workspace" style="position:absolute;left:410px;top:158px;width:384px;box-sizing:border-box;padding:8px;border-radius:16px;background:var(--sc);box-shadow:0 10px 32px var(--shc),0 2px 6px var(--shc);transform-origin:0 0;animation:menu 220ms cubic-bezier(.05,.7,.1,1) both;z-index:2;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:12px;padding:8px 8px 10px;animation:fade 200ms 40ms both">
+<span style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f">hard_drive</span></span>
+<span><span style="display:block;font-weight:600;font-size:15px">Personal vault</span><span style="font-size:12px;color:var(--onv)">E: · Recipes folder</span></span>
+</div>
+<div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;margin:0 2px 4px;border-radius:22px;background:var(--sch);animation:fade 200ms 70ms both">
+<span class="msr" style="color:var(--onv)">search</span>
+<label for="wq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search settings and actions</label>
+<input id="wq" placeholder="Search settings and actions" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px">
+<button class="b" aria-label="Build a pattern" style="width:36px;height:36px;border:0;border-radius:18px;background:none;display:grid;place-items:center;color:var(--onv)"><span class="msr">regular_expression</span></button>
+</div>
+<div style="{{rs.a}}"><span class="msr" style="color:var(--onv)">contrast</span><span style="flex:1">Theme</span><div class="seg sm" role="group" aria-label="Theme"><sc-for list="{{theme}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<div style="{{rs.b}}"><span class="msr" style="color:var(--onv)">density_medium</span><span style="flex:1">Row density</span><div class="seg sm" role="group" aria-label="Row density"><sc-for list="{{dens}}" as="o" hint-placeholder-count="2"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<div style="{{rs.c}};flex-wrap:wrap;row-gap:0;padding-top:4px">
+<span class="msr" style="color:var(--onv)">format_size</span><label for="ts" style="flex:1">Text size</label><span style="font-variant-numeric:tabular-nums;font-weight:600;color:var(--p);padding-right:12px">{{size}}%</span>
+<input id="ts" type="range" min="90" max="200" step="10" value="{{size}}" onInput="{{setSize}}" style="flex:0 0 100%">
+</div>
+<div style="{{rs.d}}"><span class="msr" style="color:var(--onv)">help</span><span style="flex:1">Help mode</span><button class="sw" role="switch" aria-checked="{{help}}" aria-label="Help mode" onClick="{{toggleHelp}}"><span class="tr"><span class="th"></span></span></button></div>
+<div style="{{rs.e}}"><span class="msr" style="color:var(--onv)">{{soundIcon}}</span><span style="flex:1">Sound effects</span><button class="sw" role="switch" aria-checked="{{sound}}" aria-label="Sound effects" onClick="{{toggleSound}}"><span class="tr"><span class="th"></span></span></button></div>
+<div style="{{rs.f}};padding-left:48px"><label for="vol" style="font-size:12px;color:var(--onv);flex:0 0 52px">Volume</label><input id="vol" type="range" min="0" max="100" value="{{vol}}" disabled="{{mute}}" onInput="{{setVol}}" style="flex:1"><span style="font-size:12px;width:34px;text-align:right;color:var(--onv);font-variant-numeric:tabular-nums">{{vol}}%</span></div>
+<div style="{{rs.g}}"><span class="msr" style="color:var(--onv)">animation</span><span style="flex:1">Motion</span><div class="seg sm" role="group" aria-label="Motion"><sc-for list="{{mot}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto">
+<sc-for list="{{cmds}}" as="m" hint-placeholder-count="3"><button class="b mi" role="menuitem" style="{{m.st}}"><span class="msr" style="color:var(--onv)">{{m.i}}</span><span style="flex:1">{{m.l}}</span><span style="font-size:12px;color:var(--onv);padding-right:8px">{{m.k}}</span></button></sc-for>
+</div>
+<sc-if value="{{help}}" hint-placeholder-val="{{false}}">
+<div role="note" style="position:absolute;left:806px;top:214px;width:130px;padding:12px;border-radius:12px;background:var(--on);color:var(--bg);font-size:12px;line-height:17px;z-index:3;animation:pop 260ms cubic-bezier(.34,1.56,.64,1) both;transform-origin:0 50%">Help mode is on. Point at anything to see what it does.</div>
+</sc-if>
+</sc-if>
+<button class="b" onClick="{{replay}}" style="position:absolute;left:40px;bottom:40px;height:40px;padding:0 16px 0 12px;border:1px solid var(--ol);border-radius:20px;background:var(--bg);display:flex;align-items:center;gap:8px;font-weight:500;color:var(--p);z-index:4"><span class="msr">replay</span>Replay opening</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"$preview":{"width":960,"height":860}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={open:true,theme:'System',dens:null,size:110,help:false,sound:true,vol:60,mot:null};}
+componentWillUnmount(){clearTimeout(this.tm);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+renderVals(){
+const s=this.state,pd=(this.props.density??'comfortable')==='compact';
+const dens=s.dens??(pd?'Compact':'Comfortable');
+const t=this.th({dark:s.theme==='System'?undefined:s.theme==='Dark'});
+const mot=s.mot??(t.motion==='off'?'Off':'On');
+const rh=t.compact?40:44;
+const st=(i)=>'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 12px;border:0;border-radius:12px;background:none;text-align:left;font-size:14px;animation:row 240ms '+(90+i*30)+'ms cubic-bezier(.05,.7,.1,1) both';
+const rowH=dens==='Compact'?36:48;
+return {...t,motionAttr:mot==='On'?'on':mot==='Off'?'off':'reduced',open:s.open,
+rs:{a:st(0),b:st(1),c:st(2),d:st(3),e:st(4),f:st(5),g:st(6)},
+theme:this.seg(['System','Light','Dark'],s.theme,v=>this.setState({theme:v})),
+dens:this.seg(['Compact','Comfortable'],dens,v=>this.setState({dens:v})),
+mot:this.seg(['On','Reduced','Off'],mot,v=>this.setState({mot:v})),
+size:s.size,setSize:e=>this.setState({size:+e.target.value}),bgFont:Math.round(14*s.size/100),
+help:s.help,toggleHelp:()=>this.setState({help:!s.help}),
+sound:s.sound,mute:!s.sound,soundIcon:s.sound?'volume_up':'volume_off',toggleSound:()=>this.setState({sound:!s.sound}),vol:s.vol,setVol:e=>this.setState({vol:+e.target.value}),
+cmds:[['add','New drive…','Ctrl+N'],['tab','Open every tab',''],['settings','Settings','Ctrl+,']].map(([i,l,k],n)=>({i,l,k,st:st(7+n)})),
+replay:()=>{clearTimeout(this.tm);this.setState({open:false});this.tm=setTimeout(()=>this.setState({open:true}),80);},
+bg:[['draft','Bread starter.md','4 KB'],['image','Dumplings.jpg','2.2 MB'],['draft','Weeknight curries.pdf','860 KB']].map(([i,n,sz])=>({i,n,s:sz,st:'display:flex;align-items:center;gap:12px;height:'+rowH+'px;padding:0 8px;border-bottom:1px solid var(--ov);transition:height .3s cubic-bezier(.2,0,0,1)'}))};
+}
+}
+</script>
+</body>
+</html>

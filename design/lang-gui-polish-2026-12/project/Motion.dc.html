@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion spec</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes lpop{0%,10%{opacity:0;transform:scale(.5)}20%,85%{opacity:1;transform:none}95%,100%{opacity:0;transform:scale(.96)}}@keyframes lrow{0%,12%{opacity:0;transform:translateY(-6px)}24%,100%{opacity:1;transform:none}}@keyframes lst{0%,5%{opacity:0;transform:translateY(14px)}22%,100%{opacity:1;transform:none}}
+@keyframes lva{0%,40%{opacity:1;transform:none}47%,95%{opacity:0;transform:translateY(-30px)}100%{opacity:1;transform:none}}@keyframes lvb{0%,44%{opacity:0;transform:translateY(30px)}58%,95%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes llk{0%,20%{opacity:1;transform:none}35%,100%{opacity:0;transform:scale(.6) rotate(-20deg)}}@keyframes lop{0%,30%{opacity:0;transform:scale(.4) rotate(25deg)}45%,100%{opacity:1;transform:none}}@keyframes lring{0%,10%{stroke-dashoffset:239}40%,100%{stroke-dashoffset:0}}@keyframes lrip{0%,38%{transform:scale(.6);opacity:0}40%{opacity:.5;transform:scale(.7)}62%,100%{transform:scale(2.2);opacity:0}}@keyframes lbg{0%,35%{background:var(--pc)}45%,100%{background:var(--p)}}
+@keyframes lchk{0%,15%{stroke-dashoffset:30}35%,100%{stroke-dashoffset:0}}@keyframes lbur{0%,25%{transform:scale(.5);opacity:0}30%{opacity:.6}55%,100%{transform:scale(1.9);opacity:0}}@keyframes lcir{0%,8%{transform:scale(0)}20%,100%{transform:none}}
+@keyframes lshk{0%,10%{transform:none}13%{transform:translateX(-8px)}16%{transform:translateX(8px)}19%{transform:translateX(-6px)}22%{transform:translateX(6px)}25%{transform:translateX(-3px)}28%{transform:translateX(3px)}31%,100%{transform:none}}@keyframes lshm{from{transform:translateX(-100%)}to{transform:translateX(330%)}}
+@keyframes lnav{0%,20%{left:16px;width:56px}32%{left:16px;width:140px}44%,70%{left:100px;width:56px}82%{left:16px;width:140px}94%,100%{left:16px;width:56px}}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:1440px;min-height:1080px;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;gap:28px;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap;animation:up 500ms cubic-bezier(.05,.7,.1,1) both">
+<div style="flex:1;min-width:420px"><h1 style="margin:0;font-size:36px;font-weight:600;line-height:44px;font-variation-settings:'wdth' 120">Motion</h1><p style="margin:6px 0 0;color:var(--onv);font-size:16px;line-height:24px;max-width:720px">Big motion only where it carries meaning: opening from where you pointed, a drive coming unlocked, a job finishing, a wrong password. Everything else stays quick and quiet.</p></div>
+<span style="display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;background:var(--secc);color:var(--onsecc);font-weight:500"><span class="msr f">{{chipIcon}}</span>{{chip}}</span>
+</header>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:{{gap}}">
+<sc-for list="{{tiles}}" as="tl" hint-placeholder-count="8">
+<article style="{{tl.st}}">
+<div aria-hidden="true" style="position:relative;height:{{ph}}px;border-radius:20px;background:var(--sch);overflow:hidden;display:grid;place-items:center">
+<sc-if value="{{tl.is.pop}}" hint-placeholder-val="{{false}}"><span style="position:absolute;left:38px;top:34px;width:10px;height:10px;border-radius:5px;background:var(--p)"></span><div style="position:absolute;left:43px;top:39px;width:150px;padding:6px;border-radius:16px;background:var(--sc);box-shadow:0 8px 20px var(--shc);transform-origin:0 0;{{a.pop}}"><sc-for list="{{popRows}}" as="r" hint-placeholder-count="3"><div style="{{r}}"><span style="width:16px;height:16px;border-radius:5px;background:var(--onv);opacity:.5"></span><span style="flex:1;height:8px;border-radius:4px;background:var(--onv);opacity:.4"></span></div></sc-for></div></sc-if>
+<sc-if value="{{tl.is.stagger}}" hint-placeholder-val="{{false}}"><div style="width:76%;display:flex;flex-direction:column;gap:6px"><sc-for list="{{staggerRows}}" as="r" hint-placeholder-count="5"><div style="{{r}}"><span style="width:18px;height:18px;border-radius:6px;background:var(--p)"></span><span style="flex:1;height:8px;border-radius:4px;background:var(--onv);opacity:.45"></span></div></sc-for></div></sc-if>
+<sc-if value="{{tl.is.view}}" hint-placeholder-val="{{false}}"><div style="position:absolute;inset:22px 30px;border-radius:16px;background:var(--sc);display:flex;flex-direction:column;gap:8px;padding:14px;opacity:0;{{a.va}}"><span style="width:50%;height:10px;border-radius:5px;background:var(--onv);opacity:.5"></span><span style="width:80%;height:8px;border-radius:4px;background:var(--onv);opacity:.3"></span></div><div style="position:absolute;inset:22px 30px;border-radius:16px;background:var(--pc);display:flex;flex-direction:column;gap:8px;padding:14px;{{a.vb}}"><span style="width:40%;height:10px;border-radius:5px;background:var(--onpc);opacity:.7"></span><span style="width:70%;height:8px;border-radius:4px;background:var(--onpc);opacity:.45"></span><span style="width:60%;height:8px;border-radius:4px;background:var(--onpc);opacity:.45"></span></div></sc-if>
+<sc-if value="{{tl.is.unlock}}" hint-placeholder-val="{{false}}"><span style="position:relative;width:80px;height:80px;display:grid;place-items:center"><span style="position:absolute;inset:8px;border-radius:24px;background:var(--p);opacity:0;{{a.rip}}"></span><span style="position:absolute;inset:8px;border-radius:24px;background:var(--p);{{a.bg}}"></span><span class="msr f" style="position:absolute;font-size:32px;color:var(--onp);opacity:0;{{a.lk}}">lock</span><span class="msr f" style="position:relative;font-size:32px;color:var(--onp);{{a.op}}">lock_open</span><svg width="80" height="80" viewBox="0 0 80 80" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="40" cy="40" r="38" fill="none" stroke="var(--p)" stroke-width="3" stroke-linecap="round" stroke-dasharray="239" style="{{a.ring}}"></circle></svg></span></sc-if>
+<sc-if value="{{tl.is.success}}" hint-placeholder-val="{{false}}"><span style="position:relative;width:72px;height:72px;display:grid;place-items:center"><span style="position:absolute;inset:0;border-radius:50%;background:var(--pc);opacity:0;{{a.bur}}"></span><span style="position:absolute;inset:0;border-radius:50%;background:var(--p);{{a.cir}}"></span><svg width="40" height="40" viewBox="0 0 24 24" style="position:relative"><polyline points="5,12.5 10,17 19,7.5" fill="none" stroke="var(--onp)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="30" style="{{a.chk}}"></polyline></svg></span></sc-if>
+<sc-if value="{{tl.is.shake}}" hint-placeholder-val="{{false}}"><div style="width:78%;display:flex;flex-direction:column;gap:6px"><div style="height:48px;border-radius:12px;border:2px solid var(--err);display:flex;align-items:center;gap:8px;padding:0 12px;{{a.shk}}"><span class="msr" style="color:var(--err)">error</span><span style="letter-spacing:.2em;color:var(--onv)">••••••••</span></div><span style="font-size:12px;color:var(--err)">That password did not match.</span></div></sc-if>
+<sc-if value="{{tl.is.shimmer}}" hint-placeholder-val="{{false}}"><div style="width:78%;display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;color:var(--onv)">Uploading part 7 of 11</span><span style="position:relative;height:8px;border-radius:4px;background:var(--schh);overflow:hidden"><span style="position:absolute;inset:0 38% 0 0;border-radius:4px;background:var(--p);overflow:hidden"><span style="position:absolute;inset:0;width:30%;background:var(--onp);opacity:.35;transform:translateX(-100%);{{a.shm}}"></span></span></span></div></sc-if>
+<sc-if value="{{tl.is.nav}}" hint-placeholder-val="{{false}}"><div style="position:relative;width:172px;height:56px"><span style="position:absolute;top:12px;left:100px;width:56px;height:32px;border-radius:16px;background:var(--secc);{{a.nav}}"></span><span class="msr" style="position:absolute;left:33px;top:16px;font-size:22px">hard_drive</span><span class="msr f" style="position:absolute;left:117px;top:16px;font-size:22px">offline_pin</span></div></sc-if>
+</div>
+<h2 style="margin:4px 0 0;font-size:16px;font-weight:600">{{tl.name}}</h2>
+<p style="margin:0;color:var(--onv);line-height:20px;font-size:13px;flex:1">{{tl.why}}</p>
+<dl style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px"><dt style="color:var(--onv)">Duration</dt><dd style="margin:0;font-weight:600;font-variant-numeric:tabular-nums">{{tl.dur}}</dd><dt style="color:var(--onv)">Easing</dt><dd style="margin:0;font-family:ui-monospace,Consolas,monospace">{{tl.ease}}</dd></dl>
+</article>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"speed":{"editor":"enum","options":["0.5x","1x","2x"],"default":"1x","section":"Board"},"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+renderVals(){
+const t=this.th(),sp=this.props.speed??'1x',k={'0.5x':2,'1x':1,'2x':.5}[sp]||1,on=t.motion==='on';
+const D='cubic-bezier(.05,.7,.1,1)',E='cubic-bezier(.2,0,0,1)',S='cubic-bezier(.34,1.56,.64,1)';
+const an=(n,L,e,dl)=>'animation:'+n+' '+Math.round(L*k)+'ms '+(dl?Math.round(dl*k)+'ms ':'')+e+' infinite both';
+const ms=v=>Math.round(v*k)+' ms';
+const T=[['pop','Menu pop','Menus grow from the pointer or their button, so you see where they came from.',ms(200),'emphasized-decelerate'],
+['stagger','Row stagger','Rows arrive one after another, '+ms(30)+' apart, so a long list reads top to bottom.',ms(30)+' step, '+ms(250)+' each','emphasized-decelerate'],
+['view','View enter','Moving between sections slides on the vertical axis: the old view lifts away, the new one rises in.',ms(350),'emphasized'],
+['unlock','Unlock moment','The lock opens, a ring closes round it and a ripple marks the drive coming online.',ms(900),'emphasized, spring on the glyph'],
+['success','Success burst','A check draws itself and a tonal ring spreads once when a backup or export finishes.',ms(600),'emphasized-decelerate'],
+['shake','Error shake','A wrong password shakes the field three times and turns it error red. Nothing else moves.',ms(420)+', 3 swings','ease-in-out'],
+['shimmer','Progress shimmer','A light band runs along a bar that is still working. It stops the moment the job pauses.',ms(1800)+' loop','emphasized'],
+['nav','Nav indicator stretch','The rail pill stretches toward the new item, then snaps to it, so the jump is easy to follow.',ms(350),'spring']];
+const ph=t.compact?160:200;
+return {...t,ph,gap:t.compact?'14px':'24px',chip:on?'Looping at '+sp:'Still frames: each tile rests on its end state',chipIcon:on?'play_circle':'pause_circle',
+tiles:T.map(([id,name,why,dur,ease],i)=>({name,why,dur,ease,is:{[id]:true},st:'display:flex;flex-direction:column;gap:8px;padding:14px 14px 18px;border-radius:28px;background:var(--sc);min-height:'+(ph+190)+'px;box-sizing:border-box;animation:up 500ms '+(80+i*50)+'ms '+D+' both'})),
+a:{pop:an('lpop',2000,D),va:an('lva',2400,E),vb:an('lvb',2400,E),lk:an('llk',3000,E),op:an('lop',3000,S),ring:an('lring',3000,E),rip:an('lrip',3000,D),bg:an('lbg',3000,E),chk:an('lchk',2400,D),bur:an('lbur',2400,D),cir:an('lcir',2400,S),shk:an('lshk',2200,'ease-in-out'),shm:an('lshm',1800,E),nav:an('lnav',2400,S)},
+popRows:[0,1,2].map(i=>'display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;'+an('lrow',2000,D,i*30)),
+staggerRows:[0,1,2,3,4].map(i=>'display:flex;align-items:center;gap:10px;height:22px;'+an('lst',1600,D,i*30))};
+}
+}
+</script>
+</body>
+</html>

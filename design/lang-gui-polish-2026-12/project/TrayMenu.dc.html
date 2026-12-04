@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tray menu card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(56px) scale(.92)}}@keyframes ring{from{stroke-dashoffset:63}}@keyframes pulse{50%{opacity:.35}}
+.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}.mi:disabled{opacity:.38;cursor:default}.mi:disabled::after{display:none}
+.tg{transition:border-radius .35s cubic-bezier(.34,1.56,.64,1),background-color .25s,color .25s}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:520px;height:640px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<span aria-hidden="true" style="position:absolute;left:-80px;top:-60px;width:320px;height:320px;border-radius:50%;background:var(--scl)"></span>
+<button class="b" onClick="{{replay}}" style="position:absolute;left:16px;top:16px;height:40px;padding:0 16px 0 12px;border:1px solid var(--ol);border-radius:20px;background:var(--bg);display:flex;align-items:center;gap:8px;font-weight:500;color:var(--p);z-index:4"><span class="msr">replay</span>Replay</button>
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}">
+<section aria-label="Material File Encryptor tray" style="position:absolute;right:12px;bottom:60px;width:368px;box-sizing:border-box;padding:12px;border-radius:28px;background:var(--sc);box-shadow:0 16px 48px var(--shc),0 2px 8px var(--shc);transform-origin:90% 100%;animation:rise 560ms cubic-bezier(.34,1.56,.64,1) both;display:flex;flex-direction:column;gap:{{gap}}">
+<div style="display:flex;align-items:center;gap:14px;padding:8px 8px 4px;animation:up 360ms 120ms cubic-bezier(.05,.7,.1,1) both">
+<span style="width:48px;height:48px;border-radius:16px;display:grid;place-items:center;transition:background-color .4s;background:{{badgeBg}};color:{{badgeFg}}"><span class="msr f" style="font-size:26px">shield_lock</span></span>
+<span style="flex:1"><span style="display:block;font-weight:600;font-size:16px">Material File Encryptor</span><span role="status" style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--onv)"><span style="width:8px;height:8px;border-radius:4px;background:{{dot}};transition:background-color .4s"></span>{{status}}</span></span>
+</div>
+<div role="group" aria-label="Quick settings" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 0">
+<sc-for list="{{toggles}}" as="q" hint-placeholder-count="3"><button class="b tg" aria-pressed="{{q.on}}" onClick="{{q.pick}}" style="{{q.st}}"><span class="{{q.cls}}" style="font-size:22px">{{q.i}}</span><span style="font-size:12px;font-weight:500;line-height:15px">{{q.l}}</span></button></sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<button class="b mi" style="{{rs.a}}"><span class="msr" style="color:var(--onv)">open_in_new</span><span style="flex:1">Open Material File Encryptor</span></button>
+<button class="b mi" disabled="{{locked}}" style="{{rs.b}}"><span class="msr" style="color:var(--onv)">folder_open</span><span style="flex:1">Open drive in Explorer</span><span style="font-size:12px;color:var(--onv);padding-right:8px">E:</span></button>
+<button class="b mi" onClick="{{toggleLock}}" style="{{rs.c}}"><span class="msr" style="color:var(--onv)">{{lockIcon}}</span><span style="flex:1">{{lockLabel}}</span><span style="font-size:12px;color:var(--onv);padding-right:8px">Ctrl+L</span></button>
+<button class="b mi" onClick="{{backup}}" disabled="{{busy}}" style="{{rs.d}}">
+<span style="width:24px;height:24px;position:relative;display:grid;place-items:center">
+<sc-if value="{{idle}}" hint-placeholder-val="{{true}}"><span class="msr" style="color:var(--onv)">cloud_upload</span></sc-if>
+<sc-if value="{{busy}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(-90deg)"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--p)" stroke-width="3" stroke-linecap="round" stroke-dasharray="63" style="animation:ring 1400ms cubic-bezier(.2,0,0,1) both"></circle></svg></sc-if>
+<sc-if value="{{backed}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--p);animation:ck 320ms cubic-bezier(.34,1.56,.64,1) both">check_circle</span></sc-if>
+</span>
+<span style="flex:1">{{backupLabel}}</span><span style="font-size:12px;color:var(--onv);padding-right:8px">{{backupNote}}</span></button>
+</div>
+<hr style="border:0;border-top:1px solid var(--ov);margin:2px 8px;width:auto">
+<button class="b mi" style="{{rs.e}}"><span class="msr" style="color:var(--onv)">power_settings_new</span><span style="flex:1">Quit</span></button>
+</section>
+</sc-if>
+<div aria-label="Taskbar" style="position:absolute;left:0;right:0;bottom:0;height:48px;display:flex;align-items:center;justify-content:flex-end;gap:2px;padding:0 8px;background:var(--scl);border-top:1px solid var(--ov)">
+<span class="msr" aria-hidden="true" style="width:32px;text-align:center;color:var(--onv)">expand_less</span>
+<button class="b" aria-label="Material File Encryptor" aria-pressed="{{open}}" onClick="{{toggleOpen}}" style="width:40px;height:40px;border:0;border-radius:8px;display:grid;place-items:center;background:{{trayBg}};color:var(--p)"><span class="msr f">shield_lock</span></button>
+<span class="msr" aria-hidden="true" style="width:32px;text-align:center;color:var(--onv)">wifi</span>
+<span class="msr" aria-hidden="true" style="width:32px;text-align:center;color:var(--onv)">volume_up</span>
+<span style="display:flex;flex-direction:column;align-items:flex-end;font-size:12px;line-height:16px;padding:0 8px">17:10<span>04/12/2026</span></span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"$preview":{"width":520,"height":640}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={open:true,locked:false,bk:'idle',q:{start:true,sound:true,help:false}};}
+componentWillUnmount(){clearTimeout(this.tm);clearTimeout(this.tb);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+renderVals(){
+const t=this.th(),s=this.state,rh=t.compact?40:48;
+const st=(i)=>'display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 8px 0 14px;border:0;border-radius:16px;background:none;text-align:left;font-size:14px;animation:row 260ms '+(200+i*40)+'ms cubic-bezier(.05,.7,.1,1) both';
+const Q=[['start','power_settings_new','Start with Windows'],['sound','volume_up','Sound effects'],['help','help','Help mode']];
+return {...t,open:s.open,locked:s.locked,gap:t.compact?'4px':'8px',
+badgeBg:s.locked?'var(--schh)':'var(--p)',badgeFg:s.locked?'var(--onv)':'var(--onp)',dot:s.locked?'var(--ol)':'var(--p)',status:s.locked?'Locked · nothing mounted':'Unlocked · E:',
+toggles:Q.map(([k,i,l],n)=>{const on=s.q[k];return {i:k==='sound'&&!on?'volume_off':i,l,on,cls:on?'msr f':'msr',pick:()=>this.setState({q:{...s.q,[k]:!on}}),
+st:'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:'+(t.compact?64:76)+'px;padding:8px 4px;border:0;text-align:center;animation:pop 360ms '+(160+n*50)+'ms cubic-bezier(.34,1.56,.64,1) both;'+(on?'border-radius:16px;background:var(--pc);color:var(--onpc)':'border-radius:28px;background:var(--sch);color:var(--onv)')};}),
+rs:{a:st(0),b:st(1),c:st(2),d:st(3),e:st(5)},
+lockIcon:s.locked?'lock_open':'lock',lockLabel:s.locked?'Unlock drive…':'Lock drive',toggleLock:()=>this.setState({locked:!s.locked}),
+idle:s.bk==='idle',busy:s.bk==='busy',backed:s.bk==='done',backupLabel:s.bk==='busy'?'Backing up…':s.bk==='done'?'Backed up':'Back up now',backupNote:s.bk==='done'?'Just now':s.bk==='busy'?'2 of 7':'',
+backup:()=>{clearTimeout(this.tb);this.setState({bk:'busy'});this.tb=setTimeout(()=>this.setState({bk:'done'}),t.motion==='off'?0:1400);},
+trayBg:s.open?'var(--secc)':'transparent',toggleOpen:()=>this.setState({open:!s.open}),
+replay:()=>{clearTimeout(this.tm);this.setState({open:false});this.tm=setTimeout(()=>this.setState({open:true}),80);}};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drive unlocked: main window</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<div style="display:flex;align-items:center;gap:10px;padding-right:8px">
+<span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span>
+<span style="font-weight:600;font-size:14px;font-variation-settings:'wdth' 112">Material File Encryptor</span>
+</div>
+<div role="tablist" aria-label="Drives" style="display:flex;align-items:center;gap:4px;flex:1;min-width:0;flex-wrap:wrap">
+<button class="b" role="tab" aria-selected="true" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--secc);color:var(--onsecc);font-weight:500"><span class="msr f" style="font-size:18px">hard_drive</span>E: Personal vault</button>
+<button class="b" role="tab" aria-selected="false" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:18px;background:none;color:var(--onv)"><span class="msr" style="font-size:18px">hard_drive</span>F: Work archive</button>
+<button class="b" role="tab" aria-selected="false" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:18px;background:none;color:var(--onv)"><span class="msr" style="font-size:18px">lock</span>G: Family photos</button>
+<button class="b" aria-label="Open another drive" style="width:36px;height:36px;border:0;border-radius:18px;background:none;display:grid;place-items:center;color:var(--onv)"><span class="msr">add</span></button>
+</div>
+<div style="display:flex">
+<button class="b" aria-label="Minimize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">minimize</span></button>
+<button class="b" aria-label="Maximize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr" style="font-size:18px">crop_square</span></button>
+<button class="b" aria-label="Close" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">close</span></button>
+</div>
+</header>
+<div style="flex:1;display:flex;flex-wrap:wrap;min-height:0">
+<nav aria-label="Sections" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:{{railGap}};padding:8px 0 12px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+<sc-if value="{{n.gapBefore}}" hint-placeholder-val="{{false}}"><span style="flex:1;min-height:12px"></span></sc-if>
+<button class="b" onClick="{{n.pick}}" aria-current="{{n.cur}}" style="width:80px;border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:{{n.fg}}">
+<span style="position:relative;width:56px;height:32px;display:grid;place-items:center">
+<sc-if value="{{n.on}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both"></span></sc-if>
+<span class="{{n.cls}}" style="position:relative;font-size:22px;transition:font-variation-settings .3s">{{n.icon}}</span>
+</span>
+<span style="font-size:12px;font-weight:{{n.w}};line-height:16px;text-align:center">{{n.label}}</span>
+</button>
+</sc-for>
+</nav>
+<div style="flex:999 1 640px;min-width:0;display:flex;flex-wrap:wrap;gap:8px;padding:0 8px 8px 0">
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;background:var(--scl);border-radius:24px;overflow:hidden;animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 20px 10px">
+<div style="flex:1;min-width:200px"><h1 style="margin:0;font-size:24px;font-weight:500;line-height:32px;font-variation-settings:'wdth' 110">My drive</h1><p style="margin:2px 0 0;color:var(--onv);font-size:13px">E: Personal vault · 7 items · 4.1 GB</p></div>
+<div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 14px;border-radius:22px;background:var(--sch);flex:0 1 320px">
+<span class="msr" style="color:var(--onv)">search</span>
+<label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search this drive</label>
+<input id="q" placeholder="Search this drive" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px">
+<button class="b" aria-label="Build a search pattern" style="width:36px;height:36px;border:0;border-radius:18px;background:none;display:grid;place-items:center;color:var(--onv)"><span class="msr">regular_expression</span></button>
+</div>
+</div>
+<div role="toolbar" aria-label="Selection" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:4px 16px 10px">
+<button class="b" style="display:flex;align-items:center;gap:8px;height:40px;padding:0 18px 0 14px;border:0;border-radius:20px;background:var(--secc);color:var(--onsecc);font-weight:500"><span class="msr">add</span>New</button>
+<sc-for list="{{tools}}" as="tl" hint-placeholder-count="5"><button class="b" style="display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border:0;border-radius:20px;background:none;color:{{tl.fg}};font-weight:500"><span class="msr">{{tl.i}}</span>{{tl.l}}</button></sc-for>
+<button class="b" aria-label="More actions" style="width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center"><span class="msr">more_horiz</span></button>
+<span style="flex:1"></span>
+<span style="height:32px;display:flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid var(--ov);color:var(--onv);font-size:13px;font-weight:500">{{selCount}} selected</span>
+<button class="b" aria-label="Details panel" aria-pressed="{{showInsp}}" onClick="{{toggleInsp}}" style="width:40px;height:40px;border:0;border-radius:20px;display:grid;place-items:center;background:{{inspBg}}"><span class="msr">right_panel_open</span></button>
+</div>
+<div style="flex:1;overflow-x:auto;padding:0 8px">
+<div style="min-width:760px">
+<div style="display:grid;grid-template-columns:44px minmax(200px,2.4fr) 130px 90px 150px 110px;align-items:center;height:36px;color:var(--onv);font-size:12px;font-weight:500;border-bottom:1px solid var(--ov)">
+<span></span><span>Name</span><span>Availability</span><span style="text-align:right;padding-right:16px">Size</span><span>Modified</span><span>Parts</span>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+<div class="rw" style="{{r.st}}">
+<span style="display:grid;place-items:center"><input type="checkbox" aria-label="Select {{r.n}}" checked="{{r.on}}" onChange="{{r.tick}}" style="width:18px;height:18px;margin:0"></span>
+<button onClick="{{r.pick}}" style="display:flex;align-items:center;gap:12px;min-width:0;height:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer"><span class="msr" style="font-size:22px;color:{{r.ic}}">{{r.i}}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500">{{r.n}}</span></button>
+<span style="display:flex;align-items:center;gap:6px;color:var(--onv)"><span class="{{r.avCls}}" style="font-size:18px;color:{{r.avFg}}">{{r.avI}}</span>{{r.av}}</span>
+<span style="text-align:right;padding-right:16px;color:var(--onv);font-variant-numeric:tabular-nums">{{r.sz}}</span>
+<span style="color:var(--onv)">{{r.mod}}</span>
+<span style="color:var(--onv);font-variant-numeric:tabular-nums">{{r.pl}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</main>
+<sc-if value="{{showInsp}}" hint-placeholder-val="{{true}}">
+<aside aria-label="Details" style="flex:1 1 300px;max-width:100%;box-sizing:border-box;background:var(--sc);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:18px;animation:sx 450ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;gap:14px;align-items:center">
+<span style="width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:28px">{{f.i}}</span></span>
+<div style="min-width:0"><h2 style="margin:0;font-size:16px;font-weight:500;line-height:22px;overflow-wrap:anywhere">{{f.n}}</h2><p style="margin:2px 0 0;color:var(--onv);font-size:13px">{{f.meta}}</p></div>
+</div>
+<section aria-label="Encrypted parts" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:500;color:var(--onv)"><span>Encrypted parts</span><span>{{f.partNote}}</span></div>
+<div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px">
+<sc-for list="{{f.grid}}" as="g" hint-placeholder-count="11"><span title="Part {{g.k}}" style="{{g.st}}"></span></sc-for>
+</div>
+</section>
+<section aria-label="Versions" style="display:flex;flex-direction:column;gap:2px">
+<p style="margin:0 0 4px;font-size:12px;font-weight:500;color:var(--onv)">Versions</p>
+<sc-for list="{{versions}}" as="v" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:10px;min-height:44px"><span class="msr" style="color:var(--onv)">history</span><span style="flex:1"><span style="display:block">{{v.w}}</span><span style="font-size:12px;color:var(--onv)">{{v.s}}</span></span>
+<sc-if value="{{v.old}}" hint-placeholder-val="{{true}}"><button class="b" aria-label="Restore version from {{v.w}}" style="width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--p)"><span class="msr">restore</span></button></sc-if>
+</div>
+</sc-for>
+</section>
+<section aria-label="Mounted drive" style="margin-top:auto;display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--sch)">
+<span class="msr" style="font-size:24px;color:var(--p)">computer</span>
+<span style="flex:1"><span style="display:block;font-weight:500">Mounted as E:</span><span style="font-size:12px;color:var(--onv)">4.1 GB used of 64 GB</span></span>
+<button class="b" style="height:40px;padding:0 14px;border:1px solid var(--ol);border-radius:20px;background:none;font-weight:500;color:var(--p)">Open in Explorer</button>
+</section>
+</aside>
+</sc-if>
+</div>
+</div>
+<section aria-label="Transfers" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:52px;padding:0 16px;margin:0 8px 6px;border-radius:16px;background:var(--sc);animation:up 500ms 160ms cubic-bezier(.05,.7,.1,1) both">
+<span class="msr" style="color:var(--p);{{spinSt}}">sync</span>
+<span style="font-weight:500">{{xferTitle}}</span>
+<span style="color:var(--onv);font-size:13px">Wedding album.zip · part 7 of 23 · {{xferRate}}</span>
+<span role="progressbar" aria-label="Upload progress" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100" style="flex:1;min-width:160px;height:6px;border-radius:3px;background:var(--schh);overflow:hidden;position:relative"><span style="position:absolute;inset:0 70% 0 0;border-radius:3px;background:var(--p);overflow:hidden"><span style="position:absolute;inset:0;width:30%;background:var(--onp);opacity:.3;{{shimSt}}"></span></span></span>
+<button class="b" aria-label="{{pauseLabel}}" onClick="{{togglePause}}" style="width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center"><span class="msr">{{pauseIcon}}</span></button>
+<button class="b" aria-label="Cancel upload" style="width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center"><span class="msr">cancel</span></button>
+</section>
+<footer role="status" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:28px;padding:0 20px;font-size:12px;color:var(--onv)">
+<span style="display:flex;align-items:center;gap:6px;color:var(--p)"><span class="msr f" style="font-size:16px">lock_open</span>Unlocked · E:</span>
+<span>7 items · {{selCount}} selected</span>
+<span style="display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">cloud</span>Synced 2 minutes ago</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"inspector":{"editor":"boolean","default":true,"section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={sel:0,ticks:{0:true},nav:'drive',insp:null,paused:false};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+renderVals(){
+const t=this.th(),c=t.compact,s=this.state;
+const F=[['Holiday 2026.mp4','movie','Offline','812 MB','Today, 09:14',11],['Tax return.pdf','picture_as_pdf','Offline','2.4 MB','28 Nov 2026',1],['Recipes','folder','Online','146 MB','21 Nov 2026',0],['Wedding album.zip','folder_zip','Online','1.6 GB','Uploading',23],['Notes.md','draft','Offline','12 KB','Today, 08:51',1],['Budget.xlsx','table_chart','Online','88 KB','2 Dec 2026',1],['Passport scan.png','image','Offline','3.1 MB','19 Oct 2026',1]];
+const rows=F.map(([n,i,av,sz,mod,parts],k)=>{const on=k===s.sel;const off=av==='Offline';return {n,i,av,sz,mod,on:!!s.ticks[k],
+ic:i==='folder'?'var(--p)':'var(--onv)',avI:off?'offline_pin':'cloud',avCls:off?'msr f':'msr',avFg:off?'var(--p)':'var(--onv)',pl:parts?parts+(parts>1?' parts':' part'):'38 items',
+st:'display:grid;grid-template-columns:44px minmax(200px,2.4fr) 130px 90px 150px 110px;align-items:center;height:'+(c?40:52)+'px;border-radius:12px;transition:background-color .2s;animation:row 320ms '+(120+k*30)+'ms cubic-bezier(.05,.7,.1,1) both;'+(on?'background:var(--secc);color:var(--onsecc)':''),
+pick:()=>this.setState({sel:k,ticks:{[k]:true}}),tick:()=>{const x={...s.ticks};x[k]=!x[k];this.setState({ticks:x,sel:k});}};});
+const [n,i,av,sz,mod,parts]=F[s.sel];const off=av==='Offline',up=mod==='Uploading',np=parts||1;
+const grid=Array.from({length:np},(_,k)=>{const done=off||(up&&k<7);return {k:k+1,st:'aspect-ratio:1;border-radius:8px;box-sizing:border-box;animation:pop 300ms '+(k*30)+'ms cubic-bezier(.34,1.56,.64,1) both;'+(done?'background:var(--p)':up?'border:2px dashed var(--ol)':'border:2px solid var(--ol)')};});
+const navs=[['drive','hard_drive','My drive'],['offline','offline_pin','Available offline'],['history','history','History'],['bin','delete','Recycle Bin'],['settings','settings','Settings'],['help','help','How it works']];
+const showInsp=s.insp??(this.props.inspector??true);
+return {...t,railGap:c?'2px':'8px',
+nav:navs.map(([id,icon,label],k)=>{const on=s.nav===id;return {icon,label,on,gapBefore:k===4,cur:on?'page':'false',cls:on?'msr f':'msr',w:on?700:500,fg:on?'var(--on)':'var(--onv)',pick:()=>this.setState({nav:id})};}),
+tools:[['upload','Upload'],['open_in_new','Open'],['file_export','Export copy'],['offline_pin','Keep offline'],['delete','Delete']].map(([i,l])=>({i,l,fg:i==='delete'?'var(--err)':'var(--on)'})),
+rows,selCount:Object.values(s.ticks).filter(Boolean).length,showInsp,inspBg:showInsp?'var(--secc)':'transparent',toggleInsp:()=>this.setState({insp:!showInsp}),
+f:{n,i,grid,meta:sz+' · '+(parts?parts+(parts>1?' parts':' part'):'38 items')+' · '+av,partNote:up?'7 of 23 uploaded':off?'All on this PC':'In the cloud'},
+versions:[{w:up?'Uploading now':mod,s:'Current version',old:false},{w:'2 Dec 2026, 18:40',s:'Edited on this PC',old:true},{w:'21 Nov 2026, 08:02',s:'First upload',old:true}],
+spinSt:s.paused?'':'animation:spin 1.6s linear infinite',shimSt:s.paused?'display:none':'animation:shim 1.8s cubic-bezier(.2,0,0,1) infinite',
+xferTitle:s.paused?'Upload paused':'Uploading',xferRate:s.paused?'resume when ready':'4.2 MB/s',pauseIcon:s.paused?'play_arrow':'pause',pauseLabel:s.paused?'Resume upload':'Pause upload',togglePause:()=>this.setState({paused:!s.paused})};
+}
+}
+</script>
+</body>
+</html>

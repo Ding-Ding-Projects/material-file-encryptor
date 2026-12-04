@@ -4,10 +4,11 @@ import {createBrowserConfirmPrompt} from './browser-confirm-prompt.js';
 import {readRuntimeAccessibility} from './startup-photo-service.js';
 import { selectVerificationRestartContext } from './verification-restart-context.js';
 import { readFileSync, createReadStream } from 'node:fs';
-import { app, autoUpdater, BrowserWindow, desktopCapturer, dialog, ipcMain, Menu, net, powerMonitor, safeStorage, shell, Tray } from 'electron'
+import { app, autoUpdater, BrowserWindow, desktopCapturer, dialog, ipcMain, Menu, net, powerMonitor, safeStorage, screen, shell, Tray } from 'electron'
 import { createMaterialDialogs, materialDialogPaths } from './material-dialog.js'
 import { describePending, shutdownPrompt } from './shutdown-pending.js';
 import { createTrayNotice } from './tray-notice.js';
+import { createTrayCard, trayCardPaths } from './tray-card.js';
 import { createWindowCloseHandler, closeChoiceFromResponse } from './window-close.js';
 import { randomBytes, createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -794,18 +795,68 @@ const restartPreparation=createRestartPreparation({
   prepared:()=>{shuttingDown=true;}
 });
 async function prepareUpdateRestart() { await restartPreparation.run(); }
+// The tray card's look follows the main window: theme and interface language are read when the card opens.
+let trayAppearance = { theme: null, language: 'en' };
+function trayItems() {
+  const active = activeTransfers();
+  const unlocked = Boolean(state && state.locked === false);
+  const letter = state?.mounted ? state.driveLetter : null;
+  const startup = Boolean(vaultSessions.rows.get('main')?.preferences.startup);
+  return { active, unlocked, letter, startup };
+}
+function trayView() {
+  const { active, unlocked, letter, startup } = trayItems();
+  return {
+    title: 'Material File Encryptor', unlocked, theme: trayAppearance.theme, language: trayAppearance.language,
+    status: unlocked ? (letter ? `Unlocked · ${letter}` : 'Unlocked') : 'Locked · nothing mounted',
+    progress: active.map(item => ({ label: `${item.state}: ${item.completedFiles}/${item.totalFiles} files`, value: item.totalFiles ? item.completedFiles / item.totalFiles : null })),
+    toggles: [{ id: 'startup', label: 'Start with Windows', icon: 'startup', on: startup, enabled: app.isPackaged && process.platform === 'win32' }],
+    actions: [
+      { id: 'open', label: 'Open Material File Encryptor', icon: 'open', section: 0 },
+      { id: 'explorer', label: 'Open drive in File Explorer', icon: 'explorer', detail: letter || '', enabled: Boolean(unlocked && letter), section: 0 },
+      ...(active.length ? [{ id: 'cancel-transfers', label: 'Cancel unfinished transfers', icon: 'cancel', section: 1 }] : []),
+      { id: 'lock', label: 'Lock selected drive', icon: 'lock', enabled: unlocked, section: 1 },
+      { id: 'lock-all', label: 'Lock all drives', icon: 'lock', section: 1 },
+      { id: 'quit', label: 'Quit', icon: 'quit', section: 2, danger: true }
+    ]
+  };
+}
+async function runTrayAction(id) {
+  const { active, startup } = trayItems();
+  if (id === 'open') return showWindow();
+  if (id === 'explorer') return request('openExplorer', {}).catch(() => showWindow());
+  if (id === 'cancel-transfers') return Promise.all(active.map(item => vaultSessions.request('cancelOperation', { operationId: item.operationId }, item.sessionId))).catch(() => showWindow());
+  if (id === 'lock') return request('lockVault', {}).catch(() => showWindow());
+  if (id === 'lock-all') return vaultSessions.run(() => perform('unmounting', lockAllVaults)).catch(() => showWindow());
+  if (id === 'startup') return request('setPreferences', { startup: !startup }).catch(() => showWindow());
+  if (id === 'quit') return void quit();
+}
+let trayCard = null;
+function nativeTrayMenu() {
+  const { active } = trayItems();
+  return Menu.buildFromTemplate([
+    {label:'Reopen Material File Encryptor',click:showWindow},
+    ...active.map(item=>({label:`${item.state}: ${item.completedFiles}/${item.totalFiles} files`,enabled:false})),
+    ...(active.length?[{label:'Cancel unfinished transfers',click:()=>void runTrayAction('cancel-transfers')}]:[]),
+    {label:'Lock selected drive',click:()=>void runTrayAction('lock')},
+    {label:'Lock all drives',click:()=>void runTrayAction('lock-all')},
+    {type:'separator'},{label:'Quit',click:()=>void quit()}
+  ]);
+}
+async function openTrayCard() {
+  if (!tray) return;
+  const read = script => window && !window.isDestroyed() ? Promise.race([window.webContents.executeJavaScript(script, true).catch(() => null), new Promise(resolve => setTimeout(() => resolve(null), 500))]) : null;
+  const [theme, language] = await Promise.all([read('document.documentElement.dataset.theme || ""'), read('document.documentElement.getAttribute("data-control-language") || ""')]);
+  trayAppearance = { theme: theme === 'dark' || theme === 'light' ? theme : null, language: language || 'en' };
+  trayCard ??= createTrayCard({ BrowserWindow: DesktopBrowserWindow, ipcMain, screen, ...trayCardPaths(directory), getView: trayView, onAction: runTrayAction, onError: error => console.error('Tray card fell back to the native menu:', error?.message) });
+  const shown = await trayCard.toggle(tray.getBounds());
+  if (shown === false) tray.popUpContextMenu(nativeTrayMenu());
+}
 function updateTray() {
   if (!tray) return;
   const active = activeTransfers();
   tray.setToolTip(active.length ? `Material File Encryptor: ${active.length} active transfer(s)` : 'Material File Encryptor');
-  tray.setContextMenu(Menu.buildFromTemplate([
-    {label:'Reopen Material File Encryptor',click:showWindow},
-    ...active.map(item=>({label:`${item.state}: ${item.completedFiles}/${item.totalFiles} files`,enabled:false})),
-    ...(active.length?[{label:'Cancel unfinished transfers',click:()=>Promise.all(active.map(item=>vaultSessions.request('cancelOperation',{operationId:item.operationId},item.sessionId))).catch(()=>showWindow())}]:[]),
-    {label:'Lock selected drive',click:()=>request('lockVault',{}).catch(()=>showWindow())},
-    {label:'Lock all drives',click:()=>vaultSessions.run(() => perform('unmounting',lockAllVaults)).catch(()=>showWindow())},
-    {type:'separator'},{label:'Quit',click:()=>void quit()}
-  ]));
+  trayCard?.refresh();
 }
 async function quit(ownRequest = false) {
   if (vaultSessions.switching || vaultSessions.foreground > (ownRequest ? 1 : 0)) {
@@ -930,7 +981,7 @@ else {
     window.on('session-end', () => { void sessionEnd.end(); });
     powerMonitor.on('suspend', () => { void sessionEnd.suspend(); });
     powerMonitor.on('shutdown', () => { void sessionEnd.end(); });
-    tray = new Tray(desktopIcon); updateTray(); tray.on('double-click', showWindow);
+    tray = new Tray(desktopIcon); updateTray(); tray.on('double-click', showWindow); tray.on('right-click', () => void openTrayCard());
     await window.loadFile(rendererPath);
     if ((!process.argv.includes('--startup') && !process.argv.includes('--registry-sync')) || testMode) showWindow();
     if (process.platform === 'win32') {

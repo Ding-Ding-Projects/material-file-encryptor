@@ -8,9 +8,9 @@ const read = file => fs.readFileSync(new URL('../' + file, import.meta.url), 'ut
 const css = read('src/renderer/features/shell/clear-layout.css');
 const navigation = read('src/renderer/features/shell/navigation.js');
 
-test('the clear layout and living vault sheets are loaded last, so earlier shell sheets cannot undo them', () => {
+test('the clear layout and living vault sheets load last, followed only by the Expressive finishing layer', () => {
   const links = [...read('src/renderer/index.html').matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(links.slice(-3), ['features/shell/clear-layout.css', 'features/living-vault/living-pages.css', 'features/living-vault/living-vault.css']);
+  assert.deepEqual(links.slice(-4), ['features/shell/clear-layout.css', 'features/living-vault/living-pages.css', 'features/living-vault/living-vault.css', 'features/shell/expressive.css']);
 });
 
 test('every drawer destination has a page title and purpose in both languages', () => {

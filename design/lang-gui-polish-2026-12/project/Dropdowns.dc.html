@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toolbar dropdown menus</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes menu{from{opacity:0;transform:translateY(-8px) scale(.85)}}@keyframes ring{from{stroke-dashoffset:101}}
+.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:1360px;height:640px;box-sizing:border-box;padding:32px;position:relative;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<div aria-hidden="true" style="position:absolute;left:24px;right:24px;top:24px;height:56px;border-radius:20px;background:var(--scl)"></div>
+<div style="position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;align-items:start">
+<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+<button class="b" aria-haspopup="menu" aria-expanded="{{o.new}}" onClick="{{tg.new}}" style="{{trig.new}}"><span class="msr">add</span>New<span class="msr" style="{{chev.new}}">arrow_drop_down</span></button>
+<sc-if value="{{o.new}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="New" style="{{menuSt}}">
+<sc-for list="{{newItems}}" as="m" hint-placeholder-count="3"><button class="b mi" role="menuitem" style="{{m.st}}"><span class="msr" style="color:var(--onv)">{{m.i}}</span><span style="flex:1">{{m.l}}</span><span style="font-size:12px;color:var(--onv);padding-right:8px">{{m.k}}</span></button></sc-for>
+</div></sc-if>
+</div>
+<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+<button class="b" aria-haspopup="menu" aria-expanded="{{o.sort}}" onClick="{{tg.sort}}" style="{{trig.sort}}"><span class="msr">sort</span>Sort: {{sortBy}}<span class="msr" style="{{chev.sort}}">arrow_drop_down</span></button>
+<sc-if value="{{o.sort}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="Sort" style="{{menuSt}}">
+<sc-for list="{{sortItems}}" as="m" hint-placeholder-count="4"><button class="b mi" role="menuitemradio" aria-checked="{{m.on}}" onClick="{{m.pick}}" style="{{m.st}}"><span style="width:24px;display:grid;place-items:center"><sc-if value="{{m.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--p);animation:ck 260ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if></span><span style="flex:1">{{m.l}}</span></button></sc-for>
+<hr style="border:0;border-top:1px solid var(--ov);margin:6px 8px">
+<div class="seg" role="group" aria-label="Order" style="margin:4px 6px 2px"><sc-for list="{{dir}}" as="d" hint-placeholder-count="2"><button aria-pressed="{{d.on}}" onClick="{{d.pick}}"><span class="msr" style="font-size:18px">{{d.i}}</span>{{d.label}}</button></sc-for></div>
+</div></sc-if>
+</div>
+<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+<button class="b" aria-haspopup="menu" aria-expanded="{{o.filter}}" onClick="{{tg.filter}}" style="{{trig.filter}}"><span class="msr">filter_list</span>Filter<sc-if value="{{nOn}}" hint-placeholder-val="{{true}}"><span style="min-width:20px;height:20px;border-radius:10px;background:var(--p);color:var(--onp);font-size:11px;font-weight:700;display:grid;place-items:center;animation:pop 250ms cubic-bezier(.34,1.56,.64,1) both">{{nOn}}</span></sc-if><span class="msr" style="{{chev.filter}}">arrow_drop_down</span></button>
+<sc-if value="{{o.filter}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="Filter" style="{{menuSt}};gap:10px">
+<div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;border-radius:22px;background:var(--sch);animation:row 220ms 60ms both">
+<span class="msr" style="color:var(--onv)">search</span><label for="fq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Filter by name</label>
+<input id="fq" placeholder="Filter by name" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px">
+<button class="b" aria-label="Build a pattern" style="width:36px;height:36px;border:0;border-radius:18px;background:none;display:grid;place-items:center;color:var(--onv)"><span class="msr">regular_expression</span></button>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;padding:0 4px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="3"><button class="b" aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="{{c.st}}"><sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:18px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{c.l}}</button></sc-for>
+</div>
+<p role="status" style="margin:0;padding:0 8px 4px;font-size:12px;color:var(--onv)">{{matchNote}}</p>
+</div></sc-if>
+</div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+<button class="b" aria-haspopup="menu" aria-expanded="{{o.drive}}" onClick="{{tg.drive}}" style="{{trig.drive}}"><span class="msr f">hard_drive</span>{{drive}}<span class="msr" style="{{chev.drive}}">arrow_drop_down</span></button>
+<sc-if value="{{o.drive}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="Drives" style="{{menuSt}};transform-origin:100% 0">
+<sc-for list="{{drives}}" as="d" hint-placeholder-count="3"><button class="b mi" role="menuitemradio" aria-checked="{{d.on}}" onClick="{{d.pick}}" style="{{d.st}}">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="flex:none;transform:rotate(-90deg)"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--schh)" stroke-width="4"></circle><circle cx="20" cy="20" r="16" fill="none" stroke="{{d.ringFg}}" stroke-width="4" stroke-linecap="round" stroke-dasharray="{{d.dash}}" style="animation:ring 700ms {{d.delay}}ms cubic-bezier(.2,0,0,1) both"></circle></svg>
+<span style="flex:1;min-width:0"><span style="display:flex;align-items:center;gap:6px;font-weight:500">{{d.n}}<sc-if value="{{d.locked}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:16px;color:var(--onv)">lock</span></sc-if></span><span style="font-size:12px;color:var(--onv)">{{d.u}}</span></span>
+<sc-if value="{{d.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--p);animation:ck 260ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>
+</button></sc-for>
+<hr style="border:0;border-top:1px solid var(--ov);margin:6px 8px">
+<button class="b mi" role="menuitem" style="{{addSt}}"><span class="msr" style="color:var(--onv);width:40px;text-align:center">add</span><span style="flex:1">Add a drive…</span></button>
+</div></sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"$preview":{"width":1360,"height":640}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={o:{new:true,sort:true,filter:true,drive:true},sort:'Modified',dir:'Descending',chips:{Offline:true},drive:'E'};}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+renderVals(){
+const t=this.th(),s=this.state,rh=t.compact?40:44;
+const st=(i,x)=>'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:'+(x||rh)+'px;padding:0 8px 0 12px;border:0;border-radius:12px;background:none;text-align:left;font-size:14px;animation:row 220ms '+(80+i*30)+'ms cubic-bezier(.05,.7,.1,1) both';
+const keys=['new','sort','filter','drive'];const tg={},trig={},chev={};
+keys.forEach(k=>{const on=s.o[k];tg[k]=()=>this.setState({o:{...s.o,[k]:!on}});
+trig[k]='display:flex;align-items:center;gap:6px;height:40px;padding:0 6px 0 12px;border:0;border-radius:20px;font-weight:500;'+(on?'background:var(--secc);color:var(--onsecc)':'background:none;color:var(--on)');
+chev[k]='transition:transform .3s cubic-bezier(.2,0,0,1);'+(on?'transform:rotate(180deg)':'');});
+const ch=['Online','Offline','Has versions'];const nOn=ch.filter(c=>s.chips[c]).length;
+const items=[['Online',0],['Offline',1],['Online',1],['Online',0],['Offline',0],['Online',0],['Offline',1]];
+const match=items.filter(([a,v])=>(!s.chips.Online&&!s.chips.Offline||s.chips[a])&&(!s.chips['Has versions']||v)).length;
+const D=[['E','E: Personal vault',4.1,64,false],['F','F: Work archive',88,128,false],['G','G: Family photos',212,256,true]];
+return {...t,o:s.o,tg,trig,chev,sortBy:s.sort,nOn,
+menuSt:'min-width:280px;box-sizing:border-box;padding:8px;border-radius:16px;background:var(--sc);box-shadow:0 10px 32px var(--shc),0 2px 6px var(--shc);display:flex;flex-direction:column;gap:2px;transform-origin:0 0;animation:menu 220ms cubic-bezier(.05,.7,.1,1) both',
+newItems:[['create_new_folder','New folder','Ctrl+Shift+N'],['note_add','New text file',''],['key','Generate key file…','']].map(([i,l,k],n)=>({i,l,k,st:st(n)})),
+sortItems:['Name','Size','Modified','Parts'].map((l,n)=>{const on=s.sort===l;return {l,on,st:st(n)+(on?';font-weight:600':''),pick:()=>this.setState({sort:l})};}),
+dir:this.seg(['Ascending','Descending'],s.dir,v=>this.setState({dir:v})).map(d=>({...d,i:d.label==='Ascending'?'arrow_upward':'arrow_downward'})),
+chips:ch.map((l,n)=>{const on=!!s.chips[l];return {l,on,pick:()=>this.setState({chips:{...s.chips,[l]:!on}}),st:'display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 '+(on?'8px':'14px')+';border-radius:8px;font-size:13px;font-weight:500;transition:all .25s cubic-bezier(.2,0,0,1);animation:row 220ms '+(110+n*30)+'ms both;'+(on?'border:1px solid transparent;background:var(--secc);color:var(--onsecc)':'border:1px solid var(--ol);background:none')};}),
+matchNote:match+' of 7 items match',
+drive:D.find(d=>d[0]===s.drive)[1],
+drives:D.map(([id,n,u,cap,locked],k)=>{const on=s.drive===id,len=100.5,f=Math.max(.03,u/cap);return {n,locked,on,u:u+' GB of '+cap+' GB'+(locked?' · locked':''),dash:(f*len).toFixed(1)+' '+len,delay:150+k*60,ringFg:f>.8?'var(--err)':'var(--p)',st:st(k,56)+(on?';background:var(--secc);color:var(--onsecc)':''),pick:()=>this.setState({drive:id})};}),
+addSt:st(3)};
+}
+}
+</script>
+</body>
+</html>

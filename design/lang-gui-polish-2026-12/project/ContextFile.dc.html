@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>File row context menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes side{from{opacity:0;transform:translateX(-12px) scale(.9)}}
+.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:960px;height:820px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<div aria-hidden="true" style="position:absolute;inset:24px 24px 24px 24px;border-radius:24px;background:var(--scl);padding:16px 12px;opacity:.72">
+<div style="display:grid;grid-template-columns:44px 1fr 120px 90px;height:32px;align-items:center;font-size:12px;color:var(--onv);border-bottom:1px solid var(--ov)"><span></span><span>Name</span><span>Availability</span><span>Size</span></div>
+<sc-for list="{{bg}}" as="b" hint-placeholder-count="7"><div style="{{b.st}}"><span class="msr" style="justify-self:center;color:var(--onv)">{{b.i}}</span><span>{{b.n}}</span><span style="color:var(--onv)">{{b.a}}</span><span style="color:var(--onv)">{{b.s}}</span></div></sc-for>
+</div>
+<span class="msr f" aria-hidden="true" style="position:absolute;left:286px;top:84px;font-size:24px;color:var(--on);z-index:3">arrow_selector_tool</span>
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}">
+<div role="menu" aria-label="Holiday 2026.mp4" style="position:absolute;left:292px;top:92px;width:332px;box-sizing:border-box;padding:8px;border-radius:16px;background:var(--sc);box-shadow:0 10px 32px var(--shc),0 2px 6px var(--shc);transform-origin:0 0;animation:menu 220ms cubic-bezier(.05,.7,.1,1) both;z-index:2;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:12px;padding:8px 8px 10px;animation:fade 200ms 40ms both">
+<span style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f">movie</span></span>
+<span style="min-width:0"><span style="display:block;font-weight:600;font-size:15px">Holiday 2026.mp4</span><span style="font-size:12px;color:var(--onv)">812 MB · 11 parts</span></span>
+</div>
+<div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;margin:0 2px 4px;border-radius:22px;background:var(--sch);animation:fade 200ms 70ms both">
+<span class="msr" style="color:var(--onv)">search</span>
+<label for="mq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search actions</label>
+<input id="mq" placeholder="Search actions" value="{{q}}" onInput="{{setQ}}" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px">
+<button class="b" aria-label="Build a pattern" aria-pressed="{{rx}}" onClick="{{toggleRx}}" style="width:36px;height:36px;border:0;border-radius:18px;display:grid;place-items:center;background:{{rxBg}};color:{{rxFg}}"><span class="msr">regular_expression</span></button>
+</div>
+<sc-if value="{{rx}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;gap:6px;flex-wrap:wrap;padding:0 6px 6px;animation:up 220ms cubic-bezier(.05,.7,.1,1) both">
+<sc-for list="{{tokens}}" as="tk" hint-placeholder-count="4"><button class="b" onClick="{{tk.add}}" style="height:32px;padding:0 10px;border:1px solid var(--ov);border-radius:8px;background:none;font-size:12px;font-weight:500"><code style="color:var(--p)">{{tk.c}}</code> {{tk.l}}</button></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{searching}}" hint-placeholder-val="{{false}}">
+<sc-for list="{{hits}}" as="h" hint-placeholder-count="3"><button class="b mi" role="menuitem" style="{{h.st}}"><span class="msr" style="color:{{h.fg}}">{{h.i}}</span><span style="flex:1;color:{{h.fg}}">{{h.l}}</span><span style="font-size:12px;color:var(--onv)">{{h.k}}</span></button></sc-for>
+<sc-if value="{{noHits}}" hint-placeholder-val="{{false}}"><p style="margin:0;padding:12px;color:var(--onv)">No action matches that pattern.</p></sc-if>
+</sc-if>
+<sc-if value="{{browsing}}" hint-placeholder-val="{{true}}">
+<sc-for list="{{cmds}}" as="m" hint-placeholder-count="4"><button class="b mi" role="menuitem" style="{{m.st}}"><span class="msr" style="color:var(--onv)">{{m.i}}</span><span style="flex:1">{{m.l}}</span><span style="font-size:12px;color:var(--onv)">{{m.k}}</span></button></sc-for>
+<hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto">
+<div style="{{rs.a}}"><span class="msr f" style="color:var(--p)">offline_pin</span><span style="flex:1">Keep offline</span><button class="sw" role="switch" aria-checked="{{off}}" aria-label="Keep offline" onClick="{{toggleOff}}"><span class="tr"><span class="th"></span></span></button></div>
+<div style="{{rs.b}}"><span class="msr" style="color:var(--onv)">push_pin</span><span style="flex:1">Pin to Quick access</span><button class="sw" role="switch" aria-checked="{{pin}}" aria-label="Pin to Quick access" onClick="{{togglePin}}"><span class="tr"><span class="th"></span></span></button></div>
+<div style="{{rs.c}};flex-direction:column;align-items:stretch;gap:8px;padding-top:6px;padding-bottom:8px">
+<span style="display:flex;align-items:center;gap:12px"><span class="msr" style="color:var(--onv)">cloud</span>Availability</span>
+<div class="seg" role="group" aria-label="Availability"><sc-for list="{{avail}}" as="o" hint-placeholder-count="2"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:18px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{o.label}}</button></sc-for></div>
+</div>
+<hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto">
+<button class="b mi" role="menuitem" aria-haspopup="menu" aria-expanded="{{cust}}" onClick="{{toggleCust}}" style="{{rs.d}};{{custBg}}"><span class="msr" style="color:var(--onv)">tune</span><span style="flex:1">Customize</span><span class="msr" style="color:var(--onv);transition:transform .25s;{{chev}}">chevron_right</span></button>
+<hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto">
+<button class="b mi" role="menuitem" style="{{rs.e}};color:var(--err)"><span class="msr">delete</span><span style="flex:1">Delete</span><span style="font-size:12px">Del</span></button>
+</sc-if>
+</div>
+<sc-if value="{{showCust}}" hint-placeholder-val="{{false}}">
+<div role="menu" aria-label="Customize" style="position:absolute;left:630px;top:{{custTop}}px;width:240px;box-sizing:border-box;padding:8px;border-radius:16px;background:var(--sc);box-shadow:0 10px 32px var(--shc);transform-origin:0 0;animation:side 220ms cubic-bezier(.05,.7,.1,1) both;z-index:2">
+<button class="b mi" role="menuitem" style="{{rs.f}}"><span class="msr" style="color:var(--onv)">palette</span><span style="flex:1">Edit appearance…</span></button>
+<button class="b mi" role="menuitem" style="{{rs.g}}"><span class="msr" style="color:var(--onv)">lock</span><span style="flex:1">Lock this element…</span></button>
+</div>
+</sc-if>
+</sc-if>
+<button class="b" onClick="{{replay}}" style="position:absolute;left:40px;bottom:40px;height:40px;padding:0 16px 0 12px;border:1px solid var(--ol);border-radius:20px;background:var(--bg);display:flex;align-items:center;gap:8px;font-weight:500;color:var(--p);z-index:4"><span class="msr">replay</span>Replay opening</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"$preview":{"width":960,"height":820}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={open:true,q:'',rx:false,off:true,pin:false,cust:false};}
+componentWillUnmount(){clearTimeout(this.tm);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+renderVals(){
+const t=this.th(),s=this.state,rh=t.compact?40:44;
+const st=(i)=>'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 12px;border:0;border-radius:12px;background:none;text-align:left;font-size:14px;animation:row 240ms '+(90+i*30)+'ms cubic-bezier(.05,.7,.1,1) both';
+const C=[['open_in_new','Open','Enter'],['file_export','Export copy…','Ctrl+E'],['content_copy','Copy path','Ctrl+Shift+C'],['share','Share…','']];
+const all=C.concat([['offline_pin','Keep offline',s.off?'On':'Off'],['push_pin','Pin to Quick access',s.pin?'On':'Off'],['cloud','Availability',s.off?'Offline':'Online'],['palette','Edit appearance…',''],['lock','Lock this element…',''],['delete','Delete','Del']]);
+let re=null;try{re=new RegExp(s.q,'i');}catch(e){re=null;}
+const hits=s.q?all.filter(([,l])=>re?re.test(l):l.toLowerCase().includes(s.q.toLowerCase())):[];
+const custTop=92+60+50+(s.rx?40:0)+4*(rh+2)+11+2*(rh+2)+88+11;
+return {...t,open:s.open,q:s.q,rx:s.rx,off:s.off,pin:s.pin,cust:s.cust,showCust:s.cust&&!s.q,custTop,
+rxBg:s.rx?'var(--secc)':'transparent',rxFg:s.rx?'var(--onsecc)':'var(--onv)',
+setQ:e=>this.setState({q:e.target.value}),toggleRx:()=>this.setState({rx:!s.rx}),
+tokens:[['^','starts with'],['.*','anything'],['\\d','a digit'],['$','ends here']].map(([c,l])=>({c,l,add:()=>this.setState({q:s.q+c})})),
+searching:!!s.q,browsing:!s.q,noHits:!!s.q&&!hits.length,
+hits:hits.map(([i,l,k],n)=>({i,l,k,st:st(n),fg:i==='delete'?'var(--err)':'var(--on)'})),
+cmds:C.map(([i,l,k],n)=>({i,l,k,st:st(n)})),
+rs:{a:st(4),b:st(5),c:st(6),d:st(7),e:st(8),f:st(0),g:st(1)},
+toggleOff:()=>this.setState({off:!s.off}),togglePin:()=>this.setState({pin:!s.pin}),
+avail:this.seg(['Online','Offline'],s.off?'Offline':'Online',v=>this.setState({off:v==='Offline'})),
+toggleCust:()=>this.setState({cust:!s.cust}),custBg:s.cust?'background:var(--secc);color:var(--onsecc)':'',chev:s.cust?'transform:translateX(3px)':'',
+replay:()=>{clearTimeout(this.tm);this.setState({open:false});this.tm=setTimeout(()=>this.setState({open:true}),80);},
+bg:[['movie','Holiday 2026.mp4',s.off?'Offline':'Online','812 MB'],['picture_as_pdf','Tax return.pdf','Offline','2.4 MB'],['folder','Recipes','Online','146 MB'],['folder_zip','Wedding album.zip','Online','1.6 GB'],['draft','Notes.md','Offline','12 KB'],['table_chart','Budget.xlsx','Online','88 KB'],['image','Passport scan.png','Offline','3.1 MB']].map(([i,n,a,sz],k)=>({i,n,a,s:sz,st:'display:grid;grid-template-columns:44px 1fr 120px 90px;align-items:center;height:'+(t.compact?40:52)+'px;border-radius:12px;'+(k===0?'background:var(--secc);color:var(--onsecc);outline:2px solid var(--p);outline-offset:-2px':'')}))};
+}
+}
+</script>
+</body>
+</html>

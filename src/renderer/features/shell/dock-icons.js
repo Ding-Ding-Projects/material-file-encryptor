@@ -1,4 +1,5 @@
-// Outlined icons for the docked workspace, on the same 24-unit grid as icons.js.
+// Docked workspace icons: Material Symbols Rounded names, drawn by material-symbols.js.
+import {symbol} from '../../material-symbols.js';
 const NS = 'http://www.w3.org/2000/svg';
 const PATHS = Object.freeze({
   close: 'M7 7l10 10M17 7L7 17',
@@ -46,10 +47,5 @@ export const PAGE_ICONS = Object.freeze({drive: 'folder', offline: 'offline', hi
 export const DOCK_ICON_NAMES = Object.freeze(Object.keys(PATHS));
 
 export function dockIcon(name, doc = globalThis.document) {
-  const svg = doc.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'dock-icon'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
-  const path = doc.createElementNS(NS, 'path');
-  path.setAttribute('d', PATHS[name] ?? PATHS.page);
-  svg.append(path);
-  return svg;
+  return symbol(PATHS[name] ? name : 'page', {className: 'dock-icon', doc});
 }

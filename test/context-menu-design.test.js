@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import {ICON_NAMES} from '../src/renderer/icons.js';
 
 const load=relative=>fs.readFile(new URL('../'+relative,import.meta.url),'utf8');
 const [menu,app,icons]=await Promise.all(['src/shared/surface/context-menu.js','src/renderer/app.js','src/renderer/icons.js'].map(load));
@@ -17,7 +18,7 @@ test('file row menu keeps its items in the designed order',()=>{
 });
 
 test('every menu item icon exists in the icon set',()=>{
- for(const name of new Set([...providerBlock.matchAll(/icon:'([a-z_]+)'/g)].map(m=>m[1])))assert.match(icons,new RegExp(`\\b${name}:\\s*\\[`),`icon ${name}`);
+ for(const name of new Set([...providerBlock.matchAll(/icon:'([a-z_]+)'/g)].map(m=>m[1])))assert.ok(ICON_NAMES.includes(name),`icon ${name}`);
 });
 
 test('only real shortcuts are advertised',()=>{

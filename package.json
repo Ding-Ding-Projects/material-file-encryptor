@@ -14,11 +14,13 @@
     "test:desktop": "node scripts/desktop-check.mjs",
     "check": "node --test test/desktop*.test.js",
     "package": "electron-forge package",
-    "make": "electron-forge make"
+    "make": "electron-forge make",
+    "build:symbols": "node scripts/build-material-symbols.mjs"
   },
   "devDependencies": {
     "@electron-forge/cli": "8.0.1",
     "@electron-forge/maker-squirrel": "8.0.1",
+    "@material-symbols/svg-400": "0.50.0",
     "electron": "44.7.0",
     "playwright": "1.64.0"
   },

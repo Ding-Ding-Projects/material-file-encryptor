@@ -1,0 +1,262 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-04T17:10:00Z"
+ },
+ "title": "Material File Encryptor: Material 3 polish",
+ "launch": {
+  "view": "canvas",
+  "page": "window"
+ },
+ "pages": [
+  {
+   "id": "window",
+   "name": "App window"
+  },
+  {
+   "id": "icons",
+   "name": "Material 3 icons"
+  },
+  {
+   "id": "context",
+   "name": "Context menus with quick toggles"
+  },
+  {
+   "id": "menus",
+   "name": "Alt menus, dropdowns and the tray"
+  },
+  {
+   "id": "motion",
+   "name": "Dramatic motion"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "window",
+   "title": "App main window: drive unlocked",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Unlock.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "window",
+   "title": "App unlock: locked, unlocking, unlocked",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Icons.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1240,
+   "page": "icons",
+   "title": "Material 3 icon sheet for the app",
+   "is_interactive": true
+  },
+  "ContextFile.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 960,
+   "h": 820,
+   "page": "context",
+   "title": "File row context menu with quick toggles",
+   "is_interactive": true
+  },
+  "ContextWorkspace.dc.html": {
+   "x": 1040,
+   "y": 0,
+   "w": 960,
+   "h": 860,
+   "page": "context",
+   "title": "Workspace and rail context menu",
+   "is_interactive": true
+  },
+  "ContextTab.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 960,
+   "h": 760,
+   "page": "context",
+   "title": "Drive tab context menu",
+   "is_interactive": true
+  },
+  "AltMenuBar.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1200,
+   "h": 760,
+   "page": "menus",
+   "title": "Alt menu bar with File and View open",
+   "is_interactive": true
+  },
+  "Dropdowns.dc.html": {
+   "x": 1280,
+   "y": 0,
+   "w": 1360,
+   "h": 640,
+   "page": "menus",
+   "title": "Toolbar dropdown menus",
+   "is_interactive": true
+  },
+  "TrayMenu.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 520,
+   "h": 640,
+   "page": "menus",
+   "title": "Windows tray card",
+   "is_interactive": true
+  },
+  "Motion.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1080,
+   "page": "motion",
+   "title": "App motion spec"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Unlock.dc.html",
+  "Icons.dc.html",
+  "ContextFile.dc.html",
+  "ContextWorkspace.dc.html",
+  "ContextTab.dc.html",
+  "AltMenuBar.dc.html",
+  "Dropdowns.dc.html",
+  "TrayMenu.dc.html",
+  "Motion.dc.html"
+ ],
+ "notes": {
+  "n_Main": {
+   "x": 0,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the main window with E: unlocked. Frameless titlebar with drive tabs, nav rail on the left, selection toolbar, dense file table, details inspector, transfers strip and status bar.\nTry: Tweaks accent, dark, density (row height 52 to 40), motion, inspector. Click rows or their checkboxes to change the inspector, click rail items to move the filled pill, pause the upload, toggle the details panel button.\nStands for: the real app drive view after unlock, where files are stored as encrypted parts and E: is mounted.\nNot built or verified: none of this is in the app code yet; sizes, dates and part counts are sample data; search, New, Export copy and the version restore buttons do nothing here.",
+   "fill": "orange",
+   "page": "window"
+  },
+  "n_Unlock": {
+   "x": 1520,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the locked drive with a centred unlock card over slow drifting tonal shapes, and the unlock moment.\nTry: Tweak stage locked, unlocking, unlocked; or press Unlock and mount to play it (lock morphs open, progress ring closes, ripple, then three rows reveal in a stagger). Switch Password or Key file, show or hide the password, Lock to go back. Also accent, dark, density, motion.\nStands for: App unlocking a drive and mounting it as E: in Windows File Explorer.\nNot built or verified: no real password check or error state here; key file picker, Unlock existing drive and Create a drive are not wired; timing not checked against real key derivation time.",
+   "fill": "teal",
+   "page": "window"
+  },
+  "n_Icons": {
+   "x": 0,
+   "y": 1300,
+   "w": 360,
+   "text": "Shows: every the app icon name mapped to its Material Symbols Rounded glyph, in six groups, plus a selected-icon panel and a filled-vs-outlined rail sample.\nTry: Tweaks fill (FILL 0 or 1 on every tile), size 20, 24 or 40, accent, dark, density, motion. Click any tile to inspect it; click rail items to see the active item fill.\nStands for: the icon name table the app UI uses.\nNot built or verified: this sheet is not yet checked against the icon map in the code, and a few glyphs (push_pin, restore, expand_less) rely on font alias names that need a screenshot check.",
+   "fill": "orange",
+   "page": "icons"
+  },
+  "n_ContextFile": {
+   "x": 0,
+   "y": 880,
+   "w": 360,
+   "text": "Shows: right-click on the Holiday 2026.mp4 row. Header, search with a pattern builder, commands with shortcuts, live quick toggles, a Customize fold-out and Delete in error red.\nTry: flip Keep offline and Pin switches (menu stays open), use the Availability segmented button (it is linked to Keep offline), open Customize, type in search or press the pattern button and add tokens, Replay opening for the scale and fade from the pointer corner and the 30 ms row stagger. Tweaks accent, dark, density, motion.\nStands for: the app file context menu following the quick-toggle rule.\nNot built or verified: commands do nothing; keyboard navigation inside the menu and screen-reader order are not checked.",
+   "fill": "teal",
+   "page": "context"
+  },
+  "n_ContextWorkspace": {
+   "x": 1040,
+   "y": 920,
+   "w": 360,
+   "text": "Shows: right-click on empty workspace space with quick toggles for theme, row density, text size, help mode, sound and volume, motion, then New drive, Open every tab and Settings.\nTry: Theme Light or Dark repaints the board, Row density and Text size change the list behind, Motion Off or Reduced stills or softens the board, Help mode shows a hint, Sound off disables the volume slider. Replay opening. Tweaks accent, dark, density, motion.\nStands for: the app workspace and nav rail right-click menu.\nNot built or verified: settings are not saved anywhere; System theme follows the dark Tweak, not Windows; the search field does not filter yet.",
+   "fill": "orange",
+   "page": "context"
+  },
+  "n_ContextTab": {
+   "x": 2080,
+   "y": 820,
+   "w": 360,
+   "text": "Shows: right-click on the F: Work archive tab. Pin tab switch, Lock tab, Move into group with a fold-out, Edit tab appearance, tab dock edge, and the close commands.\nTry: Pin tab (the tab shrinks to a pin and moves first), pick a group (a chip appears on the tab), change dock edge Left, Top, Right or Bottom (the tab strip moves). Replay opening. Tweaks accent, dark, density, motion.\nStands for: the app drive tab menu.\nNot built or verified: Lock tab, Edit tab appearance and the close commands do nothing; dragging tabs is not shown.",
+   "fill": "teal",
+   "page": "context"
+  },
+  "n_AltMenuBar": {
+   "x": 0,
+   "y": 820,
+   "w": 360,
+   "text": "Shows: pressing Alt reveals a slim menu bar under the titlebar: File, Edit, View, Drive, Tools, Help with underlined access keys. File menu with shortcuts; View menu with quick toggles.\nTry: Tweak open none, file or view; click the menu titles; in View flip Details panel, Density and Theme and watch the window change; Hide or Show menu bar replays the slide-in. Tweaks accent, dark, density, motion.\nStands for: the new the app Alt menu bar.\nNot built or verified: real Alt and letter keys are not bound here (no global key handlers on a canvas); Edit, Drive, Tools and Help menus are not drawn.",
+   "fill": "orange",
+   "page": "menus"
+  },
+  "n_Dropdowns": {
+   "x": 1280,
+   "y": 700,
+   "w": 360,
+   "text": "Shows: the New, Sort, Filter and drive switcher menus open under their buttons, each growing from its button with staggered rows.\nTry: click each button to close and reopen; pick a sort field and order; toggle filter chips (the count badge and match line update); pick a drive (storage rings draw in, red when nearly full). Tweaks accent, dark, density, motion.\nStands for: the app toolbar menus.\nNot built or verified: sorting and filtering do not touch a real list; drive sizes are sample data; Add a drive and the New items do nothing.",
+   "fill": "teal",
+   "page": "menus"
+  },
+  "n_TrayMenu": {
+   "x": 2720,
+   "y": 700,
+   "w": 360,
+   "text": "Shows: the tray popup redesigned as a Material 3 card anchored to the taskbar corner, rising on a spring.\nTry: toggle the three quick chips (shape morphs from round to squarer when on), Lock drive (status and badge change, Open drive in Explorer greys out), Back up now (ring then check), click the tray icon or Replay. Tweaks accent, dark, density, motion.\nStands for: replacing the Windows native tray menu of the app with an app-drawn card.\nNot built or verified: a custom tray window is not in the code; Windows positioning, focus loss closing and multi-monitor placement are not checked.",
+   "fill": "orange",
+   "page": "menus"
+  },
+  "n_Motion": {
+   "x": 0,
+   "y": 1140,
+   "w": 360,
+   "text": "Shows: eight motion tiles with live looping previews and labelled durations and easing: menu pop, row stagger, view enter, unlock moment, success burst, error shake, progress shimmer, nav indicator stretch.\nTry: Tweak motion off to still everything (each tile rests on its end state and still reads), speed 0.5x, 1x or 2x (durations and labels change), plus accent, dark, density.\nStands for: the motion rules every the app surface should follow.\nNot built or verified: these timings are proposals, not measured in the app; reduced-motion handling in the real code is not checked.",
+   "fill": "teal",
+   "page": "motion"
+  },
+  "t_window": {
+   "x": 0,
+   "y": -300,
+   "text": "App window",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "window"
+  },
+  "t_icons": {
+   "x": 0,
+   "y": -300,
+   "text": "Material 3 icons",
+   "kind": "title1",
+   "maxW": 1280,
+   "page": "icons"
+  },
+  "t_context": {
+   "x": 0,
+   "y": -300,
+   "text": "Context menus with quick toggles",
+   "kind": "title1",
+   "maxW": 3040,
+   "page": "context"
+  },
+  "t_menus": {
+   "x": 0,
+   "y": -300,
+   "text": "Alt menus, dropdowns and the tray",
+   "kind": "title1",
+   "maxW": 3240,
+   "page": "menus"
+  },
+  "t_motion": {
+   "x": 0,
+   "y": -300,
+   "text": "Dramatic motion",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "motion"
+  }
+ },
+ "designSystems": []
+}

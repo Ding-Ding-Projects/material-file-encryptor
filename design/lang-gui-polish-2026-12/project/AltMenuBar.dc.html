@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alt menu bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bar{from{opacity:0;transform:translateY(-14px)}}@keyframes menu{from{opacity:0;transform:scaleY(.6) scaleX(.9)}}@keyframes sx{from{opacity:0;transform:translateX(24px)}}
+.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}.u{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.seg.sm{min-height:36px}.seg.sm button{font-size:12px;padding:0 8px}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-motion="{{motion}}" style="{{vars}};width:1200px;height:760px;box-sizing:border-box;position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px;transition:background-color .4s,color .4s">
+<header style="display:flex;align-items:center;gap:12px;height:48px;padding-left:14px;flex:none">
+<span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span>
+<span style="font-weight:600;font-variation-settings:'wdth' 112">Material File Encryptor</span>
+<span style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:18px;background:var(--secc);color:var(--onsecc);font-weight:500;margin-left:8px"><span class="msr f" style="font-size:18px">hard_drive</span>E: Personal vault</span>
+<span style="flex:1"></span>
+<button class="b" aria-label="Minimize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">minimize</span></button><button class="b" aria-label="Maximize" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b" aria-label="Close" style="width:46px;height:44px;border:0;background:none;display:grid;place-items:center"><span class="msr">close</span></button>
+</header>
+<sc-if value="{{bar}}" hint-placeholder-val="{{true}}">
+<div role="menubar" aria-label="Menu bar" style="position:relative;z-index:3;display:flex;align-items:center;gap:2px;height:40px;padding:0 10px;margin:0 8px;border-radius:12px;background:var(--sc);flex:none;animation:bar 260ms cubic-bezier(.05,.7,.1,1) both">
+<sc-for list="{{menus}}" as="m" hint-placeholder-count="6"><button class="b" role="menuitem" aria-haspopup="menu" aria-expanded="{{m.on}}" onClick="{{m.pick}}" style="{{m.st}}"><span class="u">{{m.k}}</span>{{m.rest}}</button></sc-for>
+<span style="flex:1"></span>
+<span style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--onv)"><kbd style="font-family:inherit;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid var(--ol);color:var(--on)">Alt</kbd>Press an underlined letter to open a menu · Esc closes</span>
+</div>
+</sc-if>
+<div aria-hidden="true" style="flex:1;display:flex;gap:8px;padding:8px;min-height:0;opacity:.8">
+<div style="flex:1;border-radius:24px;background:var(--scl);padding:12px 16px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7"><div style="{{r.st}}"><span class="msr" style="color:var(--onv)">{{r.i}}</span><span style="flex:1">{{r.n}}</span><span style="color:var(--onv)">{{r.s}}</span></div></sc-for>
+</div>
+<sc-if value="{{details}}" hint-placeholder-val="{{true}}"><div style="flex:0 0 280px;border-radius:24px;background:var(--sc);padding:20px;display:flex;flex-direction:column;gap:10px;animation:sx 380ms cubic-bezier(.05,.7,.1,1) both"><span style="font-weight:500;font-size:16px">Holiday 2026.mp4</span><span style="color:var(--onv);font-size:13px">812 MB · 11 parts · Offline</span><span style="height:80px;border-radius:16px;background:var(--sch)"></span></div></sc-if>
+</div>
+<sc-if value="{{fileOpen}}" hint-placeholder-val="{{true}}">
+<div role="menu" aria-label="File" style="position:absolute;left:18px;top:94px;width:280px;box-sizing:border-box;padding:8px;border-radius:16px;background:var(--sc);box-shadow:0 10px 32px var(--shc);transform-origin:0 0;animation:menu 200ms cubic-bezier(.05,.7,.1,1) both;z-index:4">
+<sc-for list="{{fileItems}}" as="f" hint-placeholder-count="6">
+<sc-if value="{{f.sep}}" hint-placeholder-val="{{false}}"><hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px"></sc-if>
+<button class="b mi" role="menuitem" style="{{f.st}}"><span class="msr" style="color:var(--onv)">{{f.i}}</span><span style="flex:1">{{f.pre}}<span class="u">{{f.k}}</span>{{f.post}}</span><span style="font-size:12px;color:var(--onv);padding-right:8px">{{f.sc}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{viewOpen}}" hint-placeholder-val="{{false}}">
+<div role="menu" aria-label="View" style="position:absolute;left:{{viewLeft}}px;top:94px;width:320px;box-sizing:border-box;padding:8px;border-radius:16px;background:var(--sc);box-shadow:0 10px 32px var(--shc);transform-origin:0 0;animation:menu 200ms cubic-bezier(.05,.7,.1,1) both;z-index:4;display:flex;flex-direction:column;gap:2px">
+<div style="{{rs.a}}"><span class="msr" style="color:var(--onv)">right_panel_open</span><span style="flex:1"><span class="u">D</span>etails panel</span><button class="sw" role="switch" aria-checked="{{details}}" aria-label="Details panel" onClick="{{toggleDetails}}"><span class="tr"><span class="th"></span></span></button></div>
+<div style="{{rs.b}};flex-direction:column;align-items:stretch;gap:6px;padding:6px 12px"><span style="display:flex;gap:12px;align-items:center"><span class="msr" style="color:var(--onv)">density_medium</span><span>De<span class="u">n</span>sity</span></span><div class="seg sm" role="group" aria-label="Density"><sc-for list="{{dens}}" as="o" hint-placeholder-count="2"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<div style="{{rs.c}};flex-direction:column;align-items:stretch;gap:6px;padding:6px 12px"><span style="display:flex;gap:12px;align-items:center"><span class="msr" style="color:var(--onv)">contrast</span><span><span class="u">T</span>heme</span></span><div class="seg sm" role="group" aria-label="Theme"><sc-for list="{{theme}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+</div>
+</sc-if>
+<button class="b" onClick="{{toggleBar}}" style="position:absolute;right:24px;bottom:24px;height:40px;padding:0 16px 0 12px;border:1px solid var(--ol);border-radius:20px;background:var(--bg);display:flex;align-items:center;gap:8px;font-weight:500;color:var(--p);z-index:5"><span class="msr">keyboard</span>{{barLabel}}</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"open":{"editor":"enum","options":["none","file","view"],"default":"file","section":"Board"},"$preview":{"width":1200,"height":760}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={open:null,bar:true,details:true,dens:null,theme:'System'};}
+componentDidUpdate(pp){if(pp.open!==this.props.open&&this.state.open!==null)this.setState({open:null});}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+renderVals(){
+const s=this.state,pd=(this.props.density??'comfortable')==='compact',dens=s.dens??(pd?'Compact':'Comfortable');
+const t=this.th({dark:s.theme==='System'?undefined:s.theme==='Dark',compact:dens==='Compact'});
+const open=s.bar?(s.open??this.props.open??'file'):'none',rh=t.compact?40:44;
+const st=(i)=>'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 12px;border:0;border-radius:12px;background:none;text-align:left;font-size:14px;animation:row 220ms '+(60+i*30)+'ms cubic-bezier(.05,.7,.1,1) both';
+const M=['File','Edit','View','Drive','Tools','Help'];
+let sep=0;
+return {...t,bar:s.bar,details:s.details,fileOpen:open==='file',viewOpen:open==='view',viewLeft:18+2*64,
+menus:M.map((n)=>{const on=open===n.toLowerCase();return {k:n[0],rest:n.slice(1),on,pick:()=>this.setState({open:on?'none':n.toLowerCase()}),st:'height:32px;min-width:60px;padding:0 12px;border:0;border-radius:8px;font-weight:500;'+(on?'background:var(--secc);color:var(--onsecc)':'background:none')};}),
+fileItems:[['add','','N','ew drive…','Ctrl+N',0],['hard_drive','','O','pen drive…','',0],['upload','','I','mport files…','Ctrl+O',0],['file_export','','E','xport copy…','Ctrl+E',0],['lock','','L','ock drive','Ctrl+L',1],['close','','Q','uit','Ctrl+Q',1]].map(([i,pre,k,post,sc,sp],n)=>({i,pre,k,post,sc,sep:!!sp,st:st(n)})),
+rs:{a:st(0),b:st(1),c:st(2)},toggleDetails:()=>this.setState({details:!s.details}),
+dens:this.seg(['Compact','Comfortable'],dens,v=>this.setState({dens:v})),
+theme:this.seg(['System','Light','Dark'],s.theme,v=>this.setState({theme:v})),
+toggleBar:()=>this.setState({bar:!s.bar}),barLabel:s.bar?'Hide menu bar (Alt)':'Show menu bar (Alt)',
+rows:[['movie','Holiday 2026.mp4','812 MB'],['picture_as_pdf','Tax return.pdf','2.4 MB'],['folder','Recipes','146 MB'],['folder_zip','Wedding album.zip','1.6 GB'],['draft','Notes.md','12 KB'],['table_chart','Budget.xlsx','88 KB'],['image','Passport scan.png','3.1 MB']].map(([i,n,sz])=>({i,n,s:sz,st:'display:flex;align-items:center;gap:12px;height:'+(t.compact?40:52)+'px;padding:0 8px;border-bottom:1px solid var(--ov);transition:height .3s cubic-bezier(.2,0,0,1)'}))};
+}
+}
+</script>
+</body>
+</html>
