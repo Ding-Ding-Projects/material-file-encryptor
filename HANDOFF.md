@@ -2006,3 +2006,9 @@ Done:
 Checks: `current-presentation-images`, `readme-public-images`, `readme-tabs-and-estimate`, `site-vocabulary-copy` and the site capture tests pass. Still failing, unchanged from `8dfea8ac`: `site-publication` "wiki underscore basename renders the actual continuation snapshot" and `documentation-translations` source inventory.
 
 Not done: recaptures listed in `ROADMAP.md` (bilingual, menus, signed-in Docker Hub and sharing states, wizard steps 1 and 5, the wrong-password dialog, and anything after `e626b31c` and `eb50af63`); the installer; real Cheap LFS and Docker Hub traffic; board comparison beyond a visual review. The Force Lock confirmation shows a Cantonese Keep running button in English mode (seen in the capture, not fixed). The estimate and captures describe this branch; the merged tip will differ.
+
+## Drive creation and Cheap LFS mirror provisioning, 2026-12-03
+
+Create & mount uses a separate session when the selected vault is open on a different storage folder. The selected original is left mounted. A missing Cheap LFS mirror destination is provisioned privately, with an initial commit and readback of the exact destination and write permissions, before the mirror sends any files. The first real-time sync is scheduled when settings are saved.
+
+Verification covers request routing, wizard state, organization and personal destinations, destination privacy and write permissions, and mirror retry behavior with local fixtures. A live GitHub creation and an installed WinFsp run remain separate acceptance checks.

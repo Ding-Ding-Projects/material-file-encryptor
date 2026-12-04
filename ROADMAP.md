@@ -1,3 +1,9 @@
+## Drive creation and Cheap LFS mirror provisioning, 2026-12-03
+
+- [x] Route creation beside a mounted vault to a separate native session.
+- [x] Queue the initial real-time mirror and provision missing destinations as private repositories before uploading.
+- [ ] Verify both paths in the installed Windows application with WinFsp and an authorized GitHub backup destination.
+
 ## Packaged captures and README refresh, 2026-12-02
 
 - [x] Build the packaged application with `build.bat /s` (source `f1900c52`) and capture it on a hidden desktop with an isolated verification profile: 80 captures with provenance (hashes, viewport, theme, language), four withheld because they showed a local path.

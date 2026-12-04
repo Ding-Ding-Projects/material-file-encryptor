@@ -1,3 +1,8 @@
+# Drive creation and Cheap LFS, 2026-12-03
+
+- Creating a drive while another one is open uses a separate vault session.
+- Saving a real-time Cheap LFS mirror queues its first sync. The sync creates a missing destination as an initialized private repository and verifies it before sending encrypted files.
+
 # Current screenshots from the packaged app, 2026-12-02
 
 - Changed: every screenshot in the README now comes from the packaged application built from source `f1900c52`, captured on 2026-12-02 in light and dark themes, at 1280 and 360 pixels and in Cantonese. Each image's hash, viewport, theme and language are in `docs/images/captures/packaged-20261202/provenance.json`.

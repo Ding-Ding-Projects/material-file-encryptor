@@ -27,17 +27,27 @@ test('preload binds requests to session identity before delivering state callbac
  bridge.onStatus(()=>bridge.lock());listeners.get('vault:state')(null,{sessionId:'third'});
  assert.equal(calls.at(-1)[3],'third');assert.equal(calls.at(-1)[1],'lockVault');
 });
-test('session change invalidates files, archives, confirmations and private form state',async()=>{
+test('session change invalidates old vault state and only preserves the in-flight create form',async()=>{
  const source=await fs.readFile(new URL('../src/renderer/app.js',import.meta.url),'utf8');
- const reset=source.slice(source.indexOf('function resetVaultPresentation()'),source.indexOf('function renderVaultSessions()'));
+ const reset=source.slice(source.indexOf('function resetVaultPresentation('),source.indexOf('function renderVaultSessions()'));
  const nodes=new Map();const node=id=>{if(!nodes.has(id))nodes.set(id,{value:'old-private-value',hidden:false,replaceChildren(){this.cleared=true;},setAttribute(){},reset(){},close(){this.open=false;}});return nodes.get(id);};
  let clearedFiles=0,clearedHistory=0,clearedDetails=0,rendered=0;
  const context={AbortController,boardPanels:null,DEFAULT_DRIVE_NAME:'Material Files',$:node,document:{querySelectorAll:()=>[]},closeDrivePicker:()=>{},setText:()=>{},clearMainError:()=>{},setArchiveMessage:()=>{},render:()=>rendered++,loadArchive:()=>{},fileSelection:{clear:()=>clearedFiles++},historySelection:{clear:()=>clearedHistory++},fileDetails:{selectEntry:()=>clearedDetails++},foundation:null};
- vm.createContext(context);vm.runInContext(`let vaultConfirmationLifetime=new AbortController(),filePageRequest=7,filePageRevision=1,fileNextCursor='old',pagedFiles=[{id:'old'}],renderedFilesKey='old',selected='old',recycledSelection=new Set(['old']),historyBulk={clear(){}},archiveRequests={history:4,recycle:5},archiveRenders={history:6,recycle:7},archiveRows={history:[1],recycle:[2]},historyRetentionDraft=true,historyRetentionRevision=1,driveLetterEdited=true,activeDriveLetter='M',operationNotifications=new Map(),fileSearch=null,historySearch=null,recycleSearch=null,state={sessionId:'main'},view='drive';const oldSignal=vaultConfirmationLifetime.signal;${reset};acceptVaultState({sessionId:'second'});globalThis.result={filePageRequest,filePageRevision,fileNextCursor,pagedFiles,selected,archiveRequests,archiveRenders,archiveRows,historyRetentionDraft,driveLetterEdited,aborted:oldSignal.aborted,sessionId:state.sessionId};`,context);
+ vm.createContext(context);vm.runInContext(`let vaultConfirmationLifetime=new AbortController(),filePageRequest=7,filePageRevision=1,fileNextCursor='old',pagedFiles=[{id:'old'}],renderedFilesKey='old',selected='old',recycledSelection=new Set(['old']),historyBulk={clear(){}},archiveRequests={history:4,recycle:5},archiveRenders={history:6,recycle:7},archiveRows={history:[1],recycle:[2]},historyRetentionDraft=true,historyRetentionRevision=1,driveLetterEdited=true,activeDriveLetter='M',operationNotifications=new Map(),fileSearch=null,historySearch=null,recycleSearch=null,state={sessionId:'main'},view='drive',busy=false,dialogMode='create';const oldSignal=vaultConfirmationLifetime.signal;${reset};acceptVaultState({sessionId:'second'});globalThis.result={filePageRequest,filePageRevision,fileNextCursor,pagedFiles,selected,archiveRequests,archiveRenders,archiveRows,historyRetentionDraft,driveLetterEdited,aborted:oldSignal.aborted,sessionId:state.sessionId};`,context);
  const result=JSON.parse(JSON.stringify(context.result));
  assert.equal(result.filePageRequest,8);assert.equal(result.filePageRevision,null);assert.equal(result.fileNextCursor,null);assert.equal(result.pagedFiles,null);assert.equal(result.selected,null);assert.deepEqual(result.archiveRequests,{history:5,recycle:6});assert.deepEqual(result.archiveRenders,{history:7,recycle:8});assert.deepEqual(result.archiveRows,{history:[],recycle:[]});assert.equal(result.aborted,true);assert.equal(result.historyRetentionDraft,false);assert.equal(result.driveLetterEdited,false);assert.equal(result.sessionId,'second');
  assert.deepEqual([clearedFiles,clearedHistory,clearedDetails,rendered],[1,1,1,1]);
  for(const id of ['password-input','confirm-password','key-path','storage-input','cache-input','remote-repository'])assert.equal(node(id).value,'');
+ const createDialog = Object.assign(node('vault-dialog'), { id: 'vault-dialog', open: true });
+ const otherDialog = Object.assign(node('confirm-dialog'), { id: 'confirm-dialog', open: true });
+ context.document.querySelectorAll = () => [createDialog, otherDialog];
+ node('storage-input').value = 'C:\\Fixture\\New';
+ node('password-input').value = 'new-vault test password';
+ vm.runInContext("busy=true;acceptVaultState({sessionId:'third'});", context);
+ assert.equal(createDialog.open, true);
+ assert.equal(otherDialog.open, false);
+ assert.equal(node('storage-input').value, 'C:\\Fixture\\New');
+ assert.equal(node('password-input').value, 'new-vault test password');
 });
 test('renderer switches mounted vaults, clears selections and secrets, and adds/removes a clean session',{timeout:60000},async t=>{
  const executable=process.env.CHROMIUM_PATH||(process.platform==='linux'?'/usr/bin/chromium':null);

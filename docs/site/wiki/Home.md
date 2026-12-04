@@ -1,3 +1,7 @@
+## Create another drive or start its Cheap LFS backup
+
+Use **New drive on this PC** or **New drive with Cheap LFS** with a separate storage folder, cache folder, and unused drive letter. An already-open vault keeps its mount while the new drive opens in a separate session. The first sync for a missing Cheap LFS destination creates and checks an initialized private repository using the signed-in GitHub account.
+
 ## Installed icon repair verification, 2026-10-17 UTC
 
 The product logo repair is implemented at source `ca91b0209c3aa0bf0f378f62a60cefc778ef869a`. The existing folder-and-lock mark now supplies nine ICO sizes (16, 20, 24, 32, 40, 48, 64, 128 and 256), executable and root-launcher resources, shared native windows, tray, Setup and updater packaging. The immutable icon URL was retrieved and matched to the committed ICO.

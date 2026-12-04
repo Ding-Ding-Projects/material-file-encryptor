@@ -15,7 +15,7 @@ const strip = value => value.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '');
 /** A token in the environment would make the tool refuse to sign in, so those names are removed for it alone. */
 export function githubToolEnvironment(env = process.env) {
   const out = {};
-  for (const [key, value] of Object.entries(env)) if (!/^(?:GH_TOKEN|GITHUB_TOKEN|GH_ENTERPRISE_TOKEN|GITHUB_ENTERPRISE_TOKEN)$/i.test(key)) out[key] = value;
+  for (const [key, value] of Object.entries(env)) if (!/^(?:GH_TOKEN|GITHUB_TOKEN|GH_ENTERPRISE_TOKEN|GITHUB_ENTERPRISE_TOKEN|GH_DEBUG)$/i.test(key)) out[key] = value;
   return { ...out, GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1', NO_COLOR: '1' };
 }
 

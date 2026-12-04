@@ -42,7 +42,8 @@ import { chooseProfileFolder } from './data-folders/startup.js';
 import { createDataFolderService } from './data-folders/service.js';
 import { DATA_FOLDER_METHODS, dispatchDataFolders } from './data-folders/ipc.js';
 import { createGitRunner, createSettledRecorder, recordSettledChange, PROFILE_IGNORE, SAVE_IGNORE } from './data-folders/profile-history.js';
-import { GITHUB_SIGN_IN_METHODS, createGithubSignIn, dispatchGithubSignIn } from './split-storage/github-sign-in.js';
+import { GITHUB_SIGN_IN_METHODS, createGithubSignIn, dispatchGithubSignIn, githubToolEnvironment } from './split-storage/github-sign-in.js';
+import { createCheapLfsRepositoryProvisioner } from './split-storage/cheap-lfs-repository.js';
 import { SPLIT_STORAGE_METHODS, dispatchSplitStorage, attachPartHydration } from './split-storage/ipc.js';
 import { validateRequest, validateFeatureRequest, validateWorkflowAdmission, trustedFrame } from './validation.js';
 import { parseVocabulary, MAX_VOCABULARY_BYTES } from '../shared/personal-vocabulary.js';
@@ -237,7 +238,8 @@ const splitContext = row => row && { storageDir: row.state.storageDir || row.pre
   busy: Boolean(row.state.sync?.running || row.state.operation || (row.state.operations || []).some(item => ['queued', 'running', 'cancelling'].includes(item.state))) };
 // The same bundled tool Cheap LFS uploads with also runs its guided sign-in.
 const githubToolsDirectory = () => { const applicationRoot = path.resolve(directory, '../..'); return applicationRoot.endsWith('.asar') ? path.join(path.dirname(applicationRoot), 'tools') : path.join(applicationRoot, 'out', 'tools'); };
-const githubSignIn = createGithubSignIn({ resolveTool: name => createForgeToolResolver(githubToolsDirectory())(name), openPage: url => shell.openExternal(url) });
+const resolveGithubTool = name => createForgeToolResolver(githubToolsDirectory())(name);
+const githubSignIn = createGithubSignIn({ resolveTool: resolveGithubTool, openPage: url => shell.openExternal(url) });
 const splitStorage = createSplitStorageService({
   contexts: id => id === undefined ? [...vaultSessions.rows.values()].map(splitContext) : splitContext(vaultSessions.rows.get(id)),
   nativeRequest: (method, params, id) => vaultSessions.request(method, params, id),
@@ -245,7 +247,8 @@ const splitStorage = createSplitStorageService({
   authorize: (repository, signal, visibility) => registryDocker.registryAuthorization(repository, signal, visibility),
   registryDestination: registryTestDestination,
   // Cheap LFS signs in through the bundled GitHub CLI's active account; the token never reaches the renderer.
-  githubCredential: async signal => { try { return await captureActiveForgeCredential(await createForgeToolResolver(githubToolsDirectory())('gh'), { signal }); } catch { return null; } } });
+  githubCredential: async signal => { try { return await captureActiveForgeCredential(await resolveGithubTool('gh'), { signal, env: githubToolEnvironment() }); } catch { return null; } },
+  provisionCheapLfsRepository: createCheapLfsRepositoryProvisioner({ resolveTool: resolveGithubTool }) });
 // Sharing one file through Docker Hub. The plaintext is read from the mounted drive, the same path Open uses,
 // and is never written to a temporary file; a received file is written only where the user chooses.
 const shareError = (code, message) => Object.assign(Error(message), { code });
@@ -481,6 +484,18 @@ async function forceLockDrive(language = 'en') {
   return result;
 }
 async function request(method, params, context, expectedSessionId) {
+  if (method === 'createVault' && state.locked === false) {
+    params = validateRequest(method, params);
+    if (expectedSessionId !== undefined && expectedSessionId !== vaultSessions.selectedId)
+      throw new Error('The selected vault changed. Review it and try again.');
+    if (!state.storageDir || path.resolve(params.storageDir).toLowerCase() !== path.resolve(state.storageDir).toLowerCase()) {
+      if (params.autoUnlock) throw new Error('Automatic startup unlock is available only for the primary vault.');
+      if (splitStorage.pending) throw new Error('Wait for split storage to finish moving encrypted parts before unlocking the drive.');
+      if (registrySync.pending) await registrySync.yieldForDrive();
+      const added = await request('addSession', {}, context, expectedSessionId);
+      return vaultSessions.run(() => dispatchRequest(method, params, context), added.sessionId);
+    }
+  }
   if (['addSession', 'selectSession', 'removeSession'].includes(method)) {
     params = validateRequest(method, params);
     if (expectedSessionId !== undefined && expectedSessionId !== vaultSessions.selectedId)

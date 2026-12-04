@@ -37,6 +37,8 @@ Cheap LFS stores encrypted files as GitHub release files. Choose **Add Cheap LFS
 
 **Real-time sync.** A Cheap LFS mirror is synced a few seconds after the drive stops writing, instead of after the two idle minutes other mirrors wait. Turn **Real-time sync** off on the mirror to use the two-minute delay. Parts are uploaded first, then the `commits/` and `activity/` objects, then `vault.json`, which is uploaded under a temporary name and swapped in last. Files the drive no longer has are then removed; files this app did not write are never touched. While a sync runs, the mirror shows how many files and bytes have been uploaded. If GitHub cannot be reached, the mirror shows **Not connected** and **Out of date**, and catches up at the next change or **Update mirrors now**.
 
+When the backup destination does not exist, the first sync attempt creates an initialized private repository under the entered owner, using the signed-in GitHub account. It checks the exact destination and write access before uploading. If the account lacks permission, the local drive remains usable. Sign in with an account that can create the destination or choose a repository you can write to, then select **Update mirrors now**.
+
 **Privacy.** Only ciphertext is uploaded. File names in the release are part and object ids, never your file names. A public repository is allowed for shares, which never contain `vault.json`. A Cheap LFS **mirror** contains `vault.json`, so anyone who can read a public repository could try passwords offline: use a private repository, a key file or a long passphrase.
 
 ## Copies and split

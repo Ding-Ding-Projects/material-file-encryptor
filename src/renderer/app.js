@@ -347,7 +347,7 @@ function operation(label) {
  $('operation').hidden = !label;
  if (label) $('operation-text').textContent = t(label,{message:true});
 }
-function resetVaultPresentation() {
+function resetVaultPresentation(keepCreateDialog) {
  vaultConfirmationLifetime.abort();vaultConfirmationLifetime=new AbortController();
  // Invalidate requests before clearing their presentation, including same-revision vaults.
  filePageRequest++; filePageRevision=null; fileNextCursor=null; pagedFiles=null; renderedFilesKey='';
@@ -357,17 +357,22 @@ function resetVaultPresentation() {
  for(const kind of ['history','recycle']) { archiveRequests[kind]++;archiveRenders[kind]++;archiveRows[kind]=[];boardPanels?.updateArchive(kind,[]);$(kind+'-list').replaceChildren();$('view-'+kind).setAttribute('aria-busy','false');setArchiveMessage(kind,''); }
  historyRetentionDraft=false;historyRetentionRevision++;
  $('history-retention').value='forever';$('history-days').value='';$('history-days').hidden=true;
- for(const dialog of document.querySelectorAll('mfe-dialog[open],md-dialog[open],dialog[open]'))dialog.close('cancel');
- closeDrivePicker();$('vault-form').reset();
- for(const id of ['password-input','confirm-password','key-path','storage-input','cache-input','remote-repository'])$(id).value='';
- $('password-input').type='password';$('show-password').setAttribute('aria-pressed','false');setText('show-password','Show');
- $('drive-name').value='';$('drive-letter').value='';$('transport-mode').value='folder';$('private-git-fields').hidden=true;
- driveLetterEdited=false;activeDriveLetter='';operationNotifications.clear();clearMainError();
+ for(const dialog of document.querySelectorAll('mfe-dialog[open],md-dialog[open],dialog[open]')) {
+  if (!keepCreateDialog || dialog.id !== 'vault-dialog') dialog.close('cancel');
+ }
+ if (!keepCreateDialog) {
+  closeDrivePicker();$('vault-form').reset();
+  for(const id of ['password-input','confirm-password','key-path','storage-input','cache-input','remote-repository'])$(id).value='';
+  $('password-input').type='password';$('show-password').setAttribute('aria-pressed','false');setText('show-password','Show');
+  $('drive-name').value='';$('drive-letter').value='';$('transport-mode').value='folder';$('private-git-fields').hidden=true;
+  driveLetterEdited=false;activeDriveLetter='';
+ }
+ operationNotifications.clear();clearMainError();
  foundation?.closeContextMenu('vault-switch',{restoreFocus:false});
 }
 function acceptVaultState(next) {
  const changed=state && state.sessionId!==next.sessionId;
- if(changed)resetVaultPresentation();
+ if(changed)resetVaultPresentation(busy && dialogMode === 'create' && $('vault-dialog').open);
  state=next;render();
  if(changed)for(const kind of ['history','recycle'])if(view===kind||foundation?.dock?.shows(kind))void loadArchive(kind);
 }
@@ -763,7 +768,7 @@ function showCheapLfsDetail() {
  Promise.resolve(api.githubSignInStatus()).then(status => {
   const account = status?.account || status?.status?.account;
   if (account && !$('cheap-lfs-repository').value) $('cheap-lfs-repository').value = `${account}/`;
-  if (account) setText('cheap-lfs-status', 'Encrypted parts are uploaded to GitHub release files, up to 1.5 GB each, using the GitHub account signed in on this computer. Only ciphertext leaves the drive.'); else notSignedIn();
+  if (account) setText('cheap-lfs-status', 'The first backup creates a private GitHub repository if needed. Only ciphertext is uploaded, in files up to 1.5 GB each.'); else notSignedIn();
  }, notSignedIn);
 }
 /** After a drive is created, adds a real-time Cheap LFS mirror for it; the drive stays usable if this step fails. */
@@ -868,9 +873,14 @@ listen('vault-form','submit',async event => {
  if (isKey) options.keyFilePath = $('key-path').value; else options.password = $('password-input').value;
  if (dialogMode !== 'unlock') { try { options.partSizeBytes = parsePartSize($('create-split-value').value,$('create-split-unit').value); } catch(error) { return showError(error,true); } }
  if(dialogMode === 'upgrade') {const normalize=value=>value.replace(/[\\/]+$/,'').toLowerCase();const destinations=[options.storageDir,options.cacheDir].map(normalize);const originals=[state?.storageDir,state?.cacheDir].filter(Boolean).map(normalize);if(destinations[0]===destinations[1]||destinations.some(path=>originals.some(original=>path===original||path.startsWith(original+'\\')||path.startsWith(original+'/')||original.startsWith(path+'\\')||original.startsWith(path+'/'))))return showError(t('Choose separate destination folders outside the original vault.'),true);}
- const result = await run('Mounting drive…',() => api[dialogMode](options),dialogMode === 'upgrade' ? 'Upgraded copy created. Original vault preserved.' : dialogMode === 'create' ? 'Drive created.' : 'Drive unlocked.',true);
+ let backupConfigured = false;
+ const result = await run('Mounting drive…', async () => {
+  const mounted = await api[dialogMode](options);
+  if (cheapLfsRepository) backupConfigured = await addCheapLfsMirror(cheapLfsRepository);
+  return mounted;
+ },dialogMode === 'upgrade' ? 'Upgraded copy created. Original vault preserved.' : dialogMode === 'create' ? 'Drive created.' : 'Drive unlocked.',true);
  const unlocking=dialogMode === 'unlock';
- if (result?.ok && cheapLfsRepository) { const added = await addCheapLfsMirror(cheapLfsRepository); toast(added ? 'Cheap LFS backup is on for this drive.' : 'The drive was created, but Cheap LFS could not be set up. Sign in from Split storage and add it there.'); }
+ if (result?.ok && cheapLfsRepository) toast(backupConfigured ? 'Cheap LFS backup is queued for this drive.' : 'The drive was created, but Cheap LFS could not be set up. Sign in from Split storage and add it there.');
  if (result?.ok) { const created=dialogMode === 'create'; closeVaultDialog(); if(created)moments.create(); }
  if (unlocking) playUnlockOutcome(result, true);
 });

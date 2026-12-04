@@ -28,7 +28,7 @@ const LOCKED_ONLY = 'Lock the drive before moving encrypted parts. Moves run onl
  * contexts(sessionId) returns { storageDir, cacheDir, transport, locked, mountedDrive, busy } for a session,
  * or every session's context when called without an id.
  */
-export function createSplitStorageService({ contexts, nativeRequest, pickFolder, authorize, storageFactory = createRegistryStorage, registryDestination = null, now = Date.now, idleDelayMs = MIRROR_IDLE_MS, realtimeDelayMs = REALTIME_MS, githubCredential = async () => null, fetchImpl = globalThis.fetch }) {
+export function createSplitStorageService({ contexts, nativeRequest, pickFolder, authorize, storageFactory = createRegistryStorage, registryDestination = null, now = Date.now, idleDelayMs = MIRROR_IDLE_MS, realtimeDelayMs = REALTIME_MS, githubCredential = async () => null, provisionCheapLfsRepository, fetchImpl = globalThis.fetch }) {
   const jobs = new Map(), finished = new Map(), timers = new Map(), chosen = new Set();
   const mirroring = new Set();
   // In-memory progress of running Cheap LFS syncs, keyed by storage folder and location.
@@ -222,6 +222,7 @@ export function createSplitStorageService({ contexts, nativeRequest, pickFolder,
     for (const [part, holders] of Object.entries(next.parts)) { const kept = holders.filter(holder => next.locations.some(item => item.id === holder)); if (kept.length === 1 && kept[0] === MAIN) delete next.parts[part]; else next.parts[part] = kept; }
     await writePlacement(current.storageDir, next);
     await refreshRealtime(id); realtimeChecked.add(id);
+    if (realtimeSessions.has(id)) noteActivity(id);
     return buildStatus(id, current, next, computed);
   }
 
@@ -304,7 +305,15 @@ export function createSplitStorageService({ contexts, nativeRequest, pickFolder,
             if (state.fingerprint !== fingerprint) {
               const files = await storageFiles(current, placement);
               const readFile = item => item.part ? readPart(item.part) : fs.readFile(item.file);
-              const result = await syncCheapLfsMirror({ client: cheapClient(current, location), files, readFile, signal,
+              const client = cheapClient(current, location);
+              if (provisionCheapLfsRepository) {
+                try { await client.refresh(signal); }
+                catch (error) {
+                  if (error.status !== 404) throw error;
+                  await provisionCheapLfsRepository(location.repository, signal);
+                }
+              }
+              const result = await syncCheapLfsMirror({ client, files, readFile, signal,
                 onProgress: progress => { liveProgress.set(`${key}:${location.id}`, { ...progress, at: now() }); } });
               liveProgress.delete(`${key}:${location.id}`);
               Object.assign(state, { fingerprint, uploadedFiles: result.uploadedFiles, uploadedBytes: result.uploadedBytes, behindParts: 0, behindBytes: 0, offline: false });

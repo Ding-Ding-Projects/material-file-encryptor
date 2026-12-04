@@ -21,7 +21,7 @@ test('the create dialog has the Cheap LFS fields, validates the repository, and 
 test('every new string has a Cantonese pair', () => {
   const i18n = read('src/renderer/i18n.js'), shell = read('src/renderer/features/shell/copy.js');
   for (const text of ['New drive with Cheap LFS', 'Encrypted folder here, backed up to GitHub releases.']) assert.ok(shell.includes(`'${text}'`), text);
-  for (const text of ['Back up with Cheap LFS (GitHub releases)', 'GitHub repository (owner/name)', 'Cheap LFS backup is on for this drive.', 'New drive with Cheap LFS']) assert.ok(i18n.includes(`"${text}":`), text);
+  for (const text of ['Back up with Cheap LFS (GitHub releases)', 'GitHub repository (owner/name)', 'Cheap LFS backup is queued for this drive.', 'New drive with Cheap LFS']) assert.ok(i18n.includes(`"${text}":`), text);
 });
 
 // In a run where the sign-in check fails (verification runs refuse it) the step kept its starting text, which says
@@ -31,7 +31,7 @@ test('the backup step never claims a signed-in account unless the sign-in check 
   const body = app.slice(app.indexOf('function showCheapLfsDetail()'), app.indexOf('async function addCheapLfsMirror('));
   assert.match(body, /if \(!api\?\.githubSignInStatus\) return notSignedIn\(\);/);
   assert.match(body, /\}, notSignedIn\);/, 'a failed check says not signed in');
-  assert.match(body, /if \(account\) setText\('cheap-lfs-status', 'Encrypted parts are uploaded[^']*'\); else notSignedIn\(\);/);
+  assert.match(body, /if \(account\) setText\('cheap-lfs-status', 'The first backup creates a private GitHub repository[^']*'\); else notSignedIn\(\);/);
 });
 
 // With no GitHub sign-in the packaged app still saved the mirror, said "Cheap LFS backup is on" and then raised a
@@ -42,7 +42,7 @@ test('without a GitHub sign-in the mirror is not saved and the notice says Cheap
   const check = body.indexOf("if (!(signIn?.account || signIn?.status?.account)) return false;");
   assert.ok(check > 0, 'the sign-in check returns false without an account');
   assert.ok(check < body.indexOf('api.saveSplitStorage('), 'the check runs before anything is saved');
-  assert.match(app, /toast\(added \? 'Cheap LFS backup is on for this drive\.' : 'The drive was created, but Cheap LFS could not be set up\./);
+  assert.match(app, /toast\(backupConfigured \? 'Cheap LFS backup is queued for this drive\.' : 'The drive was created, but Cheap LFS could not be set up\./);
 });
 
 // The packaged wizard drew the repository field at its narrow default width, so "example-owner/example-vault" was

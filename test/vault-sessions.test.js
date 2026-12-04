@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { VaultSessions } from '../src/main/vault-sessions.js';
 import { validateRequest } from '../src/main/validation.js';
 const locked = () => ({ locked: true, mounted: false, operations: [], availableDriveLetters: ['N:'] });
@@ -183,4 +186,36 @@ test('pending recovery descriptors count toward the secondary session limit', as
   await assert.rejects(sessions.add({}), /awaiting recovery/);
   assert.deepEqual(calls, []);
   assert.equal(sessions.savedSessions().length, 23);
+});
+
+test('create requests from an open drive allocate one separate session and keep native routing on retry', async () => {
+  const { sessions, calls } = fixture();
+  const original = { ...locked(), locked: false, mounted: true, storageDir: location('original') };
+  sessions.accept('main', original);
+  const source = await fs.readFile(new URL('../src/main/main.js', import.meta.url), 'utf8');
+  const route = source.slice(source.indexOf('async function request('), source.indexOf('async function dispatchRequest('));
+  let rejectCreate = true;
+  const request = vm.runInNewContext(`let state = original, preferences = vaultSessions.selected.preferences; ${route}\nrequest`, {
+    original, vaultSessions: sessions, path: path.win32, validateRequest,
+    splitStorage: { pending: false }, registrySync: { pending: false },
+    helper: {}, quitPending: false, shuttingDown: false, updateInstallLease: false, operation: null,
+    browserHandoff: null, features: null, localAdapter: null, pairingCodes: new Set(),
+    selectedImports: new Set(), selectedExports: new Set(), selectedExportFolders: new Set(),
+    savePreferences: async () => {}, publish: () => {},
+    snapshot: () => ({ sessionId: sessions.selectedId }),
+    dispatchRequest: async (_method, params) => {
+      await sessions.request('create', params);
+      if (rejectCreate) throw Error('Drive letter in use');
+    },
+  });
+  const params = { storageDir: location('new'), cacheDir: location('cache'), driveLetter: 'N:', password: 'test password', partSizeBytes: 1024 };
+  await assert.rejects(request('createVault', params, {}, 'stale'), /selected vault changed/);
+  assert.deepEqual(calls, []);
+  await assert.rejects(request('createVault', params, {}, 'main'), /Drive letter in use/);
+  rejectCreate = false;
+  await request('createVault', { ...params, driveLetter: 'P:' }, {}, 'second');
+  assert.deepEqual(calls.map(({ method, params }) => [method, params?.sessionId]), [
+    ['createSession', undefined], ['create', 'second'], ['create', 'second'],
+  ]);
+  assert.equal(sessions.rows.get('main').state, original);
 });

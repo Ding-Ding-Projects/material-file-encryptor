@@ -8,6 +8,7 @@ import { ASSETS_PER_RELEASE, CHEAP_LFS_MAX_FILE_BYTES, assetNameFor, createCheap
 import { normalizeSplitConfig } from '../src/main/split-storage/config.js';
 import { planPlacement } from '../src/main/split-storage/planner.js';
 import { createSplitStorageService } from '../src/main/split-storage/service.js';
+import { createCheapLfsRepositoryProvisioner } from '../src/main/split-storage/cheap-lfs-repository.js';
 import { buildConfig, draftProblem, normalizeSplitStatus } from '../src/renderer/features/split-storage/model.js';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -181,7 +182,7 @@ test('a real-time mirror uploads parts first and swaps vault.json in last, then 
   void client;
 });
 
-test('drive activity syncs a real-time Cheap LFS mirror within seconds, and a failure keeps the mirror marked behind', async t => {
+test('saving a real-time mirror provisions a missing destination before upload and retries later outages', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'split-cheaplfs-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const VAULT = 'd'.repeat(32), storageDir = path.join(root, 'source'), cacheDir = path.join(root, 'cache');
@@ -191,14 +192,21 @@ test('drive activity syncs a real-time Cheap LFS mirror within seconds, and a fa
   const part = randomBytes(16).toString('hex');
   await fs.writeFile(path.join(storageDir, 'parts', `${part}.mfe`), randomBytes(500));
   const hub = fakeGitHub();
+  let provisioned = 0;
   const context = { storageDir, cacheDir, transport: 'folder', locked: false, mountedDrive: null, busy: false };
   const service = createSplitStorageService({ contexts: id => id === undefined ? [context] : context, nativeRequest: async method => { if (method === 'splitStorageInventory') return { parts: [[part, 500, null]] }; throw Error(method); },
-    pickFolder: async () => null, githubCredential: credential, fetchImpl: hub.fetchImpl, realtimeDelayMs: 20, idleDelayMs: 60000 });
+    pickFolder: async () => null, githubCredential: credential, realtimeDelayMs: 20, idleDelayMs: 60000,
+    provisionCheapLfsRepository: async repository => {
+      assert.equal(repository, 'Owner/vault-parts');
+      assert.deepEqual(hub.names(), []);
+      provisioned++;
+    },
+    fetchImpl: (url, options) => provisioned ? hub.fetchImpl(url, options) : new Response(null, { status: 404 }),
+  });
   t.after(() => service.close());
   await service.save('main', { locations: [{ kind: 'main', weight: 1 }, { id: 'lfs', kind: 'cheaplfs', role: 'mirror', repository: 'Owner/vault-parts', label: 'GitHub copy' }] });
   let row = (await service.status('main')).locations.find(item => item.id === 'lfs');
   assert.equal(row.upToDate, false); assert.equal(row.realtime, true); assert.equal(row.maxFileBytes, 1_500_000_000);
-  service.noteActivity('main');
   for (let i = 0; i < 100 && !hub.names().includes('vault.json'); i++) await new Promise(resolve => setTimeout(resolve, 20));
   assert.ok(hub.names().includes(`${part}.mfe`) && hub.names().includes('vault.json'), 'synced well before the two-minute idle delay');
   for (let i = 0; i < 50 && !(await service.status('main')).locations.find(item => item.id === 'lfs').upToDate; i++) await new Promise(resolve => setTimeout(resolve, 20));
@@ -217,4 +225,36 @@ test('drive activity syncs a real-time Cheap LFS mirror within seconds, and a fa
   assert.equal(row.upToDate, true); assert.ok(hub.names().includes(`${second}.mfe`));
   const verified = await service.verifyMirror('main', 'lfs');
   assert.equal(verified.verified, true, JSON.stringify(verified));
+  assert.equal(provisioned, 1, 'an existing destination or an outage does not trigger another creation');
+});
+
+test('provisioning initializes only the requested private repository and verifies permissions and visibility', async () => {
+  for (const [repository, endpoint] of [['Alice/encrypted', 'user/repos'], ['Team/encrypted', 'orgs/Team/repos']]) {
+    const calls = [];
+    let writable = true;
+    let privateRepository = true;
+    const provision = createCheapLfsRepositoryProvisioner({
+      resolveTool: async tool => tool, env: { GH_TOKEN: 'fixture', GH_DEBUG: 'api' },
+      execute: async (_tool, args, options) => {
+        assert.equal(options.env.GH_TOKEN, undefined);
+        assert.equal(options.env.GH_DEBUG, undefined);
+        assert.deepEqual(args.slice(0, 3), ['api', '--hostname', 'github.com']);
+        calls.push(args.slice(3));
+        if (args[3] === 'user') return { code: 0, output: 'alice\n' };
+        if (args[3] === endpoint) return { code: 1, output: '' }; // A concurrent attempt may already have created it.
+        return { code: 0, output: JSON.stringify([repository, privateRepository, writable, 'main']) };
+      },
+    });
+    await provision(repository);
+    assert.deepEqual(calls, [
+      ['user', '--jq', '.login'],
+      [endpoint, '--method', 'POST', '--raw-field', 'name=encrypted', '--field', 'private=true', '--field', 'auto_init=true', '--silent'],
+      [`repos/${repository}`, '--jq', '[.full_name, .private, .permissions.push, .default_branch]'],
+    ]);
+    privateRepository = false;
+    await assert.rejects(provision(repository), /Could not verify a private backup repository/);
+    privateRepository = true;
+    writable = false;
+    await assert.rejects(provision(repository), /Could not verify a private backup repository/);
+  }
 });
