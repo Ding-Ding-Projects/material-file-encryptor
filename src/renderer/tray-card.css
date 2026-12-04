@@ -13,6 +13,8 @@ html,body.tray-card-body{margin:0;height:100%;overflow:hidden;background:var(--m
 .tray-head p{margin:0;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--md-sys-color-on-surface-variant,#c2c9bd)}
 .tray-head p::before{content:'';width:8px;height:8px;border-radius:4px;background:var(--md-sys-color-outline,#8c9388);transition:background-color var(--motion-medium,400ms)}
 .tray-card[data-unlocked=true] .tray-head p::before{background:var(--md-sys-color-primary,#a6d0a3)}
+.tray-card>mfe-search{display:block;margin:0 4px}
+.tray-toggle[hidden],.tray-action[hidden]{display:none}
 .tray-progress:empty{display:none}.tray-progress{display:grid;gap:8px;padding:4px 8px}
 .tray-progress-row{display:grid;gap:4px;font-size:12px;color:var(--md-sys-color-on-surface-variant,#c2c9bd)}
 .tray-bar{position:relative;height:6px;border-radius:3px;background:var(--md-sys-color-surface-container-highest,#323631);overflow:hidden}
