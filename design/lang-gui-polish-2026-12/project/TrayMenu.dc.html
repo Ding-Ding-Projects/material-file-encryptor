@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Tray menu card</title>
+<title>Tray menu</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -13,7 +13,7 @@
 body{margin:0}
 .msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
 .msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
-button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
 .b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
 .b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
 :focus-visible{outline:3px solid var(--sec);outline-offset:2px}
@@ -22,55 +22,67 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 .sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
 .seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
 @keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes rise{from{opacity:0;transform:translateY(56px) scale(.92)}}@keyframes ring{from{stroke-dashoffset:63}}@keyframes pulse{50%{opacity:.35}}
-.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}.mi:disabled{opacity:.38;cursor:default}.mi:disabled::after{display:none}
-.tg{transition:border-radius .35s cubic-bezier(.34,1.56,.64,1),background-color .25s,color .25s}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.12)}}@keyframes grow{from{transform:scaleY(0)}}@keyframes draw{from{stroke-dashoffset:600}}
+.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}
+.fb,.tb,.ob,.xb{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.fb{border:0;background:var(--p);color:var(--onp)}.tb{border:0;background:var(--secc);color:var(--onsecc)}.ob{border:1px solid var(--ol);background:none;color:var(--p)}.xb{border:0;background:none;color:var(--p);padding:0 12px}.fb:hover{box-shadow:0 1px 3px var(--shc)}.fb:disabled,.tb:disabled,.ob:disabled{opacity:.38;cursor:default}
+.h1{margin:0;font-size:24px;font-weight:500;line-height:32px;font-variation-settings:'wdth' 110}.h2{margin:0;font-size:16px;font-weight:600;line-height:22px}.sub{margin:2px 0 0;color:var(--onv);font-size:13px}.lab{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.02em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.kb{font:inherit;font-size:12px;color:var(--onv);padding:0 6px;white-space:nowrap;letter-spacing:.02em}.ii{width:32px;height:32px;border:0;border-radius:16px;background:none;display:inline-grid;place-items:center;color:var(--onv);flex:none}.ii .msr{font-size:18px}.seg.sm{min-height:36px}.seg.sm button{padding:0 8px;font-size:12px}input[type=range]{height:32px;margin:0;cursor:pointer}.mcard>*{flex-shrink:0}.mcard{box-sizing:border-box;padding:8px;border-radius:16px;background:var(--sc);box-shadow:0 10px 32px var(--shc),0 2px 6px var(--shc);display:flex;flex-direction:column;gap:2px;transform-origin:0 0;animation:menu 220ms cubic-bezier(.05,.7,.1,1) both}.swc{width:28px;height:28px;border-radius:14px;border:2px solid transparent;display:grid;place-items:center;color:#fff;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}.swc[aria-checked=true]{border-color:var(--on);transform:scale(1.12)}
+@keyframes rise{from{opacity:0;transform:translateY(56px) scale(.92)}}.tg{transition:border-radius .35s cubic-bezier(.34,1.56,.64,1),background-color .25s,color .25s}
+
 [data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
 [data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div data-motion="{{motion}}" style="{{vars}};width:520px;height:640px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
-<span aria-hidden="true" style="position:absolute;left:-80px;top:-60px;width:320px;height:320px;border-radius:50%;background:var(--scl)"></span>
+<div data-motion="{{motion}}" style="{{vars}};width:520px;height:820px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px;transition:background-color .4s,color .4s"><span aria-hidden="true" style="position:absolute;left:-80px;top:-60px;width:320px;height:320px;border-radius:50%;background:var(--scl)"></span>
 <button class="b" onClick="{{replay}}" style="position:absolute;left:16px;top:16px;height:40px;padding:0 16px 0 12px;border:1px solid var(--ol);border-radius:20px;background:var(--bg);display:flex;align-items:center;gap:8px;font-weight:500;color:var(--p);z-index:4"><span class="msr">replay</span>Replay</button>
-<sc-if value="{{open}}" hint-placeholder-val="{{true}}">
-<section aria-label="Material File Encryptor tray" style="position:absolute;right:12px;bottom:60px;width:368px;box-sizing:border-box;padding:12px;border-radius:28px;background:var(--sc);box-shadow:0 16px 48px var(--shc),0 2px 8px var(--shc);transform-origin:90% 100%;animation:rise 560ms cubic-bezier(.34,1.56,.64,1) both;display:flex;flex-direction:column;gap:{{gap}}">
-<div style="display:flex;align-items:center;gap:14px;padding:8px 8px 4px;animation:up 360ms 120ms cubic-bezier(.05,.7,.1,1) both">
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}"><sc-if value="{{shown}}" hint-placeholder-val="{{true}}">
+<section role="menu" aria-label="Material File Encryptor tray" style="position:absolute;right:12px;bottom:60px;width:392px;box-sizing:border-box;padding:12px;border-radius:28px;background:var(--sc);box-shadow:0 16px 48px var(--shc),0 2px 8px var(--shc);transform-origin:90% 100%;animation:rise 560ms cubic-bezier(.34,1.56,.64,1) both;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;align-items:center;gap:14px;padding:6px 8px 6px;animation:up 360ms 120ms cubic-bezier(.05,.7,.1,1) both">
 <span style="width:48px;height:48px;border-radius:16px;display:grid;place-items:center;transition:background-color .4s;background:{{badgeBg}};color:{{badgeFg}}"><span class="msr f" style="font-size:26px">shield_lock</span></span>
 <span style="flex:1"><span style="display:block;font-weight:600;font-size:16px">Material File Encryptor</span><span role="status" style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--onv)"><span style="width:8px;height:8px;border-radius:4px;background:{{dot}};transition:background-color .4s"></span>{{status}}</span></span>
+</div><div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;margin:0 2px 4px;border-radius:22px;background:var(--sch);animation:fade 200ms 70ms both">
+<span class="msr" style="color:var(--onv)">search</span><label class="sr" for="q_mt">Filter tray actions</label>
+<input id="q_mt" placeholder="Filter tray actions" value="{{mt.q}}" onInput="{{mt.setQ}}" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px">
+<button class="b" aria-label="Build a pattern for this filter" aria-expanded="{{mt.rx}}" onClick="{{mt.togRx}}" style="width:36px;height:36px;border:0;border-radius:18px;display:grid;place-items:center;background:{{mt.rxBg}};color:{{mt.rxFg}}"><span class="msr">regular_expression</span></button></div>
+<sc-if value="{{mt.rx}}" hint-placeholder-val="{{false}}"><div role="group" aria-label="Pattern builder" style="position:relative;margin:4px 2px 6px;padding:10px;border-radius:14px;background:var(--schh);animation:up 220ms cubic-bezier(.05,.7,.1,1) both">
+<span aria-hidden="true" style="position:absolute;right:16px;top:-6px;width:12px;height:12px;background:var(--schh);transform:rotate(45deg)"></span>
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--onv);margin-bottom:8px"><span style="flex:1">Pattern builder</span><code style="color:var(--p);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">/{{mt.q}}/i</code></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{mt.tokens}}" as="tk" hint-placeholder-count="5"><button class="b" onClick="{{tk.add}}" style="height:30px;padding:0 9px;border:1px solid var(--ov);border-radius:8px;background:none;font-size:12px;font-weight:500"><code style="color:var(--p)">{{tk.c}}</code> {{tk.l}}</button></sc-for></div>
+<p style="margin:8px 0 0;font-size:12px;color:{{mt.rxNoteFg}}">{{mt.rxNote}}</p></div></sc-if>
+<p role="status" class="sr">{{mt.count}}</p>
+<div role="group" aria-label="Quick settings" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 0 4px">
+<sc-for list="{{toggles}}" as="q" hint-placeholder-count="3"><div style="position:relative;{{q.wrap}}"><button class="b tg" role="switch" aria-checked="{{q.on}}" onClick="{{q.pick}}" style="{{q.st}}"><span class="{{q.cls}}" style="font-size:22px">{{q.i}}</span><span style="font-size:12px;font-weight:500;line-height:15px">{{q.l}}</span><span style="font-size:11px;opacity:.8">{{q.k}}</span></button><button class="b ii" aria-label="{{q.infoLabel}}" aria-expanded="{{q.io}}" onClick="{{q.togInfo}}" style="position:absolute;right:2px;top:2px;width:28px;height:28px"><span class="{{q.icls}}" style="font-size:16px">info</span></button></div></sc-for>
 </div>
-<div role="group" aria-label="Quick settings" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 0">
-<sc-for list="{{toggles}}" as="q" hint-placeholder-count="3"><button class="b tg" aria-pressed="{{q.on}}" onClick="{{q.pick}}" style="{{q.st}}"><span class="{{q.cls}}" style="font-size:22px">{{q.i}}</span><span style="font-size:12px;font-weight:500;line-height:15px">{{q.l}}</span></button></sc-for>
-</div>
-<div style="display:flex;flex-direction:column;gap:2px">
-<button class="b mi" style="{{rs.a}}"><span class="msr" style="color:var(--onv)">open_in_new</span><span style="flex:1">Open Material File Encryptor</span></button>
-<button class="b mi" disabled="{{locked}}" style="{{rs.b}}"><span class="msr" style="color:var(--onv)">folder_open</span><span style="flex:1">Open drive in Explorer</span><span style="font-size:12px;color:var(--onv);padding-right:8px">E:</span></button>
-<button class="b mi" onClick="{{toggleLock}}" style="{{rs.c}}"><span class="msr" style="color:var(--onv)">{{lockIcon}}</span><span style="flex:1">{{lockLabel}}</span><span style="font-size:12px;color:var(--onv);padding-right:8px">Ctrl+L</span></button>
-<button class="b mi" onClick="{{backup}}" disabled="{{busy}}" style="{{rs.d}}">
-<span style="width:24px;height:24px;position:relative;display:grid;place-items:center">
-<sc-if value="{{idle}}" hint-placeholder-val="{{true}}"><span class="msr" style="color:var(--onv)">cloud_upload</span></sc-if>
-<sc-if value="{{busy}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(-90deg)"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--p)" stroke-width="3" stroke-linecap="round" stroke-dasharray="63" style="animation:ring 1400ms cubic-bezier(.2,0,0,1) both"></circle></svg></sc-if>
-<sc-if value="{{backed}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--p);animation:ck 320ms cubic-bezier(.34,1.56,.64,1) both">check_circle</span></sc-if>
-</span>
-<span style="flex:1">{{backupLabel}}</span><span style="font-size:12px;color:var(--onv);padding-right:8px">{{backupNote}}</span></button>
-</div>
-<hr style="border:0;border-top:1px solid var(--ov);margin:2px 8px;width:auto">
-<button class="b mi" style="{{rs.e}}"><span class="msr" style="color:var(--onv)">power_settings_new</span><span style="flex:1">Quit</span></button>
-</section>
-</sc-if>
+<sc-if value="{{tileInfo}}" hint-placeholder-val="{{false}}"><p role="note" style="margin:0 4px 4px;padding:8px 12px;border-radius:12px;background:var(--sch);font-size:12px;line-height:17px;color:var(--onv);animation:up 200ms both">{{tileInfo}}</p></sc-if>
+<sc-for list="{{mt.rows}}" as="r" hint-placeholder-count="5">
+<sc-if value="{{r.isSep}}" hint-placeholder-val="{{false}}"><hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto"></sc-if>
+<sc-if value="{{r.isCmd}}" hint-placeholder-val="{{true}}"><button class="b mi" role="{{r.role}}" aria-checked="{{r.chk}}" aria-haspopup="{{r.pop}}" aria-expanded="{{r.subOn}}" onClick="{{r.act}}" style="{{r.st}}"><span class="msr" style="color:{{r.ic}}">{{r.i}}</span><span style="flex:1;color:{{r.fg}}">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--onv);transition:transform .25s cubic-bezier(.2,0,0,1);{{r.chev}}">keyboard_arrow_down</span></sc-if></button></sc-if>
+<sc-if value="{{r.isCtl}}" hint-placeholder-val="{{false}}"><div role="none" style="{{r.st}}"><span class="msr" style="color:var(--onv)">{{r.i}}</span><span style="flex:1">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd>
+<sc-if value="{{r.hasInfo}}" hint-placeholder-val="{{true}}"><button class="b ii" aria-label="{{r.infoLabel}}" aria-expanded="{{r.infoOn}}" onClick="{{r.togInfo}}"><span class="{{r.infoCls}}">info</span></button></sc-if>
+<sc-if value="{{r.isSw}}" hint-placeholder-val="{{true}}"><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.l}}" onClick="{{r.tog}}"><span class="tr"><span class="th"></span></span></button></sc-if>
+<sc-if value="{{r.isSeg}}" hint-placeholder-val="{{false}}"><div class="seg sm" role="radiogroup" aria-label="{{r.l}}" style="{{r.segSt}}"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" aria-pressed="{{o.on}}" onClick="{{o.pick}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:16px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{o.label}}</button></sc-for></div></sc-if>
+<sc-if value="{{r.isRng}}" hint-placeholder-val="{{false}}"><span style="flex:0 0 calc(100% - 44px);display:flex;gap:10px;align-items:center;margin:0 4px 4px 32px"><input type="range" aria-label="{{r.l}}" min="{{r.min}}" max="{{r.max}}" step="{{r.step}}" value="{{r.val}}" onInput="{{r.setV}}" style="flex:1"><span style="min-width:46px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:var(--p)">{{r.show}}</span></span></sc-if>
+<sc-if value="{{r.isCol}}" hint-placeholder-val="{{false}}"><span role="radiogroup" aria-label="{{r.l}}" style="flex:0 0 calc(100% - 44px);display:flex;gap:8px;margin:0 4px 8px 32px"><sc-for list="{{r.cols}}" as="c" hint-placeholder-count="4"><button class="b swc" role="radio" aria-checked="{{c.on}}" aria-label="{{c.n}}" onClick="{{c.pick}}" style="background:{{c.hex}}"><sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:16px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if></button></sc-for></span></sc-if>
+<sc-if value="{{r.infoOn}}" hint-placeholder-val="{{false}}"><p role="note" style="flex:0 0 calc(100% - 44px);margin:2px 4px 8px 32px;padding:8px 12px;border-radius:12px;background:var(--sch);font-size:12px;line-height:17px;color:var(--onv);animation:up 200ms cubic-bezier(.05,.7,.1,1) both">{{r.info}}</p></sc-if>
+</div></sc-if>
+</sc-for>
+<sc-if value="{{mt.none}}" hint-placeholder-val="{{false}}"><p role="status" style="margin:0;padding:12px;color:var(--onv)">Nothing here matches that filter. Esc clears it.</p></sc-if>
+<div style="display:flex;align-items:center;gap:10px;padding:2px 12px 0;font-size:12px;color:var(--onv)"><span class="msr" style="font-size:18px">{{bkIcon}}</span><span style="flex:1">{{backupNote}}</span></div>
+</section></sc-if></sc-if>
 <div aria-label="Taskbar" style="position:absolute;left:0;right:0;bottom:0;height:48px;display:flex;align-items:center;justify-content:flex-end;gap:2px;padding:0 8px;background:var(--scl);border-top:1px solid var(--ov)">
-<span class="msr" aria-hidden="true" style="width:32px;text-align:center;color:var(--onv)">expand_less</span>
+<span class="msr" aria-hidden="true" style="width:32px;text-align:center;color:var(--onv)">keyboard_arrow_up</span>
 <button class="b" aria-label="Material File Encryptor" aria-pressed="{{open}}" onClick="{{toggleOpen}}" style="width:40px;height:40px;border:0;border-radius:8px;display:grid;place-items:center;background:{{trayBg}};color:var(--p)"><span class="msr f">shield_lock</span></button>
 <span class="msr" aria-hidden="true" style="width:32px;text-align:center;color:var(--onv)">wifi</span>
 <span class="msr" aria-hidden="true" style="width:32px;text-align:center;color:var(--onv)">volume_up</span>
 <span style="display:flex;flex-direction:column;align-items:flex-end;font-size:12px;line-height:16px;padding:0 8px">17:10<span>04/12/2026</span></span>
-</div>
-</div>
+</div></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"$preview":{"width":520,"height":640}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"$preview":{"width":520,"height":820}}'>
 class Component extends DCLogic {
-constructor(p){super(p);this.state={open:true,locked:false,bk:'idle',q:{start:true,sound:true,help:false}};}
-componentWillUnmount(){clearTimeout(this.tm);clearTimeout(this.tb);}
+constructor(p){super(p);this.state={shown:true,open:true,locked:false,bk:'idle',q:{start:true,sound:true,help:false},v:{vol:60},mq:{}};}
+componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
 th(o={}){
 const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
 const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
@@ -79,20 +91,52 @@ const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',
 return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
 }
 seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(){const p=this.props.stage??"";return (this.state.ov&&this.state.ovFrom===p)?this.state.ov:p;}
+go(v){this.setState({ov:v,ovFrom:this.props.stage??""});}
+rp(){clearTimeout(this.tm);this.setState({shown:false});this.tm=setTimeout(()=>this.setState({shown:true}),80);}
+mn(id,defs,b=90){const s=this.state,c=this.th().compact,rh=c?40:44,q=(s.mq||{})[id]||'',rx=!!(s.mrx||{})[id],v=s.v||{};
+let re=null,bad=false;if(q){try{re=new RegExp(q,'i');}catch(e){re=null;bad=true;}}
+const hit=l=>!q||(re?re.test(l):l.toLowerCase().includes(q.toLowerCase()));
+const flat=[];let total=0;
+defs.forEach(r=>{if(r.t==='sep'){if(!q)flat.push(r);return;}total++;
+if(r.t==='sub'){const kids=(r.kids||[]).filter(k=>hit(k.l));const open=!!(s.sub||{})[id+r.l];if(hit(r.l)||kids.length){flat.push(r);if(open||q)(q&&!hit(r.l)?kids:r.kids).forEach(k=>flat.push({...k,kid:1}));}total+=(r.kids||[]).length;return;}
+if(hit(r.l))flat.push(r);});
+let n=0;const out=flat.map((r,i)=>{const key=r.k,val=v[key],ik=id+r.l,io=s.inf===ik,ctl=['sw','seg','rng','col'].includes(r.t);if(r.t!=='sep')n++;
+const open=!!(s.sub||{})[id+r.l];
+const rad=r.t==='rad',ron=rad&&(val??r.def)===r.val;
+return {isSep:r.t==='sep',isCmd:r.t==='cmd'||r.t==='sub'||rad,role:rad?'menuitemradio':'menuitem',chk:String(ron),isCtl:ctl,isSw:r.t==='sw',isSeg:r.t==='seg',isRng:r.t==='rng',isCol:r.t==='col',
+i:rad?'check':(r.i||''),l:r.l||'',sc:r.sc||'',hasSub:r.t==='sub',pop:r.t==='sub'?'menu':'false',subOn:open,chev:open?'transform:rotate(180deg)':'',
+st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 '+(r.kid?40:12)+'px;border:0;border-radius:12px;background:'+(open?'var(--secc)':'none')+';color:'+(open?'var(--onsecc)':'inherit')+';text-align:left;font-size:14px;flex-wrap:wrap;animation:row 240ms '+(b+i*26)+'ms cubic-bezier(.05,.7,.1,1) both',
+fg:r.danger?'var(--err)':'inherit',ic:rad?(ron?'var(--p)':'transparent'):r.danger?'var(--err)':'var(--onv)',
+act:rad?()=>this.setState({v:{...v,[key]:r.val}}):r.t==='sub'?()=>this.setState({sub:{...(s.sub||{}),[id+r.l]:!open}}):(r.go||(()=>{})),
+on:!!val,tog:()=>this.setState({v:{...v,[key]:!val}}),
+opts:r.o?this.seg(r.o,val??r.def??r.o[0],x=>this.setState({v:{...v,[key]:x}})):[],
+segSt:r.inl?'flex:0 0 auto;margin:0 4px 0 0':'flex:0 0 calc(100% - 44px);margin:0 4px 6px 32px',cols:(r.cols||[]).map(([nm,hex])=>({n:nm,hex,on:(val??r.cols[0][0])===nm,pick:()=>this.setState({v:{...v,[key]:nm}})})),
+min:r.min??0,max:r.max??100,step:r.step??1,val:val??r.min??0,show:(val??r.min??0)+(r.u||''),setV:e=>this.setState({v:{...v,[key]:+e.target.value}}),
+hasInfo:!!r.info,infoOn:io,info:r.info||'',infoLabel:'About '+(r.l||''),infoCls:io?'msr f':'msr',togInfo:()=>this.setState({inf:io?null:ik})};});
+return {q,rx,rows:out,none:!!q&&!n,count:n+' of '+total+' items shown',
+rxBg:rx?'var(--secc)':'transparent',rxFg:rx?'var(--onsecc)':'var(--onv)',
+rxNote:bad?'That pattern is not complete yet, so plain text matching is used.':(q?n+' of '+total+' match':'Pick a piece to add it to the filter.'),rxNoteFg:bad?'var(--err)':'var(--onv)',
+setQ:e=>this.setState({mq:{...(s.mq||{}),[id]:e.target.value}}),togRx:()=>this.setState({mrx:{...(s.mrx||{}),[id]:!rx}}),
+tokens:[['^','starts with'],['.*','anything'],['\\d','a digit'],['(a|b)','either'],['$','ends here']].map(([cc,l])=>({c:cc,l,add:()=>this.setState({mq:{...(s.mq||{}),[id]:q+(cc==='(a|b)'?'(|)':cc)}})}))};}
+componentWillUnmount(){clearTimeout(this.tm);clearTimeout(this.tb);}
+
 renderVals(){
-const t=this.th(),s=this.state,rh=t.compact?40:48;
-const st=(i)=>'display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 8px 0 14px;border:0;border-radius:16px;background:none;text-align:left;font-size:14px;animation:row 260ms '+(200+i*40)+'ms cubic-bezier(.05,.7,.1,1) both';
-const Q=[['start','power_settings_new','Start with Windows'],['sound','volume_up','Sound effects'],['help','help','Help mode']];
-return {...t,open:s.open,locked:s.locked,gap:t.compact?'4px':'8px',
+const t=this.th(),s=this.state,c=t.compact,st=this.stg(),dl=(i,b=80,g=40)=>'animation:row 320ms '+(b+i*g)+'ms cubic-bezier(.05,.7,.1,1) both';
+const v=s.v||{};const mtq=(s.mq||{}).tray||'';let tre=null;try{tre=mtq?new RegExp(mtq,'i'):null;}catch(e){}
+const thit=l=>!mtq||(tre?tre.test(l):l.toLowerCase().includes(mtq.toLowerCase()));
+const Q=[['start','power_settings_new','Start with Windows','Ctrl+Alt+W','Opens the app in the tray when you sign in to Windows. Drives stay locked until you unlock them.'],['sound','volume_up','Sound effects','Ctrl+Alt+S','Plays short sounds for lock, unlock and backup. Quiet hours still apply.'],['help','help','Help mode','F1','Point at anything to see what it does.']];
+const bk=s.bk;
+const mt=this.mn('tray',[{t:'rng',i:'volume_down',l:'Sound volume',k:'vol',min:0,max:100,step:5,u:'%',info:'Volume for the app’s own sounds only.'},{t:'sep'},{t:'cmd',i:'open_in_new',l:'Open Material File Encryptor',sc:'Ctrl+Shift+M'},{t:'cmd',i:'folder_open',l:'Open drive in Explorer',sc:'Ctrl+Alt+E'},{t:'cmd',i:s.locked?'lock_open':'lock',l:s.locked?'Unlock drive…':'Lock drive',sc:'Ctrl+L',go:()=>this.setState({locked:!s.locked})},
+{t:'cmd',i:'cloud_upload',l:bk==='busy'?'Backing up…':bk==='done'?'Back up again':'Back up now',sc:'Ctrl+B',go:()=>{clearTimeout(this.tb);this.setState({bk:'busy'});this.tb=setTimeout(()=>this.setState({bk:'done'}),t.motion==='off'?0:1400);}},
+{t:'sep'},{t:'sub',i:'tune',l:'Customize',kids:[{t:'cmd',i:'palette',l:'Edit appearance…',sc:'Ctrl+Alt+A'},{t:'cmd',i:'lock',l:'Lock this element…',sc:'Ctrl+Alt+L'}]},{t:'sep'},{t:'cmd',i:'power_settings_new',l:'Quit',sc:'Ctrl+Q'}],160);
+const tileInfo=(Q.find(q=>s.inf==='tile'+q[0])||[])[4]||'';
+return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),open:s.open,locked:s.locked,mt,tileInfo,
 badgeBg:s.locked?'var(--schh)':'var(--p)',badgeFg:s.locked?'var(--onv)':'var(--onp)',dot:s.locked?'var(--ol)':'var(--p)',status:s.locked?'Locked · nothing mounted':'Unlocked · E:',
-toggles:Q.map(([k,i,l],n)=>{const on=s.q[k];return {i:k==='sound'&&!on?'volume_off':i,l,on,cls:on?'msr f':'msr',pick:()=>this.setState({q:{...s.q,[k]:!on}}),
-st:'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:'+(t.compact?64:76)+'px;padding:8px 4px;border:0;text-align:center;animation:pop 360ms '+(160+n*50)+'ms cubic-bezier(.34,1.56,.64,1) both;'+(on?'border-radius:16px;background:var(--pc);color:var(--onpc)':'border-radius:28px;background:var(--sch);color:var(--onv)')};}),
-rs:{a:st(0),b:st(1),c:st(2),d:st(3),e:st(5)},
-lockIcon:s.locked?'lock_open':'lock',lockLabel:s.locked?'Unlock drive…':'Lock drive',toggleLock:()=>this.setState({locked:!s.locked}),
-idle:s.bk==='idle',busy:s.bk==='busy',backed:s.bk==='done',backupLabel:s.bk==='busy'?'Backing up…':s.bk==='done'?'Backed up':'Back up now',backupNote:s.bk==='done'?'Just now':s.bk==='busy'?'2 of 7':'',
-backup:()=>{clearTimeout(this.tb);this.setState({bk:'busy'});this.tb=setTimeout(()=>this.setState({bk:'done'}),t.motion==='off'?0:1400);},
-trayBg:s.open?'var(--secc)':'transparent',toggleOpen:()=>this.setState({open:!s.open}),
-replay:()=>{clearTimeout(this.tm);this.setState({open:false});this.tm=setTimeout(()=>this.setState({open:true}),80);}};
+toggles:Q.filter(q=>thit(q[2])).map(([k,i,l,sc],n)=>{const on=s.q[k],io=s.inf==='tile'+k;return {i:k==='sound'&&!on?'volume_off':i,l,k:sc,on,cls:on?'msr f':'msr',io,icls:io?'msr f':'msr',infoLabel:'About '+l,togInfo:()=>this.setState({inf:io?null:'tile'+k}),wrap:'animation:pop 360ms '+(160+n*50)+'ms cubic-bezier(.34,1.56,.64,1) both',pick:()=>this.setState({q:{...s.q,[k]:!on}}),
+st:'width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:'+(c?72:84)+'px;padding:8px 4px;border:0;text-align:center;'+(on?'border-radius:16px;background:var(--pc);color:var(--onpc)':'border-radius:28px;background:var(--sch);color:var(--onv)')};}),
+bkIcon:bk==='busy'?'sync':bk==='done'?'check_circle':'schedule',backupNote:bk==='busy'?'Backing up 2 of 7 files…':bk==='done'?'Backed up just now':'Last backup 16:42',
+trayBg:s.open?'var(--secc)':'transparent',toggleOpen:()=>this.setState({open:!s.open})};
 }
 }
 </script>

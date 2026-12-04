@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Toolbar dropdown menus</title>
+<title>Dropdowns with filters</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -13,7 +13,7 @@
 body{margin:0}
 .msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
 .msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
-button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
 .b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
 .b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
 :focus-visible{outline:3px solid var(--sec);outline-offset:2px}
@@ -22,62 +22,47 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 .sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
 .seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
 @keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes menu{from{opacity:0;transform:translateY(-8px) scale(.85)}}@keyframes ring{from{stroke-dashoffset:101}}
-.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.12)}}@keyframes grow{from{transform:scaleY(0)}}@keyframes draw{from{stroke-dashoffset:600}}
+.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.kb{font:inherit;font-size:12px;color:var(--onv);padding:0 6px;white-space:nowrap;letter-spacing:.02em}.ii{width:32px;height:32px;border:0;border-radius:16px;background:none;display:inline-grid;place-items:center;color:var(--onv);flex:none}.ii .msr{font-size:18px}.seg.sm{min-height:36px}.seg.sm button{padding:0 8px;font-size:12px}input[type=range]{height:32px;margin:0;cursor:pointer}.mcard>*{flex-shrink:0}.mcard{box-sizing:border-box;padding:8px;border-radius:16px;background:var(--sc);box-shadow:0 10px 32px var(--shc),0 2px 6px var(--shc);display:flex;flex-direction:column;gap:2px;transform-origin:0 0;animation:menu 220ms cubic-bezier(.05,.7,.1,1) both}.swc{width:28px;height:28px;border-radius:14px;border:2px solid transparent;display:grid;place-items:center;color:#fff;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}.swc[aria-checked=true]{border-color:var(--on);transform:scale(1.12)}
+@keyframes ring{from{stroke-dashoffset:100}}@keyframes menu{from{opacity:0;transform:scale(.55)}}
+
 [data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
 [data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div data-motion="{{motion}}" style="{{vars}};width:1360px;height:640px;box-sizing:border-box;padding:32px;position:relative;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
-<div aria-hidden="true" style="position:absolute;left:24px;right:24px;top:24px;height:56px;border-radius:20px;background:var(--scl)"></div>
-<div style="position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;align-items:start">
-<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
-<button class="b" aria-haspopup="menu" aria-expanded="{{o.new}}" onClick="{{tg.new}}" style="{{trig.new}}"><span class="msr">add</span>New<span class="msr" style="{{chev.new}}">arrow_drop_down</span></button>
-<sc-if value="{{o.new}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="New" style="{{menuSt}}">
-<sc-for list="{{newItems}}" as="m" hint-placeholder-count="3"><button class="b mi" role="menuitem" style="{{m.st}}"><span class="msr" style="color:var(--onv)">{{m.i}}</span><span style="flex:1">{{m.l}}</span><span style="font-size:12px;color:var(--onv);padding-right:8px">{{m.k}}</span></button></sc-for>
-</div></sc-if>
-</div>
-<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
-<button class="b" aria-haspopup="menu" aria-expanded="{{o.sort}}" onClick="{{tg.sort}}" style="{{trig.sort}}"><span class="msr">sort</span>Sort: {{sortBy}}<span class="msr" style="{{chev.sort}}">arrow_drop_down</span></button>
-<sc-if value="{{o.sort}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="Sort" style="{{menuSt}}">
-<sc-for list="{{sortItems}}" as="m" hint-placeholder-count="4"><button class="b mi" role="menuitemradio" aria-checked="{{m.on}}" onClick="{{m.pick}}" style="{{m.st}}"><span style="width:24px;display:grid;place-items:center"><sc-if value="{{m.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--p);animation:ck 260ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if></span><span style="flex:1">{{m.l}}</span></button></sc-for>
-<hr style="border:0;border-top:1px solid var(--ov);margin:6px 8px">
-<div class="seg" role="group" aria-label="Order" style="margin:4px 6px 2px"><sc-for list="{{dir}}" as="d" hint-placeholder-count="2"><button aria-pressed="{{d.on}}" onClick="{{d.pick}}"><span class="msr" style="font-size:18px">{{d.i}}</span>{{d.label}}</button></sc-for></div>
-</div></sc-if>
-</div>
-<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
-<button class="b" aria-haspopup="menu" aria-expanded="{{o.filter}}" onClick="{{tg.filter}}" style="{{trig.filter}}"><span class="msr">filter_list</span>Filter<sc-if value="{{nOn}}" hint-placeholder-val="{{true}}"><span style="min-width:20px;height:20px;border-radius:10px;background:var(--p);color:var(--onp);font-size:11px;font-weight:700;display:grid;place-items:center;animation:pop 250ms cubic-bezier(.34,1.56,.64,1) both">{{nOn}}</span></sc-if><span class="msr" style="{{chev.filter}}">arrow_drop_down</span></button>
-<sc-if value="{{o.filter}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="Filter" style="{{menuSt}};gap:10px">
-<div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;border-radius:22px;background:var(--sch);animation:row 220ms 60ms both">
-<span class="msr" style="color:var(--onv)">search</span><label for="fq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Filter by name</label>
-<input id="fq" placeholder="Filter by name" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px">
-<button class="b" aria-label="Build a pattern" style="width:36px;height:36px;border:0;border-radius:18px;background:none;display:grid;place-items:center;color:var(--onv)"><span class="msr">regular_expression</span></button>
-</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;padding:0 4px">
-<sc-for list="{{chips}}" as="c" hint-placeholder-count="3"><button class="b" aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="{{c.st}}"><sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:18px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{c.l}}</button></sc-for>
-</div>
-<p role="status" style="margin:0;padding:0 8px 4px;font-size:12px;color:var(--onv)">{{matchNote}}</p>
-</div></sc-if>
-</div>
-<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
-<button class="b" aria-haspopup="menu" aria-expanded="{{o.drive}}" onClick="{{tg.drive}}" style="{{trig.drive}}"><span class="msr f">hard_drive</span>{{drive}}<span class="msr" style="{{chev.drive}}">arrow_drop_down</span></button>
-<sc-if value="{{o.drive}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="Drives" style="{{menuSt}};transform-origin:100% 0">
-<sc-for list="{{drives}}" as="d" hint-placeholder-count="3"><button class="b mi" role="menuitemradio" aria-checked="{{d.on}}" onClick="{{d.pick}}" style="{{d.st}}">
+<div data-motion="{{motion}}" style="{{vars}};width:1440px;height:820px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px;transition:background-color .4s,color .4s"><div aria-hidden="true" style="position:absolute;left:24px;right:24px;top:24px;height:56px;border-radius:20px;background:var(--scl)"></div><div style="position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;align-items:start;padding:32px 32px 0"><sc-for list="{{cols}}" as="mu" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;align-items:{{mu.al}};gap:8px;min-width:0"><button class="b" aria-haspopup="menu" aria-expanded="{{mu.on}}" onClick="{{mu.tg}}" style="{{mu.trig}}"><span class="{{mu.icls}}">{{mu.icon}}</span><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:15px"><span style="font-size:11px;color:var(--onv)">{{mu.cap}}</span>{{mu.label}}</span><sc-if value="{{mu.badge}}" hint-placeholder-val="{{false}}"><span style="min-width:20px;height:20px;border-radius:10px;background:var(--p);color:var(--onp);font-size:11px;font-weight:700;display:grid;place-items:center;animation:pop 250ms cubic-bezier(.34,1.56,.64,1) both">{{mu.badge}}</span></sc-if><span class="msr" style="{{mu.chev}}">arrow_drop_down</span></button><sc-if value="{{mu.on}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="{{mu.name}}" class="mcard" style="width:100%;max-width:300px;transform-origin:{{mu.org}}"><div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;margin:0 2px 4px;border-radius:22px;background:var(--sch);animation:fade 200ms 70ms both">
+<span class="msr" style="color:var(--onv)">search</span><label class="sr" for="{{mu.qid}}">{{mu.ph}}</label>
+<input id="{{mu.qid}}" placeholder="{{mu.ph}}" value="{{mu.q}}" onInput="{{mu.setQ}}" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px">
+<button class="b" aria-label="Build a pattern for this filter" aria-expanded="{{mu.rx}}" onClick="{{mu.togRx}}" style="width:36px;height:36px;border:0;border-radius:18px;display:grid;place-items:center;background:{{mu.rxBg}};color:{{mu.rxFg}}"><span class="msr">regular_expression</span></button></div>
+<sc-if value="{{mu.rx}}" hint-placeholder-val="{{false}}"><div role="group" aria-label="Pattern builder" style="position:relative;margin:4px 2px 6px;padding:10px;border-radius:14px;background:var(--schh);animation:up 220ms cubic-bezier(.05,.7,.1,1) both">
+<span aria-hidden="true" style="position:absolute;right:16px;top:-6px;width:12px;height:12px;background:var(--schh);transform:rotate(45deg)"></span>
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--onv);margin-bottom:8px"><span style="flex:1">Pattern builder</span><code style="color:var(--p);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">/{{mu.q}}/i</code></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{mu.tokens}}" as="tk" hint-placeholder-count="5"><button class="b" onClick="{{tk.add}}" style="height:30px;padding:0 9px;border:1px solid var(--ov);border-radius:8px;background:none;font-size:12px;font-weight:500"><code style="color:var(--p)">{{tk.c}}</code> {{tk.l}}</button></sc-for></div>
+<p style="margin:8px 0 0;font-size:12px;color:{{mu.rxNoteFg}}">{{mu.rxNote}}</p></div></sc-if>
+<p role="status" class="sr">{{mu.count}}</p><sc-for list="{{mu.drives}}" as="d" hint-placeholder-count="3"><button class="b mi" role="menuitemradio" aria-checked="{{d.on}}" onClick="{{d.pick}}" style="{{d.st}}">
 <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="flex:none;transform:rotate(-90deg)"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--schh)" stroke-width="4"></circle><circle cx="20" cy="20" r="16" fill="none" stroke="{{d.ringFg}}" stroke-width="4" stroke-linecap="round" stroke-dasharray="{{d.dash}}" style="animation:ring 700ms {{d.delay}}ms cubic-bezier(.2,0,0,1) both"></circle></svg>
 <span style="flex:1;min-width:0"><span style="display:flex;align-items:center;gap:6px;font-weight:500">{{d.n}}<sc-if value="{{d.locked}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:16px;color:var(--onv)">lock</span></sc-if></span><span style="font-size:12px;color:var(--onv)">{{d.u}}</span></span>
-<sc-if value="{{d.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--p);animation:ck 260ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>
-</button></sc-for>
-<hr style="border:0;border-top:1px solid var(--ov);margin:6px 8px">
-<button class="b mi" role="menuitem" style="{{addSt}}"><span class="msr" style="color:var(--onv);width:40px;text-align:center">add</span><span style="flex:1">Add a drive…</span></button>
+<kbd class="kb">{{d.sc}}</kbd></button></sc-for><sc-for list="{{mu.rows}}" as="r" hint-placeholder-count="5">
+<sc-if value="{{r.isSep}}" hint-placeholder-val="{{false}}"><hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto"></sc-if>
+<sc-if value="{{r.isCmd}}" hint-placeholder-val="{{true}}"><button class="b mi" role="{{r.role}}" aria-checked="{{r.chk}}" aria-haspopup="{{r.pop}}" aria-expanded="{{r.subOn}}" onClick="{{r.act}}" style="{{r.st}}"><span class="msr" style="color:{{r.ic}}">{{r.i}}</span><span style="flex:1;color:{{r.fg}}">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--onv);transition:transform .25s cubic-bezier(.2,0,0,1);{{r.chev}}">keyboard_arrow_down</span></sc-if></button></sc-if>
+<sc-if value="{{r.isCtl}}" hint-placeholder-val="{{false}}"><div role="none" style="{{r.st}}"><span class="msr" style="color:var(--onv)">{{r.i}}</span><span style="flex:1">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd>
+<sc-if value="{{r.hasInfo}}" hint-placeholder-val="{{true}}"><button class="b ii" aria-label="{{r.infoLabel}}" aria-expanded="{{r.infoOn}}" onClick="{{r.togInfo}}"><span class="{{r.infoCls}}">info</span></button></sc-if>
+<sc-if value="{{r.isSw}}" hint-placeholder-val="{{true}}"><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.l}}" onClick="{{r.tog}}"><span class="tr"><span class="th"></span></span></button></sc-if>
+<sc-if value="{{r.isSeg}}" hint-placeholder-val="{{false}}"><div class="seg sm" role="radiogroup" aria-label="{{r.l}}" style="{{r.segSt}}"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" aria-pressed="{{o.on}}" onClick="{{o.pick}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:16px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{o.label}}</button></sc-for></div></sc-if>
+<sc-if value="{{r.isRng}}" hint-placeholder-val="{{false}}"><span style="flex:0 0 calc(100% - 44px);display:flex;gap:10px;align-items:center;margin:0 4px 4px 32px"><input type="range" aria-label="{{r.l}}" min="{{r.min}}" max="{{r.max}}" step="{{r.step}}" value="{{r.val}}" onInput="{{r.setV}}" style="flex:1"><span style="min-width:46px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:var(--p)">{{r.show}}</span></span></sc-if>
+<sc-if value="{{r.isCol}}" hint-placeholder-val="{{false}}"><span role="radiogroup" aria-label="{{r.l}}" style="flex:0 0 calc(100% - 44px);display:flex;gap:8px;margin:0 4px 8px 32px"><sc-for list="{{r.cols}}" as="c" hint-placeholder-count="4"><button class="b swc" role="radio" aria-checked="{{c.on}}" aria-label="{{c.n}}" onClick="{{c.pick}}" style="background:{{c.hex}}"><sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:16px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if></button></sc-for></span></sc-if>
+<sc-if value="{{r.infoOn}}" hint-placeholder-val="{{false}}"><p role="note" style="flex:0 0 calc(100% - 44px);margin:2px 4px 8px 32px;padding:8px 12px;border-radius:12px;background:var(--sch);font-size:12px;line-height:17px;color:var(--onv);animation:up 200ms cubic-bezier(.05,.7,.1,1) both">{{r.info}}</p></sc-if>
 </div></sc-if>
-</div>
-</div>
-</div>
+</sc-for>
+<sc-if value="{{mu.none}}" hint-placeholder-val="{{false}}"><p role="status" style="margin:0;padding:12px;color:var(--onv)">Nothing here matches that filter. Esc clears it.</p></sc-if></div></sc-if></div></sc-for></div><p role="status" style="position:absolute;left:32px;bottom:72px;margin:0;font-size:13px;color:var(--onv)">{{matchNote}}</p><p style="position:absolute;left:32px;right:32px;bottom:24px;margin:0;display:flex;gap:10px;align-items:center;font-size:13px;color:var(--onv)"><span class="msr" style="color:var(--p)">keyboard</span>Each dropdown opens with focus in its filter. Arrows move, Enter picks, Esc clears the filter and then closes, and focus returns to the button.</p></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"$preview":{"width":1360,"height":640}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"$preview":{"width":1440,"height":820}}'>
 class Component extends DCLogic {
-constructor(p){super(p);this.state={o:{new:true,sort:true,filter:true,drive:true},sort:'Modified',dir:'Descending',chips:{Offline:true},drive:'E'};}
+constructor(p){super(p);this.state={shown:true,o:{new:true,sort:true,filter:true,dur:true,drive:true},drive:'E',v:{fOff:true},mq:{},mrx:{sort:true}};}
+componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
 th(o={}){
 const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
 const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
@@ -86,27 +71,58 @@ const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',
 return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
 }
 seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(){const p=this.props.stage??"";return (this.state.ov&&this.state.ovFrom===p)?this.state.ov:p;}
+go(v){this.setState({ov:v,ovFrom:this.props.stage??""});}
+rp(){clearTimeout(this.tm);this.setState({shown:false});this.tm=setTimeout(()=>this.setState({shown:true}),80);}
+mn(id,defs,b=90){const s=this.state,c=this.th().compact,rh=c?40:44,q=(s.mq||{})[id]||'',rx=!!(s.mrx||{})[id],v=s.v||{};
+let re=null,bad=false;if(q){try{re=new RegExp(q,'i');}catch(e){re=null;bad=true;}}
+const hit=l=>!q||(re?re.test(l):l.toLowerCase().includes(q.toLowerCase()));
+const flat=[];let total=0;
+defs.forEach(r=>{if(r.t==='sep'){if(!q)flat.push(r);return;}total++;
+if(r.t==='sub'){const kids=(r.kids||[]).filter(k=>hit(k.l));const open=!!(s.sub||{})[id+r.l];if(hit(r.l)||kids.length){flat.push(r);if(open||q)(q&&!hit(r.l)?kids:r.kids).forEach(k=>flat.push({...k,kid:1}));}total+=(r.kids||[]).length;return;}
+if(hit(r.l))flat.push(r);});
+let n=0;const out=flat.map((r,i)=>{const key=r.k,val=v[key],ik=id+r.l,io=s.inf===ik,ctl=['sw','seg','rng','col'].includes(r.t);if(r.t!=='sep')n++;
+const open=!!(s.sub||{})[id+r.l];
+const rad=r.t==='rad',ron=rad&&(val??r.def)===r.val;
+return {isSep:r.t==='sep',isCmd:r.t==='cmd'||r.t==='sub'||rad,role:rad?'menuitemradio':'menuitem',chk:String(ron),isCtl:ctl,isSw:r.t==='sw',isSeg:r.t==='seg',isRng:r.t==='rng',isCol:r.t==='col',
+i:rad?'check':(r.i||''),l:r.l||'',sc:r.sc||'',hasSub:r.t==='sub',pop:r.t==='sub'?'menu':'false',subOn:open,chev:open?'transform:rotate(180deg)':'',
+st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 '+(r.kid?40:12)+'px;border:0;border-radius:12px;background:'+(open?'var(--secc)':'none')+';color:'+(open?'var(--onsecc)':'inherit')+';text-align:left;font-size:14px;flex-wrap:wrap;animation:row 240ms '+(b+i*26)+'ms cubic-bezier(.05,.7,.1,1) both',
+fg:r.danger?'var(--err)':'inherit',ic:rad?(ron?'var(--p)':'transparent'):r.danger?'var(--err)':'var(--onv)',
+act:rad?()=>this.setState({v:{...v,[key]:r.val}}):r.t==='sub'?()=>this.setState({sub:{...(s.sub||{}),[id+r.l]:!open}}):(r.go||(()=>{})),
+on:!!val,tog:()=>this.setState({v:{...v,[key]:!val}}),
+opts:r.o?this.seg(r.o,val??r.def??r.o[0],x=>this.setState({v:{...v,[key]:x}})):[],
+segSt:r.inl?'flex:0 0 auto;margin:0 4px 0 0':'flex:0 0 calc(100% - 44px);margin:0 4px 6px 32px',cols:(r.cols||[]).map(([nm,hex])=>({n:nm,hex,on:(val??r.cols[0][0])===nm,pick:()=>this.setState({v:{...v,[key]:nm}})})),
+min:r.min??0,max:r.max??100,step:r.step??1,val:val??r.min??0,show:(val??r.min??0)+(r.u||''),setV:e=>this.setState({v:{...v,[key]:+e.target.value}}),
+hasInfo:!!r.info,infoOn:io,info:r.info||'',infoLabel:'About '+(r.l||''),infoCls:io?'msr f':'msr',togInfo:()=>this.setState({inf:io?null:ik})};});
+return {q,rx,rows:out,none:!!q&&!n,count:n+' of '+total+' items shown',
+rxBg:rx?'var(--secc)':'transparent',rxFg:rx?'var(--onsecc)':'var(--onv)',
+rxNote:bad?'That pattern is not complete yet, so plain text matching is used.':(q?n+' of '+total+' match':'Pick a piece to add it to the filter.'),rxNoteFg:bad?'var(--err)':'var(--onv)',
+setQ:e=>this.setState({mq:{...(s.mq||{}),[id]:e.target.value}}),togRx:()=>this.setState({mrx:{...(s.mrx||{}),[id]:!rx}}),
+tokens:[['^','starts with'],['.*','anything'],['\\d','a digit'],['(a|b)','either'],['$','ends here']].map(([cc,l])=>({c:cc,l,add:()=>this.setState({mq:{...(s.mq||{}),[id]:q+(cc==='(a|b)'?'(|)':cc)}})}))};}
+
 renderVals(){
-const t=this.th(),s=this.state,rh=t.compact?40:44;
-const st=(i,x)=>'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:'+(x||rh)+'px;padding:0 8px 0 12px;border:0;border-radius:12px;background:none;text-align:left;font-size:14px;animation:row 220ms '+(80+i*30)+'ms cubic-bezier(.05,.7,.1,1) both';
-const keys=['new','sort','filter','drive'];const tg={},trig={},chev={};
+const t=this.th(),s=this.state,c=t.compact,st=this.stg(),dl=(i,b=80,g=40)=>'animation:row 320ms '+(b+i*g)+'ms cubic-bezier(.05,.7,.1,1) both';
+const keys=['new','sort','filter','dur','drive'];const tg={},trig={},chev={};
 keys.forEach(k=>{const on=s.o[k];tg[k]=()=>this.setState({o:{...s.o,[k]:!on}});
-trig[k]='display:flex;align-items:center;gap:6px;height:40px;padding:0 6px 0 12px;border:0;border-radius:20px;font-weight:500;'+(on?'background:var(--secc);color:var(--onsecc)':'background:none;color:var(--on)');
+trig[k]='display:flex;align-items:center;gap:6px;min-height:40px;padding:0 6px 0 12px;border:0;border-radius:20px;font-weight:500;'+(k==='dur'?'border:1px solid var(--ol);border-radius:12px;min-height:48px;':'')+(on?'background:var(--secc);color:var(--onsecc)':'background:none;color:var(--on)');
 chev[k]='transition:transform .3s cubic-bezier(.2,0,0,1);'+(on?'transform:rotate(180deg)':'');});
-const ch=['Online','Offline','Has versions'];const nOn=ch.filter(c=>s.chips[c]).length;
-const items=[['Online',0],['Offline',1],['Online',1],['Online',0],['Offline',0],['Online',0],['Offline',1]];
-const match=items.filter(([a,v])=>(!s.chips.Online&&!s.chips.Offline||s.chips[a])&&(!s.chips['Has versions']||v)).length;
+const v=s.v||{};
+const mNew=this.mn('new',[{t:'cmd',i:'create_new_folder',l:'New folder',sc:'Ctrl+Shift+N'},{t:'cmd',i:'note_add',l:'New text file',sc:'Ctrl+Alt+N'},{t:'cmd',i:'key',l:'Generate key file…',sc:'Ctrl+Alt+K'}]);
+const mSort=this.mn('sort',['Name','Size','Modified','Parts'].map((l,n)=>({t:'rad',l,k:'sort',val:l,def:'Modified',sc:'Ctrl+Alt+'+(n+1)})).concat([{t:'sep'},{t:'seg',i:'swap_vert',l:'Order',k:'dir',o:['Ascending','Descending'],info:'Ascending puts A, the smallest and the oldest first. The choice is kept per folder.'}]));
+const mFilter=this.mn('filter',[{t:'sw',i:'cloud',l:'Online',k:'fOn'},{t:'sw',i:'offline_pin',l:'Offline',k:'fOff',info:'Offline files are kept on this PC as well, so they open without a connection.'},{t:'sw',i:'history',l:'Has versions',k:'fVer',info:'Shows only files with earlier versions kept in History.'},{t:'sep'},{t:'cmd',i:'filter_alt_off',l:'Clear filters',sc:'Ctrl+Alt+0',go:()=>this.setState({v:{...v,fOn:false,fOff:false,fVer:false}})}]);
+const mDur=this.mn('dur',['This surface only','5 minutes','15 minutes','1 hour','Until the app closes'].map(l=>({t:'rad',l,k:'dur',val:l,def:'15 minutes'})));
+const mDrive=this.mn('drive',[{t:'sep'},{t:'cmd',i:'add',l:'Add a drive…',sc:'Ctrl+N'}]);
+const dq=mDrive.q;let dre=null;try{dre=dq?new RegExp(dq,'i'):null;}catch(e){}
+const dhit=l=>!dq||(dre?dre.test(l):l.toLowerCase().includes(dq.toLowerCase()));
 const D=[['E','E: Personal vault',4.1,64,false],['F','F: Work archive',88,128,false],['G','G: Family photos',212,256,true]];
-return {...t,o:s.o,tg,trig,chev,sortBy:s.sort,nOn,
-menuSt:'min-width:280px;box-sizing:border-box;padding:8px;border-radius:16px;background:var(--sc);box-shadow:0 10px 32px var(--shc),0 2px 6px var(--shc);display:flex;flex-direction:column;gap:2px;transform-origin:0 0;animation:menu 220ms cubic-bezier(.05,.7,.1,1) both',
-newItems:[['create_new_folder','New folder','Ctrl+Shift+N'],['note_add','New text file',''],['key','Generate key file…','']].map(([i,l,k],n)=>({i,l,k,st:st(n)})),
-sortItems:['Name','Size','Modified','Parts'].map((l,n)=>{const on=s.sort===l;return {l,on,st:st(n)+(on?';font-weight:600':''),pick:()=>this.setState({sort:l})};}),
-dir:this.seg(['Ascending','Descending'],s.dir,v=>this.setState({dir:v})).map(d=>({...d,i:d.label==='Ascending'?'arrow_upward':'arrow_downward'})),
-chips:ch.map((l,n)=>{const on=!!s.chips[l];return {l,on,pick:()=>this.setState({chips:{...s.chips,[l]:!on}}),st:'display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 '+(on?'8px':'14px')+';border-radius:8px;font-size:13px;font-weight:500;transition:all .25s cubic-bezier(.2,0,0,1);animation:row 220ms '+(110+n*30)+'ms both;'+(on?'border:1px solid transparent;background:var(--secc);color:var(--onsecc)':'border:1px solid var(--ol);background:none')};}),
-matchNote:match+' of 7 items match',
-drive:D.find(d=>d[0]===s.drive)[1],
-drives:D.map(([id,n,u,cap,locked],k)=>{const on=s.drive===id,len=100.5,f=Math.max(.03,u/cap);return {n,locked,on,u:u+' GB of '+cap+' GB'+(locked?' · locked':''),dash:(f*len).toFixed(1)+' '+len,delay:150+k*60,ringFg:f>.8?'var(--err)':'var(--p)',st:st(k,56)+(on?';background:var(--secc);color:var(--onsecc)':''),pick:()=>this.setState({drive:id})};}),
-addSt:st(3)};
+const items=[['Online',0],['Offline',1],['Online',1],['Online',0],['Offline',0],['Online',0],['Offline',1]];
+const match=items.filter(([a,vv])=>((!v.fOn&&!v.fOff)||(a==='Online'?v.fOn:v.fOff))&&(!v.fVer||vv)).length;
+const nOn=['fOn','fOff','fVer'].filter(k=>v[k]).length;
+const rh=c?40:44;const dst=(i)=>'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:56px;padding:0 4px 0 12px;border:0;border-radius:12px;background:none;text-align:left;font-size:14px;animation:row 220ms '+(80+i*30)+'ms cubic-bezier(.05,.7,.1,1) both';
+const drv=s.drive;
+return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),matchNote:'Filter: '+match+' of 7 items match',
+cols:[['new','add','','New','New',mNew,'Filter New'],['sort','sort','','Sort by',v.sort||'Modified',mSort,'Filter sort options'],['filter','filter_list','','Filter','By availability',mFilter,'Filter by name or kind'],['dur','timer','','Unlock duration',v.dur||'15 minutes',mDur,'Filter durations'],['drive','hard_drive','f','Drive',D.find(d=>d[0]===drv)[1],mDrive,'Filter drives']].map(([k,icon,f,cap,label,m,ph])=>({...m,qid:'q_'+k,ph,name:cap,cap,label,icon,icls:'msr'+(f?' f':''),on:s.o[k],tg:tg[k],trig:trig[k],chev:chev[k],al:k==='drive'?'flex-end':'flex-start',org:k==='drive'?'100% 0':'0 0',badge:k==='filter'&&nOn?String(nOn):'',
+drives:k!=='drive'?[]:D.filter(d=>dhit(d[1])).map(([id,n,u,cap2,locked],j)=>{const on=drv===id,len=100.5,f2=Math.max(.03,u/cap2);return {n,locked,on,sc:'Ctrl+'+(j+1),u:u+' GB of '+cap2+' GB'+(locked?' · locked':''),dash:(f2*len).toFixed(1)+' '+len,delay:150+j*60,ringFg:f2>.8?'var(--err)':'var(--p)',st:dst(j)+(on?';background:var(--secc);color:var(--onsecc)':''),pick:()=>this.setState({drive:id})};})}))};
 }
 }
 </script>

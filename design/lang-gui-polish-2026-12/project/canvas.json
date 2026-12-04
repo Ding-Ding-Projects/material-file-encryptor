@@ -69,6 +69,10 @@
   {
    "id": "site",
    "name": "project website site"
+  },
+  {
+   "id": "features",
+   "name": "Required features: machines, extensions, tour, disks, locks, drawing"
   }
  ],
  "boards": {
@@ -114,45 +118,45 @@
    "x": 1040,
    "y": 0,
    "w": 960,
-   "h": 860,
+   "h": 960,
    "page": "context",
-   "title": "Workspace and rail context menu",
+   "title": "Workspace context menu with live controls",
    "is_interactive": true
   },
   "ContextTab.dc.html": {
    "x": 2080,
    "y": 0,
    "w": 960,
-   "h": 760,
+   "h": 900,
    "page": "context",
-   "title": "Drive tab context menu",
+   "title": "Tab context menu with live controls",
    "is_interactive": true
   },
   "AltMenuBar.dc.html": {
    "x": 0,
    "y": 0,
    "w": 1200,
-   "h": 760,
+   "h": 800,
    "page": "menus",
-   "title": "Alt menu bar with File and View open",
+   "title": "Alt menu bar with filtered menus",
    "is_interactive": true
   },
   "Dropdowns.dc.html": {
    "x": 1280,
    "y": 0,
-   "w": 1360,
-   "h": 640,
+   "w": 1440,
+   "h": 820,
    "page": "menus",
-   "title": "Toolbar dropdown menus",
+   "title": "Dropdowns with filters and pattern builders",
    "is_interactive": true
   },
   "TrayMenu.dc.html": {
-   "x": 2720,
+   "x": 2800,
    "y": 0,
    "w": 520,
-   "h": 640,
+   "h": 820,
    "page": "menus",
-   "title": "Windows tray card",
+   "title": "Tray menu with filter and quick toggles",
    "is_interactive": true
   },
   "Motion.dc.html": {
@@ -332,7 +336,7 @@
    "w": 1440,
    "h": 900,
    "page": "protect",
-   "title": "Docker Hub backup stage: empty, running, done, error",
+   "title": "Docker Hub backup stage: empty, running, done, status",
    "is_interactive": true,
    "expand": "fill"
   },
@@ -849,6 +853,113 @@
    "page": "site",
    "title": "project website: home page, phone 390 (Material 3)",
    "is_interactive": true
+  },
+  "UhVmManager.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "features",
+   "title": "Virtual machine manager",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "UhVmCreateWizard.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "page": "features",
+   "title": "Virtual machine one-click create wizard",
+   "is_interactive": true
+  },
+  "UhExtensions.dc.html": {
+   "x": 2560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "features",
+   "title": "app extension manager",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "UhWhitelist.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "features",
+   "title": "Minecraft whitelist approval",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "UhTour.dc.html": {
+   "x": 0,
+   "y": 1460,
+   "w": 1440,
+   "h": 900,
+   "page": "features",
+   "title": "Take a tour over the main window",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "UhVdiskQuickPack.dc.html": {
+   "x": 1520,
+   "y": 1460,
+   "w": 1440,
+   "h": 900,
+   "page": "features",
+   "title": "Virtual disks Quick pack",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "UhVdiskChains.dc.html": {
+   "x": 3040,
+   "y": 1460,
+   "w": 1440,
+   "h": 900,
+   "page": "features",
+   "title": "Virtual disks chains, VHD Sets and Dev Drive",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "UhLockWizard.dc.html": {
+   "x": 4560,
+   "y": 1460,
+   "w": 960,
+   "h": 720,
+   "page": "features",
+   "title": "Lock this element wizard",
+   "is_interactive": true
+  },
+  "UhA11yMenu.dc.html": {
+   "x": 0,
+   "y": 2920,
+   "w": 960,
+   "h": 900,
+   "page": "features",
+   "title": "Accessibility tools menu",
+   "is_interactive": true
+  },
+  "UhUpdateSoon.dc.html": {
+   "x": 1040,
+   "y": 2920,
+   "w": 1440,
+   "h": 900,
+   "page": "features",
+   "title": "Update coming soon with GitHub run detail",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "UhDrawesome.dc.html": {
+   "x": 2560,
+   "y": 2920,
+   "w": 1440,
+   "h": 900,
+   "page": "features",
+   "title": "Drawesome drawing toolbar",
+   "is_interactive": true,
+   "expand": "fill"
   }
  },
  "order": [
@@ -932,7 +1043,18 @@
   "ExtOptStatus.dc.html",
   "ExtSiteHome.dc.html",
   "ExtSiteArticle.dc.html",
-  "ExtSitePhone.dc.html"
+  "ExtSitePhone.dc.html",
+  "UhVmManager.dc.html",
+  "UhVmCreateWizard.dc.html",
+  "UhExtensions.dc.html",
+  "UhWhitelist.dc.html",
+  "UhTour.dc.html",
+  "UhVdiskQuickPack.dc.html",
+  "UhVdiskChains.dc.html",
+  "UhLockWizard.dc.html",
+  "UhA11yMenu.dc.html",
+  "UhUpdateSoon.dc.html",
+  "UhDrawesome.dc.html"
  ],
  "notes": {
   "n_Main": {
@@ -947,7 +1069,7 @@
    "x": 1520,
    "y": 960,
    "w": 360,
-   "text": "Shows: the locked drive with a centred unlock card over slow drifting tonal shapes, and the unlock moment.\nTry: Tweak stage locked, unlocking, unlocked; or press Unlock and mount to play it (lock morphs open, progress ring closes, ripple, then three rows reveal in a stagger). Switch Password or Key file, show or hide the password, Lock to go back. Also accent, dark, density, motion.\nStands for: app unlocking a drive and mounting it as E: in Windows File Explorer.\nNot built or verified: no real password check or error state here; key file picker, Unlock existing drive and Create a drive are not wired; timing not checked against real key derivation time.",
+   "text": "Shows: the locked drive with a centred unlock card over slow drifting tonal shapes, and the unlock moment.\nTry: Tweak stage locked, unlocking, unlocked; or press Unlock and mount to play it (lock morphs open, progress ring closes, ripple, then three rows reveal in a stagger). Switch Password or Key file, show or hide the password, Lock to go back. Also accent, dark, density, motion.\nStands for: app unlocking a drive and mounting it as E: in Windows File Explorer.\nNot built or verified: no real password check or status state here; key file picker, Unlock existing drive and Create a drive are not wired; timing not checked against real key derivation time.",
    "fill": "teal",
    "page": "window"
   },
@@ -963,47 +1085,47 @@
    "x": 0,
    "y": 880,
    "w": 360,
-   "text": "Shows: right-click on the Holiday 2026.mp4 row. Header, search with a pattern builder, commands with shortcuts, live quick toggles, a Customize fold-out and Delete in error red.\nTry: flip Keep offline and Pin switches (menu stays open), use the Availability segmented button (it is linked to Keep offline), open Customize, type in search or press the pattern button and add tokens, Replay opening for the scale and fade from the pointer corner and the 30 ms row stagger. Tweaks accent, dark, density, motion.\nStands for: the app file context menu following the quick-toggle rule.\nNot built or verified: commands do nothing; keyboard navigation inside the menu and screen-reader order are not checked.",
+   "text": "Shows: right-click on the Holiday 2026.mp4 row. Header, search with a pattern builder, commands with shortcuts, live quick toggles, a Customize fold-out and Delete in status red.\nTry: flip Keep offline and Pin switches (menu stays open), use the Availability segmented button (it is linked to Keep offline), open Customize, type in search or press the pattern button and add tokens, Replay opening for the scale and fade from the pointer corner and the 30 ms row stagger. Tweaks accent, dark, density, motion.\nStands for: the app file context menu following the quick-toggle rule.\nNot built or verified: commands do nothing; keyboard navigation inside the menu and screen-reader order are not checked.",
    "fill": "teal",
    "page": "context"
   },
   "n_ContextWorkspace": {
    "x": 1040,
-   "y": 920,
+   "y": 1020,
    "w": 360,
-   "text": "Shows: right-click on empty workspace space with quick toggles for theme, row density, text size, help mode, sound and volume, motion, then New drive, Open every tab and Settings.\nTry: Theme Light or Dark repaints the board, Row density and Text size change the list behind, Motion Off or Reduced stills or softens the board, Help mode shows a hint, Sound off disables the volume slider. Replay opening. Tweaks accent, dark, density, motion.\nStands for: the app workspace and nav rail right-click menu.\nNot built or verified: settings are not saved anywhere; System theme follows the dark Tweak, not Windows; the search field does not filter yet.",
+   "text": "Shows: the workspace right-click menu with filter and anchored pattern builder, live Theme, Row density, Text size, Help mode, Sound effects, Sound volume and Motion controls with info icons and right-aligned shortcuts, plain commands, and Customize folded open with Edit appearance… and Lock this element…. Try: change any value and watch the background follow without the menu closing; filter for a value row. Not built or verified: design only.",
    "fill": "orange",
    "page": "context"
   },
   "n_ContextTab": {
    "x": 2080,
-   "y": 820,
+   "y": 960,
    "w": 360,
-   "text": "Shows: right-click on the F: Work archive tab. Pin tab switch, Lock tab, Move into group with a fold-out, Edit tab appearance, tab dock edge, and the close commands.\nTry: Pin tab (the tab shrinks to a pin and moves first), pick a group (a chip appears on the tab), change dock edge Left, Top, Right or Bottom (the tab strip moves). Replay opening. Tweaks accent, dark, density, motion.\nStands for: the app drive tab menu.\nNot built or verified: Lock tab, Edit tab appearance and the close commands do nothing; dragging tabs is not shown.",
+   "text": "Shows: the drive tab's right-click menu with filter and pattern builder, Pin tab switch, Move into group fold with radio groups, Tab colour swatches, Tab dock edge segments, close commands with shortcuts, and Customize folded open with Edit appearance… and Lock this element…. Try: pin, recolour, regroup or re-dock the tab and watch the strip move. Not built or verified: design only.",
    "fill": "teal",
    "page": "context"
   },
   "n_AltMenuBar": {
    "x": 0,
-   "y": 820,
+   "y": 860,
    "w": 360,
-   "text": "Shows: pressing Alt reveals a slim menu bar under the titlebar: File, Edit, View, Drive, Tools, Help with underlined access keys. File menu with shortcuts; View menu with quick toggles.\nTry: Tweak open none, file or view; click the menu titles; in View flip Details panel, Density and Theme and watch the window change; Hide or Show menu bar replays the slide-in. Tweaks accent, dark, density, motion.\nStands for: the new app Alt menu bar.\nNot built or verified: real Alt and letter keys are not bound here (no global key handlers on a canvas); Edit, Drive, Tools and Help menus are not drawn.",
+   "text": "Shows: the Alt menu bar where all six menus (File, Edit, View, Drive, Tools, Help) open with a filter field and anchored pattern builder; View carries live switch, segmented and slider controls with info icons. Try: click each menu, filter it, change Theme, Density, Text size or Motion and see the window follow; the open Tweak picks the starting menu. Stands for: menu-shortcuts and context-menus rules. Not built or verified: design only.",
    "fill": "orange",
    "page": "menus"
   },
   "n_Dropdowns": {
    "x": 1280,
-   "y": 700,
+   "y": 880,
    "w": 360,
-   "text": "Shows: the New, Sort, Filter and drive switcher menus open under their buttons, each growing from its button with staggered rows.\nTry: click each button to close and reopen; pick a sort field and order; toggle filter chips (the count badge and match line update); pick a drive (storage rings draw in, red when nearly full). Tweaks accent, dark, density, motion.\nStands for: the app toolbar menus.\nNot built or verified: sorting and filtering do not touch a real list; drive sizes are sample data; Add a drive and the New items do nothing.",
+   "text": "Shows: five dropdowns (New, Sort by, Filter, Unlock duration select, Drive) all open, each headed by its filter field and an anchored pattern builder, with shortcuts right-aligned and live radio, switch and segmented controls. Try: type in any filter, open the (.*) builder and add a piece, pick a sort or drive, flip the Filter switches and watch the match count. Stands for: the context-menus rule that no dropdown is exempt from a filter and regex builder. Not built or verified: a design board only; the app's real dropdowns are not proven to match.",
    "fill": "teal",
    "page": "menus"
   },
   "n_TrayMenu": {
-   "x": 2720,
-   "y": 700,
+   "x": 2800,
+   "y": 880,
    "w": 360,
-   "text": "Shows: the tray popup redesigned as a Material 3 card anchored to the taskbar corner, rising on a spring.\nTry: toggle the three quick chips (shape morphs from round to squarer when on), Lock drive (status and badge change, Open drive in Explorer greys out), Back up now (ring then check), click the tray icon or Replay. Tweaks accent, dark, density, motion.\nStands for: replacing the Windows native tray menu of app with an app-drawn card.\nNot built or verified: a custom tray window is not in the code; Windows positioning, focus loss closing and multi-monitor placement are not checked.",
+   "text": "Shows: the tray flyout with its filter and pattern builder, three quick-toggle tiles with info icons and shortcuts, a live Sound volume slider, Lock, Back up now with progress, a Customize fold holding Edit appearance… and Lock this element…, and Quit. Try: filter the tray, flip tiles, run Back up now, open the info icons. Not built or verified: design only; the real tray menu is native and unproven.",
    "fill": "orange",
    "page": "menus"
   },
@@ -1011,7 +1133,7 @@
    "x": 0,
    "y": 1140,
    "w": 360,
-   "text": "Shows: eight motion tiles with live looping previews and labelled durations and easing: menu pop, row stagger, view enter, unlock moment, success burst, error shake, progress shimmer, nav indicator stretch.\nTry: Tweak motion off to still everything (each tile rests on its end state and still reads), speed 0.5x, 1x or 2x (durations and labels change), plus accent, dark, density.\nStands for: the motion rules every app surface should follow.\nNot built or verified: these timings are proposals, not measured in the app; reduced-motion handling in the real code is not checked.",
+   "text": "Shows: eight motion tiles with live looping previews and labelled durations and easing: menu pop, row stagger, view enter, unlock moment, success burst, status shake, progress shimmer, nav indicator stretch.\nTry: Tweak motion off to still everything (each tile rests on its end state and still reads), speed 0.5x, 1x or 2x (durations and labels change), plus accent, dark, density.\nStands for: the motion rules every app surface should follow.\nNot built or verified: these timings are proposals, not measured in the app; reduced-motion handling in the real code is not checked.",
    "fill": "teal",
    "page": "motion"
   },
@@ -1091,7 +1213,7 @@
    "x": 0,
    "y": 2680,
    "w": 360,
-   "text": "Shows: Shared files with Refresh, Revoke all, Receive a shared file…; tabs Shared files / Share a file / Receive; entries with Active/Revoked and Passphrase chips, Copy command, Revoke, Remove from list. Try: stage ready / revoking (snackbar) / empty / memory-only / revoke-unconfirmed (a error), switch tabs. Stands for: features/share list. Not built or verified.",
+   "text": "Shows: Shared files with Refresh, Revoke all, Receive a shared file…; tabs Shared files / Share a file / Receive; entries with Active/Revoked and Passphrase chips, Copy command, Revoke, Remove from list. Try: stage ready / revoking (snackbar) / empty / memory-only / revoke-unconfirmed (a status), switch tabs. Stands for: features/share list. Not built or verified.",
    "fill": "orange",
    "page": "drive"
   },
@@ -1123,7 +1245,7 @@
    "x": 0,
    "y": 780,
    "w": 360,
-   "text": "Shows: the five-step wizard with step chips, a progress bar and Step n of 5. Where: place, transport, storage and cache folders. Backup: Cheap LFS on GitHub releases. Details: drive letter picker, Drive name, part size and unit. Unlock: Password or Key file. Review: a summary, then Create & mount. Try: stage where…review, plus error (a error shake); Next/Back work. Stands for: shell/create-wizard.js. Not built or verified.",
+   "text": "Shows: the five-step wizard with step chips, a progress bar and Step n of 5. Where: place, transport, storage and cache folders. Backup: Cheap LFS on GitHub releases. Details: drive letter picker, Drive name, part size and unit. Unlock: Password or Key file. Review: a summary, then Create & mount. Try: stage where…review, plus error (a status shake); Next/Back work. Stands for: shell/create-wizard.js. Not built or verified.",
    "fill": "orange",
    "page": "drive-dialogs"
   },
@@ -1131,7 +1253,7 @@
    "x": 1040,
    "y": 780,
    "w": 360,
-   "text": "Shows: the vault dialog in unlock mode: transport, storage and cache folders with Browse, Drive letter, Unlock with Password/Key file, Show, Choose/Generate key file, the privacy note, Cancel / Unlock & mount. Try: stage password / key-file / unlocking / wrong-password (a error shake). Stands for: app.js vault-dialog. Not built or verified.",
+   "text": "Shows: the vault dialog in unlock mode: transport, storage and cache folders with Browse, Drive letter, Unlock with Password/Key file, Show, Choose/Generate key file, the privacy note, Cancel / Unlock & mount. Try: stage password / key-file / unlocking / wrong-password (a status shake). Stands for: app.js vault-dialog. Not built or verified.",
    "fill": "teal",
    "page": "drive-dialogs"
   },
@@ -1139,7 +1261,7 @@
    "x": 2080,
    "y": 780,
    "w": 360,
-   "text": "Shows: share options (signed in, sign-in needed, passphrase plus mismatch), the five sharing phases, the shared result with its warning, the command and three copy buttons, Receive paste, Ready to save / Saved, and a tampered-file error. Try: all nine stages; tabs, the passphrase switch and Copy command react. Stands for: features/share/dialog.js. Not built or verified.",
+   "text": "Shows: share options (signed in, sign-in needed, passphrase plus mismatch), the five sharing phases, the shared result with its warning, the command and three copy buttons, Receive paste, Ready to save / Saved, and a tampered-file status. Try: all nine stages; tabs, the passphrase switch and Copy command react. Stands for: features/share/dialog.js. Not built or verified.",
    "fill": "orange",
    "page": "drive-dialogs"
   },
@@ -1147,7 +1269,7 @@
    "x": 3120,
    "y": 780,
    "w": 360,
-   "text": "Shows: the hero banner and icon, the 'These images are public' warning, the acknowledgement checkbox that gates Choose icon… / Choose banner…, Remove, and the Saved / error notices. Try: stage consent / ready / saved / error, tick the checkbox. Stands for: features/drive-appearance/dialog.js. Not built or verified.",
+   "text": "Shows: the hero banner and icon, the 'These images are public' warning, the acknowledgement checkbox that gates Choose icon… / Choose banner…, Remove, and the Saved / status notices. Try: stage consent / ready / saved / error, tick the checkbox. Stands for: features/drive-appearance/dialog.js. Not built or verified.",
    "fill": "teal",
    "page": "drive-dialogs"
   },
@@ -1179,7 +1301,7 @@
    "x": 1040,
    "y": 960,
    "w": 360,
-   "text": "Shows: a full-window result with burst and confetti and an auto-close countdown on success; a red error alarm on failure with What / Where / Exit code / Duration / Failing command, masked Last output, Copy details, Retry or Check for updates again / Open Updates, Dismiss; and the full-window setting switch. Try: stage installed / update-installed / failed / update-failed. Stands for: features/installation. Not built or verified.",
+   "text": "Shows: a full-window result with burst and confetti and an auto-close countdown on success; a red status alarm on failure with What / Where / Exit code / Duration / Failing command, masked Last output, Copy details, Retry or Check for updates again / Open Updates, Dismiss; and the full-window setting switch. Try: stage installed / update-installed / failed / update-failed. Stands for: features/installation. Not built or verified.",
    "fill": "teal",
    "page": "moments"
   },
@@ -1211,7 +1333,7 @@
    "x": 0,
    "y": 960,
    "w": 360,
-   "text": "Shows: the Docker Hub backup page with toolbar, public-repository notice, tag-limit warning, pinned backing-up strip, filter chips with live counts, name search with regex switch and invalid-pattern error, sort, one row per drive expanding to its actions and per-drive backup switch, Advanced tiles. Try: chips, regex search, expand a row, flip a drive's switch, Back up all now, Stop. Stands for: storage-maintenance/hub-overview. Not built or verified.",
+   "text": "Shows: the Docker Hub backup page with toolbar, public-repository notice, tag-limit warning, pinned backing-up strip, filter chips with live counts, name search with regex switch and invalid-pattern status, sort, one row per drive expanding to its actions and per-drive backup switch, Advanced tiles. Try: chips, regex search, expand a row, flip a drive's switch, Back up all now, Stop. Stands for: storage-maintenance/hub-overview. Not built or verified.",
    "fill": "orange",
    "page": "protect"
   },
@@ -1227,7 +1349,7 @@
    "x": 3040,
    "y": 960,
    "w": 360,
-   "text": "Shows: Locations with share bar, connection state and Use this location switches; add folder, Docker Hub and Cheap LFS; copies stepper with 1-copy warning; rules; Safety backup with turn-off confirmation; plan preview; job progress, held error with Retry or Bring everything back; Mirrors. Try: toggle locations (bar regrows), copies, Safety backup off, Apply split. Stands for: features/split-storage panel. Not built or verified.",
+   "text": "Shows: Locations with share bar, connection state and Use this location switches; add folder, Docker Hub and Cheap LFS; copies stepper with 1-copy warning; rules; Safety backup with turn-off confirmation; plan preview; job progress, held status with Retry or Bring everything back; Mirrors. Try: toggle locations (bar regrows), copies, Safety backup off, Apply split. Stands for: features/split-storage panel. Not built or verified.",
    "fill": "orange",
    "page": "protect"
   },
@@ -1235,7 +1357,7 @@
    "x": 4560,
    "y": 960,
    "w": 360,
-   "text": "Shows: the setup view with the GitHub account card (signed out, one-time code, signed in, error), Cheap LFS settings locked until sign-in, Real-time sync, and plan preview rows with icon tiles. Try: Sign in with GitHub, Copy code, Cancel sign-in, Real-time sync. Stands for: split-setup-view and github-sign-in-panel. Not built or verified.",
+   "text": "Shows: the setup view with the GitHub account card (signed out, one-time code, signed in, status), Cheap LFS settings locked until sign-in, Real-time sync, and plan preview rows with icon tiles. Try: Sign in with GitHub, Copy code, Cancel sign-in, Real-time sync. Stands for: split-setup-view and github-sign-in-panel. Not built or verified.",
    "fill": "teal",
    "page": "protect"
   },
@@ -1243,7 +1365,7 @@
    "x": 0,
    "y": 2500,
    "w": 360,
-   "text": "Shows: the repository picker step with step bar, signed-in line, search, filter chips (All, Has drives, Empty, Public, Private), scan progress, repository rows expanding to drive cards with Open latest snapshot, New repository row, scan summary and unreachable error. Try: chips, search, expand a repository, Refresh. Stands for: docker-hub-drive/picker. Not built or verified.",
+   "text": "Shows: the repository picker step with step bar, signed-in line, search, filter chips (All, Has drives, Empty, Public, Private), scan progress, repository rows expanding to drive cards with Open latest snapshot, New repository row, scan summary and unreachable status. Try: chips, search, expand a repository, Refresh. Stands for: docker-hub-drive/picker. Not built or verified.",
    "fill": "orange",
    "page": "protect"
   },
@@ -1251,7 +1373,7 @@
    "x": 1040,
    "y": 2500,
    "w": 360,
-   "text": "Shows: Create a drive (Where, details with public-repository warning, five-task creating list, created, failed but kept error) and Open a drive from Docker Hub (restore phases, stats and progress, mounted), with a What you are making preview. Try: storage-place radios, Next, Create drive, Retry. Stands for: docker-hub-drive/dialog. Not built or verified.",
+   "text": "Shows: Create a drive (Where, details with public-repository warning, five-task creating list, created, failed but kept status) and Open a drive from Docker Hub (restore phases, stats and progress, mounted), with a What you are making preview. Try: storage-place radios, Next, Create drive, Retry. Stands for: docker-hub-drive/dialog. Not built or verified.",
    "fill": "teal",
    "page": "protect"
   },
@@ -1267,7 +1389,7 @@
    "x": 3600,
    "y": 2500,
    "w": 360,
-   "text": "Shows: the four-step setup (Where to host with SSH fields, Port and cache, Public address tunnel choices with named-tunnel fields, Deploy), six deploy phases, deployed result, start-failed error with recovery note, and Create a download link with expiry, limits, options and QR. Try: host and tunnel radios, Next, Deploy, Create link. Stands for: file-hosting/dialog. Not built or verified.",
+   "text": "Shows: the four-step setup (Where to host with SSH fields, Port and cache, Public address tunnel choices with named-tunnel fields, Deploy), six deploy phases, deployed result, start-failed status with recovery note, and Create a download link with expiry, limits, options and QR. Try: host and tunnel radios, Next, Deploy, Create link. Stands for: file-hosting/dialog. Not built or verified.",
    "fill": "teal",
    "page": "protect"
   },
@@ -1283,7 +1405,7 @@
    "x": 1520,
    "y": 4400,
    "w": 360,
-   "text": "Shows: element lock list with policy and session, unlock panel with PIN dots and keypad, mismatch error with Try the waiting ladder, unlock animation and Lock again, remove-lock super-confirmation (two keys, slider, Emergency exit), and the Lock an element form. Try: keypad, Unlock, Remove lock, Lock an element. Stands for: access/locks and index. Not built or verified.",
+   "text": "Shows: element lock list with policy and session, unlock panel with PIN dots and keypad, mismatch status with Try the waiting ladder, unlock animation and Lock again, remove-lock super-confirmation (two keys, slider, Emergency exit), and the Lock an element form. Try: keypad, Unlock, Remove lock, Lock an element. Stands for: access/locks and index. Not built or verified.",
    "fill": "teal",
    "page": "protect"
   },
@@ -1315,7 +1437,7 @@
    "x": 0,
    "y": 960,
    "w": 360,
-   "text": "Shows: Profile folder (current, default, new; Choose folder, Reset, Move or Copy or Start fresh), Restart needed with Quit now or Cancel, folder move progress with files hopping between folders, unfinished-change error, Old folder removal, Save folder and History status. Try: Choose folder, Apply, Quit now. Stands for: features/data-folders. Not built or verified.",
+   "text": "Shows: Profile folder (current, default, new; Choose folder, Reset, Move or Copy or Start fresh), Restart needed with Quit now or Cancel, folder move progress with files hopping between folders, unfinished-change status, Old folder removal, Save folder and History status. Try: Choose folder, Apply, Quit now. Stands for: features/data-folders. Not built or verified.",
    "fill": "orange",
    "page": "system"
   },
@@ -1323,7 +1445,7 @@
    "x": 1520,
    "y": 960,
    "w": 360,
-   "text": "Shows: up to date, checking, available, downloading, staged, installing, error and unavailable states, unsigned warning, Restart to install, This installation facts, and release notes. Try: Check for updates, Download update (auto-advances to staged), Restart to install. Stands for: features/updates. Not built or verified.",
+   "text": "Shows: up to date, checking, available, downloading, staged, installing, status and unavailable states, unsigned warning, Restart to install, This installation facts, and release notes. Try: Check for updates, Download update (auto-advances to staged), Restart to install. Stands for: features/updates. Not built or verified.",
    "fill": "teal",
    "page": "system"
   },
@@ -1339,7 +1461,7 @@
    "x": 4560,
    "y": 960,
    "w": 360,
-   "text": "Shows: the Status page states (configured with last accepted update, reading, unavailable, read error) with ripple, spin and shake motion, and Refresh status. Try: Refresh status. Stands for: features/status. Not built or verified.",
+   "text": "Shows: the Status page states (configured with last accepted update, reading, unavailable, read status) with ripple, spin and shake motion, and Refresh status. Try: Refresh status. Stands for: features/status. Not built or verified.",
    "fill": "teal",
    "page": "system"
   },
@@ -1363,7 +1485,7 @@
    "x": 2560,
    "y": 2500,
    "w": 360,
-   "text": "Shows: the related conflicts dialog with conflict list, Current file against Preserved change details, Choose a resolution, Apply, settling and resolved messages, empty, loading and read error. Try: pick a conflict, pick a resolution, Apply selected resolution, Refresh. Stands for: storage-maintenance/registry-conflicts. Not built: the resolution choices are placeholders for the native ones. Not verified.",
+   "text": "Shows: the related conflicts dialog with conflict list, Current file against Preserved change details, Choose a resolution, Apply, settling and resolved messages, empty, loading and read status. Try: pick a conflict, pick a resolution, Apply selected resolution, Refresh. Stands for: storage-maintenance/registry-conflicts. Not built: the resolution choices are placeholders for the native ones. Not verified.",
    "fill": "orange",
    "page": "system"
   },
@@ -1387,7 +1509,7 @@
    "x": 1520,
    "y": 960,
    "w": 360,
-   "text": "Shows: Personalization sections (Colour and density, Type, Name and logo, School mode, Language and voice, Narrator, Attention, Schedules), accent presets, type preview, logo block and a live preview card.\nTry: switch sections, pick accent swatches (corner morph), drag the size and weight sliders. Tweaks: stage ready|edited|error (error banner).\nStands for: features/personalization index and section heads.\nNot built or verified: accent swatches here do not retheme the board; voices and schedules are not wired.",
+   "text": "Shows: Personalization sections (Colour and density, Type, Name and logo, School mode, Language and voice, Narrator, Attention, Schedules), accent presets, type preview, logo block and a live preview card.\nTry: switch sections, pick accent swatches (corner morph), drag the size and weight sliders. Tweaks: stage ready|edited|error (status banner).\nStands for: features/personalization index and section heads.\nNot built or verified: accent swatches here do not retheme the board; voices and schedules are not wired.",
    "fill": "teal",
    "page": "settings"
   },
@@ -1411,7 +1533,7 @@
    "x": 0,
    "y": 2500,
    "w": 360,
-   "text": "Shows: Animation and Transition tabs, transport controls (play button morphs), Loop preview, zoom and snapping, a track timeline with ruler, keyframe diamonds and playhead, mute and solo per track, a keyframe inspector, Timing and easing fields, schedules and JSON export.\nTry: Play or Pause (the playhead runs), click keyframes, mute or solo tracks. Tweaks: stage paused|playing|error (cycle error).\nStands for: motion-editor, motion-keyframe-inspector and motion-schedules.\nNot built or verified: dragging keyframes and markers is not drawn.",
+   "text": "Shows: Animation and Transition tabs, transport controls (play button morphs), Loop preview, zoom and snapping, a track timeline with ruler, keyframe diamonds and playhead, mute and solo per track, a keyframe inspector, Timing and easing fields, schedules and JSON export.\nTry: Play or Pause (the playhead runs), click keyframes, mute or solo tracks. Tweaks: stage paused|playing|error (cycle status).\nStands for: motion-editor, motion-keyframe-inspector and motion-schedules.\nNot built or verified: dragging keyframes and markers is not drawn.",
    "fill": "orange",
    "page": "settings"
   },
@@ -1499,7 +1621,7 @@
    "x": 1520,
    "y": 2680,
    "w": 360,
-   "text": "Shows: Create a server (4 targets, flavor and version, port validation, memory, container mode, SSH fields), server chips, the status card with Start, Stop and Restart, and the Overview, Logs, Settings, Plugins and mods, Integrity, License and Build tabs.\nTry: pick SSH targets, type a bad port, Start (status pulses), Accept server license. Tweaks: stage ready|checking|empty|running|crashed (error).\nStands for: features/server-manager.\nNot built or verified: no Java, process or Modrinth calls.",
+   "text": "Shows: Create a server (4 targets, flavor and version, port validation, memory, container mode, SSH fields), server chips, the status card with Start, Stop and Restart, and the Overview, Logs, Settings, Plugins and mods, Integrity, License and Build tabs.\nTry: pick SSH targets, type a bad port, Start (status pulses), Accept server license. Tweaks: stage ready|checking|empty|running|crashed (status).\nStands for: features/server-manager.\nNot built or verified: no Java, process or Modrinth calls.",
    "fill": "teal",
    "page": "tools"
   },
@@ -1611,7 +1733,7 @@
    "x": 2560,
    "y": 2320,
    "w": 360,
-   "text": "Shows: expression editor with 7 flags, validity line, flavor, and the Create, Test, Replace, Split, Grep, Debug, Analyze, Flavor, Generate code and Library sections, with live highlighting and a match list.\nTry: edit the expression (real JS matching), toggle flags, insert tokens, change the replacement. Tweaks: stage valid|invalid (error shake)|no-match|risky.\nStands for: regex-workbench.js and regex/ui tabs.\nNot built or verified: the worker time limit and other flavors are described, not run.",
+   "text": "Shows: expression editor with 7 flags, validity line, flavor, and the Create, Test, Replace, Split, Grep, Debug, Analyze, Flavor, Generate code and Library sections, with live highlighting and a match list.\nTry: edit the expression (real JS matching), toggle flags, insert tokens, change the replacement. Tweaks: stage valid|invalid (status shake)|no-match|risky.\nStands for: regex-workbench.js and regex/ui tabs.\nNot built or verified: the worker time limit and other flavors are described, not run.",
    "fill": "orange",
    "page": "shell-overlays"
   },
@@ -1643,7 +1765,7 @@
    "x": 2000,
    "y": 960,
    "w": 360,
-   "text": "Shows: the Connection section. It has the link status card with the desktop handoff, Pairing code (type or Scan code / Stop scanning), Pair browser, Disconnect and Refresh observations, Protection observations, External editor, Authenticator, and Local file conversion with Source, Formats, Review and Jobs tabs. Try: stages unpaired, scanning, paired and reconnecting (reconnecting is the error style). Type an invalid code and press Pair to see the field shake with the real rule text; a valid 8-character code goes through to paired. Stands for: panel-connection, pairingTexts() and converter.js. Not built or verified: the conversion tab panels are reduced to one action each, the 42% handoff progress is sample data, and so is the Ready conversion line.",
+   "text": "Shows: the Connection section. It has the link status card with the desktop handoff, Pairing code (type or Scan code / Stop scanning), Pair browser, Disconnect and Refresh observations, Protection observations, External editor, Authenticator, and Local file conversion with Source, Formats, Review and Jobs tabs. Try: stages unpaired, scanning, paired and reconnecting (reconnecting is the status style). Type an invalid code and press Pair to see the field shake with the real rule text; a valid 8-character code goes through to paired. Stands for: panel-connection, pairingTexts() and converter.js. Not built or verified: the conversion tab panels are reduced to one action each, the 42% handoff progress is sample data, and so is the Ready conversion line.",
    "fill": "orange",
    "page": "extension"
   },
@@ -1659,7 +1781,7 @@
    "x": 0,
    "y": 2680,
    "w": 360,
-   "text": "Shows: version and provenance, Price, Desktop (lock state, version, update, Refresh desktop status), School mode, Release code name with Check releases, Locks with per-tab Lock and Unlock, the Unlock level ladder, and Feature coverage with search and a status filter. Try: stage not-read, refreshing, refreshed or error (error). Refresh desktop status runs into refreshed, which enables the lock and school controls. Request next step fills the ladder. Filter the coverage list. Stands for: panel-status plus the locks and ladder sections. Not built or verified: the coverage ids and the release result line are sample data.",
+   "text": "Shows: version and provenance, Price, Desktop (lock state, version, update, Refresh desktop status), School mode, Release code name with Check releases, Locks with per-tab Lock and Unlock, the Unlock level ladder, and Feature coverage with search and a status filter. Try: stage not-read, refreshing, refreshed or error (status). Refresh desktop status runs into refreshed, which enables the lock and school controls. Request next step fills the ladder. Filter the coverage list. Stands for: panel-status plus the locks and ladder sections. Not built or verified: the coverage ids and the release result line are sample data.",
    "fill": "orange",
    "page": "extension"
   },
@@ -1683,7 +1805,7 @@
    "x": 1520,
    "y": 960,
    "w": 360,
-   "text": "Shows: the articlePage() template using the Offline access guide. It has the reading progress bar, breadcrumbs, title and meta with the 繁體中文 link, a sticky On this page list, the body sections, the 'See what you can read offline' example with Storage and Offline cache selects over 8 parts, What to read next, and Source and verification details. Try: stage reading, offline-example or details-open. Change the selects; storage unreachable plus an incomplete cache gives the error shake. Stands for: modern-pages.mjs articlePage and diagram('offline'). Not built or verified: reading times are made up, the SHA line is a placeholder, and two of the four explanation texts are mine (the two unreachable cases are real).",
+   "text": "Shows: the articlePage() template using the Offline access guide. It has the reading progress bar, breadcrumbs, title and meta with the 繁體中文 link, a sticky On this page list, the body sections, the 'See what you can read offline' example with Storage and Offline cache selects over 8 parts, What to read next, and Source and verification details. Try: stage reading, offline-example or details-open. Change the selects; storage unreachable plus an incomplete cache gives the status shake. Stands for: modern-pages.mjs articlePage and diagram('offline'). Not built or verified: reading times are made up, the SHA line is a placeholder, and two of the four explanation texts are mine (the two unreachable cases are real).",
    "fill": "teal",
    "page": "site"
   },
@@ -1702,6 +1824,102 @@
    "kind": "title1",
    "maxW": 3430,
    "page": "site"
+  },
+  "n_UhVmManager": {
+   "x": 0,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the virtual machine manager page with provider status (VMware Workstation, VirtualBox, Material VirtualBox, Chocolatey), searchable list with pattern builder and provider filter, and a detail pane: rich controls with info icons, health facts, snapshots, log, and Start/Stop, Reconfigure, Material VirtualBox hand-off, Reset, Remove. Try: stage Tweak empty, creating (7-step domain-controller progress), running, stopped, error (status with retry, restore baseline and log line). Stands for: deen-chee-chae-manager. Not built or verified: no manager exists in the app yet; nothing here is implemented.",
+   "fill": "orange",
+   "page": "features"
+  },
+  "n_UhVmCreateWizard": {
+   "x": 1520,
+   "y": 780,
+   "w": 360,
+   "text": "Shows: the one-click create wizard: guest matrix (Windows 11, Server Core, Desktop Experience, Ubuntu and Debian desktop and server) with media provenance, domain-controller switch, machine resources, a single domain review step with the vault-only password, the dependency list fetched and verified automatically with licence acceptance, then creating and done with health checks. Try: Next and Back through every step; the stage Tweak jumps. Not built or verified: design only.",
+   "fill": "teal",
+   "page": "features"
+  },
+  "n_UhExtensions": {
+   "x": 2560,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: the searchable extension manager (pattern builder, filter chips, master switch, Add from folder, Open folder, Reload), built-in extensions tailored to the app, a manifest status row, per-extension details (hooks, program, time and answer limits, permissions, secrets never sent, recent runs) and the author guide and samples link. Try: stage consent for the changed-permission prompt with Keep it off focused, failed for a timed-out run, off for the master switch. Not built or verified: extension support is missing from the app.",
+   "fill": "orange",
+   "page": "features"
+  },
+  "n_UhWhitelist": {
+   "x": 4080,
+   "y": 960,
+   "w": 360,
+   "text": "Shows: per-server whitelist controls with readback, visitor self-approval with the approval URL and Cloudflare Tunnel route, code lifetime, tries and rate steppers with info icons, the disconnect message with a code and no link, operator actions, the visitor approval page preview and approval history. Try: stages off, on, approving, approved (reconnect confirmed), failed (readback status). Not built or verified: no whitelist code exists yet.",
+   "fill": "teal",
+   "page": "features"
+  },
+  "n_UhTour": {
+   "x": 0,
+   "y": 2420,
+   "w": 360,
+   "text": "Shows: the guided Take a tour drawn over the real main window: an anchored coach card with a pulsing highlight ring on the live element, Step N of M of the drive tour, Back, Skip this step, Next or Finish, and close. Try: offer (first-run invitation), step (walk all five steps), missing (hidden element with Show the details panel), done (where to take it again). Not built or verified: the tour is missing from the app.",
+   "fill": "orange",
+   "page": "features"
+  },
+  "n_UhVdiskQuickPack": {
+   "x": 1520,
+   "y": 2420,
+   "w": 360,
+   "text": "Shows: the Quick pack drop target, packing progress with bytes, files, speed, time left, pause and cancel, the automatic growth notice, the verified result with every SHA-256 match, a partial result naming unread files, next-pack options with info icons, recent library and the equivalent PowerShell and DiskPart script. Try: stages idle, dragover, packing, grown, done, partial. Not built or verified: Quick pack is not in the app yet.",
+   "fill": "teal",
+   "page": "features"
+  },
+  "n_UhVdiskChains": {
+   "x": 3040,
+   "y": 2420,
+   "w": 360,
+   "text": "Shows: the differencing chain tree with protected parents, Test chain, reconnect and per-child Merge; the merge card listing what stops working and a verified copy first; VHD Set checkpoints with active leaf, apply, attach and delete; Dev Drive creation with requirement checks, trust, filters and the antivirus warning behind a two-key confirmation; identity and metadata detail. Try: stages chain, merge, sets, devdrive. Not built or verified: these capabilities are missing from the app.",
+   "fill": "orange",
+   "page": "features"
+  },
+  "n_UhLockWizard": {
+   "x": 4560,
+   "y": 2240,
+   "w": 360,
+   "text": "Shows: the non-modal wizard anchored beside the exact element: six policies, a keypad plus typed PIN with fixed or shuffled layout, TOTP by QR or key, unlock duration and locked-on-launch, the just-for-fun disclosure with the delete-the-app-data recovery line, then the locked element's own anchored unlock prompt and a wrong-attempt status. Try: stages policy, credentials, totp, duration, confirm, unlock, wrong; press keys on the keypad. Not built or verified: the anchored wizard is not built.",
+   "fill": "teal",
+   "page": "features"
+  },
+  "n_UhA11yMenu": {
+   "x": 0,
+   "y": 3880,
+   "w": 360,
+   "text": "Shows: the always-visible accessibility button and its menu with filter and pattern builder: read aloud (start, pause, stop, voice, rate, secrets skipped), text size, contrast, reduce motion, stronger focus, larger targets, keyboard help, reset, and the separated Hide accessibility button… with a confirmation where Cancel holds focus. Try: stages open, reading, hide-confirm, hidden, locked (reachable on the lock screen). Not built or verified: the full menu is not built.",
+   "fill": "orange",
+   "page": "features"
+  },
+  "n_UhUpdateSoon": {
+   "x": 1040,
+   "y": 3880,
+   "w": 360,
+   "text": "Shows: Update coming soon with the segmented whole-run bar, live counts, every job and step with icons, state chips, times and own progress bars, what the build will contain, a live console streaming the running step with follow, search and pattern builder, and the status list linked to the exact GitHub log line. Try: stages waiting, running, failed (log reaches line 1432), offline, replaced, published (becomes the update offer). Not built or verified: only stages exist in the app today.",
+   "fill": "teal",
+   "page": "features"
+  },
+  "n_UhDrawesome": {
+   "x": 2560,
+   "y": 3880,
+   "w": 360,
+   "text": "Shows: Drawesome over a screenshot with seven pens and the partial Eraser, each with its shortcut and width behaviour in the tooltip, and one toolbar that changes shape into a palette, sliders or a minimised disc; source choice, PNG 1x to 3x and SVG export, and the guarded clear. Try: stages pens, palette, sliders, minimised, clear-confirm; pick pens and colours. Not built or verified: the current drawing page lacks these tools.",
+   "fill": "orange",
+   "page": "features"
+  },
+  "t_features": {
+   "x": 0,
+   "y": -300,
+   "text": "Required features",
+   "kind": "title1",
+   "maxW": 5960,
+   "page": "features"
   }
  },
  "designSystems": []

@@ -152,3 +152,9 @@ Known gaps:
 - **Proposed panels.** The console and logs on Update coming soon and the three conflict resolution choices are proposals; the real surfaces lack them.
 - **Options sections without boards.** Some browser extension options sections have no board of their own: changelog, notes, documentation, support, dim sum, models, progress and publication, and servers.
 - **Rendering.** Nothing has been rendered in the real canvas runtime or on Windows.
+
+## Third pass: required features and filtered menus (2026-12-04)
+
+- Revised: Dropdowns, AltMenuBar, TrayMenu, ContextWorkspace and ContextTab. Every dropdown, menu and the tray card now opens with a filter field and an anchored pattern builder; live switch, segmented, slider and colour rows keep their info icons.
+- New page "Required features": UhVmManager, UhVmCreateWizard, UhExtensions, UhWhitelist, UhTour, UhVdiskQuickPack, UhVdiskChains, UhLockWizard, UhA11yMenu, UhUpdateSoon and UhDrawesome.
+- These are design boards. Each board's note says what is and is not built in the app.
