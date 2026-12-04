@@ -227,3 +227,14 @@ test('a broken folder shows its manifest error instead of disappearing', async (
   await assert.rejects(host.dispatch('list', {extra: 1}), /Unsupported/);
   await assert.rejects(host.dispatch('format', {}), /Unsupported/);
 });
+
+test('the desktop routes the extensions feature and the window mounts the manager', async () => {
+  const {validateFeatureRequest} = await import('../src/main/validation.js');
+  const {EXTENSION_ACTIONS} = await import('../src/main/extensions-host/index.js');
+  for (const action of EXTENSION_ACTIONS) assert.equal(validateFeatureRequest('extensions', action, {}).action, action);
+  assert.throws(() => validateFeatureRequest('extensions', 'list', {}, {browser: true}));
+  const {readFile} = await import('node:fs/promises');
+  const [services, app] = await Promise.all([readFile(new URL('../src/main/feature-services.js', import.meta.url), 'utf8'), readFile(new URL('../src/renderer/app.js', import.meta.url), 'utf8')]);
+  assert.match(services, /feature==='extensions'.*extensionsService\(\)\.dispatch/);
+  assert.match(app, /mountFeature\('extensions','Extensions'/);
+});

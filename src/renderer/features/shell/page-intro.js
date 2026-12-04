@@ -26,6 +26,7 @@ export const PAGE_PURPOSE=Object.freeze({
   help:[['How it works','運作方式'],['What the app does to your files, step by step.','程式點樣處理你嘅檔案，一步一步講。']],
   documentation:[['Documentation','說明文件'],['Every article, searchable and offline.','所有文章，可以搜尋，離線都睇得到。']],
   'virtual-disks':[['Virtual disks','虛擬磁碟'],['Create, attach, resize and mount VHD, VHDX and ISO files.','建立、連接、調整大小同掛載 VHD、VHDX 同 ISO 檔案。']],
+  extensions:[['Extensions','擴充功能'],['Small programs that add actions, each allowed only what it asks for.','加入動作嘅細程式，每個只可以做你批准嘅嘢。']],
   'server-manager':[['Server preparation','伺服器準備'],['Game servers and the world generator.','遊戲伺服器同世界產生器。']],
   ollama:[['Local models','本機模型'],['Use language models that run on this computer.','用喺呢部電腦運行嘅語言模型。']],
   quicktype:[['Type generator','型別產生器'],['Turn JSON samples or a schema into typed code.','將 JSON 範例或者結構描述變成有型別嘅程式碼。']],

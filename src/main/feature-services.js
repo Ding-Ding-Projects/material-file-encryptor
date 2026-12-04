@@ -30,6 +30,7 @@ import {createDimsumCatalogueService} from './dimsum-catalogue-service.js';
 import {createModelStartupReadiness} from './model-startup-readiness.js';
 import {createQuicktypeService} from '../features/quicktype/service.js';
 import {createVirtualDiskService,createPowerShellRunner} from '../features/virtual-disks/service.js';
+import {registerExtensionsFeature,EXTENSION_FEATURE} from './extensions-host/index.js';
 const scrypt=promisify(scryptCallback);
 const executeFile=promisify(execFile);
 const object=value=>value&&typeof value==='object'&&!Array.isArray(value);
@@ -93,7 +94,7 @@ export function sanitizeConverterDiagnostic(record){const safe={schema:1,compone
 
 export function converterUnavailableError(record){const safe=sanitizeConverterDiagnostic(record);const fields=['launcherExitCode','workerExitCode','nativeError','nativeHresult'].filter(key=>Object.hasOwn(safe,key)).map(key=>key+'='+safe[key]);return new Error(`Isolated image decoding unavailable: ${safe.component}/${safe.phase}/${safe.code}${fields.length?' ['+fields.join(', ')+']':''}.`);}
 
-const PASSIVE_READS=new Set(['quicktype:languages','virtual-disks:list','virtual-disks:capabilities','surprise:resolvePublishedDish','dimsum:catalogue','dimsum:photo','converter:catalog','converter:list','workflow:documents','workflow:templates','workflow:editors','workflow:downloads','workflow:accounts','updates:status','ollama:status','ollama:catalog','ollama:models','ollama:hardware','ollama:cart','ollama:sessions','ollama:profiles','documentation:catalog','documentation:changelog','status:status','personalization:accessibilityState','personalization:sharedRead','personalization:listFonts','personalization:fontMetadata','server-manager:snapshot','server-manager:versions','server-manager:capabilities','server-manager:status','server-manager:targets','server-manager:servers','server-manager:flavorVersions','server-manager:serverStatus','server-manager:serverLogs','server-manager:serverSettings','server-manager:listExtensions','server-manager:searchExtensions','server-manager:runtimeStatus','access:credentialGet','access:credentialList','access:dataFolder']);
+const PASSIVE_READS=new Set(['quicktype:languages','virtual-disks:list','virtual-disks:capabilities','surprise:resolvePublishedDish','dimsum:catalogue','dimsum:photo','converter:catalog','converter:list','workflow:documents','workflow:templates','workflow:editors','workflow:downloads','workflow:accounts','updates:status','ollama:status','ollama:catalog','ollama:models','ollama:hardware','ollama:cart','ollama:sessions','ollama:profiles','documentation:catalog','documentation:changelog','status:status','personalization:accessibilityState','personalization:sharedRead','personalization:listFonts','personalization:fontMetadata','server-manager:snapshot','server-manager:versions','server-manager:capabilities','server-manager:status','server-manager:targets','server-manager:servers','server-manager:flavorVersions','server-manager:serverStatus','server-manager:serverLogs','server-manager:serverSettings','server-manager:listExtensions','server-manager:searchExtensions','server-manager:runtimeStatus','access:credentialGet','access:credentialList','access:dataFolder',...EXTENSION_FEATURE.passiveReads]);
 export function createFeatureServices({dataDirectory,applicationRoot,isPackaged=false,nativeRequest,toolsDirectory=applicationRoot?.endsWith('.asar')?path.join(path.dirname(applicationRoot),'tools'):path.join(applicationRoot||'','out','tools'),sandboxDirectory,safeStorage,dialog,getWindow,getMainFrame,openPath,openExternal,emit=()=>{},sandboxProvider,reviewedForgeClient=null,onConverterDiagnostic=()=>{},accessibilityState=()=>({known:false,enabled:false,source:'runtime'}),nativeProfilePrompt,cancelNativeProfilePrompt=()=>{}}){
  const documentation=createDocumentationCatalogService({filename:path.join(applicationRoot,'src/shared/documentation-catalog.json'),immutable:isPackaged===true});
  const credentials=createCredentialStore({directory:dataDirectory,safeStorage});
@@ -119,6 +120,7 @@ export function createFeatureServices({dataDirectory,applicationRoot,isPackaged=
   open:async kind=>{const result=await dialog.showOpenDialog(getWindow(),{title:kind==='iso'?'Choose an ISO image':'Choose a virtual disk',properties:['openFile'],filters:kind==='iso'?[{name:'ISO image',extensions:['iso']}]:[{name:'Virtual disk',extensions:['vhd','vhdx','avhd','avhdx']}]});return result.canceled?null:result.filePaths[0]||null;},
   sources:async kind=>{const result=await dialog.showOpenDialog(getWindow(),{title:kind==='folders'?'Choose folders to pack':'Choose files to pack',properties:kind==='folders'?['openDirectory','multiSelections']:['openFile','multiSelections']});return result.canceled?[]:result.filePaths;},
   save:async()=>{const result=await dialog.showSaveDialog(getWindow(),{title:'Save the new virtual disk as',defaultPath:'disk.vhdx',filters:[{name:'Virtual disk',extensions:['vhdx','vhd']}]});return result.canceled?null:result.filePath||null;}}});
+ let extensionsHost=null;const extensionsService=()=>extensionsHost??=registerExtensionsFeature({dataDirectory,applicationRoot,dialog,getWindow,openPath,emit});
  const grants=new Map();let converter,ollama,ollamaPromise,closed=false,exiting=false,sharedCredentialGranted=false,pendingRequests=0;
  const modelEvents=[];let modelSequence=0,modelEventBytes=0,activeOllamaRequests=0;
  const modelReadiness=createModelStartupReadiness();
@@ -149,6 +151,7 @@ export function createFeatureServices({dataDirectory,applicationRoot,isPackaged=
   if(feature==='dimsum'){if(exiting)throw Error('The application is closing.');return dimsumCatalogue[action](payload);}
   if(feature==='quicktype'){if(exiting)throw Error('Application is closing.');return typeGenerator.dispatch(action,payload);}
   if(feature==='virtual-disks'){if(exiting)throw Error('Application is closing.');await fs.mkdir(diskResults,{recursive:true});return diskManager.dispatch(action,payload);}
+  if(feature==='extensions'){if(exiting)throw Error('Application is closing.');return extensionsService().dispatch(action,payload);}
   if(feature==='workflow')return workflows.dispatch(action,payload);
   if(feature==='access'&&access.supports(action))return access.request(context?.senderFrame,action,payload);
   if(feature==='converter'){
