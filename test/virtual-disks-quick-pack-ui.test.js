@@ -23,3 +23,18 @@ test('the virtual disks page offers a Quick pack tab with drop, pickers, options
   assert.match(page, /role', 'progressbar'/);
   assert.match(host, /sources:async kind=>/);
 });
+
+test('chains, VHD Sets and Dev Drive have their own tabs, actions and two-key confirmations', async () => {
+  const [page, tabs, registry] = await Promise.all([
+    fs.readFile(new URL('../src/renderer/features/virtual-disks/index.js', import.meta.url), 'utf8'),
+    fs.readFile(new URL('../src/renderer/features/toolbox/board-tools.js', import.meta.url), 'utf8'),
+    fs.readFile(new URL('../src/shared/destructive-actions.js', import.meta.url), 'utf8')
+  ]);
+  for (const tab of ['chains', 'sets', 'devdrive']) assert.match(tabs, new RegExp("\\['" + tab + "', \\["));
+  for (const action of ['chain', 'createDifferencing', 'merge', 'setCreate', 'setList', 'setTake', 'setApply', 'setDelete', 'setAttach', 'devDriveCheck', 'devDriveCreate']) {
+    assert.match(page, new RegExp("request\\('" + action + "'"));
+    assert.equal(validateFeatureRequest('virtual-disks', action, {}).action, action);
+  }
+  for (const id of ['desktop.virtual-disk-merge', 'desktop.virtual-disk-set-apply', 'desktop.virtual-disk-set-delete']) { assert.ok(page.includes(id)); assert.ok(registry.includes(id)); }
+  assert.ok(!page.includes("request('devDriveAntivirus'"), 'turning Dev Drive antivirus off is never offered');
+});

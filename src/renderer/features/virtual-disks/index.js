@@ -18,6 +18,7 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
   const state = {caps: null, disks: [], listMessage: '', file: null, info: null, message: '', tone: '', busy: false, equivalent: null,
     create: {path: '', size: '10 GB', type: 'dynamic', block: 0, sector: 0, initialize: false, fileSystem: 'NTFS', label: ''},
     resize: {size: ''}, extend: true, readOnly: false, mode: 'Full', convert: {destination: '', type: 'dynamic'},
+    chain: {result: null, target: 2, child: ''}, set: {path: '', result: null, size: '20 GB'}, dev: {path: '', size: '100 GB', type: 'dynamic', trust: true, label: 'Dev Drive', check: null},
     pack: {items: [], plan: null, fileSystem: 'NTFS', diskType: 'dynamic', tightFit: true, copyPermissions: false, running: false, progress: null, paused: false, result: null, message: '', tone: '', dragging: false}};
   let alive = true, search = null, packTimer = null;
   const section = plain('section', 'studio-suite virtual-disks');
@@ -142,6 +143,111 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
     host.replaceChildren(plain('h3', '', tr('Detach a disk', '中斷連接磁碟')), lede, list.children.length ? list : plain('p', 'vd-empty', tr('No virtual disks are attached right now.', '而家冇已連接嘅虛擬磁碟。')));
   }
 
+
+
+  /* ---------------------------------------------------------- chains, VHD Sets and Dev Drive */
+  const filePicked = async () => { const picked = await request('pickDisk', {kind: 'disk'}); return picked?.path ?? ''; };
+  const newPicked = async () => { const picked = await request('pickNewDisk', {}); return picked?.path ?? ''; };
+  async function loadChain() {
+    if (!state.file) return;
+    const outcome = await request('chain', {path: state.file});
+    if (outcome.status === 'done') { state.chain.result = outcome.result; state.equivalent = outcome.equivalent ?? state.equivalent; } else say(outcome.reason, 'error');
+  }
+  function renderChains(host) {
+    const draft = state.chain, box = plain('div', 'vd-adv');
+    box.append(plain('h3', '', tr('Differencing chains', '差異鏈')), plain('p', 'studio-lede', tr('A child disk records changes on top of its parent. A parent with children is protected from writes so the chain stays whole.', '子磁碟喺父磁碟之上記錄改動。有子磁碟嘅父磁碟會防止寫入，令條鏈保持完整。')));
+    const head = row();
+    head.append(kit.button('Choose a disk file…', '揀磁碟檔案…', () => guarded(tr('reading the chain', '讀取鏈中'), async () => { const path = await filePicked(); if (!path) return; state.file = path; draft.result = null; await loadChain(); }), {icon: 'drive'}),
+      kit.button('Test chain', '測試鏈', () => guarded(tr('testing the chain', '測試鏈中'), async () => { await loadChain(); if (draft.result) say(draft.result.ok ? tr('The chain is whole: ', '條鏈完整：') + draft.result.chain.length + tr(' disks, parent identities match.', ' 個磁碟，父磁碟身份吻合。') : tr('The chain is broken. A parent is missing or does not match.', '條鏈斷咗：有父磁碟搵唔到或者唔吻合。'), draft.result.ok ? '' : 'error'); }), {disabled: !state.file || state.busy, icon: 'check_circle'}));
+    box.append(head);
+    const chain = draft.result?.chain ?? [];
+    if (chain.length) {
+      const tree = plain('ul', 'vd-chain'); tree.setAttribute('role', 'tree'); tree.setAttribute('aria-label', tr('Differencing chain', '差異鏈'));
+      [...chain].reverse().forEach((item, index) => {
+        const node = plain('li', 'vd-chain-node'); node.setAttribute('role', 'treeitem'); node.setAttribute('aria-level', String(index + 1)); node.style.setProperty('--depth', String(index));
+        if (item.parentMissing || item.error) node.dataset.tone = 'error';
+        node.append(plain('strong', '', baseName(item.path)), plain('span', 'vd-path', [item.type, item.sizeBytes ? formatSize(item.sizeBytes) : '', item.parentMissing ? tr('parent missing', '搵唔到父磁碟') : '', item.error ?? ''].filter(Boolean).join(' · ')));
+        if (index < chain.length - 1) node.append(plain('span', 'vd-chip', tr('Protected from writes', '防止寫入')));
+        tree.append(node);
+      });
+      box.append(tree);
+      const leaf = chain[0];
+      if (chain.length > 1 && leaf?.type === 'differencing') {
+        const merge = plain('fieldset', 'studio-fieldset'); merge.append(plain('legend', '', tr('Merge ', '合併 ') + baseName(leaf.path)));
+        merge.append(kit.select('Into', '合併入', chain.slice(1).map((item, index) => [String(index + 2), (index === 0 ? tr('Parent: ', '父磁碟：') : '') + baseName(item.path)]), String(draft.target), value => { draft.target = Number(value); }));
+        merge.append(kit.button('Merge…', '合併…', () => guarded(tr('merging', '合併中'), async () => {
+          const into = chain[draft.target - 1];
+          const affected = baseName(leaf.path) + tr(' is merged into ', ' 會合併入 ') + baseName(into.path) + tr('. Other children of the changed disks stop working.', '。被改動磁碟嘅其他子磁碟會失效。');
+          if (typeof confirmDestructive === 'function' && await confirmDestructive('desktop.virtual-disk-merge', affected) !== true) { say(tr('Merge cancelled. Nothing changed.', '已取消合併，冇任何更改。')); return; }
+          if (report(await request('merge', {path: leaf.path, targetDepth: draft.target, confirmed: true}), tr('The disks were merged.', '磁碟已合併。'))) { state.file = into.path; await loadChain(); }
+        }), {variant: 'primary', disabled: state.busy, icon: 'split'}));
+        box.append(merge);
+      }
+      const child = plain('fieldset', 'studio-fieldset'); child.append(plain('legend', '', tr('Create a child of ', '建立子磁碟：') + baseName(chain[0].path)));
+      child.append(plain('p', '', draft.child || tr('No file chosen yet.', '未揀檔案。')),
+        kit.button('Choose where to save…', '揀儲存位置…', async () => { draft.child = await newPicked(); render(); }, {icon: 'save'}),
+        kit.button('Create child', '建立子磁碟', () => guarded(tr('creating a child', '建立子磁碟中'), async () => { if (report(await request('createDifferencing', {path: draft.child, parentPath: chain[0].path}), tr('The child disk was created. Its parent is now protected from writes.', '子磁碟已建立，父磁碟而家防止寫入。'))) { state.file = draft.child; draft.child = ''; await loadChain(); } }), {variant: 'primary', disabled: !draft.child || state.busy, icon: 'add'}));
+      box.append(child);
+    }
+    host.append(box);
+  }
+  async function loadSet() {
+    const outcome = await request('setList', {path: state.set.path});
+    if (outcome.status === 'done') state.set.result = outcome.result; else say(outcome.reason, 'error');
+  }
+  function renderSets(host) {
+    const draft = state.set, box = plain('div', 'vd-adv');
+    box.append(plain('h3', '', tr('VHD Sets', 'VHD 集')), plain('p', 'studio-lede', tr('A VHD Set (.vhds) keeps checkpoints you can apply, attach or delete.', 'VHD 集（.vhds）會保存檢查點，你可以套用、連接或者刪除。')));
+    const head = row();
+    head.append(kit.button('Choose a VHD Set…', '揀 VHD 集…', () => guarded(tr('reading the set', '讀取集中'), async () => { const path = await filePicked(); if (!path) return; draft.path = path; await loadSet(); }), {icon: 'drive'}),
+      kit.textField('Size for a new set', '新集大小', draft.size, value => { draft.size = value; }),
+      kit.button('Create a VHD Set…', '建立 VHD 集…', () => guarded(tr('creating a set', '建立集中'), async () => { const path = await newPicked(); if (!path) return; if (report(await request('setCreate', {path, sizeBytes: parseSize(draft.size), type: 'dynamic'}), tr('The VHD Set was created.', 'VHD 集已建立。'))) { draft.path = path; await loadSet(); } }), {icon: 'add'}));
+    box.append(head);
+    if (draft.path) {
+      box.append(plain('p', 'vd-path', draft.path));
+      const actions = row();
+      actions.append(kit.button('Take checkpoint', '拍檢查點', () => guarded(tr('taking a checkpoint', '拍檢查點中'), async () => { if (report(await request('setTake', {path: draft.path, label: '', writeable: false}), tr('Checkpoint taken.', '已拍檢查點。'))) await loadSet(); }), {variant: 'primary', disabled: state.busy, icon: 'add'}),
+        kit.button('Optimize', '最佳化', () => guarded(tr('optimizing', '最佳化中'), async () => { report(await request('setOptimize', {path: draft.path}), tr('The set was optimized.', '集已最佳化。')); }), {disabled: state.busy, icon: 'tune'}));
+      box.append(actions);
+      const list = plain('ol', 'vd-checkpoints'); list.setAttribute('aria-label', tr('Checkpoints', '檢查點'));
+      for (const item of draft.result?.checkpoints ?? []) {
+        const li = plain('li', 'vd-detach-item'); const copy = plain('span', 'vd-detach-copy'); copy.append(plain('strong', '', item.label || item.id), plain('span', 'vd-path', [item.created, item.source].filter(Boolean).join(' · '))); li.append(copy);
+        li.append(kit.button('Attach', '連接', () => guarded(tr('attaching', '連接中'), async () => { report(await request('setAttach', {path: draft.path, id: item.id, readOnly: true}), tr('The checkpoint is attached read-only.', '檢查點已以唯讀方式連接。')); await refreshList(false); }), {disabled: state.busy, icon: 'link'}),
+          kit.button('Apply…', '套用…', () => guarded(tr('applying', '套用中'), async () => { if (typeof confirmDestructive === 'function' && await confirmDestructive('desktop.virtual-disk-set-apply', tr('The set goes back to checkpoint ', '集會返去檢查點 ') + (item.label || item.id) + tr('. Changes since then are lost.', '。之後嘅改動會冇咗。')) !== true) return; if (report(await request('setApply', {path: draft.path, id: item.id, confirmed: true}), tr('The checkpoint was applied.', '檢查點已套用。'))) await loadSet(); }), {disabled: state.busy, icon: 'restore'}),
+          kit.button('Delete…', '刪除…', () => guarded(tr('deleting', '刪除中'), async () => { if (typeof confirmDestructive === 'function' && await confirmDestructive('desktop.virtual-disk-set-delete', tr('Checkpoint ', '檢查點 ') + (item.label || item.id) + tr(' is deleted.', ' 會被刪除。')) !== true) return; if (report(await request('setDelete', {path: draft.path, id: item.id, confirmed: true}), tr('The checkpoint was deleted.', '檢查點已刪除。'))) await loadSet(); }), {disabled: state.busy, icon: 'delete'}));
+        list.append(li);
+      }
+      if (draft.result && !(draft.result.checkpoints ?? []).length) box.append(plain('p', 'vd-empty', tr('No checkpoints yet.', '未有檢查點。')));
+      if (draft.result?.route === 'virtdisk') box.append(plain('p', 'studio-lede', tr('Without the Hyper-V module only checkpoints taken here are listed.', '冇 Hyper-V 模組嘅話，只會列出喺呢度拍嘅檢查點。')));
+      if ((draft.result?.paths ?? []).length) box.append(plain('p', 'vd-path', tr('Files this set depends on: ', '呢個集依賴嘅檔案：') + draft.result.paths.map(baseName).join(' · ')));
+      box.append(list);
+    }
+    host.append(box);
+  }
+  function renderDevDrive(host) {
+    const draft = state.dev, box = plain('div', 'vd-adv');
+    box.append(plain('h3', '', tr('Create a Dev Drive', '建立 Dev Drive')), plain('p', 'studio-lede', tr('A ReFS volume tuned for code and builds, at least 50 GB, on a new VHD or VHDX.', '為程式碼同建置而設嘅 ReFS 磁碟區，最少 50 GB，放喺新嘅 VHD 或 VHDX。')));
+    box.append(plain('p', '', draft.path || tr('No file chosen yet.', '未揀檔案。')),
+      kit.button('Choose where to save…', '揀儲存位置…', async () => { draft.path = await newPicked(); render(); }, {icon: 'save'}),
+      kit.textField('Size', '大小', draft.size, value => { draft.size = value; }, {hint: tr('At least 50 GB', '最少 50 GB')}),
+      kit.select('Type', '類型', [['dynamic', tr('Dynamic (grows as needed)', '動態（按需要增長）')], ['fixed', tr('Fixed (reserves the whole size)', '固定（預留全部大小）')]], draft.type, value => { draft.type = value; }),
+      kit.textField('Volume label', '磁碟區標籤', draft.label, value => { draft.label = value; }),
+      kit.toggle('Trusted Dev Drive', '受信任 Dev Drive', draft.trust, value => { draft.trust = value; }, {hint: tr('Antivirus scans a trusted Dev Drive in performance mode. Trust applies to this drive only.', '防毒會用效能模式掃描受信任 Dev Drive，只適用於呢個磁碟。')}));
+    const actions = row();
+    actions.append(kit.button('Check requirements', '檢查要求', () => guarded(tr('checking', '檢查中'), async () => { const outcome = await request('devDriveCheck', {sizeBytes: parseSize(draft.size), type: draft.type}); draft.check = outcome.result; }), {disabled: state.busy, icon: 'check_circle'}),
+      kit.button('Create Dev Drive', '建立 Dev Drive', () => guarded(tr('creating a Dev Drive', '建立 Dev Drive 中'), async () => { if (report(await request('devDriveCreate', {path: draft.path, sizeBytes: parseSize(draft.size), type: draft.type, label: draft.label, trust: draft.trust}), tr('The Dev Drive was created.', 'Dev Drive 已建立。'))) await refreshList(false); }), {variant: 'primary', disabled: !draft.path || state.busy, icon: 'add'}));
+    box.append(actions);
+    if (draft.check) {
+      const list = plain('ul', 'vd-checks');
+      for (const problem of draft.check.problems ?? []) { const li = plain('li', '', problem); li.dataset.tone = 'error'; list.append(li); }
+      for (const warning of draft.check.warnings ?? []) list.append(plain('li', '', warning));
+      if (draft.check.ok) list.prepend(plain('li', '', tr('This computer can hold a Dev Drive of this size.', '呢部電腦可以放呢個大小嘅 Dev Drive。')));
+      box.append(list);
+    }
+    const warn = plain('p', 'studio-status', tr('Antivirus on Dev Drives stays on. Turning it off affects every Dev Drive on this PC and Microsoft calls it a security risk, so it is not offered here.', 'Dev Drive 嘅防毒保持開啟。關閉會影響呢部電腦所有 Dev Drive，Microsoft 話咁做有保安風險，所以呢度唔提供。')); warn.dataset.tone = 'warning';
+    box.append(warn);
+    host.append(box);
+  }
 
   /** Quick pack: dropped or picked items become a new VHDX beside them. Nothing dropped is moved, changed or deleted. */
   const packSay = (message, tone = '') => { state.pack.message = message; state.pack.tone = tone; renderPack(); };
@@ -397,6 +503,7 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
     left.append(attached);
     const detach = plain('div', 'vd-detach studio-col'); detach.dataset.role = 'detach'; grid.append(detach);
     const pack = plain('div', 'vd-pack studio-col'); pack.dataset.role = 'pack'; grid.append(pack);
+    for (const [role, draw] of [['chains', renderChains], ['sets', renderSets], ['devdrive', renderDevDrive]]) { const host = plain('div', 'vd-' + role + ' studio-col'); host.dataset.role = role; draw(host); grid.append(host); }
     renderFile(left);
     renderCreate(right);
     const status = kit.status(); status.dataset.role = 'status'; status.textContent = state.message; if (state.tone) status.dataset.tone = state.tone;

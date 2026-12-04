@@ -122,9 +122,9 @@ export function createFeatureServices({dataDirectory,applicationRoot,isPackaged=
  const typeGenerator=createQuicktypeService();
  const diskResults=path.join(dataDirectory,'virtual-disks');
  const diskManager=createVirtualDiskService({runner:createPowerShellRunner({resultDirectory:diskResults}),resultDirectory:diskResults,pick:{
-  open:async kind=>{const result=await dialog.showOpenDialog(getWindow(),{title:kind==='iso'?'Choose an ISO image':'Choose a virtual disk',properties:['openFile'],filters:kind==='iso'?[{name:'ISO image',extensions:['iso']}]:[{name:'Virtual disk',extensions:['vhd','vhdx','avhd','avhdx']}]});return result.canceled?null:result.filePaths[0]||null;},
+  open:async kind=>{const result=await dialog.showOpenDialog(getWindow(),{title:kind==='iso'?'Choose an ISO image':'Choose a virtual disk',properties:['openFile'],filters:kind==='iso'?[{name:'ISO image',extensions:['iso']}]:[{name:'Virtual disk',extensions:['vhd','vhdx','avhd','avhdx','vhds']}]});return result.canceled?null:result.filePaths[0]||null;},
   sources:async kind=>{const result=await dialog.showOpenDialog(getWindow(),{title:kind==='folders'?'Choose folders to pack':'Choose files to pack',properties:kind==='folders'?['openDirectory','multiSelections']:['openFile','multiSelections']});return result.canceled?[]:result.filePaths;},
-  save:async()=>{const result=await dialog.showSaveDialog(getWindow(),{title:'Save the new virtual disk as',defaultPath:'disk.vhdx',filters:[{name:'Virtual disk',extensions:['vhdx','vhd']}]});return result.canceled?null:result.filePath||null;}}});
+  save:async()=>{const result=await dialog.showSaveDialog(getWindow(),{title:'Save the new virtual disk as',defaultPath:'disk.vhdx',filters:[{name:'Virtual disk',extensions:['vhdx','vhd','avhdx','vhds']}]});return result.canceled?null:result.filePath||null;}}});
  let extensionsHost=null,vmHost=null;const vmService=()=>vmHost??=registerVmManagerFeature({dataDirectory,safeStorage,emit});const extensionsService=()=>extensionsHost??=registerExtensionsFeature({dataDirectory,applicationRoot,dialog,getWindow,openPath,emit});
  const grants=new Map();let converter,ollama,ollamaPromise,closed=false,exiting=false,sharedCredentialGranted=false,pendingRequests=0;
  const modelEvents=[];let modelSequence=0,modelEventBytes=0,activeOllamaRequests=0;

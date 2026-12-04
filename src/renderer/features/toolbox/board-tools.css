@@ -162,7 +162,9 @@
   .studio-grid>.vd-detach{display:none}
   [data-bt-tab=detach] .studio-col:is(:nth-child(1),:nth-child(2)){display:none}
   [data-bt-tab=detach] .studio-grid>.vd-detach{display:grid}
-  .studio-grid>.vd-pack{display:none}
+  .studio-grid>:is(.vd-pack,.vd-chains,.vd-sets,.vd-devdrive){display:none}
+  [data-bt-tab=chains] .studio-col:is(:nth-child(1),:nth-child(2)),[data-bt-tab=sets] .studio-col:is(:nth-child(1),:nth-child(2)),[data-bt-tab=devdrive] .studio-col:is(:nth-child(1),:nth-child(2)){display:none}
+  [data-bt-tab=chains] .studio-grid>.vd-chains,[data-bt-tab=sets] .studio-grid>.vd-sets,[data-bt-tab=devdrive] .studio-grid>.vd-devdrive{display:grid}
   [data-bt-tab=pack] .studio-col:is(:nth-child(1),:nth-child(2)){display:none}
   [data-bt-tab=pack] .studio-grid>.vd-pack{display:grid}
   [data-bt-tab=file] .studio-col:nth-child(1)>:not(fieldset){display:none}
@@ -215,6 +217,14 @@
   .vd-detach>h3{display:flex;align-items:center;gap:12px}
   .vd-library{display:grid;gap:12px;min-width:0}
   .vd-pack{gap:14px;align-content:start}
+  .vd-adv{display:grid;gap:12px}
+  .vd-chain{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .vd-chain-node{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-inline-start:calc(var(--depth,0) * 28px);padding:10px 14px;border-radius:16px;background:var(--bt-card)}
+  .vd-chain-node[data-tone=error]{background:var(--m3-error-container);color:var(--m3-on-error-container)}
+  .vd-chain-node>.vd-path{flex:1 1 200px}
+  .vd-checkpoints{list-style:none;margin:0;padding:0 0 0 18px;border-inline-start:2px solid var(--m3-outline-variant);display:grid;gap:8px}
+  .vd-checks{margin:0;padding-inline-start:20px;display:grid;gap:4px}
+  .vd-checks>[data-tone=error]{color:var(--m3-error)}
   .vd-pack-drop{display:grid;place-items:center;gap:8px;min-block-size:220px;padding:24px;border:2px dashed var(--m3-outline);border-radius:28px;background:none;color:var(--m3-on-surface);font:inherit;text-align:center;cursor:pointer;transition:border-color var(--bt-fast) linear,background-color var(--bt-fast) linear,transform var(--bt-fast) var(--bt-spring),border-radius var(--bt-fast) var(--bt-spring)}
   .vd-pack-drop>strong{font-size:1.25em}
   .vd-pack-drop:hover,.vd-pack-drop:focus-visible{border-color:var(--m3-primary);border-radius:32px}
