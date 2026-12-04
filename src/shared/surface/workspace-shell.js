@@ -1,5 +1,6 @@
 import { SurfaceElement, element, register, localized, text } from './registry.js';
 import { controlIcon } from './controls.js';
+import { symbol } from '../../renderer/material-symbols.js';
 import './context-menu.js';
 import './group-manager.js';
 import './workspace-layouts-dialog.js';
@@ -11,7 +12,7 @@ export class WorkspaceShell extends SurfaceElement {
   configure({model,language,labels,onActivate,onContext,onQuit,getCommands,onCommandError}){Object.assign(this,{model,language,labels,onActivate,onContext,onQuit,getCommands,onCommandError});this.render();}
   render(){
     const offset=this.tabsHost?.scrollLeft||0;
-    this.style(`mfe-new-tab-catalog,mfe-group-manager{visibility:visible}.bar{display:flex;align-items:center;gap:2px;min-width:0}.tabs{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}md-tabs{min-width:max-content}md-primary-tab{max-width:240px} .tab-name{display:block;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}md-text-button{flex:none;min-width:40px}md-icon-button{flex:none}md-icon-button[hidden]{display:none}.tabs[data-empty]{min-height:48px}:host([data-docked]) .bar{display:none}`);
+    this.style(`.tab-name{display:inline-flex;align-items:center;gap:4px}.tab-mark{flex:none;width:16px;height:16px;fill:currentColor;color:var(--md-sys-color-primary)}mfe-new-tab-catalog,mfe-group-manager{visibility:visible}.bar{display:flex;align-items:center;gap:2px;min-width:0}.tabs{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}md-tabs{min-width:max-content}md-primary-tab{max-width:240px} .tab-name{display:block;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}md-text-button{flex:none;min-width:40px}md-icon-button{flex:none}md-icon-button[hidden]{display:none}.tabs[data-empty]{min-height:48px}:host([data-docked]) .bar{display:none}`);
     if(!this.model)return;
     this.selected??=new Set();
     this.tabsHost=element('div',{class:'tabs'});
@@ -94,7 +95,10 @@ export class WorkspaceShell extends SurfaceElement {
     for(const tab of this.viewRows(state)){
       if(Array.isArray(state.stripTabIds)&&!strip.has(tab.id))continue;
       if(state.groups.find(group=>group.id===tab.group)?.collapsed&&tab.id!==state.activeTabId)continue;
-      const label=this.label(tab),name=element('span',{class:'tab-name',text:`${tab.pinned?'● ':''}${this.selected.has(tab.id)?'✓ ':''}${label}`});
+      const label=this.label(tab),name=element('span',{class:'tab-name',text:label});
+      // Pinned and selected tabs lead with filled Material Symbols, not text marks.
+      if(this.selected.has(tab.id))name.prepend(symbol('check',{filled:true,className:'tab-mark',doc:this.ownerDocument||document}));
+      if(tab.pinned)name.prepend(symbol('pin',{filled:true,className:'tab-mark',doc:this.ownerDocument||document}));
       const node=element('md-primary-tab',{active:tab.id===state.activeTabId,'aria-label':label,title:label},[name]);
       node.setAttribute('data-tab-id',tab.id);
       node.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey){if(this.selected.has(tab.id))this.selected.delete(tab.id);else this.selected.add(tab.id);this.renderTabs();}else this.activateView(tab);});

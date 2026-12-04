@@ -133,7 +133,7 @@ body>.app-shell{gap:0;padding:0 8px 8px 0;transition:grid-template-columns var(-
 :root[data-max839] body>.app-shell{padding:0 8px 8px}
 .app-shell>.sidebar{background:transparent;border:0;padding:0}
 .app-shell>.sidebar mfe-navigation-rail{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
-:root:not([data-max839]):not([data-nav-expanded=true]) .sidebar mfe-build-provenance{padding:8px 4px 4px;border-top:0;margin:0;font-size:10px;line-height:14px;text-align:center;color:var(--md-sys-color-on-surface-variant)}
+:root:not([data-max839]):not([data-nav-expanded=true]) .sidebar mfe-build-provenance{padding:8px 4px 4px;border-top:0;margin:0;font-size:12px;line-height:16px;text-align:center;color:var(--md-sys-color-on-surface-variant)}
 :root:not([data-max839]):not([data-nav-expanded=true]) .sidebar>mfe-control-guidance[data-info-icon]:not([data-open]){position:static;align-self:center;margin:4px auto 0}
 :root[data-max839] .app-shell>.sidebar{background:var(--md-sys-color-surface-container-low);border-radius:0 28px 28px 0;box-shadow:0 12px 40px color-mix(in srgb,var(--md-sys-color-scrim,#000) 30%,transparent)}
 :root[data-max839] .navigation-backdrop{background:color-mix(in srgb,var(--md-sys-color-scrim,#000) 40%,transparent)}

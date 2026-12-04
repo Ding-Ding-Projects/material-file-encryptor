@@ -23,6 +23,7 @@ md-icon-button [data-icon]>svg.icon,md-icon-button>svg.icon{width:24px;height:24
 md-filled-button,md-filled-tonal-button,md-outlined-button,md-text-button,md-elevated-button{--md-filled-button-container-shape:var(--shape-corner-full);--md-filled-tonal-button-container-shape:var(--shape-corner-full);--md-outlined-button-container-shape:var(--shape-corner-full);--md-text-button-container-shape:var(--shape-corner-full);--md-sys-typescale-label-large-weight:500}
 md-outlined-text-field,md-outlined-select{--md-outlined-text-field-container-shape:var(--shape-corner-medium);--md-outlined-select-text-field-container-shape:var(--shape-corner-medium)}
 md-switch{--md-switch-track-width:52px;--md-switch-track-height:32px}
+/* Switch, checkbox, radio, slider and chip tokens live in the selection-controls section at the end of this file. */
 md-menu{--md-menu-container-shape:var(--shape-corner-large)}
 md-dialog{--md-dialog-container-shape:var(--shape-corner-extra-large)}
 
@@ -82,3 +83,78 @@ md-dialog{--md-dialog-container-shape:var(--shape-corner-extra-large)}
 .drive-switcher[aria-expanded=true] .drive-switcher-caret svg.icon{transform:rotate(180deg)}
 @media (prefers-reduced-motion:reduce){.drive-switcher-caret svg.icon{transition:none}}
 :root[data-motion=off] .drive-switcher-caret svg.icon,:root[data-motion=reduced] .drive-switcher-caret svg.icon,:root[data-low-stimulation=true] .drive-switcher-caret svg.icon{transition:none}
+
+/* ---------- selection controls: expressive Material 3 everywhere ----------
+   Set on :root so the documented --md-* properties inherit into every shadow root. The shapes, the handle icons and
+   the springs that the properties cannot express come from src/shared/surface/selection-expressive.js. Every colour
+   is a colour role; hover, focus and press use a primary-tinted state layer and a secondary focus ring. */
+@property --md-filter-chip-container-shape{syntax:'<length>';inherits:true;initial-value:8px}
+@property --sel-mark-draw{syntax:'<percentage>';inherits:false;initial-value:0%}
+:root{
+ --md-focus-ring-color:var(--md-sys-color-secondary);--md-focus-ring-width:3px;--md-focus-ring-outward-offset:2px;
+ /* Checkbox: a 6 px rounded container, a 2 px outline, primary fill and primary state layers. */
+ --md-checkbox-container-shape:6px;--md-checkbox-outline-width:2px;--md-checkbox-outline-color:var(--md-sys-color-on-surface-variant);
+ --md-checkbox-selected-container-color:var(--md-sys-color-primary);--md-checkbox-selected-icon-color:var(--md-sys-color-on-primary);
+ --md-checkbox-selected-hover-container-color:var(--md-sys-color-primary);--md-checkbox-selected-pressed-container-color:var(--md-sys-color-primary);--md-checkbox-selected-focus-container-color:var(--md-sys-color-primary);
+ --md-checkbox-hover-state-layer-color:var(--md-sys-color-primary);--md-checkbox-pressed-state-layer-color:var(--md-sys-color-primary);
+ --md-checkbox-selected-hover-state-layer-color:var(--md-sys-color-primary);--md-checkbox-selected-pressed-state-layer-color:var(--md-sys-color-primary);
+ --md-checkbox-hover-state-layer-opacity:.1;--md-checkbox-pressed-state-layer-opacity:.16;--md-checkbox-hover-outline-color:var(--md-sys-color-primary);
+ /* Radio: primary ring and dot, primary state layers. */
+ --md-radio-icon-color:var(--md-sys-color-on-surface-variant);--md-radio-selected-icon-color:var(--md-sys-color-primary);
+ --md-radio-hover-icon-color:var(--md-sys-color-primary);--md-radio-selected-hover-icon-color:var(--md-sys-color-primary);--md-radio-selected-pressed-icon-color:var(--md-sys-color-primary);
+ --md-radio-hover-state-layer-color:var(--md-sys-color-primary);--md-radio-pressed-state-layer-color:var(--md-sys-color-primary);--md-radio-selected-hover-state-layer-color:var(--md-sys-color-primary);--md-radio-selected-pressed-state-layer-color:var(--md-sys-color-primary);
+ --md-radio-hover-state-layer-opacity:.1;--md-radio-pressed-state-layer-opacity:.16;
+ /* Switch: a larger handle that carries a check or close icon and stretches while pressed. */
+ --md-switch-handle-width:20px;--md-switch-handle-height:20px;--md-switch-selected-handle-width:26px;--md-switch-selected-handle-height:26px;
+ --md-switch-pressed-handle-width:34px;--md-switch-pressed-handle-height:26px;--md-switch-icon-size:16px;--md-switch-selected-icon-size:18px;
+ --md-switch-handle-color:var(--md-sys-color-outline);--md-switch-icon-color:var(--md-sys-color-surface-container-highest);--md-switch-selected-icon-color:var(--md-sys-color-on-primary-container);
+ --md-switch-hover-state-layer-color:var(--md-sys-color-primary);--md-switch-selected-hover-state-layer-color:var(--md-sys-color-primary);--md-switch-pressed-state-layer-color:var(--md-sys-color-primary);--md-switch-selected-pressed-state-layer-color:var(--md-sys-color-primary);
+ /* Slider: a thick rounded track, a tall pill handle and an inverse value bubble. */
+ --md-slider-active-track-height:16px;--md-slider-inactive-track-height:16px;--md-slider-active-track-shape:8px;--md-slider-inactive-track-shape:8px;
+ --md-slider-active-track-color:var(--md-sys-color-primary);--md-slider-inactive-track-color:var(--md-sys-color-secondary-container);
+ --md-slider-handle-width:4px;--md-slider-handle-height:44px;--md-slider-handle-shape:2px;--md-slider-handle-color:var(--md-sys-color-primary);--md-slider-handle-elevation:0;
+ --md-slider-hover-handle-color:var(--md-sys-color-primary);--md-slider-pressed-handle-color:var(--md-sys-color-primary);--md-slider-focus-handle-color:var(--md-sys-color-primary);
+ --md-slider-hover-state-layer-color:var(--md-sys-color-primary);--md-slider-pressed-state-layer-color:var(--md-sys-color-primary);--md-slider-state-layer-size:44px;
+ --md-slider-label-container-color:var(--md-sys-color-inverse-surface);--md-slider-label-text-color:var(--md-sys-color-inverse-on-surface);--md-slider-label-container-height:44px;--md-slider-label-text-size:14px;--md-slider-label-text-weight:500;
+ --md-slider-with-tick-marks-active-container-color:var(--md-sys-color-on-primary);--md-slider-with-tick-marks-inactive-container-color:var(--md-sys-color-on-secondary-container);
+ /* Filter chips: 8 px corners that round into a full pill when selected. */
+ --md-filter-chip-container-height:36px;--md-filter-chip-outline-color:var(--md-sys-color-outline-variant);
+ --md-filter-chip-selected-container-color:var(--md-sys-color-secondary-container);--md-filter-chip-selected-label-text-color:var(--md-sys-color-on-secondary-container);
+ --md-filter-chip-hover-state-layer-color:var(--md-sys-color-primary);--md-filter-chip-pressed-state-layer-color:var(--md-sys-color-primary);
+}
+md-filter-chip{--md-filter-chip-container-shape:8px;transition:--md-filter-chip-container-shape var(--motion-medium) var(--motion-spring)}
+md-filter-chip[selected]{--md-filter-chip-container-shape:18px}
+
+/* Native checkboxes and radios share the same look: a 6 px rounded box whose check draws in and springs, a ring whose
+   dot springs in, a primary-tinted state layer and the secondary focus ring. */
+:is(input[type=checkbox],input[type=radio]){appearance:none;-webkit-appearance:none;position:relative;display:inline-grid;place-content:center;flex:none;inline-size:20px;block-size:20px;margin:0;border:2px solid var(--md-sys-color-on-surface-variant);background:transparent;color:var(--md-sys-color-on-primary);cursor:pointer;vertical-align:middle;transition:background-color var(--motion-control-duration) var(--motion-emphasized),border-color var(--motion-control-duration) var(--motion-emphasized),border-radius var(--motion-medium) var(--motion-spring),box-shadow var(--motion-control-duration) var(--motion-emphasized),transform var(--motion-control-duration) var(--motion-spring)}
+:is(input[type=checkbox],input[type=radio]){transition:background-color var(--motion-control-duration) var(--motion-emphasized),border-color var(--motion-control-duration) var(--motion-emphasized),box-shadow var(--motion-control-duration) var(--motion-emphasized),transform var(--motion-control-duration) var(--motion-spring)}
+input[type=checkbox]{border-radius:6px}
+input[type=radio]{border-radius:50%}
+:is(input[type=checkbox],input[type=radio]):hover{border-color:var(--md-sys-color-primary);box-shadow:0 0 0 10px color-mix(in srgb,var(--md-sys-color-primary) 10%,transparent)}
+:is(input[type=checkbox],input[type=radio]):active{box-shadow:0 0 0 10px color-mix(in srgb,var(--md-sys-color-primary) 16%,transparent)}
+:is(input[type=checkbox],input[type=radio]):focus-visible{outline:3px solid var(--md-sys-color-secondary);outline-offset:3px}
+input[type=checkbox]:active{transform:scale(1.1,.86)}
+input[type=checkbox]:checked,input[type=checkbox]:indeterminate{border-color:var(--md-sys-color-primary);background:var(--md-sys-color-primary)}
+input[type=checkbox]::before{content:"";inline-size:18px;block-size:18px;border:0;opacity:1;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat;clip-path:inset(0 100% 0 0);transform:scale(.6);transition:clip-path var(--motion-medium) var(--motion-emphasized-decelerate),transform var(--motion-medium) var(--motion-spring)}
+input[type=checkbox]:checked::before{clip-path:inset(0 0 0 0);transform:none}
+input[type=checkbox]:indeterminate::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M230-450q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h500q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H230Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M230-450q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h500q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H230Z'/%3E%3C/svg%3E");clip-path:inset(0 0 0 0);transform:none}
+input[type=radio]::before{content:"";inline-size:10px;block-size:10px;border-radius:50%;background:var(--md-sys-color-primary);transform:scale(0);transition:transform var(--motion-medium) var(--motion-spring)}
+input[type=radio]:checked{border-color:var(--md-sys-color-primary);border-width:2px}
+input[type=radio]:checked::before{transform:scale(1)}
+input[type=radio]:active{transform:scale(.9)}
+:is(input[type=checkbox],input[type=radio]):disabled{opacity:.38;cursor:default;box-shadow:none}
+
+/* Native range sliders outside the drawn range control: the same thick track and tall pill handle as md-slider. */
+input[type=range]:not(.range-control input){appearance:none;-webkit-appearance:none;block-size:44px;margin:0;background:transparent;cursor:pointer}
+input[type=range]:not(.range-control input)::-webkit-slider-runnable-track{block-size:16px;border-radius:8px;background:var(--md-sys-color-secondary-container)}
+input[type=range]:not(.range-control input)::-webkit-slider-thumb{-webkit-appearance:none;inline-size:4px;block-size:44px;margin-block-start:-14px;border:0;border-radius:2px;background:var(--md-sys-color-primary);box-shadow:0 0 0 6px var(--md-sys-color-surface);transition:inline-size var(--motion-control-duration) var(--motion-spring)}
+input[type=range]:not(.range-control input):active::-webkit-slider-thumb{inline-size:2px}
+input[type=range]:not(.range-control input):focus-visible{outline:3px solid var(--md-sys-color-secondary);outline-offset:2px;border-radius:8px}
+input[type=range]:not(.range-control input)::-moz-range-track{block-size:16px;border-radius:8px;background:var(--md-sys-color-secondary-container)}
+input[type=range]:not(.range-control input)::-moz-range-progress{block-size:16px;border-radius:8px;background:var(--md-sys-color-primary)}
+input[type=range]:not(.range-control input)::-moz-range-thumb{inline-size:4px;block-size:44px;border:0;border-radius:2px;background:var(--md-sys-color-primary)}
+
+@media (prefers-reduced-motion:reduce){md-filter-chip,:is(input[type=checkbox],input[type=radio]),:is(input[type=checkbox],input[type=radio])::before,input[type=range]::-webkit-slider-thumb{transition:none!important;animation:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(md-filter-chip,input[type=checkbox],input[type=radio],input[type=checkbox]::before,input[type=radio]::before,input[type=range]::-webkit-slider-thumb){transition:none!important;animation:none!important}
+@media (forced-colors:active){:is(input[type=checkbox],input[type=radio]){border-color:CanvasText}:is(input[type=checkbox],input[type=radio]):checked{background:Highlight;border-color:Highlight}input[type=checkbox]:checked::before{background:HighlightText}}

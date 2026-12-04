@@ -91,24 +91,7 @@
 #view-recycle td .button.danger,#view-recycle .history-options .button.danger,#view-recycle #empty-recycle{background:var(--m3-error-container);color:var(--m3-on-error-container)}
 :is(#view-history,#view-recycle) [role=status]{margin:0;padding:4px 16px;color:var(--m3-on-surface-variant)}
 
-/* ---------- Home: attention items as cards, a header action and a calmer toolbar ---------- */
-.home-dashboard .home-panel,.home-dashboard .home-empty{border:0;border-radius:28px;background:var(--m3-surface-container)}
-.home-dashboard .home-panel-head{border-bottom:0;min-height:48px;padding-inline:20px}
-.home-dashboard .home-panel-head h2{font-size:16px}
-.home-dashboard .home-attention{display:grid;gap:8px;padding:0 12px 12px}
-.home-dashboard .home-attention li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 12px;padding:12px;border:0;border-radius:22px;background:var(--m3-surface-high);transition:border-radius var(--motion-card-duration) var(--motion-list-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing)}
-.home-dashboard .home-attention li:hover{border-radius:16px}
-.home-dashboard .home-attention li::before{content:"!";grid-row:1/3;display:grid;place-items:center;width:44px;height:44px;background:var(--m3-error-container);color:var(--m3-on-error-container);font-weight:800;font-size:20px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.home-dashboard .home-attention .attention-text{grid-column:2;color:var(--m3-on-surface);font-weight:600}
-.home-dashboard .home-attention md-text-button{grid-column:2;justify-self:start;--md-text-button-container-shape:18px}
-.home-dashboard .home-status-row{padding-inline:20px;border-bottom:0}
-.home-dashboard .home-quick{padding:4px 8px 12px}
-.home-dashboard>.v2-toolbar{border-bottom:0;background:transparent;padding:8px 12px 0}
-.home-dashboard .home-drive-card{border-radius:28px}
-.home-dashboard .home-drive-card .home-drive-banner{border-radius:20px 20px 12px 12px;overflow:hidden}
-.home-dashboard .home-drive-card .row-action{border-radius:20px;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
-.home-dashboard .home-drive-card .row-action:hover{border-radius:12px}
-.home-dashboard .home-drive-card .row-action:active{border-radius:10px;transform:scale(.95)}
+/* ---------- Home: the cards, attention list and panels are drawn by home-dashboard.css; only the picture hand-off lives here ---------- */
 /* A card that opens its drive hands its picture to the page header (the View Transitions API names the two for a moment). */
 ::view-transition-group(drive-art){animation-duration:var(--motion-page-duration);animation-timing-function:var(--motion-page-easing)}
 ::view-transition-old(drive-art),::view-transition-new(drive-art){animation-duration:var(--motion-page-duration);mix-blend-mode:normal;height:100%;object-fit:cover}
@@ -188,13 +171,12 @@
 :root[data-max560] :is(#view-history,#view-recycle) tbody td:nth-child(2)::before,:root[data-max560] :is(#view-history,#view-recycle) tbody td:nth-child(2)::after{display:none}
 
 /* ---------- reduced motion, motion off, low stimulation: every part stays, finished and still ---------- */
-@media (prefers-reduced-motion:reduce){.help-art .art-part{animation:none!important}#drive-content :is(.selection-toolbar,#file-list .file-name .icon,#file-list>tr>td),:is(#view-history,#view-recycle) :is(td,.button,td::before),.home-dashboard :is(.home-attention li,.row-action),#view-help .help-content>ol>li,.help-chips>md-filled-tonal-button{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.help-art .art-part{animation:none!important}#drive-content :is(.selection-toolbar,#file-list .file-name .icon,#file-list>tr>td),:is(#view-history,#view-recycle) :is(td,.button,td::before),#view-help .help-content>ol>li,.help-chips>md-filled-tonal-button{transition:none!important}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .help-art .art-part{animation:none!important}
-:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#drive-content :is(.selection-toolbar,#file-list .file-name .icon,#file-list>tr>td),:is(#view-history,#view-recycle) :is(td,.button,td::before),.home-dashboard :is(.home-attention li,.row-action),#view-help .help-content>ol>li,.help-chips>md-filled-tonal-button){transition:none!important}
-@media (forced-colors:active){#drive-content .drive-center,#drive-content #inspector,:is(#view-history,#view-recycle) mfe-data-table,.home-dashboard .home-panel,#view-help .help-content>ol>li{border:1px solid CanvasText}#drive-content .drive-center>.selection-toolbar{border:1px solid CanvasText}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(#drive-content :is(.selection-toolbar,#file-list .file-name .icon,#file-list>tr>td),:is(#view-history,#view-recycle) :is(td,.button,td::before),#view-help .help-content>ol>li,.help-chips>md-filled-tonal-button){transition:none!important}
+@media (forced-colors:active){#drive-content .drive-center,#drive-content #inspector,:is(#view-history,#view-recycle) mfe-data-table,#view-help .help-content>ol>li{border:1px solid CanvasText}#drive-content .drive-center>.selection-toolbar{border:1px solid CanvasText}}
 
 /* ---------- the storage ring: drawn only when the main process reported real disk numbers ---------- */
-.home-dashboard .home-drive-card{position:relative}
 .storage-ring{position:absolute;inset-block-start:16px;inset-inline-end:16px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--m3-surface-container) 88%,transparent)}
 .storage-ring>svg{position:absolute;inset:0;width:100%;height:100%}
 .storage-ring .ring-track{fill:none;stroke:var(--m3-outline-variant);stroke-width:5}
@@ -240,18 +222,27 @@
 :is(#view-history,#view-recycle) mfe-data-table{container-type:inline-size}
 
 /* ---------- the clean-up reminder's own card ---------- */
-.clean-mess-toast{position:fixed;inset-block-end:16px;inset-inline-end:16px;z-index:60;box-sizing:border-box;display:flex;gap:14px;align-items:flex-start;max-width:min(420px,calc(100vw - 32px));padding:16px 20px;border-radius:28px;background:var(--m3-surface-high);color:var(--m3-on-surface);box-shadow:0 8px 24px color-mix(in srgb,var(--md-sys-color-shadow,#000) 30%,transparent);animation:clean-mess-in var(--motion-card-duration,420ms) var(--motion-list-easing,ease-out) both;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing)}
-.clean-mess-toast:hover{border-radius:20px}
-.clean-mess-mark{flex:none;display:grid;place-items:center;width:44px;height:44px;background:var(--m3-tertiary-container);color:var(--m3-on-tertiary-container);font-weight:800;font-size:20px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.clean-mess-text{display:grid;gap:6px;min-width:0}
-.clean-mess-text h2{margin:0;font-size:calc(17px*var(--mfe-text-scale,1))}
-.clean-mess-text p{margin:0;font-size:14px;color:var(--m3-on-surface-variant);overflow-wrap:anywhere}
-.clean-mess-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.clean-mess-toast{position:fixed;inset-block-end:16px;inset-inline-end:16px;z-index:60;box-sizing:border-box;display:flex;gap:16px;align-items:flex-start;max-width:min(420px,calc(100vw - 32px));padding:16px 16px 20px;overflow:hidden;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container-high,var(--m3-surface-high));color:var(--md-sys-color-on-surface,var(--m3-on-surface));box-shadow:0 4px 12px color-mix(in srgb,var(--md-sys-color-shadow,var(--m3-on-surface)) 22%,transparent);animation:clean-mess-in var(--motion-medium,420ms) var(--motion-emphasized-decelerate,ease-out) both}
+.clean-mess-toast .clean-mess-mark{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-tertiary-container,var(--m3-tertiary-container));color:var(--md-sys-color-on-tertiary-container,var(--m3-on-tertiary-container));transition:border-radius var(--motion-medium) var(--motion-spring)}
+.clean-mess-toast:hover .clean-mess-mark{border-radius:var(--shape-corner-full,999px)}
+.clean-mess-art{width:24px;height:24px;fill:currentColor}
+.clean-mess-text{display:grid;gap:4px;min-width:0}
+.clean-mess-text h2{margin:0;font-size:calc(16px*var(--mfe-text-scale,1));line-height:24px;font-weight:500}
+.clean-mess-text p{margin:0;font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant,var(--m3-on-surface-variant));overflow-wrap:anywhere}
+.clean-mess-actions{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0 -12px}
+.clean-mess-actions>md-text-button{min-height:40px;--md-text-button-container-height:40px}
+/* A line along the bottom runs down while the card is shown, so the person can see when it leaves by itself. */
+.clean-mess-countdown{position:absolute;inset-inline:16px;inset-block-end:8px;block-size:4px;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-secondary-container,var(--m3-secondary-container));overflow:hidden}
+.clean-mess-countdown[hidden]{display:none}
+.clean-mess-countdown-fill{display:block;block-size:100%;border-radius:inherit;background:var(--md-sys-color-primary,var(--m3-primary));transform-origin:left center;animation:clean-mess-countdown 60000ms linear forwards}
+@keyframes clean-mess-countdown{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @keyframes clean-mess-in{from{opacity:0;transform:translateY(16px) scale(.96)}}
-@media (prefers-reduced-motion:reduce){.clean-mess-toast{animation:none!important;transition:none!important}}
-:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .clean-mess-toast{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.clean-mess-toast{animation:none!important}.clean-mess-mark{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.clean-mess-countdown-fill{animation:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.clean-mess-toast,.clean-mess-countdown-fill){animation:none!important}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .clean-mess-mark{transition:none!important}
 :root[data-max560] .clean-mess-toast{inset-inline:8px;max-width:none}
-@media (forced-colors:active){.clean-mess-toast{border:1px solid CanvasText}}
+@media (forced-colors:active){.clean-mess-toast{border:1px solid CanvasText}.clean-mess-countdown-fill{background:CanvasText}}
 
 /* ---------- details pane actions, and the narrow window's two sheets ---------- */
 #drive-content #inspector .inspector-action[data-source=delete-button]{--md-outlined-button-label-text-color:var(--m3-error);--md-outlined-button-outline-color:var(--m3-error)}

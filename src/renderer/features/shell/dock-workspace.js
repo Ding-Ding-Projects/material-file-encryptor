@@ -4,6 +4,7 @@ import {element, localized, text} from '../../../shared/surface/registry.js';
 import {createDockStore, DETAILS_PANEL, VIEW_COMPONENT, FIRST_GROUP, FIRST_TABS, dropCell, layoutPanels, readLayout, wantedPanels} from './dock-layouts.js';
 import {createDockDialogs} from './dock-dialogs.js';
 import {dockIcon} from './dock-icons.js';
+import {symbol} from '../../material-symbols.js';
 
 /**
  * The docked workspace. The tab model keeps deciding which pages are tabs, pinned, locked, grouped and active; the
@@ -127,7 +128,9 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
       const state = model.getState(), tab = state.tabs.find(row => row.id === entry.id), group = state.groups.find(row => row.id === tab?.group);
       const pinned = tab?.pinned === true, locked = state.lockedTabIds.includes(entry.id), selected = shell.selected?.has(entry.id) === true;
       const label = nameOf(entry.id), passing = entry.id !== DETAILS_PANEL && !state.stripTabIds.includes(entry.id);
-      title.textContent = `${selected ? '✓ ' : ''}${label}`;
+      title.textContent = label;
+      // A selected tab leads with the filled check symbol instead of a text mark.
+      if (selected) title.prepend(symbol('check', {filled: true, className: 'dock-tab-check', doc: item.ownerDocument}));
       item.dataset.tabId = entry.id; item.title = label;
       item.toggleAttribute('data-pinned', pinned); item.toggleAttribute('data-locked', locked); item.toggleAttribute('data-selected', selected); item.toggleAttribute('data-passing', passing);
       if (group) bar.dataset.color = group.color || GROUP_COLOR; else delete bar.dataset.color;

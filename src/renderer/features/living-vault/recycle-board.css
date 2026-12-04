@@ -33,17 +33,13 @@
 #view-recycle :is(.recycle-restore,#restore-recycled,.recycle-destructive):disabled{opacity:.55;cursor:default}
 #view-recycle :is(.recycle-restore,#restore-recycled,.recycle-destructive):focus-visible{outline:2px solid var(--m3-primary);outline-offset:3px}
 #view-recycle .recycle-row-actions{text-align:end;white-space:nowrap}
-#page-intro[data-page=recycle]{min-height:96px;margin:0 12px 10px;border-radius:32px;color:var(--m3-on-primary-container);background:var(--m3-primary-container)}
-#page-intro[data-page=recycle]::before,#page-intro[data-page=recycle]::after{content:"";position:absolute;z-index:-1;inset:-63% auto -43% 29%;width:38%;border-radius:38% 62% 53% 47%;background:color-mix(in srgb,var(--m3-primary-container) 62%,var(--m3-on-primary-container));opacity:.26;transform:rotate(12deg);pointer-events:none}
-#page-intro[data-page=recycle]::after{inset:-77% -25% -62% auto;width:62%;transform:rotate(-16deg);opacity:.2}
+/* Its header is the shell's Material 3 header: no coloured band, no drawn lobes; the page links sit at its end. */
 #page-intro[data-page=recycle] :is(.page-intro-art,.page-intro-drift){display:none}
-#page-intro[data-page=recycle] .page-intro-title{font-size:calc(clamp(32px,3.8vw,48px)*var(--mfe-text-scale,1));font-weight:700;letter-spacing:-.025em}
-#page-intro[data-page=recycle] .page-intro-purpose{color:inherit}
 #page-intro[data-page=recycle] .page-intro-action{max-width:45%}
 .recycle-page-links{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
 .recycle-page-links button{border:0;border-radius:var(--shape-corner-full,999px);min-height:40px;padding:0 16px;font:inherit;font-size:14px;font-weight:500;transition:background-color var(--motion-control-duration) var(--motion-emphasized),border-radius var(--motion-control-duration) var(--motion-emphasized);background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);cursor:pointer}
-.recycle-page-links button[aria-current=page]{background:var(--m3-on-primary-container);color:var(--m3-primary-container);cursor:default}
-@media(max-width:600px){#page-intro[data-page=recycle]{min-height:80px;margin-inline:8px;border-radius:24px}#page-intro[data-page=recycle] .page-intro-action{max-width:none}#page-intro[data-page=recycle] .recycle-page-links{justify-content:start}}
+.recycle-page-links button[aria-current=page]{background:var(--md-sys-color-primary,var(--m3-primary));color:var(--md-sys-color-on-primary,var(--m3-on-primary));cursor:default}
+@media(max-width:600px){#page-intro[data-page=recycle] .page-intro-action{max-width:none}#page-intro[data-page=recycle] .recycle-page-links{justify-content:start}}
 :root[data-theme=dark] #view-recycle .recycle-destructive{background:var(--m3-error-container);color:var(--m3-on-error-container)}
 @container recycle-board (max-width:770px){#view-recycle .recycle-layout{grid-template-columns:minmax(0,1fr)}}
 @container recycle-board (max-width:520px){

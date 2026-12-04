@@ -1,4 +1,4 @@
-import { withIcon } from '../../icons.js';
+import { icon, withIcon } from '../../icons.js';
 
 const ACTION_ICONS = ['check', 'history', 'close'];
 
@@ -15,13 +15,11 @@ export function createCleanMessToast({doc, translate = text => text, onAction = 
     node?.remove(); node = null; currentId = null;
     return true;
   }
-  /** The board's mark: a leaf inside a dashed circle on an amber tile. Decoration only. */
+  /** The card's mark: the filled Material Symbols cleaning symbol on a tertiary tile. Decoration only. */
   function mark() {
-    const ns = 'http://www.w3.org/2000/svg', svg = doc.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 48 48'); svg.setAttribute('class', 'clean-mess-art'); svg.setAttribute('aria-hidden', 'true');
-    const path = (d, cls) => { const node = doc.createElementNS(ns, 'path'); node.setAttribute('d', d); node.setAttribute('class', cls); return node; };
-    svg.append(path('M24 8a16 16 0 1 1 0 32 16 16 0 0 1 0-32', 'clean-mess-ring'), path('M17 31c0-9 6-14 15-15-1 9-6 15-15 15z', 'clean-mess-leaf'), path('M17 31l8-8', 'clean-mess-vein'), path('M37 21h.01', 'clean-mess-spark'));
-    return svg;
+    const art = icon('clean', {doc, filled: true});
+    art.setAttribute('class', 'clean-mess-art');
+    return art;
   }
   function show({title = '', message = '', recovery = [], lifetimeMs = 0} = {}) {
     hide();

@@ -2,6 +2,7 @@
 export const DIMSUM_COPY = Object.freeze({
   'Dim sum': '點心',
   'Dim sum catalogue': '點心目錄',
+  'On my list': '喺我嘅清單',
   'The catalogue is loaded from GitHub only when you press Load. Nothing else in the app needs the network for it. Pictures are generated illustrations, not photographs of real dishes.': '目錄只會喺你㩒「載入」時先由 GitHub 載入，其他功能唔需要為此用網絡。圖片係生成嘅插圖，唔係真實菜式嘅相片。',
   'Load the catalogue': '載入目錄',
   'Refresh the catalogue': '重新載入目錄',

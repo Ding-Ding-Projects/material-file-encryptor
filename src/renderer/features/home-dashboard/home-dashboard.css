@@ -81,7 +81,7 @@
 
 /* ---------- Docker Hub backup card: a primary-container hero with the travel drawing and a wavy progress line ---------- */
 .home-backup{--home-backup-bg:var(--md-sys-color-primary-container,var(--m3-primary-container));display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;padding:20px 24px 24px;border-radius:var(--shape-corner-extra-large,28px);background:var(--home-backup-bg);color:var(--md-sys-color-on-primary-container,var(--m3-on-primary-container));transition:border-radius var(--motion-medium) var(--motion-spring)}
-.home-backup:hover{border-radius:36px 36px var(--shape-corner-large,16px) var(--shape-corner-large,16px)}
+.home-backup:hover{border-radius:var(--shape-corner-large,16px)}
 .home-backup-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .home-backup-head>div{min-width:0;flex:1 1 160px}
 .home-backup-head h2,.home-backup-head p,.home-backup-progress{margin:0}

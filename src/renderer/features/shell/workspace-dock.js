@@ -1,4 +1,5 @@
 import {mountWorkspacePlacement} from './workspace-dock-placement.js';
+import {withIcon} from '../../icons.js';
 import {mountAdditionalPanes} from './workspace-dock-many.js';
 import {dockPages,safeWhileLocked,normalizeDock,paneFor,resolveDock,otherDockPage,loadDock,saveDock} from '../../../shared/surface/workspace-dock-state.js';
 
@@ -20,7 +21,9 @@ export function mountWorkspaceDock({host,storage,getView,isOpen=()=>true,getGrou
  const toolbar=node('section',{class:'workspace-dock-controls',role:'region'});
  const placement=node('div',{class:'workspace-dock-placement'});
  const modeButtons=new Map();
- const button=(key,onClick,cls='')=>{const e=node('button',{type:'button'});if(cls)e.className=cls;e.dataset.word=key;e.onclick=onClick;return e;};
+ // Every dock control is a Material 3 text button with a Material Symbols icon in front of its word.
+ const DOCK_BUTTON_ICONS={single:'maximize',left:'cellLeft',right:'cellRight',up:'cellTop',down:'cellBottom',float:'float',add:'add',undo:'undo',move:'pages',activate:'open',max:'maximise',dock:'dock',close:'close'};
+ const button=(key,onClick,cls='')=>{const e=node('md-text-button',{type:'button'});if(cls)e.className=cls;e.dataset.word=key;e.onclick=onClick;withIcon(e,DOCK_BUTTON_ICONS[key]||'check');return e;};
  for(const mode of ['single','left','right','up','down','float']){
   const e=button(mode,()=>change({mode,secondary:mode==='single'?config.secondary:pickSecondary(config.secondary),max:false,...(mode==='single'?{extra:[]}:{})}));
   e.dataset.mode=mode;e.addEventListener('dragover',ev=>{if(ev.dataTransfer.types.includes(MIME))ev.preventDefault();});
@@ -49,7 +52,8 @@ export function mountWorkspaceDock({host,storage,getView,isOpen=()=>true,getGrou
  });
  const undo=button('undo',()=>{if(!previous)return;const old=config;config=saveDock(storage,key,previous);previous=old;refresh();});
  const status=node('small',{class:'workspace-dock-status',role:'status','aria-live':'polite'});
- toolbar.append(placement,chooser,addAnother,undo,status);
+ const chooserWrap=node('span',{class:'workspace-dock-chooser-wrap'});chooserWrap.append(chooser);
+ toolbar.append(placement,chooserWrap,addAnother,undo,status);
  const secondaryTools=node('section',{class:'workspace-dock-secondary-tools',hidden:''});
  const move=button('move',null,'workspace-dock-grip');
  const title=node('strong',{class:'workspace-dock-title'});
@@ -168,7 +172,7 @@ export function mountWorkspaceDock({host,storage,getView,isOpen=()=>true,getGrou
   const groupSignature=group?group.ids.join('|')+'|'+effective.secondary+'|'+languageMode:'';
   if(groupTabs.dataset.signature!==groupSignature){
    groupTabs.dataset.signature=groupSignature;groupTabs.replaceChildren();
-   if(group)for(const id of group.ids){const select=node('button',{type:'button','aria-pressed':String(id===effective.secondary)});select.textContent=getLabel(id);select.onclick=()=>change({secondary:id});groupTabs.append(select);}
+   if(group)for(const id of group.ids){const select=node('md-text-button',{type:'button','aria-pressed':String(id===effective.secondary)});select.textContent=getLabel(id);select.onclick=()=>change({secondary:id});groupTabs.append(select);}
   }
   groupTabs.hidden=!group;
   move.hidden=effective.mode!=='float'||effective.max;

@@ -1,3 +1,5 @@
+import {symbol} from '../../material-symbols.js';
+
 /**
  * Create a drive on this PC as the five-step wizard the Drive wizard board draws: Where, Backup, Details, Unlock and
  * Review. It reuses the existing form: the same fields keep their ids, the same submit handler sends the same create
@@ -80,8 +82,14 @@ export function mountCreateWizard({form, translate = text => text, validateStep 
       section.hidden = active && index !== at;
       section.setAttribute('aria-hidden', String(active && index !== at));
       const item = items[index];
-      item.textContent = translate(step.label);
-      item.dataset.state = index < at ? 'done' : index === at ? 'current' : 'next';
+      const state = index < at ? 'done' : index === at ? 'current' : 'next';
+      // The marker is the step number, or the filled check symbol once the step is done.
+      const mark = make('span', 'wizard-step-mark');
+      mark.setAttribute('aria-hidden', 'true');
+      if (state === 'done' && typeof doc.createElementNS === 'function') mark.append(symbol('check', {filled: true, className: 'wizard-step-symbol', doc}));
+      else mark.textContent = String(index + 1);
+      item.replaceChildren(mark, make('span', 'wizard-step-label', translate(step.label)));
+      item.dataset.state = state;
       if (index === at) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
     });
     progress.hidden = !active;

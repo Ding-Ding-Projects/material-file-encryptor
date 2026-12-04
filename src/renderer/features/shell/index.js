@@ -4,6 +4,7 @@ import {mountNavigationFrame} from './navigation.js';
 import {registerOwnedCommands} from '../../../shared/surface/control-guidance.js';
 import '../../../shared/surface/material.js';
 import {installShadowReducedMotion} from '../../../shared/surface/reduced-motion.js';
+import {installExpressiveSelection} from '../../../shared/surface/selection-expressive.js';
 import {createSurfaceModel} from '../../../shared/surface/model.js';
 import {element,localized,text} from '../../../shared/surface/registry.js';
 import '../../../shared/surface/workspace-shell.js';
@@ -16,7 +17,7 @@ import {mountPanelLayout} from '../../../shared/surface/panel-layout.js';
 import {captureSurfaceState,restoreSurfaceState} from '../../../shared/surface/transient-state.js';
 import {offerRegisteredViews} from '../../../shared/surface/view-registration.js';
 
-if(typeof document!=='undefined')installShadowReducedMotion(document);
+if(typeof document!=='undefined'){installShadowReducedMotion(document);installExpressiveSelection(document);}
 
 /** Mounts reusable chrome without mutating host content or acquiring host capabilities. */
 export function mountSurfaceFoundation({host,before=null,storage,language='en',provenance,tabs=[],onActivate=()=>{},commands=[],onExport,renderText=value=>value,onNotificationAction,onNotification,onQuit,onAddDrive,onNewDrive,navigationHost,sounds,homeStatus,homeActivity,homeDashboard,dockWorkspace}={}) {

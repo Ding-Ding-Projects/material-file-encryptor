@@ -58,8 +58,8 @@
 /* Filters: M3 filter chips, search pill and sort menu. */
 .hub-filters{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .hub-chips{display:flex;gap:8px;flex-wrap:wrap}
-.hub-chip{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 16px;border-radius:var(--shape-corner-small,8px);border:0;box-shadow:inset 0 0 0 1px var(--md-sys-color-outline-variant,var(--v2-line));background:transparent;color:var(--md-sys-color-on-surface-variant,var(--v2-text2));font:inherit;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
-.hub-chip[aria-pressed=true]{padding-inline-start:10px;box-shadow:none;background:var(--md-sys-color-secondary-container,var(--v2-line2));color:var(--md-sys-color-on-secondary-container,inherit)}
+.hub-chip{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:var(--shape-corner-small,8px);border:0;box-shadow:inset 0 0 0 1px var(--md-sys-color-outline-variant,var(--v2-line));background:transparent;color:var(--md-sys-color-on-surface-variant,var(--v2-text2));font:inherit;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.hub-chip[aria-pressed=true]{padding-inline-start:10px;box-shadow:none;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-secondary-container,var(--v2-line2));color:var(--md-sys-color-on-secondary-container,inherit)}
 .hub-chip[aria-pressed=true] .tick{animation:hub-pop var(--motion-medium,400ms) var(--motion-spring) both}
 .hub-controls{display:flex;align-items:center;gap:8px;flex:1 1 100%;flex-wrap:wrap}
 .hub-search{display:flex;align-items:center;gap:12px;width:min(360px,100%);height:56px;padding:0 20px 0 16px;box-sizing:border-box;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container-high,var(--v2-surface));color:var(--md-sys-color-on-surface-variant,inherit);cursor:text}
@@ -74,6 +74,7 @@
 .hub-menu-item{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;height:48px;padding:0 12px;border:0;border-radius:var(--shape-corner-medium,12px);background:transparent;font:inherit;font-weight:500;color:inherit;cursor:pointer;text-align:start}
 .hub-menu-item[aria-checked=true]{background:var(--md-sys-color-secondary-container,transparent);color:var(--md-sys-color-on-secondary-container,inherit)}
 .hub-menu-item .tick,.hub-chip .tick{display:inline-grid;place-items:center;width:18px;color:inherit}
+.hub-menu-item .tick>svg,.hub-chip .tick>svg{width:18px;height:18px;fill:currentColor}
 
 /* Drive list: a contained surface with rounded rows, no dividers. */
 .hub-list-shell{display:flex;flex-direction:column;padding:4px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface,var(--v2-bg));overflow:hidden}

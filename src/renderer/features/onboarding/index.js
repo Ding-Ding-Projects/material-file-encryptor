@@ -1,4 +1,4 @@
-import {withIcon} from '../../icons.js';
+import {icon, withIcon} from '../../icons.js';
 import {control} from '../../../shared/surface/controls.js';
 import {DEFAULT_DRIVE_NAME, DRIVE_NAME_MAX_LENGTH} from '../../../shared/drive-name.js';
 import {STEPS} from './model.js';
@@ -224,7 +224,12 @@ export function mountOnboarding(host, {session, translate = value => value, subs
     lastFraction = fraction;
     header.append(wave, progress, make('p', {class: 'onboarding-count', text: fill('Step {n} of {total}', {n: index + 1, total})}));
     const chips = make('ol', {class: 'onboarding-steps', 'aria-label': t('Setup steps')});
-    for (const step of session.steps()) {
+    session.steps().forEach((step, stepIndex) => {
+      // The marker in front of each step: its number, or a filled check (done) or dash (skipped) symbol.
+      const mark = make('span', {class: 'onboarding-step-mark', 'aria-hidden': 'true', dataset: {state: step.state}});
+      const symbolName = step.state === 'done' ? 'check' : step.state === 'skipped' ? 'remove' : '';
+      if (symbolName) { try { if (typeof doc.createElementNS !== 'function') throw new Error('no svg'); mark.append(icon(symbolName, {doc, filled: true})); } catch { mark.textContent = String(stepIndex + 1); } }
+      else mark.textContent = String(stepIndex + 1);
       const chip = withIcon(control('button', {text: t(STEP_CHIPS[step.id]), class: 'onboarding-step-chip'}, [], doc), STEP_ICONS[step.id] || 'check');
       chip.setAttribute('aria-label', `${t(STEP_CHIPS[step.id])}: ${t(STATE_LABELS[step.state])}`);
       if (step.state === 'current') chip.setAttribute('aria-current', 'step');
@@ -232,8 +237,8 @@ export function mountOnboarding(host, {session, translate = value => value, subs
       chip.dataset.state = step.state;
       chip.disabled = !step.reachable || Boolean(session.busy);
       listen(chip, 'click', () => { session.goTo(step.id); });
-      chips.append(make('li', {}, [chip]));
-    }
+      chips.append(make('li', {}, [mark, chip]));
+    });
     const rail = make('aside', {class: 'onboarding-rail'}, [chips]);
     const main = make('div', {class: 'onboarding-main'}, [header]);
     root.append(rail, main);

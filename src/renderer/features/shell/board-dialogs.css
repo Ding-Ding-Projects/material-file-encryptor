@@ -12,11 +12,28 @@ md-dialog,mfe-dialog{--md-dialog-container-shape:32px;--md-dialog-container-colo
 .dialog-actions :is(md-filled-button,md-outlined-button,md-text-button,md-filled-tonal-button){--md-filled-button-container-shape:20px;--md-outlined-button-container-shape:20px;--md-text-button-container-shape:20px;--md-filled-tonal-button-container-shape:20px}
 .dialog-actions :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button):active{transform:scale(.96)}
 .dialog-actions :is(md-filled-button,md-outlined-button,md-filled-tonal-button,md-text-button){transition:transform var(--lv-fast) var(--lv-spring)}
-/* A destructive confirmation opens with its warning as a red band, so the consequence is the first thing read. */
-md-dialog[data-destructive-id] [slot=content]>p:first-child,[data-super-confirmation][data-destructive-id]>div>p:first-child{margin:0 0 12px;padding:12px 16px;border-radius:20px;background:var(--m3-error-container);color:var(--m3-on-error-container);font-weight:600;overflow-wrap:anywhere}
-md-dialog[data-destructive-id] [slot=content]>p:not(:first-child){color:var(--m3-on-surface-variant)}
-[data-super-confirmation]{border-radius:32px;background:var(--m3-surface-high);box-shadow:0 24px 60px color-mix(in srgb,var(--md-sys-color-shadow,#000) 45%,transparent)}
-md-dialog[data-destructive-id]>:is(md-filled-button,md-text-button){--md-filled-button-container-shape:20px;--md-text-button-container-shape:20px}
+/* A destructive confirmation leads with its consequence in an error-container card with a filled warning symbol,
+   keeps its explanation in on-surface-variant, and gives the irreversible action the error colour roles. */
+md-dialog[data-destructive-id]{--md-dialog-container-color:var(--md-sys-color-surface-container-high,var(--m3-surface-high));--md-dialog-icon-color:var(--md-sys-color-error,var(--m3-error))}
+md-dialog[data-destructive-id] [slot=content]>p:first-child,[data-super-confirmation][data-destructive-id]>div>p:first-child{display:block;position:relative;margin:0 0 16px;padding:14px 16px 14px 52px;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-error-container,var(--m3-error-container));color:var(--md-sys-color-on-error-container,var(--m3-on-error-container));font-size:14px;line-height:20px;font-weight:500;overflow-wrap:anywhere}
+md-dialog[data-destructive-id] [slot=content]>p:first-child::before,[data-super-confirmation][data-destructive-id]>div>p:first-child::before{content:"";position:absolute;inset-inline-start:16px;inset-block-start:14px;inline-size:20px;block-size:20px;background:currentColor;-webkit-mask:var(--board-warning-symbol) center/20px no-repeat;mask:var(--board-warning-symbol) center/20px no-repeat}
+md-dialog[data-destructive-id] [slot=content]>p:not(:first-child){margin:0 0 12px;font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant,var(--m3-on-surface-variant))}
+[data-super-confirmation]{border:0;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container-high,var(--m3-surface-high));color:var(--md-sys-color-on-surface,var(--m3-on-surface));box-shadow:0 8px 24px color-mix(in srgb,var(--md-sys-color-shadow,var(--m3-on-surface)) 28%,transparent)}
+[data-super-confirmation] :is(md-filled-button,md-outlined-button,md-text-button,md-filled-tonal-button){--md-filled-button-container-shape:var(--shape-corner-full,999px);--md-outlined-button-container-shape:var(--shape-corner-full,999px);--md-text-button-container-shape:var(--shape-corner-full,999px);--md-filled-tonal-button-container-shape:var(--shape-corner-full,999px)}
+md-dialog[data-destructive-id] :is(md-filled-button,md-text-button,md-outlined-button){--md-filled-button-container-shape:var(--shape-corner-full,999px);--md-text-button-container-shape:var(--shape-corner-full,999px);--md-outlined-button-container-shape:var(--shape-corner-full,999px)}
+:is(md-dialog[data-destructive-id],[data-super-confirmation]) md-filled-button{--md-filled-button-container-color:var(--md-sys-color-error,var(--m3-error));--md-filled-button-label-text-color:var(--md-sys-color-on-error,var(--m3-on-error));--md-filled-button-icon-color:var(--md-sys-color-on-error,var(--m3-on-error));--md-filled-button-hover-label-text-color:var(--md-sys-color-on-error,var(--m3-on-error));--md-filled-button-focus-label-text-color:var(--md-sys-color-on-error,var(--m3-on-error));--md-filled-button-pressed-label-text-color:var(--md-sys-color-on-error,var(--m3-on-error))}
+:is(md-dialog[data-destructive-id],[data-super-confirmation]) :is(md-filled-button,md-text-button,md-outlined-button){transition:transform var(--motion-control-duration) var(--motion-spring)}
+:is(md-dialog[data-destructive-id],[data-super-confirmation]) :is(md-filled-button,md-text-button,md-outlined-button):active{transform:scale(.96)}
+:root{--board-warning-symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M92-120q-9 0-15.5-4T66-135q-4-7-4.5-14.5T66-165l388-670q5-8 11.5-11.5T480-850q8 0 14.5 3.5T506-835l388 670q5 8 4.5 15.5T894-135q-4 7-10.5 11t-15.5 4H92Zm413.5-125.5Q514-254 514-267t-8.5-21.5Q497-297 484-297t-21.5 8.5Q454-280 454-267t8.5 21.5Q471-237 484-237t21.5-8.5Zm0-111Q514-365 514-378v-164q0-13-8.5-21.5T484-572q-13 0-21.5 8.5T454-542v164q0 13 8.5 21.5T484-348q13 0 21.5-8.5Z'/%3E%3C/svg%3E")}
+/* The inline two-key confirmation is its own Material 3 card: headline, consequence, both keys side by side, the slider
+   and progress across the card, then the actions at the end. */
+[data-super-confirmation]{display:grid;gap:16px;box-sizing:border-box;max-inline-size:min(560px,100%);margin-block:12px;padding:24px}
+[data-super-confirmation]>strong{font-size:calc(24px*var(--mfe-text-scale,1));line-height:32px;font-weight:500;color:var(--md-sys-color-on-surface,var(--m3-on-surface))}
+:is([data-super-confirmation]>div,md-dialog[data-destructive-id] [slot=content]){display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+:is([data-super-confirmation]>div,md-dialog[data-destructive-id] [slot=content])>:is(p,md-slider,md-linear-progress){flex:1 0 100%;margin-block:0}
+:is([data-super-confirmation]>div,md-dialog[data-destructive-id] [slot=content])>p[role=status]{font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant,var(--m3-on-surface-variant))}
+:is([data-super-confirmation]>div,md-dialog[data-destructive-id] [slot=content])>md-linear-progress{--md-linear-progress-active-indicator-color:var(--md-sys-color-error,var(--m3-error));--md-linear-progress-track-shape:var(--shape-corner-full,999px)}
+.super-confirmation-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 md-dialog[data-destructive-id] md-switch{transition:transform var(--motion-switch-duration) var(--lv-spring)}
 md-dialog[data-destructive-id] md-switch:active{transform:scale(var(--motion-switch-scale))}
 @keyframes board-rise{from{opacity:0;transform:translateY(var(--motion-list-distance,12px))}to{opacity:1;transform:none}}
@@ -24,15 +41,17 @@ md-dialog[data-destructive-id] md-switch:active{transform:scale(var(--motion-swi
 /* ---------- setup guide: a step rail beside one big rounded card ---------- */
 .feature-content .onboarding{inline-size:100%;box-sizing:border-box;max-inline-size:1000px;margin-inline:auto;grid-template-columns:minmax(200px,260px) minmax(0,1fr);align-items:start;gap:20px;padding:20px 8px}
 .onboarding-rail{min-inline-size:0}
-.onboarding-rail .onboarding-steps{flex-direction:column;flex-wrap:nowrap;gap:8px;counter-reset:onboarding-step}
-.onboarding-steps li{counter-increment:onboarding-step;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:24px;background:var(--m3-surface-container);transition:border-radius var(--lv-medium) var(--lv-spring),background-color var(--lv-fast) var(--lv-emphasized),transform var(--lv-fast) var(--lv-spring);animation:board-rise var(--motion-list-duration,300ms) var(--lv-spring) calc(var(--i,0) * var(--motion-list-stagger,40ms)) both}
+.onboarding-rail .onboarding-steps{flex-direction:column;flex-wrap:nowrap;gap:8px}
+.onboarding-steps li{display:flex;align-items:center;gap:8px;min-block-size:48px;padding:4px 8px 4px 10px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container,var(--m3-surface-container));transition:border-radius var(--motion-medium) var(--motion-spring),background-color var(--motion-control-duration) var(--motion-emphasized),color var(--motion-control-duration) var(--motion-emphasized);animation:board-rise var(--motion-list-duration,300ms) var(--lv-spring) calc(var(--i,0) * var(--motion-list-stagger,40ms)) both}
 .onboarding-steps li:nth-child(1){--i:0}.onboarding-steps li:nth-child(2){--i:1}.onboarding-steps li:nth-child(3){--i:2}.onboarding-steps li:nth-child(4){--i:3}.onboarding-steps li:nth-child(5){--i:4}.onboarding-steps li:nth-child(n+6){--i:5}
-.onboarding-steps li::before{content:counter(onboarding-step);flex:none;display:grid;place-items:center;inline-size:28px;block-size:28px;border-radius:50%;background:var(--m3-surface-highest);color:var(--m3-on-surface-variant);font-weight:700;font-size:13px;transition:border-radius var(--lv-medium) var(--lv-spring),background-color var(--lv-fast) var(--lv-emphasized)}
-.onboarding-steps li:hover{border-radius:14px 30px 14px 30px}
-.onboarding-steps li:has(>[data-state=current]){background:var(--m3-primary-container);color:var(--m3-on-primary-container)}
-.onboarding-steps li:has(>[data-state=current])::before{background:var(--m3-primary);color:var(--m3-on-primary);border-radius:10px}
-.onboarding-steps li:has(>[data-state=done])::before{content:"\2713";background:var(--m3-tertiary-container);color:var(--m3-on-tertiary-container)}
-.onboarding-steps li:has(>[data-state=skipped])::before{content:"\2013"}
+/* The step marker: the step's number, or a filled check (done) or dash (skipped) symbol drawn by the script. */
+.onboarding-step-mark{flex:none;display:grid;place-items:center;inline-size:32px;block-size:32px;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-surface-container-highest,var(--m3-surface-highest));color:var(--md-sys-color-on-surface-variant,var(--m3-on-surface-variant));font-weight:600;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums;transition:border-radius var(--motion-medium) var(--motion-spring),background-color var(--motion-control-duration) var(--motion-emphasized),color var(--motion-control-duration) var(--motion-emphasized)}
+.onboarding-step-mark>svg{inline-size:20px;block-size:20px;fill:currentColor}
+.onboarding-steps li:hover{border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-surface-container-high,var(--m3-surface-high))}
+.onboarding-steps li:has(>[data-state=current]){background:var(--md-sys-color-primary-container,var(--m3-primary-container));color:var(--md-sys-color-on-primary-container,var(--m3-on-primary-container))}
+.onboarding-step-mark[data-state=current]{border-radius:var(--shape-corner-medium,12px);background:var(--md-sys-color-primary,var(--m3-primary));color:var(--md-sys-color-on-primary,var(--m3-on-primary))}
+.onboarding-step-mark[data-state=done]{background:var(--md-sys-color-tertiary-container,var(--m3-tertiary-container));color:var(--md-sys-color-on-tertiary-container,var(--m3-on-tertiary-container))}
+.onboarding-step-mark[data-state=skipped]{background:var(--md-sys-color-surface-container-highest,var(--m3-surface-highest));color:var(--md-sys-color-outline,var(--m3-outline))}
 .onboarding-step-chip{flex:0 1 auto;min-inline-size:0;--md-text-button-container-shape:20px}
 .onboarding-step-chip[data-state=current]{background:transparent;border-radius:20px;--md-text-button-label-text-color:var(--m3-on-primary-container);--md-text-button-icon-color:var(--m3-on-primary-container);--md-text-button-hover-label-text-color:var(--m3-on-primary-container);--md-text-button-focus-label-text-color:var(--m3-on-primary-container);--md-text-button-pressed-label-text-color:var(--m3-on-primary-container)}
 .onboarding-step-chip{--md-text-button-disabled-label-text-opacity:.72;--md-text-button-disabled-icon-opacity:.72;--md-text-button-disabled-label-text-color:var(--m3-on-surface-variant);--md-text-button-disabled-icon-color:var(--m3-on-surface-variant)}
@@ -73,16 +92,16 @@ md-dialog[data-destructive-id] md-switch:active{transform:scale(var(--motion-swi
 :root[data-max839] .onboarding-rail .onboarding-steps{flex-direction:row;overflow-x:auto;padding-block-end:4px}
 :root[data-max839] .onboarding-steps li{flex:none}
 :root[data-max560] .onboarding-main{padding:16px;border-radius:28px}
-:root[data-max560] .onboarding-steps li::before{inline-size:24px;block-size:24px}
+:root[data-max560] .onboarding-step-mark{inline-size:28px;block-size:28px}
 
 /* ---------- the New tab catalog stays openable when the tab strip is hidden at narrow widths ---------- */
 /* The strip is taken out of sight and out of the tab order, but not out of the page, so its catalog dialog can still open. */
 :root[data-max839] .titlebar mfe-workspace-shell{display:block;visibility:hidden;position:absolute;inline-size:0;block-size:0;overflow:visible}
 
 /* ---------- still states ---------- */
-@media (prefers-reduced-motion:reduce){.dialog-body>*,.onboarding-steps li,.onboarding-main,.onboarding-tile,.onboarding-shackle,.onboarding-dot,.onboarding-swatch,.onboarding-check,.onboarding-link{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.onboarding-steps li,.onboarding-step-mark,md-dialog[data-destructive-id] md-switch,[data-super-confirmation] *{transition:none!important}.dialog-body>*,.onboarding-steps li,.onboarding-main,.onboarding-tile,.onboarding-shackle,.onboarding-dot,.onboarding-swatch,.onboarding-check,.onboarding-link{animation:none!important}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.dialog-body>*,.onboarding-steps li,.onboarding-main,.onboarding-tile,.onboarding-shackle,.onboarding-dot,.onboarding-swatch,.onboarding-check,.onboarding-link){animation:none!important}
-:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.onboarding-steps li,.onboarding-steps li::before,.dialog-actions *){transition:none!important}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.onboarding-steps li,.onboarding-step-mark,.dialog-actions *,[data-super-confirmation] *){transition:none!important}
 
 /* Drive wizard backup step: the box sits level with its label, and the repository field spans the step so an
    owner/name of usual length is not cut off */

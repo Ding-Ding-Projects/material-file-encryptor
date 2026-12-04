@@ -50,6 +50,7 @@ mfe-main-workspace[data-docked][data-dock-dragging]>:is(.view,.home-view,.dock-d
 /* One tab: a group colour bar, a pin or lock badge, the page name and a close button with its word. */
 .dock-tab{display:flex;align-items:center;gap:6px;height:100%;min-width:0;max-width:260px;padding:0 6px 0 14px;font-weight:600;white-space:nowrap}
 .dock-tab-title{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dock-tab-check{display:inline-block;width:16px;height:16px;margin-inline-end:4px;vertical-align:-3px;fill:currentColor;color:var(--md-sys-color-primary)}
 .dock-tab-bar{width:4px;height:18px;flex:none;border-radius:2px;background:var(--dock-tone,var(--m3-tertiary,var(--m3-primary)))}
 .dock-tab-bar[hidden],.dock-tab-badge[hidden],.dock-tab-close[hidden]{display:none}
 .dock-tab-badge{display:inline-flex;flex:none;color:var(--m3-primary)}

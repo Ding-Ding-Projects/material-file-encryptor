@@ -1,4 +1,8 @@
 import { SurfaceElement, element, localized, register } from '../../../shared/surface/registry.js';
+/** A filled Material Symbols mark for a step or task state. */
+const stateMark = name => { try { const svg = icon(name, { filled: true }); svg.setAttribute('class', 'icon state-mark'); return svg; } catch { return ''; } };
+/** The close symbol, or nothing where no document can draw it (the button keeps its accessible name). */
+const closeIcon = () => { try { return [icon('close')]; } catch { return []; } };
 import { RegistryLoginPanel } from '../storage-maintenance/registry-login-panel.js';
 import { registryLoginText } from '../storage-maintenance/registry-login-text.js';
 import { createInfoIconController } from '../../../shared/surface/info-icon-controller.js';
@@ -9,7 +13,7 @@ import { HUB_DRIVE_INFO_ICON_INVENTORY } from '../../../shared/local-ux/info-ico
 import { HUB_DRIVE_COPY } from './copy.js';
 import { renderDriveArt } from '../../../shared/drive-art.js';
 import './picker.js';
-import { withKeyIcon } from '../../icons.js';
+import { icon, withKeyIcon } from '../../icons.js';
 import { runCreateFlow, runOpenFlow, validateNewDrive, validateOpenDrive, suggestedRepository, errorKey, unlockFailure, normalizeDriveName, formatBytes, formatTime, fill, CREATE_STEPS, OPEN_STEPS, RESTORE_PHASES, restoreView, formatCount, formatDuration } from './model.js';
 
 const PHASE_KEYS = Object.freeze({ reading: 'phaseReading', downloading: 'phaseDownloading', checking: 'phaseChecking', writing: 'phaseWriting' });
@@ -19,34 +23,35 @@ const STYLE = `
 dialog,mfe-dialog{--md-dialog-container-shape:var(--shape-corner-extra-large,28px);--md-dialog-container-color:var(--m3-surface-high,var(--md-sys-color-surface-container-high))}
 .frame{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;animation:frame-in var(--motion-medium,400ms) var(--motion-emphasized-decelerate) both;min-width:min(900px,92vw);max-width:96vw;min-height:520px}
 .frame.direct{grid-template-columns:minmax(0,1fr);min-width:min(640px,92vw);min-height:0}
-.steps{margin:0;padding:12px 8px;list-style:none;display:flex;flex-direction:column;gap:4px;background:var(--md-sys-color-surface-container-low,#f7f8fb);border-radius:var(--shape-corner-large,16px)}
-.steps li{padding:10px 12px;border-radius:var(--shape-corner-medium,12px);color:var(--md-sys-color-on-surface-variant,#4a4c5c)}
-.steps li[aria-current=step]{background:var(--md-sys-color-secondary-container,#e6e8ff);color:var(--md-sys-color-on-secondary-container,#26318f);font-weight:700}
-.steps li[data-done=true]{color:var(--md-sys-color-on-tertiary-container,#063d31)}
+.steps{margin:0;padding:12px 8px;list-style:none;display:flex;flex-direction:column;gap:4px;background:var(--md-sys-color-surface-container-low);border-radius:var(--shape-corner-large,16px)}
+.steps li{padding:10px 12px;border-radius:var(--shape-corner-medium,12px);color:var(--md-sys-color-on-surface-variant)}
+.steps li[aria-current=step]{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font-weight:700}
+.steps li[data-done=true]{color:var(--md-sys-color-on-tertiary-container)}
 .body{padding:4px 12px 4px 18px;display:grid;gap:14px;align-content:start;min-width:0;max-height:70vh;overflow:auto}
 h2,h3,p{margin:0;overflow-wrap:anywhere}
 .head{display:flex;align-items:center;gap:12px}.head h2{flex:1;font-size:24px}
-.pill{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:var(--shape-corner-full,999px);font-size:12px;font-weight:600;background:var(--md-sys-color-secondary-container,#e6e8ff);color:var(--md-sys-color-on-secondary-container,#26318f)}
+.pill{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:var(--shape-corner-full,999px);font-size:12px;font-weight:600;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
 md-list-item.choice{min-height:64px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
-.ok{padding:12px 16px;background:var(--md-sys-color-tertiary-container,#cdefe3);color:var(--md-sys-color-on-tertiary-container,#063d31);font-weight:600}
-.warn{padding:12px 16px;background:var(--md-sys-color-tertiary-container,#fff1de);color:var(--md-sys-color-on-tertiary-container,#4a2c00);line-height:1.5}
-.note{padding:12px 16px;background:var(--md-sys-color-surface-container,#f1f2f8);line-height:1.5}
-.bad{padding:14px 16px;background:var(--md-sys-color-error-container,#ffdad6);color:var(--md-sys-color-on-error-container,#410002);display:grid;gap:6px}
+.ok{padding:12px 16px;background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);font-weight:600}
+.warn{padding:12px 16px;background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);line-height:1.5}
+.note{padding:12px 16px;background:var(--md-sys-color-surface-container);line-height:1.5}
+.bad{padding:14px 16px;background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container);display:grid;gap:6px}
 .path{font-family:var(--mfe-mono,ui-monospace,monospace);font-size:12px;user-select:text;overflow-wrap:anywhere}
 .tasks{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.tasks li{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--md-sys-color-surface-container,#f1f2f8);transition:background-color var(--motion-medium,400ms) var(--motion-emphasized),color var(--motion-medium,400ms) var(--motion-emphasized)}
+.tasks li{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--md-sys-color-surface-container);transition:background-color var(--motion-medium,400ms) var(--motion-emphasized),color var(--motion-medium,400ms) var(--motion-emphasized)}
 .tasks li[data-state=working]::before{content:'';flex:none;inline-size:10px;block-size:10px;border-radius:var(--shape-corner-full,999px);background:currentColor;animation:pulse calc(var(--motion-medium,400ms) * 2) ease-in-out infinite alternate}
-.tasks li[data-state=done]{background:var(--md-sys-color-primary-container,#cdefe3);color:var(--md-sys-color-on-primary-container,inherit)}
-.tasks li[data-state=working]{background:var(--md-sys-color-secondary-container,#dfe0ff);color:var(--md-sys-color-on-secondary-container,inherit)}
-.tasks li[data-state=failed]{background:var(--md-sys-color-error-container,#ffdad6);color:var(--md-sys-color-on-error-container,inherit)}
+.tasks li[data-state=done]{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container,inherit)}
+.tasks li[data-state=working]{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container,inherit)}
+.tasks li[data-state=failed]{background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container,inherit)}
 .tasks b{flex:1}
+.task-mark{flex:none;display:grid;place-items:center;inline-size:20px;block-size:20px}.task-mark:empty{display:none}.state-mark{inline-size:20px;block-size:20px;fill:currentColor}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
 .stats>.stat:last-child{grid-column:1/-1}
 .spoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.stat{padding:12px 16px;background:var(--md-sys-color-surface-container,#f1f2f8);display:grid;gap:2px;min-width:0}
-.stat span{font-size:12px;color:var(--md-sys-color-on-surface-variant,#4a4c5c)}
+.stat{padding:12px 16px;background:var(--md-sys-color-surface-container);display:grid;gap:2px;min-width:0}
+.stat span{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
 .stat b{font-size:22px;line-height:28px;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .kinds{margin:0;padding:0;list-style:none;display:grid;gap:4px}
 .kinds li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-variant-numeric:tabular-nums}
@@ -61,48 +66,48 @@ md-list-item.snap{min-height:48px}
 .head md-icon-button{width:48px;height:48px;--md-icon-button-state-layer-width:48px;--md-icon-button-state-layer-height:48px;font-size:28px}
 .body>md-outlined-button,.body>md-filled-button{justify-self:start}
 .actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:6px}
-.error{color:var(--md-sys-color-error,#b3261e)}
-details{border:0;border-radius:var(--shape-corner-large,16px);padding:10px 16px;background:var(--md-sys-color-surface-container,#f1f2f8);transition:border-radius var(--motion-medium,400ms) var(--motion-spring)}
+.error{color:var(--md-sys-color-error)}
+details{border:0;border-radius:var(--shape-corner-large,16px);padding:10px 16px;background:var(--md-sys-color-surface-container);transition:border-radius var(--motion-medium,400ms) var(--motion-spring)}
 details[open]{border-radius:var(--shape-corner-extra-large,28px)}
 summary{cursor:pointer;font-weight:500;min-height:40px;display:flex;align-items:center;transition:color var(--motion-control-duration,180ms) var(--motion-emphasized)}summary:hover{color:var(--md-sys-color-primary)}
 @media(max-width:700px){.frame{grid-template-columns:minmax(0,1fr);min-width:0}.steps{flex-direction:row;overflow:auto}}
 
 .rail{display:grid;gap:12px;align-content:start;min-width:0}
 .steps{counter-reset:step;padding:0;background:transparent;gap:6px}
-.steps li{counter-increment:step;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:var(--shape-corner-full,999px);background:var(--m3-surface-container,#232825);transition:border-radius var(--motion-medium,400ms) var(--motion-spring),background-color var(--motion-control-duration,180ms) var(--motion-emphasized)}
-.steps li::before{content:counter(step);flex:none;display:grid;place-items:center;inline-size:28px;block-size:28px;border-radius:var(--shape-corner-full,999px);background:var(--m3-surface-highest,#383d3a);font-weight:600;font-size:13px;transition:border-radius var(--motion-medium,400ms) var(--motion-spring),background-color var(--motion-control-duration,180ms) var(--motion-emphasized)}
+.steps li{counter-increment:step;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:var(--shape-corner-full,999px);background:var(--m3-surface-container);transition:border-radius var(--motion-medium,400ms) var(--motion-spring),background-color var(--motion-control-duration,180ms) var(--motion-emphasized)}
+.steps li::before{content:counter(step);flex:none;display:grid;place-items:center;inline-size:28px;block-size:28px;border-radius:var(--shape-corner-full,999px);background:var(--m3-surface-highest);font-weight:600;font-size:13px;transition:border-radius var(--motion-medium,400ms) var(--motion-spring),background-color var(--motion-control-duration,180ms) var(--motion-emphasized)}
 .steps li:hover{border-radius:var(--shape-corner-large,16px)}
-.steps li[aria-current=step]{background:var(--m3-primary-container,#00513a);color:var(--m3-on-primary-container,#b4f1d4)}
-.steps li[aria-current=step]::before{background:var(--m3-primary,#7fd8a8);color:var(--m3-on-primary,#00391f);border-radius:var(--shape-corner-medium,12px)}
-.steps li[data-done=true]::before{content:"\\2713";background:var(--m3-tertiary-container,#254b3b);color:var(--m3-on-tertiary-container,#c8ecd9)}
+.steps li[aria-current=step]{background:var(--m3-primary-container);color:var(--m3-on-primary-container)}
+.steps li[aria-current=step]::before{background:var(--m3-primary);color:var(--m3-on-primary);border-radius:var(--shape-corner-medium,12px)}
+.steps li[data-done=true]::before{content:"";background:var(--m3-tertiary);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m421-389-98-98q-9-9-22-9t-23 10q-9 9-9 22t9 22l122 123q9 9 21 9t21-9l239-239q10-10 10-23t-10-23q-10-9-23.5-8.5T635-603L421-389Zm59 309q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z'/%3E%3C/svg%3E") center/28px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m421-389-98-98q-9-9-22-9t-23 10q-9 9-9 22t9 22l122 123q9 9 21 9t21-9l239-239q10-10 10-23t-10-23q-10-9-23.5-8.5T635-603L421-389Zm59 309q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z'/%3E%3C/svg%3E") center/28px no-repeat}
 .head{flex-wrap:wrap}
 .head h2{flex:1 1 200px;min-width:0;font-size:28px;font-weight:500;line-height:36px;letter-spacing:0;font-variation-settings:'wdth' 110}
 .body{grid-template-columns:minmax(0,1fr)}
 .steps{scrollbar-width:thin}
 .body md-outlined-button,.body md-filled-button{max-width:100%;height:auto;min-height:40px;white-space:normal;text-wrap:wrap;--md-outlined-button-container-height:auto;--md-filled-button-container-height:auto}
-md-list-item.choice{border:0;border-radius:var(--shape-corner-large,16px);background:var(--m3-surface-container,#232825);box-shadow:inset 0 0 0 2px transparent;transition:border-radius var(--motion-medium,400ms) var(--motion-spring),box-shadow var(--motion-control-duration,180ms) var(--motion-emphasized),background-color var(--motion-control-duration,180ms) var(--motion-emphasized),transform var(--motion-medium,400ms) var(--motion-spring)}
+md-list-item.choice{border:0;border-radius:var(--shape-corner-large,16px);background:var(--m3-surface-container);box-shadow:inset 0 0 0 2px transparent;transition:border-radius var(--motion-medium,400ms) var(--motion-spring),box-shadow var(--motion-control-duration,180ms) var(--motion-emphasized),background-color var(--motion-control-duration,180ms) var(--motion-emphasized),transform var(--motion-medium,400ms) var(--motion-spring)}
 md-list-item.choice:hover{border-radius:var(--shape-corner-extra-large,28px);transform:translateY(-2px)}
 md-list-item.choice:active{transform:scale(.97)}
-md-list-item.choice[aria-checked=true]{border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-secondary-container,var(--m3-surface-container));box-shadow:inset 0 0 0 2px var(--m3-primary,#7fd8a8)}
-md-list-item.snap{border:0;border-radius:var(--shape-corner-large,16px);background:var(--m3-surface-container,#232825);transition:border-radius var(--motion-medium,400ms) var(--motion-spring),background-color var(--motion-control-duration,180ms) var(--motion-emphasized),box-shadow var(--motion-control-duration,180ms) var(--motion-emphasized)}
+md-list-item.choice[aria-checked=true]{border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-secondary-container,var(--m3-surface-container));box-shadow:inset 0 0 0 2px var(--m3-primary)}
+md-list-item.snap{border:0;border-radius:var(--shape-corner-large,16px);background:var(--m3-surface-container);transition:border-radius var(--motion-medium,400ms) var(--motion-spring),background-color var(--motion-control-duration,180ms) var(--motion-emphasized),box-shadow var(--motion-control-duration,180ms) var(--motion-emphasized)}
 md-list-item.snap:hover{border-radius:var(--shape-corner-extra-large,28px)}
-md-list-item.snap[aria-pressed=true]{background:var(--md-sys-color-secondary-container,var(--m3-surface-container));box-shadow:inset 0 0 0 2px var(--m3-primary,#7fd8a8)}
+md-list-item.snap[aria-pressed=true]{background:var(--md-sys-color-secondary-container,var(--m3-surface-container));box-shadow:inset 0 0 0 2px var(--m3-primary)}
 .ok,.warn,.note,.bad,.stat,.tasks li{border-radius:var(--shape-corner-large,16px)}
 .body>*{animation:rise var(--motion-medium,400ms) var(--motion-emphasized-decelerate) calc(var(--i,0) * 40ms) both}
 .body>:nth-child(1){--i:0}.body>:nth-child(2){--i:1}.body>:nth-child(3){--i:2}.body>:nth-child(4){--i:3}.body>:nth-child(n+5){--i:4}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes frame-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @keyframes pulse{from{transform:scale(.7);opacity:.6}to{transform:scale(1.1);opacity:1}}
-.making{display:grid;gap:12px;padding:16px;border-radius:var(--shape-corner-extra-large,28px);background:var(--m3-surface-container,#232825)}
+.making{display:grid;gap:12px;padding:16px;border-radius:var(--shape-corner-extra-large,28px);background:var(--m3-surface-container)}
 .making[hidden]{display:none}
-.making h3{font-size:14px;line-height:20px;font-weight:500;letter-spacing:0;color:var(--m3-on-surface-variant,#bfc9c2)}
+.making h3{font-size:14px;line-height:20px;font-weight:500;letter-spacing:0;color:var(--m3-on-surface-variant)}
 .making-name{display:flex;align-items:center;gap:12px;min-width:0}
 .making-name b{font-size:16px;overflow-wrap:anywhere}
 .making-art{flex:none;inline-size:64px;block-size:64px;border-radius:var(--shape-corner-large,16px);overflow:hidden;transition:border-radius var(--motion-medium,400ms) var(--motion-spring)}
 .making:hover .making-art{border-radius:var(--shape-corner-full,999px)}
 .making dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:13px}
-.making dt{color:var(--m3-on-surface-variant,#bfc9c2)}.making dd{margin:0;text-align:end;overflow-wrap:anywhere}
-.making .caption{font-size:12px;color:var(--m3-on-surface-variant,#bfc9c2)}
+.making dt{color:var(--m3-on-surface-variant)}.making dd{margin:0;text-align:end;overflow-wrap:anywhere}
+.making .caption{font-size:12px;color:var(--m3-on-surface-variant)}
 .drive-art{--a-ground:oklch(.90 .05 var(--art-hue-a));--a-0:oklch(.66 .13 var(--art-hue-a));--a-1:oklch(.50 .13 var(--art-hue-b));display:block;inline-size:100%;block-size:100%}
 :host-context([data-theme=dark]) .drive-art{--a-ground:oklch(.30 .055 var(--art-hue-a));--a-0:oklch(.62 .12 var(--art-hue-a));--a-1:oklch(.78 .12 var(--art-hue-b))}
 .art-ground{fill:var(--a-ground)}.art-shape{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -227,7 +232,7 @@ export class HubDriveDialog extends SurfaceElement {
   render() {
     const items = this.steps(), at = this.stageIndex();
     const title = this.t(this.mode === 'open' ? 'openTitle' : 'createTitle');
-    const close = element('md-icon-button', { 'aria-label': this.t('close'), text: '×' }); close.addEventListener('click', () => { if (!this.running) this.close(); });
+    const close = element('md-icon-button', { 'aria-label': this.t('close') }, closeIcon()); close.addEventListener('click', () => { if (!this.running) this.close(); });
     const head = element('div', { class: 'head' }, [element('h2', { id: 'hub-drive-title', text: title }), element('span', { class: 'pill', text: this.t('stepCount', { n: at + 1, total: items.length }) }), close]);
     const list = element('ol', { class: 'steps', hidden: this.direct === true, 'aria-label': title }, items.map(([key, label], index) => element('li', { 'aria-current': index === at ? 'step' : 'false', 'data-done': String(index < at), 'aria-label': `${index + 1}. ${this.t(label)}`, text: this.t(label) })));
     const body = element('div', { class: 'body' }, this[`stage_${this.stage}`]?.() ?? []);
@@ -293,7 +298,7 @@ export class HubDriveDialog extends SurfaceElement {
     return out;
   }
   taskList(items, states) {
-    return element('ol', { class: 'tasks', 'aria-live': 'polite' }, items.map(([key, label, detail]) => { const state = states[key] ?? 'waiting'; return element('li', { 'data-state': state }, [element('span', { 'aria-hidden': 'true', text: state === 'done' ? '✓' : state === 'failed' ? '!' : state === 'working' ? '…' : '' }), element('b', { text: label }), element('span', { class: 'meta', text: state === 'failed' ? this.t('stateFailed') : state === 'done' ? this.t('stateDone') : state === 'working' ? this.t('stateWorking') : detail })]); }));
+    return element('ol', { class: 'tasks', 'aria-live': 'polite' }, items.map(([key, label, detail]) => { const state = states[key] ?? 'waiting'; return element('li', { 'data-state': state }, [element('span', { class: 'task-mark', 'aria-hidden': 'true' }, (state === 'done' ? [stateMark('check')] : state === 'failed' ? [stateMark('error')] : []).filter(Boolean)), element('b', { text: label }), element('span', { class: 'meta', text: state === 'failed' ? this.t('stateFailed') : state === 'done' ? this.t('stateDone') : state === 'working' ? this.t('stateWorking') : detail })]); }));
   }
   stage_creating() { return [element('h3', { text: this.t('creating') }), this.taskList(this.createItems(), this.stepStates), element('md-linear-progress', { indeterminate: true })]; }
   createItems() {
@@ -334,7 +339,7 @@ export class HubDriveDialog extends SurfaceElement {
   stage_restoring() {
     const drive = this.selected?.drive, revision = drive?.revisions.find(item => item.digest === this.draft.digest);
     const stat = key => { const value = element('b', {}); return { value, node: element('div', { class: 'stat' }, [element('span', { text: this.t(key) }), value]) }; };
-    const steps = RESTORE_PHASES.map(phase => { const mark = element('span', { 'aria-hidden': 'true' }), detail = element('span', { class: 'meta' });
+    const steps = RESTORE_PHASES.map(phase => { const mark = element('span', { class: 'task-mark', 'aria-hidden': 'true' }), detail = element('span', { class: 'meta' });
       return { phase, mark, detail, node: element('li', {}, [mark, element('b', { text: this.t(PHASE_KEYS[phase]) }), detail]) }; });
     const stats = Object.fromEntries(['statFiles', 'statData', 'statSpeed', 'statRate', 'statLeft', 'statElapsed', 'statCurrent'].map(key => [key, stat(key)]));
     const kinds = Object.fromEntries(Object.entries(KIND_KEYS).map(([id, key]) => { const value = element('span', { class: 'meta' });
@@ -365,7 +370,7 @@ export class HubDriveDialog extends SurfaceElement {
       writing: view.phase === 'writing' ? of(formatCount(progress.writtenFiles), formatCount(view.totalFiles)) : '' };
     for (const [index, step] of nodes.steps.entries()) {
       const state = index < at ? 'done' : index === at ? 'working' : 'waiting';
-      step.node.setAttribute('data-state', state); write(step.mark, state === 'done' ? '✓' : state === 'working' ? '…' : '○'); write(step.detail, details[step.phase]);
+      step.node.setAttribute('data-state', state); const markName = state === 'done' ? 'check_circle' : state === 'working' ? 'pending' : 'unchecked'; if (step.mark.dataset.mark !== markName) { step.mark.dataset.mark = markName; step.mark.replaceChildren(...[stateMark(markName)].filter(Boolean)); } write(step.detail, details[step.phase]);
     }
     // The step list already shows the step; this line speaks it, and shows itself only while cancelling.
     write(nodes.now, this.cancelling ? this.t('cancellingRestore') : this.t(PHASE_KEYS[view.phase]));

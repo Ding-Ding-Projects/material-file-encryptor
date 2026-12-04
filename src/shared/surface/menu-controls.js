@@ -15,14 +15,17 @@ export const QUICK_CONTROL_STYLE=
  +'.quick-sub{font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant)}.quick-row .shortcut{margin-inline-start:4px}'
  +'.quick-switch{pointer-events:none;flex:none;--md-switch-track-width:44px;--md-switch-track-height:26px;--md-switch-selected-handle-width:20px;--md-switch-selected-handle-height:20px;--md-switch-handle-width:14px;--md-switch-handle-height:14px}'
  +'.quick-row.switch{cursor:pointer}'
- +'.segmented{display:inline-flex;flex:none;border:1px solid var(--md-sys-color-outline);border-radius:999px;overflow:hidden;height:32px}'
- +'.segmented button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;padding:0 12px;font:500 12px/1 var(--mfe-font,system-ui);color:var(--md-sys-color-on-surface);cursor:pointer;transition:background-color var(--motion-control-duration,180ms) var(--motion-emphasized,cubic-bezier(.2,0,0,1)),color var(--motion-control-duration,180ms) var(--motion-emphasized,cubic-bezier(.2,0,0,1))}'
- +'.segmented button+button{border-inline-start:1px solid var(--md-sys-color-outline)}.segmented button:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}'
- +'.segmented button[aria-checked=true]{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}.segmented button svg{width:16px;height:16px}'
- +'.segmented button .tick{width:0;overflow:hidden;transition:width var(--motion-control-duration,180ms) var(--motion-spring,cubic-bezier(.34,1.3,.64,1))}.segmented button[aria-checked=true] .tick{width:16px}'
+ +'.segmented{display:inline-flex;flex:none;gap:2px;padding:2px;border-radius:999px;background:var(--md-sys-color-surface-container-high)}'
+ +'.segmented button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 14px;border-radius:var(--shape-corner-small,8px);font:500 14px/20px var(--mfe-font,system-ui);color:var(--md-sys-color-on-surface-variant);cursor:pointer;transition:background-color var(--motion-control-duration,180ms) var(--motion-emphasized,cubic-bezier(.2,0,0,1)),color var(--motion-control-duration,180ms) var(--motion-emphasized,cubic-bezier(.2,0,0,1)),border-radius var(--motion-medium,400ms) var(--motion-spring,cubic-bezier(.34,1.3,.64,1)),transform var(--motion-control-duration,180ms) var(--motion-spring,cubic-bezier(.34,1.3,.64,1))}'
+ +'.segmented button:first-child{border-start-start-radius:999px;border-end-start-radius:999px}.segmented button:last-child{border-start-end-radius:999px;border-end-end-radius:999px}'
+ +'.segmented button:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 10%,transparent)}.segmented button:active{transform:scale(.95);background:color-mix(in srgb,var(--md-sys-color-primary) 16%,transparent)}'
+ +'.segmented button:focus-visible{outline:3px solid var(--md-sys-color-secondary);outline-offset:2px}'
+ +'.segmented button[aria-checked=true]{border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}.segmented button svg{width:18px;height:18px;fill:currentColor}'
+ +'.segmented button .tick{display:inline-flex;width:0;overflow:hidden;transition:width var(--motion-control-duration,180ms) var(--motion-spring,cubic-bezier(.34,1.3,.64,1))}.segmented button[aria-checked=true] .tick{width:18px}'
  +'.quick-slider{flex:0 1 150px;min-width:110px;--md-slider-handle-width:16px;--md-slider-handle-height:16px}.quick-value{flex:none;min-width:44px;text-align:end;font:500 12px/16px var(--mfe-font,system-ui);font-variant-numeric:tabular-nums;color:var(--md-sys-color-on-surface-variant)}'
  +'@keyframes quick-flash{from{background:color-mix(in srgb,var(--md-sys-color-primary) 18%,transparent)}to{background:transparent}}.quick-row.changed{animation:quick-flash 420ms var(--motion-emphasized-decelerate,cubic-bezier(.05,.7,.1,1))}'
- +'@media (prefers-reduced-motion:reduce){.quick-row,.segmented button,.segmented button .tick{transition:none}.quick-row.changed{animation:none}}';
+ +':host-context(html[data-motion=off]) :is(.segmented button,.segmented button .tick),:host-context(html[data-motion=reduced]) :is(.segmented button,.segmented button .tick),:host-context(html[data-low-stimulation=true]) :is(.segmented button,.segmented button .tick){transition:none;transform:none}'
+ +'@media (prefers-reduced-motion:reduce){.quick-row,.segmented button,.segmented button .tick{transition:none}.segmented button:active{transform:none}.quick-row.changed{animation:none}}';
 
 const text=(value,language)=>typeof value==='string'?value:localized(value,language);
 

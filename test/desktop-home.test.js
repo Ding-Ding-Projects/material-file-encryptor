@@ -114,7 +114,7 @@ test('arrow keys, Home and End move focus across the cards and wrap nowhere', ()
 test('the Home grid animates its cards with shared motion tokens and drops motion when reduced', () => {
   const {grid} = gridFixture();
   assert.match(grid.css, /animation:mfe-home-card-in var\(--md-sys-motion-duration-medium2/);
-  assert.match(grid.css, /transition:border-color var\(--md-sys-motion-duration-short4/);
+  assert.match(grid.css, /transition:border-radius var\(--motion-medium/);
   assert.match(grid.css, /@media\(prefers-reduced-motion:reduce\)\{\.card\{animation:none;transition:none\}\.card::before\{transition:none\}\}/);
   assert.match(grid.css, /\.card:hover::before\{opacity:\.08\}/);
 });

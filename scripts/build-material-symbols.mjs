@@ -23,7 +23,10 @@ export const SYMBOLS={
  // Menus, quick toggles and the menu bar.
  keyboard:'keyboard',contrast:'contrast',density:'density_medium',motion:'animation',volume:'volume_up',text_size:'format_size',
  dark_mode:'dark_mode',light_mode:'light_mode',tune:'tune',quit:'logout',explorer:'folder_open',tab_lock:'lock',group:'tab_group',
- visibility:'visibility',startup:'rocket_launch',backup:'cloud_upload',regex:'regular_expression',expand:'keyboard_arrow_down',collapse:'keyboard_arrow_up'
+ visibility:'visibility',startup:'rocket_launch',backup:'cloud_upload',regex:'regular_expression',expand:'keyboard_arrow_down',collapse:'keyboard_arrow_up',
+ // Step, status and sort markers that replace text glyphs.
+ remove:'remove',clean:'cleaning_services',star:'star',warning:'warning',sort_up:'arrow_drop_up',sort_down:'arrow_drop_down',
+ check_circle:'check_circle',pending:'pending',unchecked:'radio_button_unchecked',left:'chevron_left',priority:'priority_high'
 };
 const read=(name,fill)=>{const text=readFileSync(`${root}rounded/${name}${fill?'-fill':''}.svg`,'utf8');const d=[...text.matchAll(/ d="([^"]+)"/g)].map(m=>m[1]);if(!d.length)throw new Error('No path in '+name);return d.join(' ');};
 const outline={},filled={};

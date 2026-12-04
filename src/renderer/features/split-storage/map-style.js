@@ -35,7 +35,7 @@ export const MAP_STYLE = `
 .map-island[data-state=offline],.map-island[data-state=off]{fill:transparent;stroke:var(--md-sys-color-error,#b3261e);stroke-width:3;stroke-dasharray:3 8}
 .map-island[data-state=off]{stroke:var(--md-sys-color-outline,#76777f)}
 .map-hub-shape{fill:var(--md-sys-color-primary,#4b57c9);stroke:none;transform-box:fill-box;transform-origin:center}
-.map-hub-glyph{fill:none;stroke:var(--md-sys-color-on-primary,#fff);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.map-hub-glyph{fill:var(--md-sys-color-on-primary);color:var(--md-sys-color-on-primary)}
 .map[data-copying=true] .map-hub-shape{animation:map-breathe var(--motion-pulse-duration,2400ms) var(--motion-pulse-easing,linear) infinite}
 .map-part{display:none;offset-rotate:0deg;stroke:none}
 .map-part[data-active=true]{display:block;fill:var(--md-sys-color-primary,#4b57c9);animation:map-travel calc(var(--motion-progress-duration,1400ms) * 1.8) var(--motion-progress-easing,linear) infinite}
@@ -49,7 +49,7 @@ export const MAP_STYLE = `
 .map-tag-name{font-weight:600;overflow-wrap:anywhere}
 .map-tag-share{font-weight:700;font-variant-numeric:tabular-nums;color:var(--md-sys-color-on-surface-variant,#4a4c5c)}
 .map-tag[data-state=offline] .map-tag-share{color:var(--md-sys-color-error,#b3261e)}
-@container (max-width:480px){.map-tag{font-size:11px}.map-tag-name{display:none}}
+@container (max-width:480px){.map-tag{font-size:12px}.map-tag-name{display:none}}
 .legend-note{margin:0}
 .locations{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
 .mirror-card .locations{grid-template-columns:minmax(0,1fr)}

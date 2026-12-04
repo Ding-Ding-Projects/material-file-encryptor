@@ -1,3 +1,4 @@
+import { symbol } from '../../material-symbols.js';
 // Draws the Split storage map and the little mirror lane. Nodes are created once and then updated in place, so a
 // travelling part is never restarted by an edit. Nothing moves unless the layout says something is really being copied.
 // The page forbids inline styles: positions use CSSOM setProperty and shapes use SVG attributes. Every function is a
@@ -13,7 +14,6 @@ const html = (doc, tag, className, text) => { const node = doc.createElement(tag
 const setStyle = (node, name, value) => { try { node.style?.setProperty?.(name, value); } catch { /* a document without CSSOM */ } };
 
 /** The drive glyph in the middle: a rounded tray with a slot and a light. Drawn, never a bitmap. */
-const DRIVE_GLYPH = 'M-22 6v-12a6 6 0 0 1 6-6h32a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-32a6 6 0 0 1-6-6zM-22 -2h44M12 3h.01M-16 3h18';
 
 /** Builds the map. `update(layout, labels)` redraws; `element` is what the page mounts. */
 export function createLocationMap(doc) {
@@ -25,8 +25,9 @@ export function createLocationMap(doc) {
   const islands = svg(doc, 'g', { class: 'map-islands' });
   const hub = svg(doc, 'g', { class: 'map-hub' });
   hub.append(svg(doc, 'path', { class: 'map-hub-shape', d: islandPath(HUB.x, HUB.y, HUB.r, 9, 0.06) }));
-  const glyph = svg(doc, 'path', { class: 'map-hub-glyph', d: DRIVE_GLYPH });
-  glyph.setAttribute('transform', `translate(${HUB.x} ${HUB.y})`);
+  // The hub carries the filled Material Symbols drive icon, nested as its own 40 px square at the hub's centre.
+  const glyph = symbol('drive', { filled: true, className: 'map-hub-glyph', doc });
+  for (const [key, value] of Object.entries({ x: HUB.x - 20, y: HUB.y - 20, width: 40, height: 40 })) glyph.setAttribute(key, String(value));
   hub.append(glyph);
   const parts = svg(doc, 'g', { class: 'map-parts' });
   canvas.append(roads, islands, hub, parts);

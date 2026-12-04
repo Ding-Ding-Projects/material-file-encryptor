@@ -84,7 +84,10 @@ export function mountDimsum(host, {translate = value => value, getLanguage = () 
     count.textContent = `${found.length} ${translate('of')} ${catalogue.total} ${translate('dishes')}`;
     more.hidden = found.length <= limit;
     list.replaceChildren(...shown.map(dish => {
-      const item = el('li'); const choose = button(`${dishName(dish, language)}${favourites.has(dish.id) ? ' ★' : ''}`, () => { selected = dish.id; void render(); detail.focus(); }, 'open');
+      const item = el('li'); const mine = favourites.has(dish.id), name = dishName(dish, language);
+      // A dish on the person's list leads with the filled star symbol; its name says so for assistive technology.
+      const choose = button(name, () => { selected = dish.id; void render(); detail.focus(); }, mine ? 'star' : 'open');
+      if (mine) { choose.setAttribute('aria-label', `${name}, ${translate('On my list')}`); choose.dataset.favourite = 'true'; }
       if (dish.id === selected) choose.setAttribute('aria-current', 'true');
       item.append(choose); return item;
     }));

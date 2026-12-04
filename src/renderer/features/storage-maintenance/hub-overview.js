@@ -168,11 +168,11 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
     regexButton.querySelector('.label').textContent = L('Regex'); regexButton.setAttribute('aria-pressed', String(view.regex)); regexButton.setAttribute('aria-label', L('Use a regular expression')); regexButton.title = L('Use a regular expression');
     sortButton.querySelector('.label').textContent = L('Sort: {name}', {name: L(SORT_LABELS[view.sort])}); sortButton.setAttribute('aria-expanded', String(view.sortOpen)); sortButton.setAttribute('aria-label', L('Sort drives'));
     sortMenu.hidden = !view.sortOpen;
-    sortMenu.replaceChildren(...SORTS.map(id => { const item = el('button', {type: 'button', role: 'menuitemradio', 'aria-checked': String(view.sort === id), class: 'hub-menu-item', 'data-sort': id}, [el('span', {class: 'tick', 'aria-hidden': 'true', text: view.sort === id ? '✓' : ''}), el('span', {text: L(SORT_LABELS[id])})]); item.addEventListener('click', () => { view.sort = id; view.sortOpen = false; renderList(); }); return item; }));
+    sortMenu.replaceChildren(...SORTS.map(id => { const item = el('button', {type: 'button', role: 'menuitemradio', 'aria-checked': String(view.sort === id), class: 'hub-menu-item', 'data-sort': id}, [el('span', {class: 'tick', 'aria-hidden': 'true'}, view.sort === id ? [icon('check', {filled: true})] : []), el('span', {text: L(SORT_LABELS[id])})]); item.addEventListener('click', () => { view.sort = id; view.sortOpen = false; renderList(); }); return item; }));
     chipsHost.setAttribute('aria-label', L('Filter drives'));
   }
   function renderChips(counts) {
-    chipsHost.replaceChildren(...FILTERS.map(id => { const on = view.filter === id; const chip = el('button', {type: 'button', class: 'hub-chip', 'aria-pressed': String(on), 'data-filter': id}, [...(on ? [el('span', {class: 'tick', 'aria-hidden': 'true', text: '✓'})] : []), el('span', {text: `${L(FILTER_LABELS[id])} ${counts[id]}`})]); chip.addEventListener('click', () => { view.filter = id; renderList(); }); return chip; }));
+    chipsHost.replaceChildren(...FILTERS.map(id => { const on = view.filter === id; const chip = el('button', {type: 'button', class: 'hub-chip', 'aria-pressed': String(on), 'data-filter': id}, [...(on ? [el('span', {class: 'tick', 'aria-hidden': 'true'}, [icon('check', {filled: true})])] : []), el('span', {text: `${L(FILTER_LABELS[id])} ${counts[id]}`})]); chip.addEventListener('click', () => { view.filter = id; renderList(); }); return chip; }));
   }
   /** Re-renders only what depends on the filter, search and sort: chips, controls and the list. */
   function renderList() {

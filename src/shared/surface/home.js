@@ -5,6 +5,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /** Filled 24-unit Material glyphs, one per destination. Unknown destinations fall back to the apps glyph. */
 export const HOME_ICONS = Object.freeze({
+  arrow: 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
   home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
   drive: 'M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V6h5.17l2 2H20v10z',
   offline: 'M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
@@ -173,45 +174,54 @@ export const homeGlyph = id => glyph(HOME_ICONS[id] || HOME_ICONS.apps);
 
 const GRID_CSS = `
 :host{display:block;container-type:inline-size}
-h2{margin:0 0 16px;font:500 22px/28px var(--mfe-font,system-ui)}
+h2{margin:0 0 16px;font:500 22px/28px var(--mfe-font,system-ui);color:var(--md-sys-color-on-surface)}
 .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:12px}
 .grid>li{display:flex;min-inline-size:0;margin:0}
-.card{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;inline-size:100%;min-block-size:128px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"icon state" "name name" "desc desc";align-content:start;gap:4px 12px;padding:16px;margin:0;border:1px solid var(--md-sys-color-outline-variant,#c4c6d0);border-radius:16px;background:var(--md-sys-color-surface-container-low,var(--md-sys-color-surface,#fff));color:var(--md-sys-color-on-surface,#1b1b1f);font:inherit;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease)}
-.card::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--md-sys-color-on-surface,#1b1b1f);opacity:0;transition:opacity var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,ease)}
-.card:hover{border-color:var(--md-sys-color-outline,#74777f)}.card:hover::before{opacity:.08}.card:focus-visible::before{opacity:.1}.card:active::before{opacity:.12}
-.card:focus-visible{outline:3px solid var(--md-sys-color-primary,#5466a8);outline-offset:2px}
-.icon{grid-area:icon;display:grid;place-items:center;inline-size:40px;block-size:40px;margin-block-end:8px;border-radius:12px;background:var(--md-sys-color-secondary-container,#dce2f9);color:var(--md-sys-color-on-secondary-container,#151b2c)}
-.name{grid-area:name;font-size:16px;font-weight:600;line-height:24px;overflow-wrap:anywhere}
-.desc{grid-area:desc;color:var(--md-sys-color-on-surface-variant,#44474f);overflow-wrap:anywhere}
-.state{grid-area:state;justify-self:end;align-self:start;padding:2px 10px;border-radius:8px;background:var(--md-sys-color-tertiary-container,#ffd8ec);color:var(--md-sys-color-on-tertiary-container,#31111d);font-size:12px;line-height:16px}
-.empty{padding:16px;color:var(--md-sys-color-on-surface-variant,#44474f)}
+.card{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;inline-size:100%;min-block-size:128px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"icon state" "name name" "desc desc";align-content:start;gap:4px 12px;padding:16px;margin:0;border:0;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font:inherit;font-size:14px;line-height:20px;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-radius var(--motion-medium,350ms) var(--motion-spring,ease),background-color var(--motion-control-duration,200ms) var(--motion-emphasized,ease)}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--md-sys-color-on-surface);opacity:0;transition:opacity var(--motion-control-duration,200ms) var(--motion-emphasized,ease)}
+.card:hover{border-radius:var(--shape-corner-large,16px)}.card:hover::before{opacity:.08}.card:focus-visible::before{opacity:.1}.card:active::before{opacity:.12}
+.card:focus-visible{outline:3px solid var(--md-sys-color-secondary);outline-offset:2px}
+.icon{grid-area:icon;display:grid;place-items:center;inline-size:40px;block-size:40px;margin-block-end:8px;border-radius:var(--shape-corner-medium,12px);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);transition:border-radius var(--motion-medium,350ms) var(--motion-spring,ease)}
+.card:hover .icon,.strip:hover .icon{border-radius:var(--shape-corner-full,999px)}
+.name{grid-area:name;font-size:16px;font-weight:500;line-height:24px;overflow-wrap:anywhere}
+.desc{grid-area:desc;color:var(--md-sys-color-on-surface-variant);overflow-wrap:anywhere}
+.state{grid-area:state;justify-self:end;align-self:start;padding:4px 12px;border-radius:var(--shape-corner-small,8px);background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);font-size:12px;line-height:16px;font-weight:500}
+.empty{padding:16px;color:var(--md-sys-color-on-surface-variant)}
 @keyframes mfe-home-card-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.card{animation:mfe-home-card-in var(--md-sys-motion-duration-medium2,300ms) var(--md-sys-motion-easing-emphasized-decelerate,ease-out) both}
+.card{animation:mfe-home-card-in var(--md-sys-motion-duration-medium2,300ms) var(--motion-emphasized-decelerate,ease-out) both}
 @media(prefers-reduced-motion:reduce){.card{animation:none;transition:none}.card::before{transition:none}}
-.lead{margin:0 0 16px;color:var(--md-sys-color-on-surface-variant,#44474f)}
+@media(prefers-reduced-motion:reduce){.strip{animation:none;transition:none}.strip::before,.icon{transition:none}}
+.lead{margin:0 0 16px;font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant)}
 .flagship{grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr))}
-.card.big{min-block-size:156px;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"icon name" "desc desc" "foot foot";grid-template-rows:auto 1fr auto;gap:8px 12px;padding:18px;border-radius:20px;animation-delay:calc(var(--i,0)*55ms)}
-.card.big .icon{margin:0;inline-size:44px;block-size:44px;border-radius:14px}
-.card.big .name{align-self:center;font-size:17px}
-.foot{grid-area:foot;align-self:end;display:flex;align-items:center;gap:8px;min-inline-size:0;margin-block-start:auto;padding-block-start:10px;border-block-start:1px solid var(--md-sys-color-outline-variant,#c4c6d0)}
-.dot{flex:none;inline-size:8px;block-size:8px;border-radius:50%;background:var(--md-sys-color-outline,#74777f)}
-.dot[data-tone=ok]{background:var(--md-sys-color-primary,#5466a8)}.dot[data-tone=warn]{background:var(--md-sys-color-error,#ba1a1a)}
-.status{font-weight:600;overflow-wrap:anywhere;min-inline-size:0}
-.action{margin-inline-start:auto;flex:none;color:var(--md-sys-color-primary,#5466a8);font-weight:600}
-.strip{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;inline-size:100%;display:flex;align-items:center;gap:14px;margin-block-start:12px;padding:14px 18px;border:1px solid var(--md-sys-color-outline-variant,#c4c6d0);border-radius:16px;background:var(--md-sys-color-surface-container-low,var(--md-sys-color-surface,#fff));color:inherit;font:inherit;text-align:start;cursor:pointer;animation:mfe-home-card-in var(--md-sys-motion-duration-medium2,300ms) var(--md-sys-motion-easing-emphasized-decelerate,ease-out) both;animation-delay:calc(var(--i,6)*55ms)}
-.strip:hover{border-color:var(--md-sys-color-outline,#74777f)}.strip:focus-visible{outline:3px solid var(--md-sys-color-primary,#5466a8);outline-offset:2px}
-.strip .icon{flex:none;margin:0}.strip .text{flex:1;min-inline-size:0;display:grid;gap:2px}.strip .name{grid-area:auto;font-size:15px}.strip .desc{grid-area:auto}
-.recent{margin-block-start:12px;border:1px solid var(--md-sys-color-outline-variant,#c4c6d0);border-radius:16px;overflow:hidden}
-.recent h3{margin:0;padding:10px 16px;font:700 11px/16px var(--mfe-font,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--md-sys-color-on-surface-variant,#44474f);background:var(--md-sys-color-surface-container-low,transparent);border-block-end:1px solid var(--md-sys-color-outline-variant,#c4c6d0)}
-.recent ul{list-style:none;margin:0;padding:0}
-.recent li{display:grid;grid-template-columns:minmax(6.5rem,8rem) minmax(0,1fr) minmax(5rem,10rem);gap:12px;align-items:center;min-block-size:38px;padding:6px 16px;border-block-end:1px solid var(--md-sys-color-outline-variant,#c4c6d0)}
-.recent li:last-child{border-block-end:0}
-.recent .when{color:var(--md-sys-color-on-surface-variant,#44474f);font-variant-numeric:tabular-nums}
-.recent .what{overflow-wrap:anywhere;min-inline-size:0}.recent .kind{text-align:end;color:var(--md-sys-color-on-surface-variant,#44474f)}
-.recent p{margin:0;padding:14px 16px;color:var(--md-sys-color-on-surface-variant,#44474f)}
+.card.big{min-block-size:156px;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"icon name" "desc desc" "foot foot";grid-template-rows:auto 1fr auto;gap:8px 12px;padding:20px;animation-delay:calc(var(--i,0)*55ms)}
+.card.big .icon{margin:0;inline-size:48px;block-size:48px;border-radius:var(--shape-corner-large,16px)}
+.card.big:hover .icon{border-radius:var(--shape-corner-full,999px)}
+.card.big .name{align-self:center;font-size:18px;line-height:24px}
+.foot{grid-area:foot;align-self:end;display:flex;align-items:center;gap:8px;min-inline-size:0;margin-block-start:auto;padding-block-start:12px}
+.dot{flex:none;inline-size:8px;block-size:8px;border-radius:50%;background:var(--md-sys-color-outline)}
+.dot[data-tone=ok]{background:var(--md-sys-color-primary)}.dot[data-tone=warn]{background:var(--md-sys-color-error)}
+.status{font-weight:500;overflow-wrap:anywhere;min-inline-size:0}
+.action{margin-inline-start:auto;flex:none;display:inline-flex;align-items:center;gap:4px;min-block-size:32px;padding:0 8px 0 12px;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font-weight:500}
+.action>svg{inline-size:18px;block-size:18px;transition:transform var(--motion-control-duration,200ms) var(--motion-spring,ease)}
+:is(.card,.strip):hover .action>svg{transform:translateX(2px)}
+.strip{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;inline-size:100%;display:flex;align-items:center;gap:16px;margin-block-start:12px;padding:16px 20px;border:0;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font:inherit;font-size:14px;line-height:20px;text-align:start;cursor:pointer;transition:border-radius var(--motion-medium,350ms) var(--motion-spring,ease);animation:mfe-home-card-in var(--motion-medium,300ms) var(--motion-emphasized-decelerate,ease-out) both;animation-delay:calc(var(--i,6)*55ms)}
+.strip::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--md-sys-color-on-surface);opacity:0;transition:opacity var(--motion-control-duration,200ms) var(--motion-emphasized,ease)}
+.strip:hover{border-radius:var(--shape-corner-large,16px)}.strip:hover::before{opacity:.08}.strip:active::before{opacity:.12}
+.strip:focus-visible{outline:3px solid var(--md-sys-color-secondary);outline-offset:2px}
+.strip .icon{flex:none;margin:0}.strip .text{flex:1;min-inline-size:0;display:grid;gap:2px}.strip .name{grid-area:auto;font-size:16px}.strip .desc{grid-area:auto}
+.recent{margin-block-start:12px;padding:8px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container);overflow:hidden}
+.recent h3{margin:0;padding:8px 12px 4px;font:500 14px/20px var(--mfe-font,system-ui);letter-spacing:.007em;color:var(--md-sys-color-on-surface-variant)}
+.recent ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.recent li{display:grid;grid-template-columns:minmax(6.5rem,8rem) minmax(0,1fr) minmax(5rem,10rem);gap:12px;align-items:center;min-block-size:44px;padding:6px 12px;border-radius:var(--shape-corner-medium,12px);font-size:14px;line-height:20px;transition:background-color var(--motion-control-duration,200ms) var(--motion-emphasized,ease)}
+.recent li:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 6%,transparent)}
+.recent .when{color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums}
+.recent .what{overflow-wrap:anywhere;min-inline-size:0}.recent .kind{text-align:end;color:var(--md-sys-color-on-surface-variant)}
+.recent p{margin:0;padding:12px;font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant)}
 @media(max-width:600px){.recent li{grid-template-columns:minmax(0,1fr);gap:2px}.recent .kind{text-align:start}}
-:host-context([data-motion=reduced]) .card,:host-context([data-low-stimulation=true]) .card,:host-context([data-motion=reduced]) .strip,:host-context([data-low-stimulation=true]) .strip{animation:none;transition:none}
-@media(prefers-reduced-motion:reduce){.strip{animation:none}}
+:host-context([data-motion=reduced]) .card,:host-context([data-motion=off]) .card,:host-context([data-low-stimulation=true]) .card,:host-context([data-motion=reduced]) .strip,:host-context([data-motion=off]) .strip,:host-context([data-low-stimulation=true]) .strip{animation:none;transition:none}
+:host-context([data-motion=reduced]) :is(.icon,.action>svg,.recent li),:host-context([data-motion=reduced]) .card::before,:host-context([data-motion=reduced]) .strip::before,:host-context([data-motion=off]) :is(.icon,.action>svg,.recent li),:host-context([data-low-stimulation=true]) :is(.icon,.action>svg,.recent li){transition:none}
+@media(prefers-reduced-motion:reduce){.action>svg,.recent li{transition:none}}
+@media(forced-colors:active){.card,.strip,.recent{border:1px solid CanvasText}}
 `;
 
 /** Home: one Material card per destination. Choosing a card asks the owner to open or focus that tab. */
@@ -309,7 +319,7 @@ export class HomeGrid extends SurfaceElement {
       const action = document.createElement('span');
       action.className = 'action';
       action.setAttribute('aria-hidden', 'true');
-      action.textContent = `${localized(entry.action || text('Open', '打開'), this.language)} →`;
+      action.append(localized(entry.action || text('Open', '打開'), this.language), glyph(HOME_ICONS.arrow));
       foot.append(action);
       card.append(icon, title, description, foot);
       card.addEventListener('click', () => this.onOpen?.(entry));
@@ -343,7 +353,7 @@ export class HomeGrid extends SurfaceElement {
       const action = document.createElement('span');
       action.className = 'action';
       action.setAttribute('aria-hidden', 'true');
-      action.textContent = `${this.t('Open', '打開')} →`;
+      action.append(this.t('Open', '打開'), glyph(HOME_ICONS.arrow));
       strip.setAttribute('aria-label', `${this.t('Local tools', '本機工具')}, ${this.t(`${tools.count} tools`, `${tools.count} 個工具`)}`);
       strip.append(icon, body, action);
       strip.addEventListener('click', () => this.onOpen?.({id: LOCAL_TOOLS_ID}));

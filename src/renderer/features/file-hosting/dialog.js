@@ -1,5 +1,5 @@
 import { SurfaceElement, element, localized, register } from '../../../shared/surface/registry.js';
-import { withKeyIcon } from '../../icons.js';
+import { icon, withKeyIcon } from '../../icons.js';
 import { HOSTING_COPY } from './copy.js';
 import { confirmDestructiveAction } from '../../../shared/surface/workflow-confirm.js';
 import { linkQrSvg, linkQrPng } from './qr.js';
@@ -174,7 +174,8 @@ export class FileHostingDialog extends SurfaceElement {
   render() {
     if (this.disposed) return;
     const title = this.t(this.mode === 'setup' ? 'setupTitle' : this.mode === 'link' ? 'linkTitle' : 'title');
-    const close = element('md-icon-button', { 'aria-label': this.t('close'), text: '×' }); close.addEventListener('click', () => this.close());
+    let closeGlyph = []; try { closeGlyph = [icon('close')]; } catch { /* no document to draw in; the button keeps its accessible name */ }
+    const close = element('md-icon-button', { 'aria-label': this.t('close') }, closeGlyph); close.addEventListener('click', () => this.close());
     const head = element('div', { class: 'head' }, [protectHeadTile(this.mode === 'link' ? 'link' : 'server'), element('h2', { id: 'hosting-title', text: title }), close].filter(Boolean));
     const body = this.mode === 'setup' ? this.renderSetup() : this.mode === 'link' ? this.renderLink() : this.renderManage();
     const tabs = protectTabs([{ id: 'manage', label: this.t('tabInstances') }, { id: 'setup', label: this.t('tabSetup') }, { id: 'link', label: this.t('tabLink') }], this.mode, id => this.selectTab(id), { disabled: Boolean(this.deployStatus) || this.busy, label: this.t('tabLabel') });

@@ -64,7 +64,7 @@ mfe-titlebar .window-brand .brand-name{position:absolute;width:1px;height:1px;ov
 
 
 .drive-switcher-name{overflow:hidden;text-overflow:ellipsis}
-.drive-switcher-caret{font-size:10px;color:var(--v2-text2)}
+.drive-switcher-caret{font-size:12px;color:var(--v2-text2)}
 .drive-tabs-host{flex:0 1 auto;align-items:stretch;padding-inline:4px 0;gap:0}
 .drive-tab{height:auto;align-self:stretch;margin-top:6px;padding:0 12px;gap:6px;border-radius:6px 6px 0 0;font-size:13px;color:var(--v2-text2);max-width:200px}
 .drive-tab[aria-selected=true]{background:var(--v2-surface);color:var(--v2-text);box-shadow:0 0 0 1px var(--v2-line)}
@@ -89,7 +89,7 @@ mfe-titlebar .window-brand{margin-inline-start:8px}
 body>.app-shell{grid-template-columns:236px minmax(0,1fr);gap:0;background:var(--v2-bg)}
 .app-shell>.sidebar{background:var(--v2-side);border-inline-end:1px solid var(--v2-line);padding:0;overflow:auto}
 .sidebar mfe-navigation-rail{flex:1 1 auto;min-height:0;border:0;overflow:auto}
-.sidebar mfe-build-provenance{font-size:11px;color:var(--v2-text3);padding:6px 12px 8px;border-top:1px solid var(--v2-line2)}
+.sidebar mfe-build-provenance{font-size:12px;color:var(--v2-text3);padding:6px 12px 8px;border-top:1px solid var(--v2-line2)}
 .app-shell mfe-main-workspace{background:var(--v2-surface)}
 mfe-main-workspace>mfe-top-bar{display:none}
 /* Drives in the tree: one row per drive, the open drive's folders right under it. */
@@ -103,7 +103,7 @@ mfe-main-workspace>mfe-top-bar{display:none}
 .tree-drive .tree-drive-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tree-drive .tree-drive-name strong{font-weight:600}
 .tree-drive .icon{width:15px;height:15px;color:var(--v2-text2)}
-.tree-drive-state{font-size:11px;color:var(--v2-text3)}
+.tree-drive-state{font-size:12px;color:var(--v2-text3)}
 .tree-drive[data-state=mounted] .tree-drive-state{color:var(--v2-ok)}
 .tree-drive[data-state=recovery] .tree-drive-state{color:var(--v2-bad)}
 .folder-tree{padding:0;margin:0}
@@ -137,7 +137,7 @@ mfe-main-workspace>mfe-top-bar{display:none}
 #file-list>tr:hover:not(.selected){background:var(--v2-hover)}
 .inspector{background:var(--v2-surface);border-inline-start:1px solid var(--v2-line)}
 .inspector-section{padding:10px 12px;border-bottom:1px solid var(--v2-line2)}
-.inspector-section .pane-label,.pane-label{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--v2-text3)}
+.inspector-section .pane-label,.pane-label{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--v2-text3)}
 .part-cell{border-radius:2px}
 .transfers-strip{border-top:1px solid var(--v2-line2);padding:4px 12px;min-height:0}
 
@@ -155,9 +155,9 @@ mfe-control-guidance[data-presentation=hint]{display:none}
 :root[data-help-mode=on] mfe-control-guidance[data-presentation=hint][data-open=true]{max-width:none}
 :root[data-help-mode=on] td>mfe-control-guidance[data-presentation=hint],:root[data-help-mode=on] .drive-tabs-host mfe-control-guidance,:root[data-help-mode=on] .titlebar mfe-control-guidance{display:none}
 mfe-control-guidance[data-presentation=hint][data-open=true]{display:block;flex:1 0 100%;grid-column:1/-1}
-.help-tooltip{position:fixed;z-index:12000;max-width:320px;padding:6px 8px;border-radius:4px;background:var(--md-sys-color-inverse-surface,#24272E);color:#F3F4F7;font-size:12px;line-height:1.35;pointer-events:none;box-shadow:0 4px 12px #0003;opacity:0;transform:translateY(-2px);transition:opacity var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard),transform var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard)}
+.help-tooltip{position:fixed;z-index:12000;max-width:320px;padding:6px 8px;border-radius:4px;background:var(--md-sys-color-inverse-surface);color:var(--md-sys-color-inverse-on-surface);font-size:12px;line-height:1.35;pointer-events:none;box-shadow:0 4px 12px color-mix(in srgb,var(--md-sys-color-shadow) 20%,transparent);opacity:0;transform:translateY(-2px);transition:opacity var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard),transform var(--md-sys-motion-duration-short2,100ms) var(--md-sys-motion-easing-standard)}
 .help-tooltip.visible{opacity:1;transform:none}
-:root[data-theme=dark] .help-tooltip{background:var(--md-sys-color-inverse-surface,#E4E6EB);color:#16181C}
+:root[data-theme=dark] .help-tooltip{background:var(--md-sys-color-inverse-surface);color:var(--md-sys-color-inverse-on-surface)}
 @media (prefers-reduced-motion:reduce){.help-tooltip{transition:none;transform:none}}
 :root[data-motion=reduced] .help-tooltip,:root[data-low-stimulation=true] .help-tooltip{transition:none;transform:none}
 

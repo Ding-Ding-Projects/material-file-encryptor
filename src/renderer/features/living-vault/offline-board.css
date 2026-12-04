@@ -1,10 +1,6 @@
 /* Available offline reuses the actual drive rows, selection, search and inspector. */
-#page-intro[data-page=offline]{min-height:104px;margin:0 12px 10px;border-radius:36px;color:var(--md-sys-color-on-tertiary-container,var(--m3-on-tertiary-container));background:var(--md-sys-color-tertiary-container,var(--m3-tertiary-container))}
-#page-intro[data-page=offline]::before,#page-intro[data-page=offline]::after{content:"";position:absolute;z-index:-1;inset:-47% auto -72% 22%;width:37%;border-radius:39% 61% 48% 52%;background:currentColor;opacity:.10;transform:rotate(9deg);pointer-events:none}
-#page-intro[data-page=offline]::after{inset:-75% -12% -60% auto;width:55%;transform:rotate(-14deg);opacity:.08}
+/* Its header is the shell's Material 3 header: no coloured band, no drawn lobes. */
 #page-intro[data-page=offline] :is(.page-intro-art,.page-intro-drift){display:none}
-#page-intro[data-page=offline] .page-intro-title{color:inherit;font-size:calc(clamp(32px,3.8vw,48px)*var(--mfe-text-scale,1));font-weight:700;letter-spacing:-.025em}
-#page-intro[data-page=offline] .page-intro-purpose{color:inherit}
 #view-drive[data-offline-board]{container:offline-board / inline-size}
 #view-drive[data-offline-board] #drive-content:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,.43fr);gap:14px;align-content:start;align-items:start;overflow:auto;padding:8px 12px 16px}
 #view-drive[data-offline-board] .drive-center{display:flex;min-width:0;min-height:280px;overflow:hidden;border-radius:28px;background:var(--m3-surface-container);padding:12px 14px 14px}
@@ -28,7 +24,7 @@
 #view-drive[data-offline-board] #drive-content:has(#inspector[data-open]) .offline-side{display:none}
 .offline-side:not([hidden]){min-width:0;display:grid;gap:12px}
 .offline-summary-card{padding:20px;border-radius:28px;background:var(--m3-surface-container);transition:border-radius var(--motion-medium) var(--motion-spring)}
-.offline-summary-card:hover{border-radius:36px 36px 20px 20px}
+.offline-summary-card:hover{border-radius:var(--shape-corner-large,16px)}
 .offline-summary-card header{display:flex;align-items:center;gap:12px}
 .offline-summary-card h2,.offline-summary-card header p,.offline-local-note{margin:0}
 .offline-summary-card h2{font-size:16px;line-height:24px;font-weight:500}

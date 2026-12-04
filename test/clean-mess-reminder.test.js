@@ -178,7 +178,7 @@ test('the reminder card draws the board look: a leaf tile, three plain choices a
   assert.match(toast, /make\('md-text-button', \{type: 'button', 'data-action': action\.id\}\)/, 'the three choices are plain text buttons as on the board');
   assert.match(toast, /setProperty\?\.\('animation-duration', `\$\{Math\.round\(lifetimeMs\)\}ms`\)/, 'the countdown runs for the card lifetime');
   assert.match(require_source('src/renderer/features/clean-mess-reminder/reminder.js'), /lifetimeMs: autoDismissMs/);
-  const css = require_source('src/renderer/features/living-vault/living-vault.css');
+  const css = require_source('src/renderer/features/shell/board-workspace.css');
   assert.match(css, /prefers-reduced-motion:reduce\)\{\.clean-mess-countdown-fill\{animation:none!important\}\}/);
 });
 import { readFileSync as readSourceSync } from 'node:fs';

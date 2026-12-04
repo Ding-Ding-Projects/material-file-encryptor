@@ -312,7 +312,8 @@ export class SplitStoragePanel extends SurfaceElement {
       row.where.setAttribute('aria-label', this.t('ruleLocation')); row.where.replaceChildren();
       for (const [value, text] of [['spread', this.t('spread')], ...this.draft.locations.filter(loc => loc.role !== 'mirror').map(loc => [loc.id, loc.id === 'main' ? this.t('main') : loc.label || loc.id])]) row.where.append(element('option', { value, text, selected: row.rule.location === value }));
       row.where.value = row.rule.location;
-      row.up.textContent = '↑'; row.up.setAttribute('aria-label', this.t('moveUp')); row.down.textContent = '↓'; row.down.setAttribute('aria-label', this.t('moveDown'));
+      // Icon-only: the filled arrow symbols carry the direction and the names stay for assistive technology.
+      row.up.setAttribute('aria-label', this.t('moveUp')); row.up.title = this.t('moveUp'); row.down.setAttribute('aria-label', this.t('moveDown')); row.down.title = this.t('moveDown');
       row.remove.textContent = this.t('removeRule'); row.remove.setAttribute('aria-label', this.t('removeRule'));
     });
   }
