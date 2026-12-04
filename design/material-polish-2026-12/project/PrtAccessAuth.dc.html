@@ -88,7 +88,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 <div style="display:grid;grid-template-columns:1fr 220px;gap:16px;animation:up 350ms cubic-bezier(.05,.7,.1,1) both">
 <div style="display:flex;flex-direction:column;gap:10px">
 <b>Register or edit an authenticator</b>
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><label class="fld">Issuer<input value="Material File Encryptor"></label><label class="fld">Account<input value="ding"></label><label class="fld">Group<input value="Personal"></label><label class="fld">Algorithm<select><option>SHA1</option><option>SHA256</option></select></label><label class="fld">Digits<input value="6"></label><label class="fld">Period in seconds<input value="30"></label></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><label class="fld">Issuer<input value="Material File Encryptor"></label><label class="fld">Account<input value="pat"></label><label class="fld">Group<input value="Personal"></label><label class="fld">Algorithm<select><option>SHA1</option><option>SHA256</option></select></label><label class="fld">Digits<input value="6"></label><label class="fld">Period in seconds<input value="30"></label></div>
 <label class="fld">Manual base32 secret<input value="JBSW Y3DP EHPK 3PXP" style="font-family:ui-monospace,monospace"></label>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="b btn ton">Generate registration secret</button><button class="b btn txt">Import QR image</button><button class="b btn txt">Read QR image from clipboard</button><button class="b btn txt">Scan QR with camera</button></div>
 <div style="display:flex;gap:10px;align-items:flex-end"><label class="fld" style="flex:1">Current code<input placeholder="6 digits" inputmode="numeric"></label><button class="b btn fill" onClick="{{save}}">Save authenticator</button><button class="b btn txt" onClick="{{save}}">Cancel editing</button></div>
@@ -126,7 +126,7 @@ flags(list,cur){const o={};list.forEach(k=>o[k]=k===cur);return o;}
 rail(cur){return [['drive','hard_drive','My drive'],['backup','cloud_upload','Backup'],['protect','shield_lock','Protect'],['share','share','Sharing'],['system','settings','Settings'],['help','help','How it works']].map(([id,icon,label],k)=>{const on=id===cur;return {icon,label,gap:k===4,cls:on?'msr f':'msr',cur:on?'page':'false',w:on?700:500,fg:on?'var(--on)':'var(--onv)',on};});}
 renderVals(){
 const t=this.th(),s=this.state,st=this.stg('unlocked'),is=this.flags(['unlocked','locked','register'],st);
-const C=[['M','Material File Encryptor','ding','Personal',['482 913','170 664','905 221']],['D','Docker Hub','ding','Storage',['061 557','733 018','244 690']],['G','GitHub','ding-ding','Storage',['319 804','512 377','808 145']],['N','NordVPN','ding@home','Network',['227 461','694 302','150 978']]];
+const C=[['M','Material File Encryptor','pat','Personal',['482 913','170 664','905 221']],['D','Docker Hub','pat','Storage',['061 557','733 018','244 690']],['G','GitHub','pat-lee','Storage',['319 804','512 377','808 145']],['N','NordVPN','pat@home','Network',['227 461','694 302','150 978']]];
 const g=s.gen%3;
 return {...t,nav:this.rail('protect'),pad:t.compact?'16px 20px':'24px 28px',gap:t.compact?'12px':'16px',is,open:!is.locked,
 tabs:['Authenticator','Element locks','Support Tickets','Access history'].map((l,k)=>({l,on:k===0,st:'height:40px;padding:0 16px;border:0;border-radius:20px;font-weight:500;background:'+(k===0?'var(--secc)':'none')+';color:'+(k===0?'var(--onsecc)':'var(--onv)')})),

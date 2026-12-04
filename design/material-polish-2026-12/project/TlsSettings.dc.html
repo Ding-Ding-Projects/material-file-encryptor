@@ -46,7 +46,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 <h1 class="h1" style="padding:4px 8px 10px">Settings</h1>
 <div class="srch" style="margin-bottom:8px"><span class="msr" style="color:var(--onv)">search</span><label for="sq" class="sr">Search settings</label><input id="sq" placeholder="Search settings" value="{{q}}" onInput="{{setQ}}"><button class="b ib" aria-label="Build a search pattern" style="width:36px;height:36px"><span class="msr">regular_expression</span></button></div>
 <div role="tablist" aria-orientation="vertical" style="display:flex;flex-direction:column;gap:2px">
-<sc-for list="{{cats}}" as="k" hint-placeholder-count="10"><button class="b" role="tab" aria-selected="{{k.on}}" onClick="{{k.pick}}" style="{{k.st}}"><span class="{{k.ic}}" style="font-size:20px">{{k.i}}</span><span style="flex:1">{{k.l}}</span><span style="font-size:12px;color:var(--onv)">{{k.n}}</span></button></sc-for>
+<sc-for list="{{kinds}}" as="k" hint-placeholder-count="10"><button class="b" role="tab" aria-selected="{{k.on}}" onClick="{{k.pick}}" style="{{k.st}}"><span class="{{k.ic}}" style="font-size:20px">{{k.i}}</span><span style="flex:1">{{k.l}}</span><span style="font-size:12px;color:var(--onv)">{{k.n}}</span></button></sc-for>
 </div>
 <p class="lab" style="margin:14px 8px 4px">Pages under Settings</p>
 <button class="b mi" style="display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border:0;border-radius:22px;background:none;text-align:left"><span class="msr">palette</span><span style="flex:1">Personalization</span><span class="msr" style="color:var(--onv)">arrow_forward</span></button>
@@ -63,7 +63,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 <sc-if value="{{isErr}}" hint-placeholder-val="{{false}}"><span role="alert" style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:var(--errc);color:var(--onerrc);font-size:13px;animation:shake 420ms cubic-bezier(.2,0,0,1) both"><span class="msr" style="font-size:18px">error</span>The setting could not be saved.</span></sc-if></div>
 <div style="display:flex;flex-direction:column;gap:2px">
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="5"><div class="srow rw" style="{{r.st}}">
-<span class="cp"><span class="l">{{r.l}}</span><span class="d">{{r.d}}</span><sc-if value="{{r.cat}}" hint-placeholder-val="{{false}}"><span style="display:inline-block;margin-top:4px;font-size:11px;color:var(--p)">{{r.cat}}</span></sc-if></span>
+<span class="cp"><span class="l">{{r.l}}</span><span class="d">{{r.d}}</span><sc-if value="{{r.kind}}" hint-placeholder-val="{{false}}"><span style="display:inline-block;margin-top:4px;font-size:11px;color:var(--p)">{{r.kind}}</span></sc-if></span>
 <sc-if value="{{r.isSw}}" hint-placeholder-val="{{true}}"><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.l}}" onClick="{{r.tog}}"><span class="tr"><span class="th"></span></span></button></sc-if>
 <sc-if value="{{r.isSeg}}" hint-placeholder-val="{{false}}"><div class="seg" role="group" aria-label="{{r.l}}" style="flex:0 1 380px"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:18px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{o.label}}</button></sc-for></div></sc-if>
 <sc-if value="{{r.isRange}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:10px;flex:0 1 300px"><input type="range" aria-label="{{r.l}}" min="{{r.min}}" max="{{r.max}}" value="{{r.val}}" onInput="{{r.set}}" style="flex:1"><span style="min-width:44px;text-align:right;font-variant-numeric:tabular-nums;font-weight:500">{{r.show}}</span></span></sc-if>
@@ -78,7 +78,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["ready","search","saved","error"],"default":"ready","section":"Board"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
-constructor(p){super(p);this.state={shown:true,cat:'look',q:'',qo:-1,fl:false,v:{boot:true,auto:false,ap:'Dark',den:'Comfortable',ts:100,hc:false,lang:'English',pri:'Responsive (recommended)',emo:true,enp:3,yup:3,snd:true,vol:40,bk:true,lay:'One shared repository',bklock:true,bkclosed:false,upauto:true}};}
+constructor(p){super(p);this.state={shown:true,kind:'look',q:'',qo:-1,fl:false,v:{boot:true,auto:false,ap:'Dark',den:'Comfortable',ts:100,hc:false,lang:'English',pri:'Responsive (recommended)',emo:true,enp:3,yup:3,snd:true,vol:40,bk:true,lay:'One shared repository',bklock:true,bkclosed:false,upauto:true}};}
 componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
 th(o={}){
 const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
@@ -108,9 +108,9 @@ const C=[['start','Startup & unlocking',[SW('boot','Start with Windows','Launch 
 ['backup','Backup',[SW('bk','Back up drives automatically','New and existing drives back up to Docker Hub after changes.'),SG('lay','Repository layout','Shared: up to 1,000 snapshots in total. One per drive: each drive gets its own repository.',['One shared repository','One repository per drive']),SW('bklock','Back up when a drive locks','Also runs when the app closes with changes waiting.'),SW('bkclosed','Keep backing up when the app is closed','Uses a Windows scheduled task under your account.'),{l:'Keep snapshots for each drive',d:'Older snapshots are removed after each successful backup.',isRet:1},BT('Back up drives now','Back up every drive that has changes from the Docker Hub backup page.',[['Back up all now','fb'],['Open Docker Hub backup','ob']])]],
 ['updates','Updates',[BT('Updates','See the installed version, check for a new one and choose when it installs. Version 3.8.2 · Unsigned. This app is not code-signed, so Windows may ask before the first launch of an update.',[['Check for updates','fb']]),SW('upauto','Install updates when the app closes','Downloads quietly; nothing restarts while a drive is busy.'),{l:'Signature',d:'Signed installers are not offered.',isSw:1,later:1,k:'sig'}]]];
 const q=s.q||(st==='search'?'back':'');let re=null;try{re=q?new RegExp(q,'i'):null;}catch(e){}
-const cur=C.find(x=>x[0]===s.cat)||C[0];
-const all=q?C.flatMap(([id,l,rs])=>rs.map(r=>({...r,cat:l}))).filter(r=>re?re.test(r.l+' '+r.d):(r.l+r.d).toLowerCase().includes(q.toLowerCase())):cur[2];
-const rows=all.map((r,i)=>{const v=s.v[r.k];return {l:r.l,d:r.d,cat:q?r.cat:'',isSw:!!r.isSw,isSeg:!!r.isSeg,isRange:!!r.isRange,isBtns:!!r.isBtns,isField:!!r.isField,isRet:!!r.isRet,later:!!r.later,
+const cur=C.find(x=>x[0]===s.kind)||C[0];
+const all=q?C.flatMap(([id,l,rs])=>rs.map(r=>({...r,kind:l}))).filter(r=>re?re.test(r.l+' '+r.d):(r.l+r.d).toLowerCase().includes(q.toLowerCase())):cur[2];
+const rows=all.map((r,i)=>{const v=s.v[r.k];return {l:r.l,d:r.d,kind:q?r.kind:'',isSw:!!r.isSw,isSeg:!!r.isSeg,isRange:!!r.isRange,isBtns:!!r.isBtns,isField:!!r.isField,isRet:!!r.isRet,later:!!r.later,
 on:r.later?false:!!v,tog:()=>{if(r.later)return;this.setState({v:{...s.v,[r.k]:!v}});this.flash();},
 opts:r.o?this.seg(r.o,v??r.o[0],x=>{this.setState({v:{...s.v,[r.k]:x}});this.flash();}):[],
 min:r.min,max:r.max,val:r.val??v??r.min,show:(v??r.min)+(r.u||''),set:e=>this.setState({v:{...s.v,[r.k]:+e.target.value}}),
@@ -119,7 +119,7 @@ const Q=[['record_voice_over','Voices','English and Cantonese narration voices. 
 
 return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),foot:'Settings · '+(q?rows.length+' results':cur[1]),q:s.q,setQ:e=>this.setState({q:e.target.value}),title:q?'Search results':cur[1],none:!!q&&!rows.length,rows,
 isSaved:st==='saved'||s.fl,isErr:st==='error',
-cats:C.map(([id,l,rs])=>{const on=!q&&id===cur[0];return {l,i:icon[id],n:rs.length,on,ic:on?'msr f':'msr',pick:()=>this.setState({cat:id,q:''}),st:'display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border:0;border-radius:22px;text-align:left;font-weight:'+(on?600:400)+';background:'+(on?'var(--secc)':'none')+';color:'+(on?'var(--onsecc)':'var(--on)')};}),
+kinds:C.map(([id,l,rs])=>{const on=!q&&id===cur[0];return {l,i:icon[id],n:rs.length,on,ic:on?'msr f':'msr',pick:()=>this.setState({kind:id,q:''}),st:'display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border:0;border-radius:22px;text-align:left;font-weight:'+(on?600:400)+';background:'+(on?'var(--secc)':'none')+';color:'+(on?'var(--onsecc)':'var(--on)')};}),
 quick:Q.map(([i,l,d,fl,fv,act],k)=>{const open=s.qo===k;return {i,l,d,fl,fv,act,open,rot:open?'transform:rotate(45deg)':'',tog:()=>this.setState({qo:open?-1:k})};})};
 }
 }

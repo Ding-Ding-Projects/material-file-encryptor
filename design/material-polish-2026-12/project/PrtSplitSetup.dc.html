@@ -74,7 +74,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 </section>
 <section class="card" aria-label="Cheap LFS settings" style="display:flex;flex-direction:column;gap:12px;opacity:{{formOp}};transition:opacity .4s;animation:up 450ms 120ms cubic-bezier(.05,.7,.1,1) both">
 <h2 class="h2">Location</h2>
-<label class="fld">GitHub repository (owner/name)<input value="ding/lfs-e" disabled="{{locked}}"></label>
+<label class="fld">GitHub repository (owner/name)<input value="pat/lfs-e" disabled="{{locked}}"></label>
 <label class="fld">Release name (optional)<input value="vault-e" disabled="{{locked}}"></label>
 <label class="fld">Label<input value="GitHub releases" disabled="{{locked}}"><span style="font-weight:400">Labels are visible to anyone who can read the storage folder.</span></label>
 <label class="fld">Share weight<input type="number" value="1" disabled="{{locked}}"></label>
@@ -110,9 +110,9 @@ flags(list,cur){const o={};list.forEach(k=>o[k]=k===cur);return o;}
 rail(cur){return [['drive','hard_drive','My drive'],['backup','cloud_upload','Backup'],['protect','shield_lock','Protect'],['share','share','Sharing'],['system','settings','Settings'],['help','help','How it works']].map(([id,icon,label],k)=>{const on=id===cur;return {icon,label,gap:k===4,cls:on?'msr f':'msr',cur:on?'page':'false',w:on?700:500,fg:on?'var(--on)':'var(--onv)',on};});}
 renderVals(){
 const t=this.th(),s=this.state,st=this.stg('signed-out'),is=this.flags(['signed-out','code','signed-in','failed'],st);
-const M={'signed-out':['Not signed in to GitHub on this computer.','person_off'],code:['Open GitHub in your browser and type the code.','key'],'signed-in':['Signed in as ding-ding.','verified_user'],failed:['GitHub did not confirm the sign-in. Nothing changed. Try again for a new code.','error']}[st];
+const M={'signed-out':['Not signed in to GitHub on this computer.','person_off'],code:['Open GitHub in your browser and type the code.','key'],'signed-in':['Signed in as pat-lee.','verified_user'],failed:['GitHub did not confirm the sign-in. Nothing changed. Try again for a new code.','error']}[st];
 const A={'signed-out':[['Sign in with GitHub','fill',()=>this.go('code')],['Check again','txt',null]],code:[],'signed-in':[['Use another account','out',()=>this.go('code')],['Check again','txt',null]],failed:[['Sign in again','fill',()=>this.go('code')],['Check again','txt',null]]}[st];
-const R=[['arrow_forward','Parts to move','188'],['database','Data to move','5.8 GB'],['warning','Files at risk if a place disconnects','0'],['location_on','Main storage folder','50% · 620'],['cloud','ding/split-e','25% · 188'],['cloud','ding/lfs-e','25% · 0']];
+const R=[['arrow_forward','Parts to move','188'],['database','Data to move','5.8 GB'],['warning','Files at risk if a place disconnects','0'],['location_on','Main storage folder','50% · 620'],['cloud','pat/split-e','25% · 188'],['cloud','pat/lfs-e','25% · 0']];
 const locked=!is['signed-in'];
 return {...t,nav:this.rail('backup'),pad:t.compact?'16px 20px':'24px 28px',gap:t.compact?'12px':'18px',is,msg:M[0],acctIcon:M[1],tileR:is['signed-in']?'14px':'24px',
 msgBg:is.failed?'var(--errc)':is['signed-in']?'var(--secc)':'var(--sch)',msgFg:is.failed?'var(--onerrc)':is['signed-in']?'var(--onsecc)':'var(--on)',
