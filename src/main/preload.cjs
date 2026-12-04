@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 let selectedSessionId = 'main';
 const acceptState = state => { if (typeof state?.sessionId === 'string') selectedSessionId = state.sessionId; return state; };
 const invoke = (method, params = {}) => ipcRenderer.invoke('vault:request', method, params, selectedSessionId);
@@ -72,6 +72,7 @@ const api = {
   setPerformanceMode: performanceMode => invoke('setPreferences', { performanceMode }),
   forgetSavedCredential: () => invoke('setPreferences', { autoUnlock: false }),
   windowControl: action => invoke('windowControl', { action }), openExternal: url => invoke('openExternal', { url }),
+  pathForFile: file => { try { return webUtils?.getPathForFile?.(file) || ''; } catch { return ''; } },
   installDriver: () => invoke('installDriver'), importVocabulary: () => invoke('importVocabulary'),
   onStatus: callback => {
     if (typeof callback !== 'function') throw new TypeError('A callback is required.');

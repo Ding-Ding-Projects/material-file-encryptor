@@ -11,14 +11,15 @@ const MODE_HELP = {
 };
 
 /** Virtual disk manager for VHD, VHDX and ISO files. Every operation runs in the main process; this surface only asks. */
-export function mountVirtualDisks(root, {request, confirmDestructive, getLanguage = () => 'en', subscribeLanguage} = {}) {
+export function mountVirtualDisks(root, {request, confirmDestructive, getLanguage = () => 'en', subscribeLanguage, pathForFile = () => ''} = {}) {
   if (typeof request !== 'function') throw new Error('The virtual disk host is required.');
   const kit = createKit(root, {getLanguage, subscribeLanguage});
   const {tr, plain} = kit;
   const state = {caps: null, disks: [], listMessage: '', file: null, info: null, message: '', tone: '', busy: false, equivalent: null,
     create: {path: '', size: '10 GB', type: 'dynamic', block: 0, sector: 0, initialize: false, fileSystem: 'NTFS', label: ''},
-    resize: {size: ''}, extend: true, readOnly: false, mode: 'Full', convert: {destination: '', type: 'dynamic'}};
-  let alive = true, search = null;
+    resize: {size: ''}, extend: true, readOnly: false, mode: 'Full', convert: {destination: '', type: 'dynamic'},
+    pack: {items: [], plan: null, fileSystem: 'NTFS', diskType: 'dynamic', tightFit: true, copyPermissions: false, running: false, progress: null, paused: false, result: null, message: '', tone: '', dragging: false}};
+  let alive = true, search = null, packTimer = null;
   const section = plain('section', 'studio-suite virtual-disks');
   root.append(section);
 
@@ -139,6 +140,128 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
     }
     const lede = plain('p', 'studio-lede', tr('Detaching asks first and names the disk. Files open on it may lose unsaved changes.', '中斷連接之前會先問你，並講明係邊個磁碟。喺度開住嘅檔案可能會失去未儲存嘅更改。'));
     host.replaceChildren(plain('h3', '', tr('Detach a disk', '中斷連接磁碟')), lede, list.children.length ? list : plain('p', 'vd-empty', tr('No virtual disks are attached right now.', '而家冇已連接嘅虛擬磁碟。')));
+  }
+
+
+  /** Quick pack: dropped or picked items become a new VHDX beside them. Nothing dropped is moved, changed or deleted. */
+  const packSay = (message, tone = '') => { state.pack.message = message; state.pack.tone = tone; renderPack(); };
+  async function packAdmit(work) {
+    try {
+      const admitted = await work();
+      if (!admitted?.items?.length) return;
+      const seen = new Set(state.pack.items.map(item => item.path.toLowerCase()));
+      for (const item of admitted.items) if (!seen.has(item.path.toLowerCase())) state.pack.items.push(item);
+      state.pack.result = null;
+      await packPlan();
+    } catch (error) { packSay(errorText(error), 'error'); }
+  }
+  async function packPlan() {
+    const draft = state.pack;
+    draft.plan = null;
+    if (!draft.items.length) { renderPack(); return; }
+    packSay(tr('Measuring what you dropped…', '量度緊你放入嘅項目…'));
+    try {
+      draft.plan = await request('quickPackPlan', {items: draft.items.map(item => item.path), fileSystem: draft.fileSystem, diskType: draft.diskType});
+      packSay('');
+    } catch (error) { packSay(errorText(error), 'error'); }
+  }
+  async function packDrop(event) {
+    event.preventDefault(); state.pack.dragging = false;
+    const paths = [...(event.dataTransfer?.files ?? [])].map(file => { try { return pathForFile(file) || ''; } catch { return ''; } }).filter(Boolean);
+    if (!paths.length) { packSay(tr('Those items have no path on this PC. Use Pick files or Pick a folder instead.', '嗰啲項目喺呢部電腦冇路徑，請改用「揀檔案」或者「揀資料夾」。'), 'error'); return; }
+    await packAdmit(() => request('quickPackDropped', {paths}));
+  }
+  function packPoll(on) {
+    clearInterval(packTimer); packTimer = null;
+    if (!on) return;
+    packTimer = setInterval(async () => {
+      try { const status = await request('quickPackStatus', {}); if (status?.running && status.progress) { state.pack.progress = status.progress; renderPack(); } } catch { /* the next poll tries again */ }
+    }, 700);
+  }
+  async function packStart() {
+    const draft = state.pack;
+    if (!draft.plan || draft.running || state.busy) return;
+    draft.running = true; draft.paused = false; draft.progress = null; draft.result = null; draft.message = ''; renderPack(); packPoll(true);
+    try {
+      const outcome = await request('quickPackStart', {items: draft.items.map(item => item.path), fileSystem: draft.fileSystem, diskType: draft.diskType, copyPermissions: draft.copyPermissions, tightFit: draft.tightFit});
+      state.equivalent = outcome.equivalent ?? state.equivalent;
+      if (outcome.status === 'done') { draft.result = outcome.result; draft.items = []; draft.plan = null; await refreshList(false); }
+      else packSay(outcome.reason ?? tr('The pack did not finish. Your files are untouched.', '打包未完成，你嘅檔案冇改動。'), 'error');
+    } catch (error) { packSay(errorText(error), 'error'); }
+    finally { packPoll(false); draft.running = false; draft.progress = null; if (alive) render(); }
+  }
+  async function packControl(word) {
+    try { await request('quickPackControl', {word}); if (word !== 'cancel') state.pack.paused = word === 'pause'; renderPack(); } catch (error) { packSay(errorText(error), 'error'); }
+  }
+  const seconds = value => value == null ? '' : value < 60 ? tr('about ', '大約 ') + value + tr(' s', ' 秒') : tr('about ', '大約 ') + Math.round(value / 60) + tr(' min', ' 分鐘');
+  function renderPack() {
+    const host = section.querySelector('[data-role="pack"]');
+    if (!host || !alive) return;
+    const draft = state.pack;
+    const head = plain('div', 'vd-pack-head');
+    head.append(plain('h3', '', tr('Quick pack', '快速打包')), plain('p', 'studio-lede', tr('Drop files and folders to pack them into a new VHDX beside them. Nothing you drop is moved, changed or deleted, and an existing file is never overwritten.', '放入檔案同資料夾，就會喺旁邊打包成一個新 VHDX。你放入嘅嘢唔會被搬走、更改或者刪除，亦唔會覆蓋現有檔案。')));
+    const nodes = [head];
+    if (draft.running) {
+      const progress = draft.progress ?? {};
+      const card = plain('section', 'vd-pack-progress'); card.setAttribute('aria-label', tr('Packing progress', '打包進度'));
+      const percent = Number(progress.percent) || 0;
+      card.append(plain('strong', '', tr('Packing into ', '打包到 ') + baseName(draft.plan?.target ?? '') + ' · ' + percent + '%'));
+      const bar = plain('div', 'vd-pack-bar'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', String(percent));
+      const fill = plain('span'); fill.style.inlineSize = percent + '%'; bar.append(fill); card.append(bar);
+      const facts = [progress.bytes != null && formatSize(progress.bytes) + tr(' of ', ' / ') + formatSize(progress.totalBytes || 0), progress.files != null && progress.files + tr(' of ', ' / ') + (progress.totalFiles ?? '?') + tr(' files', ' 個檔案'), progress.bytesPerSecond && formatSize(progress.bytesPerSecond) + '/s', seconds(progress.secondsLeft)].filter(Boolean);
+      card.append(plain('p', 'studio-lede', facts.join(' · ') || tr('Starting. Windows asks once for administrator rights.', '開始緊。Windows 會問一次管理員權限。')));
+      if (progress.current) card.append(plain('p', 'vd-path', tr('Now copying ', '而家複製緊 ') + progress.current));
+      const actions = row();
+      actions.append(kit.button(draft.paused ? 'Resume' : 'Pause', draft.paused ? '繼續' : '暫停', () => packControl(draft.paused ? 'run' : 'pause'), {icon: draft.paused ? 'play' : 'pause'}),
+        kit.button('Cancel: removes only the new disk', '取消：只會刪除新磁碟', () => packControl('cancel'), {variant: 'text', icon: 'close'}));
+      card.append(actions); nodes.push(card);
+    } else {
+      const zone = plain('button', 'vd-pack-drop'); zone.type = 'button';
+      if (draft.dragging) zone.dataset.dragging = 'true';
+      zone.append(plain('strong', '', draft.dragging ? tr('Release to pack', '放手就打包') : tr('Drop files and folders here', '將檔案同資料夾放喺度')), plain('span', 'vd-path', tr('Or press to pick files.', '或者按一下揀檔案。')));
+      zone.addEventListener('click', () => packAdmit(() => request('pickSources', {kind: 'files'})));
+      zone.addEventListener('dragover', event => { event.preventDefault(); if (!draft.dragging) { draft.dragging = true; renderPack(); } });
+      zone.addEventListener('dragleave', () => { draft.dragging = false; renderPack(); });
+      zone.addEventListener('drop', packDrop);
+      const pickers = row();
+      pickers.append(kit.button('Pick files…', '揀檔案…', () => packAdmit(() => request('pickSources', {kind: 'files'})), {icon: 'file'}), kit.button('Pick a folder…', '揀資料夾…', () => packAdmit(() => request('pickSources', {kind: 'folders'})), {icon: 'folder'}));
+      if (draft.items.length) pickers.append(kit.button('Clear the list', '清除清單', () => { draft.items = []; draft.plan = null; renderPack(); }, {variant: 'text'}));
+      nodes.push(zone, pickers);
+      if (draft.items.length) {
+        const list = plain('ul', 'vd-detach-list');
+        for (const item of draft.items) { const li = plain('li', 'vd-detach-item'); const copy = plain('span', 'vd-detach-copy'); copy.append(plain('strong', '', baseName(item.path)), plain('span', 'vd-path', item.path)); li.append(copy); list.append(li); }
+        nodes.push(list);
+      }
+      const options = plain('fieldset', 'studio-fieldset'); options.append(plain('legend', '', tr('Options for this pack', '今次打包嘅選項')));
+      options.append(kit.select('Disk type', '磁碟類型', [['dynamic', tr('Dynamic (grows as files arrive)', '動態（隨檔案增長）')], ['fixed', tr('Fixed (reserves the whole size)', '固定（預留全部大小）')]], draft.diskType, value => { draft.diskType = value; void packPlan(); }),
+        kit.select('File system', '檔案系統', [['NTFS', 'NTFS'], ['exFAT', 'exFAT'], ['ReFS', 'ReFS']], draft.fileSystem, value => { draft.fileSystem = value; void packPlan(); }),
+        kit.toggle('Fit tightly when done', '完成後收細到啱啱好', draft.tightFit, value => { draft.tightFit = value; }),
+        kit.toggle('Copy permissions', '複製權限', draft.copyPermissions, value => { draft.copyPermissions = value; }));
+      nodes.push(options);
+      if (draft.plan) {
+        const plan = draft.plan;
+        const summary = plain('p', 'studio-lede', tr('Makes ', '會建立 ') + plan.target + ' · ' + formatSize(plan.sizeBytes) + ' · ' + plan.totals.files + tr(' files', ' 個檔案') + ' · ' + formatSize(plan.totals.bytes) + tr('. It grows by itself if anything does not fit.', '。如果裝唔落會自動加大。'));
+        nodes.push(summary);
+        if (plan.mixed) nodes.push(plain('p', 'studio-status', tr('These items come from different folders. The disk goes beside the first one.', '呢啲項目嚟自唔同資料夾，磁碟會放喺第一個旁邊。')));
+        if (plan.totals.links) nodes.push(plain('p', 'studio-status', plan.totals.links + tr(' links or junctions are skipped, never followed.', ' 個連結或者連接點會略過，唔會跟隨。')));
+      }
+      nodes.push(kit.button('Pack', '打包', packStart, {variant: 'primary', icon: 'storage', disabled: !draft.plan || state.busy}));
+    }
+    if (draft.result) {
+      const result = draft.result, partial = result.status === 'partial';
+      const card = plain('section', 'vd-pack-result'); card.dataset.tone = partial ? 'warning' : 'done';
+      card.append(plain('strong', '', partial ? tr('Packed, but not completely', '打包咗，但未齊') : result.status === 'done' ? tr('Packed and verified', '打包並核對完成') : tr('The pack stopped', '打包停咗')));
+      if (result.path) card.append(plain('p', 'vd-path', result.path));
+      const facts = [result.files != null && result.files + tr(' files copied', ' 個檔案已複製'), result.verified != null && result.verified + tr(' verified with SHA-256', ' 個用 SHA-256 核對'), result.growths?.length && tr('grew ', '自動加大 ') + result.growths.length + tr(' times', ' 次'), tr('originals untouched', '原本檔案冇改動')].filter(Boolean);
+      card.append(plain('p', 'studio-lede', facts.join(' · ')));
+      if (result.message) card.append(plain('p', 'studio-status', result.message));
+      if (result.skipped?.length) { const list = plain('ul'); for (const item of result.skipped.slice(0, 20)) list.append(plain('li', '', (item.path ?? item) + (item.reason ? ': ' + item.reason : ''))); card.append(list); }
+      if (result.path && !result.removed) { const actions = row(); actions.append(kit.button('Select this disk', '揀呢個磁碟', () => { state.file = result.path; state.info = null; render(); void inspect(); }, {icon: 'drive'})); card.append(actions); }
+      nodes.push(card);
+    }
+    const status = kit.status(); status.textContent = draft.message; if (draft.tone) status.dataset.tone = draft.tone;
+    nodes.push(status);
+    host.replaceChildren(...nodes);
   }
 
   function renderInfo(parent) {
@@ -273,6 +396,7 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
     const attached = plain('div', 'vd-attached'); attached.append(plain('h3', '', tr('Attached disks', '已連接磁碟')), library);
     left.append(attached);
     const detach = plain('div', 'vd-detach studio-col'); detach.dataset.role = 'detach'; grid.append(detach);
+    const pack = plain('div', 'vd-pack studio-col'); pack.dataset.role = 'pack'; grid.append(pack);
     renderFile(left);
     renderCreate(right);
     const status = kit.status(); status.dataset.role = 'status'; status.textContent = state.message; if (state.tone) status.dataset.tone = state.tone;
@@ -283,10 +407,11 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
       section.append(head, pre);
     }
     renderLibrary();
+    renderPack();
   }
 
   kit.onLanguage(() => render());
   render();
   void loadCapabilities();
-  return {refresh: () => refreshList(false), setLanguage: render, destroy() { alive = false; search?.destroy(); kit.destroy(); section.remove(); }};
+  return {refresh: () => refreshList(false), setLanguage: render, destroy() { alive = false; packPoll(false); search?.destroy(); kit.destroy(); section.remove(); }};
 }

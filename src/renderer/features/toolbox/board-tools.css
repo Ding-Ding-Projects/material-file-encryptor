@@ -162,6 +162,9 @@
   .studio-grid>.vd-detach{display:none}
   [data-bt-tab=detach] .studio-col:is(:nth-child(1),:nth-child(2)){display:none}
   [data-bt-tab=detach] .studio-grid>.vd-detach{display:grid}
+  .studio-grid>.vd-pack{display:none}
+  [data-bt-tab=pack] .studio-col:is(:nth-child(1),:nth-child(2)){display:none}
+  [data-bt-tab=pack] .studio-grid>.vd-pack{display:grid}
   [data-bt-tab=file] .studio-col:nth-child(1)>:not(fieldset){display:none}
   [data-bt-tab=attached] .studio-col:nth-child(1)>fieldset{display:none}
 }
@@ -211,6 +214,17 @@
   .vd-attached>h3,.vd-detach>h3{position:relative;--bt-glyph:var(--bt-glyph-drive)}
   .vd-detach>h3{display:flex;align-items:center;gap:12px}
   .vd-library{display:grid;gap:12px;min-width:0}
+  .vd-pack{gap:14px;align-content:start}
+  .vd-pack-drop{display:grid;place-items:center;gap:8px;min-block-size:220px;padding:24px;border:2px dashed var(--m3-outline);border-radius:28px;background:none;color:var(--m3-on-surface);font:inherit;text-align:center;cursor:pointer;transition:border-color var(--bt-fast) linear,background-color var(--bt-fast) linear,transform var(--bt-fast) var(--bt-spring),border-radius var(--bt-fast) var(--bt-spring)}
+  .vd-pack-drop>strong{font-size:1.25em}
+  .vd-pack-drop:hover,.vd-pack-drop:focus-visible{border-color:var(--m3-primary);border-radius:32px}
+  .vd-pack-drop[data-dragging=true]{border:3px solid var(--m3-primary);background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);transform:scale(1.01)}
+  .vd-pack-progress,.vd-pack-result{display:grid;gap:10px;padding:18px 20px;border-radius:24px;background:var(--bt-card-high)}
+  .vd-pack-result[data-tone=done]{background:var(--m3-primary-container);color:var(--m3-on-primary-container)}
+  .vd-pack-result[data-tone=warning]{background:var(--bt-warn-bg);color:var(--bt-warn-on)}
+  .vd-pack-bar{block-size:10px;border-radius:5px;background:var(--m3-surface-container-highest);overflow:hidden}
+  .vd-pack-bar>span{display:block;block-size:100%;border-radius:5px;background:var(--m3-primary);transition:inline-size var(--bt-fast) linear}
+  @media (prefers-reduced-motion:reduce){.vd-pack-drop,.vd-pack-bar>span{transition:none}}
   .vd-library table{table-layout:auto;inline-size:100%;border-collapse:separate;border-spacing:0;border-radius:18px;overflow:hidden;background:var(--m3-surface-lowest,#0f1210)}
   .vd-library th{word-break:keep-all;text-align:start;padding:10px 12px;font-size:.85em;font-weight:700;color:var(--m3-on-surface)}
   .vd-library :is(td,th){white-space:normal;text-overflow:clip;overflow:visible;max-inline-size:none}
