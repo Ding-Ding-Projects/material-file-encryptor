@@ -1,17 +1,30 @@
 // Sketch board view: pen, marker, eraser, shapes, text, undo/redo, PNG and SVG export, optional save into the unlocked drive.
 import {withIcon, iconForLabel} from '../../icons.js';
-import { createHistory, restoreHistory, toSvg, constrainPoint, TOOLS } from '../../../shared/toolbox/drawing-history.js';
+import { createHistory, restoreHistory, toSvg, constrainPoint, constrainStroke, strokeWidths, STROKE_TOOLS, PEN_KINDS } from '../../../shared/toolbox/drawing-history.js';
 import { el, createLabels, saveBlob } from '../toolbox-common.js';
 
 const WIDTH = 960, HEIGHT = 600, BACKGROUND = '#ffffff', STORE_KEY = 'mfe.toolbox.drawing.v1';
-const TOOL_ICONS = { pen: 'edit', marker: 'edit', eraser: 'close', line: 'minimize', rect: 'maximize', ellipse: 'circle', arrow: 'next', text: 'text' };
-const TOOL_LABELS = { pen: ['Pen', '畫筆', 'P'], marker: ['Marker', '螢光筆', 'M'], eraser: ['Eraser', '擦膠', 'E'], line: ['Line', '直線', 'L'], rect: ['Rectangle', '長方形', 'R'], ellipse: ['Ellipse', '橢圓', 'O'], arrow: ['Arrow', '箭咀', 'A'], text: ['Text', '文字', 'T'] };
+const TOOL_ICONS = { line: 'minimize', rect: 'maximize', ellipse: 'circle', arrow: 'next', text: 'text' };
+/** The pen bar, in order, with its number keys. Each pen says how it draws. */
+const PENS = [
+  ['pencil', 'Pencil', '鉛筆', '1', 'Gets thinner as you speed up', '畫得快會變幼'], ['pen', 'Pen', '原子筆', '2', 'Gets thinner as you speed up', '畫得快會變幼'],
+  ['fineliner', 'Fineliner', '針筆', '3', 'Always the same width', '粗幼永遠一樣'], ['marker', 'Marker', '馬克筆', '4', 'Always the same width', '粗幼永遠一樣'],
+  ['highlighter', 'Highlighter', '螢光筆', '5', 'Always the same width, see-through', '粗幼一樣，半透明'], ['brush', 'Brush', '毛筆', '6', 'Gets thinner as you speed up', '畫得快會變幼'],
+  ['fountain', 'Fountain Pen', '鋼筆', '7', 'Width follows the stroke direction', '粗幼跟住筆畫方向'], ['eraser', 'Eraser', '擦膠', 'E', 'Removes only the part you rub out', '只會擦走你擦過嘅部分']
+];
+const SHAPES = [['line', 'Line', '直線', 'L'], ['rect', 'Rectangle', '長方形', 'R'], ['ellipse', 'Ellipse', '橢圓', 'O'], ['arrow', 'Arrow', '箭咀', 'A'], ['text', 'Text', '文字', 'T']];
+const TOOL_LABELS = Object.fromEntries([...PENS.map(([id, en, yue, key]) => [id, [en, yue, key]]), ...SHAPES.map(([id, en, yue, key]) => [id, [en, yue, key]])]);
+const PALETTE = [['Black', '黑', '#1b1b1b'], ['Graphite', '石墨', '#5f6a5c'], ['Red', '紅', '#c62828'], ['Orange', '橙', '#ef6c00'], ['Yellow', '黃', '#fdd835'], ['Green', '綠', '#2e7d32'], ['Teal', '藍綠', '#00796b'], ['Blue', '藍', '#2b4c7e'],
+  ['Indigo', '靛', '#3949ab'], ['Purple', '紫', '#4a148c'], ['Pink', '粉紅', '#d81b60'], ['Brown', '啡', '#6d4c41'], ['White', '白', '#ffffff'], ['Mint', '薄荷', '#a5d6a7'], ['Sky', '天藍', '#90caf9'], ['Sand', '沙', '#d7ccc8']];
 
 export function paintShapes(ctx, shapes, scale = 1, background = BACKGROUND) {
   ctx.save(); ctx.scale(scale, scale); ctx.fillStyle = background; ctx.fillRect(0, 0, WIDTH, HEIGHT); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const s of shapes) {
-    ctx.globalAlpha = s.tool === 'marker' ? 0.45 : 1; ctx.lineWidth = s.width; ctx.strokeStyle = s.tool === 'eraser' ? background : s.color; ctx.fillStyle = s.color;
-    if (s.points) {
+    ctx.globalAlpha = s.opacity ?? (s.tool === 'marker' ? 0.45 : 1); ctx.lineWidth = s.width; ctx.strokeStyle = s.tool === 'eraser' ? background : s.color; ctx.fillStyle = s.color;
+    if (s.points && s.widths && s.points.length > 1) {
+      // A pen whose width changes is drawn segment by segment; overlapping round caps keep the line smooth.
+      for (let i = 1; i < s.points.length; i++) { ctx.lineWidth = (s.widths[i - 1] + s.widths[i]) / 2; ctx.beginPath(); ctx.moveTo(...s.points[i - 1]); ctx.lineTo(...s.points[i]); ctx.stroke(); }
+    } else if (s.points) {
       if (s.points.length === 1) { ctx.beginPath(); ctx.arc(s.points[0][0], s.points[0][1], s.width / 2, 0, Math.PI * 2); ctx.fillStyle = s.tool === 'eraser' ? background : s.color; ctx.fill(); }
       else { ctx.beginPath(); ctx.moveTo(...s.points[0]); for (const p of s.points.slice(1)) ctx.lineTo(...p); ctx.stroke(); }
     } else if (s.tool === 'line') { ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke(); }
@@ -33,19 +46,43 @@ export function mountDrawing(root, { api = window.drive, getLanguage = () => 'en
   try { const saved = storage?.getItem(STORE_KEY); if (saved) history = restoreHistory(saved); } catch { history = createHistory(); }
   const view = el('section', { class: 'toolbox-view', 'aria-labelledby': 'draw-title' });
   const title = labels.text(el('h2', { id: 'draw-title' }), 'Sketch board', '繪圖板');
-  const note = labels.text(el('p', { class: 'toolbox-note' }), 'Drawings stay on this device and are kept between sessions. Hold Shift to lock lines to 45 degrees and shapes to squares. Shortcuts apply while the canvas is focused.', '繪圖只存放喺本機，重開程式後仍然保留。按住 Shift 可將直線鎖定 45 度、形狀鎖定為正方。快速鍵喺畫布取得焦點時有效。');
+  const note = labels.text(el('p', { class: 'toolbox-note' }), 'Drawings stay on this device and are kept between sessions. Hold Shift to lock a stroke to the nearest of eight directions, lines to 45 degrees and shapes to squares. Keys 1 to 7 pick a pen and E the eraser while the canvas is focused.', '繪圖只存放喺本機，重開程式後仍然保留。按住 Shift 可將筆畫鎖定到最近嘅八個方向、直線鎖定 45 度、形狀鎖定為正方。畫布取得焦點時，按 1 至 7 揀筆，按 E 揀擦膠。');
 
-  let tool = 'pen';
-  const toolbar = el('div', { class: 'toolbox-row', role: 'radiogroup', 'aria-label': '' }); labels.attr(toolbar, 'aria-label', 'Drawing tools', '繪圖工具');
-  const toolButtons = new Map();
-  for (const name of TOOLS) {
-    const [en, yue, key] = TOOL_LABELS[name];
-    const b = el('button', { type: 'button', class: 'toolbox-button', role: 'radio', 'aria-checked': String(name === tool), title: `${en} (${key})` });
-    labels.text(b, en, yue); withIcon(b, TOOL_ICONS[name]); b.addEventListener('click', () => selectTool(name)); toolButtons.set(name, b); toolbar.append(b);
+  let tool = 'fountain', opacity = 1;
+  const toolbar = el('div', { class: 'drawesome-bar', role: 'toolbar', 'aria-orientation': 'horizontal', 'aria-label': '' }); labels.attr(toolbar, 'aria-label', 'Drawing tools', '繪圖工具');
+  const pens = el('div', { class: 'drawesome-pens', role: 'radiogroup', 'aria-label': '' }); labels.attr(pens, 'aria-label', 'Pens', '筆');
+  const shapes = el('div', { class: 'drawesome-shapes', role: 'radiogroup', 'aria-label': '' }); labels.attr(shapes, 'aria-label', 'Shapes and text', '形狀同文字');
+  const toolButtons = new Map(), tip = el('p', { class: 'drawesome-tip', role: 'status' });
+  for (const [name, en, yue, key, howEn, howYue] of PENS) {
+    const b = el('button', { type: 'button', class: 'drawesome-pen', role: 'radio', 'aria-checked': String(name === tool), 'aria-keyshortcuts': key, title: `${en} (${key}) · ${howEn}` });
+    b.dataset.pen = name; labels.attr(b, 'aria-label', `${en} (${key})`, `${yue}（${key}）`);
+    b.append(el('span', { class: 'drawesome-nib', 'aria-hidden': 'true' }));
+    b.addEventListener('click', () => selectTool(name)); b.addEventListener('focus', () => { tip.textContent = tr(`${en} · ${key} · ${howEn}`, `${yue} · ${key} · ${howYue}`); });
+    toolButtons.set(name, b); pens.append(b);
   }
-  function selectTool(name) { tool = name; for (const [n, b] of toolButtons) b.setAttribute('aria-checked', String(n === name)); textInput.hidden = name !== 'text'; }
-  const color = el('input', { type: 'color', value: '#1a1a1a', 'aria-label': '' }); labels.attr(color, 'aria-label', 'Colour', '顏色');
-  const width = el('input', { type: 'range', min: 1, max: 40, value: 4, 'aria-label': '' }); labels.attr(width, 'aria-label', 'Stroke width', '線條粗幼');
+  for (const [name, en, yue, key] of SHAPES) {
+    const b = el('button', { type: 'button', class: 'toolbox-button', role: 'radio', 'aria-checked': 'false', 'aria-keyshortcuts': key, title: `${en} (${key})` });
+    labels.text(b, en, yue); withIcon(b, TOOL_ICONS[name]); b.addEventListener('click', () => selectTool(name)); toolButtons.set(name, b); shapes.append(b);
+  }
+  const width = el('input', { type: 'range', min: 1, max: 40, value: PEN_KINDS[tool].width, 'aria-label': '' }); labels.attr(width, 'aria-label', 'Size', '大小');
+  const alpha = el('input', { type: 'range', min: 10, max: 100, value: 100, 'aria-label': '' }); labels.attr(alpha, 'aria-label', 'Opacity', '透明度');
+  alpha.addEventListener('input', () => { opacity = Number(alpha.value) / 100; });
+  function selectTool(name) {
+    tool = name; for (const [n, b] of toolButtons) { b.setAttribute('aria-checked', String(n === name)); }
+    textInput.hidden = name !== 'text';
+    const kind = PEN_KINDS[name];
+    if (kind) { width.value = kind.width; if (name !== 'eraser') pickColour(kind.color); opacity = kind.opacity; alpha.value = Math.round(kind.opacity * 100); }
+    const [en, yue, key] = TOOL_LABELS[name]; const pen = PENS.find(item => item[0] === name);
+    tip.textContent = tr(`${en} · ${key}` + (pen ? ' · ' + pen[4] : ''), `${yue} · ${key}` + (pen ? ' · ' + pen[5] : ''));
+  }
+  const color = el('input', { type: 'color', value: '#4a148c', 'aria-label': '' }); labels.attr(color, 'aria-label', 'Any colour…', '任何顏色…');
+  const palette = el('div', { class: 'drawesome-palette', role: 'radiogroup', 'aria-label': '' }); labels.attr(palette, 'aria-label', 'Colour', '顏色');
+  const swatches = PALETTE.map(([en, yue, hex]) => { const b = el('button', { type: 'button', class: 'drawesome-swatch', role: 'radio', 'aria-checked': 'false' }); b.style.setProperty('--swatch', hex); labels.attr(b, 'aria-label', en, yue); b.addEventListener('click', () => pickColour(hex)); palette.append(b); return [hex, b]; });
+  function pickColour(hex) { color.value = hex; for (const [value, b] of swatches) b.setAttribute('aria-checked', String(value === hex)); for (const [name, b] of toolButtons) if (b.dataset.pen && name === tool) b.style.setProperty('--ink', hex); }
+  color.addEventListener('input', () => pickColour(color.value));
+  for (const [name, b] of toolButtons) if (b.dataset.pen) b.style.setProperty('--ink', PEN_KINDS[name].color);
+  const minimise = el('button', { type: 'button', class: 'toolbox-button', 'aria-expanded': 'true' }); labels.text(minimise, 'Minimise the toolbar', '收細工具列'); withIcon(minimise, 'collapse');
+  minimise.addEventListener('click', () => { const open = toolbar.dataset.minimised === 'true'; toolbar.dataset.minimised = String(!open); minimise.setAttribute('aria-expanded', String(open)); labels.text(minimise, open ? 'Minimise the toolbar' : 'Open the toolbar', open ? '收細工具列' : '打開工具列'); });
   const fill = el('input', { type: 'checkbox' }); const fillLabel = el('label', {}, [fill, labels.text(el('span'), 'Fill shapes', '填滿形狀')]);
   const textInput = el('input', { type: 'text', value: 'Text', hidden: true, maxLength: 200, 'aria-label': '' }); labels.attr(textInput, 'aria-label', 'Text to place (click the canvas to place it)', '要放置嘅文字（點擊畫布放置）');
   const canvas = el('canvas', { width: WIDTH, height: HEIGHT, tabIndex: 0, role: 'img', 'aria-label': '' }); labels.attr(canvas, 'aria-label', 'Drawing canvas', '繪圖畫布');
@@ -62,12 +99,16 @@ export function mountDrawing(root, { api = window.drive, getLanguage = () => 'en
     if (event.button !== 0) return; canvas.focus(); const [x, y] = point(event);
     if (tool === 'text') { const text = textInput.value.trim(); if (text) { history.add({ tool, color: color.value, width: 1, x, y, text, size: Math.max(12, Number(width.value) * 4) }); persist(); redraw(); } return; }
     canvas.setPointerCapture(event.pointerId); drawing = true;
-    draft = ['pen', 'marker', 'eraser'].includes(tool) ? { tool, color: color.value, width: tool === 'eraser' ? Number(width.value) * 3 : Number(width.value), points: [[x, y]] } : { tool, color: color.value, width: Number(width.value), x1: x, y1: y, x2: x, y2: y, fill: fill.checked };
+    draft = STROKE_TOOLS.includes(tool) ? { tool, color: color.value, width: Number(width.value), opacity, points: [[x, y]] } : { tool, color: color.value, width: Number(width.value), x1: x, y1: y, x2: x, y2: y, fill: fill.checked };
     redraw();
   });
   canvas.addEventListener('pointermove', event => {
     if (!drawing || !draft) return; let [x, y] = point(event);
-    if (draft.points) { if (draft.points.length < 4000) draft.points.push([x, y]); }
+    if (draft.points) {
+      if (event.shiftKey) { [x, y] = constrainStroke(draft.points[0][0], draft.points[0][1], x, y); draft.points = [draft.points[0], [x, y]]; }
+      else if (draft.points.length < 4000) draft.points.push([x, y]);
+      const widths = strokeWidths(draft.points, draft.tool, draft.width); if (widths) draft.widths = widths; else delete draft.widths;
+    }
     else { if (event.shiftKey) [x, y] = constrainPoint(draft.x1, draft.y1, x, y, draft.tool); draft.x2 = x; draft.y2 = y; }
     redraw();
   });
@@ -79,6 +120,7 @@ export function mountDrawing(root, { api = window.drive, getLanguage = () => 'en
     if ((event.ctrlKey || event.metaKey) && key === 'y') { event.preventDefault(); redoNow(); return; }
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const match = Object.entries(TOOL_LABELS).find(([, v]) => v[2].toLowerCase() === key); if (match) { event.preventDefault(); selectTool(match[0]); }
+    if (key === 'delete' && event.shiftKey) { event.preventDefault(); clear.click(); }
   });
 
   const button = (en, yue, onclick, primary = false) => { const b = el('button', { type: 'button', class: `toolbox-button${primary ? ' primary' : ''}`, onclick }); labels.text(b, en, yue); withIcon(b, iconForLabel(en)); return b; };
@@ -106,7 +148,11 @@ export function mountDrawing(root, { api = window.drive, getLanguage = () => 'en
   const syncDrive = () => { const letter = getDriveLetter(); driveSave.disabled = !letter; driveSave.title = letter ? '' : tr('Unlock a drive to save into it.', '解鎖磁碟後先可儲存到磁碟。'); };
   const exports = el('div', { class: 'toolbox-row' }, [scale, button('Export PNG…', '匯出 PNG…', () => exportPng(Number(scale.value), false), true), button('Export SVG…', '匯出 SVG…', () => exportSvg(false)), driveSave]);
 
-  view.append(title, note, toolbar, el('div', { class: 'toolbox-row' }, [color, width, fillLabel, textInput, undo, redo, clear]), canvas, exports, status);
+  const sizes = el('div', { class: 'drawesome-sliders' }, [width, alpha]);
+  toolbar.append(pens, el('span', { class: 'drawesome-divider', 'aria-hidden': 'true' }), palette, color, sizes, shapes, fillLabel, textInput, undo, redo, clear, minimise);
+  const stage = el('div', { class: 'drawesome-stage' }, [canvas, toolbar]);
+  view.append(title, note, stage, tip, exports, status);
+  selectTool(tool);
   root.append(view); redraw(); syncDrive();
   return { refreshLanguage() { labels.refresh(); syncDrive(); }, refreshDrive: syncDrive, destroy() { root.replaceChildren(); } };
 }

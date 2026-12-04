@@ -54,3 +54,27 @@
 .toolbox-view,.toolbox-button,.toolbox-canvas,.live-chart svg{transition:background-color var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,cubic-bezier(.2,0,0,1)),border-color var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,cubic-bezier(.2,0,0,1)),outline-color var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,cubic-bezier(.2,0,0,1)),box-shadow var(--md-sys-motion-duration-short4,200ms) var(--md-sys-motion-easing-standard,cubic-bezier(.2,0,0,1))}
 :root[data-motion="reduced"] :is(.toolbox-view,.toolbox-button,.toolbox-canvas,.live-chart svg),:root[data-motion="off"] :is(.toolbox-view,.toolbox-button,.toolbox-canvas,.live-chart svg),:root[data-low-stimulation="true"] :is(.toolbox-view,.toolbox-button,.toolbox-canvas,.live-chart svg){transition:none}
 @media(prefers-reduced-motion:reduce){.toolbox-view,.toolbox-button,.toolbox-canvas,.live-chart svg{transition:none}}
+
+/* Drawesome: a floating pen bar over the canvas, pens that lift when chosen, a 16-colour palette and size and opacity. */
+.drawesome-stage{position:relative;display:grid;gap:12px}
+.drawesome-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-self:center;max-inline-size:100%;padding:8px 14px;border-radius:28px;background:var(--m3-surface-container-high,#eceee6);box-shadow:0 12px 32px rgb(0 0 0 / .18);transition:border-radius var(--motion-medium,320ms) var(--motion-spring,cubic-bezier(.34,1.56,.64,1)),padding var(--motion-medium,320ms) var(--motion-spring,ease)}
+.drawesome-bar[data-minimised=true]{padding:4px;border-radius:32px}
+.drawesome-bar[data-minimised=true]>:not(.drawesome-pens,:last-child),.drawesome-bar[data-minimised=true] .drawesome-pen:not([aria-checked=true]){display:none}
+.drawesome-pens,.drawesome-shapes,.drawesome-palette{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px}
+.drawesome-pen{position:relative;inline-size:40px;block-size:56px;border:0;border-radius:12px;background:none;cursor:pointer;overflow:hidden;transform:translateY(4px);transition:transform var(--motion-control-duration,200ms) var(--motion-spring,cubic-bezier(.34,1.56,.64,1)),background-color var(--motion-control-duration,200ms) linear}
+.drawesome-pen[aria-checked=true]{background:var(--m3-secondary-container);transform:translateY(-8px);transition:transform var(--motion-control-duration,200ms) var(--motion-spring,cubic-bezier(.34,1.56,.64,1)),background-color var(--motion-control-duration,200ms) linear}
+.drawesome-pen:hover{transform:translateY(-2px)}.drawesome-pen[aria-checked=true]:hover{transform:translateY(-10px)}
+.drawesome-nib{position:absolute;inset:auto 0 0;margin:auto;inline-size:12px;block-size:42px;border-radius:6px 6px 2px 2px;background:var(--m3-on-surface,#191d17);box-shadow:inset 0 14px 0 -10px var(--ink,#1b1b1b)}
+.drawesome-pen[data-pen=pencil] .drawesome-nib,.drawesome-pen[data-pen=pen] .drawesome-nib{clip-path:polygon(50% 0,100% 28%,100% 100%,0 100%,0 28%)}
+.drawesome-pen[data-pen=fountain] .drawesome-nib{clip-path:polygon(50% 0,92% 30%,100% 100%,0 100%,8% 30%)}
+.drawesome-pen[data-pen=brush] .drawesome-nib{border-radius:50% 50% 2px 2px}
+.drawesome-pen[data-pen=highlighter] .drawesome-nib{inline-size:16px;clip-path:polygon(25% 0,75% 0,100% 24%,100% 100%,0 100%,0 24%)}
+.drawesome-pen[data-pen=eraser] .drawesome-nib{inline-size:16px;block-size:30px;border-radius:4px;background:var(--m3-outline,#72796f)}
+.drawesome-divider{inline-size:1px;block-size:36px;background:var(--m3-outline-variant,#c2c9bd)}
+.drawesome-swatch{inline-size:28px;block-size:28px;border:2px solid transparent;border-radius:14px;background:var(--swatch);box-shadow:inset 0 0 0 1px rgb(0 0 0 / .15);cursor:pointer;transition:transform var(--motion-control-duration,200ms) var(--motion-spring,cubic-bezier(.34,1.56,.64,1))}
+.drawesome-swatch[aria-checked=true]{border-color:var(--m3-on-surface,#191d17);transform:scale(1.12)}
+.drawesome-sliders{display:grid;gap:4px;min-inline-size:140px}
+.drawesome-tip{margin:0;text-align:center;color:var(--m3-on-surface-variant,#42493f);font-size:.9em}
+.drawesome-pen:focus-visible,.drawesome-swatch:focus-visible{outline:3px solid var(--m3-primary,#455c46);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.drawesome-bar,.drawesome-pen,.drawesome-swatch{transition:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.drawesome-bar,.drawesome-pen,.drawesome-swatch){transition:none}

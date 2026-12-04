@@ -74,3 +74,21 @@ test('constrainPoint snaps to 45 degrees and squares', () => {
   assert.deepEqual(constrainPoint(0, 0, 10, 1, 'line'), [10.05, 0]);
   assert.deepEqual(constrainPoint(0, 0, 10, 4, 'rect'), [10, 10]);
 });
+
+test('Drawesome pens: speed thins, the fountain pen follows direction, Shift locks to eight directions and exports match', async () => {
+  const {strokeWidths, constrainStroke, PEN_KINDS, STROKE_TOOLS} = await import('../src/shared/toolbox/drawing-history.js');
+  assert.deepEqual(STROKE_TOOLS, ['pencil', 'pen', 'fineliner', 'marker', 'highlighter', 'brush', 'fountain', 'eraser']);
+  for (const tool of STROKE_TOOLS) assert.ok(PEN_KINDS[tool], tool);
+  const slow = strokeWidths([[0, 0], [2, 0], [4, 0], [6, 0]], 'pen', 3), fast = strokeWidths([[0, 0], [50, 0], [100, 0], [150, 0]], 'pen', 3);
+  assert.ok(fast.at(-1) < slow.at(-1), 'a fast stroke is thinner');
+  assert.equal(strokeWidths([[0, 0], [10, 0]], 'fineliner', 2), null, 'constant pens carry no widths');
+  const across = strokeWidths([[0, 0], [10, 10], [20, 20], [30, 30]], 'fountain', 5), down = strokeWidths([[0, 0], [10, -10], [20, -20], [30, -30]], 'fountain', 5);
+  assert.ok(across.at(-1) < down.at(-1), 'along the nib is thin, across it is wide');
+  assert.deepEqual(constrainStroke(0, 0, 10, 1), [10.05, 0]);
+  const [x, y] = constrainStroke(0, 0, 10, 9); assert.equal(x, y, 'snaps to the diagonal');
+  const shape = normalizeShape({tool: 'fountain', color: '#4a148c', width: 5, opacity: 0.5, points: [[0, 0], [10, 10]], widths: [5, 2]});
+  assert.deepEqual(shape.widths, [5, 2]); assert.equal(shape.opacity, 0.5);
+  const svg = toSvg([shape]);
+  assert.match(svg, /stroke-width="3\.5"/); assert.match(svg, /stroke-opacity="0\.5"/);
+  assert.equal(normalizeShape({tool: 'pen', points: [[0, 0], [1, 1]], widths: [1]}).widths, undefined, 'mismatched widths are dropped');
+});
