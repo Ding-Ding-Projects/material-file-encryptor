@@ -2,6 +2,14 @@
 
 These results are separate from the earlier [unbound packaged status measurement](native-helper.md). The raw private receipts were read and a public-safe fact summary is stored in `native-lifecycle-summary.json`. No private fixture path, process command line, payload or raw log is included.
 
+## Large Explorer copies
+
+While writing a file, the mounted filesystem prepares only the encrypted records in the affected range. Preparation keeps the entry's version and checks it again after any background hydration. Routine Explorer metadata lookups skip encrypted part counting. The workspace still computes that count when showing storage statistics.
+
+The focused core tests compare allocations before and after an append grows a file to 24 MiB, verify the durable tail on reopen, and compare standard filesystem metadata with and without full part statistics. These checks measure per-operation work. End-to-end copy speed also depends on the destination, hardware and concurrent synchronization.
+
+The append check measured 2,808 bytes initially and 14,928 bytes after 24 MiB with the preceding core. With the fix it measured 2,176 bytes at both points. In the multipart fixture, routine mounted file metadata allocated 384 bytes per call, compared with 7,976 bytes when requesting the full part count.
+
 ## Performance receipt
 
 The receipt was recorded at `2026-10-11T00:29:11.4953239+00:00` using the `synthetic-native-helper-protocol` route. Its helper SHA-256 is `8c2f10f9be848566f5890960aa7a842365724bbadb62ea270e4f77c0ccfdaceb`. The receipt does not identify a source commit, so the hash identifies the measured helper and no current-source binding is inferred.

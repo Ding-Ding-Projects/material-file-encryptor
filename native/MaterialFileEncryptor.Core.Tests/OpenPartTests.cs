@@ -21,6 +21,53 @@ internal static class OpenPartTests
     private static void Copy(VaultEngine engine,string path,byte[] bytes,int from,int to)
     {for(int offset=from;offset<to;offset+=MiB){engine.WriteRange(path,offset,bytes.AsSpan(offset,Math.Min(MiB,to-offset)));engine.FlushLocalOnly();}}
 
+    private static long AllocationsPerCall(Action action)
+    {
+        for(int count=0;count<8;count++)action();
+        long before=GC.GetAllocatedBytesForCurrentThread();
+        for(int count=0;count<64;count++)action();
+        return (GC.GetAllocatedBytesForCurrentThread()-before)/64;
+    }
+
+    internal static void CopyPreparationAllocationsStayBounded()
+    {
+        using var fixture=new Fixture();using var engine=fixture.Create();
+        engine.CreateFile("copy");
+        string id=engine.GetInfo("copy")!.EntryId;
+        using var writer=engine.AcquireWriterById(id);
+        long offset=0;
+        long Measure() => AllocationsPerCall(()=>engine.PrepareWriteRangeAsync(id,offset,MiB).GetAwaiter().GetResult());
+        long early=Measure();
+        var bytes=Data(MiB,7);
+        for(int chunk=0;chunk<24;chunk++,offset+=bytes.Length)engine.WriteRangeById(id,offset,bytes);
+        long late=Measure();
+        Console.WriteLine($"Append preparation allocated {early} bytes at start and {late} bytes after {offset/MiB} MiB.");
+        Assert(late<=early+1024,"Append preparation allocations grew with the file's existing encrypted records.");
+        engine.FlushLocalOnly();
+        writer.Dispose();
+        using var reopened=fixture.Open();
+        var actual=new byte[MiB];
+        Assert(reopened.ReadRange("copy",offset-MiB,actual)==actual.Length&&actual.SequenceEqual(bytes),"Durable copy did not reopen with the correct tail.");
+    }
+
+    internal static void MountedFileInfoDoesNotCountParts()
+    {
+        using var fixture=new Fixture();using var engine=fixture.Create(128*1024);
+        engine.CreateFile("copy");
+        string id=engine.GetInfo("copy")!.EntryId;
+        using var writer=engine.AcquireWriterById(id);
+        var bytes=Data(MiB,9);
+        for(int chunk=0;chunk<12;chunk++)engine.WriteRangeById(id,chunk*(long)bytes.Length,bytes);
+        var statistics=engine.GetInfoById(id);
+        var mounted=engine.GetInfoById(id,includePartCount:false);
+        Assert(statistics.PartCount>=96,"Fixture must span many encrypted parts.");
+        Assert((statistics with { PartCount=0 })==mounted,"Skipping the part count changed mounted file information.");
+        long full=AllocationsPerCall(()=>engine.GetInfoById(id));
+        long filesystem=AllocationsPerCall(()=>engine.GetInfoById(id,includePartCount:false));
+        Console.WriteLine($"File information allocated {full} bytes with part statistics and {filesystem} bytes for mounted I/O.");
+        Assert(filesystem+1024<full,"Mounted file information still allocates a full encrypted part inventory.");
+    }
+
     // The reported case: a copy arrives as 1 MiB write calls while background synchronization keeps running.
     internal static void CopyFillsOnePart()
     {

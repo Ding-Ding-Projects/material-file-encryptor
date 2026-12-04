@@ -2012,3 +2012,7 @@ Not done: recaptures listed in `ROADMAP.md` (bilingual, menus, signed-in Docker 
 Create & mount uses a separate session when the selected vault is open on a different storage folder. The selected original is left mounted. A missing Cheap LFS mirror destination is provisioned privately, with an initial commit and readback of the exact destination and write permissions, before the mirror sends any files. The first real-time sync is scheduled when settings are saved.
 
 Verification covers request routing, wizard state, organization and personal destinations, destination privacy and write permissions, and mirror retry behavior with local fixtures. A live GitHub creation and an installed WinFsp run remain separate acceptance checks.
+
+## Large Explorer copies, 2026-12-03
+
+Removed whole-file record map copies during range preparation and skipped part counting in WinFsp file-information requests. Existing journal durability and hydration retry checks stay in place. Append preparation allocated 2,176 bytes per call both initially and after 24 MiB. The same test on the preceding core failed with growth from 2,808 to 14,928 bytes. The new metadata check measured 384 bytes without the part count and 7,976 bytes with it. The reopen and existing hydration checks passed.

@@ -2,6 +2,7 @@
 
 - Creating a drive while another one is open uses a separate vault session.
 - Saving a real-time Cheap LFS mirror queues its first sync. The sync creates a missing destination as an initialized private repository and verifies it before sending encrypted files.
+- Explorer copies avoid copying all previously written block references and recounting encrypted parts on each write.
 
 # Current screenshots from the packaged app, 2026-12-02
 

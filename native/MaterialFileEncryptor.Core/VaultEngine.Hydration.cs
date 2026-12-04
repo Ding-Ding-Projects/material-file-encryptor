@@ -44,10 +44,12 @@ public sealed partial class VaultEngine
     {
         for(var attempt=0;attempt<3;attempt++)
         {
-            (string Identity,Entry Entry,IEnumerable<RecordRef> Records)[] selected;string[] missing;Func<string,CancellationToken,Task>? hydrate;
+            (string Identity,string Version,RecordRef[] Records)[] selected;string[] missing;Func<string,CancellationToken,Task>? hydrate;
             lock(gate)
             {
-                Check();token.ThrowIfCancellationRequested();selected=snapshot().Select(x=>(x.Identity,Clone(x.Entry),(IEnumerable<RecordRef>)x.Records.ToArray())).ToArray();
+                // Only the version and requested records cross the lock boundary. A range
+                // write must not copy the record maps for the rest of the file.
+                Check();token.ThrowIfCancellationRequested();selected=snapshot().Select(x=>(x.Identity,x.Entry.Version,x.Records.ToArray())).ToArray();
                 missing=selected.SelectMany(x=>x.Records).Select(r=>r.Part).Distinct(StringComparer.Ordinal).Where(id=>!HasPhysicalPart(id)).ToArray();hydrate=CanHydrate?HydratePartAsync:null;
             }
             foreach(var id in missing)
@@ -59,7 +61,7 @@ public sealed partial class VaultEngine
             lock(gate)
             {
                 Check();token.ThrowIfCancellationRequested();var current=snapshot().Select(x=>(x.Identity,x.Entry.Version,string.Join(",",x.Records.Select(r=>r.Part).Order(StringComparer.Ordinal)))).ToArray();
-                var previous=selected.Select(x=>(x.Identity,x.Entry.Version,string.Join(",",x.Records.Select(r=>r.Part).Order(StringComparer.Ordinal)))).ToArray();
+                var previous=selected.Select(x=>(x.Identity,x.Version,string.Join(",",x.Records.Select(r=>r.Part).Order(StringComparer.Ordinal)))).ToArray();
                 if(current.SequenceEqual(previous)){RequireAvailable(selected.SelectMany(x=>x.Records));return;}
             }
         }

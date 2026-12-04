@@ -197,7 +197,10 @@ internal sealed class VaultFileSystem : FileSystemBase
     }
     private void Durable() { vault.FlushLocalOnly(); LastError = null; }
     private static string PathOf(string name) => VaultPath.Normalize(name);
-    private VaultEntryInfo Info(object node) => vault.GetInfoById(((Node)node).Id) ?? throw new FileNotFoundException();
+    private VaultEntryInfo Info(object node) => InfoById(((Node)node).Id);
+    // WinFsp file information has no encrypted part count. Counting all parts on
+    // each I/O callback makes sequential copies increasingly expensive.
+    private VaultEntryInfo InfoById(string id) => vault.GetInfoById(id,includePartCount:false);
     private Node NodeFor(VaultEntryInfo info)
     {
         if (!nodes.TryGetValue(info.EntryId, out var node)) nodes[info.EntryId] = node = new Node(info.EntryId);
@@ -299,10 +302,10 @@ internal sealed class VaultFileSystem : FileSystemBase
             id => vault.PrepareSetLengthAsync(id, 0).GetAwaiter().GetResult(),
             id =>
             {
-                var entry = vault.GetInfoById(id);
+                var entry = InfoById(id);
                 vault.SetLengthById(id, 0);
                 vault.SetBasicInfoById(id, replaceAttributes ? attributes : entry.Attributes | attributes, null, null);
-                Durable(); completedInfo = ToInfo(vault.GetInfoById(id)); return STATUS_SUCCESS;
+                Durable(); completedInfo = ToInfo(InfoById(id)); return STATUS_SUCCESS;
             });
         info = completedInfo; return result;
     }
@@ -342,7 +345,7 @@ internal sealed class VaultFileSystem : FileSystemBase
             id => vault.PrepareReadRangeAsync(id, checked((long)offset), checked((int)length)).GetAwaiter().GetResult(),
             id =>
             {
-                var entry = vault.GetInfoById(id);
+                var entry = InfoById(id);
                 if (entry.IsDirectory) return STATUS_FILE_IS_A_DIRECTORY;
                 if (offset >= (ulong)entry.Length) return STATUS_END_OF_FILE;
                 int count = checked((int)Math.Min((ulong)length, (ulong)entry.Length - offset));
@@ -357,14 +360,14 @@ internal sealed class VaultFileSystem : FileSystemBase
         int result = WithHydration(node, desc,
             id =>
             {
-                var entry = vault.GetInfoById(id);
+                var entry = InfoById(id);
                 long start = append ? entry.Length : checked((long)offset);
                 int count = checked((int)(constrained ? Math.Max(0, Math.Min((long)length, entry.Length - start)) : length));
                 vault.PrepareWriteRangeAsync(id, start, count).GetAwaiter().GetResult();
             },
             id =>
             {
-                var entry = vault.GetInfoById(id);
+                var entry = InfoById(id);
                 if (entry.IsDirectory) return STATUS_FILE_IS_A_DIRECTORY;
                 ulong start = append ? (ulong)entry.Length : offset;
                 if (constrained && start >= (ulong)entry.Length) { completedInfo = ToInfo(entry); return STATUS_SUCCESS; }
@@ -372,7 +375,7 @@ internal sealed class VaultFileSystem : FileSystemBase
                 vault.WriteRangeById(id, checked((long)start), new ReadOnlySpan<byte>((void*)buffer, count));
                 var handle = (Handle)desc;
                 if (count != 0 && !handle.EditRecorded) { vault.RecordActivity(id, "edit", entry.Path); handle.EditRecorded = true; }
-                Durable(); completed = (uint)count; completedInfo = ToInfo(vault.GetInfoById(id)); return STATUS_SUCCESS;
+                Durable(); completed = (uint)count; completedInfo = ToInfo(InfoById(id)); return STATUS_SUCCESS;
             });
         transferred = completed; info = completedInfo; return result;
     }
@@ -388,12 +391,12 @@ internal sealed class VaultFileSystem : FileSystemBase
     {
         FsInfo completedInfo = default;
         int result = WithHydration(node, desc,
-            id => { if (!allocation || size < (ulong)vault.GetInfoById(id).Length) vault.PrepareSetLengthAsync(id, checked((long)size)).GetAwaiter().GetResult(); },
+            id => { if (!allocation || size < (ulong)InfoById(id).Length) vault.PrepareSetLengthAsync(id, checked((long)size)).GetAwaiter().GetResult(); },
             id =>
             {
-                var entry = vault.GetInfoById(id);
+                var entry = InfoById(id);
                 if (!allocation || size < (ulong)entry.Length) vault.SetLengthById(id, checked((long)size));
-                Durable(); completedInfo = ToInfo(vault.GetInfoById(id)); return STATUS_SUCCESS;
+                Durable(); completedInfo = ToInfo(InfoById(id)); return STATUS_SUCCESS;
             });
         info = completedInfo; return result;
     }

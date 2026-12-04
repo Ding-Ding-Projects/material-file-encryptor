@@ -197,7 +197,9 @@ public sealed partial class VaultEngine : IDisposable
         for(var parent=VaultPath.Parent(path);parent!="";parent=VaultPath.Parent(parent))if(entries.TryGetValue(parent,out var directory)&&pinned.Contains(directory.Id))return true;
         return false;
     }
-    private VaultEntryInfo Info(string path,Entry entry) => new(path,Name(path),entry.Directory,entry.Length,entry.Created,entry.Modified,IsPinned(path,entry),entry.Version,entry.Id,entry.Attributes,entry.PartSize,AllRecords(entry).Select(r=>r.Part).Distinct().Count());
+    private VaultEntryInfo Info(string path,Entry entry,bool includePartCount=true)
+        => new(path,Name(path),entry.Directory,entry.Length,entry.Created,entry.Modified,IsPinned(path,entry),entry.Version,entry.Id,entry.Attributes,entry.PartSize,
+            includePartCount?AllRecords(entry).Select(r=>r.Part).Distinct().Count():0);
     public VaultEntryInfo? GetInfo(string path)
     {
         lock(gate)
@@ -210,7 +212,15 @@ public sealed partial class VaultEngine : IDisposable
             return Info(StoredPathOf(entry),entry);
         }
     }
-    public VaultEntryInfo GetInfoById(string id) { lock(gate) { Check(); var pair=entries.FirstOrDefault(p=>p.Value.Id==id); return Info(pair.Key ?? "",FindId(id)); } }
+    public VaultEntryInfo GetInfoById(string id) => GetInfoById(id,includePartCount:true);
+    public VaultEntryInfo GetInfoById(string id,bool includePartCount)
+    {
+        lock(gate)
+        {
+            Check();var pair=entries.FirstOrDefault(p=>p.Value.Id==id);
+            return Info(pair.Key??"",FindId(id),includePartCount);
+        }
+    }
     public IReadOnlyList<VaultEntryInfo> Enumerate(string path)
     {
         lock(gate) { Check(); path=VaultPath.Normalize(path); if(path!="" && !Find(path).Directory) throw new IOException("Entry is not a directory."); return entries.Where(p=>VaultPath.Parent(p.Key).Equals(path,StringComparison.OrdinalIgnoreCase)).Select(p=>Info(p.Key,p.Value)).OrderBy(p=>p.Name,StringComparer.OrdinalIgnoreCase).ToArray(); }

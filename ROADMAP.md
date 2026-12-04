@@ -4,6 +4,12 @@
 - [x] Queue the initial real-time mirror and provision missing destinations as private repositories before uploading.
 - [ ] Verify both paths in the installed Windows application with WinFsp and an authorized GitHub backup destination.
 
+## Large Explorer copies, 2026-12-03
+
+- [x] Bound copy preparation to the requested records and skip unused part counts in WinFsp metadata.
+- [x] Reproduce the old allocation growth and verify fixed allocations, durability and hydration.
+- [ ] Measure sustained installed copy throughput with a representative large file and storage destination.
+
 ## Packaged captures and README refresh, 2026-12-02
 
 - [x] Build the packaged application with `build.bat /s` (source `f1900c52`) and capture it on a hidden desktop with an isolated verification profile: 80 captures with provenance (hashes, viewport, theme, language), four withheld because they showed a local path.
