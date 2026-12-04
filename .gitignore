@@ -16,3 +16,6 @@ coverage/
 
 /.claude/
 /.codex/
+
+# Path command tests on non-Windows hosts create Windows-style scratch folders here.
+\\tmp\\mfe-path-*
