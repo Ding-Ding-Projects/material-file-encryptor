@@ -10,29 +10,33 @@ const REASON_COPY = { locked: 'backupUnlockToInclude', 'no-storage': 'backupNoSt
 const STYLE = `
 section{border-top:1px solid var(--md-sys-color-outline-variant);padding-top:16px;margin-top:24px;display:grid;gap:12px;min-width:0}
 h3,p,li{overflow-wrap:anywhere;margin:0}
-.account{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;background:var(--md-sys-color-secondary-container,#e4e6ff);color:var(--md-sys-color-on-secondary-container,#0e1a6e)}
+.account{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 18px;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-secondary-container,#e4e6ff);color:var(--md-sys-color-on-secondary-container,#0e1a6e)}
 .account .dot{width:8px;height:8px;border-radius:4px;background:currentColor;flex:none}
 .drives{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.drive{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 14px;border:1px solid var(--md-sys-color-outline-variant);border-radius:16px;background:var(--md-sys-color-surface-container-low,transparent);animation:rise 360ms cubic-bezier(.05,.7,.1,1) both}
+.drive{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 18px;border:0;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-surface-container,transparent);transition:background-color var(--motion-control-duration,180ms) var(--motion-emphasized),border-radius var(--motion-medium,400ms) var(--motion-spring);animation:rise var(--motion-medium,400ms) var(--motion-emphasized-decelerate) both}
+.drive:hover{border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container-high,transparent)}
+.drive:nth-child(2){animation-delay:30ms}.drive:nth-child(3){animation-delay:60ms}.drive:nth-child(n+4){animation-delay:90ms}
 .drive[data-disabled=true]{opacity:.7}
 .check{display:flex;align-items:center;gap:10px;min-height:48px;min-width:0}
 .check input{width:20px;height:20px;flex:none}
 .name{font-weight:600}
 .repo{grid-column:1 / -1;display:grid;gap:4px}
-.repo input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--md-sys-color-outline,#777);border-radius:8px;background:transparent;color:inherit;font:inherit}
+.repo input{width:100%;min-height:48px;box-sizing:border-box;padding:8px 16px;border:1px solid var(--md-sys-color-outline,#777);border-radius:var(--shape-corner-medium,12px);background:transparent;color:inherit;font:inherit;transition:border-color var(--motion-control-duration,180ms) var(--motion-emphasized),box-shadow var(--motion-control-duration,180ms) var(--motion-emphasized)}
+.repo input:focus{outline:0;border-color:var(--md-sys-color-primary);box-shadow:inset 0 0 0 1px var(--md-sys-color-primary)}
 .times{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--md-sys-color-on-surface-variant,#555)}
-.badge{padding:3px 10px;border-radius:10px;font-size:12px;font-weight:700;background:var(--md-sys-color-surface-variant,#e4e6f0);color:var(--md-sys-color-on-surface-variant,#3a3c4c);white-space:nowrap}
-.badge[data-state=done]{background:var(--md-sys-color-tertiary-container,#cdefe3);color:var(--md-sys-color-on-tertiary-container,#063d31);animation:pop 420ms cubic-bezier(.05,.7,.1,1) both}
+.badge{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:var(--shape-corner-full,999px);font-size:12px;font-weight:600;transition:background-color var(--motion-medium,400ms) var(--motion-emphasized),color var(--motion-medium,400ms) var(--motion-emphasized);background:var(--md-sys-color-surface-variant,#e4e6f0);color:var(--md-sys-color-on-surface-variant,#3a3c4c);white-space:nowrap}
+.badge[data-state=done]{background:var(--md-sys-color-tertiary-container,#cdefe3);color:var(--md-sys-color-on-tertiary-container,#063d31);animation:pop var(--motion-medium,400ms) var(--motion-spring) both}
 .badge[data-state=failed]{background:var(--md-sys-color-error-container,#ffdad6);color:var(--md-sys-color-on-error-container,#410002)}
 .badge[data-state=syncing],.badge[data-state=repository],.badge[data-state=configuring]{background:var(--md-sys-color-primary-container,#e6e8ff);color:var(--md-sys-color-on-primary-container,#26318f)}
 .error{grid-column:1 / -1;color:var(--md-sys-color-error);margin:0}
-.notice{padding:12px 14px;border-radius:16px;background:var(--md-sys-color-tertiary-container,#ffe0b8);color:var(--md-sys-color-on-tertiary-container,#4a2c00)}
+.notice{padding:14px 18px;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-tertiary-container,#ffe0b8);color:var(--md-sys-color-on-tertiary-container,#4a2c00)}
 .asis{color:var(--md-sys-color-on-surface-variant,#555)}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
 md-linear-progress{width:100%}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.1);opacity:1}100%{transform:none}}
-:host-context([data-motion=reduced]) *,:host-context([data-low-stimulation=true]) *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:host-context([data-motion=off]) *,:host-context([data-motion=reduced]) *,:host-context([data-low-stimulation=true]) *{animation:none!important;transition:none!important}
 @media(max-width:420px){.drive{grid-template-columns:minmax(0,1fr)}.badge{justify-self:start}}`;
 
 /** One-click backup of every drive. The host does the work; this panel selects drives, names repositories and shows progress. */

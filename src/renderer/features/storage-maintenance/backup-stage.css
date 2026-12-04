@@ -1,17 +1,19 @@
 /* The big status panel on the Docker Hub backup page. Layout and drawn scenes only; motion reads the shared motion tokens
    and stops with reduced motion, the master motion switch and Low stimulation. */
-.hub-stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:center;min-height:240px;padding:24px 28px;border-radius:36px;overflow:hidden;background:var(--md-sys-color-surface-container-high,var(--v2-surface));color:var(--md-sys-color-on-surface,var(--v2-text));--stage-ink:var(--md-sys-color-primary,var(--v2-accent));--stage-soft:color-mix(in srgb,var(--stage-ink) 26%,transparent);transition:background-color var(--motion-hover-duration,220ms) var(--motion-hover-easing,linear),color var(--motion-hover-duration,220ms) var(--motion-hover-easing,linear)}
+.hub-stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:center;min-height:240px;padding:28px 32px;border-radius:calc(var(--shape-corner-extra-large,28px) + 8px);overflow:hidden;animation:stage-arrive var(--motion-medium,400ms) var(--motion-emphasized-decelerate) both;transition:background-color var(--motion-medium,400ms) var(--motion-emphasized),color var(--motion-medium,400ms) var(--motion-emphasized);background:var(--md-sys-color-surface-container-high,var(--v2-surface));color:var(--md-sys-color-on-surface,var(--v2-text));--stage-ink:var(--md-sys-color-primary,var(--v2-accent));--stage-soft:color-mix(in srgb,var(--stage-ink) 26%,transparent);transition:background-color var(--motion-hover-duration,220ms) var(--motion-hover-easing,linear),color var(--motion-hover-duration,220ms) var(--motion-hover-easing,linear)}
 .hub-stage[data-stage=running],.hub-stage[data-stage=done]{background:var(--md-sys-color-primary-container,var(--v2-accent));color:var(--md-sys-color-on-primary-container,var(--v2-on-accent));--stage-ink:var(--md-sys-color-on-primary-container,var(--v2-on-accent))}
 .hub-stage[data-stage=failed]{background:var(--md-sys-color-error-container,var(--v2-line2));color:var(--md-sys-color-on-error-container,var(--v2-bad));--stage-ink:var(--md-sys-color-on-error-container,var(--v2-bad))}
 .hub-stage .stage-say{display:grid;gap:12px;min-width:0;align-content:center}
-.hub-stage .stage-title{margin:0;font-size:clamp(22px,3.2vw,32px);line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+.hub-stage .stage-title{margin:0;font-size:clamp(24px,3.4vw,36px);line-height:1.12;font-weight:600;letter-spacing:-.01em;font-variation-settings:'wdth' 110;overflow-wrap:anywhere}
 .hub-stage .stage-text,.hub-stage .stage-num{margin:0;overflow-wrap:anywhere}
 .hub-stage .stage-num{font-variant-numeric:tabular-nums;opacity:.9}
 .hub-stage .stage-actions{display:flex;flex-wrap:wrap;gap:8px}
 .hub-stage .stage-actions:empty{display:none}
 .hub-stage .hub-btn.filled{background:var(--stage-ink);color:var(--md-sys-color-surface,#fff)}
-.hub-stage .hub-btn.outlined{border-color:currentColor;color:inherit}
-.hub-stage .stage-bar{position:relative;display:block;height:14px;border-radius:7px;background:var(--stage-soft);overflow:hidden}
+.hub-stage .hub-btn.outlined{box-shadow:inset 0 0 0 1px currentColor;color:inherit}
+.hub-stage .stage-num:empty{display:none}
+.hub-stage .stage-num{display:inline-flex;justify-self:start;align-items:center;min-height:32px;padding:0 14px;border-radius:var(--shape-corner-full,999px);background:var(--stage-soft);font-weight:500}
+.hub-stage .stage-bar{position:relative;display:block;height:14px;border-radius:var(--shape-corner-full,999px);background:var(--stage-soft);overflow:hidden}
 .hub-stage .stage-fill{position:absolute;inset-block:0;inset-inline-start:0;display:block;width:0;overflow:hidden;transition:width var(--motion-chart-duration,1200ms) var(--motion-chart-easing,linear)}
 .hub-stage .stage-wave{position:absolute;inset-block-start:0;inset-inline-start:0;width:1000px;height:14px;fill:none;stroke:var(--stage-ink);stroke-width:4;stroke-linecap:round;animation:stage-wave var(--motion-progress-duration,1400ms) var(--motion-progress-easing,linear) infinite}
 .hub-stage .stage-bar[data-indeterminate=true] .stage-fill{width:100%}
@@ -35,6 +37,7 @@
 .hub-stage[data-stage=failed] .stage-say{animation:motion-shake var(--motion-dialog-duration,360ms) var(--motion-dialog-easing,linear) both}
 .hub-stage[data-stage=running] .stage-say,.hub-stage[data-stage=done] .stage-say,.hub-stage[data-stage=empty] .stage-say{animation:motion-card-in var(--motion-card-duration,420ms) var(--motion-card-easing,linear) both}
 .hub-stage .stage-art{animation:motion-card-in var(--motion-card-duration,420ms) var(--motion-card-easing,linear) calc(var(--motion-card-stagger,50ms) * 2) both}
+@keyframes stage-arrive{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes stage-wave{to{transform:translateX(-50px)}}
 @keyframes stage-travel{0%{offset-distance:0%;opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}100%{offset-distance:100%;opacity:0;transform:scale(.3)}}
 @keyframes stage-float{to{transform:translateY(-10px)}}

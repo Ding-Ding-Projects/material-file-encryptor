@@ -1,7 +1,37 @@
-:root{font-family:"Segoe UI",sans-serif;color-scheme:light dark;--md-sys-color-primary:#286b51;--md-sys-color-on-primary:#fff;--md-sys-color-surface:#f5faf5;--md-sys-color-on-surface:#172019;--md-sys-color-outline:#6e7a70;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface)}
-:root[data-theme=dark]{--md-sys-color-primary:#92d5b2;--md-sys-color-on-primary:#003823;--md-sys-color-surface:#101812;--md-sys-color-on-surface:#dfe9df;--md-sys-color-outline:#88958b;color-scheme:dark}
-:root[data-theme=light]{color-scheme:light}body{margin:0}main{padding:24px;max-inline-size:54rem;margin:auto;overflow-wrap:anywhere}h1{font-size:1.5rem;line-height:1.35;margin-block:0 16px}p{line-height:1.5}form{display:grid;gap:8px}md-outlined-text-field{inline-size:100%;min-inline-size:0}.actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;margin-block-start:16px}#origin{font-family:monospace;font-size:.875rem}#clear{justify-self:start}:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:3px}
+/* Local profile verification window, Material 3 Expressive. It loads no shared stylesheet, so its tokens live here. */
+:root{font-family:"Segoe UI Variable Text","Segoe UI",sans-serif;color-scheme:light dark;--md-sys-color-primary:#286b51;--md-sys-color-on-primary:#fff;--md-sys-color-primary-container:#b0f1d1;--md-sys-color-on-primary-container:#002116;--md-sys-color-secondary:#4d6357;--md-sys-color-error:#ba1a1a;--md-sys-color-error-container:#ffdad6;--md-sys-color-on-error-container:#410002;--md-sys-color-surface:#f5faf5;--md-sys-color-surface-container-low:#eff5ef;--md-sys-color-surface-container:#e9efe9;--md-sys-color-surface-container-high:#e3eae4;--md-sys-color-on-surface:#172019;--md-sys-color-on-surface-variant:#404943;--md-sys-color-outline:#6e7a70;--shape-corner-medium:12px;--shape-corner-large:16px;--shape-corner-extra-large:28px;--shape-corner-full:999px;--motion-emphasized-decelerate:var(--md-sys-motion-easing-emphasized-decelerate);--motion-medium:400ms;--motion-control-duration:180ms;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface)}
+:root[data-theme=dark]{--md-sys-color-primary:#92d5b2;--md-sys-color-on-primary:#003823;--md-sys-color-primary-container:#0b5139;--md-sys-color-on-primary-container:#aef2cd;--md-sys-color-secondary:#b4ccbd;--md-sys-color-error:#ffb4ab;--md-sys-color-error-container:#93000a;--md-sys-color-on-error-container:#ffdad6;--md-sys-color-surface:#101812;--md-sys-color-surface-container-low:#18201a;--md-sys-color-surface-container:#1c241e;--md-sys-color-surface-container-high:#262f28;--md-sys-color-on-surface:#dfe9df;--md-sys-color-on-surface-variant:#bfc9c1;--md-sys-color-outline:#88958b;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
 :root{--md-sys-motion-easing-emphasized-decelerate:cubic-bezier(.05,.7,.1,1);--md-sys-motion-duration-short4:200ms}
+body{margin:0}
+main{display:grid;gap:16px;box-sizing:border-box;max-inline-size:54rem;margin:16px auto;padding:24px;border-radius:var(--shape-corner-extra-large);background:var(--md-sys-color-surface-container-low);overflow-wrap:anywhere;animation:profile-rise var(--motion-medium) var(--motion-emphasized-decelerate) both}
+.head{display:flex;align-items:flex-start;gap:16px}
+.head-copy{display:grid;gap:6px;min-inline-size:0}
+.tile{flex:none;display:grid;place-items:center;inline-size:56px;block-size:56px;border-radius:var(--shape-corner-large);background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);animation:profile-pop var(--motion-medium) var(--motion-emphasized-decelerate) both;transition:border-radius var(--motion-medium) var(--motion-emphasized-decelerate)}
+.head:hover .tile{border-radius:var(--shape-corner-full)}
+.tile svg{inline-size:28px;block-size:28px;fill:currentColor;stroke:none}
+h1{margin:0;font-size:28px;line-height:36px;font-weight:500;letter-spacing:0}
+p{margin:0;font-size:14px;line-height:20px}
+#scope{font-size:16px;line-height:24px;color:var(--md-sys-color-on-surface-variant)}
+#origin{justify-self:start;padding:6px 14px;border-radius:var(--shape-corner-full);background:var(--md-sys-color-surface-container-high);font-family:ui-monospace,"Cascadia Mono",monospace;font-size:.875rem}
+#origin:empty{display:none}
+#disclosure{padding:14px 18px;border-radius:var(--shape-corner-large);background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant)}
+form{display:grid;gap:10px}
+#password-label{font-size:14px;font-weight:500}
+md-outlined-text-field{inline-size:100%;min-inline-size:0;--md-outlined-text-field-container-shape:var(--shape-corner-medium)}
+#clear{justify-self:start}
+#status:not(:empty){padding:12px 16px;border-radius:var(--shape-corner-large);background:var(--md-sys-color-surface-container-high)}
+.actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-block-start:8px}
+:is(md-filled-button,md-outlined-button,md-text-button){min-block-size:40px;--md-filled-button-container-shape:var(--shape-corner-full);--md-outlined-button-container-shape:var(--shape-corner-full);--md-text-button-container-shape:var(--shape-corner-full);transition:transform var(--motion-control-duration) var(--motion-emphasized-decelerate)}
+:is(md-filled-button,md-outlined-button){transition:transform var(--motion-control-duration) var(--motion-emphasized-decelerate)}
+:is(md-filled-button,md-outlined-button):hover{--md-filled-button-container-shape:var(--shape-corner-medium);--md-outlined-button-container-shape:var(--shape-corner-medium)}
+:is(md-filled-button,md-outlined-button,md-text-button):active{transform:scale(.96)}
+:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:3px}
 @keyframes profile-status-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes profile-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes profile-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 [role=status]:not([hidden]){animation:profile-status-in var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized-decelerate) both}
+@media(max-width:480px){main{margin:0;border-radius:0;padding:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) *{animation:none!important;transition:none!important}
+@media(forced-colors:active){main,.tile,#disclosure,#origin{border:1px solid CanvasText}}

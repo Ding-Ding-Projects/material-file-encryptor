@@ -10,7 +10,7 @@ const entry = () => ({ draft: registryDraft(), edited: false, status: null, snap
 // As the Advanced backup board draws it: sign-in and destination as two cards side by side, one column when narrow.
 const REGISTRY_CARDS = `.tab-group[data-tab=signin]:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
 .registry-signin,.registry-destination{background:var(--md-sys-color-surface-container-high)}
-.registry-destination{display:grid;gap:10px;padding:16px 18px;border-radius:28px}
+.registry-destination{display:grid;gap:12px;padding:20px 22px;border-radius:var(--shape-corner-extra-large,28px)}
 .registry-destination>h3{margin:0}
 .registry-destination>p{margin:0;color:var(--md-sys-color-on-surface-variant)}`;
 const transfer = kind => ['syncing', 'restoring'].includes(kind);

@@ -1,25 +1,59 @@
-.access-workspace{font-family:var(--local-ux-font,system-ui);color:var(--md-sys-color-on-surface);background:var(--md-sys-color-surface);padding:clamp(12px,2vw,24px);overflow-wrap:anywhere;min-width:0}
-.access-workspace h2{font-size:var(--md-sys-typescale-headline-small-size,24px);font-weight:500;margin:0 0 8px}
-.access-tabs{width:100%;margin-block:16px;--md-primary-tab-container-color:var(--md-sys-color-surface)}
-.access-workspace fieldset{border:1px solid var(--md-sys-color-outline-variant);border-radius:20px;padding:20px;margin:16px 0;min-width:0;display:flex;flex-wrap:wrap;gap:12px;align-items:start;background:var(--md-sys-color-surface-container-low)}
-.access-workspace fieldset>legend{float:left;flex-basis:100%;width:100%;padding:0;margin:0 0 4px;font-size:22px;line-height:28px;font-weight:500;color:var(--md-sys-color-on-surface)}
+/* Local access (authenticator, element locks, unlock ladder, support tickets), Material 3 Expressive: tonal section
+   cards with extra-large corners, pill controls, rounded record rows and spring shape changes. Every animation and
+   transition stops under reduced motion, motion off and Low stimulation. */
+.access-workspace{font-family:var(--local-ux-font,system-ui);color:var(--md-sys-color-on-surface);background:var(--md-sys-color-surface);padding:clamp(12px,2vw,24px);overflow-wrap:anywhere;min-width:0;animation:access-fade var(--motion-medium,400ms) var(--motion-emphasized) both}
+.access-workspace h2{font-size:var(--md-sys-typescale-headline-medium-size,28px);line-height:36px;font-weight:500;letter-spacing:0;margin:0 0 8px;font-variation-settings:'wdth' 110}
+.access-tabs{width:100%;margin-block:16px;--md-primary-tab-container-color:transparent;--md-primary-tab-active-indicator-shape:var(--shape-corner-full,999px) var(--shape-corner-full,999px) 0 0;--md-primary-tab-active-indicator-height:4px}
+.access-workspace fieldset{border:0;border-radius:var(--shape-corner-extra-large,28px);padding:22px 24px 24px;margin:16px 0;min-width:0;display:flex;flex-wrap:wrap;gap:12px;align-items:start;background:var(--md-sys-color-surface-container-low);animation:access-rise var(--motion-medium,400ms) var(--motion-emphasized-decelerate) both}
+.access-workspace fieldset fieldset{border-radius:var(--shape-corner-large,16px);padding:16px 18px;margin:8px 0;background:var(--md-sys-color-surface-container)}
+.access-workspace fieldset:nth-of-type(2){animation-delay:50ms}.access-workspace fieldset:nth-of-type(3){animation-delay:100ms}.access-workspace fieldset:nth-of-type(n+4){animation-delay:150ms}
+.access-workspace fieldset>legend{float:left;flex-basis:100%;width:100%;padding:0;margin:0 0 4px;font-size:22px;line-height:28px;font-weight:500;color:var(--md-sys-color-on-surface);font-variation-settings:'wdth' 110}
+.access-workspace fieldset>p{color:var(--md-sys-color-on-surface-variant);font-size:14px;line-height:20px;margin:0}
 .access-workspace fieldset>p,.access-workspace fieldset>fieldset,.access-record-list,.access-search{flex-basis:100%;min-width:0;width:100%}
 .access-field{display:flex;gap:8px;align-items:center;flex:1 1 280px;min-width:0;max-width:100%}
-.access-field>md-outlined-text-field{flex:1;min-width:0;width:100%}
+.access-field>md-outlined-text-field{flex:1;min-width:0;width:100%;--md-outlined-text-field-container-shape:var(--shape-corner-medium,12px)}
 .access-field>md-text-button{flex:0 1 auto;min-width:44px;max-width:40%;white-space:normal}
-.access-workspace :is(md-filled-button,md-outlined-button,md-text-button,md-icon-button){min-height:44px;max-width:100%;white-space:normal;--md-text-button-label-text-font:var(--local-ux-font,system-ui)}
-.access-workspace :is(md-outlined-select,mfe-file-picker){max-width:100%;min-width:0;flex:1 1 240px}
+.access-workspace :is(md-filled-button,md-outlined-button,md-text-button,md-icon-button,md-filled-tonal-button){min-height:44px;max-width:100%;white-space:normal;--md-text-button-label-text-font:var(--local-ux-font,system-ui);--md-filled-button-container-shape:var(--shape-corner-full,999px);--md-outlined-button-container-shape:var(--shape-corner-full,999px);--md-text-button-container-shape:var(--shape-corner-full,999px);--md-filled-tonal-button-container-shape:var(--shape-corner-full,999px);transition:transform var(--motion-control-duration,180ms) var(--motion-emphasized)}
+.access-workspace :is(md-filled-button,md-outlined-button,md-filled-tonal-button){transition:transform var(--motion-control-duration,180ms) var(--motion-emphasized)}
+.access-workspace :is(md-filled-button,md-outlined-button,md-filled-tonal-button):hover{--md-filled-button-container-shape:var(--shape-corner-medium,12px);--md-outlined-button-container-shape:var(--shape-corner-medium,12px);--md-filled-tonal-button-container-shape:var(--shape-corner-medium,12px)}
+.access-workspace :is(md-filled-button,md-outlined-button,md-text-button,md-icon-button,md-filled-tonal-button):active{transform:scale(.96)}
+.access-workspace :is(md-outlined-select,mfe-file-picker){max-width:100%;min-width:0;flex:1 1 240px;--md-outlined-select-text-field-container-shape:var(--shape-corner-medium,12px)}
 .access-workspace label{display:flex;gap:12px;align-items:center;min-width:0;max-width:100%}
 .access-workspace label>md-checkbox{flex-shrink:0}
-.access-record{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px;border-block-end:1px solid var(--md-sys-color-outline-variant);min-width:0}
-.access-record>strong{flex:1 1 180px;min-width:0}
-.access-workspace output{font-family:var(--local-ux-font,system-ui);font-variant-numeric:tabular-nums;font-size:28px;letter-spacing:.08em;user-select:all}
+
+/* Records: rounded tonal rows, a little gap between them, corners that grow on hover. */
+.access-record-list{display:grid;gap:4px}
+.access-record{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 18px;border:0;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-surface-container);min-width:0;animation:access-row-in var(--motion-medium,400ms) var(--motion-emphasized-decelerate) both;transition:border-radius var(--motion-medium,400ms) var(--motion-spring),background-color var(--motion-control-duration,180ms) var(--motion-emphasized)}
+.access-record:hover{border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container-high)}
+.access-record:nth-child(2){animation-delay:30ms}.access-record:nth-child(3){animation-delay:60ms}.access-record:nth-child(n+4){animation-delay:90ms}
+.access-record>strong{flex:1 1 180px;min-width:0;font-weight:500}
+
+/* The authenticator code: a large tonal tile. */
+.access-workspace output{display:inline-flex;align-items:center;min-height:64px;padding:0 24px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);font-family:var(--local-ux-font,system-ui);font-variant-numeric:tabular-nums;font-size:32px;font-weight:500;letter-spacing:.08em;user-select:all;animation:access-pop var(--motion-medium,400ms) var(--motion-spring) both}
+.access-workspace output:empty{display:none}
+
+/* The unlock ladder keypad: round keys that square up when pressed. */
 .access-workspace [role=group]{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:8px;max-width:280px;flex-basis:100%}
-.access-workspace .access-floating-panel{background:var(--md-sys-color-surface-container-high);border:1px solid var(--md-sys-color-outline);border-radius:24px;box-shadow:0 8px 28px #0003;box-sizing:border-box;padding:20px;display:flex;flex-wrap:wrap;gap:12px}
+.access-workspace [role=group]>*{min-height:56px;--md-filled-tonal-button-container-shape:var(--shape-corner-full,999px);--md-outlined-button-container-shape:var(--shape-corner-full,999px);--md-filled-button-container-shape:var(--shape-corner-full,999px)}
+
+/* Floating panels (lock wizard, ticket composer): a raised tonal sheet that springs in. They sit in the top layer. */
+.access-workspace .access-floating-panel{background:var(--md-sys-color-surface-container-high);border:0;border-radius:var(--shape-corner-extra-large,28px);box-shadow:0 4px 8px 3px color-mix(in srgb,var(--md-sys-color-shadow,black) 15%,transparent),0 1px 3px color-mix(in srgb,var(--md-sys-color-shadow,black) 30%,transparent);box-sizing:border-box;padding:20px;display:flex;flex-wrap:wrap;gap:12px;animation:access-sheet-in var(--motion-medium,400ms) var(--motion-emphasized-decelerate) both}
 .access-search{order:-1}.access-search>mfe-search{display:block;width:100%;min-width:0}.access-search>p{font-size:12px;color:var(--md-sys-color-on-surface-variant);margin:8px 0}
-.access-registration{order:3}.access-workspace video{max-width:100%;height:auto}.access-workspace svg{max-width:280px;width:100%;height:auto}.access-workspace [hidden]{display:none!important}
-@media(max-width:640px){.access-workspace{padding:12px}.access-workspace fieldset{padding:12px}.access-field{flex-basis:100%;flex-wrap:wrap}.access-field>md-text-button{max-width:100%}.access-record{padding:12px;gap:8px}.access-tabs{overflow:auto}}
-@media(prefers-reduced-motion:reduce){.access-workspace *{scroll-behavior:auto}}
+.access-history-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.access-registration{order:3}.access-workspace video{max-width:100%;height:auto;border-radius:var(--shape-corner-large,16px)}
+.access-workspace svg{max-width:280px;width:100%;height:auto}
+.access-workspace svg.icon,.access-workspace svg.glyph{max-width:none;width:20px;height:20px;fill:currentColor;stroke:none}
+.access-workspace [hidden]{display:none!important}
+@media(max-width:640px){.access-workspace{padding:12px}.access-workspace fieldset{padding:16px;border-radius:var(--shape-corner-large,16px)}.access-field{flex-basis:100%;flex-wrap:wrap}.access-field>md-text-button{max-width:100%}.access-record{padding:12px 14px;gap:8px}.access-tabs{overflow:auto}}
 /* Floating panels scroll inside their own bounds; the action row stays pinned to the bottom edge of the scrollport. */
 .access-workspace .access-floating-panel{overscroll-behavior:contain;scrollbar-gutter:stable}
-.access-workspace .access-panel-actions{position:sticky;inset-block-end:-20px;z-index:1;flex:1 0 100%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;margin-block-end:-20px;padding-block:12px 20px;background:var(--md-sys-color-surface-container-high);border-top:1px solid var(--md-sys-color-outline-variant)}
+.access-workspace .access-panel-actions{position:sticky;inset-block-end:-20px;z-index:1;flex:1 0 100%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-block-end:-20px;padding-block:12px 20px;background:var(--md-sys-color-surface-container-high);border-top:0;box-shadow:0 -1px 0 var(--md-sys-color-outline-variant)}
+
+@keyframes access-fade{from{opacity:0}to{opacity:1}}
+@keyframes access-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes access-row-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes access-pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes access-sheet-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.access-workspace,.access-workspace *{scroll-behavior:auto;animation:none!important;transition:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.access-workspace,.access-workspace *){animation:none!important;transition:none!important}
+@media(forced-colors:active){.access-workspace fieldset,.access-record,.access-workspace .access-floating-panel,.access-workspace output{border:1px solid CanvasText}}

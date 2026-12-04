@@ -26,7 +26,7 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
   const doc = host.ownerDocument;
   const L = (key, values = {}) => Object.entries(values).reduce((value, [name, item]) => value.replaceAll(`{${name}}`, String(item)), localized(text(key, AUTO_BACKUP_COPY[key] ?? key), getLanguage()));
   const el = (tag, props = {}, children = []) => { const node = doc.createElement(tag); for (const [key, value] of Object.entries(props)) { if (key === 'text') node.textContent = value; else if (key === 'class') node.className = value; else if (key === 'checked' || key === 'selected' || key === 'disabled' || key === 'value') node[key] = value; else node.setAttribute(key, value); } node.append(...children); return node; };
-  const glyph = name => el('span', {'data-icon': name, class: 'hub-icon'}, [icon(name)]);
+  const glyph = name => el('span', {'data-icon': name, class: 'hub-icon'}, [icon(name, {filled: true})]);
   const button = (props, name, label, tag = 'button') => el(tag, {type: 'button', ...props}, [glyph(name), el('span', {class: 'label', text: label})]);
   const help = (node, key) => { const value = L(key); node.setAttribute('data-help-text', value); node.setAttribute('aria-description', value); return node; };
   const root = el('div', {class: 'hub-overview'});
@@ -240,7 +240,7 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
     const pruneNote = status?.drives?.some(drive => drive.lastPrune?.failed > 0) ? L('Some old snapshots could not be removed; they are tried again after the next backup.') : '';
     children.push(el('p', {class: 'hub-overview-note', role: 'status', text: [message, pruneNote].filter(Boolean).join(' ')}));
     root.replaceChildren(...children);
-    for (const node of root.querySelectorAll?.('[data-icon]') ?? []) if (!node.firstChild) node.replaceChildren(icon(node.dataset.icon));
+    for (const node of root.querySelectorAll?.('[data-icon]') ?? []) if (!node.firstChild) node.replaceChildren(icon(node.dataset.icon, {filled: true}));
   }
   async function load() {
     const request = ++generation;

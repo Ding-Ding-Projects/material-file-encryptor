@@ -68,7 +68,7 @@ export function createBackupStage(doc) {
   const T = (key, values = {}) => Object.entries(values).reduce((value, [name, item]) => value.replaceAll(`{${name}}`, String(item)), localized({ en: STAGE_COPY[key][0], yue: STAGE_COPY[key][1] }, context.language));
   const button = (variant, name, label, action) => {
     const item = node('button', `hub-btn ${variant}`); item.type = 'button';
-    const glyph = node('span', 'hub-icon'); glyph.dataset.icon = name; glyph.append(icon(name));
+    const glyph = node('span', 'hub-icon'); glyph.dataset.icon = name; glyph.append(icon(name, {filled: true}));
     item.append(glyph, node('span', 'label', label));
     item.addEventListener('click', () => { try { action(); } catch { /* an action failing never breaks the panel */ } });
     return item;

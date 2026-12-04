@@ -1,5 +1,21 @@
 import {localized, text} from '../../../shared/surface/registry.js';
 import {DATA_FOLDERS_COPY as C, CODE_KEYS} from './copy.js';
+import {adoptPageSheet} from '../status/page-sheet.js';
+
+// Material 3 Expressive refinements for the folder rows: paths read as tonal chips, a chosen folder opens a tonal card
+// that rises in, and every moving part stops under reduced motion, motion off and Low stimulation.
+const FOLDERS_SHEET = `
+[id^=settings-folders-][id$=-current],.folder-draft-card code.setting-value{display:inline-block;max-inline-size:100%;padding:4px 12px;border-radius:var(--shape-corner-medium,12px);background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);font-size:13px;line-height:20px;overflow-wrap:anywhere;user-select:text}
+.folder-draft-card{display:grid;gap:12px;padding:18px 20px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);animation:folders-rise var(--motion-medium,400ms) var(--motion-emphasized-decelerate) both}
+.folder-draft-card .setting-inline{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.folder-draft-card md-outlined-select{inline-size:100%;--md-outlined-select-text-field-container-shape:var(--shape-corner-medium,12px)}
+.folder-draft-card .folder-move-art{max-block-size:80px;color:var(--md-sys-color-on-secondary-container)}
+[id^=settings-folders-][id$=-message]:not(:empty){padding:10px 14px;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-surface-container-high);animation:folders-fade var(--motion-medium,400ms) var(--motion-emphasized) both}
+@keyframes folders-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes folders-fade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.folder-draft-card,[id^=settings-folders-][id$=-message]{animation:none!important;transition:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.folder-draft-card,[id^=settings-folders-][id$=-message]){animation:none!important;transition:none!important}
+@media(forced-colors:active){.folder-draft-card{border:1px solid CanvasText}}`;
 
 /**
  * Folder rows for the Settings page: the profile folder and the save folder. Every control is a real Material
@@ -111,9 +127,10 @@ export function mountDataFolders(section, {service = {}, getLanguage = () => 'en
     ]);
     const parts = [el('div', {class: 'setting-inline'}, [el('span', {text: `${L('Current folder')}: `}), current]), standard, actions];
     if (draft[which]) {
-      parts.push(moveArt(), el('div', {class: 'setting-inline'}, [el('span', {text: `${L('The new folder')}: `}), el('code', {class: 'setting-value', text: draft[which].path})]));
-      if (which === 'save' ? info?.custom : true) parts.push(modeSelect(which));
-      parts.push(el('div', {class: 'setting-inline'}, [button('md-filled-button', L('Apply'), `settings-folders-${which}-apply`, () => void apply(which)), button('md-text-button', L('Cancel'), `settings-folders-${which}-cancel`, () => { draft[which] = null; render(); })]));
+      const card = [moveArt(), el('div', {class: 'setting-inline'}, [el('span', {text: `${L('The new folder')}: `}), el('code', {class: 'setting-value', text: draft[which].path})])];
+      if (which === 'save' ? info?.custom : true) card.push(modeSelect(which));
+      card.push(el('div', {class: 'setting-inline'}, [button('md-filled-button', L('Apply'), `settings-folders-${which}-apply`, () => void apply(which)), button('md-text-button', L('Cancel'), `settings-folders-${which}-cancel`, () => { draft[which] = null; render(); })]));
+      parts.push(el('div', {class: 'folder-draft-card', role: 'group', 'aria-label': L('The new folder')}, card));
     }
     if (which === 'profile' && (info?.pending || info?.moving)) parts.push(moveCard(info));
     parts.push(live(which));
@@ -154,6 +171,7 @@ export function mountDataFolders(section, {service = {}, getLanguage = () => 'en
     section.replaceChildren(...rows);
   }
 
+  adoptPageSheet(section, 'data-folders', FOLDERS_SHEET);
   render();
   void refresh();
   return {setLanguage: render, refresh, destroy() { section.replaceChildren(); }};
