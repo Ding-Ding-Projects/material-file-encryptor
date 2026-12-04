@@ -285,3 +285,16 @@ test('the PowerShell wrapper and the credential vault keep secrets in protected 
   assert.equal(await vault.read(id), null);
   await assert.rejects(createCredentialVault({directory: dir, safeStorage: {isEncryptionAvailable: () => false}}).save(id, 'x'), /protected storage is unavailable/);
 });
+
+test('the desktop routes the virtual machine feature and the window mounts its page', async () => {
+  const {validateFeatureRequest} = await import('../src/main/validation.js');
+  const {VM_ACTIONS} = await import('../src/features/vm-manager/service.js');
+  for (const action of VM_ACTIONS) assert.equal(validateFeatureRequest('vm-manager', action, {}).action, action);
+  assert.throws(() => validateFeatureRequest('vm-manager', 'guests', {}, {browser: true}));
+  const read = file => fs.readFile(new URL('../' + file, import.meta.url), 'utf8');
+  const [services, app, page, registry] = await Promise.all([read('src/main/feature-services.js'), read('src/renderer/app.js'), read('src/renderer/features/vm-manager/index.js'), read('src/shared/destructive-actions.js')]);
+  assert.match(services, /feature==='vm-manager'.*vmService\(\)\.dispatch/);
+  assert.match(app, /mountFeature\('vm-manager','Virtual machines'/);
+  for (const action of ['catalog', 'capabilities', 'guests', 'jobs', 'plan', 'create', 'cancel', 'inspect', 'start', 'stop', 'snapshot', 'restore', 'reconfigure', 'remove', 'openInManager', 'revealCredential']) assert.match(page, new RegExp("'" + action + "'"));
+  for (const id of ['desktop.vm-restore', 'desktop.vm-remove']) { assert.match(page, new RegExp(id.replace('.', '\\.'))); assert.match(registry, new RegExp(id.replace('.', '\\.'))); }
+});
