@@ -271,9 +271,9 @@ mfe-main-workspace[data-docked]>.dock-root{padding:0}
 /* ---------- dialogs opened from the shell: the create-drive wizard and the plain dialogs ---------- */
 dialog{border-radius:28px;background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface)}
 dialog .dialog-actions{border-top:0;background:var(--md-sys-color-surface-container-high)}
-dialog[open]{animation:lang-gui-dialog-in var(--motion-dialog-duration,360ms) var(--motion-dialog-easing) both}
+dialog[open]{animation:expressive-dialog-in var(--motion-dialog-duration,360ms) var(--motion-dialog-easing) both}
 dialog::backdrop{background:color-mix(in srgb,var(--md-sys-color-scrim,#000) 40%,transparent);backdrop-filter:none}
-@keyframes lang-gui-dialog-in{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes expressive-dialog-in{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
 
 /* ---------- board pages that the shell frames: History, Recycle Bin, Settings and Help ---------- */
 :is(#view-history,#view-recycle) .history-options,:is(#view-history,#view-recycle) mfe-data-table{border-radius:var(--lg-radius);background:var(--lg-card)}
@@ -284,15 +284,15 @@ dialog::backdrop{background:color-mix(in srgb,var(--md-sys-color-scrim,#000) 40%
 .help-content .card{border-radius:var(--lg-radius);background:var(--lg-card)}
 
 /* ---------- arrivals and state changes, on the shared tokens ---------- */
-@keyframes lang-gui-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes lang-gui-fade{from{opacity:0}to{opacity:1}}
+@keyframes expressive-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes expressive-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:no-preference){
  :root:not([data-motion=off]):not([data-motion=reduced]):not([data-low-stimulation=true]){
-  & mfe-titlebar.titlebar{animation:lang-gui-fade 400ms var(--motion-emphasized) both}
-  & body>.app-shell>.sidebar{animation:lang-gui-rise 450ms var(--motion-emphasized-decelerate) both}
-  & .app-shell mfe-main-workspace:not([data-docked]),& #workspace-dock .dv-groupview{animation:lang-gui-rise 500ms var(--motion-emphasized-decelerate) 60ms both}
-  & #drive-content .drive-center>.transfers-strip{animation:lang-gui-rise 500ms var(--motion-emphasized-decelerate) 160ms both}
-  & .status-bar{animation:lang-gui-fade 400ms var(--motion-emphasized) 200ms both}
+  & mfe-titlebar.titlebar{animation:expressive-fade 400ms var(--motion-emphasized) both}
+  & body>.app-shell>.sidebar{animation:expressive-rise 450ms var(--motion-emphasized-decelerate) both}
+  & .app-shell mfe-main-workspace:not([data-docked]),& #workspace-dock .dv-groupview{animation:expressive-rise 500ms var(--motion-emphasized-decelerate) 60ms both}
+  & #drive-content .drive-center>.transfers-strip{animation:expressive-rise 500ms var(--motion-emphasized-decelerate) 160ms both}
+  & .status-bar{animation:expressive-fade 400ms var(--motion-emphasized) 200ms both}
   & #file-list>tr:hover .file-name .icon{transform:scale(1.08)}
  }
 }

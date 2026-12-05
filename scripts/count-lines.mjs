@@ -119,7 +119,7 @@ export function countRepository(root = defaultRoot, rev = 'HEAD') {
     if (kind.excluded) { excluded[kind.excluded] = (excluded[kind.excluded] || 0) + 1; continue; }
     let lines = null;
     try {
-      const blob = execFileSync('git', ['cat-file', 'blob', `${commit}:${path}`], { cwd: root, maxBuffer: 1 << 30 });
+      const blob = execFileSync('git', ['show', '--no-textconv', `${commit}:${path}`], { cwd: root, maxBuffer: 1 << 30 });
       if (!blob.includes(0)) lines = parseBlame(git(root, ['blame', '--porcelain', commit, '--', path]));
     } catch { lines = null; }
     files.push({ path, bucket: kind.bucket, lines });

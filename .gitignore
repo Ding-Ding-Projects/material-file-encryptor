@@ -19,3 +19,6 @@ coverage/
 
 # Path command tests on non-Windows hosts create Windows-style scratch folders here.
 \\tmp\\mfe-path-*
+
+# Local board parity captures and reports
+design/*/parity/
