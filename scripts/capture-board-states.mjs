@@ -109,16 +109,22 @@ const packagedRows = {
     await page.waitForFunction(() => document.getElementById('snackbar')?.hidden !== false, null, {timeout: 8000});
   },
   main: async page => {
-    // Settle everything the unlock leaves on screen before the drive view is captured: the automatic unlock
-    // consent (declined), the clean-up reminder (snoozed on the test profile) and the unlock snackbar.
+    // The unlock leaves several things on screen at unpredictable times: the automatic unlock consent (declined
+    // here), the clean-up reminder (snoozed on the test profile), the "is open" card and the unlock snackbar.
+    // Settle them in one bounded loop until the drive's files are listed.
     const consent = page.locator(':is(dialog,md-dialog,mfe-dialog)[open]').filter({hasText: 'Automatically unlock this drive?'});
-    try { await consent.first().waitFor({state: 'visible', timeout: 20000}); await consent.first().getByText('Cancel', {exact: true}).first().click(); await consent.first().waitFor({state: 'hidden', timeout: 10000}); } catch {}
+    const open = page.getByRole('button', {name: /Open drive/});
     const snooze = page.getByText('Remind me in 3 hours', {exact: true});
-    if (await visible(snooze)) await snooze.first().click();
+    const deadline = Date.now() + 180000;
+    while (Date.now() < deadline) {
+      if (await visible(consent)) { await consent.first().getByText('Cancel', {exact: true}).first().click().catch(() => {}); await page.waitForTimeout(500); continue; }
+      if (await visible(snooze)) await snooze.first().click().catch(() => {});
+      if (await page.evaluate(() => document.body.innerText.includes('Holiday 2026.mp4'))) break;
+      if (await visible(open)) await open.first().click().catch(() => {});
+      await page.waitForTimeout(1000);
+    }
+    if (!(await page.evaluate(() => document.body.innerText.includes('Holiday 2026.mp4')))) throw new Error('The drive files did not appear within three minutes.');
     await page.waitForFunction(() => document.getElementById('snackbar')?.hidden !== false, null, {timeout: 15000}).catch(() => {});
-    const open = page.getByRole('button', {name: /Open drive/}).first();
-    if (await visible(open)) await open.click();
-    await page.waitForFunction(() => document.body.innerText.includes('Holiday 2026.mp4'), null, {timeout: 60000});
     await selectFirstFile(page);
   }
 };
