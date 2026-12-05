@@ -24,9 +24,9 @@ test('the Availability cell stays on one line, so rows keep the design height', 
 });
 
 test('the Availability label is short, has an icon, and explains itself in a tooltip and help text', () => {
-  assert.match(app, /label\.textContent = t\(file\.offline \? 'On this PC' : 'Online only'\)/);
+  assert.match(app, /label\.textContent = t\(offline \? 'Offline' : 'Online'\)/);
   assert.match(app, /av\.title = availabilityHelp; av\.setAttribute\('data-help-text',availabilityHelp\); av\.setAttribute\('aria-description',availabilityHelp\);/);
-  assert.match(app, /av\.append\(icon\(file\.offline \? 'computer' : 'cloud'\),label\)/);
-  for (const key of ['Online only', 'On this PC', 'An encrypted copy is kept on this PC, so it opens without a connection.', 'Kept only in encrypted storage. Opening it reads the storage folder.']) assert.ok(SHELL_COPY[key], key);
-  for (const key of ['Online only', 'On this PC']) assert.ok(SHELL_COPY[key].length <= 6, 'the Cantonese label is short too');
+  assert.match(app, /av\.append\(icon\(offline \? 'offline' : 'cloud',\{filled:offline\}\),label\)/);
+  for (const key of ['Online', 'Offline', 'An encrypted copy is kept on this PC, so it opens without a connection.', 'Kept only in encrypted storage. Opening it reads the storage folder.']) assert.ok(SHELL_COPY[key], key);
+  for (const key of ['Online', 'Offline']) assert.ok(SHELL_COPY[key].length <= 6, 'the Cantonese label is short too');
 });

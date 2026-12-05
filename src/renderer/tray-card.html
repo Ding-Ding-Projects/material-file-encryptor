@@ -5,6 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Material File Encryptor</title>
 <link rel="stylesheet" href="./fonts/fonts.css">
+<link rel="stylesheet" href="board-system.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="modern.css">
 <link rel="stylesheet" href="motion/motion-tokens.css">
@@ -19,7 +20,11 @@
   </header>
   <div class="tray-progress" id="tray-progress"></div>
   <div class="tray-toggles" id="tray-toggles" role="group" aria-label="Quick settings"></div>
+  <p class="tray-note" id="tray-tile-note" role="note" hidden></p>
+  <div class="tray-sliders" id="tray-sliders"></div>
   <div class="tray-actions" id="tray-actions" role="menu" aria-label="Actions"></div>
+  <p class="tray-empty" id="tray-empty" role="status" hidden>Nothing here matches that filter. Esc clears it.</p>
+  <footer class="tray-foot" id="tray-foot" hidden></footer>
 </main>
 </body>
 </html>

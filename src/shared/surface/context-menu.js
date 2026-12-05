@@ -78,7 +78,8 @@ export class ContextMenu extends SurfaceElement {
     const rect=this.anchor?.getBoundingClientRect?.();const pointer=event&&event.type==='contextmenu'&&(event.clientX||event.clientY);
     const anchorRect=pointer?{left:event.clientX,right:event.clientX,top:event.clientY,bottom:event.clientY}:rect?{left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom}:{left:12,right:12,top:12,bottom:12};
     const placement=placeMenu(anchorRect,{width:innerWidth,height:innerHeight},{align:pointer?'start':align,gap:pointer?0:undefined});this.placement=placement;
-    this.point.style.left=placement.x+'px';this.point.style.top=placement.y+'px';
+    // Whole pixels: a menu placed on a fractional position draws every edge and glyph blurred across two pixels.
+    this.point.style.left=Math.round(placement.x)+'px';this.point.style.top=Math.round(placement.y)+'px';
     if(this.menu.style){this.menu.style.maxHeight=placement.maxHeight+'px';this.menu.style.maxWidth=placement.maxWidth+'px';this.menu.style.setProperty('--menu-origin',`${placement.flip?'bottom':'top'} ${placement.alignEnd?'right':'left'}`);}
     this.menu.anchorCorner='start-start';this.menu.menuCorner=menuCorner(placement);this.menu.anchorElement=this.point;
     this.controller=new AbortController();const options={capture:true,signal:this.controller.signal};

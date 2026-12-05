@@ -45,14 +45,15 @@ export async function serveRendererFixture(request,response,{sourceRoot=fileURLT
  if(parts.some(part=>part==='.'||part==='..')||pathname.includes('\\')||!/^\/[a-zA-Z0-9_./-]*$/.test(pathname)){response.writeHead(404).end();return;}
  const relative=pathname.slice(1);
  const mapped=relative.startsWith('shared/')||relative.startsWith('renderer/')?relative:`renderer/${relative||'index.html'}`;
- if(!/\.(?:html|js|mjs|css|json|svg|png|woff2?)$/.test(mapped)){response.writeHead(404).end();return;}
+ // The bundled fonts are TrueType files (src/renderer/fonts/assets), so pages that load fonts.css get the real faces.
+ if(!/\.(?:html|js|mjs|css|json|svg|png|woff2?|ttf)$/.test(mapped)){response.writeHead(404).end();return;}
  const filename=path.resolve(sourceRoot,mapped);
  const allowed=path.resolve(sourceRoot,mapped.startsWith('shared/')?'shared':'renderer');
  try {
   const real=await fs.realpath(filename),base=await fs.realpath(allowed);
   if(!real.startsWith(base+path.sep))throw new Error('Outside fixture source root.');
   const bytes=await fs.readFile(real);
-  response.setHeader('Content-Type',/\.m?js$/.test(mapped)?'text/javascript':mapped.endsWith('.css')?'text/css':mapped.endsWith('.json')?'application/json':mapped.endsWith('.svg')?'image/svg+xml':mapped.endsWith('.png')?'image/png':mapped.endsWith('.woff2')?'font/woff2':'text/html');
+  response.setHeader('Content-Type',/\.m?js$/.test(mapped)?'text/javascript':mapped.endsWith('.css')?'text/css':mapped.endsWith('.json')?'application/json':mapped.endsWith('.svg')?'image/svg+xml':mapped.endsWith('.png')?'image/png':mapped.endsWith('.woff2')?'font/woff2':mapped.endsWith('.ttf')?'font/ttf':'text/html');
   response.end(bytes);
  }catch {response.writeHead(404).end();}
 }

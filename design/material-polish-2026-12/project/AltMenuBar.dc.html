@@ -65,7 +65,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 <p style="margin:8px 0 0;font-size:12px;color:{{mm.rxNoteFg}}">{{mm.rxNote}}</p></div></sc-if>
 <p role="status" class="sr">{{mm.count}}</p><sc-for list="{{mm.rows}}" as="r" hint-placeholder-count="5">
 <sc-if value="{{r.isSep}}" hint-placeholder-val="{{false}}"><hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto"></sc-if>
-<sc-if value="{{r.isCmd}}" hint-placeholder-val="{{true}}"><button class="b mi" role="{{r.role}}" aria-checked="{{r.chk}}" aria-haspopup="{{r.pop}}" aria-expanded="{{r.subOn}}" onClick="{{r.act}}" style="{{r.st}}"><span class="msr" style="color:{{r.ic}}">{{r.i}}</span><span style="flex:1;color:{{r.fg}}">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--onv);transition:transform .25s cubic-bezier(.2,0,0,1);{{r.chev}}">keyboard_arrow_down</span></sc-if></button></sc-if>
+<sc-if value="{{r.isCmd}}" hint-placeholder-val="{{true}}"><button class="b mi" role="{{r.role}}" aria-disabled="{{r.dis}}" aria-checked="{{r.chk}}" aria-haspopup="{{r.pop}}" aria-expanded="{{r.subOn}}" onClick="{{r.act}}" style="{{r.st}}"><span class="msr" style="color:{{r.ic}}">{{r.i}}</span><span style="flex:1;color:{{r.fg}}">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--onv);transition:transform .25s cubic-bezier(.2,0,0,1);{{r.chev}}">keyboard_arrow_down</span></sc-if></button></sc-if>
 <sc-if value="{{r.isCtl}}" hint-placeholder-val="{{false}}"><div role="none" style="{{r.st}}"><span class="msr" style="color:var(--onv)">{{r.i}}</span><span style="flex:1">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd>
 <sc-if value="{{r.hasInfo}}" hint-placeholder-val="{{true}}"><button class="b ii" aria-label="{{r.infoLabel}}" aria-expanded="{{r.infoOn}}" onClick="{{r.togInfo}}"><span class="{{r.infoCls}}">info</span></button></sc-if>
 <sc-if value="{{r.isSw}}" hint-placeholder-val="{{true}}"><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.l}}" onClick="{{r.tog}}"><span class="tr"><span class="th"></span></span></button></sc-if>
@@ -80,7 +80,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"open":{"editor":"enum","options":["none","file","edit","view","drive","tools","help"],"default":"view","section":"Board"},"$preview":{"width":1200,"height":800}}'>
 class Component extends DCLogic {
-constructor(p){super(p);this.state={shown:true,open:null,bar:true,v:{details:true,off:true,size:100}};}
+constructor(p){super(p);this.state={shown:true,open:null,bar:true,v:{details:false,size:100}};}
 componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
 th(o={}){
 const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
@@ -103,12 +103,12 @@ if(hit(r.l))flat.push(r);});
 let n=0;const out=flat.map((r,i)=>{const key=r.k,val=v[key],ik=id+r.l,io=s.inf===ik,ctl=['sw','seg','rng','col'].includes(r.t);if(r.t!=='sep')n++;
 const open=!!(s.sub||{})[id+r.l];
 const rad=r.t==='rad',ron=rad&&(val??r.def)===r.val;
-return {isSep:r.t==='sep',isCmd:r.t==='cmd'||r.t==='sub'||rad,role:rad?'menuitemradio':'menuitem',chk:String(ron),isCtl:ctl,isSw:r.t==='sw',isSeg:r.t==='seg',isRng:r.t==='rng',isCol:r.t==='col',
+return {dis:String(!!r.off),isSep:r.t==='sep',isCmd:r.t==='cmd'||r.t==='sub'||rad,role:rad?'menuitemradio':'menuitem',chk:String(ron),isCtl:ctl,isSw:r.t==='sw',isSeg:r.t==='seg',isRng:r.t==='rng',isCol:r.t==='col',
 i:rad?'check':(r.i||''),l:r.l||'',sc:r.sc||'',hasSub:r.t==='sub',pop:r.t==='sub'?'menu':'false',subOn:open,chev:open?'transform:rotate(180deg)':'',
-st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 '+(r.kid?40:12)+'px;border:0;border-radius:12px;background:'+(open?'var(--secc)':'none')+';color:'+(open?'var(--onsecc)':'inherit')+';text-align:left;font-size:14px;flex-wrap:wrap;animation:row 240ms '+(b+i*26)+'ms cubic-bezier(.05,.7,.1,1) both',
+st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 '+(r.kid?40:12)+'px;border:0;border-radius:12px;background:'+(open?'var(--secc)':'none')+';color:'+(open?'var(--onsecc)':'inherit')+';text-align:left;font-size:14px;flex-wrap:wrap;opacity:'+(r.off?'.38':'1')+';animation:row 240ms '+(b+i*26)+'ms cubic-bezier(.05,.7,.1,1) both',
 fg:r.danger?'var(--err)':'inherit',ic:rad?(ron?'var(--p)':'transparent'):r.danger?'var(--err)':'var(--onv)',
 act:rad?()=>this.setState({v:{...v,[key]:r.val}}):r.t==='sub'?()=>this.setState({sub:{...(s.sub||{}),[id+r.l]:!open}}):(r.go||(()=>{})),
-on:!!val,tog:()=>this.setState({v:{...v,[key]:!val}}),
+on:!!(val??r.def),tog:()=>this.setState({v:{...v,[key]:!val}}),
 opts:r.o?this.seg(r.o,val??r.def??r.o[0],x=>this.setState({v:{...v,[key]:x}})):[],
 segSt:r.inl?'flex:0 0 auto;margin:0 4px 0 0':'flex:0 0 calc(100% - 44px);margin:0 4px 6px 32px',cols:(r.cols||[]).map(([nm,hex])=>({n:nm,hex,on:(val??r.cols[0][0])===nm,pick:()=>this.setState({v:{...v,[key]:nm}})})),
 min:r.min??0,max:r.max??100,step:r.step??1,val:val??r.min??0,show:(val??r.min??0)+(r.u||''),setV:e=>this.setState({v:{...v,[key]:+e.target.value}}),
@@ -122,20 +122,23 @@ componentDidUpdate(pp){if(pp.open!==this.props.open&&this.state.open!==null)this
 
 renderVals(){
 const t=this.th(),s=this.state,c=t.compact,st=this.stg(),dl=(i,b=80,g=40)=>'animation:row 320ms '+(b+i*g)+'ms cubic-bezier(.05,.7,.1,1) both';
-const v=s.v||{};const theme=v.theme||'System',dens=v.dens||((this.props.density??'comfortable')==='compact'?'Compact':'Comfortable');
+const v=s.v||{};const theme=v.theme||'System',dens=v.dens||'Compact';
 const T=this.th({dark:theme==='System'?undefined:theme==='Dark',compact:dens==='Compact'});
 const open=s.bar?(s.open??this.props.open??'file'):'none';
 const M=['File','Edit','View','Drive','Tools','Help'];
-const defs={file:[{t:'cmd',i:'add',l:'New drive…',sc:'Ctrl+N'},{t:'cmd',i:'hard_drive',l:'Open drive…',sc:'Ctrl+Shift+O'},{t:'cmd',i:'upload',l:'Import files…',sc:'Ctrl+O'},{t:'cmd',i:'file_export',l:'Export copy…',sc:'Ctrl+E'},{t:'sep'},{t:'cmd',i:'lock',l:'Lock drive',sc:'Ctrl+L'},{t:'cmd',i:'close',l:'Quit',sc:'Ctrl+Q'}],
-edit:[{t:'cmd',i:'undo',l:'Undo',sc:'Ctrl+Z'},{t:'cmd',i:'redo',l:'Redo',sc:'Ctrl+Y'},{t:'sep'},{t:'cmd',i:'content_cut',l:'Cut',sc:'Ctrl+X'},{t:'cmd',i:'content_copy',l:'Copy',sc:'Ctrl+C'},{t:'cmd',i:'content_paste',l:'Paste',sc:'Ctrl+V'},{t:'cmd',i:'select_all',l:'Select all',sc:'Ctrl+A'},{t:'sep'},{t:'cmd',i:'search',l:'Search everything…',sc:'Ctrl+Shift+F'}],
-view:[{t:'sw',i:'right_panel_open',l:'Details panel',k:'details',sc:'Ctrl+Alt+D',info:'Shows the selected file’s size, parts, versions and where it is kept.'},{t:'seg',i:'density_medium',l:'Density',k:'dens',o:['Compact','Comfortable'],def:dens,info:'Compact fits more rows. Targets stay at least 40 px tall.'},{t:'seg',i:'contrast',l:'Theme',k:'theme',o:['System','Light','Dark']},{t:'rng',i:'format_size',l:'Text size',k:'size',min:90,max:200,step:10,u:'%',sc:'Ctrl+=',info:'Scales every page. Layouts reflow instead of clipping.'},{t:'seg',i:'animation',l:'Motion',k:'mot',o:['On','Reduced','Off']},{t:'sep'},{t:'cmd',i:'tab',l:'Open every tab',sc:'Ctrl+Shift+T'}],
-drive:[{t:'cmd',i:'lock',l:'Lock drive',sc:'Ctrl+L'},{t:'sw',i:'offline_pin',l:'Keep whole drive offline',k:'off',info:'Keeps a copy of every file on this PC so the drive opens without a connection.'},{t:'cmd',i:'health_and_safety',l:'Check drive health…'},{t:'cmd',i:'palette',l:'Drive appearance…',sc:'Ctrl+Alt+A'},{t:'cmd',i:'info',l:'Properties',sc:'Alt+Enter'}],
-tools:[{t:'cmd',i:'manage_search',l:'Command palette',sc:'Ctrl+Shift+F'},{t:'cmd',i:'construction',l:'Local tools'},{t:'cmd',i:'storage',l:'Virtual disks'},{t:'cmd',i:'computer',l:'Virtual machines'},{t:'cmd',i:'extension',l:'Extensions'},{t:'cmd',i:'draw',l:'Drawing board',sc:'Ctrl+Alt+P'}],
-help:[{t:'cmd',i:'tour',l:'Take a tour'},{t:'cmd',i:'help',l:'How it works',sc:'F1'},{t:'cmd',i:'keyboard',l:'Keyboard shortcuts',sc:'Ctrl+/'},{t:'cmd',i:'accessibility_new',l:'Accessibility tools',sc:'Ctrl+Alt+F1'},{t:'cmd',i:'history_edu',l:'Changelog'},{t:'cmd',i:'info',l:'About'}]};
+// Every row is one of the app's own Alt menu commands (src/renderer/features/shell/menu-bar.js), with its icon from the
+// app icon map and only the shortcuts the app registers. Rows the app cannot run right now (nothing selected, drive
+// already mounted) are shown disabled, as the app shows them.
+const defs={file:[{t:'cmd',i:'add',l:'Create a drive…'},{t:'cmd',i:'lock_open_right',l:'Unlock existing drive…'},{t:'sep'},{t:'cmd',i:'upload',l:'Import files…'},{t:'cmd',i:'file_export',l:'Export a copy…',off:1},{t:'sep'},{t:'cmd',i:'lock',l:'Lock drive'},{t:'sep'},{t:'cmd',i:'logout',l:'Quit',sc:'Ctrl+Q'}],
+edit:[{t:'cmd',i:'check',l:'Select all'},{t:'cmd',i:'content_copy',l:'Copy path',off:1},{t:'sep'},{t:'cmd',i:'search',l:'Find files'},{t:'cmd',i:'keyboard',l:'Command palette',sc:'Ctrl+Shift+F'},{t:'sep'},{t:'cmd',i:'delete',l:'Delete',danger:1,off:1}],
+view:[{t:'sw',i:'right_panel_open',l:'Details panel',k:'details'},{t:'sep'},{t:'seg',i:'contrast',l:'Theme',k:'theme',o:['System','Light','Dark']},{t:'seg',i:'density_medium',l:'Row density',k:'dens',o:['Compact','Comfortable'],def:dens,info:'Compact fits more rows on screen; Comfortable gives each row more room.'},{t:'rng',i:'format_size',l:'Text size',k:'size',min:90,max:200,step:10,u:'%',info:'Scales every text in the app. Layouts reflow; nothing is cut off.'},{t:'sw',i:'visibility',l:'High contrast',k:'hc'},{t:'seg',i:'animation',l:'Motion',k:'mot',o:['System','Full','Reduced'],info:'System follows the Windows animation setting. Reduced keeps changes but removes movement.'},{t:'sep'},{t:'cmd',i:'tab',l:'Open every tab'}],
+drive:[{t:'cmd',i:'folder_open',l:'Open in File Explorer'},{t:'cmd',i:'hard_drive',l:'Mount drive',off:1},{t:'sep'},{t:'cmd',i:'sync',l:'Sync now'},{t:'cmd',i:'cloud_upload',l:'Back up now'},{t:'sep'},{t:'cmd',i:'offline_pin',l:'Keep selected offline',off:1},{t:'cmd',i:'sync',l:'Re-split parts'}],
+tools:[{t:'cmd',i:'history',l:'History'},{t:'cmd',i:'delete',l:'Recycle Bin'},{t:'sep'},{t:'cmd',i:'handyman',l:'Local tools'},{t:'cmd',i:'hard_drive',l:'Virtual disks'},{t:'cmd',i:'computer',l:'Virtual machines'},{t:'cmd',i:'extension',l:'Extensions'},{t:'sep'},{t:'cmd',i:'settings',l:'Settings'},{t:'sw',i:'volume_up',l:'Sound effects',k:'snd',def:true}],
+help:[{t:'cmd',i:'tour',l:'Take a tour'},{t:'cmd',i:'help',l:'How it works'},{t:'cmd',i:'menu_book',l:'Open the setup guide'},{t:'sep'},{t:'cmd',i:'accessibility_new',l:'Accessibility tools'},{t:'cmd',i:'history_edu',l:'Changelog'},{t:'sep'},{t:'sw',i:'help',l:'Help mode',k:'hm',info:'Shows a short explanation when you point at or focus a control.'}]};
 const idx=M.findIndex(n=>n.toLowerCase()===open);
 const mm=this.mn(open,defs[open]||[],60);
-const details=v.details??true;const mo2=v.mot||(T.motion==='off'?'Off':'On');
-return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),vars:T.vars+';--rh:44px',compact:T.compact,motion:mo2==='On'?'on':mo2==='Off'?'off':'reduced',
+const details=v.details??false;const mo2=v.mot||'System';
+return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),vars:T.vars+';--rh:44px',compact:T.compact,motion:mo2==='Reduced'?'reduced':mo2==='Full'?'on':T.motion,
 bar:s.bar,details,anyOpen:idx>=0,openName:idx>=0?M[idx]:'',mLeft:18+Math.max(0,idx)*68,mm,bgFont:Math.round(14*(v.size||100)/100),
 menus:M.map((n)=>{const on=open===n.toLowerCase();return {k:n[0],rest:n.slice(1),on,pick:()=>this.setState({open:on?'none':n.toLowerCase()}),st:'height:32px;min-width:64px;padding:0 12px;border:0;border-radius:8px;font-weight:500;'+(on?'background:var(--secc);color:var(--onsecc)':'background:none')};}),
 toggleBar:()=>this.setState({bar:!s.bar}),barLabel:s.bar?'Hide menu bar (Alt)':'Show menu bar (Alt)',

@@ -53,12 +53,12 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 <p style="margin:8px 0 0;font-size:12px;color:{{mt.rxNoteFg}}">{{mt.rxNote}}</p></div></sc-if>
 <p role="status" class="sr">{{mt.count}}</p>
 <div role="group" aria-label="Quick settings" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 0 4px">
-<sc-for list="{{toggles}}" as="q" hint-placeholder-count="3"><div style="position:relative;{{q.wrap}}"><button class="b tg" role="switch" aria-checked="{{q.on}}" onClick="{{q.pick}}" style="{{q.st}}"><span class="{{q.cls}}" style="font-size:22px">{{q.i}}</span><span style="font-size:12px;font-weight:500;line-height:15px">{{q.l}}</span><span style="font-size:11px;opacity:.8">{{q.k}}</span></button><button class="b ii" aria-label="{{q.infoLabel}}" aria-expanded="{{q.io}}" onClick="{{q.togInfo}}" style="position:absolute;right:2px;top:2px;width:28px;height:28px"><span class="{{q.icls}}" style="font-size:16px">info</span></button></div></sc-for>
+<sc-for list="{{toggles}}" as="q" hint-placeholder-count="3"><div style="position:relative;{{q.wrap}}"><button class="b tg" role="switch" aria-checked="{{q.on}}" onClick="{{q.pick}}" style="{{q.st}}"><span class="{{q.cls}}" style="font-size:22px">{{q.i}}</span><span style="font-size:12px;font-weight:500;line-height:15px">{{q.l}}</span></button><button class="b ii" aria-label="{{q.infoLabel}}" aria-expanded="{{q.io}}" onClick="{{q.togInfo}}" style="position:absolute;right:2px;top:2px;width:28px;height:28px"><span class="{{q.icls}}" style="font-size:16px">info</span></button></div></sc-for>
 </div>
 <sc-if value="{{tileInfo}}" hint-placeholder-val="{{false}}"><p role="note" style="margin:0 4px 4px;padding:8px 12px;border-radius:12px;background:var(--sch);font-size:12px;line-height:17px;color:var(--onv);animation:up 200ms both">{{tileInfo}}</p></sc-if>
 <sc-for list="{{mt.rows}}" as="r" hint-placeholder-count="5">
 <sc-if value="{{r.isSep}}" hint-placeholder-val="{{false}}"><hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto"></sc-if>
-<sc-if value="{{r.isCmd}}" hint-placeholder-val="{{true}}"><button class="b mi" role="{{r.role}}" aria-checked="{{r.chk}}" aria-haspopup="{{r.pop}}" aria-expanded="{{r.subOn}}" onClick="{{r.act}}" style="{{r.st}}"><span class="msr" style="color:{{r.ic}}">{{r.i}}</span><span style="flex:1;color:{{r.fg}}">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--onv);transition:transform .25s cubic-bezier(.2,0,0,1);{{r.chev}}">keyboard_arrow_down</span></sc-if></button></sc-if>
+<sc-if value="{{r.isCmd}}" hint-placeholder-val="{{true}}"><button class="b mi" role="{{r.role}}" aria-disabled="{{r.dis}}" aria-checked="{{r.chk}}" aria-haspopup="{{r.pop}}" aria-expanded="{{r.subOn}}" onClick="{{r.act}}" style="{{r.st}}"><span class="msr" style="color:{{r.ic}}">{{r.i}}</span><span style="flex:1;color:{{r.fg}}">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--onv);transition:transform .25s cubic-bezier(.2,0,0,1);{{r.chev}}">keyboard_arrow_down</span></sc-if></button></sc-if>
 <sc-if value="{{r.isCtl}}" hint-placeholder-val="{{false}}"><div role="none" style="{{r.st}}"><span class="msr" style="color:var(--onv)">{{r.i}}</span><span style="flex:1">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd>
 <sc-if value="{{r.hasInfo}}" hint-placeholder-val="{{true}}"><button class="b ii" aria-label="{{r.infoLabel}}" aria-expanded="{{r.infoOn}}" onClick="{{r.togInfo}}"><span class="{{r.infoCls}}">info</span></button></sc-if>
 <sc-if value="{{r.isSw}}" hint-placeholder-val="{{true}}"><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.l}}" onClick="{{r.tog}}"><span class="tr"><span class="th"></span></span></button></sc-if>
@@ -104,12 +104,12 @@ if(hit(r.l))flat.push(r);});
 let n=0;const out=flat.map((r,i)=>{const key=r.k,val=v[key],ik=id+r.l,io=s.inf===ik,ctl=['sw','seg','rng','col'].includes(r.t);if(r.t!=='sep')n++;
 const open=!!(s.sub||{})[id+r.l];
 const rad=r.t==='rad',ron=rad&&(val??r.def)===r.val;
-return {isSep:r.t==='sep',isCmd:r.t==='cmd'||r.t==='sub'||rad,role:rad?'menuitemradio':'menuitem',chk:String(ron),isCtl:ctl,isSw:r.t==='sw',isSeg:r.t==='seg',isRng:r.t==='rng',isCol:r.t==='col',
+return {dis:String(!!r.off),isSep:r.t==='sep',isCmd:r.t==='cmd'||r.t==='sub'||rad,role:rad?'menuitemradio':'menuitem',chk:String(ron),isCtl:ctl,isSw:r.t==='sw',isSeg:r.t==='seg',isRng:r.t==='rng',isCol:r.t==='col',
 i:rad?'check':(r.i||''),l:r.l||'',sc:r.sc||'',hasSub:r.t==='sub',pop:r.t==='sub'?'menu':'false',subOn:open,chev:open?'transform:rotate(180deg)':'',
-st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 '+(r.kid?40:12)+'px;border:0;border-radius:12px;background:'+(open?'var(--secc)':'none')+';color:'+(open?'var(--onsecc)':'inherit')+';text-align:left;font-size:14px;flex-wrap:wrap;animation:row 240ms '+(b+i*26)+'ms cubic-bezier(.05,.7,.1,1) both',
+st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 '+(r.kid?40:12)+'px;border:0;border-radius:12px;background:'+(open?'var(--secc)':'none')+';color:'+(open?'var(--onsecc)':'inherit')+';text-align:left;font-size:14px;flex-wrap:wrap;opacity:'+(r.off?'.38':'1')+';animation:row 240ms '+(b+i*26)+'ms cubic-bezier(.05,.7,.1,1) both',
 fg:r.danger?'var(--err)':'inherit',ic:rad?(ron?'var(--p)':'transparent'):r.danger?'var(--err)':'var(--onv)',
 act:rad?()=>this.setState({v:{...v,[key]:r.val}}):r.t==='sub'?()=>this.setState({sub:{...(s.sub||{}),[id+r.l]:!open}}):(r.go||(()=>{})),
-on:!!val,tog:()=>this.setState({v:{...v,[key]:!val}}),
+on:!!(val??r.def),tog:()=>this.setState({v:{...v,[key]:!val}}),
 opts:r.o?this.seg(r.o,val??r.def??r.o[0],x=>this.setState({v:{...v,[key]:x}})):[],
 segSt:r.inl?'flex:0 0 auto;margin:0 4px 0 0':'flex:0 0 calc(100% - 44px);margin:0 4px 6px 32px',cols:(r.cols||[]).map(([nm,hex])=>({n:nm,hex,on:(val??r.cols[0][0])===nm,pick:()=>this.setState({v:{...v,[key]:nm}})})),
 min:r.min??0,max:r.max??100,step:r.step??1,val:val??r.min??0,show:(val??r.min??0)+(r.u||''),setV:e=>this.setState({v:{...v,[key]:+e.target.value}}),
@@ -125,17 +125,18 @@ renderVals(){
 const t=this.th(),s=this.state,c=t.compact,st=this.stg(),dl=(i,b=80,g=40)=>'animation:row 320ms '+(b+i*g)+'ms cubic-bezier(.05,.7,.1,1) both';
 const v=s.v||{};const mtq=(s.mq||{}).tray||'';let tre=null;try{tre=mtq?new RegExp(mtq,'i'):null;}catch(e){}
 const thit=l=>!mtq||(tre?tre.test(l):l.toLowerCase().includes(mtq.toLowerCase()));
-const Q=[['start','power_settings_new','Start with Windows','Ctrl+Alt+W','Opens the app in the tray when you sign in to Windows. Drives stay locked until you unlock them.'],['sound','volume_up','Sound effects','Ctrl+Alt+S','Plays short sounds for lock, unlock and backup. Quiet hours still apply.'],['help','help','Help mode','F1','Point at anything to see what it does.']];
+// The tiles, slider and commands are the app's tray card (src/main/main.js trayView), with icons from the app icon map.
+const Q=[['start','rocket_launch','Start with Windows','','Opens the app in the tray when you sign in to Windows. Drives stay locked until you unlock them.'],['sound','volume_up','Sound effects','','Plays short sounds for lock, unlock and backup. Quiet hours still apply.'],['help','help','Help mode','','Point at anything to see what it does.']];
 const bk=s.bk;
-const mt=this.mn('tray',[{t:'rng',i:'volume_down',l:'Sound volume',k:'vol',min:0,max:100,step:5,u:'%',info:'Volume for the app’s own sounds only.'},{t:'sep'},{t:'cmd',i:'open_in_new',l:'Open Material File Encryptor',sc:'Ctrl+Shift+M'},{t:'cmd',i:'folder_open',l:'Open drive in Explorer',sc:'Ctrl+Alt+E'},{t:'cmd',i:s.locked?'lock_open':'lock',l:s.locked?'Unlock drive…':'Lock drive',sc:'Ctrl+L',go:()=>this.setState({locked:!s.locked})},
-{t:'cmd',i:'cloud_upload',l:bk==='busy'?'Backing up…':bk==='done'?'Back up again':'Back up now',sc:'Ctrl+B',go:()=>{clearTimeout(this.tb);this.setState({bk:'busy'});this.tb=setTimeout(()=>this.setState({bk:'done'}),t.motion==='off'?0:1400);}},
-{t:'sep'},{t:'sub',i:'tune',l:'Customize',kids:[{t:'cmd',i:'palette',l:'Edit appearance…',sc:'Ctrl+Alt+A'},{t:'cmd',i:'lock',l:'Lock this element…',sc:'Ctrl+Alt+L'}]},{t:'sep'},{t:'cmd',i:'power_settings_new',l:'Quit',sc:'Ctrl+Q'}],160);
+const mt=this.mn('tray',[{t:'rng',i:'volume_up',l:'Sound volume',k:'vol',min:0,max:100,step:5,u:'%',info:'Volume for the app’s own sounds only.'},{t:'sep'},{t:'cmd',i:'open_in_new',l:'Open Material File Encryptor'},{t:'cmd',i:'folder_open',l:'Open drive in File Explorer',sc:s.locked?'':'E:',off:s.locked?1:0},{t:'sep'},{t:'cmd',i:'lock',l:'Lock selected drive',off:s.locked?1:0,go:()=>this.setState({locked:true})},{t:'cmd',i:'lock',l:'Lock all drives',go:()=>this.setState({locked:true})},
+{t:'cmd',i:'cloud_upload',l:'Back up now',go:()=>{clearTimeout(this.tb);this.setState({bk:'busy'});this.tb=setTimeout(()=>this.setState({bk:'done'}),t.motion==='off'?0:1400);}},
+{t:'sep'},{t:'cmd',i:'logout',l:'Quit',sc:'Ctrl+Q'}],160);
 const tileInfo=(Q.find(q=>s.inf==='tile'+q[0])||[])[4]||'';
 return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),open:s.open,locked:s.locked,mt,tileInfo,
 badgeBg:s.locked?'var(--schh)':'var(--p)',badgeFg:s.locked?'var(--onv)':'var(--onp)',dot:s.locked?'var(--ol)':'var(--p)',status:s.locked?'Locked · nothing mounted':'Unlocked · E:',
 toggles:Q.filter(q=>thit(q[2])).map(([k,i,l,sc],n)=>{const on=s.q[k],io=s.inf==='tile'+k;return {i:k==='sound'&&!on?'volume_off':i,l,k:sc,on,cls:on?'msr f':'msr',io,icls:io?'msr f':'msr',infoLabel:'About '+l,togInfo:()=>this.setState({inf:io?null:'tile'+k}),wrap:'animation:pop 360ms '+(160+n*50)+'ms cubic-bezier(.34,1.56,.64,1) both',pick:()=>this.setState({q:{...s.q,[k]:!on}}),
 st:'width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:'+(c?72:84)+'px;padding:8px 4px;border:0;text-align:center;'+(on?'border-radius:16px;background:var(--pc);color:var(--onpc)':'border-radius:28px;background:var(--sch);color:var(--onv)')};}),
-bkIcon:bk==='busy'?'sync':bk==='done'?'check_circle':'schedule',backupNote:bk==='busy'?'Backing up 2 of 7 files…':bk==='done'?'Backed up just now':'Last backup 16:42',
+bkIcon:bk==='busy'?'sync':'cloud_done',backupNote:bk==='busy'?'Backing up 2 of 7 files…':'Every change is backed up',
 trayBg:s.open?'var(--secc)':'transparent',toggleOpen:()=>this.setState({open:!s.open})};
 }
 }

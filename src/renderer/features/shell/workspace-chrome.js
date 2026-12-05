@@ -61,9 +61,15 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     disposers.push(() => target.removeEventListener(type, handler, options));
   };
 
-  const menu = (anchor, event, entries) => openContextMenu({
-    anchor, event, target: anchor, language: getLanguage(),
-    items: entries.map(entry => ({id: entry.id, label: text(entry.label, entry.yue ?? copyFor(entry.label)), disabled: entry.disabled, run: entry.run}))
+  // The toolbar dropdowns, as the Dropdowns board draws them: 256px wide, each with its own filter label, an icon on
+  // every command row, a check on the chosen row of a choice list, and live controls (the sort order) that keep it open.
+  const DROPDOWN_WIDTH = 256;
+  const menu = (anchor, event, entries, {search} = {}) => openContextMenu({
+    anchor, event, target: anchor, language: getLanguage(), width: DROPDOWN_WIDTH,
+    ...(search ? {searchLabel: {en: search, yue: copyFor(search)}} : {}),
+    items: entries.map(entry => ({id: entry.id, label: entry.literal ? {en: entry.label, yue: entry.label} : text(entry.label, entry.yue ?? copyFor(entry.label)), disabled: entry.disabled, run: entry.run,
+      ...(entry.icon ? {icon: entry.icon} : {}), ...(typeof entry.checked === 'boolean' ? {checked: entry.checked} : {}),
+      ...(entry.section !== undefined ? {section: entry.section} : {}), ...(entry.control ? {control: entry.control} : {}), ...(entry.info ? {info: entry.info} : {})}))
   });
   const scopeChanged = () => { renderBreadcrumb(); renderFilterLabel(); renderSortHeaders(); renderTreeSelection(); hooks.onScopeChange(); };
 
@@ -169,9 +175,9 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     const {state} = snapshot;
     const sessions = state?.sessions?.length ? state.sessions : state ? [{sessionId: state.sessionId, driveName: state.driveName, driveLetter: state.driveLetter, locked: state.locked, mounted: state.mounted}] : [];
     menu(switcher, event, [
-      ...sessions.map((session, index) => ({id: `drive:${session.sessionId}`, label: [driveLetterLabel(session.driveLetter), sessionName(session, index), '·', sessionStatus(session)].filter(Boolean).join(' '), yue: [driveLetterLabel(session.driveLetter), sessionName(session, index), '·', sessionStatus(session)].filter(Boolean).join(' '), run: () => { if (session.sessionId !== state?.sessionId) hooks.selectSession(session.sessionId); showDriveView(); }})),
-      {id: 'drive:add', label: 'Add a drive', run: () => hooks.addSession()}
-    ]);
+      ...sessions.map((session, index) => ({id: `drive:${session.sessionId}`, checked: session.sessionId === state?.sessionId, section: 0, label: [driveLetterLabel(session.driveLetter), sessionName(session, index), '·', sessionStatus(session)].filter(Boolean).join(' '), yue: [driveLetterLabel(session.driveLetter), sessionName(session, index), '·', sessionStatus(session)].filter(Boolean).join(' '), run: () => { if (session.sessionId !== state?.sessionId) hooks.selectSession(session.sessionId); showDriveView(); }})),
+      {id: 'drive:add', label: 'Add a drive', icon: 'add', section: 1, run: () => hooks.addSession()}
+    ], {search: 'Filter drives'});
   });
   listen(tabsHost, 'click', event => {
     const tab = event.target.closest?.('[role=tab]');
@@ -321,8 +327,8 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     $('filter-button')?.toggleAttribute('data-active', scope.availability !== 'all');
   }
   listen($('filter-button'), 'click', event => menu($('filter-button'), event, AVAILABILITY_FILTERS.map(([id, label]) => ({
-    id, label, run: () => { scope.availability = id; scopeChanged(); }
-  }))));
+    id, label, checked: scope.availability === id, run: () => { scope.availability = id; scopeChanged(); }
+  })), {search: 'Filter availability'}));
 
   /* ---------- sortable headers ---------- */
   function renderSortHeaders() {
@@ -340,19 +346,23 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     scopeChanged();
   }
   // Narrow windows hide the column headers, so the same sort choices live in a menu.
-  listen($('sort-button'), 'click', event => menu($('sort-button'), event, SORT_KEYS.map(key => ({
-    id: key, label: SORT_LABELS[key][0], yue: SORT_LABELS[key][1], run: () => sortBy(key)
-  }))));
+  // The chosen column is checked; Order is a live choice that flips the direction and keeps the menu open.
+  const sortOrder = {type: 'choice', wide: true, options: [{value: 'asc', label: {en: 'Ascending', yue: '由細到大'}}, {value: 'desc', label: {en: 'Descending', yue: '由大到細'}}],
+    get: () => scope.sort.direction, set: value => { if (value !== 'asc' && value !== 'desc') return; scope.sort = {...scope.sort, direction: value}; scopeChanged(); }};
+  listen($('sort-button'), 'click', event => menu($('sort-button'), event, [
+    ...SORT_KEYS.map(key => ({id: key, label: SORT_LABELS[key][0], yue: SORT_LABELS[key][1], checked: scope.sort.key === key, section: 0, run: () => { if (scope.sort.key !== key) sortBy(key); }})),
+    {id: 'sort-order', label: 'Order', yue: '次序', icon: 'sort', section: 1, control: sortOrder, info: {en: 'Ascending puts A, the smallest and the oldest first.', yue: '由細到大會將 A、最細同最舊嘅擺先。'}}
+  ], {search: 'Filter sort options'}));
   const headerRow = doc.querySelector('#view-drive thead tr');
   listen(headerRow, 'click', event => { const header = event.target.closest?.('th[data-sort]'); if (header) sortBy(header.dataset.sort); });
   listen(headerRow, 'keydown', event => { const header = event.target.closest?.('th[data-sort]'); if (header && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); sortBy(header.dataset.sort); } });
 
   /* ---------- commands: New, Copy path, More, backup, inspector toggle ---------- */
   listen($('new-button'), 'click', event => menu($('new-button'), event, [
-    {id: 'create', label: 'Create a drive', run: () => $('create-button').click()},
-    {id: 'unlock', label: 'Unlock existing drive', run: () => $('unlock-button').click()},
-    {id: 'import', label: 'Import files', disabled: Boolean($('import-button').disabled), run: () => $('import-button').click()}
-  ]));
+    {id: 'create', label: 'Create a drive', icon: 'add', run: () => $('create-button').click()},
+    {id: 'unlock', label: 'Unlock existing drive', icon: 'lock_open', run: () => $('unlock-button').click()},
+    {id: 'import', label: 'Import files', icon: 'upload', disabled: Boolean($('import-button').disabled), run: () => $('import-button').click()}
+  ], {search: 'Filter New'}));
   listen($('copy-path-button'), 'click', async () => {
     const file = snapshot.selected;
     if (!file) return;
@@ -403,8 +413,9 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     more.hidden = hiddenCommands().length === 0;
   }
   listen($('more-button'), 'click', event => {
-    const entries = hiddenCommands().map(button => ({id: button.id, label: button.textContent.trim().replace(/\s+/g, ' '), disabled: button.disabled, run: () => button.click()}));
-    menu($('more-button'), event, entries);
+    // Each row keeps the icon its toolbar button shows.
+    const entries = hiddenCommands().map(button => ({id: button.id, label: button.textContent.trim().replace(/\s+/g, ' '), literal: true, icon: button.querySelector('[data-icon]')?.dataset.icon, disabled: button.disabled, run: () => button.click()}));
+    menu($('more-button'), event, entries, {search: 'Filter commands'});
   });
   if (commandBar && typeof ResizeObserver === 'function') {
     const observer = new ResizeObserver(entries => { const width = entries.at(-1)?.contentRect?.width; barWidth = Number.isFinite(width) ? Math.round(width) : null; renderOverflow(); });
