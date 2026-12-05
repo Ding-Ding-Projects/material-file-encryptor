@@ -1085,7 +1085,7 @@
    "x": 0,
    "y": 880,
    "w": 360,
-   "text": "Shows: right-click on the Holiday 2026.mp4 row. Header, search with a pattern builder, commands with shortcuts, live quick toggles, a Customize fold-out and Delete in status red.\nTry: flip Keep offline and Pin switches (menu stays open), use the Availability segmented button (it is linked to Keep offline), open Customize, type in search or press the pattern button and add tokens, Replay opening for the scale and fade from the pointer corner and the 30 ms row stagger. Tweaks accent, dark, density, motion.\nStands for: the app file context menu following the quick-toggle rule.\nNot built or verified: commands do nothing; keyboard navigation inside the menu and screen-reader order are not checked.",
+   "text": "Shows: right-click on the Holiday 2026.mp4 row, with the rows the app menu really has, in its order: the file-type header with size and part count, Search actions with the pattern builder button, Open (Enter), Export a copy…, Copy path, Share via Docker Hub…, the Keep offline and Pin to Quick access switches, All versions, Details, the element's Copy text, the Customize fold and Delete last in error red. The pointer sits under the menu.\nTry: flip Keep offline and Pin to Quick access (the menu stays open), open Customize, type in search or press the pattern button and add tokens, Replay opening. Tweaks accent, dark, density, motion.\nStands for: the app file row menu (app.js, the file list provider). Pin to Quick access is built: pinned files are listed on Home with Open and Unpin.\nCompared with the app: scripts/compare-board-parity.mjs on the ContextFile--menu crop. Remaining difference: the app draws text in the Personalization font (System UI by default), not Roboto Flex.",
    "fill": "teal",
    "page": "context"
   },
@@ -1093,7 +1093,7 @@
    "x": 1040,
    "y": 1020,
    "w": 360,
-   "text": "Shows: the workspace right-click menu with filter and anchored pattern builder, live Theme, Row density, Text size, Help mode, Sound effects, Sound volume and Motion controls with info icons and right-aligned shortcuts, plain commands, and Customize folded open with Edit appearance… and Lock this element…. Try: change any value and watch the background follow without the menu closing; filter for a value row. Not built or verified: design only.",
+   "text": "Shows: the workspace right-click menu as the app builds it (quick-toggles.js): the drive header (Personal vault, E: · Quick settings), Search settings and actions with the pattern builder button, Theme and Row density segments (Row density starts on Compact, the app default), Text size and Sound volume sliders, High contrast, Help mode and Sound effects switches, Motion with the Personalization values System, Full and Reduced, info buttons with the app's own explanations, New drive…, Open every tab, Settings, the element's Copy text, and Customize folded closed (Edit appearance… keeps its Ctrl+Alt+A shortcut). Only registered shortcuts are shown.\nTry: change any value and watch the background follow without the menu closing; open an info button; filter for a value row.\nCompared with the app on the ContextWorkspace--menu crop. Remaining difference: the app font follows Personalization (System UI by default).",
    "fill": "orange",
    "page": "context"
   },
@@ -1101,7 +1101,7 @@
    "x": 2080,
    "y": 960,
    "w": 360,
-   "text": "Shows: the drive tab's right-click menu with filter and pattern builder, Pin tab switch, Move into group fold with radio groups, Tab colour swatches, Tab dock edge segments, close commands with shortcuts, and Customize folded open with Edit appearance… and Lock this element…. Try: pin, recolour, regroup or re-dock the tab and watch the strip move. Not built or verified: design only.",
+   "text": "Shows: the My drive tab menu as the app builds it (dock-workspace.js): Pin tab and Lock tab switches with their Alt+Shift shortcuts, Move into group fold (No group, Keep safe, New group…), Tab colour swatches, Tab dock edge (Left, Top, Right, Bottom), Close, Close others, Close to the right, Restore closed tab (Ctrl+Shift+T), the Arrange fold with the layout moves, and Customize. The tab strip shows app pages (Home, My drive, History).\nTry: pin, recolour, regroup or re-dock the tab and watch the strip move.\nBuilt in the app: tab colour is saved per tab and drawn on the tab; the dock edge moves the group's tab strip through dockview and is saved with the layout.\nCompared with the app on the ContextTab--menu crop. Remaining difference: the app font follows Personalization (System UI by default).",
    "fill": "teal",
    "page": "context"
   },

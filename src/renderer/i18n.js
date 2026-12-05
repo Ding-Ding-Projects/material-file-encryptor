@@ -176,5 +176,12 @@ export const cantonese = {
  "Completed":"已完成",
  "Cancelled":"已取消",
  "Failed":"失敗",
- "{done} of {total} files":"{total} 個檔案中嘅 {done} 個"
+ "{done} of {total} files":"{total} 個檔案中嘅 {done} 個",
+ "1 part":"1 個部分",
+ "parts":"個部分",
+ "Path copied.":"已複製路徑。",
+ "Pinned to Quick access on Home.":"已釘選到主頁嘅快速存取。",
+ "Removed from Quick access.":"已從快速存取移除。",
+ "Quick access":"快速存取",
+ "Unpin":"取消釘選"
 };

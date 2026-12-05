@@ -8,13 +8,13 @@ const [menu,app,icons]=await Promise.all(['src/shared/surface/context-menu.js','
 const start=app.indexOf('registerContextActions(fileList');
 const providerBlock=app.slice(start,app.indexOf('}));',app.indexOf("id:'file-delete'"))+4);
 
-test('file row menu keeps its items in the designed order',()=>{
- const ids=[...providerBlock.matchAll(/id:'(file-[a-z]+)'/g)].map(m=>m[1]);
- assert.deepEqual(ids,['file-open','file-share','file-export','file-offline','file-versions','file-details','file-delete']);
+test('file row menu keeps its items in the order of the ContextFile board',()=>{
+ const ids=[...providerBlock.matchAll(/id:'(file-[a-z-]+)'/g)].map(m=>m[1]);
+ assert.deepEqual(ids,['file-open','file-export','file-copy-path','file-share','file-offline','file-quick-access','file-versions','file-details','file-delete']);
  const sections=[...providerBlock.matchAll(/section:(\d)/g)].map(m=>Number(m[1]));
  assert.deepEqual(sections,[...sections].sort((a,b)=>a-b));
  assert.match(providerBlock,/id:'file-delete',section:3,icon:'delete',danger:true/);
- assert.match(providerBlock,/header:\{icon:'file'/);
+ assert.match(providerBlock,/header:\{icon:fileKindIcon\(name\)/);
 });
 
 test('every menu item icon exists in the icon set',()=>{

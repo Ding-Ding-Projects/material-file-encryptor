@@ -10,6 +10,7 @@ import {backupStage, wavePath} from '../storage-maintenance/backup-stage-model.j
 import {formatBytes} from '../storage-maintenance/registry-progress.js';
 import {handDriveArtToHeader} from './art-handoff.js';
 import {storageRing, shortBytes, ringFraction} from './storage-ring.js';
+import {quickAccessName} from '../quick-access/store.js';
 
 /**
  * Home as a status dashboard: a card with a picture and one action per drive, recent activity, what needs attention with
@@ -82,7 +83,9 @@ export function mountHomeDashboard(root, {hooks}) {
     }
     return el('section', {class: 'home-backup', 'data-running': String(running), 'aria-label': L('Docker Hub backup')}, children);
   };
-  let lastSignature = '', backup = null, timer = null, active = false, generation = 0;
+  let lastSignature = '', backup = null, timer = null, active = false, generation = 0, lastArgs = null;
+  // Pinned files change from the file menu while Home may be open; Home redraws when they do.
+  const stopQuickAccess = hooks.quickAccess?.subscribe?.(() => { if (lastArgs) { lastSignature = ''; render(lastArgs); } });
   async function readBackup(request) {
     try {
       const result = await hooks.backupStatus();
@@ -109,7 +112,9 @@ export function mountHomeDashboard(root, {hooks}) {
 
   function render({language: next = 'en', state = null, status = {}, recent = null} = {}) {
     // Table rows animate in, so the view is rebuilt only when what it shows has changed.
-    const signature = JSON.stringify([next, hooks.appearanceVersion?.() ?? 0, JSON.stringify((state?.sessions || []).map(session => hooks.driveSpace?.(session.sessionId)?.usedBytes ?? null)), state?.sessionId, state?.offlineCount, (state?.sessions || []).map(session => [session.sessionId, session.driveName, session.driveLetter, session.locked, session.mounted, Boolean(session.recoveryRequired), session.usedBytes, session.capacityBytes]), state?.locked, state?.mounted, state?.driveName, status, recent]);
+    lastArgs = {language: next, state, status, recent};
+    const pinned = hooks.quickAccess?.list?.() || [];
+    const signature = JSON.stringify([JSON.stringify(pinned), next, hooks.appearanceVersion?.() ?? 0, JSON.stringify((state?.sessions || []).map(session => hooks.driveSpace?.(session.sessionId)?.usedBytes ?? null)), state?.sessionId, state?.offlineCount, (state?.sessions || []).map(session => [session.sessionId, session.driveName, session.driveLetter, session.locked, session.mounted, Boolean(session.recoveryRequired), session.usedBytes, session.capacityBytes]), state?.locked, state?.mounted, state?.driveName, status, recent]);
     if (signature === lastSignature) return;
     lastSignature = signature;
     language = next;
@@ -184,9 +189,19 @@ export function mountHomeDashboard(root, {hooks}) {
       withIcon(el('md-text-button', {type: 'button', onclick: () => hooks.newHubDrive()}, [el('span', {text: L('New Docker Hub drive')})]), 'cloud'),
       withIcon(el('md-text-button', {type: 'button', onclick: () => hooks.openHubDrive()}, [el('span', {text: L('Open drive from Docker Hub')})]), 'download')
     ])]);
-    view.replaceChildren(toolbar, el('div', {class: 'home-columns home-columns-board'}, [drives, el('div', {class: 'home-main'}, [activity]), el('div', {class: 'home-side'}, [needs, renderBackup(), statusPanel, quick])]));
+    // Quick access lists the files pinned from a file menu, with Open and Unpin; it is shown only when something is pinned.
+    const quickAccess = pinned.length ? panel(L('Quick access'), [el('span', {class: 'count', text: String(pinned.length)})], [el('ul', {class: 'home-quick-access', 'aria-label': L('Files you pin from a file menu.')}, pinned.map(entry => {
+      const name = quickAccessName(entry), letter = /^[A-Za-z]/.test(entry.driveLetter || '') ? `${entry.driveLetter[0].toUpperCase()}:` : '';
+      return el('li', {class: 'home-quick-access-row', 'data-file-id': entry.fileId}, [
+        el('span', {class: 'attention-icon', 'aria-hidden': 'true'}, [icon('pin', {doc})]),
+        el('span', {class: 'home-quick-access-text'}, [el('strong', {text: name}), el('span', {class: 'home-note', text: [letter, entry.driveName].filter(Boolean).join(' ')})]),
+        withIcon(el('md-text-button', {type: 'button', 'aria-label': `${L('Open')} ${name}`, onclick: () => hooks.openQuickAccess?.(entry)}, [el('span', {text: L('Open')})]), 'open'),
+        withIcon(el('md-text-button', {type: 'button', 'aria-label': `${L('Unpin')} ${name}`, onclick: () => hooks.quickAccess.set(entry, false)}, [el('span', {text: L('Unpin')})]), 'pin')
+      ]);
+    }))]) : null;
+    view.replaceChildren(toolbar, el('div', {class: 'home-columns home-columns-board'}, [drives, el('div', {class: 'home-main'}, [activity]), el('div', {class: 'home-side'}, [...(quickAccess ? [quickAccess] : []), needs, renderBackup(), statusPanel, quick])]));
     doc.dispatchEvent(new Event('mfe:header-action'));
   }
-  return {render, setActive, destroy() { setActive(false); view.remove(); }};
+  return {render, setActive, destroy() { setActive(false); stopQuickAccess?.(); view.remove(); }};
 }
 const STATUS_LABELS = {drive: 'Drive', offline: 'Available offline', history: 'History', storage: 'Encrypted storage'};

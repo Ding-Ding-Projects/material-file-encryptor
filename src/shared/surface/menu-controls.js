@@ -5,6 +5,7 @@ import {element,localized} from './registry.js';
 //   {type:'choice', options:[{value,label,icon?}], get():value, set(value)}
 //   {type:'slider', min, max, step, get():number, set(number), format?(number):string}
 //   {type:'stepper', min, max, step, get():number, set(number), format?(number):string}
+//   {type:'swatches', options:[{value,label,color}], get():value, set(value)}  (a row of round colour choices)
 //   {type:'color', get():string, set(string), options?:[{value,label}], open?():void}  (swatch; Left and Right step
 //     through the preset colours, Enter or a click opens the full picker through `open`)
 // `set` is the owning surface's own writer, so the menu changes, persists and announces the value exactly as that surface
@@ -33,13 +34,18 @@ export const QUICK_CONTROL_STYLE=
  +'@media (prefers-reduced-motion:reduce){.quick-row,.segmented button,.segmented button .tick{transition:none}.segmented button:active{transform:none}.quick-row.changed{animation:none}}';
 
 const text=(value,language)=>typeof value==='string'?value:localized(value,language);
+// A pointer target inside a control row. The row owns focus and the keys, so an option is a plain element with its role
+// set directly (registry element() would turn a native button into a Material button and move its role to data-role).
+const pointerTarget=(doc,className,attributes={})=>{const node=doc.createElement('span');node.className=className;for(const[key,value]of Object.entries(attributes))node.setAttribute(key,value);return node;};
 
 /** Builds one live control row, or returns null when the control description is not usable. */
-export function renderQuickControl(item,{label,shortcut,language='en',icon,onError=()=>{},admitted=()=>true,alive=()=>true}={}){
+export function renderQuickControl(item,{label,shortcut,language='en',icon,child=false,onError=()=>{},admitted=()=>true,alive=()=>true}={}){
  const control=item?.control;if(!control||typeof control.get!=='function'||typeof control.set!=='function')return null;
- const kind=control.type;if(!['switch','choice','slider','stepper','color'].includes(kind))return null;
+ const kind=control.type;if(!['switch','choice','slider','stepper','color','swatches'].includes(kind))return null;
  const disabled=Boolean(item.disabled||control.disabledReason);
- const row=element('div',{class:`quick-row ${kind}`,tabindex:'-1','aria-disabled':String(disabled)});
+ // A slider, a row of swatches and a wide choice take the full width under their label, as the menu boards draw them.
+ const wide=kind==='slider'||kind==='swatches'||(kind==='choice'&&control.wide===true);
+ const row=element('div',{class:`quick-row ${kind}${wide?' wide':''}${child?' child':''}`,tabindex:'-1','aria-disabled':String(disabled)});
  if(item.icon&&icon){const glyph=icon(item.icon);glyph.setAttribute('class','item-icon');row.append(glyph);}
  const words=element('div',{class:'quick-text'});words.append(element('span',{class:'quick-label',text:label}));
  const sub=control.disabledReason?text(control.disabledReason,language):item.description?text(item.description,language):'';
@@ -48,21 +54,25 @@ export function renderQuickControl(item,{label,shortcut,language='en',icon,onErr
  // The shortcut comes from the shortcut registry through the menu; a bare written one is shown only as a fallback.
  const keys=shortcut===undefined?(item.shortcut?{label:String(item.shortcut),aria:String(item.shortcut)}:null):shortcut;
  if(keys){row.setAttribute('aria-keyshortcuts',keys.aria);row.append(element('span',{class:'shortcut','aria-hidden':'true',text:keys.label}));}
+ // An optional explanation sits behind an info button and opens under the row, as the menu boards draw it.
+ let note=null;
+ if(item.info){note=element('p',{class:'quick-note',role:'note',text:text(item.info,language)});note.hidden=true;const about=pointerTarget(row.ownerDocument,'quick-info',{role:'button','aria-expanded':'false','aria-label':`${text({en:'About',yue:'關於'},language)} ${label}`});const glyph=icon?icon('info'):null;if(glyph)about.append(glyph);else about.textContent='i';about.addEventListener('click',event=>{event.stopPropagation();const open=note.hidden;note.hidden=!open;about.setAttribute('aria-expanded',String(open));});row.append(about);row.quickInfo=()=>about.click();}
  let busy=false;
  const read=()=>{try{return control.get();}catch{return undefined;}};
  const commit=async value=>{if(disabled||busy||!alive()||!admitted())return;busy=true;try{await control.set(value);row.classList.remove('changed');void row.offsetWidth;row.classList.add('changed');}catch(error){onError(error);}finally{busy=false;if(alive())paint();}};
  let paint=()=>{};
  if(kind==='switch'){
   row.setAttribute('role','menuitemcheckbox');row.setAttribute('aria-label',label);
-  const toggle=element('md-switch',{class:'quick-switch','aria-hidden':'true',tabindex:'-1'});toggle.disabled=disabled;row.append(toggle);
-  paint=()=>{const on=Boolean(read());row.setAttribute('aria-checked',String(on));toggle.selected=on;};
+  // The board switch (board-system.css): a 52 by 32 track with a thumb that grows when on. The row is the control.
+  const toggle=element('span',{class:'board-sw quick-switch','aria-hidden':'true'});const track=element('span',{class:'board-tr'});track.append(element('span',{class:'board-th'}));toggle.append(track);row.append(toggle);
+  paint=()=>{const on=Boolean(read());row.setAttribute('aria-checked',String(on));toggle.setAttribute('aria-checked',String(on));};
   row.quickStep=()=>commit(!read());row.addEventListener('click',event=>{event.stopPropagation();row.quickStep();});
  }
  if(kind==='choice'){
-  const options=(control.options||[]).filter(option=>option&&'value' in option);if(!options.length)return null;
+  const options=(control.options||[]).filter(entry=>entry&&'value' in entry);if(!options.length)return null;
   row.setAttribute('role','radiogroup');row.setAttribute('aria-label',label);
-  const group=element('div',{class:'segmented'});
-  const buttons=options.map(option=>{const name=text(option.label??String(option.value),language);const button=element('button',{type:'button',role:'radio',tabindex:'-1','aria-label':name});const tick=icon?icon('check'):null;if(tick){tick.setAttribute('class','tick');button.append(tick);}button.append(element('span',{text:name}));button.disabled=disabled;button.addEventListener('click',event=>{event.stopPropagation();commit(option.value);});group.append(button);return button;});
+  const group=element('div',{class:'board-seg'});
+  const buttons=options.map(option=>{const name=text(option.label??String(option.value),language);const button=pointerTarget(row.ownerDocument,'seg-option',{role:'radio','aria-label':name,'aria-disabled':String(disabled)});const tick=icon?icon('check'):null;if(tick){tick.setAttribute('class','tick');button.append(tick);}button.append(element('span',{text:name}));button.addEventListener('click',event=>{event.stopPropagation();commit(option.value);});group.append(button);return button;});
   row.append(group);
   paint=()=>{const current=read();options.forEach((option,index)=>buttons[index].setAttribute('aria-checked',String(option.value===current)));};
   row.quickStep=direction=>{const at=options.findIndex(option=>option.value===read());commit(options[(Math.max(at,0)+direction+options.length)%options.length].value);};
@@ -71,8 +81,9 @@ export function renderQuickControl(item,{label,shortcut,language='en',icon,onErr
   const min=Number(control.min??0),max=Number(control.max??100),step=Number(control.step??1);
   const format=value=>typeof control.format==='function'?String(control.format(value)):String(value);
   row.setAttribute('role','slider');row.setAttribute('aria-label',label);row.setAttribute('aria-valuemin',String(min));row.setAttribute('aria-valuemax',String(max));
-  const slider=element('md-slider',{class:'quick-slider','aria-hidden':'true',tabindex:'-1'});slider.min=min;slider.max=max;slider.step=step;slider.disabled=disabled;
-  const output=element('span',{class:'quick-value','aria-hidden':'true'});row.append(slider,output);
+  // A native range under the label, as the board draws it; the row carries the slider semantics.
+  const slider=row.ownerDocument.createElement('input');slider.type='range';slider.className='quick-slider';slider.setAttribute('aria-hidden','true');slider.tabIndex=-1;slider.min=String(min);slider.max=String(max);slider.step=String(step);slider.disabled=disabled;
+  const output=element('span',{class:'quick-value','aria-hidden':'true'});const range=element('span',{class:'quick-range'});range.append(slider,output);row.append(range);
   paint=()=>{const value=Number(read());if(!Number.isFinite(value))return;slider.value=value;output.textContent=format(value);row.setAttribute('aria-valuenow',String(value));row.setAttribute('aria-valuetext',format(value));};
   slider.addEventListener('input',event=>{event.stopPropagation();output.textContent=format(Number(slider.value));});
   slider.addEventListener('change',event=>{event.stopPropagation();commit(Number(slider.value));});
@@ -89,6 +100,15 @@ export function renderQuickControl(item,{label,shortcut,language='en',icon,onErr
   paint=()=>{const value=Number(read());if(!Number.isFinite(value))return;output.textContent=format(value);row.setAttribute('aria-valuenow',String(value));row.setAttribute('aria-valuetext',format(value));};
   row.quickStep=direction=>{const value=Number(read());commit(Math.min(max,Math.max(min,(Number.isFinite(value)?value:min)+direction*step)));};
  }
+ if(kind==='swatches'){
+  const options=(control.options||[]).filter(entry=>entry&&'value' in entry);if(!options.length)return null;
+  row.setAttribute('role','radiogroup');row.setAttribute('aria-label',label);
+  const group=element('div',{class:'swatch-group'});
+  const buttons=options.map(option=>{const name=text(option.label??String(option.value),language);const button=pointerTarget(row.ownerDocument,'swatch-option',{role:'radio','aria-label':name,title:name,'data-swatch':String(option.value),'aria-disabled':String(disabled)});if(option.color)button.style.setProperty('--swatch',option.color);const tick=icon?icon('check'):null;if(tick){tick.setAttribute('class','tick');button.append(tick);}button.addEventListener('click',event=>{event.stopPropagation();commit(option.value);});group.append(button);return button;});
+  row.append(group);
+  paint=()=>{const current=read();options.forEach((option,index)=>buttons[index].setAttribute('aria-checked',String(option.value===current)));};
+  row.quickStep=direction=>{const at=options.findIndex(option=>option.value===read());commit(options[(Math.max(at,0)+direction+options.length)%options.length].value);};
+ }
  if(kind==='color'){
   const presets=(control.options||[]).filter(option=>option&&typeof option.value==='string');
   row.setAttribute('role','menuitem');row.setAttribute('aria-haspopup','dialog');
@@ -98,5 +118,6 @@ export function renderQuickControl(item,{label,shortcut,language='en',icon,onErr
   row.quickStep=direction=>{if(!presets.length){if(direction>0)openPicker();return;}const at=presets.findIndex(option=>option.value.toLowerCase()===String(read()??'').toLowerCase());commit(presets[(Math.max(at,0)+direction+presets.length)%presets.length].value);};
   row.quickOpen=openPicker;row.addEventListener('click',event=>{event.stopPropagation();openPicker();});
  }
+ if(note)row.append(note);
  paint();return row;
 }

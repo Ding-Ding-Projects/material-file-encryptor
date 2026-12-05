@@ -22,6 +22,9 @@ const project = path.join(design, 'project');
 const out = path.resolve(option('--out', path.join(design, 'frames')));
 const only = option('--only', '')?.split(',').filter(Boolean);
 const themes = args.includes('--light') ? [true, false] : [true];
+// Menu boards are also compared on the menu itself: the frame is cropped to every open element with role="menu"
+// (the menu and any submenu it shows), so the app can be captured at its own window size and still compare.
+export const MENU_BOARDS = new Set(['ContextFile', 'ContextWorkspace', 'ContextTab']);
 
 const canvas = JSON.parse(await fs.readFile(path.join(project, 'canvas.json'), 'utf8'));
 const runtimeBytes = await fs.readFile(runtime);
@@ -69,6 +72,19 @@ try {
       const name = `${board}${stage ? '--' + stage : ''}--${dark ? 'dark' : 'light'}.png`;
       await page.screenshot({path: path.join(out, name)});
       rows.push({board, stage, theme: dark ? 'dark' : 'light', file: name, width: entry.w, height: entry.h, page: entry.page, errors});
+      if (MENU_BOARDS.has(board)) {
+        const clip = await page.evaluate(() => {
+          const boxes = [...document.querySelectorAll('[role="menu"]')].map(node => node.getBoundingClientRect()).filter(box => box.width && box.height);
+          if (!boxes.length) return null;
+          const left = Math.floor(Math.min(...boxes.map(box => box.left))), top = Math.floor(Math.min(...boxes.map(box => box.top)));
+          return {x: left, y: top, width: Math.ceil(Math.max(...boxes.map(box => box.right))) - left, height: Math.ceil(Math.max(...boxes.map(box => box.bottom))) - top};
+        });
+        if (clip) {
+          const menuName = `${board}--menu--${dark ? 'dark' : 'light'}.png`;
+          await page.screenshot({path: path.join(out, menuName), clip});
+          rows.push({board, stage: 'menu', theme: dark ? 'dark' : 'light', file: menuName, width: clip.width, height: clip.height, page: entry.page, errors});
+        }
+      }
       await page.close();
     }
   }

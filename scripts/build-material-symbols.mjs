@@ -29,7 +29,9 @@ export const SYMBOLS={
  check_circle:'check_circle',
  // File types, the page header and the status bar, as the app window design draws them.
  movie:'movie',pdf:'picture_as_pdf',archive:'folder_zip',table:'table_chart',tab_search:'tab_search',cloud_done:'cloud_done',encrypted_mark:'encrypted',password:'password',shield_outline:'shield',progress:'progress_activity',
- pending:'pending',unchecked:'radio_button_unchecked',left:'chevron_left',priority:'priority_high'
+ pending:'pending',unchecked:'radio_button_unchecked',left:'chevron_left',priority:'priority_high',
+ // Tab and file context menus.
+ tab_close:'tab_close',tab_close_right:'tab_close_right',colour_fill:'format_color_fill',dock_bottom:'dock_to_bottom',workspaces:'workspaces'
 };
 const read=(name,fill)=>{const text=readFileSync(`${root}rounded/${name}${fill?'-fill':''}.svg`,'utf8');const d=[...text.matchAll(/ d="([^"]+)"/g)].map(m=>m[1]);if(!d.length)throw new Error('No path in '+name);return d.join(' ');};
 const outline={},filled={};

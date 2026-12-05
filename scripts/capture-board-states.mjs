@@ -123,6 +123,65 @@ const packagedRows = {
   }
 };
 
+// Menu boards are compared on the menu itself (render-design-boards.mjs crops the board to its role="menu" elements).
+// The app side opens the real menu the same way a person does and captures the menu surface and any open submenu.
+const menuSurfaceBox = page => page.evaluate(() => {
+  const host = document.querySelector('mfe-context-menu');
+  const menu = host?.shadowRoot?.querySelector('md-menu');
+  const surface = menu?.shadowRoot?.querySelector('.menu') || menu;
+  const box = surface?.getBoundingClientRect?.();
+  if (!box || !box.width || !box.height) return null;
+  return {x: Math.floor(box.left), y: Math.floor(box.top), width: Math.ceil(box.right) - Math.floor(box.left), height: Math.ceil(box.bottom) - Math.floor(box.top)};
+});
+const settleMenu = async page => {
+  await page.waitForFunction(() => document.querySelector('mfe-context-menu')?.shadowRoot?.querySelector('md-menu')?.open === true, null, {timeout: 10000});
+  // The opening animation and the row cascade finish well inside this.
+  await page.waitForTimeout(900);
+  await page.mouse.move(2, 2);
+};
+// The boards show the whole menu; the window is made tall enough that the menu opens below the pointer without
+// scrolling. A packaged window that cannot be resized keeps its size.
+const tallWindow = async page => { try { if (!page.viewportSize() || page.viewportSize().height < 1400) { await page.setViewportSize({width: 1440, height: 1400}); await page.waitForTimeout(400); } } catch {} };
+const openFileMenu = async page => {
+  await tallWindow(page);
+  const row = page.locator('#view-drive [role="row"], #view-drive tbody tr').filter({hasText: 'Holiday 2026.mp4'}).first();
+  await row.waitFor({state: 'visible', timeout: 20000});
+  await row.click({button: 'right'});
+  await settleMenu(page);
+};
+// Empty workspace space: a point inside the main workspace that is not a row, a button or a field.
+const openWorkspaceMenu = async page => {
+  await tallWindow(page);
+  const point = await page.evaluate(() => {
+    const root = document.querySelector('mfe-main-workspace');
+    const box = root.getBoundingClientRect();
+    const busy = node => node?.closest?.('button,input,textarea,select,a,[role=tab],[role=row],tr,table,mfe-data-table,[data-file-id],md-list-item,md-menu-item,md-text-button,md-filled-button,md-outlined-button,md-filled-tonal-button,md-icon-button,md-outlined-text-field,md-switch,md-slider,md-checkbox');
+    for (let y = box.bottom - 24; y > box.top + 120; y -= 16) for (let x = box.left + box.width * .5; x < box.right - 24; x += 24) {
+      const hit = document.elementFromPoint(x, y);
+      if (hit && root.contains(hit) && !busy(hit)) return {x, y};
+    }
+    return {x: box.left + box.width / 2, y: box.bottom - 40};
+  });
+  await page.mouse.click(point.x, point.y, {button: 'right'});
+  await settleMenu(page);
+};
+// The board right-clicks the My drive tab.
+const openTabMenuOnFirstTab = async page => {
+  await tallWindow(page);
+  const tab = page.locator('.dv-tab .dock-tab').filter({hasText: 'My drive'}).first();
+  await tab.waitFor({state: 'visible', timeout: 20000});
+  await tab.click({button: 'right'});
+  await settleMenu(page);
+};
+// Packaged: reach the unlocked drive with the app's own controls (the same route as the Main row), then open the menu.
+const packagedMenu = open => async page => {
+  await packagedPrelude(page, packagedTheme());
+  await unlockDrive(page, 'E:');
+  await packagedRows.main(page);
+  await page.keyboard.press('Escape');
+  await open(page);
+};
+
 /** One row per board frame. `setup` runs after the fixture page opens; `packagedSetup` drives the built app. */
 export const BOARD_STATES = [
   {board: 'Main', stage: null, state: unlockedState, setup: selectFirstFile,
@@ -148,7 +207,11 @@ export const BOARD_STATES = [
     // The "Drive unlocked." snackbar leaves after 5.5 s; the board shows the card after it has gone.
     await page.waitForFunction(() => document.getElementById('snackbar')?.hidden !== false, null, {timeout: 8000});
     await page.waitForTimeout(400);
-  }}
+  }},
+  // Context menus, captured as the menu surface only (crop) and named <Board>--menu--<theme>.png.
+  {board: 'ContextFile', stage: 'menu', state: unlockedState, setup: openFileMenu, crop: menuSurfaceBox, packagedOrder: 5, packagedSetup: packagedMenu(openFileMenu)},
+  {board: 'ContextWorkspace', stage: 'menu', state: unlockedState, setup: openWorkspaceMenu, crop: menuSurfaceBox, packagedOrder: 6, packagedSetup: packagedMenu(openWorkspaceMenu)},
+  {board: 'ContextTab', stage: 'menu', state: unlockedState, setup: openTabMenuOnFirstTab, crop: menuSurfaceBox, packagedOrder: 7, packagedSetup: packagedMenu(openTabMenuOnFirstTab)}
 ];
 
 export const NOW_FIXED = NOW;
@@ -179,7 +242,10 @@ if (cdpPort) {
         await page.waitForTimeout(800);
         const name = frameName(row, theme);
         // CSS scale: the boards are CSS-pixel frames; the app window runs at the display scale.
-        await page.screenshot({path: path.join(out, name), scale: 'css'});
+        const clip = row.crop ? await row.crop(page) : null;
+        if (row.crop && !clip) throw new Error('The menu did not open.');
+        await page.screenshot({path: path.join(out, name), scale: 'css', ...(clip ? {clip} : {})});
+        if (row.crop) await page.keyboard.press('Escape');
         results.push({board: row.board, stage: row.stage, theme, file: name, source: 'packaged'});
       } catch (error) { results.push({board: row.board, stage: row.stage, theme, file: null, errors: [String(error.message || error)]}); }
     }
@@ -205,7 +271,9 @@ try {
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(800);
         const name = frameName(row, theme);
-        await page.screenshot({path: path.join(out, name)});
+        const clip = row.crop ? await row.crop(page) : null;
+        if (row.crop && !clip) throw new Error('The menu did not open.');
+        await page.screenshot({path: path.join(out, name), ...(clip ? {clip} : {})});
         results.push({board: row.board, stage: row.stage, theme, file: name, errors});
       } catch (error) {
         results.push({board: row.board, stage: row.stage, theme, file: null, errors: [String(error.message || error)]});
