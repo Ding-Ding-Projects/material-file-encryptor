@@ -100,7 +100,8 @@ const packagedRows = {
   locked: async page => { await packagedPrelude(page, packagedTheme()); await typeRealPassword(page); await page.mouse.move(720, 895); },
   unlocking: async page => { await page.getByRole('button', {name: /Unlock and mount/}).first().click(); await page.mouse.move(720, 895); await page.waitForTimeout(250); },
   unlocked: async page => {
-    await page.waitForFunction(() => window.drive.status().then(state => !state.locked), null, {timeout: 240000, polling: 2000});
+    // The engine reports unlocked before the drive is mounted; the board shows the mounted drive.
+    await page.waitForFunction(() => window.drive.status().then(state => !state.locked && state.mounted), null, {timeout: 300000, polling: 2000});
     // Ticking Unlock automatically asks for consent before a drive key is saved; the capture declines.
     const consent = page.locator(':is(dialog,md-dialog,mfe-dialog)[open]').filter({hasText: 'Automatically unlock this drive?'});
     try { await consent.first().waitFor({state: 'visible', timeout: 5000}); await consent.first().getByText('Cancel', {exact: true}).first().click(); } catch {}
@@ -108,6 +109,13 @@ const packagedRows = {
     await page.waitForFunction(() => document.getElementById('snackbar')?.hidden !== false, null, {timeout: 8000});
   },
   main: async page => {
+    // Settle everything the unlock leaves on screen before the drive view is captured: the automatic unlock
+    // consent (declined), the clean-up reminder (snoozed on the test profile) and the unlock snackbar.
+    const consent = page.locator(':is(dialog,md-dialog,mfe-dialog)[open]').filter({hasText: 'Automatically unlock this drive?'});
+    try { await consent.first().waitFor({state: 'visible', timeout: 20000}); await consent.first().getByText('Cancel', {exact: true}).first().click(); await consent.first().waitFor({state: 'hidden', timeout: 10000}); } catch {}
+    const snooze = page.getByText('Remind me in 3 hours', {exact: true});
+    if (await visible(snooze)) await snooze.first().click();
+    await page.waitForFunction(() => document.getElementById('snackbar')?.hidden !== false, null, {timeout: 15000}).catch(() => {});
     const open = page.getByRole('button', {name: /Open drive/}).first();
     if (await visible(open)) await open.click();
     await page.waitForFunction(() => document.body.innerText.includes('Holiday 2026.mp4'), null, {timeout: 60000});
