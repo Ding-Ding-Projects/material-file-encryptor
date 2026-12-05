@@ -1,0 +1,1038 @@
+{
+ "source": "Material Symbols Rounded, static SVG at optical size 24 (FILL 0 and 1, weight 400, grade 0), as Google Fonts serves it.",
+ "license": "Apache-2.0 (see LICENSE in this folder). Copyright Google LLC.",
+ "files": {
+  "accessibility_new-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/accessibility_new/fill1/24px.svg",
+   "sha256": "c6401816eb3e282ffef021a9d337ef696967bc2da7a08be3bf76b2c02fb6ac30"
+  },
+  "accessibility_new.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/accessibility_new/default/24px.svg",
+   "sha256": "c6401816eb3e282ffef021a9d337ef696967bc2da7a08be3bf76b2c02fb6ac30"
+  },
+  "add-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/add/fill1/24px.svg",
+   "sha256": "747fe04ec3eb546a96f514a5d2df9e81be53397818b83f05630519ab008bb6e9"
+  },
+  "add.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/add/default/24px.svg",
+   "sha256": "747fe04ec3eb546a96f514a5d2df9e81be53397818b83f05630519ab008bb6e9"
+  },
+  "animation-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/animation/fill1/24px.svg",
+   "sha256": "87186ae13fe395d3bc1b680802de324abad71f52d3e6be954ee3ef821684b077"
+  },
+  "animation.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/animation/default/24px.svg",
+   "sha256": "599c70eb08b9996b0442b8468f967ad1bcbaa90e238bf8f4beb558ec222c847f"
+  },
+  "arrow_back-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/arrow_back/fill1/24px.svg",
+   "sha256": "b9b58d54e13e0e3693a10d997c1001ec270c12eaa935f993cee1d8c916236ceb"
+  },
+  "arrow_back.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/arrow_back/default/24px.svg",
+   "sha256": "b9b58d54e13e0e3693a10d997c1001ec270c12eaa935f993cee1d8c916236ceb"
+  },
+  "arrow_downward-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/arrow_downward/fill1/24px.svg",
+   "sha256": "f434d017632890936ecce60902286240b82682e18cebba6ec7a6aff2f93308ac"
+  },
+  "arrow_downward.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/arrow_downward/default/24px.svg",
+   "sha256": "f434d017632890936ecce60902286240b82682e18cebba6ec7a6aff2f93308ac"
+  },
+  "arrow_drop_down-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/arrow_drop_down/fill1/24px.svg",
+   "sha256": "7516bc3be35139d76aa3d80b23ebab28d8fb1e5eaae40fef8bb8e33ad35bd708"
+  },
+  "arrow_drop_down.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/arrow_drop_down/default/24px.svg",
+   "sha256": "7516bc3be35139d76aa3d80b23ebab28d8fb1e5eaae40fef8bb8e33ad35bd708"
+  },
+  "arrow_drop_up-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/arrow_drop_up/fill1/24px.svg",
+   "sha256": "ab45712121c89849583f6867b6e4ba654ed6e1d709a2722b634d1259755c5ce7"
+  },
+  "arrow_drop_up.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/arrow_drop_up/default/24px.svg",
+   "sha256": "ab45712121c89849583f6867b6e4ba654ed6e1d709a2722b634d1259755c5ce7"
+  },
+  "arrow_forward-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/arrow_forward/fill1/24px.svg",
+   "sha256": "8c22701bd8e563e8f8bf6b89f0fc87fbe0a38c503bfcba196d2ba26d5644a7c5"
+  },
+  "arrow_forward.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/arrow_forward/default/24px.svg",
+   "sha256": "8c22701bd8e563e8f8bf6b89f0fc87fbe0a38c503bfcba196d2ba26d5644a7c5"
+  },
+  "arrow_upward-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/arrow_upward/fill1/24px.svg",
+   "sha256": "28f6a3032188778a7760394d22a91b0b85aa20395c7da20e091f36b51dc5d8b5"
+  },
+  "arrow_upward.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/arrow_upward/default/24px.svg",
+   "sha256": "28f6a3032188778a7760394d22a91b0b85aa20395c7da20e091f36b51dc5d8b5"
+  },
+  "bookmark_remove-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/bookmark_remove/fill1/24px.svg",
+   "sha256": "5be68b76153cf2227210fd6b93f03587f61ad4c03d360ad6dabfb68076c7a260"
+  },
+  "bookmark_remove.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/bookmark_remove/default/24px.svg",
+   "sha256": "b185c03848550c36e760aec98a6c79b6c2079e74c55c3fb3d7acf84da638ad2e"
+  },
+  "bottom_panel_open-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/bottom_panel_open/fill1/24px.svg",
+   "sha256": "e31ef541286f107cffd017976f2b7be07377ed2ca582480be00aee57224783a2"
+  },
+  "bottom_panel_open.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/bottom_panel_open/default/24px.svg",
+   "sha256": "cb9a318d3425a75328affc6919958d4f4d1d5ec25fa469a91adb4fe358847e8e"
+  },
+  "call_split-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/call_split/fill1/24px.svg",
+   "sha256": "671a66c4dd80570241c9924dfd3298ac9533697a0088d771d1309763ed9e2f31"
+  },
+  "call_split.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/call_split/default/24px.svg",
+   "sha256": "671a66c4dd80570241c9924dfd3298ac9533697a0088d771d1309763ed9e2f31"
+  },
+  "cancel-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/cancel/fill1/24px.svg",
+   "sha256": "6431df1455e292f02dcc295dfbefa43f1bde332577cb11593d3c34572eba1581"
+  },
+  "cancel.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/cancel/default/24px.svg",
+   "sha256": "b0478bdb7783de3ecf66e19c7d4458c5a1fe92f2402ae083be00c212cb7e947d"
+  },
+  "check_circle-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/check_circle/fill1/24px.svg",
+   "sha256": "d13fdbc7bbbcf696b792411c8cb5a74915b95d4bb6d4c62f5b09c70d7ade6052"
+  },
+  "check_circle.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/check_circle/default/24px.svg",
+   "sha256": "5c90d9aaa77eacf87ed8a5cedb6f9a1b7eba6ef41e6fbf7c9a1eb221ad59d2c9"
+  },
+  "check-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/check/fill1/24px.svg",
+   "sha256": "51e706757e18de60cb7ade1cf0ae272708932d36e417365f14977ee039cd85b8"
+  },
+  "check.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/check/default/24px.svg",
+   "sha256": "51e706757e18de60cb7ade1cf0ae272708932d36e417365f14977ee039cd85b8"
+  },
+  "chevron_left-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/chevron_left/fill1/24px.svg",
+   "sha256": "b621e8d21b9068ab30ef742da8cad826766b05c37efd079a40e87c30b3ad4be0"
+  },
+  "chevron_left.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/chevron_left/default/24px.svg",
+   "sha256": "b621e8d21b9068ab30ef742da8cad826766b05c37efd079a40e87c30b3ad4be0"
+  },
+  "chevron_right-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/chevron_right/fill1/24px.svg",
+   "sha256": "8cb67ac33f0e21e96a13b2274f21d27e96312097fea0c5260bf979ffea396140"
+  },
+  "chevron_right.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/chevron_right/default/24px.svg",
+   "sha256": "8cb67ac33f0e21e96a13b2274f21d27e96312097fea0c5260bf979ffea396140"
+  },
+  "circle-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/circle/fill1/24px.svg",
+   "sha256": "9b27570d46ef5626156a81ce051a563a588f27f68fbf3076547f0ec823a9cb6f"
+  },
+  "circle.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/circle/default/24px.svg",
+   "sha256": "adf550b8d06942c7a6d77e650b0279ccdb6cc888761dcb4d1e860105c623fcaf"
+  },
+  "cleaning_services-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/cleaning_services/fill1/24px.svg",
+   "sha256": "26f3af8268e097dca7eb192dd8e78bc7dc8c4e6d4958c8830dbfb58d4ec0ee53"
+  },
+  "cleaning_services.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/cleaning_services/default/24px.svg",
+   "sha256": "b7d575d9e5568d03f7af4ce232bf2ab9c121cdf81f805c375af590dfc75e1820"
+  },
+  "close-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/close/fill1/24px.svg",
+   "sha256": "fabc7e16160e93ed11d6d72b87f5c67092d04abfcc1fc2410fab1abe075cd8fc"
+  },
+  "close.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/close/default/24px.svg",
+   "sha256": "fabc7e16160e93ed11d6d72b87f5c67092d04abfcc1fc2410fab1abe075cd8fc"
+  },
+  "cloud_done-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/cloud_done/fill1/24px.svg",
+   "sha256": "3bd726ad5f1b4b684d83d73245c014a59cb4a3f2192dd96d3c61f2e6e636d59c"
+  },
+  "cloud_done.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/cloud_done/default/24px.svg",
+   "sha256": "6664618b435fb6fd526e1422cec48ec3cd6c38b27237467158fcc0f953651e8f"
+  },
+  "cloud_sync-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/cloud_sync/fill1/24px.svg",
+   "sha256": "649921be3e6942a2a590b329f32386286b399f98dd6bf14e544a2c5520ce4d36"
+  },
+  "cloud_sync.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/cloud_sync/default/24px.svg",
+   "sha256": "505ba04ec90ae428fc9388eccf0df9c750f7756bd449e2fc45fdf0650a60e1e8"
+  },
+  "cloud_upload-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/cloud_upload/fill1/24px.svg",
+   "sha256": "c404419ccb106d1970861ee3308f73d1562c1ed1596b69538a58bb565a51d4e5"
+  },
+  "cloud_upload.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/cloud_upload/default/24px.svg",
+   "sha256": "b5363ffb223bdd180239b07937a78fbc657c75bd76034ce9ca02eb77d43923a9"
+  },
+  "cloud-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/cloud/fill1/24px.svg",
+   "sha256": "bf80e3ef84946beef546b95cd351d455411c3231ef240f739e205815e3e20cd2"
+  },
+  "cloud.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/cloud/default/24px.svg",
+   "sha256": "a432f176f21f1f8b66fb55ba64507d4280f3ea82c3e4df0e360ead8907f8c27c"
+  },
+  "computer-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/computer/fill1/24px.svg",
+   "sha256": "99404d4715a2fb8afd6edb2af20bce2df2144eaa8d65eb468b4d6076d4e7cadd"
+  },
+  "computer.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/computer/default/24px.svg",
+   "sha256": "c80a791b36735ce18b66abd560e01c7928702c4ac368275cb8e3345706558f4f"
+  },
+  "content_copy-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/content_copy/fill1/24px.svg",
+   "sha256": "890dda607898cbcee0d2de88a50abb3ef20bd67180eed6be01d8469d211f0594"
+  },
+  "content_copy.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/content_copy/default/24px.svg",
+   "sha256": "01af7f7a06b22849cd0eb73d14953695cba54939f51afdf3e30aeb20cf90d543"
+  },
+  "contrast-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/contrast/fill1/24px.svg",
+   "sha256": "6bf20f30d5f832cfcfccc2a10e5488cbe6dc7721c4a12a2a83d7d553c404e55a"
+  },
+  "contrast.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/contrast/default/24px.svg",
+   "sha256": "6bf20f30d5f832cfcfccc2a10e5488cbe6dc7721c4a12a2a83d7d553c404e55a"
+  },
+  "crop_square-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/crop_square/fill1/24px.svg",
+   "sha256": "b53e6f9dcd8c7e412a54727e236e0458ef70a8ab09ef32ea69dcd56bb8cec0b8"
+  },
+  "crop_square.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/crop_square/default/24px.svg",
+   "sha256": "e646fa0e75777633f7c4f00942aaf6350cd1378dc55f8ba08d3c3d2017e56e21"
+  },
+  "dark_mode-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/dark_mode/fill1/24px.svg",
+   "sha256": "91271b6933df95a1a391066b7286c28190da655baae29ea9613fae002bb5f8a0"
+  },
+  "dark_mode.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/dark_mode/default/24px.svg",
+   "sha256": "9b3a702eedb8f161ba69032ecedc8ca510771f29301176ba5499f2f8e80376e2"
+  },
+  "dashboard_customize-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/dashboard_customize/fill1/24px.svg",
+   "sha256": "12ba9d82db7f717d7bbea82d13993480b980c35cde5a9cf12018227fa8864d83"
+  },
+  "dashboard_customize.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/dashboard_customize/default/24px.svg",
+   "sha256": "04e035ac63cc692acfbe37b9f3ec286239ea9faeae0fffb2480dfb37702dfaf7"
+  },
+  "delete-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/delete/fill1/24px.svg",
+   "sha256": "04770a088232bb7c7898489c0fd0758245bfa84078507209ee3d70887790c7ec"
+  },
+  "delete.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/delete/default/24px.svg",
+   "sha256": "23c44049fc52eeb04334d3ccd3580a4304df724dda3b5b1017ab76f01a260049"
+  },
+  "density_medium-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/density_medium/fill1/24px.svg",
+   "sha256": "e1324b76fd6a65c64721be1a0f6206fb4a1917b4b5c01511efacb29df0a7f93e"
+  },
+  "density_medium.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/density_medium/default/24px.svg",
+   "sha256": "e1324b76fd6a65c64721be1a0f6206fb4a1917b4b5c01511efacb29df0a7f93e"
+  },
+  "dock_to_bottom-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/dock_to_bottom/fill1/24px.svg",
+   "sha256": "98dfbe518834944bf922284194f4cbc4cba35d7346574e2df4a651ce36fbf997"
+  },
+  "dock_to_bottom.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/dock_to_bottom/default/24px.svg",
+   "sha256": "f49b04203be6cfd5b8c17a15afcb4dc0d2147eecd7061609b8a186873a5581a7"
+  },
+  "dock_to_left-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/dock_to_left/fill1/24px.svg",
+   "sha256": "af0c571a3ee4583083af41eba111459f50f2781f2a557a16974da231ca01734b"
+  },
+  "dock_to_left.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/dock_to_left/default/24px.svg",
+   "sha256": "06ef24a6262d8c1bb832d817cb4aca3c53bd9e13af2be0f51577df3b519ed95b"
+  },
+  "dock_to_right-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/dock_to_right/fill1/24px.svg",
+   "sha256": "e84d189fc4f5c6b991e1b6d12bc3b2b9b9c79db044057cd6b1d0f10fca474553"
+  },
+  "dock_to_right.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/dock_to_right/default/24px.svg",
+   "sha256": "5511f89de8058d967f397ff7c5959e6e9130897f36f031b36c79e0dd0e1f075a"
+  },
+  "download-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/download/fill1/24px.svg",
+   "sha256": "93215119b09a9d51898b722eaecf71d2fdd0173a2ba36f7c7d59e806476a2bb9"
+  },
+  "download.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/download/default/24px.svg",
+   "sha256": "93215119b09a9d51898b722eaecf71d2fdd0173a2ba36f7c7d59e806476a2bb9"
+  },
+  "draft-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/draft/fill1/24px.svg",
+   "sha256": "b7ba33abccd3f6f11ff37631d7aa749cfb4b47628891a1308d42208f7cbb58bb"
+  },
+  "draft.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/draft/default/24px.svg",
+   "sha256": "b2a658608399ea58cb68eebc27258cb3bac7469665d8269d95823e763f3abc08"
+  },
+  "edit-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/edit/fill1/24px.svg",
+   "sha256": "0d34fb12d4ab2a21189183a6549c0ed419a35ee7a6c404ce1e76f47975d2339f"
+  },
+  "edit.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/edit/default/24px.svg",
+   "sha256": "65d2e92a5a2d761c82125ecd95aa6fd8a389b6153a631ccc260c9aa658f65ef6"
+  },
+  "encrypted-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/encrypted/fill1/24px.svg",
+   "sha256": "db83344436448c8185da9859e2f9460abded5f7c2da7235fa48e0f55220e11b3"
+  },
+  "encrypted.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/encrypted/default/24px.svg",
+   "sha256": "5dab68107701c436982c3d7a2be8f6b1938bf8dcd6dc141355086d2d16d8625d"
+  },
+  "enhanced_encryption-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/enhanced_encryption/fill1/24px.svg",
+   "sha256": "8376387a9403959203666e4c59cdc2e94fa6edfd50e24fc244bed7c4219a9c9d"
+  },
+  "enhanced_encryption.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/enhanced_encryption/default/24px.svg",
+   "sha256": "4e90d6a83b8a3764ab8e58f3c6b91a7e07bc5b42e23c79ebd5ea038033f2fa3e"
+  },
+  "error-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/error/fill1/24px.svg",
+   "sha256": "1e9b3858c55f3f56e371bb5c49d46a79a722be2f0647f301d98d995c1c3d8b86"
+  },
+  "error.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/error/default/24px.svg",
+   "sha256": "8fc6fedc6c5b5bd187415134ec72950ac6e8fa658a24d0f98309e0b6c588533e"
+  },
+  "extension-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/extension/fill1/24px.svg",
+   "sha256": "a686f717797f7abbe0684ff576c581821ba3555d309ba0817da8b9f294e578bb"
+  },
+  "extension.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/extension/default/24px.svg",
+   "sha256": "306ac16b406c943cff36afa8fcf9ee8803a3bccdc02ce9aec6899037dc964cc9"
+  },
+  "file_export-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/file_export/fill1/24px.svg",
+   "sha256": "9cdacc51236e93fff87bad46ce4dbf7b0c2535cec100b872964d447c29fbde1b"
+  },
+  "file_export.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/file_export/default/24px.svg",
+   "sha256": "68bd0d35ace60417ff033c91ddae655d910d978ad40b19ba7becee461c024df7"
+  },
+  "filter_list-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/filter_list/fill1/24px.svg",
+   "sha256": "934f99cec288af29e29ef23c6d58c5fb122df12754b15d3e41d6da5873c06dc6"
+  },
+  "filter_list.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/filter_list/default/24px.svg",
+   "sha256": "934f99cec288af29e29ef23c6d58c5fb122df12754b15d3e41d6da5873c06dc6"
+  },
+  "folder_open-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/folder_open/fill1/24px.svg",
+   "sha256": "ef5f0686534d260de291cabda6ef78ff83b4497d10943e38ce7f000f1cc066f1"
+  },
+  "folder_open.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/folder_open/default/24px.svg",
+   "sha256": "0c71f5c57aacdde741f36551aea966125ade2ee4b81d15f2396b1d85e0418f00"
+  },
+  "folder_shared-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/folder_shared/fill1/24px.svg",
+   "sha256": "57d082f14d0a14281fe1ffdf57f582e98b4c6dba8b7c980b9aa0d4295c8e405f"
+  },
+  "folder_shared.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/folder_shared/default/24px.svg",
+   "sha256": "f041fb8f5be5315af006be5eab6740ce400db1f987ea16d5e5da112acff87dc7"
+  },
+  "folder_zip-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/folder_zip/fill1/24px.svg",
+   "sha256": "34a8022e659637963dc47aec7e1e193e3339dcc8716de7e86b49bff65c763c88"
+  },
+  "folder_zip.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/folder_zip/default/24px.svg",
+   "sha256": "09cea3b55f2ec8c8819b6c27e49ded56a4258a53d7a9c3d9d8b5d79a41a58102"
+  },
+  "folder-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/folder/fill1/24px.svg",
+   "sha256": "f0be5c6ca7a66bd6dc09417a055df2e39ed78735e65c35c390662ad65238a508"
+  },
+  "folder.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/folder/default/24px.svg",
+   "sha256": "f42ede1360730469cc156f21e4bc334f2c82b66f7b34cf1c0551fae4be2be4df"
+  },
+  "format_color_fill-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/format_color_fill/fill1/24px.svg",
+   "sha256": "a26cd49bbba2db6d73098986fb3fd4976e4e8731a1cde626567c72e45ef150d4"
+  },
+  "format_color_fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/format_color_fill/default/24px.svg",
+   "sha256": "a26cd49bbba2db6d73098986fb3fd4976e4e8731a1cde626567c72e45ef150d4"
+  },
+  "format_size-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/format_size/fill1/24px.svg",
+   "sha256": "1a16d8098baca848e7b6a98bbf56d2f1da15f9e918e5b3ced81f2b629d392ef9"
+  },
+  "format_size.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/format_size/default/24px.svg",
+   "sha256": "1a16d8098baca848e7b6a98bbf56d2f1da15f9e918e5b3ced81f2b629d392ef9"
+  },
+  "handyman-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/handyman/fill1/24px.svg",
+   "sha256": "0907695717bae92eed9a199c2240799cb01c62cbe7aedbb2b426f1f21be90377"
+  },
+  "handyman.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/handyman/default/24px.svg",
+   "sha256": "a5f13697b893d395c8c7cd6ffccbd54bae9b71104b2d614a317f7df51d565077"
+  },
+  "hard_drive-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/hard_drive/fill1/24px.svg",
+   "sha256": "0aae5cb081816fdac656c6b6ca3dd40a998d399f2bb5f87fa4272aa6b5b1eb63"
+  },
+  "hard_drive.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/hard_drive/default/24px.svg",
+   "sha256": "8a2d5e97d28992190bb70262b65be1a6ad99de76626dca036e155ad874b241bb"
+  },
+  "help-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/help/fill1/24px.svg",
+   "sha256": "3ba77235d849874796bc04bebf9d417e2a1e6c69d5713771936403c85143dc25"
+  },
+  "help.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/help/default/24px.svg",
+   "sha256": "0a8f9571520dc2522be7c8c43c95e83cd50105c6212e6e1318406f4b3e1f2854"
+  },
+  "history_edu-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/history_edu/fill1/24px.svg",
+   "sha256": "857cc2bc50ab2702d0a37330d88b5693bfc63f61c33bbd6e9811b62539b6aab0"
+  },
+  "history_edu.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/history_edu/default/24px.svg",
+   "sha256": "94f98e4e84ff13e88c4d53930cb46d2b69012d30e97a4a171f8dd773f970ceba"
+  },
+  "history-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/history/fill1/24px.svg",
+   "sha256": "98a0aacd0f8de1393b7fd627f3a4958986c33009192d59f022269505df6dbe51"
+  },
+  "history.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/history/default/24px.svg",
+   "sha256": "98a0aacd0f8de1393b7fd627f3a4958986c33009192d59f022269505df6dbe51"
+  },
+  "home-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/home/fill1/24px.svg",
+   "sha256": "d6b0cb6d80710caaba1ce1be0da5a34b757d802f0e9442968c5ca2c39a868f6f"
+  },
+  "home.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/home/default/24px.svg",
+   "sha256": "b29e5deb4467a06ec02ac358516fd8e5955c0d704fba8776f055b638cfbab607"
+  },
+  "image-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/image/fill1/24px.svg",
+   "sha256": "3f1434df817fcda97b88f85d18baa5b986ca1e991618411f6a32ceed5f6b2f83"
+  },
+  "image.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/image/default/24px.svg",
+   "sha256": "a53eee7018c2f02e0d825f3c8acb11cd1aa80161a09ce5d34c7579eb32fd3094"
+  },
+  "info-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/info/fill1/24px.svg",
+   "sha256": "65d6f0f4cdafbff09fe15ed10822c1bcec1d6fe3546dc47bbcb35cdf8dfde6fa"
+  },
+  "info.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/info/default/24px.svg",
+   "sha256": "9ed82eec5bc113b414de4b30f5375e9ad38a1e7811a596cfd8671dc70536e0d8"
+  },
+  "keep-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/keep/fill1/24px.svg",
+   "sha256": "2ee3e15e2199b9a1af79e3301a224e6620972336d02f47745d3c99262890761b"
+  },
+  "keep.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/keep/default/24px.svg",
+   "sha256": "7d39de8f5cce61a6a9beaa01267abe669142a38f1407e650d7a5166ded36daaf"
+  },
+  "key-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/key/fill1/24px.svg",
+   "sha256": "ade81e23a0ba4c2bc9ed0d49418c2f4517c9e5a6134882ae5b45e4b897ad2139"
+  },
+  "key.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/key/default/24px.svg",
+   "sha256": "31163435ffec9e5677f4d374b0cfd08e2c5585aaf5e8863c53dd359d9052e7cb"
+  },
+  "keyboard_arrow_down-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/keyboard_arrow_down/fill1/24px.svg",
+   "sha256": "06f6ea419735a449b4448bf9cc1f37ad3965cac989a70a4a97beae07cfc5f6c7"
+  },
+  "keyboard_arrow_down.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/keyboard_arrow_down/default/24px.svg",
+   "sha256": "06f6ea419735a449b4448bf9cc1f37ad3965cac989a70a4a97beae07cfc5f6c7"
+  },
+  "keyboard_arrow_up-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/keyboard_arrow_up/fill1/24px.svg",
+   "sha256": "dcb6dfccfaf37d4fc869e401a4954263f7f7389f9a7eb93145f41ad61a78f2a6"
+  },
+  "keyboard_arrow_up.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/keyboard_arrow_up/default/24px.svg",
+   "sha256": "dcb6dfccfaf37d4fc869e401a4954263f7f7389f9a7eb93145f41ad61a78f2a6"
+  },
+  "keyboard-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/keyboard/fill1/24px.svg",
+   "sha256": "802c7c6870f165f54257566d49b95dfe3eb0bbcddfc19a048728fcf9eee2be29"
+  },
+  "keyboard.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/keyboard/default/24px.svg",
+   "sha256": "54d5d64b2de6bb011c73be5b84593d3e6eaeef96754c388a62ab150019397419"
+  },
+  "left_panel_close-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/left_panel_close/fill1/24px.svg",
+   "sha256": "ef8d042d6c8dac4f4c48b838736e4fc9cec9a34ba84331ff42dd597c28100f2d"
+  },
+  "left_panel_close.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/left_panel_close/default/24px.svg",
+   "sha256": "b5aee939bbc5932ff09c955aad56b1b1d4effaeb4d6a6c0467021dd852261d0c"
+  },
+  "light_mode-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/light_mode/fill1/24px.svg",
+   "sha256": "a65173dd7b59f7bb8948dcc27064412c582aa317465441bac00a62e298752c19"
+  },
+  "light_mode.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/light_mode/default/24px.svg",
+   "sha256": "c1bcb295822efd790bf7ab38db1adf2d86bd12aa057d68517df3c795ebcb1398"
+  },
+  "link-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/link/fill1/24px.svg",
+   "sha256": "9c56fecf20eadbb91ff1cde7d8bf45030fc598d7c12824cfa67d5fd98d87fa9d"
+  },
+  "link.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/link/default/24px.svg",
+   "sha256": "9c56fecf20eadbb91ff1cde7d8bf45030fc598d7c12824cfa67d5fd98d87fa9d"
+  },
+  "lock_open_right-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/lock_open_right/fill1/24px.svg",
+   "sha256": "1007dc98df4a2ccaabb98d975c783e815091475097d10614ede68c8b023201b2"
+  },
+  "lock_open_right.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/lock_open_right/default/24px.svg",
+   "sha256": "c980fdbbf23af20c2be0124fb5c2a8e493b678504350ddaff8d4953f6bfd31d6"
+  },
+  "lock-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/lock/fill1/24px.svg",
+   "sha256": "decaccce6467522505639538b42a4145c031234559ae46b010bec30521288844"
+  },
+  "lock.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/lock/default/24px.svg",
+   "sha256": "24df2c46c1e8f764acb6e78257f6f3626e60a557622c0d486fe7b1e484bc7811"
+  },
+  "logout-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/logout/fill1/24px.svg",
+   "sha256": "d8edf27a9c5debaf0a1d8361bc8596d0e3972f4f80ce8c245627db90ec5f2b85"
+  },
+  "logout.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/logout/default/24px.svg",
+   "sha256": "d8edf27a9c5debaf0a1d8361bc8596d0e3972f4f80ce8c245627db90ec5f2b85"
+  },
+  "menu_book-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/menu_book/fill1/24px.svg",
+   "sha256": "e8bab7f735565669139ba5f2e48d72b1bdac22c6e1eec1824a4cdd4da33ed708"
+  },
+  "menu_book.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/menu_book/default/24px.svg",
+   "sha256": "fb997e39ea718a07cb0c0dd6b0d77fc3c1bf0955d2fc320b5d74b547af6b8962"
+  },
+  "minimize-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/minimize/fill1/24px.svg",
+   "sha256": "f04f3125084050f0c1f3c1c5fb94a0ec0b3706d5691af846d06bfa8842449ed9"
+  },
+  "minimize.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/minimize/default/24px.svg",
+   "sha256": "f04f3125084050f0c1f3c1c5fb94a0ec0b3706d5691af846d06bfa8842449ed9"
+  },
+  "more_horiz-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/more_horiz/fill1/24px.svg",
+   "sha256": "498ade89fbbdd4f4ab9b90bb49bae4cc6b2dc0ff0f019b6b051ac641a7bd5872"
+  },
+  "more_horiz.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/more_horiz/default/24px.svg",
+   "sha256": "498ade89fbbdd4f4ab9b90bb49bae4cc6b2dc0ff0f019b6b051ac641a7bd5872"
+  },
+  "more_vert-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/more_vert/fill1/24px.svg",
+   "sha256": "f3959916d17e6ec783267c2753bdddfe4b3f4b12b835c875231dbbba792f070b"
+  },
+  "more_vert.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/more_vert/default/24px.svg",
+   "sha256": "f3959916d17e6ec783267c2753bdddfe4b3f4b12b835c875231dbbba792f070b"
+  },
+  "movie-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/movie/fill1/24px.svg",
+   "sha256": "a6240b93abfc51c26a1bb1617720558dfe0f43ccb4270dd6381a75f1023f7b54"
+  },
+  "movie.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/movie/default/24px.svg",
+   "sha256": "50d64e30f555a2c69809393d6b6ba4ed1299c56c66644c9d90cb8f9b5b77d46f"
+  },
+  "notifications-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/notifications/fill1/24px.svg",
+   "sha256": "d6a01ce75c567d75c1dc41f30b41fb7239a86a793aa8c3bdad15aa1025c07acb"
+  },
+  "notifications.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/notifications/default/24px.svg",
+   "sha256": "02392c5f1f11a3095e8b91fd3b7a5d3c4e26cad986f1cf59ac285337bd61e95f"
+  },
+  "offline_pin-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/offline_pin/fill1/24px.svg",
+   "sha256": "1fbfd189d7b2ce0273fce0b33f548426c963f78607394754a860ac9bd6f28768"
+  },
+  "offline_pin.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/offline_pin/default/24px.svg",
+   "sha256": "ad7a66af3a517cfd66c9efd3055685a259de14fab96f4735609085dd46fef2a9"
+  },
+  "open_in_full-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/open_in_full/fill1/24px.svg",
+   "sha256": "ca3cd8fa8135711aead65bcdfe25dee26732afacf081868ee68593904087111b"
+  },
+  "open_in_full.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/open_in_full/default/24px.svg",
+   "sha256": "ca3cd8fa8135711aead65bcdfe25dee26732afacf081868ee68593904087111b"
+  },
+  "open_in_new-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/open_in_new/fill1/24px.svg",
+   "sha256": "6eb8f539bf1616aea85dcbeb21b11cc357e49744f84f5e1f7645efe7ff55d69e"
+  },
+  "open_in_new.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/open_in_new/default/24px.svg",
+   "sha256": "6eb8f539bf1616aea85dcbeb21b11cc357e49744f84f5e1f7645efe7ff55d69e"
+  },
+  "palette-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/palette/fill1/24px.svg",
+   "sha256": "df8ea61de943ab1b836c28682992946243a9b3b9cc08de6184e53d8850eced55"
+  },
+  "palette.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/palette/default/24px.svg",
+   "sha256": "66b356824699db041160ab04225e11ed243ad3f2e95a780adf851ef13c90a163"
+  },
+  "password-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/password/fill1/24px.svg",
+   "sha256": "eb3fb9bab3fd864496ec03e0f12f66c338af4dbb839989e06e28f9188d5ceda9"
+  },
+  "password.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/password/default/24px.svg",
+   "sha256": "eb3fb9bab3fd864496ec03e0f12f66c338af4dbb839989e06e28f9188d5ceda9"
+  },
+  "pause-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/pause/fill1/24px.svg",
+   "sha256": "25be92a75759fac11fa809ba44340de5327657e896dcd6363fc480b2191d2809"
+  },
+  "pause.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/pause/default/24px.svg",
+   "sha256": "ee1bc5589f9ff261ac504d38ed40cfaa9721188da5878076c7fd6172cc941106"
+  },
+  "pending-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/pending/fill1/24px.svg",
+   "sha256": "f9a36158b1ca91bee41ce0133ac2c94520db0b42698072d041e3e76733838cf8"
+  },
+  "pending.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/pending/default/24px.svg",
+   "sha256": "908bd7b628e274c06656848088c841a532ca39c2deffc6fe46de7d4440d7e458"
+  },
+  "picture_as_pdf-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/picture_as_pdf/fill1/24px.svg",
+   "sha256": "116aa4de4db220668e38c653f5757900cdd4e925743cfeb39e5b97f5198cc1a6"
+  },
+  "picture_as_pdf.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/picture_as_pdf/default/24px.svg",
+   "sha256": "6e85db1a218cb8d08b3e3359eb5395a6c8854309429478200704a54d6e4db54b"
+  },
+  "picture_in_picture-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/picture_in_picture/fill1/24px.svg",
+   "sha256": "d77144b00ad42b3980e30f966d3c90f0ab114d33f57811ab63ebd32ce8ea0708"
+  },
+  "picture_in_picture.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/picture_in_picture/default/24px.svg",
+   "sha256": "fcda8f119536151e6879af86590c06ba6aeaf5e51d567136102d78a512e80e78"
+  },
+  "play_arrow-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/play_arrow/fill1/24px.svg",
+   "sha256": "a0a39a2aef0c113c0ce19dfe2f59dbc363d9619d7af5a97f0cbd286c880d29e8"
+  },
+  "play_arrow.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/play_arrow/default/24px.svg",
+   "sha256": "226815e34bc8589e63a3641fcf6b0fdac06fc87dd9d9feda539f133c514878cc"
+  },
+  "priority_high-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/priority_high/fill1/24px.svg",
+   "sha256": "a92521537766686cae8f0da72254056d6b70ef9442a5b5c16b299cc449c1c986"
+  },
+  "priority_high.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/priority_high/default/24px.svg",
+   "sha256": "a92521537766686cae8f0da72254056d6b70ef9442a5b5c16b299cc449c1c986"
+  },
+  "progress_activity-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/progress_activity/fill1/24px.svg",
+   "sha256": "9de7f3326754fdee2a11653635f4acb7e26c0021fa6b330d4f5a1abcf3fa7a5c"
+  },
+  "progress_activity.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/progress_activity/default/24px.svg",
+   "sha256": "9de7f3326754fdee2a11653635f4acb7e26c0021fa6b330d4f5a1abcf3fa7a5c"
+  },
+  "radio_button_unchecked-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/radio_button_unchecked/fill1/24px.svg",
+   "sha256": "870df9ce188e633c2ce9d8409f524976c6b78796d58d53753ac8de0940e3d159"
+  },
+  "radio_button_unchecked.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/radio_button_unchecked/default/24px.svg",
+   "sha256": "870df9ce188e633c2ce9d8409f524976c6b78796d58d53753ac8de0940e3d159"
+  },
+  "refresh-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/refresh/fill1/24px.svg",
+   "sha256": "9287665cb15b61441487cb2d579ba5630f9b249dbcaa5991e7028aa6f925edf8"
+  },
+  "refresh.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/refresh/default/24px.svg",
+   "sha256": "9287665cb15b61441487cb2d579ba5630f9b249dbcaa5991e7028aa6f925edf8"
+  },
+  "regular_expression-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/regular_expression/fill1/24px.svg",
+   "sha256": "1686ea3a0a2b80dcd1e7bc705228b75a505cb44331bdfa4f26a7e1675723483d"
+  },
+  "regular_expression.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/regular_expression/default/24px.svg",
+   "sha256": "1686ea3a0a2b80dcd1e7bc705228b75a505cb44331bdfa4f26a7e1675723483d"
+  },
+  "remove-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/remove/fill1/24px.svg",
+   "sha256": "b7889d24c4a0bfc7cb97019c90a10f340973c32a71e4d5f7abc01054551605a0"
+  },
+  "remove.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/remove/default/24px.svg",
+   "sha256": "b7889d24c4a0bfc7cb97019c90a10f340973c32a71e4d5f7abc01054551605a0"
+  },
+  "restart_alt-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/restart_alt/fill1/24px.svg",
+   "sha256": "0483e946d948cdbd0c01f316d362a14998ac5d81d029ce8bdca3def36a737080"
+  },
+  "restart_alt.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/restart_alt/default/24px.svg",
+   "sha256": "0483e946d948cdbd0c01f316d362a14998ac5d81d029ce8bdca3def36a737080"
+  },
+  "right_panel_open-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/right_panel_open/fill1/24px.svg",
+   "sha256": "c4c2fdfd85f7944f329ab65d233ecaba65844972af17b2e2de0b518b156b89c1"
+  },
+  "right_panel_open.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/right_panel_open/default/24px.svg",
+   "sha256": "71f8d654c950833fdca54050c49fec8a5e2eadb1f2044af0929356d51d1a57d8"
+  },
+  "rocket_launch-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/rocket_launch/fill1/24px.svg",
+   "sha256": "6824cf5c82184df3b961f415c8d91ceed931ccdbc15d459506022387a52493f6"
+  },
+  "rocket_launch.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/rocket_launch/default/24px.svg",
+   "sha256": "d8d129827272e3408c9d933585e3522a5a380c38066a6a88424cd710af978c9e"
+  },
+  "save-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/save/fill1/24px.svg",
+   "sha256": "4d52b96e4d879d2cc39c3f0ab2e18e6338c1df923a88304dc78f82f2330ccf0b"
+  },
+  "save.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/save/default/24px.svg",
+   "sha256": "20f067b6b07e314eb96244808bcd7c387e36ddec05682b82b92b9d1955aa0562"
+  },
+  "schedule-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/schedule/fill1/24px.svg",
+   "sha256": "c51602b2892fe5be0b2f3b2daeb5c84fb8e6cfb5e31b3d90f14d4366201e2435"
+  },
+  "schedule.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/schedule/default/24px.svg",
+   "sha256": "a0521ebc40eafb5a1c02dc3c966d8f342688fae78062b46ade248af94a161b28"
+  },
+  "search-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/search/fill1/24px.svg",
+   "sha256": "8d12ac6ba27a23ccf0e57794c28481ce9c978efcb2f80ba6d2979ccdf238c993"
+  },
+  "search.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/search/default/24px.svg",
+   "sha256": "8d12ac6ba27a23ccf0e57794c28481ce9c978efcb2f80ba6d2979ccdf238c993"
+  },
+  "send-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/send/fill1/24px.svg",
+   "sha256": "f4b1d6b93bc8779ab84adced70a309621d2c6f59cece503c1c90ef01b9a1fd6b"
+  },
+  "send.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/send/default/24px.svg",
+   "sha256": "e31d6774dc5caee174d057253e10993cce89127dd33343e9cc1b0dbb478e8e9b"
+  },
+  "settings_backup_restore-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/settings_backup_restore/fill1/24px.svg",
+   "sha256": "fc6760896417ad43312aee57ba6aebe45e645f5348c1aa211d3822ece0fc5521"
+  },
+  "settings_backup_restore.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/settings_backup_restore/default/24px.svg",
+   "sha256": "fc6760896417ad43312aee57ba6aebe45e645f5348c1aa211d3822ece0fc5521"
+  },
+  "settings-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/settings/fill1/24px.svg",
+   "sha256": "349d48c9515c5cc92bfd22fc5cab61a6d9b90e680825edfa5f77e15f4b2265ef"
+  },
+  "settings.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/settings/default/24px.svg",
+   "sha256": "6cd47de90647ece6b00922f497f8c4ea9c1649548cf15828d1df9d78d5bdf30d"
+  },
+  "share-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/share/fill1/24px.svg",
+   "sha256": "c799a9ce324f4774765726a70b83466e25760bdc06385cf24ef9d9b73695572e"
+  },
+  "share.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/share/default/24px.svg",
+   "sha256": "e9e1c5403291029f683791e125c821f291925ea2be8a565fe235c2fc4d9c356b"
+  },
+  "shield_lock-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/shield_lock/fill1/24px.svg",
+   "sha256": "26a7591927e1878c1bb769424cb75b145b20e462004776d89c7b162f9bd52dc3"
+  },
+  "shield_lock.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/shield_lock/default/24px.svg",
+   "sha256": "66875ecb4310d0495fd4a87df00af317e70de4cee0e423d8e073c15a222a2cc8"
+  },
+  "shield-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/shield/fill1/24px.svg",
+   "sha256": "0f72f7f0a1e76ee713fc26957cb9cbdc5914f5e7111582648e45ebbed38aeb85"
+  },
+  "shield.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/shield/default/24px.svg",
+   "sha256": "e6b76e5badf2247646d010a1cbe0bbba30b14e14930dde3ac793e318cddf4994"
+  },
+  "sort-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/sort/fill1/24px.svg",
+   "sha256": "a474828d47c4fca8c5ddcc2ff7af37e6c3dc087d130baf95b9d5f0ee1915e13f"
+  },
+  "sort.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/sort/default/24px.svg",
+   "sha256": "a474828d47c4fca8c5ddcc2ff7af37e6c3dc087d130baf95b9d5f0ee1915e13f"
+  },
+  "star-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/star/fill1/24px.svg",
+   "sha256": "513a0f450ac62c6bdc6c6cb8701896ea4ac7a82121b9e19cc52596fd7ce3b5fc"
+  },
+  "star.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/star/default/24px.svg",
+   "sha256": "c0bfa8bb656fa17290b2292100b07e1d9ff12fe7a6dbee8bac4b8e84ed08384c"
+  },
+  "stop-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/stop/fill1/24px.svg",
+   "sha256": "461106881100fa958bb90b2e1aae721e71f9f88b7de0b926c712b2c9c536c7a5"
+  },
+  "stop.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/stop/default/24px.svg",
+   "sha256": "034375fd36f6401768d36facb1660e8e81982922c48439fa77581fd620e31a95"
+  },
+  "subdirectory_arrow_right-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/subdirectory_arrow_right/fill1/24px.svg",
+   "sha256": "48751536e56a526a37efb776fde03a17788e7e9a25622f4db6a4315406e8927c"
+  },
+  "subdirectory_arrow_right.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/subdirectory_arrow_right/default/24px.svg",
+   "sha256": "48751536e56a526a37efb776fde03a17788e7e9a25622f4db6a4315406e8927c"
+  },
+  "sync-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/sync/fill1/24px.svg",
+   "sha256": "4e76b510662a3d4317205bfac9cb8be32178dc7ee7d89447144bf9a1d38ca7a1"
+  },
+  "sync.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/sync/default/24px.svg",
+   "sha256": "4e76b510662a3d4317205bfac9cb8be32178dc7ee7d89447144bf9a1d38ca7a1"
+  },
+  "system_update_alt-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/system_update_alt/fill1/24px.svg",
+   "sha256": "53ce79d959d8930e0708f0c4795836a492f40d7386027bcde23143146bbe6f74"
+  },
+  "system_update_alt.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/system_update_alt/default/24px.svg",
+   "sha256": "53ce79d959d8930e0708f0c4795836a492f40d7386027bcde23143146bbe6f74"
+  },
+  "tab_close_right-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tab_close_right/fill1/24px.svg",
+   "sha256": "76981921fd72df8bbd9bfb2ae70679d8a618bbc783d0af838eefab182219e9f3"
+  },
+  "tab_close_right.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tab_close_right/default/24px.svg",
+   "sha256": "574ae0d6b874ac2c34e2b35506bed6156f9c8f57faa3d70b30b8f919cae1caa2"
+  },
+  "tab_close-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tab_close/fill1/24px.svg",
+   "sha256": "2c6e7e4b7e84d2eaf864a6114383b8be799c5755e2ff37c3cab04571098c5b94"
+  },
+  "tab_close.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tab_close/default/24px.svg",
+   "sha256": "79ee5c98d31f6862658e4007857067211c01e1af452b1d5957a98c8dc373fb9d"
+  },
+  "tab_group-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tab_group/fill1/24px.svg",
+   "sha256": "c4514393af8a6372f1c98afa252a6b39c77233f2297d66301a3693065573d1dc"
+  },
+  "tab_group.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tab_group/default/24px.svg",
+   "sha256": "30ee2eaeba6496bf5a2dadae883b0d45c1868de77bceec2322a64d34e1a33a9c"
+  },
+  "tab_search-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tab_search/fill1/24px.svg",
+   "sha256": "ee8f3861460fc4f7819ab4c54f29ac55876125c530822f33eaf80af6298b7f3c"
+  },
+  "tab_search.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tab_search/default/24px.svg",
+   "sha256": "bbd96ed75632f090a248426e8418a1e0ebc0e6003efc8fb5bc370e03b743155a"
+  },
+  "tab-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tab/fill1/24px.svg",
+   "sha256": "fca37c0829742f9bf4395041e81f3be950909ed4b41aacfedb840d8e58847ad1"
+  },
+  "tab.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tab/default/24px.svg",
+   "sha256": "b6151f24d40e6ad0893e12de1934328fd17b4762f7bdbda57782884fdbea54bd"
+  },
+  "table_chart-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/table_chart/fill1/24px.svg",
+   "sha256": "c30e7e96cb46dbf9921b758c503faf53cc4f856480b7770795d579a89c8f5fe9"
+  },
+  "table_chart.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/table_chart/default/24px.svg",
+   "sha256": "313d38c549f6ff6952d716c83f375282bb010af61eb48a4d7740d952bee51ef9"
+  },
+  "tabs-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tabs/fill1/24px.svg",
+   "sha256": "5a1405255cb5ca7a9e30ec6fa9888ab534fcb6d7edec0df3b78e0191a683f830"
+  },
+  "tabs.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tabs/default/24px.svg",
+   "sha256": "0d23684a1cc6f2e63d724039368a686c176aeee780986741d3ed579388e30a6f"
+  },
+  "text_fields-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/text_fields/fill1/24px.svg",
+   "sha256": "ee16840bf10e2cf7e0fc0a43d1e837577d0e512362c82dfe1ee114e8aff241e1"
+  },
+  "text_fields.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/text_fields/default/24px.svg",
+   "sha256": "ee16840bf10e2cf7e0fc0a43d1e837577d0e512362c82dfe1ee114e8aff241e1"
+  },
+  "timeline-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/timeline/fill1/24px.svg",
+   "sha256": "ebc78f44719ae74d891cf481ad305b344adfff104ae3fd7c51e5e26fc91b962b"
+  },
+  "timeline.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/timeline/default/24px.svg",
+   "sha256": "ebc78f44719ae74d891cf481ad305b344adfff104ae3fd7c51e5e26fc91b962b"
+  },
+  "tour-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tour/fill1/24px.svg",
+   "sha256": "8e384126b95be79b1e648af2963410efeac80245fefe2fce8d9c2c0324ef75c4"
+  },
+  "tour.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tour/default/24px.svg",
+   "sha256": "ace147a9a8f8f481d48e937633fd64708e96abbf8979cba2d3e12d4914ecd2c0"
+  },
+  "translate-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/translate/fill1/24px.svg",
+   "sha256": "9035ff8e8341ac5df3e990e42c15dd2ef78ab53d0c18be33c21e4e07523eb31c"
+  },
+  "translate.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/translate/default/24px.svg",
+   "sha256": "9035ff8e8341ac5df3e990e42c15dd2ef78ab53d0c18be33c21e4e07523eb31c"
+  },
+  "tune-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tune/fill1/24px.svg",
+   "sha256": "0ac6c5142a8b3625605295c980a2538d3685eafa4acdc10d3c139d8e1faab849"
+  },
+  "tune.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/tune/default/24px.svg",
+   "sha256": "0ac6c5142a8b3625605295c980a2538d3685eafa4acdc10d3c139d8e1faab849"
+  },
+  "undo-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/undo/fill1/24px.svg",
+   "sha256": "dcd97edcb0f867c19ccff7032e8cebf08a0737898d1d480efdbc6e9468a7ee76"
+  },
+  "undo.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/undo/default/24px.svg",
+   "sha256": "dcd97edcb0f867c19ccff7032e8cebf08a0737898d1d480efdbc6e9468a7ee76"
+  },
+  "upload-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/upload/fill1/24px.svg",
+   "sha256": "a180496bf6440e9c45f1ea4839580cf1349e1f22ceaa453122156cfa5c819e31"
+  },
+  "upload.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/upload/default/24px.svg",
+   "sha256": "a180496bf6440e9c45f1ea4839580cf1349e1f22ceaa453122156cfa5c819e31"
+  },
+  "vertical_split-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/vertical_split/fill1/24px.svg",
+   "sha256": "37bbf4d5a6037db70485fa89ba2c8186b735fc07e47f954dcce2b7c2423e1a86"
+  },
+  "vertical_split.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/vertical_split/default/24px.svg",
+   "sha256": "f361660c4c7b3bd44b8b918a96a01263480cd9d180494292439ba4794e159b04"
+  },
+  "view_sidebar-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/view_sidebar/fill1/24px.svg",
+   "sha256": "af65e8421cdc045983ed1252fd28cfd5969c86b5f98ec04b51ac8f667f1900b8"
+  },
+  "view_sidebar.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/view_sidebar/default/24px.svg",
+   "sha256": "ad5cb0793ca01288086e97975cb44a4b73763e65e5672abac2245212835bb547"
+  },
+  "visibility-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/visibility/fill1/24px.svg",
+   "sha256": "c898389fb401fe5c58e41c9fcc5c13661994cdfab4ae0052e33d0dbe2dbc8c57"
+  },
+  "visibility.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/visibility/default/24px.svg",
+   "sha256": "fdff08ac407f71d5b2a4d33b7f06693df3d3d9ecd368c997d0c1a3d6cfc35068"
+  },
+  "volume_up-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/volume_up/fill1/24px.svg",
+   "sha256": "62300695b3e149d7f61f74721bea9e36876158c88248eb3fda6c80a2891b889d"
+  },
+  "volume_up.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/volume_up/default/24px.svg",
+   "sha256": "0f4b215717e8153c0bd9d84f10fa3313453fd74895da8e7c474383d841079df6"
+  },
+  "warning-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/warning/fill1/24px.svg",
+   "sha256": "9327f40548fb5eea52467f0f43778e41c8989536d5fe1291b8419ff7e618337b"
+  },
+  "warning.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/warning/default/24px.svg",
+   "sha256": "95bf5e1ba98a9882b91453c6b084e97c66f04372fa0d3e24b81b75ec336d8eb8"
+  },
+  "workspaces-fill.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/workspaces/fill1/24px.svg",
+   "sha256": "4b6392597704267486b24245202ede0a07a66422dee5387b09dbc0ae3a0f4c09"
+  },
+  "workspaces.svg": {
+   "url": "https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/workspaces/default/24px.svg",
+   "sha256": "bcb20bf2b476cf151634b102c797fa2e0241e4fbc5d503c5fea9fa398dd03530"
+  }
+ }
+}

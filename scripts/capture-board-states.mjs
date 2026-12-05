@@ -179,6 +179,59 @@ const openTabMenuOnFirstTab = async page => {
   await tab.click({button: 'right'});
   await settleMenu(page);
 };
+// The Alt menu bar: Alt plus the underlined letter opens that menu, as a person does it.
+const openAltMenu = letter => async page => {
+  await tallWindow(page);
+  await page.locator('#view-drive').first().waitFor({state: 'visible', timeout: 20000});
+  // Nothing is clicked first: a click on the window could land on a navigation item and change the page.
+  await page.evaluate(() => document.activeElement?.blur?.());
+  await page.keyboard.press(`Alt+${letter}`);
+  await settleMenu(page);
+};
+// The toolbar dropdowns open from their own buttons; the drive dropdown is the title bar drive switcher. The Sort
+// dropdown and the drive switcher exist only in narrower windows (wide windows sort by the column headers and show the
+// drives as title bar tabs), so those rows use the window width where the app shows them.
+const openDropdown = (selector, {width = 1440} = {}) => async page => {
+  await tallWindow(page);
+  if (width !== 1440) { try { await page.setViewportSize({width, height: 1400}); await page.waitForTimeout(600); } catch {} }
+  const button = page.locator(selector).first();
+  await button.waitFor({state: 'visible', timeout: 20000});
+  await button.click();
+  await settleMenu(page);
+};
+// The tray card is its own page in its own small window. The source loop serves that page with a stub of its preload
+// bridge that hands it the same view the board shows; the window background stands in for the desktop behind it.
+const TRAY_VIEW = {title: 'Material File Encryptor', unlocked: true, status: 'Unlocked · E:', progress: [], language: 'en', nonce: 'capture', origin: 'bottom',
+  toggles: [{id: 'startup', label: 'Start with Windows', icon: 'startup', info: 'Opens the app in the tray when you sign in to Windows.', on: true, enabled: true},
+    {id: 'sound', label: 'Sound effects', icon: 'volume', info: 'Plays short sounds for lock, unlock and backup.', on: true, enabled: true},
+    {id: 'help', label: 'Help mode', icon: 'help', info: 'Shows a short explanation when you point at a control.', on: false, enabled: true}],
+  sliders: [{id: 'volume', label: 'Sound volume', icon: 'volume', info: 'Volume for the app’s own sounds only.', value: 60, min: 0, max: 100, step: 5, enabled: true}],
+  actions: [
+    {id: 'open', label: 'Open Material File Encryptor', icon: 'open', detail: '', enabled: true, section: 0},
+    {id: 'explorer', label: 'Open drive in File Explorer', icon: 'explorer', detail: 'E:', enabled: true, section: 0},
+    {id: 'lock', label: 'Lock selected drive', icon: 'lock', detail: '', enabled: true, section: 1},
+    {id: 'lock-all', label: 'Lock all drives', icon: 'lock', detail: '', enabled: true, section: 1},
+    {id: 'backup', label: 'Back up now', icon: 'backup', detail: '', enabled: true, section: 1},
+    {id: 'quit', label: 'Quit', icon: 'quit', detail: 'Ctrl+Q', enabled: true, section: 2}
+  ],
+  footer: {icon: 'cloud_done', text: 'Every change is backed up'}};
+const openTrayCard = async page => {
+  const origin = new URL(page.url()).origin;
+  const theme = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  await page.setViewportSize({width: 392, height: 900});
+  await page.addInitScript(view => {
+    window.trayCard = {view: async () => view, act: () => {}, resize: () => {}, close: () => {}, onRefresh: () => () => {}};
+  }, {...TRAY_VIEW, theme});
+  await page.goto(origin + '/tray-card.html');
+  await page.waitForSelector('.tray-action');
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(1200);
+  await page.mouse.move(2, 890);
+};
+const trayCardBox = page => page.evaluate(() => {
+  const box = document.querySelector('.tray-card')?.getBoundingClientRect();
+  return box && box.width ? {x: Math.floor(box.left), y: Math.floor(box.top), width: Math.ceil(box.right) - Math.floor(box.left), height: Math.ceil(box.bottom) - Math.floor(box.top)} : null;
+});
 // Packaged: reach the unlocked drive with the app's own controls (the same route as the Main row), then open the menu.
 const packagedMenu = open => async page => {
   await packagedPrelude(page, packagedTheme());
@@ -217,7 +270,15 @@ export const BOARD_STATES = [
   // Context menus, captured as the menu surface only (crop) and named <Board>--menu--<theme>.png.
   {board: 'ContextFile', stage: 'menu', state: unlockedState, setup: openFileMenu, crop: menuSurfaceBox, packagedOrder: 5, packagedSetup: packagedMenu(openFileMenu)},
   {board: 'ContextWorkspace', stage: 'menu', state: unlockedState, setup: openWorkspaceMenu, crop: menuSurfaceBox, packagedOrder: 6, packagedSetup: packagedMenu(openWorkspaceMenu)},
-  {board: 'ContextTab', stage: 'menu', state: unlockedState, setup: openTabMenuOnFirstTab, crop: menuSurfaceBox, packagedOrder: 7, packagedSetup: packagedMenu(openTabMenuOnFirstTab)}
+  {board: 'ContextTab', stage: 'menu', state: unlockedState, setup: openTabMenuOnFirstTab, crop: menuSurfaceBox, packagedOrder: 7, packagedSetup: packagedMenu(openTabMenuOnFirstTab)},
+  // The Alt menu bar, one frame per menu: <Board>--menu-<menu>--<theme>.png.
+  ...[['file', 'f'], ['edit', 'e'], ['view', 'v'], ['drive', 'd'], ['tools', 't'], ['help', 'h']].map(([name, letter], index) => (
+    {board: 'AltMenuBar', stage: `menu-${name}`, state: unlockedState, setup: openAltMenu(letter), crop: menuSurfaceBox, packagedOrder: 8 + index / 10, packagedSetup: packagedMenu(openAltMenu(letter))})),
+  // The toolbar dropdowns and the title bar drive switcher, one frame per dropdown.
+  ...[['new', '#new-button'], ['sort-by', '#sort-button', {width: 540}], ['filter', '#filter-button'], ['more', '#more-button'], ['drive', '#drive-switcher', {width: 800}]].map(([name, selector, options], index) => (
+    {board: 'Dropdowns', stage: `menu-${name}`, state: unlockedState, setup: openDropdown(selector, options), crop: menuSurfaceBox, packagedOrder: 9 + index / 10, packagedSetup: packagedMenu(openDropdown(selector, options))})),
+  // The tray card, cropped to the card. Packaged capture needs the tray icon, which a page cannot click, so it has none.
+  {board: 'TrayMenu', stage: 'menu', state: unlockedState, setup: openTrayCard, crop: trayCardBox}
 ];
 
 export const NOW_FIXED = NOW;

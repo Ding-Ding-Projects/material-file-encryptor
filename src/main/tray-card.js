@@ -6,13 +6,17 @@ import {randomUUID} from 'node:crypto';
 // card's one-time nonce. Clicking elsewhere hides it. If the window cannot be created, the caller keeps the native menu.
 
 const clean=(value,limit)=>typeof value==='string'?value.slice(0,limit):'';
-const WIDTH=372;
+// The card is 392px wide with 28px corners, as the tray menu board draws it; the window itself is transparent.
+const WIDTH=392;
 
 /** Normalizes a card description into the bounded view the page may read. */
 export function trayCardView(input={}){
  const actions=(Array.isArray(input.actions)?input.actions:[]).slice(0,12).map(action=>({id:clean(action.id,64),label:clean(action.label,120),icon:clean(action.icon,40),detail:clean(action.detail,80),enabled:action.enabled!==false,danger:Boolean(action.danger),section:Number.isInteger(action.section)?action.section:0}));
- const toggles=(Array.isArray(input.toggles)?input.toggles:[]).slice(0,4).map(toggle=>({id:clean(toggle.id,64),label:clean(toggle.label,60),icon:clean(toggle.icon,40),on:Boolean(toggle.on),enabled:toggle.enabled!==false}));
- return{title:clean(input.title,120)||'Material File Encryptor',status:clean(input.status,160),unlocked:Boolean(input.unlocked),progress:(Array.isArray(input.progress)?input.progress:[]).slice(0,4).map(row=>({label:clean(row.label,160),value:Number.isFinite(row.value)?Math.max(0,Math.min(1,row.value)):null})),toggles,actions,theme:input.theme==='dark'||input.theme==='light'?input.theme:null,language:clean(input.language,16)};
+ const toggles=(Array.isArray(input.toggles)?input.toggles:[]).slice(0,4).map(toggle=>({id:clean(toggle.id,64),label:clean(toggle.label,60),icon:clean(toggle.icon,40),info:clean(toggle.info,200),on:Boolean(toggle.on),enabled:toggle.enabled!==false}));
+ const number=(value,fallback)=>Number.isFinite(value)?value:fallback;
+ const sliders=(Array.isArray(input.sliders)?input.sliders:[]).slice(0,2).map(slider=>{const min=number(slider.min,0),max=Math.max(min,number(slider.max,100));return{id:clean(slider.id,64),label:clean(slider.label,60),icon:clean(slider.icon,40),info:clean(slider.info,200),min,max,step:Math.max(1,number(slider.step,1)),value:Math.max(min,Math.min(max,number(slider.value,min))),enabled:slider.enabled!==false};});
+ const footer=input.footer&&typeof input.footer.text==='string'?{icon:clean(input.footer.icon,40),text:clean(input.footer.text,120)}:null;
+ return{title:clean(input.title,120)||'Material File Encryptor',status:clean(input.status,160),unlocked:Boolean(input.unlocked),progress:(Array.isArray(input.progress)?input.progress:[]).slice(0,4).map(row=>({label:clean(row.label,160),value:Number.isFinite(row.value)?Math.max(0,Math.min(1,row.value)):null})),toggles,sliders,actions,footer,theme:input.theme==='dark'||input.theme==='light'?input.theme:null,language:clean(input.language,16)};
 }
 
 /** Where the card goes: beside the tray icon, kept inside the work area of that display. */
@@ -26,7 +30,7 @@ export function trayCardBounds(trayBounds,workArea,height){
  return{x,y,width:WIDTH,height:h,origin:below?'top':'bottom'};
 }
 
-export function createTrayCard({BrowserWindow,ipcMain,screen,preloadPath,pagePath,getView,onAction,onError=()=>{}}){
+export function createTrayCard({BrowserWindow,ipcMain,screen,preloadPath,pagePath,getView,onAction,onSet,onError=()=>{}}){
  let window=null,nonce=randomUUID(),height=480,lastTray=null;
  const alive=()=>window&&!window.isDestroyed();
  const view=()=>({...trayCardView(getView?.()||{}),nonce,origin:trayCardBounds(lastTray,screen?.getDisplayMatching?.(lastTray||{x:0,y:0,width:1,height:1})?.workArea,height).origin});
@@ -38,11 +42,17 @@ export function createTrayCard({BrowserWindow,ipcMain,screen,preloadPath,pagePat
   if(current.actions.some(action=>action.id===id))hide();
   Promise.resolve().then(()=>onAction?.(id)).catch(onError).finally(()=>refresh());
  });
+ // A slider sends its new value; it must be one of the sliders in the current view, and the value is clamped to its range.
+ ipcMain.on('tray-card:set',(event,givenNonce,id,value)=>{
+  if(!alive()||event.sender.id!==window.webContents.id||givenNonce!==nonce||!Number.isFinite(value))return;
+  const slider=trayCardView(getView?.()||{}).sliders.find(item=>item.id===id&&item.enabled);if(!slider)return;
+  Promise.resolve().then(()=>onSet?.(id,Math.max(slider.min,Math.min(slider.max,Math.round(value))))).catch(onError).finally(()=>refresh());
+ });
  ipcMain.on('tray-card:resize',(event,next)=>{if(!alive()||event.sender.id!==window.webContents.id||!Number.isFinite(next))return;height=next;place();});
  ipcMain.on('tray-card:close',event=>{if(alive()&&event.sender.id===window.webContents.id)hide();});
  function place(){if(!alive())return;const area=screen?.getDisplayMatching?.(lastTray||{x:0,y:0,width:1,height:1})?.workArea;const bounds=trayCardBounds(lastTray,area,height);window.setBounds({x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height});}
  function create(){
-  window=new BrowserWindow({width:WIDTH,height,show:false,frame:false,resizable:false,movable:false,minimizable:false,maximizable:false,fullscreenable:false,skipTaskbar:true,alwaysOnTop:true,autoHideMenuBar:true,backgroundColor:'#1d211d',title:'Material File Encryptor',
+  window=new BrowserWindow({width:WIDTH,height,show:false,frame:false,resizable:false,movable:false,minimizable:false,maximizable:false,fullscreenable:false,skipTaskbar:true,alwaysOnTop:true,autoHideMenuBar:true,transparent:true,backgroundColor:'#00000000',hasShadow:false,title:'Material File Encryptor',
    webPreferences:{preload:preloadPath,contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true}});
   window.webContents.on('will-navigate',event=>event.preventDefault());window.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   window.on('blur',()=>hide());window.on('closed',()=>{window=null;});

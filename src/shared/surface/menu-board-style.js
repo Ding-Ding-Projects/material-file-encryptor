@@ -14,6 +14,9 @@ export const BOARD_MENU_STYLE =
   + `--md-menu-item-label-text-font:var(--mfe-font,inherit);--md-menu-item-label-text-color:${c('on', 'on-surface')};--md-menu-item-leading-icon-color:${c('onv', 'on-surface-variant')};`
   + `--md-menu-item-hover-state-layer-color:${c('on', 'on-surface')};--md-menu-item-hover-state-layer-opacity:.08;--md-menu-item-container-color:transparent}`
   + `md-menu-item{max-width:none;margin-inline:8px;gap:10px;--md-menu-item-disabled-opacity:.38;border-radius:12px;--md-menu-item-container-shape:12px}`
+  // A row that cannot run now is dimmed to 38%, as the boards draw it. The row entrance animation ends at full opacity and
+  // holds it, which would hide the item's own disabled opacity, so the dimming is a filter the animation does not touch.
+  + `md-menu-item[disabled]{filter:opacity(.38)}`
   // Header: the 40px icon tile, the bold name and one supporting line; no tinted plate behind it.
   + `.header{gap:12px;padding:8px 8px 10px;margin:0 8px;border-radius:0;background:none;min-width:0}`
   + `.header-icon{width:40px;height:40px;border-radius:12px;background:${c('pc', 'primary-container')};color:${c('onpc', 'on-primary-container')}}.header-icon svg{width:20px;height:20px}`
@@ -21,6 +24,8 @@ export const BOARD_MENU_STYLE =
   // Search pill: 44px tall, fully rounded, on the high container colour.
   // Vertical margins collapse here (the menu is a block list), so each gap is the board's margin plus its 2px row gap.
   + `mfe-search{position:static;padding:0;margin:2px 10px 6px;width:calc(var(--menu-width) - 20px);background:none}`
+  // A menu without a header starts with the pill: the board puts it flush under the 8px top padding.
+  + `md-menu>mfe-search:first-child{margin-top:0}`
   + `.item-icon{width:20px;height:20px;color:${c('onv', 'on-surface-variant')}}`
   // Shortcut: plain small text at the end of the row, as a key name, not a chip.
   + `.shortcut{margin-inline-start:12px;padding:0 6px;border-radius:0;background:none;font:400 12px/16px var(--mfe-font,inherit);letter-spacing:.02em;color:${c('onv', 'on-surface-variant')};white-space:nowrap}`

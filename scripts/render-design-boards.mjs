@@ -24,7 +24,16 @@ const only = option('--only', '')?.split(',').filter(Boolean);
 const themes = args.includes('--light') ? [true, false] : [true];
 // Menu boards are also compared on the menu itself: the frame is cropped to every open element with role="menu"
 // (the menu and any submenu it shows), so the app can be captured at its own window size and still compare.
-export const MENU_BOARDS = new Set(['ContextFile', 'ContextWorkspace', 'ContextTab']);
+export const MENU_BOARDS = new Set(['ContextFile', 'ContextWorkspace', 'ContextTab', 'TrayMenu']);
+// Boards that show several menus are cropped once per menu instead: <Board>--menu-<name>--<theme>.png. Dropdowns shows
+// all its menus at once, so each role="menu" element is cropped on its own and named from its aria-label. The Alt menu
+// bar shows one menu at a time, so it is rendered once per value of its `open` enum.
+export const PER_MENU_BOARDS = new Set(['Dropdowns', 'AltMenuBar']);
+const slug = text => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const menuBoxes = page => page.evaluate(() => [...document.querySelectorAll('[role="menu"]')].map(node => {
+  const box = node.getBoundingClientRect();
+  return {label: node.getAttribute('aria-label') || '', x: Math.floor(box.left), y: Math.floor(box.top), width: Math.ceil(box.right) - Math.floor(box.left), height: Math.ceil(box.bottom) - Math.floor(box.top)};
+}).filter(box => box.width && box.height));
 
 const canvas = JSON.parse(await fs.readFile(path.join(project, 'canvas.json'), 'utf8'));
 const runtimeBytes = await fs.readFile(runtime);
@@ -84,6 +93,19 @@ try {
           await page.screenshot({path: path.join(out, menuName), clip});
           rows.push({board, stage: 'menu', theme: dark ? 'dark' : 'light', file: menuName, width: clip.width, height: clip.height, page: entry.page, errors});
         }
+      }
+      if (PER_MENU_BOARDS.has(board)) {
+        const shoot = async (name, box) => {
+          const menuName = `${board}--menu-${name}--${dark ? 'dark' : 'light'}.png`;
+          await page.screenshot({path: path.join(out, menuName), clip: {x: box.x, y: box.y, width: box.width, height: box.height}});
+          rows.push({board, stage: 'menu-' + name, theme: dark ? 'dark' : 'light', file: menuName, width: box.width, height: box.height, page: entry.page, errors});
+        };
+        const opens = props.open?.options?.filter(value => value !== 'none');
+        if (opens) for (const open of opens) {
+          await page.evaluate(({dark, open}) => window.__dcSetProps(window.__dcRootName(), {dark, open}), {dark, open});
+          await page.waitForTimeout(1500);
+          for (const box of await menuBoxes(page)) await shoot(open, box);
+        } else for (const box of await menuBoxes(page)) await shoot(slug(box.label), box);
       }
       await page.close();
     }

@@ -28,16 +28,16 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div data-motion="{{motion}}" style="{{vars}};width:1280px;min-height:1240px;box-sizing:border-box;padding:40px;display:flex;gap:32px;align-items:flex-start;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<div data-motion="{{motion}}" style="{{vars}};width:1280px;min-height:2440px;box-sizing:border-box;padding:40px;display:flex;gap:32px;align-items:flex-start;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:{{groupGap}}">
 <header style="animation:up 500ms cubic-bezier(.05,.7,.1,1) both">
 <h1 style="margin:0;font-size:36px;font-weight:600;line-height:44px;font-variation-settings:'wdth' 120">App icons</h1>
-<p style="margin:6px 0 0;color:var(--onv);font-size:16px;line-height:24px">Every icon name the app uses, drawn with Material Symbols Rounded. Weight 400, grade 0, optical size follows the drawn size.</p>
+<p style="margin:6px 0 0;color:var(--onv);font-size:16px;line-height:24px">Every icon name the app uses, drawn with Material Symbols Rounded. Weight 400, grade 0 and optical size 24 at every size, as the app draws them.</p>
 </header>
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="6">
 <section aria-label="{{g.name}}" style="display:flex;flex-direction:column;gap:10px">
 <h2 style="margin:0;font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--p)">{{g.name}} <span style="font-weight:400;color:var(--onv)">{{g.count}}</span></h2>
-<div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:{{tileGap}}">
+<div style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:{{tileGap}}">
 <sc-for list="{{g.items}}" as="it" hint-placeholder-count="8">
 <button class="b tile" onClick="{{it.pick}}" aria-pressed="{{it.on}}" style="{{it.st}}">
 <span class="msr gl" style="{{glyph}}">{{it.g}}</span>
@@ -53,7 +53,7 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 <div style="padding:24px;border-radius:28px;background:var(--sc);display:flex;flex-direction:column;gap:16px">
 <p style="margin:0;font-size:12px;font-weight:500;color:var(--onv)">Selected</p>
 <div style="display:flex;align-items:center;gap:16px">
-<span style="width:96px;height:96px;border-radius:28px;background:var(--pc);color:var(--onpc);display:grid;place-items:center"><span class="msr" style="font-size:56px;font-variation-settings:'FILL' {{fillN}},'wght' 400,'GRAD' 0,'opsz' 48;animation:pop 350ms cubic-bezier(.34,1.56,.64,1) both">{{cur.g}}</span></span>
+<span style="width:96px;height:96px;border-radius:28px;background:var(--pc);color:var(--onpc);display:grid;place-items:center"><span class="msr" style="font-size:56px;font-variation-settings:'FILL' {{fillN}},'wght' 400,'GRAD' 0,'opsz' 24;animation:pop 350ms cubic-bezier(.34,1.56,.64,1) both">{{cur.g}}</span></span>
 <div><h2 style="margin:0;font-size:24px;font-weight:500;line-height:30px">{{cur.n}}</h2><p style="margin:4px 0 0;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--onv)">{{cur.g}}</p></div>
 </div>
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center">
@@ -79,7 +79,7 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 </aside>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"fill":{"editor":"boolean","default":false,"section":"Board"},"size":{"editor":"enum","options":["20","24","40"],"default":"24","section":"Board"},"$preview":{"width":1280,"height":1240}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"fill":{"editor":"boolean","default":false,"section":"Board"},"size":{"editor":"enum","options":["20","24","40"],"default":"24","section":"Board"},"$preview":{"width":1280,"height":2440}}'>
 class Component extends DCLogic {
 constructor(p){super(p);this.state={sel:'lock',rail:'drive'};}
 th(o={}){
@@ -92,20 +92,24 @@ return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'of
 seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
 renderVals(){
 const t=this.th(),s=this.state,c=t.compact,sz=parseInt(this.props.size??'24',10),fill=(this.props.fill??false)?1:0;
-const G=[['Navigation','drive hard_drive|offline offline_pin|history history|settings settings|help help|book menu_book|back arrow_back|next arrow_forward|menu more_horiz|more more_vert|panel right_panel_open|arrow_up arrow_upward|arrow_down arrow_downward|minimize minimize|maximize crop_square|close close'],
-['Files','folder folder|file draft|image image|text text_fields|open open_in_new|export file_export|copy content_copy|download download|upload upload|save save|edit edit'],
-['Security','encrypted enhanced_encryption|shield shield_lock|lock lock|lock_open lock_open|key key'],
-['Sync and cloud','cloud cloud|cloud_upload cloud_upload|sync sync|release bookmark_remove|restore restore|share share|link link|computer computer|update system_update_alt'],
-['Actions','add add|delete delete|search search|filter filter_list|sort sort|play play_arrow|pause pause|stop stop|cancel cancel|refresh refresh|send send|curve timeline|palette palette|language translate|tools construction'],
-['Status','info info|error error|check check|circle circle']];
+// Every icon name the app uses, in the groups of the app's icon map (scripts/build-material-symbols.mjs --board prints
+// this list), each with the Material Symbols glyph the app draws for it.
+const G=[['Navigation','drive hard_drive|settings settings|help help|book menu_book|home home|notifications notifications|back arrow_back|next arrow_forward|left chevron_left|right chevron_right|down keyboard_arrow_down|expand keyboard_arrow_down|collapse keyboard_arrow_up|child subdirectory_arrow_right|menu more_horiz|more more_vert|panel right_panel_open|panelLeft left_panel_close|arrow_up arrow_upward|arrow_down arrow_downward|minimize minimize|maximize crop_square|close close'],
+['Workspace and tabs','newtab tab|pages tabs|page draft|pin keep|maximise open_in_full|float picture_in_picture|dock dock_to_right|dock_bottom dock_to_bottom|layouts dashboard_customize|split call_split|cellTop vertical_split|cellLeft view_sidebar|cellSame tab_group|cellRight dock_to_left|cellBottom bottom_panel_open|group tab_group|tab_lock lock|tab_close tab_close|tab_close_right tab_close_right|tab_search tab_search|workspaces workspaces|colour_fill format_color_fill'],
+['Files','folder folder|file draft|image image|text text_fields|open open_in_new|export file_export|copy content_copy|download download|upload upload|save save|edit edit|movie movie|pdf picture_as_pdf|archive folder_zip|table table_chart|explorer folder_open|shared folder_shared|recycle delete|trash delete|delete delete'],
+['Security','encrypted enhanced_encryption|encrypted_mark encrypted|shield shield_lock|shield_outline shield|lock lock|lock_open lock_open_right|key key|password password'],
+['Sync and cloud','cloud cloud|cloud_upload cloud_upload|cloud_done cloud_done|backup cloud_upload|storage cloud_sync|sync sync|release bookmark_remove|offline offline_pin|restore settings_backup_restore|share share|link link|connection link|computer computer|update system_update_alt'],
+['Actions','add add|search search|filter filter_list|sort sort|play play_arrow|pause pause|stop stop|cancel cancel|refresh refresh|send send|curve timeline|palette palette|language translate|tools handyman|undo undo|reset restart_alt|remove remove|clean cleaning_services|regex regular_expression|quit logout|startup rocket_launch|tour tour|extension extension|accessibility accessibility_new|changelog history_edu|vdisk hard_drive|vm computer'],
+['Settings and menus','keyboard keyboard|contrast contrast|density density_medium|motion animation|volume volume_up|text_size format_size|dark_mode dark_mode|light_mode light_mode|tune tune|visibility visibility'],
+['Status','info info|error error|warning warning|priority priority_high|check check|check_circle check_circle|circle circle|unchecked radio_button_unchecked|pending pending|progress progress_activity|star star|history history|schedule schedule|sort_up arrow_drop_up|sort_down arrow_drop_down']];
 const all={};let k=0;
 const groups=G.map(([name,list])=>{const items=list.split('|').map(p=>{const [n,g]=p.split(' ');all[n]=g;const on=s.sel===n,i=k++;return {n,g,on,pick:()=>this.setState({sel:n}),
 st:'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:'+(sz+(c?52:64))+'px;padding:'+(c?6:10)+'px 4px;border:0;border-radius:16px;text-align:center;animation:pop 360ms '+(i*12)+'ms cubic-bezier(.34,1.56,.64,1) both;'+(on?'background:var(--secc);color:var(--onsecc)':'background:var(--scl)')};});return {name,items,count:items.length};});
-const op=Math.min(48,Math.max(20,sz));
+const op=24;
 return {...t,groups,groupGap:c?'18px':'28px',tileGap:c?'6px':'10px',fillN:fill,
 glyph:'font-size:'+sz+'px;font-variation-settings:\'FILL\' '+fill+',\'wght\' 400,\'GRAD\' 0,\'opsz\' '+op,
 cur:{n:s.sel,g:all[s.sel]},
-sizes:[20,24,40].map(z=>({l:z+' px',st:'font-size:'+z+'px;font-variation-settings:\'FILL\' '+fill+',\'wght\' 400,\'GRAD\' 0,\'opsz\' '+Math.max(20,z)+';'+(z===sz?'color:var(--p)':'')})),
+sizes:[20,24,40].map(z=>({l:z+' px',st:'font-size:'+z+'px;font-variation-settings:\'FILL\' '+fill+',\'wght\' 400,\'GRAD\' 0,\'opsz\' 24;'+(z===sz?'color:var(--p)':'')})),
 rail:[['drive','hard_drive','My drive'],['offline','offline_pin','Offline'],['history','history','History'],['settings','settings','Settings']].map(([id,g,l])=>{const on=s.rail===id;return {g,l,cur:on?'page':'false',fill:on?1:0,w:on?700:500,fg:on?'var(--on)':'var(--onv)',bg:on?'var(--secc)':'transparent',pick:()=>this.setState({rail:id})};})};
 }
 }

@@ -26,7 +26,8 @@ let frames = (await fs.readdir(boards)).filter(name => name.endsWith('.png'))
   .filter(name => !only?.length || only.includes(name.split('--')[0]));
 // A menu board is compared on its menu crop; the whole frame is left out when that crop exists.
 const allFrames = new Set(frames);
-frames = frames.filter(name => !(/^[^-]+--(dark|light)\.png$/.test(name) && allFrames.has(name.replace(/--(dark|light)\.png$/, '--menu--$1.png'))));
+const hasMenuCrop = name => { const [board, theme] = name.replace(/\.png$/, '').split('--'); return [...allFrames].some(other => other.startsWith(board + '--menu') && other.endsWith('--' + theme + '.png')); };
+frames = frames.filter(name => !(/^[^-]+--(dark|light)\.png$/.test(name) && hasMenuCrop(name)));
 await fs.mkdir(out, {recursive: true});
 
 const browser = await chromium.launch();

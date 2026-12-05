@@ -33,7 +33,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div data-motion="{{motion}}" style="{{vars}};width:1440px;height:820px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px;transition:background-color .4s,color .4s"><div aria-hidden="true" style="position:absolute;left:24px;right:24px;top:24px;height:56px;border-radius:20px;background:var(--scl)"></div><div style="position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;align-items:start;padding:32px 32px 0"><sc-for list="{{cols}}" as="mu" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;align-items:{{mu.al}};gap:8px;min-width:0"><button class="b" aria-haspopup="menu" aria-expanded="{{mu.on}}" onClick="{{mu.tg}}" style="{{mu.trig}}"><span class="{{mu.icls}}">{{mu.icon}}</span><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:15px"><span style="font-size:11px;color:var(--onv)">{{mu.cap}}</span>{{mu.label}}</span><sc-if value="{{mu.badge}}" hint-placeholder-val="{{false}}"><span style="min-width:20px;height:20px;border-radius:10px;background:var(--p);color:var(--onp);font-size:11px;font-weight:700;display:grid;place-items:center;animation:pop 250ms cubic-bezier(.34,1.56,.64,1) both">{{mu.badge}}</span></sc-if><span class="msr" style="{{mu.chev}}">arrow_drop_down</span></button><sc-if value="{{mu.on}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="{{mu.name}}" class="mcard" style="width:100%;max-width:300px;transform-origin:{{mu.org}}"><div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;margin:0 2px 4px;border-radius:22px;background:var(--sch);animation:fade 200ms 70ms both">
+<div data-motion="{{motion}}" style="{{vars}};width:1440px;height:820px;box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px;transition:background-color .4s,color .4s"><div aria-hidden="true" style="position:absolute;left:24px;right:24px;top:24px;height:56px;border-radius:20px;background:var(--scl)"></div><div style="position:relative;display:grid;grid-template-columns:repeat(5,256px);gap:20px;align-items:start;padding:32px 32px 0"><sc-for list="{{cols}}" as="mu" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;align-items:{{mu.al}};gap:8px;min-width:0"><button class="b" aria-haspopup="menu" aria-expanded="{{mu.on}}" onClick="{{mu.tg}}" style="{{mu.trig}}"><span class="{{mu.icls}}">{{mu.icon}}</span><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:15px"><span style="font-size:11px;color:var(--onv)">{{mu.cap}}</span>{{mu.label}}</span><sc-if value="{{mu.badge}}" hint-placeholder-val="{{false}}"><span style="min-width:20px;height:20px;border-radius:10px;background:var(--p);color:var(--onp);font-size:11px;font-weight:700;display:grid;place-items:center;animation:pop 250ms cubic-bezier(.34,1.56,.64,1) both">{{mu.badge}}</span></sc-if><span class="msr" style="{{mu.chev}}">arrow_drop_down</span></button><sc-if value="{{mu.on}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="{{mu.name}}" class="mcard" style="width:256px;transform-origin:{{mu.org}}"><div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;margin:0 2px 4px;border-radius:22px;background:var(--sch);animation:fade 200ms 70ms both">
 <span class="msr" style="color:var(--onv)">search</span><label class="sr" for="{{mu.qid}}">{{mu.ph}}</label>
 <input id="{{mu.qid}}" placeholder="{{mu.ph}}" value="{{mu.q}}" onInput="{{mu.setQ}}" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px">
 <button class="b" aria-label="Build a pattern for this filter" aria-expanded="{{mu.rx}}" onClick="{{mu.togRx}}" style="width:36px;height:36px;border:0;border-radius:18px;display:grid;place-items:center;background:{{mu.rxBg}};color:{{mu.rxFg}}"><span class="msr">regular_expression</span></button></div>
@@ -47,7 +47,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 <span style="flex:1;min-width:0"><span style="display:flex;align-items:center;gap:6px;font-weight:500">{{d.n}}<sc-if value="{{d.locked}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:16px;color:var(--onv)">lock</span></sc-if></span><span style="font-size:12px;color:var(--onv)">{{d.u}}</span></span>
 <kbd class="kb">{{d.sc}}</kbd></button></sc-for><sc-for list="{{mu.rows}}" as="r" hint-placeholder-count="5">
 <sc-if value="{{r.isSep}}" hint-placeholder-val="{{false}}"><hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto"></sc-if>
-<sc-if value="{{r.isCmd}}" hint-placeholder-val="{{true}}"><button class="b mi" role="{{r.role}}" aria-checked="{{r.chk}}" aria-haspopup="{{r.pop}}" aria-expanded="{{r.subOn}}" onClick="{{r.act}}" style="{{r.st}}"><span class="msr" style="color:{{r.ic}}">{{r.i}}</span><span style="flex:1;color:{{r.fg}}">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--onv);transition:transform .25s cubic-bezier(.2,0,0,1);{{r.chev}}">keyboard_arrow_down</span></sc-if></button></sc-if>
+<sc-if value="{{r.isCmd}}" hint-placeholder-val="{{true}}"><button class="b mi" role="{{r.role}}" aria-disabled="{{r.dis}}" aria-checked="{{r.chk}}" aria-haspopup="{{r.pop}}" aria-expanded="{{r.subOn}}" onClick="{{r.act}}" style="{{r.st}}"><span class="msr" style="color:{{r.ic}}">{{r.i}}</span><span style="flex:1;color:{{r.fg}}">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--onv);transition:transform .25s cubic-bezier(.2,0,0,1);{{r.chev}}">keyboard_arrow_down</span></sc-if></button></sc-if>
 <sc-if value="{{r.isCtl}}" hint-placeholder-val="{{false}}"><div role="none" style="{{r.st}}"><span class="msr" style="color:var(--onv)">{{r.i}}</span><span style="flex:1">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd>
 <sc-if value="{{r.hasInfo}}" hint-placeholder-val="{{true}}"><button class="b ii" aria-label="{{r.infoLabel}}" aria-expanded="{{r.infoOn}}" onClick="{{r.togInfo}}"><span class="{{r.infoCls}}">info</span></button></sc-if>
 <sc-if value="{{r.isSw}}" hint-placeholder-val="{{true}}"><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.l}}" onClick="{{r.tog}}"><span class="tr"><span class="th"></span></span></button></sc-if>
@@ -61,7 +61,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"$preview":{"width":1440,"height":820}}'>
 class Component extends DCLogic {
-constructor(p){super(p);this.state={shown:true,o:{new:true,sort:true,filter:true,dur:true,drive:true},drive:'E',v:{fOff:true},mq:{},mrx:{sort:true}};}
+constructor(p){super(p);this.state={shown:true,o:{new:true,sort:true,filter:true,more:true,drive:true},v:{},mq:{},mrx:{}};}
 componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
 th(o={}){
 const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
@@ -84,12 +84,12 @@ if(hit(r.l))flat.push(r);});
 let n=0;const out=flat.map((r,i)=>{const key=r.k,val=v[key],ik=id+r.l,io=s.inf===ik,ctl=['sw','seg','rng','col'].includes(r.t);if(r.t!=='sep')n++;
 const open=!!(s.sub||{})[id+r.l];
 const rad=r.t==='rad',ron=rad&&(val??r.def)===r.val;
-return {isSep:r.t==='sep',isCmd:r.t==='cmd'||r.t==='sub'||rad,role:rad?'menuitemradio':'menuitem',chk:String(ron),isCtl:ctl,isSw:r.t==='sw',isSeg:r.t==='seg',isRng:r.t==='rng',isCol:r.t==='col',
+return {dis:String(!!r.off),isSep:r.t==='sep',isCmd:r.t==='cmd'||r.t==='sub'||rad,role:rad?'menuitemradio':'menuitem',chk:String(ron),isCtl:ctl,isSw:r.t==='sw',isSeg:r.t==='seg',isRng:r.t==='rng',isCol:r.t==='col',
 i:rad?'check':(r.i||''),l:r.l||'',sc:r.sc||'',hasSub:r.t==='sub',pop:r.t==='sub'?'menu':'false',subOn:open,chev:open?'transform:rotate(180deg)':'',
-st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 '+(r.kid?40:12)+'px;border:0;border-radius:12px;background:'+(open?'var(--secc)':'none')+';color:'+(open?'var(--onsecc)':'inherit')+';text-align:left;font-size:14px;flex-wrap:wrap;animation:row 240ms '+(b+i*26)+'ms cubic-bezier(.05,.7,.1,1) both',
+st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 '+(r.kid?40:12)+'px;border:0;border-radius:12px;background:'+(open?'var(--secc)':'none')+';color:'+(open?'var(--onsecc)':'inherit')+';text-align:left;font-size:14px;flex-wrap:wrap;opacity:'+(r.off?'.38':'1')+';animation:row 240ms '+(b+i*26)+'ms cubic-bezier(.05,.7,.1,1) both',
 fg:r.danger?'var(--err)':'inherit',ic:rad?(ron?'var(--p)':'transparent'):r.danger?'var(--err)':'var(--onv)',
 act:rad?()=>this.setState({v:{...v,[key]:r.val}}):r.t==='sub'?()=>this.setState({sub:{...(s.sub||{}),[id+r.l]:!open}}):(r.go||(()=>{})),
-on:!!val,tog:()=>this.setState({v:{...v,[key]:!val}}),
+on:!!(val??r.def),tog:()=>this.setState({v:{...v,[key]:!val}}),
 opts:r.o?this.seg(r.o,val??r.def??r.o[0],x=>this.setState({v:{...v,[key]:x}})):[],
 segSt:r.inl?'flex:0 0 auto;margin:0 4px 0 0':'flex:0 0 calc(100% - 44px);margin:0 4px 6px 32px',cols:(r.cols||[]).map(([nm,hex])=>({n:nm,hex,on:(val??r.cols[0][0])===nm,pick:()=>this.setState({v:{...v,[key]:nm}})})),
 min:r.min??0,max:r.max??100,step:r.step??1,val:val??r.min??0,show:(val??r.min??0)+(r.u||''),setV:e=>this.setState({v:{...v,[key]:+e.target.value}}),
@@ -102,27 +102,28 @@ tokens:[['^','starts with'],['.*','anything'],['\\d','a digit'],['(a|b)','either
 
 renderVals(){
 const t=this.th(),s=this.state,c=t.compact,st=this.stg(),dl=(i,b=80,g=40)=>'animation:row 320ms '+(b+i*g)+'ms cubic-bezier(.05,.7,.1,1) both';
-const keys=['new','sort','filter','dur','drive'];const tg={},trig={},chev={};
+// Each dropdown is one of the app's own (src/renderer/features/shell/workspace-chrome.js): New, the narrow-window Sort
+// menu, Filter, More (the commands the toolbar moves out of the bar) and the title bar drive switcher. Rows, order,
+// icons and checks are the app's; rows the app cannot run with nothing selected are shown disabled.
+const keys=['new','sort','filter','more','drive'];const tg={},trig={},chev={};
 keys.forEach(k=>{const on=s.o[k];tg[k]=()=>this.setState({o:{...s.o,[k]:!on}});
-trig[k]='display:flex;align-items:center;gap:6px;min-height:40px;padding:0 6px 0 12px;border:0;border-radius:20px;font-weight:500;'+(k==='dur'?'border:1px solid var(--ol);border-radius:12px;min-height:48px;':'')+(on?'background:var(--secc);color:var(--onsecc)':'background:none;color:var(--on)');
+trig[k]='display:flex;align-items:center;gap:6px;min-height:40px;padding:0 6px 0 12px;border:0;border-radius:20px;font-weight:500;'+(on?'background:var(--secc);color:var(--onsecc)':'background:none;color:var(--on)');
 chev[k]='transition:transform .3s cubic-bezier(.2,0,0,1);'+(on?'transform:rotate(180deg)':'');});
 const v=s.v||{};
-const mNew=this.mn('new',[{t:'cmd',i:'create_new_folder',l:'New folder',sc:'Ctrl+Shift+N'},{t:'cmd',i:'note_add',l:'New text file',sc:'Ctrl+Alt+N'},{t:'cmd',i:'key',l:'Generate key file…',sc:'Ctrl+Alt+K'}]);
-const mSort=this.mn('sort',['Name','Size','Modified','Parts'].map((l,n)=>({t:'rad',l,k:'sort',val:l,def:'Modified',sc:'Ctrl+Alt+'+(n+1)})).concat([{t:'sep'},{t:'seg',i:'swap_vert',l:'Order',k:'dir',o:['Ascending','Descending'],info:'Ascending puts A, the smallest and the oldest first. The choice is kept per folder.'}]));
-const mFilter=this.mn('filter',[{t:'sw',i:'cloud',l:'Online',k:'fOn'},{t:'sw',i:'offline_pin',l:'Offline',k:'fOff',info:'Offline files are kept on this PC as well, so they open without a connection.'},{t:'sw',i:'history',l:'Has versions',k:'fVer',info:'Shows only files with earlier versions kept in History.'},{t:'sep'},{t:'cmd',i:'filter_alt_off',l:'Clear filters',sc:'Ctrl+Alt+0',go:()=>this.setState({v:{...v,fOn:false,fOff:false,fVer:false}})}]);
-const mDur=this.mn('dur',['This surface only','5 minutes','15 minutes','1 hour','Until the app closes'].map(l=>({t:'rad',l,k:'dur',val:l,def:'15 minutes'})));
-const mDrive=this.mn('drive',[{t:'sep'},{t:'cmd',i:'add',l:'Add a drive…',sc:'Ctrl+N'}]);
-const dq=mDrive.q;let dre=null;try{dre=dq?new RegExp(dq,'i'):null;}catch(e){}
-const dhit=l=>!dq||(dre?dre.test(l):l.toLowerCase().includes(dq.toLowerCase()));
-const D=[['E','E: Personal vault',4.1,64,false],['F','F: Work archive',88,128,false],['G','G: Family photos',212,256,true]];
+const mNew=this.mn('new',[{t:'cmd',i:'add',l:'Create a drive'},{t:'cmd',i:'lock_open_right',l:'Unlock existing drive'},{t:'cmd',i:'upload',l:'Import files'}]);
+const SORT=[['name','Name'],['availability','Availability'],['size','Size'],['modified','Modified'],['parts','Parts']];
+const mSort=this.mn('sort',SORT.map(([id,l])=>({t:'rad',l,k:'sort',val:l,def:'Name'})).concat([{t:'sep'},{t:'seg',i:'swap_vert',l:'Order',k:'dir',o:['Ascending','Descending'],def:'Ascending',info:'Ascending puts A, the smallest and the oldest first.'}]));
+const FILTERS=['All files','Available offline','Encrypted storage only'];
+const mFilter=this.mn('filter',FILTERS.map(l=>({t:'rad',l,k:'avail',val:l,def:'All files'})));
+const mMore=this.mn('more',[{t:'cmd',i:'content_copy',l:'Copy path',off:1},{t:'cmd',i:'share',l:'Share via Docker Hub…',off:1},{t:'cmd',i:'bookmark_remove',l:'Remove offline copy',off:1},{t:'cmd',i:'sync',l:'Re-split parts'},{t:'cmd',i:'sync',l:'Sync now'},{t:'cmd',i:'lock',l:'Force lock'},{t:'cmd',i:'info',l:'File details'}]);
+const D=[['e','E: Personal vault · Mounted'],['f','F: Work archive · Unlocked · not mounted'],['g','G: Family photos · Locked']];
+const mDrive=this.mn('drive',D.map(([id,l])=>({t:'rad',l,k:'drive',val:id,def:'e'})).concat([{t:'sep'},{t:'cmd',i:'add',l:'Add a drive'}]));
 const items=[['Online',0],['Offline',1],['Online',1],['Online',0],['Offline',0],['Online',0],['Offline',1]];
-const match=items.filter(([a,vv])=>((!v.fOn&&!v.fOff)||(a==='Online'?v.fOn:v.fOff))&&(!v.fVer||vv)).length;
-const nOn=['fOn','fOff','fVer'].filter(k=>v[k]).length;
-const rh=c?40:44;const dst=(i)=>'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:56px;padding:0 4px 0 12px;border:0;border-radius:12px;background:none;text-align:left;font-size:14px;animation:row 220ms '+(80+i*30)+'ms cubic-bezier(.05,.7,.1,1) both';
-const drv=s.drive;
+const av=v.avail||'All files';const match=items.filter(([a])=>av==='All files'||(av==='Available offline'?a==='Offline':a==='Online')).length;
+const curDrive=(D.find(d=>d[0]===(v.drive||'e'))||D[0])[1].split(' · ')[0];
 return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),matchNote:'Filter: '+match+' of 7 items match',
-cols:[['new','add','','New','New',mNew,'Filter New'],['sort','sort','','Sort by',v.sort||'Modified',mSort,'Filter sort options'],['filter','filter_list','','Filter','By availability',mFilter,'Filter by name or kind'],['dur','timer','','Unlock duration',v.dur||'15 minutes',mDur,'Filter durations'],['drive','hard_drive','f','Drive',D.find(d=>d[0]===drv)[1],mDrive,'Filter drives']].map(([k,icon,f,cap,label,m,ph])=>({...m,qid:'q_'+k,ph,name:cap,cap,label,icon,icls:'msr'+(f?' f':''),on:s.o[k],tg:tg[k],trig:trig[k],chev:chev[k],al:k==='drive'?'flex-end':'flex-start',org:k==='drive'?'100% 0':'0 0',badge:k==='filter'&&nOn?String(nOn):'',
-drives:k!=='drive'?[]:D.filter(d=>dhit(d[1])).map(([id,n,u,cap2,locked],j)=>{const on=drv===id,len=100.5,f2=Math.max(.03,u/cap2);return {n,locked,on,sc:'Ctrl+'+(j+1),u:u+' GB of '+cap2+' GB'+(locked?' · locked':''),dash:(f2*len).toFixed(1)+' '+len,delay:150+j*60,ringFg:f2>.8?'var(--err)':'var(--p)',st:dst(j)+(on?';background:var(--secc);color:var(--onsecc)':''),pick:()=>this.setState({drive:id})};})}))};
+cols:[['new','add','','New','New',mNew,'Filter New'],['sort','sort','','Sort by',v.sort||'Name',mSort,'Filter sort options'],['filter','filter_list','','Filter',av,mFilter,'Filter availability'],['more','more_horiz','','More','Commands',mMore,'Filter commands'],['drive','hard_drive','f','Drive',curDrive,mDrive,'Filter drives']].map(([k,icon,f,cap,label,m,ph])=>({...m,qid:'q_'+k,ph,name:cap,cap,label,icon,icls:'msr'+(f?' f':''),on:s.o[k],tg:tg[k],trig:trig[k],chev:chev[k],al:k==='drive'?'flex-end':'flex-start',org:k==='drive'?'100% 0':'0 0',badge:k==='filter'&&av!=='All files'?'1':'',
+drives:[]}))};
 }
 }
 </script>

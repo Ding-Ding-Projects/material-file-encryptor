@@ -796,8 +796,29 @@ const restartPreparation=createRestartPreparation({
   prepared:()=>{shuttingDown=true;}
 });
 async function prepareUpdateRestart() { await restartPreparation.run(); }
-// The tray card's look follows the main window: theme and interface language are read when the card opens.
-let trayAppearance = { theme: null, language: 'en' };
+// The tray card's look follows the main window: theme and interface language are read when the card opens, together
+// with the window's own Sound effects, Sound volume and Help mode settings, which the card shows as live controls.
+let trayAppearance = { theme: null, language: 'en', sound: null, volume: null, helpMode: null };
+// Fixed scripts only: each reads or changes one Settings control in the main window through the same events Settings
+// uses, so the window saves and announces the change itself. Nothing from the card page is ever placed in a script.
+const TRAY_SETTINGS_READ = `(() => { const sound = document.getElementById('soundEffects-setting'), volume = document.getElementById('soundVolume-setting');
+  return { sound: sound ? Boolean(sound.selected ?? sound.checked) : null, volume: volume && Number.isFinite(Number(volume.value)) ? Number(volume.value) : null, helpMode: document.documentElement.dataset.helpMode === 'on' }; })()`;
+const traySettingScript = (id, value) => {
+  if (id === 'sound') return `(() => { const el = document.getElementById('soundEffects-setting'); if (!el) return false; el.selected = ${value ? 'true' : 'false'}; if ('checked' in el) el.checked = el.selected; el.dispatchEvent(new Event('change', { bubbles: true, composed: true })); return true; })()`;
+  if (id === 'volume') return `(() => { const el = document.getElementById('soundVolume-setting'); if (!el) return false; el.value = ${Math.max(0, Math.min(100, Math.round(Number(value) || 0)))}; el.dispatchEvent(new Event('input', { bubbles: true, composed: true })); el.dispatchEvent(new Event('change', { bubbles: true, composed: true })); return true; })()`;
+  if (id === 'help') return `(() => { const el = document.getElementById('help-mode-toggle'); if (!el) return false; if ((document.documentElement.dataset.helpMode === 'on') !== ${value ? 'true' : 'false'}) el.click(); return true; })()`;
+  if (id === 'backup') return `(() => { const el = document.getElementById('backup-now-button'); if (!el || el.disabled || el.hidden) return false; el.click(); return true; })()`;
+  return null;
+};
+async function runTraySetting(id, value) {
+  const script = traySettingScript(id, value);
+  if (!script || !window || window.isDestroyed()) throw new Error('The main window is not available.');
+  const done = await window.webContents.executeJavaScript(script, true);
+  if (!done) throw new Error('That setting is not available yet.');
+  if (id === 'sound') trayAppearance.sound = Boolean(value);
+  if (id === 'volume') trayAppearance.volume = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  if (id === 'help') trayAppearance.helpMode = Boolean(value);
+}
 function trayItems() {
   const active = activeTransfers();
   const unlocked = Boolean(state && state.locked === false);
@@ -811,15 +832,22 @@ function trayView() {
     title: 'Material File Encryptor', unlocked, theme: trayAppearance.theme, language: trayAppearance.language,
     status: unlocked ? (letter ? `Unlocked · ${letter}` : 'Unlocked') : 'Locked · nothing mounted',
     progress: active.map(item => ({ label: `${item.state}: ${item.completedFiles}/${item.totalFiles} files`, value: item.totalFiles ? item.completedFiles / item.totalFiles : null })),
-    toggles: [{ id: 'startup', label: 'Start with Windows', icon: 'startup', on: startup, enabled: app.isPackaged && process.platform === 'win32' }],
+    toggles: [
+      { id: 'startup', label: 'Start with Windows', icon: 'startup', info: 'Opens the app in the tray when you sign in to Windows. Drives stay locked until you unlock them.', on: startup, enabled: app.isPackaged && process.platform === 'win32' },
+      { id: 'sound', label: 'Sound effects', icon: 'volume', info: 'Plays short sounds for lock, unlock and backup. Quiet hours still apply.', on: trayAppearance.sound === true, enabled: trayAppearance.sound !== null },
+      { id: 'help', label: 'Help mode', icon: 'help', info: 'Shows a short explanation when you point at or focus a control in the app.', on: trayAppearance.helpMode === true, enabled: trayAppearance.helpMode !== null }
+    ],
+    sliders: trayAppearance.volume === null ? [] : [{ id: 'volume', label: 'Sound volume', icon: 'volume', info: 'Volume for the app’s own sounds only.', value: trayAppearance.volume, min: 0, max: 100, step: 5 }],
     actions: [
       { id: 'open', label: 'Open Material File Encryptor', icon: 'open', section: 0 },
       { id: 'explorer', label: 'Open drive in File Explorer', icon: 'explorer', detail: letter || '', enabled: Boolean(unlocked && letter), section: 0 },
       ...(active.length ? [{ id: 'cancel-transfers', label: 'Cancel unfinished transfers', icon: 'cancel', section: 1 }] : []),
       { id: 'lock', label: 'Lock selected drive', icon: 'lock', enabled: unlocked, section: 1 },
       { id: 'lock-all', label: 'Lock all drives', icon: 'lock', section: 1 },
-      { id: 'quit', label: 'Quit', icon: 'quit', section: 2, danger: true }
-    ]
+      { id: 'backup', label: 'Back up now', icon: 'backup', enabled: unlocked, section: 1 },
+      { id: 'quit', label: 'Quit', icon: 'quit', detail: 'Ctrl+Q', section: 2 }
+    ],
+    footer: autoBackup.pendingChanges().length ? { icon: 'schedule', text: 'Changes are waiting to be backed up' } : { icon: 'cloud_done', text: 'Every change is backed up' }
   };
 }
 async function runTrayAction(id) {
@@ -830,6 +858,10 @@ async function runTrayAction(id) {
   if (id === 'lock') return request('lockVault', {}).catch(() => showWindow());
   if (id === 'lock-all') return vaultSessions.run(() => perform('unmounting', lockAllVaults)).catch(() => showWindow());
   if (id === 'startup') return request('setPreferences', { startup: !startup }).catch(() => showWindow());
+  if (id === 'sound') return runTraySetting('sound', !trayAppearance.sound).catch(() => showWindow());
+  if (id === 'help') return runTraySetting('help', !trayAppearance.helpMode).catch(() => showWindow());
+  // Back up now runs the window's own Back up now, which shows the backup and its progress there.
+  if (id === 'backup') { showWindow(); return runTraySetting('backup').catch(() => {}); }
   if (id === 'quit') return void quit();
 }
 let trayCard = null;
@@ -847,9 +879,10 @@ function nativeTrayMenu() {
 async function openTrayCard() {
   if (!tray) return;
   const read = script => window && !window.isDestroyed() ? Promise.race([window.webContents.executeJavaScript(script, true).catch(() => null), new Promise(resolve => setTimeout(() => resolve(null), 500))]) : null;
-  const [theme, language] = await Promise.all([read('document.documentElement.dataset.theme || ""'), read('document.documentElement.getAttribute("data-control-language") || ""')]);
-  trayAppearance = { theme: theme === 'dark' || theme === 'light' ? theme : null, language: language || 'en' };
-  trayCard ??= createTrayCard({ BrowserWindow: DesktopBrowserWindow, ipcMain, screen, ...trayCardPaths(directory), getView: trayView, onAction: runTrayAction, onError: error => console.error('Tray card fell back to the native menu:', error?.message) });
+  const [theme, language, settings] = await Promise.all([read('document.documentElement.dataset.theme || ""'), read('document.documentElement.getAttribute("data-control-language") || ""'), read(TRAY_SETTINGS_READ)]);
+  trayAppearance = { theme: theme === 'dark' || theme === 'light' ? theme : null, language: language || 'en',
+    sound: typeof settings?.sound === 'boolean' ? settings.sound : null, volume: Number.isFinite(settings?.volume) ? settings.volume : null, helpMode: typeof settings?.helpMode === 'boolean' ? settings.helpMode : null };
+  trayCard ??= createTrayCard({ BrowserWindow: DesktopBrowserWindow, ipcMain, screen, ...trayCardPaths(directory), getView: trayView, onAction: runTrayAction, onSet: (id, value) => runTraySetting(id, value), onError: error => console.error('Tray card fell back to the native menu:', error?.message) });
   const shown = await trayCard.toggle(tray.getBounds());
   if (shown === false) tray.popUpContextMenu(nativeTrayMenu());
 }
