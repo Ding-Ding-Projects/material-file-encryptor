@@ -88,13 +88,39 @@ async function unlockDrive(page, letter, {wait = true} = {}) {
   if (wait) await page.waitForFunction(() => document.body.innerText.includes('Holiday 2026.mp4'), null, {timeout: 60000});
 }
 const packagedTheme = () => option('--theme', 'dark');
+// The packaged rows run in board order on one launch: locked, unlocking, unlocked, then Main after Open drive.
+async function typeRealPassword(page) {
+  await page.locator('#unlock-password input').first().fill(await testPassword('E:'));
+  const auto = page.locator('#unlock-auto').first();
+  if (!(await auto.evaluate(node => node.checked ?? node.selected ?? false))) await auto.click();
+  await page.locator('#unlock-password input').first().blur();
+  await page.waitForTimeout(300);
+}
+const packagedRows = {
+  locked: async page => { await packagedPrelude(page, packagedTheme()); await typeRealPassword(page); await page.mouse.move(720, 895); },
+  unlocking: async page => { await page.getByRole('button', {name: /Unlock and mount/}).first().click(); await page.mouse.move(720, 895); await page.waitForTimeout(250); },
+  unlocked: async page => {
+    await page.waitForFunction(() => window.drive.status().then(state => !state.locked), null, {timeout: 240000, polling: 2000});
+    // Ticking Unlock automatically asks for consent before a drive key is saved; the capture declines.
+    const consent = page.locator(':is(dialog,md-dialog,mfe-dialog)[open]').filter({hasText: 'Automatically unlock this drive?'});
+    try { await consent.first().waitFor({state: 'visible', timeout: 5000}); await consent.first().getByText('Cancel', {exact: true}).first().click(); } catch {}
+    await page.mouse.move(720, 895);
+    await page.waitForFunction(() => document.getElementById('snackbar')?.hidden !== false, null, {timeout: 8000});
+  },
+  main: async page => {
+    const open = page.getByRole('button', {name: /Open drive/}).first();
+    if (await visible(open)) await open.click();
+    await page.waitForFunction(() => document.body.innerText.includes('Holiday 2026.mp4'), null, {timeout: 60000});
+    await selectFirstFile(page);
+  }
+};
 
 /** One row per board frame. `setup` runs after the fixture page opens; `packagedSetup` drives the built app. */
 export const BOARD_STATES = [
   {board: 'Main', stage: null, state: unlockedState, setup: selectFirstFile,
-    packagedSetup: async page => { await packagedPrelude(page, packagedTheme()); await unlockDrive(page, 'E:'); await selectFirstFile(page); }},
-  {board: 'Unlock', stage: 'locked', state: lockedState, setup: typeBoardPassword, packagedSetup: page => packagedPrelude(page, packagedTheme())},
-  {board: 'Unlock', stage: 'unlocking', state: lockedState, setup: async page => {
+    packagedOrder: 4, packagedSetup: packagedRows.main},
+  {board: 'Unlock', stage: 'locked', state: lockedState, setup: typeBoardPassword, packagedOrder: 1, packagedSetup: packagedRows.locked},
+  {board: 'Unlock', stage: 'unlocking', state: lockedState, packagedOrder: 2, packagedSetup: packagedRows.unlocking, setup: async page => {
     await page.evaluate(() => { window.drive.unlock = () => new Promise(() => {}); });
     await typeBoardPassword(page);
     await page.getByRole('button', {name: /Unlock and mount/}).first().click();
@@ -102,7 +128,7 @@ export const BOARD_STATES = [
     await page.waitForTimeout(600);
   }},
   // Unlocked: the unlock from the card succeeds; the card shows what is ready until Open drive is chosen.
-  {board: 'Unlock', stage: 'unlocked', state: lockedState, setup: async page => {
+  {board: 'Unlock', stage: 'unlocked', state: lockedState, packagedOrder: 3, packagedSetup: packagedRows.unlocked, setup: async page => {
     await page.evaluate(files => {
       window.drive.unlock = async () => { const sessions = window.testState.sessions.map(row => row.sessionId === 'e' ? {...row, locked: false, mounted: true} : row); return window.pushState({locked: false, mounted: true, files, sessions}); };
     }, BOARD_FILES);
@@ -138,13 +164,14 @@ if (cdpPort) {
     if (!page) throw new Error('The running app has no renderer page on that port.');
     page.setDefaultTimeout(15000);
     await page.waitForFunction(() => typeof window.drive?.status === 'function' && document.querySelector('mfe-workspace-shell'));
-    for (const row of BOARD_STATES.filter(row => only?.includes(row.board) && (!option('--stage') || row.stage === option('--stage')))) {
+    for (const row of BOARD_STATES.filter(row => only?.includes(row.board) && (!option('--stage') || row.stage === option('--stage'))).sort((a, b) => (a.packagedOrder ?? 9) - (b.packagedOrder ?? 9))) {
       try {
         if (row.packagedSetup ?? row.setup) await (row.packagedSetup ?? row.setup)(page);
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(800);
         const name = frameName(row, theme);
-        await page.screenshot({path: path.join(out, name)});
+        // CSS scale: the boards are CSS-pixel frames; the app window runs at the display scale.
+        await page.screenshot({path: path.join(out, name), scale: 'css'});
         results.push({board: row.board, stage: row.stage, theme, file: name, source: 'packaged'});
       } catch (error) { results.push({board: row.board, stage: row.stage, theme, file: null, errors: [String(error.message || error)]}); }
     }

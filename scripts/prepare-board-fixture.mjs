@@ -5,8 +5,8 @@
 //
 // `prepare` uses the packaged native host to create three drives (E: Personal vault, F: Work archive, G: Family photos)
 // under a new folder in Documents, writes the board's files into E: while it is mounted, keeps the board's offline files
-// on this PC, locks every drive, and writes an isolated verification profile that lists all three. Only E: gets a saved
-// credential, so the app opens it unlocked on start. `forget` removes the saved credential and deletes the folder.
+// on this PC, locks every drive, and writes an isolated verification profile that lists all three. No drive gets a saved
+// credential here; a capture may tick Unlock automatically on E:, so `forget` removes E:'s credential and deletes the folder.
 // Passwords are random test values, never printed; they are kept in test-passwords.json inside the disposable folder
 // (owner-only) so a capture can type them into the real unlock form, and they are deleted with the folder. Nothing outside the new folder and the credential the
 // host saves for E: is changed.
@@ -73,12 +73,13 @@ async function prepare() {
     const storageDir = path.join(root, slug, 'storage'), cacheDir = path.join(root, slug, 'cache');
     await fs.mkdir(storageDir, {recursive: true}); await fs.mkdir(cacheDir, {recursive: true});
     const client = new NativeClient(host);
-    let password = randomBytes(32).toString('base64url');
+    // 21 random characters: the same length as the password the boards show, so the masked field matches.
+    let password = randomBytes(16).toString('base64url').slice(0, 21);
     try {
       const status = await client.request('status');
       if (!status.driver?.available) throw new Error('WinFsp is required for real board drives.');
       if (!status.availableDriveLetters.includes(drive.letter)) throw new Error(`${drive.letter} is in use on this computer.`);
-      await client.request('create', {storageDir, cacheDir, driveLetter: drive.letter, driveName: drive.name, transport: 'folder', password, partSizeBytes: 80 * MiB, autoUnlock: drive.unlocked});
+      await client.request('create', {storageDir, cacheDir, driveLetter: drive.letter, driveName: drive.name, transport: 'folder', password, partSizeBytes: 80 * MiB, autoUnlock: false});
       testPasswords[drive.letter] = password;
       password = undefined;
       if (drive.files.length) {
@@ -91,7 +92,12 @@ async function prepare() {
       let locked;
       for (let attempt = 1; ; attempt++) {
         try { locked = await client.request('lock'); break; }
-        catch (error) { if (attempt >= 10 || !/still has the drive open/.test(error.message)) throw error; await new Promise(resolve => setTimeout(resolve, 3000)); }
+        catch (error) {
+          if (!/still has the drive open/.test(error.message)) throw error;
+          // A drive list such as This PC keeps reading a test drive; after waiting, Force lock releases only this drive.
+          if (attempt >= 10) { locked = await client.request('forceLock'); break; }
+          await new Promise(resolve => setTimeout(resolve, 3000));
+        }
       }
       if (!locked.locked) throw new Error(`${drive.letter} did not lock.`);
     } finally { password = undefined; await stop(client); }
@@ -99,7 +105,7 @@ async function prepare() {
   }
   const [primary, ...secondary] = record.drives;
   const entry = drive => ({storageDir: drive.storageDir, cacheDir: drive.cacheDir, driveLetter: drive.letter, driveName: drive.name, transport: 'folder'});
-  await fs.writeFile(path.join(profile, 'preferences.json'), JSON.stringify({...entry(primary), startup: false, autoUnlock: true, historyRetentionDays: null}), {flag: 'wx'});
+  await fs.writeFile(path.join(profile, 'preferences.json'), JSON.stringify({...entry(primary), startup: false, autoUnlock: false, historyRetentionDays: null}), {flag: 'wx'});
   await fs.writeFile(path.join(profile, 'vault-sessions.json'), JSON.stringify({schemaVersion: 1, sessions: secondary.map(drive => ({...entry(drive), autoUnlock: false}))}), {flag: 'wx'});
   await fs.writeFile(path.join(root, 'test-passwords.json'), JSON.stringify(testPasswords), {flag: 'wx', mode: 0o600});
   await fs.writeFile(path.join(root, 'board-fixture.json'), JSON.stringify(record, null, 1) + '\n');
