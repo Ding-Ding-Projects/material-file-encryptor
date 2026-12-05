@@ -1,6 +1,6 @@
 import {validateScheduleRules} from './schedules.js';
 export const SETTINGS_KEY = 'material-file-encryptor.local-ux.v1';
-export const DEFAULTS = Object.freeze({version:1,language:'en',funnyEnglish:5,funnyCantonese:5,emoji:false,theme:'system',density:'comfortable',seed:'#52643f',fontFamily:'system-ui',fontScale:1,fontWeight:400,motion:'system',displayName:'Material File Encryptor',school:{enabled:false,name:'School mode'},narrator:{enabled:false,language:'en',englishVoice:'',cantoneseVoice:'',rate:1,pitch:1},attention:{focus:false,lowStimulation:false,timeAwareness:false,oneThing:false,momentum:false,nextAction:'',snoozedUntil:0},schedules:[]});
+export const DEFAULTS = Object.freeze({version:1,language:'en',funnyEnglish:5,funnyCantonese:5,emoji:false,theme:'system',density:'comfortable',seed:'#52643f',fontFamily:"'MFE Roboto Flex'",fontScale:1,fontWeight:400,motion:'system',displayName:'Material File Encryptor',school:{enabled:false,name:'School mode'},narrator:{enabled:false,language:'en',englishVoice:'',cantoneseVoice:'',rate:1,pitch:1},attention:{focus:false,lowStimulation:false,timeAwareness:false,oneThing:false,momentum:false,nextAction:'',snoozedUntil:0},schedules:[]});
 const clone = value => structuredClone(value);
 const forbidden = new Set(['__proto__','constructor','prototype']);
 export function safeRecord(value, depth=0) {
