@@ -49,10 +49,36 @@ const selectFirstFile = async page => {
   await page.waitForTimeout(400);
 };
 
-/** One row per board frame. `setup` runs after the page opens. */
+// Packaged setup uses only the app's own controls. The test password comes from the disposable board fixture
+// (scripts/prepare-board-fixture.mjs) named by --fixture and is typed into the real unlock form; it is never printed.
+const fixtureRoot = option('--fixture');
+const testPassword = async letter => JSON.parse(await fs.readFile(path.join(fixtureRoot, 'test-passwords.json'), 'utf8'))[letter];
+const visible = async locator => (await locator.count()) > 0 && await locator.first().isVisible();
+async function packagedPrelude(page, theme) {
+  const skip = page.getByText('Skip setup', {exact: true});
+  if (await visible(skip)) { await skip.first().click(); await page.waitForTimeout(800); }
+  const later = page.locator('.tour-offer').getByText('Not now', {exact: true});
+  if (await visible(later)) await later.first().click();
+  await page.evaluate(value => {
+    const control = document.getElementById('theme-setting');
+    if (control && control.value !== value) { control.value = value; control.dispatchEvent(new Event('input', {bubbles: true})); control.dispatchEvent(new Event('change', {bubbles: true})); }
+  }, theme);
+  await page.locator('mfe-navigation-rail [data-destination="drive"]').first().click();
+  await page.waitForTimeout(600);
+}
+async function unlockDrive(page, letter, {wait = true} = {}) {
+  if (!(await page.evaluate(() => window.drive.status().then(state => state.locked)))) return;
+  await page.locator('input[type="password"]:visible').first().fill(await testPassword(letter));
+  await page.getByRole('button', {name: /Unlock and mount/}).first().click();
+  if (wait) await page.waitForFunction(() => document.body.innerText.includes('Holiday 2026.mp4'), null, {timeout: 60000});
+}
+const packagedTheme = () => option('--theme', 'dark');
+
+/** One row per board frame. `setup` runs after the fixture page opens; `packagedSetup` drives the built app. */
 export const BOARD_STATES = [
-  {board: 'Main', stage: null, state: unlockedState, setup: selectFirstFile},
-  {board: 'Unlock', stage: 'locked', state: lockedState},
+  {board: 'Main', stage: null, state: unlockedState, setup: selectFirstFile,
+    packagedSetup: async page => { await packagedPrelude(page, packagedTheme()); await unlockDrive(page, 'E:'); await selectFirstFile(page); }},
+  {board: 'Unlock', stage: 'locked', state: lockedState, packagedSetup: page => packagedPrelude(page, packagedTheme())},
   {board: 'Unlock', stage: 'unlocking', state: lockedState, setup: async page => {
     await page.evaluate(() => { window.drive.unlock = () => new Promise(() => {}); });
     await page.locator('input[type="password"]').first().fill('correct horse battery staple');
@@ -65,6 +91,35 @@ export const BOARD_STATES = [
 const frameName = (row, theme) => `${row.board}${row.stage ? '--' + row.stage : ''}--${theme}.png`;
 
 await fs.mkdir(out, {recursive: true});
+
+// Packaged mode: attach to a built app that is already running with --remote-debugging-port on loopback and capture the
+// rows named by --only for its current drive state, in the theme it is showing. The app, not a stub, supplies the data.
+const cdpPort = option('--cdp');
+if (cdpPort) {
+  const {chromium} = await import('playwright');
+  const theme = option('--theme', 'dark');
+  const remote = await chromium.connectOverCDP(`http://127.0.0.1:${Number(cdpPort)}`);
+  const results = [];
+  try {
+    const page = remote.contexts().flatMap(context => context.pages()).find(candidate => /src\/renderer\/index\.html$/.test(new URL(candidate.url()).pathname));
+    if (!page) throw new Error('The running app has no renderer page on that port.');
+    page.setDefaultTimeout(15000);
+    await page.waitForFunction(() => typeof window.drive?.status === 'function' && document.querySelector('mfe-workspace-shell'));
+    for (const row of BOARD_STATES.filter(row => only?.includes(row.board) && (!option('--stage') || row.stage === option('--stage')))) {
+      try {
+        if (row.packagedSetup ?? row.setup) await (row.packagedSetup ?? row.setup)(page);
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(800);
+        const name = frameName(row, theme);
+        await page.screenshot({path: path.join(out, name)});
+        results.push({board: row.board, stage: row.stage, theme, file: name, source: 'packaged'});
+      } catch (error) { results.push({board: row.board, stage: row.stage, theme, file: null, errors: [String(error.message || error)]}); }
+    }
+  } finally { await remote.close(); }
+  for (const row of results) console.log(`${row.file ? 'captured' : 'failed  '} ${row.board} ${row.stage ?? ''} ${theme}${row.errors ? ': ' + row.errors.join('; ') : ''}`);
+  process.exit(results.every(row => row.file) ? 0 : 1);
+}
+
 const browser = await launchBrowser();
 if (!browser) throw new Error('No Chromium-family browser could be launched.');
 const server = await startShellServer();
