@@ -245,27 +245,136 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 #drive-content:has(#file-list td.has-release) :is(thead th:nth-child(3),th.modified,#file-list td.availability,#file-list td.modified){display:none}
 
 /* ---------- a locked drive as the Files board draws it: a closed iris in its colours beside the unlock form ---------- */
-.drive-lock-hero{display:grid;grid-template-columns:minmax(160px,.8fr) minmax(0,1.2fr);gap:24px;align-items:center;margin:0 0 16px;padding:24px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container,var(--m3-surface-container));animation:lv-rise var(--motion-medium) var(--motion-emphasized-decelerate) both}
+/* ---------- the locked drive, as the app window design draws it ----------
+   A tonal section holds the unlock card centred over four slow shapes. The card leads with a lock badge, the title and
+   one line, then Password or Key file beside the password field, then automatic unlock beside Unlock and mount. */
+.drive-lock-hero{position:relative;display:grid;place-items:center;margin:0;padding:20px;overflow:hidden;isolation:isolate;border-radius:20px;background:var(--md-sys-color-surface-container,var(--m3-surface-container))}
+:root[data-density=compact] .drive-lock-hero{padding:14px}
 .drive-lock-hero[hidden]{display:none}
-.drive-lock-iris{width:100%;max-height:240px;border-radius:var(--shape-corner-extra-large,28px);--iris-ground:oklch(.90 .05 var(--art-hue-a));--iris-a:oklch(.66 .13 var(--art-hue-a));--iris-b:oklch(.50 .13 var(--art-hue-b))}
-:root[data-theme=dark] .drive-lock-iris{--iris-ground:oklch(.30 .055 var(--art-hue-a));--iris-a:oklch(.62 .12 var(--art-hue-a));--iris-b:oklch(.78 .12 var(--art-hue-b))}
-.drive-lock-iris .iris-ground{fill:var(--iris-ground)}
-.drive-lock-iris .iris-blade{stroke:var(--iris-ground);stroke-width:2;transition:transform var(--lv-slow) var(--lv-spring)}
-.drive-lock-iris .iris-blade-0{fill:color-mix(in oklab,var(--iris-ground) 82%,var(--iris-a))}
-.drive-lock-iris .iris-blade-1{fill:var(--iris-ground)}
-.drive-lock-iris .iris-ring{fill:none;stroke:var(--iris-a);stroke-width:5}
-.drive-lock-hero:hover .drive-lock-iris .iris-blade{transform:translateY(-4px)}
-.drive-lock-form{display:flex;flex-direction:column;gap:10px;min-width:0}
-.drive-lock-form>h2{margin:0;font-size:calc(24px*var(--mfe-text-scale,1));line-height:32px;font-weight:500;color:var(--md-sys-color-on-surface,var(--m3-on-surface))}
-.drive-lock-text{margin:0;font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant,var(--m3-on-surface-variant))}
-.drive-lock-form>.unlock-card{margin:6px 0 0;padding:0;border:0;background:transparent;box-shadow:none}
+.drive-lock-shapes{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.drive-lock-shape{position:absolute;display:block}
+.drive-lock-shape-0{left:-60px;top:-90px;width:300px;height:300px;border-radius:50%;background:var(--md-sys-color-surface-container-low)}
+.drive-lock-shape-1{right:-40px;top:20px;width:260px;height:180px;border-radius:90px;background:var(--md-sys-color-surface-container-high)}
+.drive-lock-shape-2{left:34%;bottom:-140px;width:380px;height:220px;border-radius:70px;background:var(--md-sys-color-surface-container-low)}
+.drive-lock-shape-3{right:12%;bottom:-40px;width:130px;height:130px;border-radius:42px;background:var(--md-sys-color-surface-container-low);transition:background-color 900ms var(--motion-emphasized,cubic-bezier(.2,0,0,1))}
+#locked-state[data-unlock=done] .drive-lock-shape-3{background:var(--md-sys-color-primary-container)}
+@keyframes lv-lock-drift-a{50%{transform:translate(30px,20px) rotate(8deg)}}
+@keyframes lv-lock-drift-b{50%{transform:translate(-24px,16px) scale(1.04)}}
+@keyframes lv-lock-drift-c{50%{transform:translate(20px,-18px) rotate(-6deg)}}
+@media (prefers-reduced-motion:no-preference){:root:not([data-motion=off]):not([data-motion=reduced]):not([data-low-stimulation=true]){
+ & .drive-lock-shape-0{animation:lv-lock-drift-a 26s ease-in-out infinite}& .drive-lock-shape-1{animation:lv-lock-drift-b 32s ease-in-out infinite}
+ & .drive-lock-shape-2{animation:lv-lock-drift-c 38s ease-in-out infinite}& .drive-lock-shape-3{animation:lv-lock-drift-a 22s ease-in-out infinite reverse}
+ & #locked-state:not([data-unlock]) .drive-lock-badge::before{animation:expressive-breathe 3.2s ease-in-out infinite}
+}}
+.drive-lock-form{position:relative;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;width:700px;max-width:100%;min-width:0;padding:24px 28px;border-radius:28px;background:var(--md-sys-color-surface-container-low,var(--m3-surface-low));box-shadow:0 12px 40px var(--m3-shadow,rgba(0,0,0,.4))}
+:root[data-density=compact] .drive-lock-form{gap:12px}
+.drive-lock-head{display:flex;align-items:center;gap:18px}
+.drive-lock-badge{position:relative;display:grid;place-items:center;flex:none;width:80px;height:80px}
+.drive-lock-badge::before{content:'';position:absolute;inset:8px;border-radius:24px;background:var(--md-sys-color-primary-container);transition:background-color 500ms var(--motion-emphasized,cubic-bezier(.2,0,0,1))}
+.drive-lock-badge>.icon{position:relative;width:32px;height:32px;color:var(--md-sys-color-on-primary-container)}
+/* Unlocking: a 3 px primary ring closes around the badge and the open lock replaces the closed one. */
+#locked-state[data-unlock=working] .drive-lock-badge::after{content:'';position:absolute;inset:.5px;border:3px solid var(--md-sys-color-primary);border-radius:50%;box-sizing:border-box}
+#view-drive:has(#locked-state[data-unlock=working]) #operation{display:none}
+/* Open: the badge fills with primary, three tiles say what is ready, and Lock or Open drive end the moment. */
+#locked-state[data-unlock=done] .drive-lock-badge::before{background:var(--md-sys-color-primary)}
+#locked-state[data-unlock=done] .drive-lock-badge>.icon{color:var(--md-sys-color-on-primary)}
+.drive-open-summary{display:flex;flex-direction:column;gap:16px}
+:root[data-density=compact] .drive-open-summary{gap:12px}
+.drive-open-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.drive-open-tile{display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:56px;padding:0 12px;border-radius:16px;background:var(--md-sys-color-surface-container-high)}
+.drive-open-tile>.icon{width:20px;height:20px;flex:none;color:var(--md-sys-color-primary)}
+.drive-open-tile-text{flex:1;min-width:0;font-size:14px;line-height:17px}
+.drive-open-tile-title{display:block;font-weight:500;color:var(--md-sys-color-on-surface)}
+.drive-open-tile-detail{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.drive-open-actions{display:flex;justify-content:flex-end;gap:8px}
+.drive-open-actions>#drive-open-lock{height:48px;min-height:48px;gap:8px;--md-outlined-button-container-height:48px;--md-outlined-button-container-shape:24px;--md-outlined-button-leading-space:20px;--md-outlined-button-trailing-space:20px;--md-outlined-button-with-leading-icon-leading-space:20px;--md-outlined-button-with-leading-icon-trailing-space:20px;--md-outlined-button-label-text-size:14px;--md-outlined-button-label-text-weight:500;--md-outlined-button-outline-color:var(--md-sys-color-outline);--md-outlined-button-label-text-color:var(--md-sys-color-primary);--md-outlined-button-icon-color:var(--md-sys-color-primary);--md-outlined-button-icon-size:20px}
+.drive-open-actions>#drive-open-files{height:48px;min-height:48px;gap:8px;--md-filled-button-container-height:48px;--md-filled-button-container-shape:24px;--md-filled-button-leading-space:24px;--md-filled-button-trailing-space:24px;--md-filled-button-with-leading-icon-leading-space:20px;--md-filled-button-with-leading-icon-trailing-space:24px;--md-filled-button-label-text-size:14px;--md-filled-button-label-text-weight:600;--md-filled-button-icon-size:20px;--md-filled-button-container-elevation:0;--md-filled-button-hover-container-elevation:0}
+.drive-open-actions .icon{width:20px;height:20px}
+:root[data-max839] .drive-open-tiles{grid-template-columns:minmax(0,1fr)}
+.drive-lock-form>#unlock-card .unlock-actions md-filled-button [data-icon].is-turning{animation:spin 1s linear infinite}
+@media (prefers-reduced-motion:reduce){.drive-lock-form>#unlock-card .unlock-actions md-filled-button [data-icon].is-turning{animation:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .drive-lock-form>#unlock-card .unlock-actions md-filled-button [data-icon].is-turning{animation:none}
+.drive-lock-heading{min-width:0}
+.drive-lock-form .drive-lock-heading>h2{margin:0;font-size:calc(24px*var(--mfe-text-scale,1));line-height:30px;font-weight:500;color:var(--md-sys-color-on-surface,var(--m3-on-surface))}
+.drive-lock-text{margin:4px 0 0;font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant,var(--m3-on-surface-variant))}
+.drive-lock-form>.unlock-card{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
 .drive-lock-form>.unlock-card .unlock-head{display:none}
-:root[data-max839] .drive-lock-hero{grid-template-columns:minmax(0,1fr);padding:16px}
-:root[data-max839] .drive-lock-iris{max-height:160px}
-@media (prefers-reduced-motion:reduce){.drive-lock-iris .iris-blade{transition:none!important;transform:none!important}.drive-lock-hero{animation:none!important}}
-:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .drive-lock-iris .iris-blade{transition:none!important;transform:none!important}
-:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .drive-lock-hero{animation:none!important}
-@media (forced-colors:active){.drive-lock-hero{border:1px solid CanvasText}.drive-lock-iris{display:none}}
+/* The form's controls on the card's two rows. */
+.drive-lock-form>#unlock-card.unlock-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px 8px;width:auto;min-width:0}
+.drive-lock-form>#unlock-card .unlock-credentials{display:contents}
+.drive-lock-form>#unlock-card .unlock-modes{grid-column:1;grid-row:1;display:flex;gap:8px;margin:0;padding:0;border:0;min-width:0}
+.drive-lock-form>#unlock-card .unlock-modes legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.drive-lock-form>#unlock-card .unlock-modes label{display:flex;align-items:center;gap:8px;box-sizing:border-box;height:44px;min-height:44px;margin:0;padding:0 14px 0 12px;border:1px solid var(--md-sys-color-outline);border-radius:22px;background:transparent;font-size:14px;font-weight:400;white-space:nowrap;color:var(--md-sys-color-on-surface);cursor:pointer}
+.drive-lock-form>#unlock-card .unlock-modes label:has(md-radio[checked]){border-color:transparent;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font-weight:500}
+.drive-lock-form>#unlock-card .unlock-modes md-radio{width:18px;height:18px;--md-radio-icon-size:18px;--md-radio-state-layer-size:32px}
+.drive-lock-form>#unlock-card .unlock-mode-icon,.drive-lock-form>#unlock-card .unlock-mode-icon .icon{width:18px;height:18px}
+.drive-lock-form>#unlock-card :is(#unlock-password-fields,#unlock-key-fields){grid-column:2/4;grid-row:1;position:relative;display:flex;align-items:center;min-width:0}
+.drive-lock-form>#unlock-card #unlock-password{flex:1;min-width:0;--md-outlined-text-field-container-shape:12px;--md-outlined-text-field-top-space:14px;--md-outlined-text-field-bottom-space:14px;--md-outlined-text-field-input-text-size:16px;--md-outlined-text-field-input-text-line-height:22px;--md-outlined-text-field-leading-space:16px;--md-outlined-text-field-with-trailing-icon-trailing-space:68px;--md-outlined-text-field-label-text-color:var(--md-sys-color-primary);--md-outlined-text-field-populated-label-text-color:var(--md-sys-color-primary);--md-outlined-text-field-outline-color:var(--md-sys-color-outline);letter-spacing:.08em}
+.drive-lock-form>#unlock-card #unlock-show-password{position:absolute;inset-inline-end:4px;top:50%;translate:0 -50%;height:36px;min-height:36px;--md-text-button-container-height:36px;--md-text-button-leading-space:12px;--md-text-button-trailing-space:12px;--md-text-button-label-text-size:13px;--md-text-button-label-text-weight:600;--md-text-button-label-text-color:var(--md-sys-color-primary)}
+.drive-lock-form>#unlock-card .unlock-auto{grid-column:1/3;grid-row:2;display:flex;align-items:center;gap:12px;min-height:40px;margin:0;font-size:14px;color:var(--md-sys-color-on-surface);cursor:pointer}
+.drive-lock-form>#unlock-card .unlock-auto md-checkbox{width:18px;height:18px}
+.drive-lock-form>#unlock-card .unlock-actions{grid-column:3;grid-row:2;display:flex;margin:0 0 0 4px}
+.drive-lock-form>#unlock-card .unlock-actions md-filled-button{height:48px;min-height:48px;gap:8px;--md-filled-button-container-height:48px;--md-filled-button-container-shape:24px;--md-filled-button-leading-space:24px;--md-filled-button-trailing-space:24px;--md-filled-button-with-leading-icon-leading-space:20px;--md-filled-button-with-leading-icon-trailing-space:24px;--md-filled-button-label-text-size:14px;--md-filled-button-label-text-weight:600;--md-filled-button-container-elevation:0;--md-filled-button-hover-container-elevation:0}
+.drive-lock-form>#unlock-card .unlock-actions md-filled-button [data-icon],.drive-lock-form>#unlock-card .unlock-actions md-filled-button [data-icon] .icon{width:20px;height:20px;margin:0}
+.drive-lock-form>#unlock-card .unlock-actions md-filled-button [data-icon]{margin-inline-end:8px}
+.drive-lock-form>#unlock-card #unlock-error{grid-column:1/-1;margin:0}
+.drive-lock-form>#unlock-card .unlock-note{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin:0;font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant)}
+.drive-lock-form>#unlock-card .unlock-note-icon,.drive-lock-form>#unlock-card .unlock-note-icon .icon{width:16px;height:16px}
+.drive-lock-form>#unlock-card .unlock-missing{grid-column:1/-1}
+:root[data-max839] .drive-lock-form{padding:16px}
+:root[data-max839] .drive-lock-form>#unlock-card.unlock-card{grid-template-columns:minmax(0,1fr)}
+:root[data-max839] .drive-lock-form>#unlock-card :is(.unlock-modes,#unlock-password-fields,#unlock-key-fields,.unlock-auto,.unlock-actions){grid-column:1;grid-row:auto}
+@media (prefers-reduced-motion:reduce){.drive-lock-shape,.drive-lock-badge::before{animation:none!important;transition:none!important}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.drive-lock-shape,.drive-lock-badge::before){animation:none!important;transition:none!important}
+@media (forced-colors:active){.drive-lock-hero,.drive-lock-form{border:1px solid CanvasText}.drive-lock-shapes{display:none}}
+/* Above the hero: New as a tonal pill with its menu arrow, and Drive settings as a primary text command. */
+#locked-state.drive-list-view{display:flex;flex-direction:column;gap:12px;padding:12px}
+#locked-state.drive-list-view>.v2-toolbar{display:flex;align-items:center;gap:8px;min-height:0;padding:0;border:0;border-radius:0;background:transparent}
+#locked-state.drive-list-view>.v2-toolbar #drive-new-menu{height:40px;min-height:40px;gap:6px;--md-filled-tonal-button-container-height:40px;--md-filled-tonal-button-container-shape:20px;--md-filled-tonal-button-leading-space:12px;--md-filled-tonal-button-trailing-space:10px;--md-filled-tonal-button-with-leading-icon-leading-space:12px;--md-filled-tonal-button-with-leading-icon-trailing-space:10px;--md-filled-tonal-button-label-text-size:13px;--md-filled-tonal-button-label-text-weight:500;--md-filled-tonal-button-icon-size:20px}
+#locked-state.drive-list-view>.v2-toolbar #drive-new-menu .icon{width:20px;height:20px}
+#locked-state.drive-list-view>.v2-toolbar #drive-new-menu .caret{display:inline-flex;margin-inline-start:6px}
+#locked-state.drive-list-view>.v2-toolbar #drive-list-settings{height:40px;min-height:40px;gap:6px;--md-text-button-container-height:40px;--md-text-button-leading-space:12px;--md-text-button-trailing-space:12px;--md-text-button-with-leading-icon-leading-space:8px;--md-text-button-with-leading-icon-trailing-space:12px;--md-text-button-label-text-size:13px;--md-text-button-label-text-weight:500;--md-text-button-icon-size:18px;--md-text-button-label-text-color:var(--md-sys-color-primary);--md-text-button-icon-color:var(--md-sys-color-primary)}
+#locked-state.drive-list-view>.v2-toolbar #drive-list-settings .icon{width:18px;height:18px}
+/* Every drive as a 48 px row on the design's four columns, in a tonal section under the hero. */
+#locked-state .drive-list-layout{display:block;gap:0}
+#locked-state .drive-list-main{border-radius:20px;background:var(--md-sys-color-surface-container);padding:4px 8px 8px;overflow:hidden}
+#locked-state .drive-list-summary{margin:0;padding:12px 12px 8px;border:0;font-size:15px;line-height:20px;font-weight:600;color:var(--md-sys-color-on-surface)}
+#locked-state .drive-list-scroll{overflow:visible}
+#locked-state .drive-list-table{border-collapse:separate;border-spacing:0;padding:0;width:100%;table-layout:fixed}
+#locked-state .drive-list-table th{height:32px;padding:0;background:transparent;border-bottom:1px solid var(--md-sys-color-outline-variant);font-size:12px;line-height:16px;font-weight:500;text-align:start;color:var(--md-sys-color-on-surface-variant)}
+#locked-state .drive-list-table th[data-column=name]{width:auto;padding-inline-start:12px}
+#locked-state .drive-list-table th[data-column=state]{width:200px}
+#locked-state .drive-list-table th[data-column=letter]{width:110px}
+#locked-state .drive-list-table th[data-column=folder]{width:calc((100% - 326px) * 1.6 / 3 + 4px)}
+#locked-state .drive-list-table tr[data-session-id]>td{height:48px;padding:0;border:0;font-size:14px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--md-sys-color-on-surface)}
+#locked-state .drive-list-table tr[data-session-id]>td:first-child{padding-inline-start:12px;border-start-start-radius:12px;border-end-start-radius:12px}
+#locked-state .drive-list-table tr[data-session-id]>td:last-child{padding-inline-end:4px;border-start-end-radius:12px;border-end-end-radius:12px}
+#locked-state .drive-list-table tr.selected>td{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+#locked-state .drive-list-table td.drive-name{font-weight:500}
+#locked-state .drive-list-table td.drive-name>:is(svg,img){display:inline-block;width:20px;height:20px;margin-inline-end:10px;border-radius:50%;vertical-align:-5px}
+#locked-state .drive-list-table td.drive-state>.icon{display:inline-block;width:18px;height:18px;margin-inline-end:6px;vertical-align:-4px}
+#locked-state .drive-list-table td.drive-state:not([data-state=locked]){color:var(--md-sys-color-primary)}
+#locked-state .drive-list-table tr:not(.selected) td.drive-folder{color:var(--md-sys-color-on-surface-variant)}
+#locked-state .drive-list-table .drive-row-folders{width:32px;height:32px;margin-inline-start:6px;vertical-align:middle;--md-icon-button-state-layer-width:32px;--md-icon-button-state-layer-height:32px;--md-icon-button-icon-size:18px}
+#locked-state .drive-list-table .drive-row-folders .icon{width:18px;height:18px}
+/* Details while the drive is locked: the drive's picture, name and state, its actions as outlined pills, the note and
+   the folders card. The file Details stand aside until the drive is open. */
+body:has(#locked-state:not([hidden])) .dock-details #inspector{display:none}
+:is(.dock-details,#locked-state) .drive-list-details{display:flex;flex-direction:column;gap:16px;box-sizing:border-box;padding:16px;border:0;border-radius:0;background:transparent}
+:is(.dock-details,#locked-state) .drive-list-details .drive-list-head{display:flex;align-items:center;gap:14px}
+:is(.dock-details,#locked-state) .drive-list-details .drive-list-avatar{width:52px;height:52px;flex:none;border-radius:50%}
+:is(.dock-details,#locked-state) .drive-list-details .inspector-name{margin:0;font-size:16px;line-height:22px;font-weight:500;color:var(--md-sys-color-on-surface)}
+:is(.dock-details,#locked-state) .drive-list-details .drive-list-state{display:flex;align-items:center;gap:4px;margin:2px 0 0;font-size:13px;line-height:18px;color:var(--md-sys-color-on-surface-variant)}
+:is(.dock-details,#locked-state) .drive-list-details .drive-list-state:not([data-state=locked]){color:var(--md-sys-color-primary)}
+:is(.dock-details,#locked-state) .drive-list-details .drive-list-state .icon{width:16px;height:16px}
+:is(.dock-details,#locked-state) .drive-list-details .drive-list-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+:is(.dock-details,#locked-state) .drive-list-details .drive-appearance-button{height:40px;min-height:40px;gap:8px;margin:0;--md-outlined-button-container-height:40px;--md-outlined-button-container-shape:20px;--md-outlined-button-leading-space:16px;--md-outlined-button-trailing-space:16px;--md-outlined-button-with-leading-icon-leading-space:12px;--md-outlined-button-with-leading-icon-trailing-space:16px;--md-outlined-button-label-text-size:13px;--md-outlined-button-label-text-weight:500;--md-outlined-button-outline-color:var(--md-sys-color-outline);--md-outlined-button-label-text-color:var(--md-sys-color-primary);--md-outlined-button-icon-color:var(--md-sys-color-primary)}
+:is(.dock-details,#locked-state) .drive-list-details .drive-remove-button{--md-outlined-button-label-text-color:var(--md-sys-color-error);--md-outlined-button-icon-color:var(--md-sys-color-error)}
+:is(.dock-details,#locked-state) .drive-list-details .drive-appearance-button .icon{width:18px;height:18px}
+:is(.dock-details,#locked-state) .drive-list-details>p.muted{margin:0;font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant)}
+:is(.dock-details,#locked-state) .drive-list-details .drive-list-facts{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;margin:0;padding:12px 14px;border-radius:16px;background:var(--md-sys-color-surface-container-high);font-size:12px;line-height:14px}
+:is(.dock-details,#locked-state) .drive-list-details .drive-list-facts dt{margin:0;color:var(--md-sys-color-on-surface-variant)}
+:is(.dock-details,#locked-state) .drive-list-details .drive-list-facts dd{margin:0;min-width:0;overflow-wrap:anywhere;color:var(--md-sys-color-on-surface)}
 
 /* ---------- narrow Files toolbar in one row: the header already names the drive, so the search fills the row and
    Filter, Sort and Details keep their icons (their names stay as accessible labels) ---------- */

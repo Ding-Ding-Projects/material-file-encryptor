@@ -14,6 +14,8 @@ const MESSAGES = {
   key: 'Choose a key file.'
 };
 
+import {icon} from '../../icons.js';
+
 export function mountUnlockCard({doc = document, translate, hooks}) {
   const $ = id => doc.getElementById(id);
   const t = source => translate(source);
@@ -42,9 +44,16 @@ export function mountUnlockCard({doc = document, translate, hooks}) {
     // A busy flag is checked again on submit; disabling on it here left the button stale after a lock finished.
     const disabled = working || !state;
     for (const id of ['unlock-submit', 'unlock-choose-key']) $(id).disabled = disabled;
-    for (const id of ['unlock-password', 'unlock-key-path', 'unlock-auto']) $(id).disabled = working;
+    // While unlocking, the credentials stay readable but cannot change, and the way to unlock cannot be switched.
+    for (const id of ['unlock-password', 'unlock-key-path']) $(id).readOnly = working;
+    for (const radio of form.querySelectorAll('[name=unlock-mode]')) radio.disabled = working;
     form.dataset.state = working ? 'working' : $('unlock-error').hidden ? 'locked' : 'failed';
     form.setAttribute('aria-busy', String(working));
+    // The submit button says what is happening, with a turning progress mark, as the app window design shows it.
+    const submit = $('unlock-submit'), mark = submit?.querySelector('[data-icon]'), label = submit?.querySelector('[data-i18n]') || submit?.lastElementChild;
+    if (mark) { const name = working ? 'progress' : 'lock_open'; if (mark.dataset.icon !== name) { mark.dataset.icon = name; mark.replaceChildren(icon(name, {doc})); } mark.classList.toggle('is-turning', working); }
+    if (label) label.textContent = t(working ? 'Unlocking…' : 'Unlock and mount');
+    form.dispatchEvent(new (doc.defaultView?.CustomEvent || CustomEvent)('mfe:unlock-state', {bubbles: true, detail: {working}}));
   }
   for (const radio of form.querySelectorAll('[name=unlock-mode]')) listen(radio, 'change', () => { error(''); render(); });
   listen($('unlock-choose-key'), 'click', async () => {

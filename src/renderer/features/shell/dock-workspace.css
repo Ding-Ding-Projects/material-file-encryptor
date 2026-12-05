@@ -39,16 +39,24 @@ mfe-main-workspace[data-docked][data-dock-dragging]>:is(.view,.home-view,.dock-d
   color:var(--m3-on-surface);font-family:inherit;background:transparent}
 #workspace-dock .dv-groupview{border-radius:var(--dock-radius-inner);overflow:hidden;background:var(--m3-surface-container);animation:dock-group-in var(--motion-card-duration,420ms) var(--motion-card-easing) both}
 @keyframes dock-group-in{from{opacity:0}to{opacity:1}}
-#workspace-dock .dv-tabs-and-actions-container{padding-inline:6px 4px;gap:2px;border-bottom:0}
-#workspace-dock .dv-tabs-container{gap:4px;align-items:center;padding-block:6px}
-#workspace-dock .dv-tab{height:40px;padding:0;border-radius:20px;transition:background-color var(--motion-hover-duration,220ms) var(--motion-hover-easing),border-radius var(--motion-hover-duration,220ms) var(--motion-hover-easing)}
-#workspace-dock .dv-tab:hover{border-radius:14px}
+#workspace-dock .dv-tabs-and-actions-container{box-sizing:content-box;padding-inline:8px;gap:4px;border-bottom:1px solid var(--m3-outline-variant)}
+#workspace-dock .dv-tabs-container{gap:2px;align-items:center;padding-block:8px}
+/* The strip scrolls without a visible bar: the overflow count lists the tabs that do not fit. */
+#workspace-dock .dv-tabs-and-actions-container .dv-scrollbar-horizontal{display:none}
+#workspace-dock:not([data-compact]) .dv-tabs-and-actions-container>.dv-pre-actions-container{display:none}
+#workspace-dock .dv-tab{height:36px;padding:0;border-radius:18px;transition:background-color var(--motion-hover-duration,220ms) var(--motion-hover-easing),border-radius var(--motion-hover-duration,220ms) var(--motion-hover-easing)}
+#workspace-dock .dv-tab:hover{border-radius:18px}
 #workspace-dock .dv-tab:focus-visible{outline:3px solid var(--m3-primary);outline-offset:-3px}
 #workspace-dock .dv-void-container{min-width:8px}
 #workspace-dock .dv-resize-container{border-radius:var(--dock-radius);overflow:hidden}
 
 /* One tab: a group colour bar, a pin or lock badge, the page name and a close button with its word. */
-.dock-tab{display:flex;align-items:center;gap:6px;height:100%;min-width:0;max-width:260px;padding:0 6px 0 14px;font-weight:600;white-space:nowrap}
+/* As the app window design draws a tab: a 36 px pill, the name with 12 px either side, and on the open tab a 28 px Close
+   button (icon and word) 4 px from the end. */
+.dock-tab{display:flex;align-items:center;gap:0;height:100%;min-width:0;max-width:260px;padding:0 0 0 12px;font-size:calc(13px*var(--mfe-text-scale,1));font-weight:500;white-space:nowrap}
+.dock-tab-title{padding-inline-end:12px}
+.dock-tab>:is(.dock-tab-bar,.dock-tab-badge):not([hidden]){margin-inline-end:6px}
+.dv-active-tab .dock-tab:has(>.dock-tab-close:not([hidden])){padding-inline-end:4px}
 .dock-tab-title{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dock-tab-check{display:inline-block;width:16px;height:16px;margin-inline-end:4px;vertical-align:-3px;fill:currentColor;color:var(--md-sys-color-primary)}
 .dock-tab-bar{width:4px;height:18px;flex:none;border-radius:2px;background:var(--dock-tone,var(--m3-tertiary,var(--m3-primary)))}
@@ -57,7 +65,7 @@ mfe-main-workspace[data-docked][data-dock-dragging]>:is(.view,.home-view,.dock-d
 .dock-tab-badge .dock-icon{width:16px;height:16px}
 .dock-tab[data-passing] .dock-tab-title{font-style:italic;font-weight:500}
 .dock-tab[data-selected]{border-radius:18px;box-shadow:inset 0 0 0 2px var(--md-sys-color-primary)}
-.dock-tab-close{min-width:0;flex:none;--md-text-button-container-height:32px;--md-text-button-leading-space:6px;--md-text-button-trailing-space:6px;--md-text-button-with-leading-icon-leading-space:6px;--md-text-button-with-leading-icon-trailing-space:8px;--md-text-button-icon-size:16px;--md-text-button-label-text-size:calc(12.5px*var(--mfe-text-scale,1));--md-text-button-label-text-color:currentColor;--md-text-button-icon-color:currentColor;--md-text-button-hover-label-text-color:currentColor;--md-text-button-focus-label-text-color:currentColor;--md-text-button-pressed-label-text-color:currentColor;--md-text-button-hover-icon-color:currentColor;--md-text-button-focus-icon-color:currentColor;--md-text-button-pressed-icon-color:currentColor;--md-text-button-container-shape:14px}
+.dock-tab-close{min-width:0;height:28px;min-height:28px;gap:2px;flex:none;--md-text-button-container-height:28px;--md-text-button-leading-space:6px;--md-text-button-trailing-space:10px;--md-text-button-with-leading-icon-leading-space:6px;--md-text-button-with-leading-icon-trailing-space:10px;--md-text-button-icon-size:16px;--md-text-button-label-text-size:calc(12px*var(--mfe-text-scale,1));--md-text-button-label-text-weight:500;--md-text-button-label-text-line-height:16px;--md-text-button-label-text-color:currentColor;--md-text-button-icon-color:currentColor;--md-text-button-hover-label-text-color:currentColor;--md-text-button-focus-label-text-color:currentColor;--md-text-button-pressed-label-text-color:currentColor;--md-text-button-hover-icon-color:currentColor;--md-text-button-focus-icon-color:currentColor;--md-text-button-pressed-icon-color:currentColor;--md-text-button-container-shape:14px}
 .dv-tab:not(.dv-active-tab) .dock-tab-close-text{display:none}
 .dv-tab:not(.dv-active-tab) .dock-tab-close{width:32px;overflow:hidden;--md-text-button-with-leading-icon-leading-space:6px;--md-text-button-with-leading-icon-trailing-space:6px}
 /* With every tab open, an inactive tab keeps its room for the label: its close button shows on hover or keyboard focus. */
@@ -78,8 +86,16 @@ mfe-main-workspace[data-docked][data-dock-dragging]>:is(.view,.home-view,.dock-d
 .dock-chip-count{font-variant-numeric:tabular-nums}
 
 /* Header actions. */
-.dock-header{display:flex;align-items:center;gap:2px;height:100%}
-.dock-action{--md-icon-button-icon-size:20px;color:var(--m3-on-surface-variant)}
+.dock-header{display:flex;align-items:center;gap:4px;height:100%}
+.dock-action{width:36px;height:36px;--md-icon-button-state-layer-width:36px;--md-icon-button-state-layer-height:36px;--md-icon-button-icon-size:20px;color:var(--m3-on-surface-variant)}
+.dock-action :is(.dock-icon,svg){width:20px;height:20px}
+.dock-action:is(.dock-float,.dock-maximise) :is(.dock-icon,svg){width:18px;height:18px}
+.dock-header{gap:4px}
+/* The count of tabs that do not fit, as a 32 px chip. */
+#workspace-dock .dv-tabs-overflow-dropdown-default{height:32px;margin:0;padding:0 8px 0 4px;gap:2px;border-radius:16px;color:var(--m3-on-surface-variant);font-size:12px;font-weight:600}
+#workspace-dock .dv-tabs-overflow-dropdown-default>span{padding:0}
+#workspace-dock .dv-tabs-overflow-dropdown-default>svg{width:18px;height:18px;transform:rotate(90deg)}
+#workspace-dock .dv-tabs-overflow-dropdown-default:hover{border-radius:16px}
 .dock-action[hidden],.dock-switch{display:none}
 .dock-switch{min-width:0;max-width:100%;--md-text-button-container-height:40px;--md-text-button-label-text-color:var(--m3-on-surface);--md-text-button-hover-label-text-color:var(--m3-on-surface);--md-text-button-focus-label-text-color:var(--m3-on-surface);--md-text-button-pressed-label-text-color:var(--m3-on-surface)}
 .dock-switch-label{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -118,8 +134,8 @@ mfe-main-workspace[data-dock-pick] .dock-zone{cursor:pointer}
 .dock-snack-action .dock-icon{width:18px;height:18px;margin-inline-end:6px}
 
 /* Search tabs and Layouts, beside the page title. */
-.dock-tools{position:absolute;inset-block-start:50%;inset-inline-end:24px;translate:0 -50%;z-index:1;display:flex;gap:8px}
-.dock-tool{--md-text-button-container-height:40px;--md-text-button-container-shape:20px;--md-text-button-label-text-color:var(--m3-on-secondary-container);--md-text-button-hover-label-text-color:var(--m3-on-secondary-container);--md-text-button-focus-label-text-color:var(--m3-on-secondary-container);--md-text-button-pressed-label-text-color:var(--m3-on-secondary-container);--md-text-button-icon-color:var(--m3-on-secondary-container);background:color-mix(in srgb,var(--m3-secondary-container) 88%,transparent);border-radius:20px;transition:border-radius var(--motion-hover-duration,220ms) var(--motion-hover-easing)}
+.dock-tools{position:absolute;inset-block-start:50%;inset-inline-end:4px;translate:0 -50%;z-index:1;display:flex;gap:14px}
+.dock-tool{min-height:40px;height:40px;--md-text-button-container-height:40px;--md-text-button-container-shape:20px;--md-text-button-leading-space:16px;--md-text-button-trailing-space:16px;--md-text-button-with-leading-icon-leading-space:12px;--md-text-button-with-leading-icon-trailing-space:16px;--md-text-button-icon-size:20px;--md-text-button-label-text-size:14px;--md-text-button-label-text-weight:500;--md-text-button-label-text-color:var(--m3-on-secondary-container);--md-text-button-hover-label-text-color:var(--m3-on-secondary-container);--md-text-button-focus-label-text-color:var(--m3-on-secondary-container);--md-text-button-pressed-label-text-color:var(--m3-on-secondary-container);--md-text-button-icon-color:var(--m3-on-secondary-container);background:var(--m3-secondary-container);border-radius:20px;transition:border-radius var(--motion-hover-duration,220ms) var(--motion-hover-easing)}
 .dock-tool:hover{border-radius:12px}
 .page-intro:has(>.dock-tools) .page-intro-action{inset-inline-end:136px}
 .page-intro:has(>.dock-tools):not([data-has-action=true]) :is(.page-intro-title,.page-intro-purpose){max-width:calc(100% - 300px)}

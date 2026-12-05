@@ -271,7 +271,7 @@ test('when the dock cannot be created the plain workspace stays, with its tabs',
 
 test.after(async () => { await browser?.close(); await hosting?.close(); });
 
-test('a locked drive docks its drive details and shows the unlock form beside a drawn iris', {skip}, async () => {
+test('a locked drive docks its drive details and shows the unlock card with its lock badge', {skip}, async () => {
   const {page, errors, close} = await open();
   await page.waitForSelector('#workspace-dock .dv-tab[data-dock-tab="drive"]');
   await page.evaluate(() => window.drive.selectSession('s3'));
@@ -280,12 +280,12 @@ test('a locked drive docks its drive details and shows the unlock form beside a 
     docked: Boolean(document.querySelector('.dock-details > .drive-list-details')),
     detailsShown: !document.querySelector('.dock-details').hidden,
     hero: !document.querySelector('.drive-lock-hero').hidden,
-    iris: document.querySelectorAll('.drive-lock-hero .iris-blade').length,
+    badge: document.querySelectorAll('.drive-lock-hero .drive-lock-badge').length,
     form: Boolean(document.querySelector('.drive-lock-form #unlock-card')),
     title: document.querySelector('.page-intro-title').textContent,
     purpose: document.querySelector('.page-intro-purpose').textContent
   }));
-  assert.deepEqual(seen, {docked: true, detailsShown: true, hero: true, iris: 11, form: true, title: 'Tax records', purpose: 'Locked. Unlock it to see what is inside.'});
+  assert.deepEqual(seen, {docked: true, detailsShown: true, hero: true, badge: 1, form: true, title: 'Tax records', purpose: 'Locked. Unlock it to see what is inside.'});
   await page.evaluate(() => window.drive.selectSession('main'));
   await page.waitForTimeout(800);
   const back = await page.evaluate(() => ({list: document.querySelector('.drive-list-details').parentElement.closest('.dock-details') === null, inspector: Boolean(document.querySelector('.dock-details > #inspector'))}));

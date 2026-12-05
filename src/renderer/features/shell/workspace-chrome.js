@@ -1,10 +1,9 @@
 import {openContextMenu} from '../../../shared/surface/overlay.js';
-import {splitFilePath, shortWhen} from './file-row-text.js';
+import {splitFilePath, shortWhen, listWhen, fileKindIcon} from './file-row-text.js';
 import {announceDrive,driveAvatar} from '../living-vault/identity.js';
 import {emptyScene} from '../living-vault/scenes.js';
 import {createDriveSearch} from './drive-search.js';
 import {openDriveFolderMenu} from './drive-folders.js';
-import {partsDrawing, renderPartsDrawing} from '../living-vault/parts-drawing.js';
 import {text} from '../../../shared/surface/registry.js';
 import {control} from '../../../shared/surface/controls.js';
 import {icon} from '../../icons.js';
@@ -395,6 +394,9 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     const order = shown.map((button, index) => ({button, index, priority: Number(button.dataset.priority ?? 2)})).sort((a, b) => b.priority - a.priority || b.index - a.index);
     let guard = order.length;
     for (const entry of order) {
+      // The bar keeps the eight commands the app window design shows; less frequent ones (priority 3 and up) always
+      // live in the More menu, and the rest move there only when the bar is too narrow.
+      if (entry.priority >= 3) { setOverflow(entry.button, true); continue; }
       if (bar.scrollWidth <= bar.clientWidth + 1 || guard-- <= 0) break;
       setOverflow(entry.button, true);
     }
@@ -419,62 +421,46 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
   }
   listen($('inspector-toggle'), 'click', () => setInspectorOpen(!inspector.hasAttribute('data-open')));
   listen(doc, 'keydown', event => { if (event.key === 'Escape' && inspector?.hasAttribute('data-open') && !doc.querySelector('mfe-dialog[open],md-dialog[open],dialog[open]')) { setInspectorOpen(false); $('inspector-toggle')?.focus(); } });
+  // The Details group shows what the selected file is; its actions stay in the command bar, its More menu and the file's
+  // own menu, as the app window design arranges them.
+  // A narrow window shows Details as a sheet with its own Close button; the docked group closes from its tab instead.
   const sectionTitle = $('inspector-title');
-  let actionRow = null;
-  function ensureInspectorActions() {
-    if (actionRow || !sectionTitle) return;
-    actionRow = doc.createElement('div'); actionRow.className = 'inspector-actions';
-    const proxies = [['open-button', 'Open'], ['offline-button', 'Keep offline'], ['export-button', 'Export copy'], ['share-button', 'Share via Docker Hub…'], ['file-details-button', 'All versions and details'], ['delete-button', 'Delete']];
+  if (sectionTitle && !$('inspector-close')) {
     const close = control('md-icon-button', {id: 'inspector-close', class: 'inspector-close', 'aria-label': t('Close details'), 'data-icon': 'close'});
     close.replaceChildren(icon('close'));
     listen(close, 'click', () => { setInspectorOpen(false); $('inspector-toggle')?.focus(); });
-    $('inspector-meta').after(actionRow);
     sectionTitle.parentElement.prepend(close);
-    actionRow.dataset.proxies = JSON.stringify(proxies);
-  }
-  function renderInspectorActions() {
-    if (!actionRow) return;
-    const proxies = JSON.parse(actionRow.dataset.proxies);
-    const signature = JSON.stringify([getLanguage(), proxies.map(([id]) => [id, Boolean($(id)), $(id)?.disabled])]);
-    if (actionRow.dataset.signature === signature) return;
-    actionRow.dataset.signature = signature;
-    const fragment = doc.createDocumentFragment();
-    for (const [id, label] of proxies) {
-      const source = $(id);
-      if (!source) continue;
-      const proxy = control('md-outlined-button', {class: 'inspector-action', type: 'button', 'data-source': id, disabled: Boolean(source.disabled)});
-      proxy.textContent = id === 'file-details-button' ? t('All versions and details') : t(label);
-      proxy.addEventListener('click', () => source.click());
-      fragment.append(proxy);
-    }
-    actionRow.replaceChildren(fragment);
   }
   const formatDate = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat(getLanguage() === 'yue' ? 'zh-HK' : 'en', {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}).format(date); };
   function renderInspector() {
-    ensureInspectorActions();
     const file = snapshot.selected;
     const name = $('inspector-name'), meta = $('inspector-meta');
     if (!name) return;
-    // As on the board: the file's own name as the title, its folder, size, short time and availability beneath.
+    // As the app window design draws it: the file's kind on a tonal tile, its name, then size, parts and availability.
     const shown = file ? splitFilePath(relativeName(file, '')) : null;
     name.textContent = file ? shown.name : t('Select a file to see its details.');
     name.title = file ? relativeName(file, '') : '';
+    const mark = $('inspector-file-mark');
+    if (mark) { const kind = file ? fileKindIcon(shown.name) : 'file'; if (mark.dataset.kind !== kind) { mark.dataset.kind = kind; mark.replaceChildren(icon(kind, {filled: true})); } mark.hidden = !file; }
     const sizeText = file && Number.isFinite(file.size) ? hooks.formatBytes(file.size) : '';
-    meta.textContent = file ? [shown.folder, sizeText, shortWhen(file.modified, {language: getLanguage()}) || formatDate(file.modified), t(file.offline ? 'On this PC' : 'Online only')].filter(Boolean).join(' · ') : '';
-    const partsSection = $('inspector-parts-section'), grid = $('inspector-parts'), label = $('inspector-parts-label');
+    const partsText = file && Number.isFinite(file.partCount) ? (file.partCount === 1 ? t('1 part') : t('{count} parts', {count: file.partCount})) : '';
+    meta.textContent = file ? [shown.folder, sizeText, partsText, t(file.offline ? 'Offline' : 'Online')].filter(Boolean).join(' · ') : '';
+    const partsSection = $('inspector-parts-section'), grid = $('inspector-parts'), label = $('inspector-parts-label'), note = $('inspector-parts-note');
     const shape = partMapShape(file?.partCount);
     partsSection.hidden = shape.count === 0;
     const partsKey = `${file?.id}|${shape.count}|${shape.shown}|${file?.offline}`;
     if (grid.dataset.key !== partsKey) {
       grid.dataset.key = partsKey;
-      grid.dataset.drawn = 'true';
-      grid.replaceChildren(renderPartsDrawing(doc, partsDrawing(file?.id, shape.shown, {kept: Boolean(file?.offline)})));
+      // One square per encrypted part: filled while its encrypted copy is kept on this PC, outlined while it is only in storage.
+      const fragment = doc.createDocumentFragment();
+      for (let index = 0; index < shape.shown; index++) { const cell = doc.createElement('span'); cell.className = file?.offline ? 'part-cell is-kept' : 'part-cell'; fragment.append(cell); }
+      grid.replaceChildren(fragment);
     }
+    if (note) note.textContent = shape.count ? t(file?.offline ? 'All on this PC' : 'In the cloud') : '';
     const description = shape.truncated ? t('{count} encrypted parts (first {shown} shown)', {count: shape.count, shown: shape.shown}) : shape.count === 1 ? t('1 encrypted part, authenticated before every read') : t('{count} encrypted parts, authenticated before every read', {count: shape.count});
     const kept = t(file?.offline ? 'Filled parts are kept on this PC.' : 'Outlined parts are held in storage only.');
     grid.setAttribute('role', 'img'); grid.setAttribute('aria-label', shape.count ? description + '. ' + kept : '');
     label.textContent = shape.count ? description + '. ' + kept : '';
-    renderInspectorActions();
     renderVersions(file);
   }
   async function renderVersions(file) {
@@ -487,16 +473,27 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
       if (token !== versionsToken) return;
       const items = (Array.isArray(rows) ? rows : []).slice(0, VERSION_LIMIT);
       const fragment = doc.createDocumentFragment();
+      // Each version as the app window design lists it: a history mark, when it was saved and what it is, and for every
+      // earlier version a Restore button that goes through the same confirmed restore as File details.
+      const complete = (Array.isArray(rows) ? rows.length : 0) <= VERSION_LIMIT;
       items.forEach((version, index) => {
         const item = doc.createElement('li'); item.className = 'version-item'; item.dataset.current = String(index === 0);
-        const dot = doc.createElement('span'); dot.className = 'version-dot'; dot.setAttribute('aria-hidden', 'true');
-        const body = doc.createElement('span');
-        const when = doc.createElement('strong'); when.textContent = formatDate(version.timestampUtc || version.modified || version.createdAt) || t('Version');
-        const size = Number.isFinite(version.length) ? ' ' + hooks.formatBytes(version.length) : '';
-        const note = doc.createElement('span'); note.className = 'muted'; note.textContent = size + (version.label ? ' · ' + version.label : '');
-        const id = doc.createElement('span'); id.className = 'version-id'; id.textContent = String(version.id ?? '').slice(0, 8);
-        body.append(when, note, doc.createElement('br'), id);
-        item.append(dot, body); fragment.append(item);
+        const mark = icon('history'); mark.classList.add('version-mark');
+        const body = doc.createElement('span'); body.className = 'version-text';
+        const stamp = version.timestampUtc || version.modified || version.createdAt;
+        const when = doc.createElement('span'); when.className = 'version-when'; when.textContent = listWhen(stamp, {language: getLanguage(), withTime: true}) || formatDate(stamp) || t('Version');
+        const what = doc.createElement('span'); what.className = 'version-note';
+        what.textContent = version.label ? String(version.label) : t(index === 0 ? 'Current version' : complete && index === items.length - 1 ? 'First version' : 'Earlier version');
+        body.title = [String(version.id ?? ''), Number.isFinite(version.length) ? hooks.formatBytes(version.length) : ''].filter(Boolean).join(' · ');
+        body.append(when, what);
+        item.append(mark, body);
+        if (index > 0 && hooks.restoreVersion && version.isAvailable !== false) {
+          const restore = control('md-icon-button', {class: 'version-restore', 'aria-label': t('Restore version from {when}', {when: when.textContent}), title: t('Restore version from {when}', {when: when.textContent})});
+          restore.append(icon('history'));
+          restore.addEventListener('click', () => { Promise.resolve(hooks.restoreVersion(version.id)).catch(error => hooks.toast?.(String(error?.message || error))); });
+          item.append(restore);
+        }
+        fragment.append(item);
       });
       list.replaceChildren(fragment);
       empty.hidden = items.length > 0; empty.textContent = t('No saved versions for this file yet.');
@@ -530,7 +527,7 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
       if (!status || status.configured !== true) backupText = t('Cloud backup is not set up for this drive.');
       else {
         const target = status.configuration?.repository || status.configuration?.reference || status.configuration?.image || '';
-        backupText = [target, t('Cloud backup: {state}', {state: String(status.state)})].filter(Boolean).join(' · ');
+        backupText = [target, t(String(status.state))].filter(Boolean).join(' · ');
       }
     } catch {
       if (token !== backupToken) return;
@@ -563,18 +560,38 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     disposers.push(() => view.clearInterval(timer));
     void refreshBackupStatus();
   }
+  /** "Synced 2 minutes ago", from the last synchronization time. */
+  function syncedAgo(value) {
+    const time = Date.parse(value);
+    if (!Number.isFinite(time)) return t('Synchronized');
+    const minutes = Math.max(0, Math.round((Date.now() - time) / 60000));
+    const language = getLanguage() === 'yue' ? 'zh-HK' : 'en';
+    const relative = new Intl.RelativeTimeFormat(language, {numeric: 'auto'});
+    const ago = minutes < 60 ? relative.format(-minutes, 'minute') : minutes < 1440 ? relative.format(-Math.round(minutes / 60), 'hour') : relative.format(-Math.round(minutes / 1440), 'day');
+    return t('Synced {ago}', {ago});
+  }
   function renderStatus() {
     const {state, files} = snapshot;
     const mountedLetter = driveLetterLabel(state?.driveLetter);
     const set = (id, value) => { const node = $(id); if (node && node.textContent !== value) node.textContent = value; };
-    set('status-mounted', state?.mounted && mountedLetter ? t('{mounted} mounted', {mounted: mountedLetter}) : t('Not mounted'));
+    // As the app window design writes the bar: "Unlocked · E: mounted" as one lead item, then the drive's items, the space
+    // they use and the selection, or "Not mounted" for a locked drive.
+    const mounted = Boolean(state?.mounted && !state.locked && mountedLetter);
+    set('status-mounted', mounted ? ` · ${t('{mounted} mounted', {mounted: mountedLetter})}` : '');
+    const lead = $('status-mounted')?.parentElement;
+    if (lead?.classList.contains('status-lead')) { const glyph = lead.querySelector('.status-icon'); const name = state && !state.locked ? 'lock_open' : 'lock'; if (glyph && glyph.dataset.icon !== name) { glyph.dataset.icon = name; glyph.replaceChildren(icon(name, {filled: true})); } lead.dataset.state = state && !state.locked ? 'unlocked' : 'locked'; }
     const total = files.reduce((sum, file) => sum + (Number(file.size) || 0), 0);
-    set('status-used', state && !state.locked ? `${snapshot.hasMore ? t('{count} files (more available)', {count: files.length}) : t('{count} files', {count: files.length})} · ${t('{size} used', {size: hooks.formatBytes(total) || '0 B'})}` : '');
+    set('mounted-usage', mounted ? t('{size} used', {size: hooks.formatBytes(total) || '0 B'}) : '');
+    // Items are what the drive's top level lists: its files and its folders.
+    const items = new Set(files.map(file => { const parts = String(file.path ?? '').split(/[\/]/).filter(Boolean); return parts.length > 1 ? 'folder:' + parts[0] : 'file:' + file.id; })).size;
+    const count = snapshot.selectedCount ?? (snapshot.selected ? 1 : 0);
+    const counted = snapshot.hasMore ? t('{count} items (more available)', {count: items}) : items === 1 ? t('1 item') : t('{count} items', {count: items});
+    set('status-used', state && !state.locked ? [counted, t('{size} used', {size: hooks.formatBytes(total) || '0 B'}), count ? t('{count} selected', {count}) : ''].filter(Boolean).join(' · ') : state ? t('Not mounted') : '');
     const sync = state?.sync;
     // Automatic backup owns this line for every drive it covers; other drives keep their storage wording.
     const backup = state ? statusBarState(autoBackupStatus, state.sessionId) : null;
     const syncNode = $('status-sync'); if (syncNode) syncNode.dataset.tone = backup?.tone ?? '';
-    set('status-sync', backup ? backupLine(backup) : !state || state.locked ? '' : hooks.backingUp?.() ? t('Backing up…') : sync?.running ? t('Syncing') : state.transport?.pendingSynchronization || sync?.pendingCommits ? t('Sync pending') : sync?.lastSync ? t('Synchronized') : t('Not synced yet'));
+    set('status-sync', backup ? backupLine(backup) : !state || state.locked ? '' : hooks.backingUp?.() ? t('Backing up…') : sync?.running ? t('Syncing') : state.transport?.pendingSynchronization || sync?.pendingCommits ? t('Sync pending') : sync?.lastSync ? syncedAgo(sync.lastSync) : t('Not synced yet'));
     set('status-cipher', t('Encrypted with AES-GCM'));
     const language = getLanguage();
     set('status-language', t('Language: {language}', {language: language === 'yue' ? '廣東話' : language === 'bilingual' ? 'English + 廣東話' : 'English'}));
@@ -603,6 +620,8 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
     },
     sortFiles: files => sortFiles(files, scope.sort, getLanguage() === 'yue' ? 'zh-HK' : 'en'),
     nameFor: file => relativeName(file, scope.folder),
+    /** Opens a folder of the drive in the table, as choosing it in the folder tree does. */
+    openFolder: path => selectFolder(path),
     scopeKey: () => JSON.stringify(scope),
     getScope: () => ({folder: scope.folder, availability: scope.availability, sort: {...scope.sort}}),
     refreshOverflow: renderOverflow,

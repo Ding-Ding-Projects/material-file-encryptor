@@ -5,26 +5,30 @@
    and reduced motion keep working. No network assets: the local font family is kept. */
 
 :root{
-  /* Colour roles, light scheme (green seed). */
-  --m3-primary:#2B6A4E;--m3-on-primary:#FFFFFF;--m3-primary-container:#AFF1CE;--m3-on-primary-container:#002114;
-  --m3-secondary-container:#CFE9D9;--m3-on-secondary-container:#0B1F15;
+  /* Colour roles, light scheme. The default accent is #455C46; the containers are mixed from it exactly as the
+     approved app window design does (design/material-polish-2026-12/project/Main.dc.html). */
+  --m3-accent:#455C46;
+  --m3-primary:var(--m3-accent);--m3-on-primary:#FFFFFF;--m3-primary-container:color-mix(in oklab,var(--m3-accent) 24%,#fff);--m3-on-primary-container:color-mix(in oklab,var(--m3-accent) 62%,#000);
+  --m3-secondary:color-mix(in oklab,var(--m3-accent) 80%,#000);
+  --m3-secondary-container:color-mix(in oklab,var(--m3-accent) 20%,#E6E9E0);--m3-on-secondary-container:#121F13;
   --m3-tertiary-container:#C1E8FB;--m3-on-tertiary-container:#001F2A;
-  --m3-surface:#F7FAF7;--m3-surface-lowest:#FFFFFF;--m3-surface-low:#F1F4F1;--m3-surface-container:#EBEFEB;--m3-surface-high:#E6E9E6;--m3-surface-highest:#E0E3E0;
-  --m3-on-surface:#191C1B;--m3-on-surface-variant:#404944;--m3-outline:#707973;--m3-outline-variant:#C0C9C3;
+  --m3-surface:#F8FAF2;--m3-surface-lowest:#FFFFFF;--m3-surface-low:#F2F4EC;--m3-surface-container:#ECEEE6;--m3-surface-high:#E6E9E0;--m3-surface-highest:#E1E3DB;
+  --m3-on-surface:#191D17;--m3-on-surface-variant:#42493F;--m3-outline:#72796F;--m3-outline-variant:#C2C9BD;
   --m3-error:#BA1A1A;--m3-on-error:#FFFFFF;--m3-error-container:#FFDAD6;--m3-on-error-container:#410002;
-  --m3-inverse-surface:#2D3130;--m3-inverse-on-surface:#EEF1EE;--m3-scrim:rgba(0,0,0,.32);--m3-shadow:rgba(0,0,0,.18);
+  --m3-inverse-surface:#2D3130;--m3-inverse-on-surface:#EEF1EE;--m3-scrim:rgba(0,0,0,.32);--m3-shadow:rgba(25,29,23,.18);
   /* Shape scale. */
   --m3-shape-xs:4px;--m3-shape-sm:8px;--m3-shape-md:12px;--m3-shape-lg:16px;--m3-shape-xl:28px;--m3-shape-full:999px;
   --m3-control:40px;
 }
 :root[data-theme=dark]{
-  --m3-primary:#8FD6B0;--m3-on-primary:#003825;--m3-primary-container:#00513A;--m3-on-primary-container:#AAF2CB;
-  --m3-secondary-container:#354B40;--m3-on-secondary-container:#CFE9D9;
+  --m3-primary:color-mix(in oklab,var(--m3-accent) 48%,#fff);--m3-on-primary:color-mix(in oklab,var(--m3-accent) 42%,#000);--m3-primary-container:color-mix(in oklab,var(--m3-accent) 72%,#000);--m3-on-primary-container:color-mix(in oklab,var(--m3-accent) 22%,#fff);
+  --m3-secondary:color-mix(in oklab,var(--m3-accent) 30%,#fff);
+  --m3-secondary-container:color-mix(in oklab,var(--m3-accent) 38%,#1D211D);--m3-on-secondary-container:#DCE5D8;
   --m3-tertiary-container:#234C5D;--m3-on-tertiary-container:#C1E8FB;
-  --m3-surface:#101413;--m3-surface-lowest:#0B0F0E;--m3-surface-low:#181D1B;--m3-surface-container:#1C211F;--m3-surface-high:#272B29;--m3-surface-highest:#313634;
-  --m3-on-surface:#E0E3E0;--m3-on-surface-variant:#C0C9C3;--m3-outline:#8A938D;--m3-outline-variant:#404944;
+  --m3-surface:#111411;--m3-surface-lowest:#0C0F0C;--m3-surface-low:#191D19;--m3-surface-container:#1D211D;--m3-surface-high:#272B27;--m3-surface-highest:#323631;
+  --m3-on-surface:#E1E4DC;--m3-on-surface-variant:#C2C9BD;--m3-outline:#8C9388;--m3-outline-variant:#424940;
   --m3-error:#FFB4AB;--m3-on-error:#690005;--m3-error-container:#93000A;--m3-on-error-container:#FFDAD6;
-  --m3-inverse-surface:#E0E3E0;--m3-inverse-on-surface:#2D3130;--m3-scrim:rgba(0,0,0,.5);--m3-shadow:rgba(0,0,0,.45);
+  --m3-inverse-surface:#E1E4DC;--m3-inverse-on-surface:#2D3130;--m3-scrim:rgba(0,0,0,.5);--m3-shadow:rgba(0,0,0,.55);
 }
 /* The personal accent replaces the primary family, light and dark, exactly as the earlier tokens did. */
 :root[data-local-accent]{--m3-primary:var(--local-ux-accent-light-primary);--m3-on-primary:var(--local-ux-accent-light-on-primary);--m3-primary-container:var(--local-ux-accent-light-primary-container);--m3-on-primary-container:var(--local-ux-accent-light-on-primary-container);
@@ -49,7 +53,7 @@
   --row-height:var(--v2-row);--bar-height:var(--v2-bar);--status-height:var(--v2-status);
   --fs:calc(14px*var(--mfe-text-scale,1));--fs-small:calc(12px*var(--mfe-text-scale,1));--fs-label:calc(12px*var(--mfe-text-scale,1));
   --md-sys-color-primary:var(--m3-primary);--md-sys-color-on-primary:var(--m3-on-primary);--md-sys-color-primary-container:var(--m3-primary-container);--md-sys-color-on-primary-container:var(--m3-on-primary-container);
-  --md-sys-color-secondary:var(--m3-primary);--md-sys-color-secondary-container:var(--m3-secondary-container);--md-sys-color-on-secondary-container:var(--m3-on-secondary-container);
+  --md-sys-color-secondary:var(--m3-secondary,var(--m3-primary));--md-sys-color-secondary-container:var(--m3-secondary-container);--md-sys-color-on-secondary-container:var(--m3-on-secondary-container);
   --md-sys-color-tertiary-container:var(--m3-tertiary-container);--md-sys-color-on-tertiary-container:var(--m3-on-tertiary-container);
   --md-sys-color-surface:var(--m3-surface);--md-sys-color-on-surface:var(--m3-on-surface);--md-sys-color-on-surface-variant:var(--m3-on-surface-variant);
   --md-sys-color-surface-variant:var(--m3-surface-highest);--md-sys-color-surface-container-lowest:var(--m3-surface-lowest);--md-sys-color-surface-container-low:var(--m3-surface-low);

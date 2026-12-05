@@ -14,6 +14,13 @@ body{margin:0}
 .msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
 .msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
 button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+/* Selection controls as the app draws them: a 2 px outlined box or ring that fills with primary when chosen. */
+input[type=checkbox],input[type=radio]{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-grid;place-content:center;width:18px;height:18px;margin:0;border:2px solid var(--onv);background:transparent;flex:none;cursor:pointer}
+input[type=checkbox]{border-radius:6px}input[type=radio]{border-radius:50%}
+input[type=checkbox]:checked{background:var(--p);border-color:var(--p)}
+input[type=checkbox]:checked::before{content:'';width:18px;height:18px;background:var(--onp);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat}
+input[type=radio]:checked{border-color:var(--p)}input[type=radio]:checked::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--p)}
+input:disabled{opacity:.38;cursor:default}
 .b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
 .b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
 :focus-visible{outline:3px solid var(--sec);outline-offset:2px}
@@ -82,7 +89,7 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 </button>
 </sc-for>
 <span style="flex:1"></span>
-<p style="margin:0;width:80px;text-align:center;font-size:11px;line-height:15px;color:var(--onv)"><span style="display:block;font-weight:600">Version 2.4.0</span>Built 4 Dec 2026, 09:12</p>
+<p style="margin:0;width:80px;text-align:center;font-size:11px;line-height:15px;color:var(--onv)"><span style="display:block;font-weight:600">Version 0.2.0</span>Built 4 Dec 2026, 09:12</p>
 </nav>
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:0 8px 6px 0">
 <div style="display:flex;align-items:center;gap:14px;min-height:64px;padding:0 4px 0 12px;animation:up 450ms 30ms cubic-bezier(.05,.7,.1,1) both">
@@ -104,7 +111,7 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 </div>
 <button class="b ib s" aria-label="New tab"><span class="msr">add</span></button>
 <span style="flex:1"></span>
-<button class="b" aria-label="23 more tabs" style="display:flex;align-items:center;gap:2px;height:32px;padding:0 8px 0 4px;border:0;border-radius:16px;background:none;color:var(--onv);font-size:12px;font-weight:600"><span class="msr" style="font-size:18px">expand_more</span>23</button>
+<button class="b" aria-label="24 more tabs" style="display:flex;align-items:center;gap:2px;height:32px;padding:0 8px 0 4px;border:0;border-radius:16px;background:none;color:var(--onv);font-size:12px;font-weight:600"><span class="msr" style="font-size:18px">expand_more</span>24</button>
 <button class="b ib s" aria-label="Pop out this group"><span class="msr" style="font-size:18px">open_in_new</span></button>
 <button class="b ib s" aria-label="Maximize this group"><span class="msr" style="font-size:18px">open_in_full</span></button>
 <button class="b ib s" aria-label="Group menu"><span class="msr">more_vert</span></button>
@@ -181,7 +188,7 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 <button class="b" style="align-self:flex-start;display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 10px;border:1px solid var(--ol);border-radius:18px;background:none;color:var(--p);font-size:13px;font-weight:500"><span class="msr" style="font-size:18px">cloud_sync</span>Open Docker Hub backup</button>
 </section>
 <section aria-label="Mounted drive" style="display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:16px;background:var(--sch)">
-<div style="display:flex;align-items:center;gap:12px"><span class="msr" style="font-size:24px;color:var(--p)">computer</span><span style="flex:1;min-width:0;line-height:17px"><span style="display:block;font-weight:500">Mounted as E:</span><span style="font-size:12px;color:var(--onv)">4.1 GB used of 64 GB</span></span></div>
+<div style="display:flex;align-items:center;gap:12px"><span class="msr" style="font-size:24px;color:var(--p)">computer</span><span style="flex:1;min-width:0;line-height:17px"><span style="display:block;font-weight:500">Mounted as E:</span><span style="font-size:12px;color:var(--onv)">2.6 GB used</span></span></div>
 <button class="b" style="align-self:flex-start;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border:0;border-radius:18px;background:var(--p);color:var(--onp);font-size:13px;font-weight:500;white-space:nowrap"><span class="msr" style="font-size:18px">open_in_new</span>Open in Explorer</button>
 <div class="kv"><span style="color:var(--onv)">Encrypted storage</span><span style="overflow-wrap:anywhere">C:\Encrypted\Storage</span><span style="color:var(--onv)">Encrypted cache</span><span style="overflow-wrap:anywhere">C:\Encrypted\Cache</span></div>
 </section>
@@ -192,9 +199,8 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 <section aria-label="Operations" style="display:flex;align-items:center;gap:14px;min-height:52px;flex:none;padding:0 8px 0 16px;border-radius:16px;background:var(--sc);animation:up 500ms 160ms cubic-bezier(.05,.7,.1,1) both">
 <span class="msr" style="color:var(--p);{{spinSt}}">sync</span>
 <span style="font-weight:500;white-space:nowrap">{{xferTitle}}</span>
-<span style="color:var(--onv);font-size:13px;white-space:nowrap">Wedding album.zip · part 7 of 23 · {{xferRate}}</span>
+<span style="color:var(--onv);font-size:13px;white-space:nowrap">480 MB of 1.6 GB</span>
 <span role="progressbar" aria-label="Upload progress" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100" style="flex:1;min-width:160px;height:6px;border-radius:3px;background:var(--schh);overflow:hidden;position:relative"><span style="position:absolute;inset:0 70% 0 0;border-radius:3px;background:var(--p);overflow:hidden"><span style="position:absolute;inset:0;width:30%;background:var(--onp);opacity:.3;{{shimSt}}"></span></span></span>
-<button class="b ib" aria-label="{{pauseLabel}}" onClick="{{togglePause}}" style="color:var(--on)"><span class="msr">{{pauseIcon}}</span></button>
 <button class="b ib" aria-label="Cancel upload" style="color:var(--on)"><span class="msr">cancel</span></button>
 </section>
 </div>
@@ -211,7 +217,7 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"inspector":{"editor":"boolean","default":true,"section":"Board"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
-constructor(p){super(p);this.state={sel:0,ticks:{0:true},nav:'drives',tab:'My drive',insp:null,paused:false};}
+constructor(p){super(p);this.state={sel:2,ticks:{2:true},nav:'drives',tab:'My drive',insp:null,paused:false};}
 th(o={}){
 const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
 const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
@@ -222,7 +228,7 @@ return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'of
 seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
 renderVals(){
 const t=this.th(),c=t.compact,s=this.state;
-const F=[['Holiday 2026.mp4','movie','Offline','812 MB','Today, 09:14',11],['Tax return.pdf','picture_as_pdf','Offline','2.4 MB','28 Nov 2026',1],['Recipes','folder','Online','146 MB','21 Nov 2026',0],['Wedding album.zip','folder_zip','Online','1.6 GB','Uploading',23],['Notes.md','draft','Offline','12 KB','Today, 08:51',1],['Budget.xlsx','table_chart','Online','88 KB','2 Dec 2026',1],['Passport scan.png','image','Offline','3.1 MB','19 Oct 2026',1]];
+const F=[['Recipes','folder','Online','146 MB','21 Nov 2026',0],['Budget.xlsx','table_chart','Online','88 KB','2 Dec 2026',1],['Holiday 2026.mp4','movie','Offline','812 MB','Today, 09:14',10],['Notes.md','draft','Offline','12 KB','Today, 08:51',1],['Passport scan.png','image','Offline','3.1 MB','19 Oct 2026',1],['Tax return.pdf','picture_as_pdf','Offline','2.4 MB','28 Nov 2026',1],['Wedding album.zip','folder_zip','Online','1.6 GB','Today, 09:10',20]];
 const cols='display:grid;grid-template-columns:44px minmax(200px,2.4fr) 140px 90px 140px 80px;align-items:center;';
 const rows=F.map(([n,i,av,sz,mod,parts],k)=>{const on=k===s.sel;const off=av==='Offline';return {n,i,av,sz,mod,on:!!s.ticks[k],
 ic:i==='folder'?'var(--p)':'var(--onv)',avI:off?'offline_pin':'cloud',avCls:off?'msr f':'msr',avFg:off?'var(--p)':'var(--onv)',pl:parts?parts+(parts>1?' parts':' part'):'38 items',
@@ -236,10 +242,10 @@ const tabs=['My drive','Available offline','History','Recycle Bin','Settings','H
 return {...t,railGap:c?'0px':'4px',inspGap:c?'12px':'16px',
 nav:navs.map(([id,icon,label,badge])=>{const on=s.nav===id;return {icon,label,on,badge:badge?String(badge):'',aria:badge?label+', '+badge+' files':label,cur:on?'page':'false',cls:on?'msr f':'msr',w:on?700:500,fg:on?'var(--on)':'var(--onv)',pick:()=>this.setState({nav:id})};}),
 wtabs:tabs.map((l,k)=>{const on=s.tab===l;return {l,on,sel:on?'true':'false',pick:()=>this.setState({tab:l}),st:'animation:tabin 300ms '+(80+k*25)+'ms cubic-bezier(.05,.7,.1,1) both;'+(on?'background:var(--secc);color:var(--onsecc)':'color:var(--onv)')};}),
-tools:[['upload','Upload'],['open_in_new','Open'],['file_export','Export copy'],['offline_pin','Keep offline'],['delete','Delete'],['lock','Lock drive'],['backup','Back up now']].map(([i,l])=>({i,l,fg:i==='delete'?'var(--err)':'var(--on)'})),
-rows,selLabel:Object.values(s.ticks).filter(Boolean).length+' selected',statusCounts:'7 items · 4.1 GB used · '+Object.values(s.ticks).filter(Boolean).length+' selected',showInsp,inspBg:showInsp?'var(--secc)':'transparent',toggleInsp:()=>this.setState({insp:!showInsp}),
-f:{n,i,grid,meta:sz+' · '+(parts?parts+(parts>1?' parts':' part'):'38 items')+' · '+av,partNote:up?'7 of 23 uploaded':off?'All on this PC':'In the cloud'},
-versions:[{w:up?'Uploading now':mod,s:'Current version',old:false},{w:'2 Dec 2026, 18:40',s:'Edited on this PC',old:true},{w:'21 Nov 2026, 08:02',s:'First upload',old:true}],
+tools:[['upload','Upload'],['open_in_new','Open'],['file_export','Export copy'],['offline_pin','Keep offline'],['delete','Delete'],['lock','Lock drive'],['backup','Back up now']].map(([i,l])=>({i,l,fg:i==='delete'?'var(--err)':i==='offline_pin'&&F[s.sel][2]==='Offline'?'var(--on);opacity:.38':'var(--on)'})),
+rows,selLabel:Object.values(s.ticks).filter(Boolean).length+' selected',statusCounts:'7 items · 2.6 GB used · '+Object.values(s.ticks).filter(Boolean).length+' selected',showInsp,inspBg:showInsp?'var(--secc)':'transparent',toggleInsp:()=>this.setState({insp:!showInsp}),
+f:{n,i,grid,meta:sz+' · '+(parts?parts+(parts>1?' parts':' part'):'38 items')+' · '+av,partNote:up?'7 of 20 uploaded':off?'All on this PC':'In the cloud'},
+versions:[{w:up?'Uploading now':mod,s:'Current version',old:false},{w:'2 Dec 2026, 18:40',s:'Earlier version',old:true},{w:'21 Nov 2026, 08:02',s:'First version',old:true}],
 spinSt:s.paused?'':'animation:spin 1.6s linear infinite',shimSt:s.paused?'display:none':'animation:shim 1.8s cubic-bezier(.2,0,0,1) infinite',
 xferTitle:s.paused?'Upload paused':'Uploading',xferRate:s.paused?'resume when ready':'4.2 MB/s',pauseIcon:s.paused?'play_arrow':'pause',pauseLabel:s.paused?'Resume upload':'Pause upload',togglePause:()=>this.setState({paused:!s.paused})};
 }

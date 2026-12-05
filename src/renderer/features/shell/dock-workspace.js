@@ -227,7 +227,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     const position = group ? {referenceGroup: group} : api.getPanel(DETAILS_PANEL) ? {referencePanel: DETAILS_PANEL, direction: 'left'} : undefined;
     return api.addPanel({id, component: VIEW_COMPONENT, title, inactive: Boolean(group), ...(position ? {position} : {})});
   }
-  const detailsWidth = () => root.hasAttribute('data-max1100') ? 272 : 312;
+  const detailsWidth = () => root.hasAttribute('data-max1100') ? 272 : 334;
   function addDetails() {
     if (compact || detailsClosed || api.getPanel(DETAILS_PANEL)) return;
     api.addPanel({id: DETAILS_PANEL, component: VIEW_COMPONENT, title: nameOf(DETAILS_PANEL), inactive: true, position: {direction: 'right'}, initialWidth: detailsWidth(), minimumWidth: 220});
@@ -321,11 +321,29 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
         if (!strip || !tab || !strip.clientWidth) continue;
         strip.scrollLeft += tabOverhang(tab.getBoundingClientRect(), strip.getBoundingClientRect());
       }
+      fitTabStrips();
     };
     if (typeof win?.requestAnimationFrame === 'function') win.requestAnimationFrame(() => win.requestAnimationFrame(nudge)); else nudge();
     // Measured in the packaged app: dockview scrolls the strip back to its own position up to about 120 ms after an
     // activation, so the nudge is repeated once that has settled.
     for (const delay of SETTLE_DELAYS) win?.setTimeout?.(nudge, delay);
+  }
+  /**
+   * A strip never shows a tab cut at its end: it narrows to the last tab that fits whole, so the new tab button follows
+   * that tab and the tabs that do not fit are only in the overflow list, as the app window design draws the strip.
+   */
+  function fitTabStrips() {
+    if (disposed || !api) return;
+    for (const group of api.groups) {
+      const strip = group.element?.querySelector?.('.dv-tabs-container');
+      if (!strip) continue;
+      strip.style.maxWidth = '';
+      const box = strip.getBoundingClientRect();
+      if (!box.width || strip.scrollWidth <= strip.clientWidth) continue;
+      const gap = Number.parseFloat(win?.getComputedStyle?.(strip).columnGap) || 0;
+      const cut = [...strip.querySelectorAll(':scope > .dv-tab')].map(tab => tab.getBoundingClientRect()).find(rect => rect.width > 0 && rect.left < box.right - 0.5 && rect.right > box.right + 0.5);
+      if (cut && cut.left > box.left) strip.style.maxWidth = `${Math.max(0, Math.floor(cut.left - box.left - gap))}px`;
+    }
   }
   function refresh() {
     place();
@@ -787,7 +805,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
   const toolSearch = element('md-text-button', {class: 'dock-tool', 'aria-haspopup': 'dialog', onclick: () => dialogs.openSwitcher(toolSearch)}), toolLayouts = element('md-text-button', {class: 'dock-tool', 'aria-haspopup': 'dialog', onclick: () => dialogs.openLayouts(toolLayouts)});
   tools.append(toolSearch, toolLayouts);
   function renderTools() {
-    for (const [button, icon, en, yue] of [[toolSearch, 'search', 'Search tabs', '搜尋分頁'], [toolLayouts, 'layouts', 'Layouts', '版面']]) {
+    for (const [button, icon, en, yue] of [[toolSearch, 'tab_search', 'Search tabs', '搜尋分頁'], [toolLayouts, 'layouts', 'Layouts', '版面']]) {
       const name = t(en, yue);
       if (button.dataset.name === name) continue;
       button.dataset.name = name; button.setAttribute('aria-label', name); button.title = name;
@@ -865,7 +883,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
         mainGroupId = panel.group?.id ?? mainGroupId;
         if (panel.id !== model.getState().activeTabId) { passive = true; try { activate(panel.id); } finally { passive = false; } } else refresh();
       }),
-      api.onDidLayoutChange(() => { if (syncing) return; place(); for (const entry of actions) entry.render(); if (!dragging) afterLayout(); }),
+      api.onDidLayoutChange(() => { if (syncing) return; place(); for (const entry of actions) entry.render(); if (!dragging) afterLayout(); if (typeof win?.requestAnimationFrame === 'function') win.requestAnimationFrame(fitTabStrips); else fitTabStrips(); }),
       api.onDidMaximizedGroupChange(() => { if (!syncing) refresh(); }),
       // Dockview scrolls a newly active tab into view before its Close label widens it; settle every activation.
       api.onDidActivePanelChange(() => settleActiveTabs()),

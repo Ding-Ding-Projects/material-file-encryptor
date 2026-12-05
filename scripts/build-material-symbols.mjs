@@ -11,7 +11,7 @@ export const SYMBOLS={
  lock:'lock',lock_open:'lock_open_right',cloud_upload:'cloud_upload',add:'add',cloud:'cloud',computer:'computer',info:'info',error:'error',
  open:'open_in_new',folder:'folder',file:'draft',search:'search',export:'file_export',release:'bookmark_remove',delete:'delete',sync:'sync',
  menu:'more_horiz',upload:'upload',copy:'content_copy',share:'share',panel:'right_panel_open',download:'download',restore:'settings_backup_restore',
- history:'history',link:'link',key:'key',palette:'palette',language:'translate',update:'system_update_alt',book:'menu_book',tools:'construction',
+ history:'history',link:'link',key:'key',palette:'palette',language:'translate',update:'system_update_alt',book:'menu_book',tools:'handyman',
  filter:'filter_list',sort:'sort',image:'image',play:'play_arrow',pause:'pause',stop:'stop',cancel:'cancel',check:'check',refresh:'refresh',
  back:'arrow_back',next:'arrow_forward',more:'more_vert',arrow_up:'arrow_upward',arrow_down:'arrow_downward',edit:'edit',save:'save',
  curve:'timeline',send:'send',circle:'circle',text:'text_fields',minimize:'minimize',maximize:'crop_square',close:'close',
@@ -19,14 +19,17 @@ export const SYMBOLS={
  newtab:'tab',home:'home',storage:'cloud_sync',connection:'link',recycle:'delete',shared:'folder_shared',notifications:'notifications',child:'subdirectory_arrow_right',
  pin:'keep',maximise:'open_in_full',float:'picture_in_picture',dock:'dock_to_right',right:'chevron_right',down:'keyboard_arrow_down',layouts:'dashboard_customize',
  undo:'undo',trash:'delete',reset:'restart_alt',pages:'tabs',page:'draft',split:'call_split',
- cellTop:'vertical_split',cellLeft:'view_sidebar',cellSame:'tab_group',cellRight:'dock_to_left',cellBottom:'bottom_panel_open',
+ panelLeft:'left_panel_close',cellTop:'vertical_split',cellLeft:'view_sidebar',cellSame:'tab_group',cellRight:'dock_to_left',cellBottom:'bottom_panel_open',
  // Menus, quick toggles and the menu bar.
  keyboard:'keyboard',contrast:'contrast',density:'density_medium',motion:'animation',volume:'volume_up',text_size:'format_size',
  dark_mode:'dark_mode',light_mode:'light_mode',tune:'tune',quit:'logout',explorer:'folder_open',tab_lock:'lock',group:'tab_group',
  visibility:'visibility',startup:'rocket_launch',backup:'cloud_upload',regex:'regular_expression',expand:'keyboard_arrow_down',collapse:'keyboard_arrow_up',
  // Step, status and sort markers that replace text glyphs.
  remove:'remove',clean:'cleaning_services',star:'star',warning:'warning',sort_up:'arrow_drop_up',sort_down:'arrow_drop_down',
- check_circle:'check_circle',pending:'pending',unchecked:'radio_button_unchecked',left:'chevron_left',priority:'priority_high'
+ check_circle:'check_circle',
+ // File types, the page header and the status bar, as the app window design draws them.
+ movie:'movie',pdf:'picture_as_pdf',archive:'folder_zip',table:'table_chart',tab_search:'tab_search',cloud_done:'cloud_done',encrypted_mark:'encrypted',password:'password',shield_outline:'shield',progress:'progress_activity',
+ pending:'pending',unchecked:'radio_button_unchecked',left:'chevron_left',priority:'priority_high'
 };
 const read=(name,fill)=>{const text=readFileSync(`${root}rounded/${name}${fill?'-fill':''}.svg`,'utf8');const d=[...text.matchAll(/ d="([^"]+)"/g)].map(m=>m[1]);if(!d.length)throw new Error('No path in '+name);return d.join(' ');};
 const outline={},filled={};

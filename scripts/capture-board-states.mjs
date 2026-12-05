@@ -22,10 +22,11 @@ const file = (id, filePath, size, offline, partCount, modified) => ({id, path: f
 
 /** The files every drive board shows, in board order. */
 export const BOARD_FILES = [
-  file('f1', 'Holiday 2026.mp4', 812e6, true, 11, '2026-12-04T09:14:00Z'),
+  file('f1', 'Holiday 2026.mp4', 812e6, true, 10, '2026-12-04T09:14:00Z'),
   file('f2', 'Tax return.pdf', 2.4e6, true, 1, '2026-11-28T10:00:00Z'),
-  file('f3', 'Recipes/index.md', 146e6, false, 38, '2026-11-21T10:00:00Z'),
-  file('f4', 'Wedding album.zip', 1.6e9, false, 23, '2026-12-04T09:10:00Z'),
+  // Recipes is a folder of 38 files; the table shows it as one folder row.
+  ...Array.from({length: 38}, (_, i) => file(`r${i + 1}`, `Recipes/Recipe ${String(i + 1).padStart(2, '0')}.md`, Math.round(146e6 / 38), false, 1, '2026-11-21T10:00:00Z')),
+  file('f4', 'Wedding album.zip', 1.6e9, false, 20, '2026-12-04T09:10:00Z'),
   file('f5', 'Notes.md', 12e3, true, 1, '2026-12-04T08:51:00Z'),
   file('f6', 'Budget.xlsx', 88e3, false, 1, '2026-12-02T10:00:00Z'),
   file('f7', 'Passport scan.png', 3.1e6, true, 1, '2026-10-19T10:00:00Z')
@@ -37,16 +38,30 @@ const sessions = locked => [
   {sessionId: 'g', driveName: 'Family photos', driveLetter: 'G:', locked: true, mounted: false}
 ];
 
-const UPLOAD = {id: 'op-upload', kind: 'upload', state: 'running', label: 'Uploading', detail: 'Wedding album.zip', part: 7, partCount: 23, bytesPerSecond: 4.2 * MiB};
+// A running upload as the native host reports it: bytes and files done of the total.
+const UPLOAD = {operationId: 'op-upload', kind: 'import', state: 'running', bytesCompleted: 480e6, totalBytes: 1.6e9, completedFiles: 0, totalFiles: 1};
 
-const unlockedState = () => shellState({sessionId: 'e', driveName: 'Personal vault', driveLetter: 'E:', locked: false, mounted: true,
+// The build line the app prints under the navigation rail: the package version and a fixed build time.
+const BUILD = {version: '0.2.0', builtAt: '2026-12-04T09:12:00Z'};
+const unlockedState = () => shellState({build: BUILD, sessionId: 'e', driveName: 'Personal vault', driveLetter: 'E:', locked: false, mounted: true,
   files: BOARD_FILES, sessions: sessions(false), operations: [UPLOAD], sync: {running: false, lastSync: '2026-12-04T09:18:00Z'}});
-const lockedState = () => shellState({sessionId: 'e', driveName: 'Personal vault', driveLetter: 'E:', locked: true, mounted: false,
-  files: [], sessions: sessions(true), operations: []});
+const lockedState = () => shellState({build: BUILD, sessionId: 'e', driveName: 'Personal vault', driveLetter: 'E:', locked: true, mounted: false,
+  files: [], sessions: sessions(true), operations: [], sync: {running: false, lastSync: '2026-12-04T09:18:00Z'}});
 
+// The versions the board lists for the selected file, newest first, as the native host returns them.
+const BOARD_VERSIONS = `id => [{id: id + '-v3', timestampUtc: '2026-12-04T09:14:00Z', length: 812e6, isAvailable: true}, {id: id + '-v2', timestampUtc: '2026-12-02T18:40:00Z', length: 806e6, isAvailable: true}, {id: id + '-v1', timestampUtc: '2026-11-21T08:02:00Z', length: 790e6, isAvailable: true}]`;
+const BOARD_INIT = `window.drive.listVersions = async ${BOARD_VERSIONS}; window.drive.cancelOperation = async () => {}; window.drive.registryStorageStatus = async () => ({configured: true, state: 'idle', sessionId: 'e', configuration: {repository: 'docker.io/example/personal-vault'}});`;
 const selectFirstFile = async page => {
   await page.locator('#view-drive [role="row"], #view-drive tbody tr').filter({hasText: 'Holiday 2026.mp4'}).first().click();
   await page.waitForTimeout(400);
+};
+
+// The unlock card as the board shows it: a password typed (never submitted here) and automatic unlock ticked.
+const typeBoardPassword = async page => {
+  await page.locator('#unlock-password input').first().fill('correct horse battery');
+  await page.locator('#unlock-auto').first().click();
+  await page.locator('#unlock-password input').first().blur();
+  await page.waitForTimeout(300);
 };
 
 // Packaged setup uses only the app's own controls. The test password comes from the disposable board fixture
@@ -78,18 +93,36 @@ const packagedTheme = () => option('--theme', 'dark');
 export const BOARD_STATES = [
   {board: 'Main', stage: null, state: unlockedState, setup: selectFirstFile,
     packagedSetup: async page => { await packagedPrelude(page, packagedTheme()); await unlockDrive(page, 'E:'); await selectFirstFile(page); }},
-  {board: 'Unlock', stage: 'locked', state: lockedState, packagedSetup: page => packagedPrelude(page, packagedTheme())},
+  {board: 'Unlock', stage: 'locked', state: lockedState, setup: typeBoardPassword, packagedSetup: page => packagedPrelude(page, packagedTheme())},
   {board: 'Unlock', stage: 'unlocking', state: lockedState, setup: async page => {
     await page.evaluate(() => { window.drive.unlock = () => new Promise(() => {}); });
-    await page.locator('input[type="password"]').first().fill('correct horse battery staple');
+    await typeBoardPassword(page);
     await page.getByRole('button', {name: /Unlock and mount/}).first().click();
+    await page.mouse.move(720, 895);
     await page.waitForTimeout(600);
   }},
-  {board: 'Unlock', stage: 'unlocked', state: unlockedState, setup: selectFirstFile}
+  // Unlocked: the unlock from the card succeeds; the card shows what is ready until Open drive is chosen.
+  {board: 'Unlock', stage: 'unlocked', state: lockedState, setup: async page => {
+    await page.evaluate(files => {
+      window.drive.unlock = async () => { const sessions = window.testState.sessions.map(row => row.sessionId === 'e' ? {...row, locked: false, mounted: true} : row); return window.pushState({locked: false, mounted: true, files, sessions}); };
+    }, BOARD_FILES);
+    await typeBoardPassword(page);
+    await page.getByRole('button', {name: /Unlock and mount/}).first().click();
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Escape');
+    await page.mouse.move(720, 895);
+    // The "Drive unlocked." snackbar leaves after 5.5 s; the board shows the card after it has gone.
+    await page.waitForFunction(() => document.getElementById('snackbar')?.hidden !== false, null, {timeout: 8000});
+    await page.waitForTimeout(400);
+  }}
 ];
 
+export const NOW_FIXED = NOW;
+export const BOARD_INIT_SCRIPT = () => BOARD_INIT;
 const frameName = (row, theme) => `${row.board}${row.stage ? '--' + row.stage : ''}--${theme}.png`;
 
+// Importing this module for its BOARD_STATES (for example from an inspection script) skips the capture run.
+if (process.env.BOARD_STATES_IMPORT_ONLY) { /* rows only */ } else {
 await fs.mkdir(out, {recursive: true});
 
 // Packaged mode: attach to a built app that is already running with --remote-debugging-port on loopback and capture the
@@ -131,7 +164,7 @@ try {
       const context = await browser.newContext({viewport: {width: 1440, height: 900}, colorScheme: theme, timezoneId: 'UTC', locale: 'en-GB'});
       await context.clock?.setFixedTime?.(new Date(NOW));
       const {page, errors, close} = await openShellPage({browser, origin: server.origin, width: 1440, height: 900, colorScheme: theme, state: row.state(), context,
-        init: `try{localStorage.setItem('mfe.tour.v1',JSON.stringify({version:1,offered:true,tours:{}}))}catch{}`});
+        init: `try{localStorage.setItem('mfe.tour.v1',JSON.stringify({version:1,offered:true,tours:{}}))}catch{}${BOARD_INIT}`});
       try {
         if (row.setup) await row.setup(page);
         await page.evaluate(() => document.fonts.ready);
@@ -151,3 +184,4 @@ try {
 await fs.writeFile(path.join(out, 'captures.json'), JSON.stringify({captured: results.filter(row => row.file).length, results}, null, 1) + '\n');
 console.log(`Captured ${results.filter(row => row.file).length} of ${results.length} states into ${out}.`);
 for (const row of results.filter(row => !row.file || row.errors.length)) console.log(`  ${row.board} ${row.stage ?? ''} ${row.theme}: ${row.errors.join('; ')}`);
+}

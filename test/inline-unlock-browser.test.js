@@ -103,8 +103,10 @@ test('inline unlock plays refusal and success only after the host confirms those
   await input.fill('fixture-right');
   await submit.click();
   await complete(3);
-  await page.locator('#locked-state').waitFor({state:'hidden'});
   await capture('unlock');
+  // The card says the drive is open until Open drive shows its files.
+  await page.locator('#drive-open-files').click();
+  await page.locator('#locked-state').waitFor({state:'hidden'});
   assert.equal(await page.locator('#unlock-password').evaluate(node=>node.value),'');
   assert.deepEqual(errors,[]);
   assert.deepEqual(unwanted,[]);

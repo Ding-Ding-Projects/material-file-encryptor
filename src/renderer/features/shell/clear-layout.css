@@ -115,20 +115,30 @@ html,body,body>.app-shell{background:var(--md-sys-color-surface)}
 
 /* ---------- title bar: brand tile, drive tabs as 36 px pills, window buttons ---------- */
 mfe-titlebar.titlebar{flex-basis:48px;height:48px;padding-inline-start:6px;background:var(--md-sys-color-surface);border-bottom:0}
-mfe-titlebar .window-brand>[data-icon]{width:28px;height:28px;border-radius:9px;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
-mfe-titlebar .window-brand>[data-icon] .icon{width:18px;height:18px;color:inherit}
-mfe-titlebar .window-controls md-icon-button{height:48px;width:46px;--md-icon-button-icon-size:20px;--md-icon-button-state-layer-shape:0px;transition:background-color var(--motion-control-duration) var(--motion-emphasized),color var(--motion-control-duration) var(--motion-emphasized)}
-mfe-titlebar .drive-tabs-host,mfe-titlebar .drive-tabs{align-items:center;gap:4px}
-mfe-titlebar .drive-tab{align-self:center;height:36px;margin:0;padding:0 14px;gap:8px;border-radius:18px;background:transparent;box-shadow:none;color:var(--md-sys-color-on-surface-variant);font-size:14px;font-weight:500;transition:background-color var(--motion-control-duration) var(--motion-emphasized),color var(--motion-control-duration) var(--motion-emphasized),border-radius var(--motion-control-duration) var(--motion-emphasized),transform var(--motion-control-duration) var(--motion-emphasized)}
+:root:not([data-max839]) mfe-titlebar.titlebar{padding-inline-start:12px;gap:8px}
+mfe-titlebar .window-brand{flex:none;width:36px;height:36px;margin:0;padding:0}
+mfe-titlebar .window-brand>[data-icon]{width:36px;height:36px;border-radius:12px;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+mfe-titlebar .window-brand>[data-icon] .icon{width:20px;height:20px;color:inherit}
+mfe-titlebar .window-controls md-icon-button{height:48px;width:46px;color:var(--md-sys-color-on-surface);--md-icon-button-icon-color:var(--md-sys-color-on-surface);--md-icon-button-icon-size:20px;--md-icon-button-state-layer-shape:0px;transition:background-color var(--motion-control-duration) var(--motion-emphasized),color var(--motion-control-duration) var(--motion-emphasized)}
+mfe-titlebar .drive-tabs-host,mfe-titlebar .drive-tabs{align-items:center;gap:4px;padding:0;margin:0}
+/* The add button follows the tabs; removing a locked drive stays in its Details group (Remove from list). */
+mfe-titlebar .drive-tabs-host>.drive-tab-add{display:inline-flex;flex:none}
+mfe-titlebar .drive-tabs-host>.drive-tab-remove{display:none}
+mfe-titlebar .drive-tab{flex:none;max-width:none;align-self:center;height:36px;margin:0;padding:0 14px 0 6px;gap:8px;border-radius:18px;background:transparent;box-shadow:none;color:var(--md-sys-color-on-surface-variant);font-size:14px;font-weight:500;transition:background-color var(--motion-control-duration) var(--motion-emphasized),color var(--motion-control-duration) var(--motion-emphasized),border-radius var(--motion-control-duration) var(--motion-emphasized),transform var(--motion-control-duration) var(--motion-emphasized)}
 mfe-titlebar .drive-tab:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent);color:var(--md-sys-color-on-surface)}
 mfe-titlebar .drive-tab:active{transform:scale(.97)}
 mfe-titlebar .drive-tab[aria-selected=true]{border-radius:18px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);box-shadow:none}
+mfe-titlebar .drive-tab .drive-avatar{width:24px;height:24px;border-radius:50%}
+mfe-titlebar .drive-tab-name{font-size:14px;line-height:20px;font-weight:500;white-space:nowrap}
+mfe-titlebar .drive-tab-name strong{font-weight:inherit}
+mfe-titlebar .drive-tab-dot{width:8px;height:8px;border-width:2px}
+mfe-titlebar .drive-tab[data-state=unlocked] .drive-tab-dot{background:transparent;border-color:var(--md-sys-color-primary)}
 mfe-titlebar .drive-tab:focus-visible{outline:3px solid var(--md-sys-color-secondary,var(--md-sys-color-primary));outline-offset:2px}
 mfe-titlebar .drive-tab-add,mfe-titlebar .drive-tab-remove{width:36px;height:36px;--md-icon-button-state-layer-width:36px;--md-icon-button-state-layer-height:36px;color:var(--md-sys-color-on-surface-variant)}
 .help-mode-toggle[aria-pressed=true]{background-color:var(--md-sys-color-secondary-container)!important;color:var(--md-sys-color-on-secondary-container)}
 
 /* ---------- frame: the navigation rail beside one large rounded main surface ---------- */
-body>.app-shell{gap:0;padding:0 8px 8px 0;transition:grid-template-columns var(--motion-medium) var(--motion-emphasized)}
+body>.app-shell{gap:0;padding:0 8px 6px 0;transition:grid-template-columns var(--motion-medium) var(--motion-emphasized)}
 :root:not([data-max839]):not([data-nav-expanded=true]) body>.app-shell{grid-template-columns:88px minmax(0,1fr)}
 :root[data-max839] body>.app-shell{padding:0 8px 8px}
 .app-shell>.sidebar{background:transparent;border:0;padding:0}
@@ -142,6 +152,11 @@ body>.app-shell{gap:0;padding:0 8px 8px 0;transition:grid-template-columns var(-
 /* With the dock, each group is its own rounded surface on the frame, as the board draws the main surface and Details. */
 .app-shell mfe-main-workspace[data-docked]{background:transparent;border-radius:0;overflow:visible;--dock-gap:8px;--dock-radius:var(--lg-radius);--dock-radius-inner:var(--lg-radius)}
 mfe-main-workspace[data-docked]>.dock-root{padding:0}
+/* The docked groups sit 8 px under the page header, as the app window design spaces them. */
+.app-shell mfe-main-workspace[data-docked]>.dock-root{margin-top:8px}
+/* Details is the raised card beside the workspace group. */
+#workspace-dock .dv-groupview:has(.dv-tab[data-dock-tab=details]){background:var(--lg-card);--dv-tabs-and-actions-container-background-color:var(--lg-card);--dv-group-view-background-color:var(--lg-card)}
+#workspace-dock .dv-groupview:has(.dv-tab[data-dock-tab=details]) .dv-tabs-and-actions-container{background:var(--lg-card)}
 #workspace-dock :is(.dockview-theme-light.dockview-theme-material,.dv-dockview){--dv-group-view-background-color:var(--lg-pane);--dv-tabs-and-actions-container-background-color:var(--lg-pane);--dv-material-surface:var(--lg-pane);--dv-material-surface-container:var(--lg-pane);--dv-tabs-and-actions-container-height:52px;--dv-tab-border-radius:18px}
 #workspace-dock .dv-groupview{border-radius:var(--lg-radius);background:var(--lg-pane)}
 #workspace-dock .dv-tab{height:36px;border-radius:18px}
@@ -149,9 +164,12 @@ mfe-main-workspace[data-docked]>.dock-root{padding:0}
 .dock-details{background:transparent}
 
 /* ---------- page header ---------- */
-.page-intro{background:transparent;border-bottom:0;padding:18px 24px 10px}
-.page-intro-title{font-size:calc(24px*var(--mfe-text-scale,1));line-height:32px;font-weight:500}
-.page-intro-purpose{font-size:calc(13px*var(--mfe-text-scale,1));color:var(--md-sys-color-on-surface-variant)}
+.page-intro{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;min-height:64px;background:transparent;border-bottom:0;padding:0 4px 0 12px}
+.page-intro[data-has-avatar=true]{padding-inline-start:74px}
+.page-intro .page-intro-avatar{inset-inline-start:12px;border-radius:50%;overflow:visible;box-shadow:0 0 0 3px var(--md-sys-color-surface-container)}
+.page-intro .page-intro-avatar>svg{border-radius:50%}
+.page-intro-title{font-size:calc(22px*var(--mfe-text-scale,1));line-height:28px;font-weight:500}
+.page-intro-purpose{margin:2px 0 0;font-size:calc(13px*var(--mfe-text-scale,1));line-height:normal;color:var(--md-sys-color-on-surface-variant)}
 
 /* ---------- drive view: heading and search, a tonal toolbar, the file rows, the transfers strip ---------- */
 #drive-content.drive-layout{gap:8px;padding:0 0 8px}
@@ -210,10 +228,84 @@ mfe-main-workspace[data-docked]>.dock-root{padding:0}
 #drive-content #file-list td.availability .availability-content .icon:is([data-symbol=offline],[data-symbol=computer]){color:var(--md-sys-color-primary)}
 #drive-content #file-list>tr.selected td:is(.availability,.numeric,.modified,.parts),#drive-content #file-list>tr.selected td.availability .availability-content{color:var(--md-sys-color-on-secondary-container)}
 
+/* ---------- the drive view as the app window design measures it ----------
+   Heading row: the drive name, an item count chip, then search, Filter, the selection chip and the Details toggle.
+   Command row: New as a tonal pill and 40 px text commands with 18 px icons. Table: a 36 px header over 52 px rows on
+   the design's column grid (44 px, flexible name, 140, 90, 140 and 80 px). */
+/* Desktop widths only: a narrow window keeps its own touch-sized drive view. */
+:root:not([data-max839]){
+#drive-content .drive-center>.path-bar{min-height:0;padding:14px 16px 6px 20px;gap:10px;flex-wrap:nowrap;align-items:center}
+#drive-content .breadcrumb{flex:none;font-size:calc(22px*var(--mfe-text-scale,1));line-height:28px;font-weight:500}
+#drive-content .breadcrumb .crumb{padding:0}
+#drive-content #file-count{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:12px;background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface-variant);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+#drive-content .path-bar .toolbar-actions{flex:1 1 auto;min-width:0;justify-content:flex-end;gap:10px}
+#drive-content .drive-center>.path-bar mfe-search{flex:0 1 338px;min-width:200px;min-height:40px;height:40px;border-radius:20px;background:transparent}
+#drive-content .path-bar mfe-search:hover,#drive-content .path-bar mfe-search:focus-within{background:transparent}
+#drive-content .path-bar #filter-button{height:40px;min-height:40px;gap:6px;--md-text-button-container-height:40px;--md-text-button-leading-space:12px;--md-text-button-trailing-space:12px;--md-text-button-with-leading-icon-leading-space:8px;--md-text-button-with-leading-icon-trailing-space:12px;--md-text-button-label-text-size:13px;--md-text-button-label-text-weight:500;--md-text-button-label-text-color:var(--md-sys-color-on-surface);--md-text-button-icon-color:var(--md-sys-color-on-surface)}
+#drive-content .path-bar #filter-button [data-icon]{margin-inline-end:6px}
+#drive-content .path-bar #filter-button [data-icon],#drive-content .path-bar #filter-button [data-icon] .icon{width:20px;height:20px}
+#drive-content .path-bar mfe-search{order:1}#drive-content .path-bar #filter-button{order:2}#drive-content .path-bar #selection-label{order:3}#drive-content .path-bar #inspector-toggle{order:4}
+#drive-content .path-bar #selection-label{flex:none;display:inline-flex;align-items:center;box-sizing:border-box;height:32px;padding:0 12px;border:1px solid var(--md-sys-color-outline-variant);border-radius:8px;font-size:13px;line-height:18px;font-weight:500;white-space:nowrap;color:var(--md-sys-color-on-surface-variant)}
+#drive-content .path-bar #inspector-toggle{display:inline-flex;flex:none;width:40px;min-width:40px;height:40px;min-height:40px;border-radius:20px;--md-text-button-container-height:40px;--md-text-button-leading-space:10px;--md-text-button-trailing-space:10px;--md-text-button-with-leading-icon-leading-space:10px;--md-text-button-with-leading-icon-trailing-space:10px;--md-text-button-icon-color:var(--md-sys-color-on-surface);color:var(--md-sys-color-on-surface)}
+#drive-content .path-bar #inspector-toggle>span:not([data-icon]){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#drive-content .path-bar #inspector-toggle [data-icon]{margin:0;width:20px;height:20px}
+&[data-dock-details=open] #drive-content .path-bar #inspector-toggle,#drive-content .path-bar #inspector-toggle[aria-expanded=true]{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+#drive-content .drive-center>.selection-toolbar{min-height:52px;padding:4px 12px 8px 16px;gap:4px}
+#drive-content .drive-center>.selection-toolbar .file-actions{gap:4px}
+#drive-content .drive-center>.selection-toolbar .file-actions>:is(md-text-button,md-outlined-button,md-filled-tonal-button):not(#new-button){gap:6px;height:40px;min-height:40px;--md-text-button-container-height:40px;--md-text-button-leading-space:12px;--md-text-button-trailing-space:12px;--md-text-button-with-leading-icon-leading-space:8px;--md-text-button-with-leading-icon-trailing-space:12px;--md-text-button-label-text-size:13px;--md-text-button-label-text-weight:500}
+#drive-content .drive-center>.selection-toolbar .file-actions>:not(#new-button) [data-icon]{margin-inline-end:6px;width:18px;height:18px}
+#drive-content .drive-center>.selection-toolbar .file-actions>:not(#new-button) [data-icon] .icon{width:18px;height:18px}
+#drive-content .drive-center>.selection-toolbar #new-button{gap:6px;height:40px;min-height:40px;--md-text-button-container-height:40px;--md-text-button-leading-space:16px;--md-text-button-trailing-space:16px;--md-text-button-with-leading-icon-leading-space:12px;--md-text-button-with-leading-icon-trailing-space:16px;--md-text-button-label-text-size:13px;--md-text-button-label-text-weight:500;border-radius:20px}
+#drive-content .drive-center>.selection-toolbar #new-button [data-icon]{margin-inline-end:6px}
+#drive-content .drive-center>.selection-toolbar #new-button [data-icon],#drive-content .drive-center>.selection-toolbar #new-button [data-icon] .icon{width:20px;height:20px}
+/* More is the icon-only overflow button at the end of the commands. */
+#drive-content .drive-center>.selection-toolbar #more-button{width:40px;min-width:40px;--md-text-button-leading-space:10px;--md-text-button-trailing-space:10px;--md-text-button-with-leading-icon-leading-space:10px;--md-text-button-with-leading-icon-trailing-space:10px}
+#drive-content .drive-center>.selection-toolbar .file-actions>md-text-button#more-button>span:not([data-icon]):not([slot]){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#drive-content .drive-center>.selection-toolbar #more-button [data-icon]{margin:0}
+#drive-content .drive-center>.selection-toolbar #more-button [data-icon],#drive-content .drive-center>.selection-toolbar #more-button [data-icon] .icon{width:20px;height:20px}
+#drive-content .table-scroll table{border-spacing:0;table-layout:fixed;width:100%;min-width:700px}
+#drive-content thead th{height:37px;padding:0;font-size:12px;line-height:16px}
+#drive-content thead th:nth-child(1){width:44px;min-width:44px;max-width:44px}
+#drive-content thead th:nth-child(2){width:auto}
+#drive-content thead th:nth-child(3){width:140px}
+#drive-content thead th:nth-child(4){width:90px}
+#drive-content thead th:nth-child(5){width:140px}
+#drive-content thead th:nth-child(6){width:80px}
+#drive-content :is(thead th,#file-list>tr>td){padding:0;text-align:start}
+#drive-content :is(thead th,#file-list>tr>td):nth-child(1){text-align:center}
+#drive-content :is(thead th,#file-list>tr>td):nth-child(4){text-align:end;padding-inline-end:16px}
+#drive-content #file-list>tr>td{font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant)}
+#drive-content #file-list .file-name{gap:12px;color:var(--md-sys-color-on-surface)}
+#drive-content #file-list .file-name-main{font-weight:500}
+#drive-content #file-list>tr>td .file-selection{width:18px;height:18px;inline-size:18px;block-size:18px;vertical-align:middle}
+#drive-content #file-list td.availability .availability-content .icon[data-symbol=offline]{color:var(--md-sys-color-primary)}
+#drive-content #file-list td.availability .availability-content .icon[data-symbol=cloud]{color:var(--md-sys-color-on-surface-variant)}
+#drive-content #file-list .folder-row{cursor:pointer}
+#drive-content #file-list .file-name .icon[data-symbol=folder]{color:var(--md-sys-color-primary)}
+mfe-main-workspace[data-docked]>#view-drive.dock-view{scrollbar-gutter:auto}
+}
+
 /* Empty drive: the drawn scene, a title, one line and the import button, centred. */
 #drive-content #empty-files{gap:8px;padding:48px 24px;text-align:center}
 #drive-content #empty-files h3{margin:12px 0 0;font-size:calc(22px*var(--mfe-text-scale,1));line-height:28px;font-weight:500;color:var(--md-sys-color-on-surface)}
 #drive-content #empty-files p{margin:0 0 12px;font-size:14px;color:var(--md-sys-color-on-surface-variant)}
+
+/* Operations: one rounded strip under both docked groups, shown while something runs. Each running operation is a row:
+   a turning sync mark, its title and progress in words, a 6 px progress bar and its Cancel button. */
+mfe-main-workspace>#transfers-strip{flex:none;display:flex;flex-direction:column;justify-content:center;gap:0;box-sizing:border-box;min-height:52px;height:auto;margin:8px 0 0;padding:0 8px 0 16px;border:0;border-radius:var(--shape-corner-large,16px);background:var(--lg-card);color:var(--md-sys-color-on-surface)}
+mfe-main-workspace>#transfers-strip[hidden]{display:none}
+mfe-main-workspace>#transfers-strip .transfers-head{display:none}
+mfe-main-workspace>#transfers-strip[data-sync-error] .transfers-head{display:flex;gap:12px;min-height:40px;align-items:center;font-size:13px;color:var(--md-sys-color-error)}
+mfe-main-workspace>#transfers-strip #active-operations{display:flex;flex-direction:column}
+#transfers-strip .active-operation{display:flex;align-items:center;gap:14px;min-height:52px;margin:0;padding:0;border:0;background:transparent;font-size:14px}
+#transfers-strip .operation-mark{width:20px;height:20px;margin:3px;flex:none;color:var(--md-sys-color-primary)}
+#transfers-strip .operation-title{flex:none;font-weight:500;white-space:nowrap}
+#transfers-strip .operation-detail{flex:none;font-size:13px;color:var(--md-sys-color-on-surface-variant);white-space:nowrap}
+#transfers-strip .operation-progress{position:relative;flex:1;min-width:160px;height:6px;border-radius:3px;background:var(--md-sys-color-surface-container-highest);overflow:hidden}
+#transfers-strip .operation-progress-fill{position:absolute;inset:0 auto 0 0;width:var(--operation-progress,0%);border-radius:3px;background:var(--md-sys-color-primary)}
+#transfers-strip .operation-cancel{flex:none;width:40px;height:40px;color:var(--md-sys-color-on-surface);--md-icon-button-icon-size:20px}
+#transfers-strip .operation-cancel .icon{width:20px;height:20px}
+@media (prefers-reduced-motion:no-preference){:root:not([data-motion=off]):not([data-motion=reduced]):not([data-low-stimulation=true]) #transfers-strip .active-operation[data-state=running] .operation-mark{animation:spin 1.6s linear infinite}}
 
 /* Transfers: a rounded tonal strip under the rows. */
 #drive-content .drive-center>.transfers-strip{order:97;display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-height:52px;margin:6px 8px 0;padding:8px 16px;border:0;border-radius:var(--shape-corner-large,16px);background:var(--lg-card);color:var(--md-sys-color-on-surface)}
@@ -221,24 +313,80 @@ mfe-main-workspace[data-docked]>.dock-root{padding:0}
 #drive-content .transfers-strip .pane-label{font-size:12px;font-weight:500;letter-spacing:.02em;color:var(--md-sys-color-on-surface-variant)}
 #drive-content .transfers-strip #active-operations{flex:1 1 240px;min-width:0;font-size:13px}
 
-/* Details: one rounded card with roomy sections and no rules between them. */
+/* Details: one rounded card with roomy sections and no rules between them, as the app window design draws it — the
+   file on a tonal tile, its encrypted parts as squares, Versions with Restore, Cloud backup, and the mounted drive card. */
 #drive-content #inspector,.dock-details #inspector{border:0;box-shadow:none}
-#drive-content #inspector{margin:0 8px 0 0;padding:8px 0;border-radius:var(--lg-radius);background:var(--lg-card)}
-#drive-content #inspector .inspector-section,.dock-details #inspector .inspector-section{padding:10px 20px;border:0}
-#drive-content #inspector .inspector-section+.inspector-section,.dock-details #inspector .inspector-section+.inspector-section{border-top:0}
-#inspector .pane-label{margin:0 0 8px;font-size:12px;font-weight:500;letter-spacing:.02em;color:var(--md-sys-color-on-surface-variant)}
-#inspector .parts-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
-#inspector .part-cell{height:auto;aspect-ratio:1;border-radius:8px;background:var(--md-sys-color-primary)}
-#inspector .version-item{grid-template-columns:20px minmax(0,1fr);min-height:44px;align-items:center;gap:10px}
-#inspector .version-dot{width:12px;height:12px;margin:0 4px;background:var(--md-sys-color-outline)}
-#inspector .version-item[data-current=true] .version-dot{background:var(--md-sys-color-primary)}
-#inspector .drive-location{margin:6px 12px 4px;padding:14px 16px;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-surface-container-high)}
+#drive-content #inspector{margin:0 8px 0 0;border-radius:var(--lg-radius);background:var(--lg-card)}
+:is(#drive-content,.dock-details) #inspector.inspector{display:flex;flex-direction:column;gap:16px;padding:16px;box-sizing:border-box;font-size:14px;line-height:20px}
+.dock-details #inspector{margin:0;border-radius:0;background:transparent}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-section{margin:0;padding:0;border:0;border-radius:0;background:transparent}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-section+.inspector-section{border-top:0}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-close{display:none}
+:root[data-max839] :is(#drive-content,.dock-details) #inspector.inspector .inspector-close{display:inline-flex;align-self:flex-start;order:2;margin-inline-start:auto}
+:is(#drive-content,.dock-details) #inspector.inspector .pane-label{margin:0;font-size:12px;line-height:14px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--md-sys-color-on-surface-variant)}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-file{display:flex;align-items:center;gap:14px}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-file-mark{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:16px;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-file-mark .icon{width:26px;height:26px}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-file-text{min-width:0}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-name{margin:0;font-size:16px;line-height:22px;font-weight:500;overflow-wrap:anywhere;color:var(--md-sys-color-on-surface)}
+:is(#drive-content,.dock-details) #inspector.inspector #inspector-meta{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--md-sys-color-on-surface-variant)}
+:is(#drive-content,.dock-details) #inspector.inspector #inspector-parts-section{display:flex;flex-direction:column;gap:8px}
+:is(#drive-content,.dock-details) #inspector.inspector #inspector-parts-section[hidden]{display:none}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-section-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:14px;font-weight:500;color:var(--md-sys-color-on-surface-variant)}
+:is(#drive-content,.dock-details) #inspector.inspector .parts-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;height:auto;margin:0}
+:is(#drive-content,.dock-details) #inspector.inspector .part-cell{display:block;height:auto;aspect-ratio:1;box-sizing:border-box;border-radius:6px;border:2px solid var(--md-sys-color-outline);background:transparent}
+:is(#drive-content,.dock-details) #inspector.inspector .part-cell.is-kept{border:0;background:var(--md-sys-color-primary)}
+:is(#drive-content,.dock-details) #inspector.inspector #inspector-versions-title{margin-bottom:2px}
+:is(#drive-content,.dock-details) #inspector.inspector .version-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:0}
+:is(#drive-content,.dock-details) #inspector.inspector .version-item{display:flex;align-items:center;gap:10px;min-height:40px;margin:0;padding:0}
+:is(#drive-content,.dock-details) #inspector.inspector .version-item::before,:is(#drive-content,.dock-details) #inspector.inspector .version-item::after{display:none}
+:is(#drive-content,.dock-details) #inspector.inspector .version-mark{width:20px;height:20px;flex:none;color:var(--md-sys-color-on-surface-variant)}
+:is(#drive-content,.dock-details) #inspector.inspector .version-text{flex:1;min-width:0;line-height:17px}
+:is(#drive-content,.dock-details) #inspector.inspector .version-when{display:block;font-size:14px;line-height:17px;color:var(--md-sys-color-on-surface)}
+:is(#drive-content,.dock-details) #inspector.inspector .version-note{display:block;font-size:12px;line-height:17px;color:var(--md-sys-color-on-surface-variant)}
+:is(#drive-content,.dock-details) #inspector.inspector .version-restore{flex:none;width:40px;height:40px;color:var(--md-sys-color-primary);--md-icon-button-icon-size:20px}
+:is(#drive-content,.dock-details) #inspector.inspector .version-restore .icon{width:20px;height:20px}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-section:has(#inspector-backup){display:flex;flex-direction:column;gap:6px}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-backup-row{display:flex;align-items:center;gap:10px}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-backup-mark,:is(#drive-content,.dock-details) #inspector.inspector .inspector-backup-mark .icon{width:20px;height:20px;color:var(--md-sys-color-primary)}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-backup-text{flex:1;min-width:0;line-height:17px}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-backup-name{display:block;font-weight:500;color:var(--md-sys-color-on-surface)}
+:is(#drive-content,.dock-details) #inspector.inspector .backup-status{margin:0;font-size:12px;line-height:17px;color:var(--md-sys-color-on-surface-variant);overflow-wrap:anywhere}
+:is(#drive-content,.dock-details) #inspector.inspector .inspector-links{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+:is(#drive-content,.dock-details) #inspector.inspector #inspector-backup-settings{align-self:flex-start;height:36px;min-height:36px;gap:8px;--md-outlined-button-container-height:36px;--md-outlined-button-leading-space:14px;--md-outlined-button-trailing-space:14px;--md-outlined-button-with-leading-icon-leading-space:10px;--md-outlined-button-with-leading-icon-trailing-space:14px;--md-outlined-button-label-text-size:13px;--md-outlined-button-label-text-weight:500;--md-outlined-button-outline-color:var(--md-sys-color-outline);--md-outlined-button-label-text-color:var(--md-sys-color-primary);--md-outlined-button-icon-color:var(--md-sys-color-primary)}
+:is(#drive-content,.dock-details) #inspector.inspector #inspector-backup-settings [data-icon],:is(#drive-content,.dock-details) #inspector.inspector #inspector-backup-settings [data-icon] .icon{width:18px;height:18px;margin:0}
+:is(#drive-content,.dock-details) #inspector.inspector #inspector-backup-settings [data-icon]{margin-inline-end:8px}
+:is(#drive-content,.dock-details) #inspector.inspector .drive-location,#drive-content #inspector .drive-location{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:0;padding:12px 14px;border-radius:16px;background:var(--md-sys-color-surface-container-high)}
+:is(#drive-content,.dock-details) #inspector.inspector .drive-location-head{display:flex;align-items:center;gap:12px}
+:is(#drive-content,.dock-details) #inspector.inspector .drive-location-mark,:is(#drive-content,.dock-details) #inspector.inspector .drive-location-mark .icon{width:24px;height:24px;color:var(--md-sys-color-primary)}
+:is(#drive-content,.dock-details) #inspector.inspector .drive-location-text{flex:1;min-width:0;line-height:17px}
+:is(#drive-content,.dock-details) #inspector.inspector #mounted-path{display:block;font-size:14px;font-weight:500;color:var(--md-sys-color-on-surface)}
+:is(#drive-content,.dock-details) #inspector.inspector #mounted-usage{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+:is(#drive-content,.dock-details) #inspector.inspector .drive-location .inspector-links{margin:0}
+:is(#drive-content,.dock-details) #inspector.inspector #explorer-button{height:36px;min-height:36px;gap:6px;--md-filled-button-container-height:36px;--md-filled-button-leading-space:14px;--md-filled-button-trailing-space:14px;--md-filled-button-with-leading-icon-leading-space:10px;--md-filled-button-with-leading-icon-trailing-space:14px;--md-filled-button-label-text-size:13px;--md-filled-button-label-text-weight:500;--md-filled-button-container-elevation:0;--md-filled-button-hover-container-elevation:0}
+:is(#drive-content,.dock-details) #inspector.inspector #explorer-button [data-icon],:is(#drive-content,.dock-details) #inspector.inspector #explorer-button [data-icon] .icon{width:18px;height:18px;margin:0}
+:is(#drive-content,.dock-details) #inspector.inspector #explorer-button [data-icon]{margin-inline-end:6px}
+:is(#drive-content,.dock-details) #inspector.inspector .path-details{display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 8px;margin:0;padding:0;border:0;font-size:12px;line-height:14px}
+:is(#drive-content,.dock-details) #inspector.inspector .path-details>div{display:contents}
+:is(#drive-content,.dock-details) #inspector.inspector .path-details dt{color:var(--md-sys-color-on-surface-variant)}
+:is(#drive-content,.dock-details) #inspector.inspector .path-details dd{margin:0;white-space:normal;overflow-wrap:anywhere;overflow:visible;color:var(--md-sys-color-on-surface)}
 :root[data-max839] #drive-content #inspector{margin:0;border-radius:28px 28px 0 0;background:var(--md-sys-color-surface-container-low)}
 
 /* ---------- status bar ---------- */
-.status-bar{height:28px;min-height:28px;padding:0 20px;gap:20px;border:0;background:transparent;color:var(--md-sys-color-on-surface-variant);font-size:12px}
+.status-bar{flex:0 0 28px;height:28px;min-height:28px;padding:0 20px;gap:20px;border:0;background:transparent;color:var(--md-sys-color-on-surface-variant);font-size:12px}
 .status-bar .badge{color:var(--md-sys-color-on-surface-variant)}
 .status-bar .badge[data-state=mounted],.status-bar .badge[data-state=unlocked]{color:var(--md-sys-color-primary)}
+/* Each item carries its 16 px symbol 6 px before the words; the lead item is primary while the drive is unlocked. */
+.status-bar :is(.status-lead,.status-item){display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.status-bar .status-lead{gap:0}
+.status-bar .status-lead>.status-icon{margin-inline-end:6px}
+.status-bar .status-lead[data-state=unlocked],.status-bar .status-lead[data-state=unlocked] .badge{color:var(--md-sys-color-primary)}
+.status-bar #status-mounted{white-space:pre}
+.status-bar .status-icon,.status-bar .status-icon .icon{width:16px;height:16px}
+.status-bar .status-item:has(>#status-sync:empty){display:none}
+.status-bar .badge{padding:0;background:transparent;font-size:12px;font-weight:400}
+.status-bar .badge::before{display:none}
+.status-bar .status-spacer{flex:1}
 
 /* ---------- locked drive: the unlock card ---------- */
 #unlock-card:not(.unlock-bar){width:min(440px,100%);gap:20px;padding:32px;border:0;border-radius:28px;background:var(--lg-card);box-shadow:0 12px 40px color-mix(in srgb,var(--md-sys-color-shadow,#000) 22%,transparent)}

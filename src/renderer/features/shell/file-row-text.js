@@ -32,3 +32,34 @@ export function shortWhen(value, {now = new Date(), language = 'en'} = {}) {
   const month = new Intl.DateTimeFormat('en', {month: 'short'}).format(date);
   return `${date.getDate()} ${month}${thisYear ? '' : ' ' + date.getFullYear()} ${clock}`;
 }
+
+/**
+ * The Modified column and the version list, as the app window design writes them: "Today, 09:14" and
+ * "Yesterday, 16:20" for recent changes, otherwise the date with its year ("28 Nov 2026"), and with `withTime` the
+ * time as well ("2 Dec 2026, 18:40"). 24-hour clock. Returns '' for a date that cannot be read.
+ */
+export function listWhen(value, {now = new Date(), language = 'en', withTime = false} = {}) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const clock = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  const yue = language === 'yue';
+  if (sameDay(date, now)) return yue ? `今日 ${clock}` : `Today, ${clock}`;
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (sameDay(date, yesterday)) return yue ? `昨日 ${clock}` : `Yesterday, ${clock}`;
+  if (yue) return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日${withTime ? ' ' + clock : ''}`;
+  const month = new Intl.DateTimeFormat('en', {month: 'short'}).format(date);
+  return `${date.getDate()} ${month} ${date.getFullYear()}${withTime ? ', ' + clock : ''}`;
+}
+
+const KIND_BY_EXTENSION = Object.freeze({
+  movie: ['mp4', 'mov', 'mkv', 'avi', 'webm', 'm4v', 'wmv'],
+  pdf: ['pdf'],
+  archive: ['zip', '7z', 'rar', 'tar', 'gz', 'tgz', 'xz', 'bz2', 'cab'],
+  table: ['xlsx', 'xls', 'csv', 'ods', 'tsv'],
+  image: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tif', 'tiff', 'heic', 'svg']
+});
+/** The icon name for a file row, chosen by its extension; anything else is a plain document. */
+export function fileKindIcon(name) {
+  const extension = /\.([^.\/]+)$/.exec(String(name ?? ''))?.[1]?.toLowerCase() ?? '';
+  return Object.keys(KIND_BY_EXTENSION).find(kind => KIND_BY_EXTENSION[kind].includes(extension)) ?? 'file';
+}
