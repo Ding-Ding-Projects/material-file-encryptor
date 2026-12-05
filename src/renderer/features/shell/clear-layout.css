@@ -110,7 +110,7 @@ mfe-main-workspace:has(>.page-intro) :is(#view-access .access-workspace,#view-pe
    a rounded card and Transfers a rounded strip. Colours are Material roles, corners are the shared shape scale and every
    change of state moves on the shared motion tokens; reduced motion, motion off and low stimulation stop all of it.
    ====================================================================================================================== */
-:root,:root[data-theme=dark]{--v2-bar:48px;--lg-pane:var(--md-sys-color-surface-container-low);--lg-card:var(--md-sys-color-surface-container);--lg-radius:24px}
+:root,:root[data-theme=dark]{--v2-bar:48px;--lg-pane:var(--md-sys-color-surface-container-low);--lg-card:var(--md-sys-color-surface-container);--lg-radius:var(--board-shape-card)}
 html,body,body>.app-shell{background:var(--md-sys-color-surface)}
 
 /* ---------- title bar: brand tile, drive tabs as 36 px pills, window buttons ---------- */
@@ -133,7 +133,7 @@ mfe-titlebar .drive-tab-name{font-size:14px;line-height:20px;font-weight:500;whi
 mfe-titlebar .drive-tab-name strong{font-weight:inherit}
 mfe-titlebar .drive-tab-dot{width:8px;height:8px;border-width:2px}
 mfe-titlebar .drive-tab[data-state=unlocked] .drive-tab-dot{background:transparent;border-color:var(--md-sys-color-primary)}
-mfe-titlebar .drive-tab:focus-visible{outline:3px solid var(--md-sys-color-secondary,var(--md-sys-color-primary));outline-offset:2px}
+mfe-titlebar .drive-tab:focus-visible{outline:var(--board-focus-ring);outline-offset:var(--board-focus-offset)}
 mfe-titlebar .drive-tab-add,mfe-titlebar .drive-tab-remove{width:36px;height:36px;--md-icon-button-state-layer-width:36px;--md-icon-button-state-layer-height:36px;color:var(--md-sys-color-on-surface-variant)}
 .help-mode-toggle[aria-pressed=true]{background-color:var(--md-sys-color-secondary-container)!important;color:var(--md-sys-color-on-secondary-container)}
 

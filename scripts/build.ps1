@@ -56,6 +56,7 @@ foreach ($name in @('git', 'gh')) {
 [IO.File]::WriteAllText((Join-Path $toolOutput 'forge-executables.json'), ($forgeExecutables | ConvertTo-Json -Depth 4), [Text.UTF8Encoding]::new($false))
 Invoke-Checked { npm.cmd ci }
 Invoke-Checked { node scripts/stage-font-outputs.mjs }
+Invoke-Checked { node scripts/build-board-system.mjs }
 Invoke-Checked { node scripts/build-workspace.mjs }
 Invoke-Checked { node scripts/build-site.mjs }
 Invoke-Checked { dotnet publish native/MaterialFileEncryptor.Host -c Release -r win-x64 --self-contained true -o out/native }

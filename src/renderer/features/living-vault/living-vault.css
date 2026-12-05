@@ -40,7 +40,7 @@ md-filled-button{--md-filled-button-container-shape:18px}md-filled-button:hover{
 .drive-tab[aria-selected=true]{border-radius:20px 20px 0 0}
 .drive-tab-dot{transition:transform var(--lv-medium) var(--lv-spring)}
 .drive-tab[data-state=busy] .drive-tab-dot{animation:motion-pulse var(--motion-pulse-duration) var(--motion-pulse-easing) infinite}
-:focus-visible{outline-offset:3px;transition:outline-offset var(--lv-fast) var(--lv-spring)}
+:focus-visible{outline-offset:var(--board-focus-offset);transition:outline-offset var(--lv-fast) var(--lv-spring)}
 
 /* ---------- Home: drive cards and live panels ---------- */
 .home-drive-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px;list-style:none;margin:0;padding:0}
@@ -236,7 +236,7 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 #drive-content #file-list td.parts.has-release{display:table-cell;width:auto;text-align:end;white-space:nowrap}
 #file-list .row-release{min-height:36px;padding:0 16px;border:0;border-radius:18px;background:var(--m3-surface-highest,var(--m3-surface-high));color:var(--m3-on-surface);font:inherit;font-weight:600;cursor:pointer;transition:border-radius var(--motion-hover-duration,150ms) var(--motion-hover-easing,ease)}
 #file-list .row-release:hover:not(:disabled){border-radius:12px}
-#file-list .row-release:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+#file-list .row-release:focus-visible{outline:var(--board-focus-ring);outline-offset:var(--board-focus-offset)}
 #file-list .row-release:disabled{opacity:.45;cursor:default}
 :root[data-max560] #drive-content #file-list>tr>td.parts.has-release{display:block;grid-column:1/-1;grid-row:auto;justify-self:end}
 @media (prefers-reduced-motion:reduce){#file-list .row-release{transition:none}}
@@ -408,7 +408,7 @@ md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
 #view-quicktype .studio-options{border-radius:16px;background:var(--m3-surface-container)}
 #view-quicktype .studio-options>summary{min-height:44px;padding:10px 16px;font-weight:600;cursor:pointer}
 #view-quicktype .studio-options>.studio-fieldset{margin:0;border:0}
-#view-quicktype .studio-options>summary:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px;border-radius:16px}
+#view-quicktype .studio-options>summary:focus-visible{outline:var(--board-focus-ring);outline-offset:var(--board-focus-offset);border-radius:16px}
 
 /* ---------- a narrow docked group: the name column keeps its room; availability steps aside before the name does ---------- */
 #drive-content #file-list td:nth-child(2){min-width:140px}
@@ -464,7 +464,7 @@ md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
 :is(.archive-restore,#file-list .row-release):hover:not(:disabled)::after{opacity:.08}
 :is(.archive-restore,#file-list .row-release):active:not(:disabled){transform:scale(.96)}
 :is(.archive-restore,#file-list .row-release):active:not(:disabled)::after{opacity:.12}
-.archive-restore:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+.archive-restore:focus-visible{outline:var(--board-focus-ring);outline-offset:var(--board-focus-offset)}
 .archive-restore:disabled{opacity:.45;cursor:default}
 .archive-tile{transition:border-radius var(--motion-medium) var(--motion-spring)}
 :is(#history-list,#recycle-list)>tr.archive-row:hover .archive-tile{border-radius:var(--shape-corner-full,999px)}

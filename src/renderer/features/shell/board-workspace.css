@@ -86,7 +86,7 @@
 :is(#view-history,#view-recycle) td .button.small,:is(#view-history,#view-recycle) .history-options .button{border:0;border-radius:20px;min-height:36px;background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);font-weight:600;transition:border-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing),background-color var(--motion-hover-duration) var(--motion-hover-easing)}
 :is(#view-history,#view-recycle) td .button.small:hover,:is(#view-history,#view-recycle) .history-options .button:hover{border-radius:12px}
 :is(#view-history,#view-recycle) td .button.small:active,:is(#view-history,#view-recycle) .history-options .button:active{border-radius:10px;transform:scale(.96)}
-:is(#view-history,#view-recycle) td .button.small:focus-visible,:is(#view-history,#view-recycle) .history-options .button:focus-visible{outline:3px solid var(--m3-primary);outline-offset:2px}
+:is(#view-history,#view-recycle) td .button.small:focus-visible,:is(#view-history,#view-recycle) .history-options .button:focus-visible{outline:var(--board-focus-ring);outline-offset:var(--board-focus-offset)}
 :is(#view-history,#view-recycle) td .button.small:disabled{opacity:.45}
 #view-recycle td .button.danger,#view-recycle .history-options .button.danger,#view-recycle #empty-recycle{background:var(--m3-error-container);color:var(--m3-on-error-container)}
 :is(#view-history,#view-recycle) [role=status]{margin:0;padding:4px 16px;color:var(--m3-on-surface-variant)}
@@ -122,7 +122,7 @@
 .help-chips>md-filled-tonal-button{--chip-radius:20px;--md-filled-tonal-button-container-shape:var(--chip-radius);--md-filled-tonal-button-container-height:40px;--md-filled-tonal-button-label-text-weight:600;transition:--chip-radius var(--motion-hover-duration) var(--motion-hover-easing),transform var(--motion-hover-duration) var(--motion-hover-easing)}
 .help-chips>md-filled-tonal-button:hover{--chip-radius:12px}
 .help-chips>md-filled-tonal-button:active{--chip-radius:10px;transform:scale(.95)}
-.help-chips>md-filled-tonal-button:focus-visible{outline:3px solid var(--m3-primary);outline-offset:3px}
+.help-chips>md-filled-tonal-button:focus-visible{outline:var(--board-focus-ring);outline-offset:var(--board-focus-offset)}
 .help-chips>md-filled-tonal-button[aria-current=page]{--md-filled-tonal-button-container-color:var(--m3-primary-container);--md-filled-tonal-button-label-text-color:var(--m3-on-primary-container)}
 
 
