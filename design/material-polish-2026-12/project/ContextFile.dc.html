@@ -13,7 +13,7 @@
 body{margin:0}
 .msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
 .msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
-button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
 .b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
 .b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
 :focus-visible{outline:3px solid var(--sec);outline-offset:2px}
@@ -22,8 +22,15 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 .sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
 .seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
 @keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes side{from{opacity:0;transform:translateX(-12px) scale(.9)}}
-.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}@keyframes menu{from{opacity:0;transform:scale(.55)}}@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes pulse{50%{transform:scale(1.12)}}@keyframes grow{from{transform:scaleY(0)}}@keyframes draw{from{stroke-dashoffset:600}}
+.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}.mi{transition:background-color .15s}.mi:hover{background:color-mix(in srgb,var(--on) 8%,transparent)!important}
+.fb,.tb,.ob,.xb{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}.fb{border:0;background:var(--p);color:var(--onp)}.tb{border:0;background:var(--secc);color:var(--onsecc)}.ob{border:1px solid var(--ol);background:none;color:var(--p)}.xb{border:0;background:none;color:var(--p);padding:0 12px}.fb:hover{box-shadow:0 1px 3px var(--shc)}.fb:disabled,.tb:disabled,.ob:disabled{opacity:.38;cursor:default}
+.h1{margin:0;font-size:24px;font-weight:500;line-height:32px;font-variation-settings:'wdth' 110}.h2{margin:0;font-size:16px;font-weight:600;line-height:22px}.sub{margin:2px 0 0;color:var(--onv);font-size:13px}.lab{font-size:12px;font-weight:500;color:var(--onv);letter-spacing:.02em}
+.tab{height:40px;padding:0 16px;border:0;border-radius:20px;background:none;color:var(--onv);font-weight:500;display:inline-flex;align-items:center;gap:8px}.tab[aria-selected=true]{background:var(--secc);color:var(--onsecc)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.kb{font:inherit;font-size:12px;color:var(--onv);padding:0 6px;white-space:nowrap;letter-spacing:.02em}.ii{width:32px;height:32px;border:0;border-radius:16px;background:none;display:inline-grid;place-items:center;color:var(--onv);flex:none}.ii .msr{font-size:18px}.seg.sm{min-height:36px}.seg.sm button{padding:0 8px;font-size:12px}input[type=range]{height:32px;margin:0;cursor:pointer}.mcard>*{flex-shrink:0}.mcard{box-sizing:border-box;padding:8px;border-radius:16px;background:var(--sc);box-shadow:0 10px 32px var(--shc),0 2px 6px var(--shc);display:flex;flex-direction:column;gap:2px;transform-origin:0 0;animation:menu 220ms cubic-bezier(.05,.7,.1,1) both}.swc{width:28px;height:28px;border-radius:14px;border:2px solid transparent;display:grid;place-items:center;color:#fff;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}.swc[aria-checked=true]{border-color:var(--on);transform:scale(1.12)}
+@keyframes menu{from{opacity:0;transform:scale(.55)}}
+
 [data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
 [data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -34,57 +41,35 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 <div style="display:grid;grid-template-columns:44px 1fr 120px 90px;height:32px;align-items:center;font-size:12px;color:var(--onv);border-bottom:1px solid var(--ov)"><span></span><span>Name</span><span>Availability</span><span>Size</span></div>
 <sc-for list="{{bg}}" as="b" hint-placeholder-count="7"><div style="{{b.st}}"><span class="msr" style="justify-self:center;color:var(--onv)">{{b.i}}</span><span>{{b.n}}</span><span style="color:var(--onv)">{{b.a}}</span><span style="color:var(--onv)">{{b.s}}</span></div></sc-for>
 </div>
-<span class="msr f" aria-hidden="true" style="position:absolute;left:286px;top:84px;font-size:24px;color:var(--on);z-index:3">arrow_selector_tool</span>
-<sc-if value="{{open}}" hint-placeholder-val="{{true}}">
-<div role="menu" aria-label="Holiday 2026.mp4" style="position:absolute;left:292px;top:92px;width:332px;box-sizing:border-box;padding:8px;border-radius:16px;background:var(--sc);box-shadow:0 10px 32px var(--shc),0 2px 6px var(--shc);transform-origin:0 0;animation:menu 220ms cubic-bezier(.05,.7,.1,1) both;z-index:2;display:flex;flex-direction:column;gap:2px">
-<div style="display:flex;align-items:center;gap:12px;padding:8px 8px 10px;animation:fade 200ms 40ms both">
-<span style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f">movie</span></span>
-<span style="min-width:0"><span style="display:block;font-weight:600;font-size:15px">Holiday 2026.mp4</span><span style="font-size:12px;color:var(--onv)">812 MB · 11 parts</span></span>
-</div>
-<div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;margin:0 2px 4px;border-radius:22px;background:var(--sch);animation:fade 200ms 70ms both">
-<span class="msr" style="color:var(--onv)">search</span>
-<label for="mq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search actions</label>
-<input id="mq" placeholder="Search actions" value="{{q}}" onInput="{{setQ}}" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px">
-<button class="b" aria-label="Build a pattern" aria-pressed="{{rx}}" onClick="{{toggleRx}}" style="width:36px;height:36px;border:0;border-radius:18px;display:grid;place-items:center;background:{{rxBg}};color:{{rxFg}}"><span class="msr">regular_expression</span></button>
-</div>
-<sc-if value="{{rx}}" hint-placeholder-val="{{false}}">
-<div style="display:flex;gap:6px;flex-wrap:wrap;padding:0 6px 6px;animation:up 220ms cubic-bezier(.05,.7,.1,1) both">
-<sc-for list="{{tokens}}" as="tk" hint-placeholder-count="4"><button class="b" onClick="{{tk.add}}" style="height:32px;padding:0 10px;border:1px solid var(--ov);border-radius:8px;background:none;font-size:12px;font-weight:500"><code style="color:var(--p)">{{tk.c}}</code> {{tk.l}}</button></sc-for>
-</div>
-</sc-if>
-<sc-if value="{{searching}}" hint-placeholder-val="{{false}}">
-<sc-for list="{{hits}}" as="h" hint-placeholder-count="3"><button class="b mi" role="menuitem" style="{{h.st}}"><span class="msr" style="color:{{h.fg}}">{{h.i}}</span><span style="flex:1;color:{{h.fg}}">{{h.l}}</span><span style="font-size:12px;color:var(--onv)">{{h.k}}</span></button></sc-for>
-<sc-if value="{{noHits}}" hint-placeholder-val="{{false}}"><p style="margin:0;padding:12px;color:var(--onv)">No action matches that pattern.</p></sc-if>
-</sc-if>
-<sc-if value="{{browsing}}" hint-placeholder-val="{{true}}">
-<sc-for list="{{cmds}}" as="m" hint-placeholder-count="4"><button class="b mi" role="menuitem" style="{{m.st}}"><span class="msr" style="color:var(--onv)">{{m.i}}</span><span style="flex:1">{{m.l}}</span><span style="font-size:12px;color:var(--onv)">{{m.k}}</span></button></sc-for>
-<hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto">
-<div style="{{rs.a}}"><span class="msr f" style="color:var(--p)">offline_pin</span><span style="flex:1">Keep offline</span><button class="sw" role="switch" aria-checked="{{off}}" aria-label="Keep offline" onClick="{{toggleOff}}"><span class="tr"><span class="th"></span></span></button></div>
-<div style="{{rs.b}}"><span class="msr" style="color:var(--onv)">push_pin</span><span style="flex:1">Pin to Quick access</span><button class="sw" role="switch" aria-checked="{{pin}}" aria-label="Pin to Quick access" onClick="{{togglePin}}"><span class="tr"><span class="th"></span></span></button></div>
-<div style="{{rs.c}};flex-direction:column;align-items:stretch;gap:8px;padding-top:6px;padding-bottom:8px">
-<span style="display:flex;align-items:center;gap:12px"><span class="msr" style="color:var(--onv)">cloud</span>Availability</span>
-<div class="seg" role="group" aria-label="Availability"><sc-for list="{{avail}}" as="o" hint-placeholder-count="2"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:18px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{o.label}}</button></sc-for></div>
-</div>
-<hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto">
-<button class="b mi" role="menuitem" aria-haspopup="menu" aria-expanded="{{cust}}" onClick="{{toggleCust}}" style="{{rs.d}};{{custBg}}"><span class="msr" style="color:var(--onv)">tune</span><span style="flex:1">Customize</span><span class="msr" style="color:var(--onv);transition:transform .25s;{{chev}}">chevron_right</span></button>
-<hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto">
-<button class="b mi" role="menuitem" style="{{rs.e}};color:var(--err)"><span class="msr">delete</span><span style="flex:1">Delete</span><span style="font-size:12px">Del</span></button>
-</sc-if>
-</div>
-<sc-if value="{{showCust}}" hint-placeholder-val="{{false}}">
-<div role="menu" aria-label="Customize" style="position:absolute;left:630px;top:{{custTop}}px;width:240px;box-sizing:border-box;padding:8px;border-radius:16px;background:var(--sc);box-shadow:0 10px 32px var(--shc);transform-origin:0 0;animation:side 220ms cubic-bezier(.05,.7,.1,1) both;z-index:2">
-<button class="b mi" role="menuitem" style="{{rs.f}}"><span class="msr" style="color:var(--onv)">palette</span><span style="flex:1">Edit appearance…</span></button>
-<button class="b mi" role="menuitem" style="{{rs.g}}"><span class="msr" style="color:var(--onv)">lock</span><span style="flex:1">Lock this element…</span></button>
-</div>
-</sc-if>
-</sc-if>
-<button class="b" onClick="{{replay}}" style="position:absolute;left:40px;bottom:40px;height:40px;padding:0 16px 0 12px;border:1px solid var(--ol);border-radius:20px;background:var(--bg);display:flex;align-items:center;gap:8px;font-weight:500;color:var(--p);z-index:4"><span class="msr">replay</span>Replay opening</button>
+<span class="msr f" aria-hidden="true" style="position:absolute;left:286px;top:84px;font-size:24px;color:var(--on);z-index:1">arrow_selector_tool</span>
+<sc-if value="{{shown}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="Holiday 2026.mp4" class="mcard" style="position:absolute;left:292px;top:92px;width:332px;z-index:2"><div style="display:flex;align-items:center;gap:12px;padding:8px 8px 10px;animation:fade 200ms 40ms both"><span style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f">movie</span></span><span><span style="display:block;font-weight:600;font-size:15px">Holiday 2026.mp4</span><span style="font-size:12px;color:var(--onv)">812 MB · 10 parts</span></span></div><div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;margin:0 2px 4px;border-radius:22px;background:var(--sch);animation:fade 200ms 70ms both">
+<span class="msr" style="color:var(--onv)">search</span><label class="sr" for="q_mfile">Search actions</label>
+<input id="q_mfile" placeholder="Search actions" value="{{mfile.q}}" onInput="{{mfile.setQ}}" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px">
+<button class="b" aria-label="Build a pattern for this filter" aria-expanded="{{mfile.rx}}" onClick="{{mfile.togRx}}" style="width:36px;height:36px;border:0;border-radius:18px;display:grid;place-items:center;background:{{mfile.rxBg}};color:{{mfile.rxFg}}"><span class="msr">regular_expression</span></button></div>
+<sc-if value="{{mfile.rx}}" hint-placeholder-val="{{false}}"><div role="group" aria-label="Pattern builder" style="position:relative;margin:4px 2px 6px;padding:10px;border-radius:14px;background:var(--schh);animation:up 220ms cubic-bezier(.05,.7,.1,1) both">
+<span aria-hidden="true" style="position:absolute;right:16px;top:-6px;width:12px;height:12px;background:var(--schh);transform:rotate(45deg)"></span>
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--onv);margin-bottom:8px"><span style="flex:1">Pattern builder</span><code style="color:var(--p);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">/{{mfile.q}}/i</code></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{mfile.tokens}}" as="tk" hint-placeholder-count="5"><button class="b" onClick="{{tk.add}}" style="height:30px;padding:0 9px;border:1px solid var(--ov);border-radius:8px;background:none;font-size:12px;font-weight:500"><code style="color:var(--p)">{{tk.c}}</code> {{tk.l}}</button></sc-for></div>
+<p style="margin:8px 0 0;font-size:12px;color:{{mfile.rxNoteFg}}">{{mfile.rxNote}}</p></div></sc-if>
+<p role="status" class="sr">{{mfile.count}}</p><sc-for list="{{mfile.rows}}" as="r" hint-placeholder-count="5">
+<sc-if value="{{r.isSep}}" hint-placeholder-val="{{false}}"><hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto"></sc-if>
+<sc-if value="{{r.isCmd}}" hint-placeholder-val="{{true}}"><button class="b mi" role="{{r.role}}" aria-disabled="{{r.dis}}" aria-checked="{{r.chk}}" aria-haspopup="{{r.pop}}" aria-expanded="{{r.subOn}}" onClick="{{r.act}}" style="{{r.st}}"><span class="msr" style="color:{{r.ic}}">{{r.i}}</span><span style="flex:1;color:{{r.fg}}">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--onv);transition:transform .25s cubic-bezier(.2,0,0,1);{{r.chev}}">keyboard_arrow_down</span></sc-if></button></sc-if>
+<sc-if value="{{r.isCtl}}" hint-placeholder-val="{{false}}"><div role="none" style="{{r.st}}"><span class="msr" style="color:var(--onv)">{{r.i}}</span><span style="flex:1">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd>
+<sc-if value="{{r.hasInfo}}" hint-placeholder-val="{{true}}"><button class="b ii" aria-label="{{r.infoLabel}}" aria-expanded="{{r.infoOn}}" onClick="{{r.togInfo}}"><span class="{{r.infoCls}}">info</span></button></sc-if>
+<sc-if value="{{r.isSw}}" hint-placeholder-val="{{true}}"><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.l}}" onClick="{{r.tog}}"><span class="tr"><span class="th"></span></span></button></sc-if>
+<sc-if value="{{r.isSeg}}" hint-placeholder-val="{{false}}"><div class="seg sm" role="radiogroup" aria-label="{{r.l}}" style="{{r.segSt}}"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" aria-pressed="{{o.on}}" onClick="{{o.pick}}"><sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:16px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if>{{o.label}}</button></sc-for></div></sc-if>
+<sc-if value="{{r.isRng}}" hint-placeholder-val="{{false}}"><span style="flex:0 0 calc(100% - 44px);display:flex;gap:10px;align-items:center;margin:0 4px 4px 32px"><input type="range" aria-label="{{r.l}}" min="{{r.min}}" max="{{r.max}}" step="{{r.step}}" value="{{r.val}}" onInput="{{r.setV}}" style="flex:1"><span style="min-width:46px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:var(--p)">{{r.show}}</span></span></sc-if>
+<sc-if value="{{r.isCol}}" hint-placeholder-val="{{false}}"><span role="radiogroup" aria-label="{{r.l}}" style="flex:0 0 calc(100% - 44px);display:flex;gap:8px;margin:0 4px 8px 32px"><sc-for list="{{r.cols}}" as="c" hint-placeholder-count="4"><button class="b swc" role="radio" aria-checked="{{c.on}}" aria-label="{{c.n}}" onClick="{{c.pick}}" style="background:{{c.hex}}"><sc-if value="{{c.on}}" hint-placeholder-val="{{false}}"><span class="msr" style="font-size:16px;animation:ck 250ms cubic-bezier(.34,1.56,.64,1) both">check</span></sc-if></button></sc-for></span></sc-if>
+<sc-if value="{{r.infoOn}}" hint-placeholder-val="{{false}}"><p role="note" style="flex:0 0 calc(100% - 44px);margin:2px 4px 8px 32px;padding:8px 12px;border-radius:12px;background:var(--sch);font-size:12px;line-height:17px;color:var(--onv);animation:up 200ms cubic-bezier(.05,.7,.1,1) both">{{r.info}}</p></sc-if>
+</div></sc-if>
+</sc-for>
+<sc-if value="{{mfile.none}}" hint-placeholder-val="{{false}}"><p role="status" style="margin:0;padding:12px;color:var(--onv)">Nothing here matches that filter. Esc clears it.</p></sc-if></div></sc-if><button class="b" onClick="{{replay}}" style="position:absolute;left:40px;bottom:40px;height:40px;padding:0 16px 0 12px;border:1px solid var(--ol);border-radius:20px;background:var(--bg);display:flex;align-items:center;gap:8px;font-weight:500;color:var(--p);z-index:4"><span class="msr">replay</span>Replay opening</button>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"$preview":{"width":960,"height":820}}'>
 class Component extends DCLogic {
-constructor(p){super(p);this.state={open:true,q:'',rx:false,off:true,pin:false,cust:false};}
-componentWillUnmount(){clearTimeout(this.tm);}
+constructor(p){super(p);this.state={shown:true,v:{},sub:{},mq:{}};}
+componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
 th(o={}){
 const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
 const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
@@ -93,27 +78,45 @@ const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',
 return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a};
 }
 seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+stg(){const p=this.props.stage??"";return (this.state.ov&&this.state.ovFrom===p)?this.state.ov:p;}
+go(v){this.setState({ov:v,ovFrom:this.props.stage??""});}
+rp(){clearTimeout(this.tm);this.setState({shown:false});this.tm=setTimeout(()=>this.setState({shown:true}),80);}
+mn(id,defs,b=90){const s=this.state,c=this.th().compact,rh=c?40:44,q=(s.mq||{})[id]||'',rx=!!(s.mrx||{})[id],v=s.v||{};
+let re=null,bad=false;if(q){try{re=new RegExp(q,'i');}catch(e){re=null;bad=true;}}
+const hit=l=>!q||(re?re.test(l):l.toLowerCase().includes(q.toLowerCase()));
+const flat=[];let total=0;
+defs.forEach(r=>{if(r.t==='sep'){if(!q)flat.push(r);return;}total++;
+if(r.t==='sub'){const kids=(r.kids||[]).filter(k=>hit(k.l));const open=!!(s.sub||{})[id+r.l];if(hit(r.l)||kids.length){flat.push(r);if(open||q)(q&&!hit(r.l)?kids:r.kids).forEach(k=>flat.push({...k,kid:1}));}total+=(r.kids||[]).length;return;}
+if(hit(r.l))flat.push(r);});
+let n=0;const out=flat.map((r,i)=>{const key=r.k,val=v[key],ik=id+r.l,io=s.inf===ik,ctl=['sw','seg','rng','col'].includes(r.t);if(r.t!=='sep')n++;
+const open=!!(s.sub||{})[id+r.l];
+const rad=r.t==='rad',ron=rad&&(val??r.def)===r.val;
+return {dis:String(!!r.off),isSep:r.t==='sep',isCmd:r.t==='cmd'||r.t==='sub'||rad,role:rad?'menuitemradio':'menuitem',chk:String(ron),isCtl:ctl,isSw:r.t==='sw',isSeg:r.t==='seg',isRng:r.t==='rng',isCol:r.t==='col',
+i:rad?'check':(r.i||''),l:r.l||'',sc:r.sc||'',hasSub:r.t==='sub',pop:r.t==='sub'?'menu':'false',subOn:open,chev:open?'transform:rotate(180deg)':'',
+st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 '+(r.kid?40:12)+'px;border:0;border-radius:12px;background:'+(open?'var(--secc)':'none')+';color:'+(open?'var(--onsecc)':'inherit')+';text-align:left;font-size:14px;flex-wrap:wrap;opacity:'+(r.off?'.38':'1')+';animation:row 240ms '+(b+i*26)+'ms cubic-bezier(.05,.7,.1,1) both',
+fg:r.danger?'var(--err)':'inherit',ic:rad?(ron?'var(--p)':'transparent'):r.danger?'var(--err)':'var(--onv)',
+act:rad?()=>this.setState({v:{...v,[key]:r.val}}):r.t==='sub'?()=>this.setState({sub:{...(s.sub||{}),[id+r.l]:!open}}):(r.go||(()=>{})),
+on:!!(val??r.def),tog:()=>this.setState({v:{...v,[key]:!val}}),
+opts:r.o?this.seg(r.o,val??r.def??r.o[0],x=>this.setState({v:{...v,[key]:x}})):[],
+segSt:r.inl?'flex:0 0 auto;margin:0 4px 0 0':'flex:0 0 calc(100% - 44px);margin:0 4px 6px 32px',cols:(r.cols||[]).map(([nm,hex])=>({n:nm,hex,on:(val??r.cols[0][0])===nm,pick:()=>this.setState({v:{...v,[key]:nm}})})),
+min:r.min??0,max:r.max??100,step:r.step??1,val:val??r.min??0,show:(val??r.min??0)+(r.u||''),setV:e=>this.setState({v:{...v,[key]:+e.target.value}}),
+hasInfo:!!r.info,infoOn:io,info:r.info||'',infoLabel:'About '+(r.l||''),infoCls:io?'msr f':'msr',togInfo:()=>this.setState({inf:io?null:ik})};});
+return {q,rx,rows:out,none:!!q&&!n,count:n+' of '+total+' items shown',
+rxBg:rx?'var(--secc)':'transparent',rxFg:rx?'var(--onsecc)':'var(--onv)',
+rxNote:bad?'That pattern is not complete yet, so plain text matching is used.':(q?n+' of '+total+' match':'Pick a piece to add it to the filter.'),rxNoteFg:bad?'var(--err)':'var(--onv)',
+setQ:e=>this.setState({mq:{...(s.mq||{}),[id]:e.target.value}}),togRx:()=>this.setState({mrx:{...(s.mrx||{}),[id]:!rx}}),
+tokens:[['^','starts with'],['.*','anything'],['\\d','a digit'],['(a|b)','either'],['$','ends here']].map(([cc,l])=>({c:cc,l,add:()=>this.setState({mq:{...(s.mq||{}),[id]:q+(cc==='(a|b)'?'(|)':cc)}})}))};}
+
 renderVals(){
-const t=this.th(),s=this.state,rh=t.compact?40:44;
-const st=(i)=>'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 12px;border:0;border-radius:12px;background:none;text-align:left;font-size:14px;animation:row 240ms '+(90+i*30)+'ms cubic-bezier(.05,.7,.1,1) both';
-const C=[['open_in_new','Open','Enter'],['file_export','Export copy…','Ctrl+E'],['content_copy','Copy path','Ctrl+Shift+C'],['share','Share…','']];
-const all=C.concat([['offline_pin','Keep offline',s.off?'On':'Off'],['push_pin','Pin to Quick access',s.pin?'On':'Off'],['cloud','Availability',s.off?'Offline':'Online'],['palette','Edit appearance…',''],['lock','Lock this element…',''],['delete','Delete','Del']]);
-let re=null;try{re=new RegExp(s.q,'i');}catch(e){re=null;}
-const hits=s.q?all.filter(([,l])=>re?re.test(l):l.toLowerCase().includes(s.q.toLowerCase())):[];
-const custTop=92+60+50+(s.rx?40:0)+4*(rh+2)+11+2*(rh+2)+88+11;
-return {...t,open:s.open,q:s.q,rx:s.rx,off:s.off,pin:s.pin,cust:s.cust,showCust:s.cust&&!s.q,custTop,
-rxBg:s.rx?'var(--secc)':'transparent',rxFg:s.rx?'var(--onsecc)':'var(--onv)',
-setQ:e=>this.setState({q:e.target.value}),toggleRx:()=>this.setState({rx:!s.rx}),
-tokens:[['^','starts with'],['.*','anything'],['\\d','a digit'],['$','ends here']].map(([c,l])=>({c,l,add:()=>this.setState({q:s.q+c})})),
-searching:!!s.q,browsing:!s.q,noHits:!!s.q&&!hits.length,
-hits:hits.map(([i,l,k],n)=>({i,l,k,st:st(n),fg:i==='delete'?'var(--err)':'var(--on)'})),
-cmds:C.map(([i,l,k],n)=>({i,l,k,st:st(n)})),
-rs:{a:st(4),b:st(5),c:st(6),d:st(7),e:st(8),f:st(0),g:st(1)},
-toggleOff:()=>this.setState({off:!s.off}),togglePin:()=>this.setState({pin:!s.pin}),
-avail:this.seg(['Online','Offline'],s.off?'Offline':'Online',v=>this.setState({off:v==='Offline'})),
-toggleCust:()=>this.setState({cust:!s.cust}),custBg:s.cust?'background:var(--secc);color:var(--onsecc)':'',chev:s.cust?'transform:translateX(3px)':'',
-replay:()=>{clearTimeout(this.tm);this.setState({open:false});this.tm=setTimeout(()=>this.setState({open:true}),80);},
-bg:[['movie','Holiday 2026.mp4',s.off?'Offline':'Online','812 MB'],['picture_as_pdf','Tax return.pdf','Offline','2.4 MB'],['folder','Recipes','Online','146 MB'],['folder_zip','Wedding album.zip','Online','1.6 GB'],['draft','Notes.md','Offline','12 KB'],['table_chart','Budget.xlsx','Online','88 KB'],['image','Passport scan.png','Offline','3.1 MB']].map(([i,n,a,sz],k)=>({i,n,a,s:sz,st:'display:grid;grid-template-columns:44px 1fr 120px 90px;align-items:center;height:'+(t.compact?40:52)+'px;border-radius:12px;'+(k===0?'background:var(--secc);color:var(--onsecc);outline:2px solid var(--p);outline-offset:-2px':'')}))};
+const t=this.th(),s=this.state,st=this.stg(),v=s.v||{};const off=v.off??true;
+// The rows, labels and shortcuts are the app's own file row menu (src/renderer/app.js, the file list provider), followed by
+// the element's Copy text, the Customize fold and Delete last. Only Open has a registered shortcut.
+const mfile=this.mn('file',[{t:'cmd',i:'open_in_new',l:'Open',sc:'Enter'},{t:'cmd',i:'file_export',l:'Export a copy…'},{t:'cmd',i:'content_copy',l:'Copy path'},{t:'cmd',i:'share',l:'Share via Docker Hub…'},{t:'sep'},
+{t:'sw',i:'offline_pin',l:'Keep offline',k:'off',def:true},{t:'sw',i:'keep',l:'Pin to Quick access',k:'pin'},{t:'sep'},
+{t:'cmd',i:'history',l:'All versions'},{t:'cmd',i:'info',l:'Details'},{t:'sep'},{t:'cmd',i:'content_copy',l:'Copy text'},{t:'sep'},
+{t:'sub',i:'tune',l:'Customize',kids:[{t:'cmd',i:'palette',l:'Edit appearance…',sc:'Ctrl+Alt+A'},{t:'cmd',i:'lock',l:'Lock this element…'}]},{t:'sep'},{t:'cmd',i:'delete',l:'Delete',danger:1}]);
+return {...t,stage:st,shown:s.shown!==false,replay:()=>this.rp(),mfile,
+bg:[['movie','Holiday 2026.mp4',off?'Offline':'Online','812 MB'],['picture_as_pdf','Tax return.pdf','Offline','2.4 MB'],['folder','Recipes','Online','146 MB'],['folder_zip','Wedding album.zip','Online','1.6 GB'],['draft','Notes.md','Offline','12 KB'],['table_chart','Budget.xlsx','Online','88 KB'],['image','Passport scan.png','Offline','3.1 MB']].map(([i,n,a,sz],k)=>({i,n,a,s:sz,st:'display:grid;grid-template-columns:44px 1fr 120px 90px;align-items:center;height:'+(t.compact?40:52)+'px;border-radius:12px;'+(k===0?'background:var(--secc);color:var(--onsecc);outline:2px solid var(--p);outline-offset:-2px':'')}))};
 }
 }
 </script>

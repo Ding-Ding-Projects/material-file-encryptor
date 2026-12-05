@@ -5,6 +5,7 @@ import {createDockStore, DETAILS_PANEL, VIEW_COMPONENT, FIRST_GROUP, FIRST_TABS,
 import {createDockDialogs} from './dock-dialogs.js';
 import {planStripOffers, closedPages, createOfferStore} from './tab-offers.js';
 import {dockIcon} from './dock-icons.js';
+import {elementContextActions} from '../../../shared/surface/menu-targets.js';
 import {symbol} from '../../material-symbols.js';
 
 /**
@@ -18,6 +19,18 @@ const SAVE_DELAY = 300;
 const UNDO_LIMIT = 10;
 const GROUP_COLOR = 'tertiary';
 const FIRST_GROUP_ID = 'group-keep-safe';
+/** Tab colours a person can give one tab; stored per tab on this computer and drawn on the tab. */
+export const TAB_COLOURS = Object.freeze([
+  {id: 'default', en: 'Default', yue: '預設', swatch: 'var(--board-secc,var(--md-sys-color-secondary-container))'},
+  {id: 'green', en: 'Green', yue: '綠色', swatch: '#4f7a52'},
+  {id: 'blue', en: 'Blue', yue: '藍色', swatch: '#3a5ba0'},
+  {id: 'amber', en: 'Amber', yue: '琥珀色', swatch: '#9a6a1d'},
+  {id: 'plum', en: 'Plum', yue: '梅子色', swatch: '#6b5778'}
+]);
+/** The edges a group's tab strip can sit on (dockview header positions). */
+export const DOCK_EDGES = Object.freeze([
+  {id: 'left', en: 'Left', yue: '左'}, {id: 'top', en: 'Top', yue: '上'}, {id: 'right', en: 'Right', yue: '右'}, {id: 'bottom', en: 'Bottom', yue: '下'}
+]);
 export const DOCK_COMMANDS = Object.freeze([
   ['close', 'Close tab', '關閉分頁', 'Alt+Shift+W', 'KeyW'],
   ['close-others', 'Close other tabs in this group', '關閉呢組嘅其他分頁', 'Alt+Shift+O', 'KeyO'],
@@ -136,6 +149,9 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
       // A selected tab leads with the filled check symbol instead of a text mark.
       if (selected) title.prepend(symbol('check', {filled: true, className: 'dock-tab-check', doc: item.ownerDocument}));
       item.dataset.tabId = entry.id; item.title = label;
+      const colour = entry.id === DETAILS_PANEL ? 'default' : tabColour(entry.id);
+      if (colour === 'default') delete item.dataset.tabColour; else item.dataset.tabColour = colour;
+      item.closest('.dv-tab')?.toggleAttribute('data-tab-colour', colour !== 'default');
       item.toggleAttribute('data-pinned', pinned); item.toggleAttribute('data-locked', locked); item.toggleAttribute('data-selected', selected); item.toggleAttribute('data-passing', passing);
       if (group) bar.dataset.color = group.color || GROUP_COLOR; else delete bar.dataset.color;
       bar.hidden = !group;
@@ -594,6 +610,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
 
   /* ---------- menus ---------- */
   const label = id => { const row = DOCK_COMMANDS.find(item => item[0] === id); return {label: text(row[1], row[2]), ...(row[3] ? {shortcut: row[3]} : {})}; };
+  /** The menu a tab opens, in the order its design board lists the rows. Layout moves wait behind Arrange. */
   function menuItems(id) {
     const panel = api.getPanel(id), state = model.getState(), tab = state.tabs.find(row => row.id === id), details = id === DETAILS_PANEL;
     if (!panel) return [];
@@ -602,37 +619,72 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     const narrow = compact ? {disabled: true, description: text('One group in a narrow window', '窄視窗只有一組')} : null;
     const item = (command, extra = {}) => ({id: 'dock-' + command, ...label(command), run: () => run(command, panel), ...extra});
     const lockedWhy = why(locked, 'This tab is locked', '呢個分頁鎖定咗');
+    const current = () => model.getState().tabs.find(row => row.id === id);
+    const intoGroup = {id: 'group', label: text('Move into group', '移入群組'), icon: 'workspaces'};
+    const arrange = {id: 'arrange', label: text('Arrange', '排列'), icon: 'layouts'};
+    const groupTo = groupId => () => { stripAdd(id); model.groupTab(id, groupId); shell.render(); };
     return [
-      item('close', tab?.pinned ? why(true, 'This tab is pinned', '呢個分頁固定咗') : lockedWhy),
-      item('close-others', why(single, 'No other tab here', '呢度冇其他分頁')),
-      {id: 'dock-close-right', label: text('Close unpinned tabs to the right', '關閉右方未固定分頁'), ...why(panel.group.panels.at(-1) === panel, 'No tab to the right', '右邊冇分頁'), run: () => closeMany(panel.group.panels.slice(panel.group.panels.indexOf(panel) + 1).map(row => row.id))},
-      {id: 'dock-reopen', label: text('Restore closed tab', '還原已關閉分頁'), shortcut: 'Control+Shift+t', disabled: !state.closedTabs.length, run: () => shell.restoreTab()},
-      ...(missingPages().length ? [{id: 'dock-open-every', label: text('Open every tab', '開啟所有分頁'), description: text(`${missingPages().length} closed`, `${missingPages().length} 個已關閉`), run: () => openEveryTab()}] : []),
       ...(details ? [] : [
-        {...item('pin'), label: tab?.pinned ? text('Unpin tab', '取消固定分頁') : text('Pin tab', '固定分頁')},
-        {...item('lock'), label: locked ? text('Unlock tab', '解鎖分頁') : text('Lock tab', '鎖定分頁')},
-        {id: 'dock-select', label: text('Select or deselect tab', '選取或取消選取分頁'), run: () => { if (shell.selected.has(id)) shell.selected.delete(id); else shell.selected.add(id); refresh(); }},
-        {id: 'dock-left', label: text('Move tab left', '將分頁向左移'), ...why(panel.group.panels[0] === panel, 'Already first', '已經係第一個'), run: () => shift(panel, -1)},
-        {id: 'dock-right', label: text('Move tab right', '將分頁向右移'), ...why(panel.group.panels.at(-1) === panel, 'Already last', '已經係最後一個'), run: () => shift(panel, 1)},
-        ...state.groups.filter(group => group.id !== tab?.group).map(group => ({id: 'dock-into-' + group.id, label: text(`Move to ${group.label}`, `移至 ${group.label}`), run: () => { stripAdd(id); model.groupTab(id, group.id); shell.render(); }})),
-        {id: 'dock-groups', label: text('Create or rename groups', '建立或重新命名群組'), run: () => shell.manager.open()},
-        {id: 'dock-ungroup', label: text('Remove from group', '移出群組'), disabled: !tab?.group, run: () => { model.groupTab(id, ''); shell.render(); }}
+        {...item('pin'), section: 0, icon: 'pin', label: text('Pin tab', '固定分頁'), info: text('Pinned tabs move to the front and are left out when several tabs are closed together.', '固定咗嘅分頁會排喺最前，一次過關閉幾個分頁嗰陣唔會被關。'), control: {type: 'switch', get: () => current()?.pinned === true, set: value => { if ((current()?.pinned === true) !== Boolean(value)) run('pin', panel); }}},
+        {...item('lock'), section: 0, icon: 'tab_lock', label: text('Lock tab', '鎖定分頁'), control: {type: 'switch', get: () => isLocked(id), set: value => { if (isLocked(id) !== Boolean(value)) run('lock', panel); }}},
+        {id: 'dock-group-none', section: 0, fold: intoGroup, label: text('No group', '冇群組'), checked: !tab?.group, run: groupTo('')},
+        ...state.groups.map(group => ({id: 'dock-into-' + group.id, section: 0, fold: intoGroup, label: text(group.label, group.label), checked: tab?.group === group.id, run: groupTo(group.id)})),
+        {id: 'dock-groups', section: 0, fold: intoGroup, icon: 'add', label: text('New group…', '新群組…'), run: () => shell.manager.open()},
+        {id: 'dock-colour', section: 0, icon: 'colour_fill', label: text('Tab colour', '分頁顏色'), control: {type: 'swatches', options: TAB_COLOURS.map(row => ({value: row.id, label: text(row.en, row.yue), color: row.swatch})), get: () => tabColour(id), set: value => setTabColour(id, value)}}
       ]),
-      item('next-group', narrow ?? (locked ? lockedWhy : why(alone, 'There is only one group', '得一組咋'))),
-      item('previous-group', narrow ?? (locked ? lockedWhy : why(alone, 'There is only one group', '得一組咋'))),
-      item('split-right', narrow ?? (locked ? lockedWhy : why(single, 'Needs two tabs', '要有兩個分頁'))),
-      item('split-down', narrow ?? (locked ? lockedWhy : why(single, 'Needs two tabs', '要有兩個分頁'))),
-      item('pick', narrow ?? lockedWhy),
-      {...item('float', narrow ?? {}), label: isFloating(panel.group) ? text('Dock this group', '停靠呢組') : text('Float this group', '浮動呢組')},
-      {...item('maximise', narrow ?? why(isFloating(panel.group), 'A floating group cannot be maximised', '浮動嘅組唔可以放大')), label: panel.group.api.isMaximized() ? text('Restore size', '還原大小') : text('Maximise group', '放大呢組')}
+      {id: 'dock-edge', section: 0, icon: 'dock_bottom', label: text('Tab dock edge', '分頁停靠邊'), info: text('Moves the tab strip of this group to another edge. The choice is saved with the layout.', '將呢組嘅分頁列移去另一邊，選擇會跟版面一齊儲存。'), ...(narrow ?? {}), control: {type: 'choice', wide: true, options: DOCK_EDGES.map(row => ({value: row.id, label: text(row.en, row.yue)})), get: () => headerEdge(panel.group), set: value => setHeaderEdge(panel.group, value)}},
+      {...item('close', tab?.pinned ? why(true, 'This tab is pinned', '呢個分頁固定咗') : lockedWhy), section: 1, icon: 'close', label: text('Close', '關閉')},
+      {...item('close-others', why(single, 'No other tab here', '呢度冇其他分頁')), section: 1, icon: 'tab_close', label: text('Close others', '關閉其他')},
+      {id: 'dock-close-right', section: 1, icon: 'tab_close_right', label: text('Close to the right', '關閉右邊'), ...why(panel.group.panels.at(-1) === panel, 'No tab to the right', '右邊冇分頁'), run: () => closeMany(panel.group.panels.slice(panel.group.panels.indexOf(panel) + 1).map(row => row.id))},
+      {id: 'dock-reopen', section: 1, icon: 'restore', label: text('Restore closed tab', '還原已關閉分頁'), shortcut: 'Control+Shift+t', disabled: !state.closedTabs.length, run: () => shell.restoreTab()},
+      ...(missingPages().length ? [{id: 'dock-open-every', section: 1, icon: 'newtab', label: text('Open every tab', '開啟所有分頁'), description: text(`${missingPages().length} closed`, `${missingPages().length} 個已關閉`), run: () => openEveryTab()}] : []),
+      ...(details ? [] : [
+        {id: 'dock-select', fold: arrange, label: text('Select or deselect tab', '選取或取消選取分頁'), run: () => { if (shell.selected.has(id)) shell.selected.delete(id); else shell.selected.add(id); refresh(); }},
+        {id: 'dock-left', fold: arrange, label: text('Move tab left', '將分頁向左移'), ...why(panel.group.panels[0] === panel, 'Already first', '已經係第一個'), run: () => shift(panel, -1)},
+        {id: 'dock-right', fold: arrange, label: text('Move tab right', '將分頁向右移'), ...why(panel.group.panels.at(-1) === panel, 'Already last', '已經係最後一個'), run: () => shift(panel, 1)}
+      ]),
+      item('next-group', {fold: arrange, ...(narrow ?? (locked ? lockedWhy : why(alone, 'There is only one group', '得一組咋')))}),
+      item('previous-group', {fold: arrange, ...(narrow ?? (locked ? lockedWhy : why(alone, 'There is only one group', '得一組咋')))}),
+      item('split-right', {fold: arrange, ...(narrow ?? (locked ? lockedWhy : why(single, 'Needs two tabs', '要有兩個分頁')))}),
+      item('split-down', {fold: arrange, ...(narrow ?? (locked ? lockedWhy : why(single, 'Needs two tabs', '要有兩個分頁')))}),
+      item('pick', {fold: arrange, ...(narrow ?? lockedWhy)}),
+      {...item('float', {fold: arrange, ...(narrow ?? {})}), label: isFloating(panel.group) ? text('Dock this group', '停靠呢組') : text('Float this group', '浮動呢組')},
+      {...item('maximise', {fold: arrange, ...(narrow ?? why(isFloating(panel.group), 'A floating group cannot be maximised', '浮動嘅組唔可以放大'))}), label: panel.group.api.isMaximized() ? text('Restore size', '還原大小') : text('Maximise group', '放大呢組')}
     ];
+  }
+  /* ---------- tab colour and the tab strip edge ---------- */
+  const COLOUR_KEY = 'mfe.tab-colours.v1';
+  const readColours = () => { try { const value = JSON.parse(storage?.getItem?.(COLOUR_KEY) || 'null'); return value && value.version === 1 && value.tabs && typeof value.tabs === 'object' ? value.tabs : {}; } catch { return {}; } };
+  let colours = readColours();
+  function tabColour(id) { const value = colours[id]; return TAB_COLOURS.some(row => row.id === value) ? value : 'default'; }
+  function setTabColour(id, value) {
+    if (!TAB_COLOURS.some(row => row.id === value)) throw new Error('Unknown tab colour.');
+    const next = {...colours}; if (value === 'default') delete next[id]; else next[id] = value;
+    colours = next;
+    try { storage?.setItem?.(COLOUR_KEY, JSON.stringify({version: 1, tabs: colours})); } catch (error) { log.warn?.('The tab colour was not saved.', error); }
+    for (const entry of tabs) entry.render();
+    say(t(`${nameIn(id, 'en')}: ${TAB_COLOURS.find(row => row.id === value).en}`, `${nameIn(id, 'yue')}：${TAB_COLOURS.find(row => row.id === value).yue}`));
+  }
+  function headerEdge(group) { try { const value = group?.api?.getHeaderPosition?.(); return DOCK_EDGES.some(row => row.id === value) ? value : 'top'; } catch { return 'top'; } }
+  function setHeaderEdge(group, value) {
+    if (!DOCK_EDGES.some(row => row.id === value)) throw new Error('Unknown tab strip edge.');
+    if (!group?.api?.setHeaderPosition) throw new Error('This group cannot move its tab strip.');
+    quietly(() => group.api.setHeaderPosition(value));
+    scheduleSave(); refresh();
   }
   function shift(panel, step) {
     const at = panel.group.panels.indexOf(panel);
     quietly(() => panel.api.moveTo({group: panel.group, index: at + step, skipSetActive: true}));
     afterLayout(); sync();
   }
-  function openTabMenu(id, anchor, event) { openMenu({anchor, event, target: {id}, language: getLanguage(), items: menuItems(id)}); }
+  function tabMenuHeader(id) {
+    const state = model.getState(), tab = state.tabs.find(row => row.id === id);
+    const status = isLocked(id) ? t('locked', '已鎖定') : tab?.pinned ? t('pinned', '已固定') : t('unlocked', '未鎖定');
+    return {icon: id === DETAILS_PANEL ? 'info' : 'newtab', title: nameOf(id), subtitle: `${t('Tab', '分頁')} · ${status}`};
+  }
+  // The tab's own rows, then the Customize fold every element menu has (Edit appearance… and Lock this element…).
+  const customizeItems = anchor => { try { return elementContextActions(anchor, {doc}).filter(item => item.group === 'customize'); } catch { return []; } };
+  function openTabMenu(id, anchor, event) { openMenu({anchor, event, target: {id}, language: getLanguage(), width: 380, searchLabel: text('Search tab actions', '搜尋分頁操作'), header: tabMenuHeader(id), items: [...menuItems(id), ...customizeItems(anchor)]}); }
   function openGroupMenu(group, anchor, event) {
     const items = group.activePanel ? menuItems(group.activePanel.id) : [];
     openMenu({anchor, event, target: anchor, language: getLanguage(), items: [...items, {id: 'dock-search-tabs', ...label('search-tabs'), run: () => run('search-tabs')}, {id: 'dock-layouts', ...label('layouts'), run: () => run('layouts')}, {id: 'dock-details', ...label('details'), run: () => run('details')},

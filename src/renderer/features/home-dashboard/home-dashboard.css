@@ -128,3 +128,8 @@
 :root[data-max560] #view-home .home-table td.when{width:90px}
 :root[data-max560] #view-home .home-empty{padding:24px 16px}
 @media (forced-colors:active){#view-home :is(.home-panel,.home-empty,.home-attention li),.home-backup{border:1px solid CanvasText}.home-backup-art{display:none}#view-home #home-backup-all,.home-backup-button{border:1px solid ButtonText}}
+/* Quick access: files pinned from a file menu. */
+.home-quick-access{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.home-quick-access-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 4px 0 8px;border-radius:12px}
+.home-quick-access-text{flex:1;min-width:0;display:grid}
+.home-quick-access-text strong{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -22,8 +22,11 @@ const out = path.resolve(option('--out', `${design}/parity/report`));
 const only = option('--only', '')?.split(',').filter(Boolean);
 const tolerance = Number(option('--tolerance', '24'));
 
-const frames = (await fs.readdir(boards)).filter(name => name.endsWith('.png'))
+let frames = (await fs.readdir(boards)).filter(name => name.endsWith('.png'))
   .filter(name => !only?.length || only.includes(name.split('--')[0]));
+// A menu board is compared on its menu crop; the whole frame is left out when that crop exists.
+const allFrames = new Set(frames);
+frames = frames.filter(name => !(/^[^-]+--(dark|light)\.png$/.test(name) && allFrames.has(name.replace(/--(dark|light)\.png$/, '--menu--$1.png'))));
 await fs.mkdir(out, {recursive: true});
 
 const browser = await chromium.launch();

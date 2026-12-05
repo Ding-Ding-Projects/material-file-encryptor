@@ -4,9 +4,29 @@ import './search.js';
 import {placeMenu,menuCorner} from './menu-placement.js';
 import {icon as menuIcon} from '../../renderer/icons.js';
 import {renderQuickControl,QUICK_CONTROL_STYLE} from './menu-controls.js';
+import {BOARD_MENU_STYLE,boardSystemSheet} from './menu-board-style.js';
 import {menuShortcut} from './menu-shortcuts.js';
 // The shortcut a row shows comes from the one shortcut registry, so the label cannot drift from the binding.
 export function rowShortcut(item,scope){return typeof menuShortcut==='function'?menuShortcut(item,{scope}):(item?.shortcut?{label:String(item.shortcut),aria:String(item.shortcut),source:'declared'}:null);}
+const CUSTOMIZE_FOLD=Object.freeze({id:'customize',label:{en:'Customize',yue:'自訂'},icon:'tune'});
+/** The fold an item sits behind: the shared Customize fold for group "customize", or the item's own `fold`. */
+export function foldOf(item){if(item?.group==='customize')return CUSTOMIZE_FOLD;const fold=item?.fold;return fold&&typeof fold.id==='string'&&fold.id?fold:null;}
+/**
+ * The rows a menu shows. Items that share a fold wait behind one expandable row (placed where the first of them would
+ * be, except Customize, which comes after the other rows) until it is opened; destructive items always come last. While searching, every match is shown
+ * flat so a folded action is still reachable by typing.
+ *   list   matched rows [{id, text}] in item order; items the provider items; open the ids of the open folds.
+ */
+export function layoutMenuRows(list,items,open=new Set(),searching=false){
+ if(searching)return list;
+ const at=row=>items[Number(row.id)];
+ const plain=list.filter(row=>!at(row)?.danger),danger=list.filter(row=>at(row)?.danger);
+ const rows=[],seen=new Set(),last=[];
+ const foldRows=(fold,into,first)=>{into.push({fold,open:open.has(fold.id),section:at(first)?.section??'fold:'+fold.id});if(open.has(fold.id))for(const member of plain)if(foldOf(at(member))?.id===fold.id)into.push({...member,child:true});};
+ // Customize always comes after the other rows; any other fold stays where its first member is.
+ for(const row of plain){const fold=foldOf(at(row));if(!fold){rows.push(row);continue;}if(seen.has(fold.id))continue;seen.add(fold.id);foldRows(fold,fold.id==='customize'?last:rows,row);}
+ return [...rows,...last,...danger.map(row=>({...row,section:'danger'}))];
+}
 // Per-event action ownership is private metadata, not a mutable provider item field.
 const actionTargets=new WeakMap();
 export function bindContextActionTarget(item,target){const bound={...item};actionTargets.set(bound,target);return bound;}
@@ -42,16 +62,18 @@ export class ContextMenu extends SurfaceElement {
   connectedCallback(){this.hidden=true;this.render();}
   disconnectedCallback(){this.close('teardown',{restoreFocus:false});}
   render(){
-    this.style(MENU_STYLE+QUICK_CONTROL_STYLE);
+    this.style(MENU_STYLE+QUICK_CONTROL_STYLE+BOARD_MENU_STYLE);
+    // The generated board classes (board-seg, board-sw) are shared with the document through one constructed sheet.
+    const boardSheet=boardSystemSheet(this.ownerDocument);if(boardSheet)this.shadowRoot.adoptedStyleSheets=[boardSheet,...this.shadowRoot.adoptedStyleSheets];
     this.point=element('span',{class:'point','aria-hidden':'true'});this.menu=element('md-menu',{positioning:'fixed',quick:true,'aria-label':this.t('Context actions','操作選單')});
-    this.menu.noNavigationWrap=false;this.menu.typeaheadActive=false;this.menu.stayOpenOnOutsideClick=true;this.menu.stayOpenOnFocusout=true;
-    this.search=element('mfe-search',{label:this.t('Filter actions','篩選操作')});this.search.language=this.language;this.search.setAttribute('data-menu-search','');
+    this.menu.noNavigationWrap=false;this.menu.defaultFocus='none';this.menu.typeaheadActive=false;this.menu.stayOpenOnOutsideClick=true;this.menu.stayOpenOnFocusout=true;
+    this.search=element('mfe-search',{label:localized(this.searchLabel||{en:'Search actions',yue:'搜尋操作'},this.language)});this.search.language=this.language;this.search.setAttribute('data-menu-search','');this.search.setAttribute('data-pill','');
     this.itemsHost=this.menu;this.count=element('div',{class:'count',role:'status','aria-live':'polite'});this.menu.append(this.search);this.shadowRoot.append(this.count);this.shadowRoot.append(this.point,this.menu);
     this.search.addEventListener('search-change',()=>this.renderItems());this.search.addEventListener('keydown',event=>event.stopPropagation());
     const ownedMenu=this.menu;this.menu.addEventListener('closed',()=>{if(this.hidden||this.menu!==ownedMenu||this.menu.open)return;this.close('dismiss');});
   }
-  open({items=[],anchor,event,target,language='en',align='start',header,label,scope,onClose,onError}={}) {
-    this.close('replace',{restoreFocus:false});this.language=language;this.scope=scope;this.render();this.items=items.slice();this.header=header||null;this.target=target||anchor||event?.composedPath?.().find(node=>node instanceof Element);this.anchor=anchor||this.target;this.returnFocus=this.ownerDocument.activeElement;this.onClose=onClose;this.onError=onError;this.hidden=false;this.setAttribute('popover','manual');this.showPopover?.();const epoch=++this.epoch;
+  open({items=[],anchor,event,target,language='en',align='start',header,label,searchLabel,width,scope,onClose,onError}={}) {
+    this.close('replace',{restoreFocus:false});this.language=language;this.scope=scope;this.searchLabel=searchLabel||null;this.render();if(this.menu.style?.setProperty)this.menu.style.setProperty('--menu-width',Number(width)>0?Number(width)+'px':'auto');this.items=items.slice();this.header=header||null;this.target=target||anchor||event?.composedPath?.().find(node=>node instanceof Element);this.anchor=anchor||this.target;this.returnFocus=this.ownerDocument.activeElement;this.onClose=onClose;this.onError=onError;this.hidden=false;this.setAttribute('popover','manual');this.showPopover?.();const epoch=++this.epoch;
     if(label)this.menu.setAttribute('aria-label',localized(label,language));
     const rect=this.anchor?.getBoundingClientRect?.();const pointer=event&&event.type==='contextmenu'&&(event.clientX||event.clientY);
     const anchorRect=pointer?{left:event.clientX,right:event.clientX,top:event.clientY,bottom:event.clientY}:rect?{left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom}:{left:12,right:12,top:12,bottom:12};
@@ -105,18 +127,21 @@ export class ContextMenu extends SurfaceElement {
     if(this.count)this.count.textContent=this.search?.query?this.t(`${matched.length} matching actions`,`${matched.length} 個相符操作`):this.t(`${items.length} actions`,`${items.length} 個操作`);
     // Actions on the thing clicked come first. Layout and appearance tools (group "customize") wait behind one Customize
     // row until it is opened; typing to filter still reaches them directly.
-    if(this.customizeEpoch!==epoch){this.customizeEpoch=epoch;this.customizeOpen=false;}
-    const folded=!this.search?.query&&list.some(row=>items[Number(row.id)]?.group==='customize');
-    const rows=folded?[...list.filter(row=>items[Number(row.id)]?.group!=='customize'),{customize:true},...(this.customizeOpen?list.filter(row=>items[Number(row.id)]?.group==='customize'):[])]:list;
-    for(const child of [...this.itemsHost.children])if(child!==this.search)child.remove();if(this.header)this.itemsHost.append(this.buildHeader(this.header));let lastSection,order=1;
+    // customizeOpen mirrors the Customize fold so the folded state reads the same as before the generic folds.
+    if(this.customizeEpoch!==epoch){this.customizeEpoch=epoch;this.openFolds=new Set();this.customizeOpen=false;}
+    const openFolds=this.openFolds||(this.openFolds=new Set());if(this.customizeOpen)openFolds.add('customize');else openFolds.delete('customize');
+    const rows=layoutMenuRows(list,items,openFolds,Boolean(this.search?.query));
+    for(const child of [...this.itemsHost.children])if(child!==this.search)child.remove();if(this.header){const header=this.buildHeader(this.header);if(typeof this.itemsHost.prepend==='function')this.itemsHost.prepend(header);else this.itemsHost.append(header);}let lastSection,order=1;
     const stagger=node=>{node.classList?.add('row-in');node.style?.setProperty?.('--i',String(Math.min(order++,10)));return node;};
     for(const row of rows){
-      if(!row.customize){const section=items[Number(row.id)]?.section;if(lastSection!==undefined&&section!==undefined&&section!==lastSection)this.itemsHost.append(element('div',{class:'divider',role:'separator'}));if(section!==undefined)lastSection=section;}
-      if(row.customize){const label=localized(this.customizeOpen?{en:'Customize',yue:'自訂'}:{en:'Customize',yue:'自訂'},this.language);const toggle=element('md-menu-item',{keepOpen:true,class:'customize-toggle','aria-label':label,'aria-expanded':String(Boolean(this.customizeOpen))});if(typeof menuIcon==='function'){const glyph=menuIcon('tune');glyph.setAttribute('class','item-icon');glyph.setAttribute('slot','start');toggle.append(glyph);}toggle.append(element('span',{slot:'headline',text:label}));if(typeof menuIcon==='function'){const caret=menuIcon('expand');caret.setAttribute('class','item-icon');caret.setAttribute('slot','end');toggle.append(caret);}toggle.addEventListener('click',event=>{event.stopPropagation();if(this.hidden||epoch!==this.epoch)return;this.customizeOpen=!this.customizeOpen;void this.renderItems();},{capture:true});this.itemsHost.append(stagger(toggle));continue;}
+      if(!row.child){const section=row.section??items[Number(row.id)]?.section;if(lastSection!==undefined&&section!==undefined&&section!==lastSection)this.itemsHost.append(element('div',{class:'divider',role:'separator'}));if(section!==undefined)lastSection=section;}
+      if(row.fold){const fold=row.fold,label=localized(fold.label,this.language);const toggle=element('md-menu-item',{keepOpen:true,class:'fold-toggle'+(fold.id==='customize'?' customize-toggle':'')+(row.open?' open':''),'aria-label':label,'aria-haspopup':'menu','aria-expanded':String(Boolean(row.open)),'data-fold':fold.id});if(typeof menuIcon==='function'){const glyph=menuIcon(fold.icon||'tune');glyph.setAttribute('class','item-icon');glyph.setAttribute('slot','start');toggle.append(glyph);}toggle.append(element('span',{slot:'headline',text:label}));if(typeof menuIcon==='function'){const caret=menuIcon('expand');caret.setAttribute('class','item-icon caret');caret.setAttribute('slot','end');toggle.append(caret);}toggle.addEventListener('click',event=>{event.stopPropagation();if(this.hidden||epoch!==this.epoch)return;const open=this.openFolds||(this.openFolds=new Set());if(open.has(fold.id))open.delete(fold.id);else open.add(fold.id);if(fold.id==='customize')this.customizeOpen=open.has('customize');void this.renderItems();},{capture:true});this.itemsHost.append(stagger(toggle));continue;}
       const item=items[Number(row.id)],capturedTarget=actionTargets.has(item)?actionTargets.get(item):this.target;
       // A value or state shows its live control beside the label (switch, choice or slider) and the menu stays open.
-      if(item.control){const quick=renderQuickControl(item,{label:row.text,shortcut:rowShortcut(item,this.scope),language:this.language,icon:menuIcon,onError:error=>this.onError?this.onError(error):this.emit('context-action-error',{error}),admitted:()=>!(capturedTarget instanceof Element)||(capturedTarget.isConnected&&requestControlAdmission(capturedTarget)),alive:()=>!this.hidden&&epoch===this.epoch});if(quick){this.itemsHost.append(stagger(quick));continue;}}
-      const button=element('md-menu-item',{disabled:!!item.disabled,keepOpen:true,'aria-label':row.text});if(item.danger)button.classList.add('danger');if(item.icon){const glyph=menuIcon(item.icon);glyph.setAttribute('class','item-icon');glyph.setAttribute('slot','start');button.append(glyph);}button.append(element('span',{slot:'headline',text:row.text}));if(item.description){const detail=localized(item.description,this.language);button.setAttribute('aria-description',detail);button.append(element('span',{slot:'supporting-text',text:detail}));}const shortcut=rowShortcut(item,this.scope);if(shortcut){button.setAttribute('aria-keyshortcuts',shortcut.aria);button.append(element('span',{slot:'end',class:'shortcut','aria-hidden':'true',text:shortcut.label}));}if(kept.has(row.id)){button.classList.add('filtered-keep');button.setAttribute('aria-description',this.t('Does not match the filter. Shown because its shortcut still works.','唔符合篩選，但快捷鍵仍然有效，所以照樣顯示。'));}
+      if(item.control){const quick=renderQuickControl(item,{child:Boolean(row.child),label:row.text,shortcut:rowShortcut(item,this.scope),language:this.language,icon:menuIcon,onError:error=>this.onError?this.onError(error):this.emit('context-action-error',{error}),admitted:()=>!(capturedTarget instanceof Element)||(capturedTarget.isConnected&&requestControlAdmission(capturedTarget)),alive:()=>!this.hidden&&epoch===this.epoch});if(quick){this.itemsHost.append(stagger(quick));continue;}}
+      const checkable=typeof item.checked==='boolean';const button=element('md-menu-item',{disabled:!!item.disabled,keepOpen:true,'aria-label':checkable&&item.checked?row.text+', '+this.t('chosen','已揀'):row.text,...(checkable?{'aria-checked':String(item.checked)}:{})});if(item.danger)button.classList.add('danger');if(row.child)button.classList?.add('child');
+      // A choice inside a fold shows a check on the chosen row and keeps the space on the others.
+      const glyphName=checkable?(item.checked?'check':null):item.icon;if(glyphName||checkable){const glyph=glyphName?menuIcon(glyphName):element('span',{});glyph.setAttribute('class','item-icon'+(checkable?' check':''));glyph.setAttribute('slot','start');button.append(glyph);}button.append(element('span',{slot:'headline',text:row.text}));if(item.description){const detail=localized(item.description,this.language);button.setAttribute('aria-description',detail);button.append(element('span',{slot:'supporting-text',text:detail}));}const shortcut=rowShortcut(item,this.scope);if(shortcut){button.setAttribute('aria-keyshortcuts',shortcut.aria);button.append(element('span',{slot:'end',class:'shortcut','aria-hidden':'true',text:shortcut.label}));}if(kept.has(row.id)){button.classList.add('filtered-keep');button.setAttribute('aria-description',this.t('Does not match the filter. Shown because its shortcut still works.','唔符合篩選，但快捷鍵仍然有效，所以照樣顯示。'));}
       button.addEventListener('click',()=>{if(item.disabled||button.disabled||this.hidden||epoch!==this.epoch||!button.isConnected)return;if(capturedTarget instanceof Element&&(!capturedTarget.isConnected||!requestControlAdmission(capturedTarget))){this.close('admission');return;}const onError=this.onError;this.close('selection',{restoreFocus:true});Promise.resolve().then(()=>item.run?.(capturedTarget)).catch(error=>onError?onError(error):this.emit('context-action-error',{error}));},{capture:true});this.itemsHost.append(stagger(button));}
     if(!matched.length)this.itemsHost.append(element('div',{class:'empty',role:'status',text:this.t('No matching actions','沒有相符操作')}));
   }

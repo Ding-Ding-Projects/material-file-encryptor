@@ -11,6 +11,8 @@ const MAX_TEXT = 262144;
 const MAX_DEPTH = 12;
 const validId = id => typeof id === 'string' && id.length > 0 && id.length <= 128;
 const finite = value => typeof value === 'number' && Number.isFinite(value);
+// A group's tab strip edge, chosen from its tab menu (Tab dock edge).
+const HEADER_EDGES = ['top', 'bottom', 'left', 'right'];
 const fail = reason => { throw new TypeError(`Unreadable layout: ${reason}`); };
 
 function readGroup(data, seen, panels) {
@@ -23,7 +25,7 @@ function readGroup(data, seen, panels) {
     return {id, title: typeof title === 'string' ? title.slice(0, 256) : id};
   });
   return {
-    group: {id: data.id, views: views.map(view => view.id), ...(views.some(view => view.id === data.activeView) ? {activeView: data.activeView} : {})},
+    group: {id: data.id, views: views.map(view => view.id), ...(views.some(view => view.id === data.activeView) ? {activeView: data.activeView} : {}), ...(HEADER_EDGES.includes(data.headerPosition) && data.headerPosition !== 'top' ? {headerPosition: data.headerPosition} : {})},
     views
   };
 }

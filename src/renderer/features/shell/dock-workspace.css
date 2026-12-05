@@ -187,3 +187,10 @@ mfe-main-workspace[data-dock-pick] .dock-zone{cursor:pointer}
 /* A locked drive shows its drive details in the panel; the file details step aside until it is unlocked. */
 .dock-details[data-locked=true]>#inspector{display:none}
 .dock-details>.drive-list-details{box-sizing:border-box;height:100%;overflow:auto;margin:0;padding:14px 20px;border:0;border-radius:28px;background:var(--m3-surface-container)}
+/* Tab colour chosen from the tab menu (Tab colour). The colour fills the tab; the active tab shows it at full strength. */
+.dv-tab:has(.dock-tab[data-tab-colour=green]){--dock-tab-colour-host:#4f7a52}
+.dv-tab:has(.dock-tab[data-tab-colour=blue]){--dock-tab-colour-host:#3a5ba0}
+.dv-tab:has(.dock-tab[data-tab-colour=amber]){--dock-tab-colour-host:#9a6a1d}
+.dv-tab:has(.dock-tab[data-tab-colour=plum]){--dock-tab-colour-host:#6b5778}
+.dv-tab:has(.dock-tab[data-tab-colour]){background:color-mix(in srgb,var(--dock-tab-colour-host) 30%,transparent)!important}
+.dv-tab.dv-active-tab:has(.dock-tab[data-tab-colour]){background:var(--dock-tab-colour-host)!important;color:#fff!important}

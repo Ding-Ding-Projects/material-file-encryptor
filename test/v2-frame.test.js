@@ -57,8 +57,9 @@ test('help mode is remembered and shown on the document root', () => {
 
 test('context menus put actions on the target first and fold layout and appearance tools behind Customize', async () => {
   const menu = await read('src/shared/surface/context-menu.js');
-  assert.ok(menu.includes("const folded=!this.search?.query&&list.some(row=>items[Number(row.id)]?.group==='customize')"), 'folded only while the filter is empty');
-  assert.ok(menu.includes("'aria-expanded':String(Boolean(this.customizeOpen))"));
+  assert.ok(menu.includes("const rows=layoutMenuRows(list,items,openFolds,Boolean(this.search?.query));"), 'folded only while the filter is empty');
+  assert.ok(menu.includes("if(item?.group==='customize')return CUSTOMIZE_FOLD;"), 'group customize folds behind Customize');
+  assert.ok(menu.includes("'aria-expanded':String(Boolean(row.open))"));
   const layout = await read('src/shared/surface/panel-layout.js');
   assert.equal((layout.match(/group:'customize'/g) || []).length, 3);
   const appearance = await read('src/renderer/features/personalization/appearance.js');

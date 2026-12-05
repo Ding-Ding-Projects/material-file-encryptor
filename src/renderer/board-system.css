@@ -12,25 +12,25 @@
    - @keyframes coach (tie, not emitted when a keyframe): 1 board (UhTour) vs 1 board (UhVdiskChains)
    - @keyframes conf (tie, not emitted when a keyframe): 1 board (PrtAccessLadder) vs 1 board (DrvInstall)
    - @keyframes dot (tie, not emitted when a keyframe): 2 boards (DrvHistory, PrtAccessLocks) vs 2 boards (Main, Unlock)
-   - @keyframes draw: 44 boards vs 19 boards vs 1 board (DrvHome)
+   - @keyframes draw: 45 boards vs 19 boards vs 1 board (DrvHome)
    - @keyframes fly (tie, not emitted when a keyframe): 1 board (PrtHubDriveDialog) vs 1 board (DrvMoments)
-   - @keyframes grow: 44 boards vs 11 boards
+   - @keyframes grow: 45 boards vs 11 boards
    - @keyframes menu: 53 boards vs 2 boards (DrvDriveList, DrvHome)
    - @keyframes open (tie, not emitted when a keyframe): 1 board (Unlock) vs 1 board (PrtAccessLocks)
-   - @keyframes pulse: 44 boards vs 19 boards vs 1 board (UhVmManager)
+   - @keyframes pulse: 45 boards vs 19 boards vs 1 board (UhVmManager)
    - @keyframes ring: 8 boards vs 1 board (UhTour) vs 1 board (Dropdowns) vs 1 board (Unlock) vs 1 board (DrvMoments)
    - @keyframes ripple (tie, not emitted when a keyframe): 1 board (PrtStatusHub) vs 1 board (Unlock)
    - @keyframes rise (tie, not emitted when a keyframe): 1 board (PrtUpdates) vs 1 board (TrayMenu)
-   - @keyframes shake: 52 boards vs 19 boards vs 1 board (DrvShared)
+   - @keyframes shake: 53 boards vs 19 boards vs 1 board (DrvShared)
    - @keyframes slide (tie, not emitted when a keyframe): 1 board (DrvCreateWizard) vs 1 board (DrvOnboarding)
    - @keyframes tick: 5 boards vs 1 board (PrtSplitSetup)
    - @keyframes trav (tie, not emitted when a keyframe): 1 board (PrtBackupStage) vs 1 board (DrvHome)
 
    Source boards (92), SHA-256:
    f0acba05e5681927c8a13c40c6ab6e8ebc921e9fd62cd8b923d601725bb69bad AltMenuBar.dc.html
-   932165cd70df44221825bcb489031d6b5aa457049804c2b6977c68dd8af6aa89 ContextFile.dc.html
-   d8f41f1f3dad39e9d93f8d05132942ff0311446dfbfe7198104cddf3fa09bc4d ContextTab.dc.html
-   fc9f46e48b838188b8520fbb381b56c4d5eb73e9fbab3a13f68c303599b12eca ContextWorkspace.dc.html
+   77914d57e21c8487c9bec900554c2e3785b338df71991120222c892a120496ec ContextFile.dc.html
+   fd0b84484c91723229c3cc86e8fabcfcdfea0afd3deb87b096bfc67602021561 ContextTab.dc.html
+   4951cfd5f70e9711ca0c66bb599bacbec411eb021149a976b189383294300c7a ContextWorkspace.dc.html
    d3fd97114b2f0f6901b413961008d72655dd8d40f3d8eb27681d9ffc11919594 Dropdowns.dc.html
    109c5f784d0e6da48f8c57fc3f0a4e6e30d8dfb7684f81cb8456cacb0cc829f2 DrvAppearance.dc.html
    e4f962670d1ed537015391fe9cb0bd8e6d63c231848e6db7a7b15a0a1e08da4c DrvCleanMess.dc.html

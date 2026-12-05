@@ -43,8 +43,8 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 <p style="margin:0 0 10px;font-size:1.6em;font-weight:500">Recipes</p>
 <sc-for list="{{bg}}" as="b" hint-placeholder-count="3"><div style="{{b.st}}"><span class="msr" style="color:var(--onv)">{{b.i}}</span><span style="flex:1">{{b.n}}</span><span style="color:var(--onv)">{{b.s}}</span></div></sc-for>
 </div></div>
-<span class="msr f" aria-hidden="true" style="position:absolute;left:324px;top:52px;font-size:24px;z-index:3">arrow_selector_tool</span>
-<sc-if value="{{shown}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="Workspace" class="mcard" style="position:absolute;left:330px;top:60px;width:420px;z-index:2"><div style="display:flex;align-items:center;gap:12px;padding:8px 8px 10px;animation:fade 200ms 40ms both"><span style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f">hard_drive</span></span><span><span style="display:block;font-weight:600;font-size:15px">Personal vault</span><span style="font-size:12px;color:var(--onv)">E: · Recipes folder</span></span></div><div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;margin:0 2px 4px;border-radius:22px;background:var(--sch);animation:fade 200ms 70ms both">
+<span class="msr f" aria-hidden="true" style="position:absolute;left:324px;top:52px;font-size:24px;z-index:1">arrow_selector_tool</span>
+<sc-if value="{{shown}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="Workspace" class="mcard" style="position:absolute;left:330px;top:60px;width:420px;z-index:2"><div style="display:flex;align-items:center;gap:12px;padding:8px 8px 10px;animation:fade 200ms 40ms both"><span style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f">hard_drive</span></span><span><span style="display:block;font-weight:600;font-size:15px">Personal vault</span><span style="font-size:12px;color:var(--onv)">E: · Quick settings</span></span></div><div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;margin:0 2px 4px;border-radius:22px;background:var(--sch);animation:fade 200ms 70ms both">
 <span class="msr" style="color:var(--onv)">search</span><label class="sr" for="q_mw">Search settings and actions</label>
 <input id="q_mw" placeholder="Search settings and actions" value="{{mw.q}}" onInput="{{mw.setQ}}" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px">
 <button class="b" aria-label="Build a pattern for this filter" aria-expanded="{{mw.rx}}" onClick="{{mw.togRx}}" style="width:36px;height:36px;border:0;border-radius:18px;display:grid;place-items:center;background:{{mw.rxBg}};color:{{mw.rxFg}}"><span class="msr">regular_expression</span></button></div>
@@ -55,7 +55,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 <p style="margin:8px 0 0;font-size:12px;color:{{mw.rxNoteFg}}">{{mw.rxNote}}</p></div></sc-if>
 <p role="status" class="sr">{{mw.count}}</p><sc-for list="{{mw.rows}}" as="r" hint-placeholder-count="5">
 <sc-if value="{{r.isSep}}" hint-placeholder-val="{{false}}"><hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto"></sc-if>
-<sc-if value="{{r.isCmd}}" hint-placeholder-val="{{true}}"><button class="b mi" role="{{r.role}}" aria-checked="{{r.chk}}" aria-haspopup="{{r.pop}}" aria-expanded="{{r.subOn}}" onClick="{{r.act}}" style="{{r.st}}"><span class="msr" style="color:{{r.ic}}">{{r.i}}</span><span style="flex:1;color:{{r.fg}}">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--onv);transition:transform .25s cubic-bezier(.2,0,0,1);{{r.chev}}">keyboard_arrow_down</span></sc-if></button></sc-if>
+<sc-if value="{{r.isCmd}}" hint-placeholder-val="{{true}}"><button class="b mi" role="{{r.role}}" aria-disabled="{{r.dis}}" aria-checked="{{r.chk}}" aria-haspopup="{{r.pop}}" aria-expanded="{{r.subOn}}" onClick="{{r.act}}" style="{{r.st}}"><span class="msr" style="color:{{r.ic}}">{{r.i}}</span><span style="flex:1;color:{{r.fg}}">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--onv);transition:transform .25s cubic-bezier(.2,0,0,1);{{r.chev}}">keyboard_arrow_down</span></sc-if></button></sc-if>
 <sc-if value="{{r.isCtl}}" hint-placeholder-val="{{false}}"><div role="none" style="{{r.st}}"><span class="msr" style="color:var(--onv)">{{r.i}}</span><span style="flex:1">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd>
 <sc-if value="{{r.hasInfo}}" hint-placeholder-val="{{true}}"><button class="b ii" aria-label="{{r.infoLabel}}" aria-expanded="{{r.infoOn}}" onClick="{{r.togInfo}}"><span class="{{r.infoCls}}">info</span></button></sc-if>
 <sc-if value="{{r.isSw}}" hint-placeholder-val="{{true}}"><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.l}}" onClick="{{r.tog}}"><span class="tr"><span class="th"></span></span></button></sc-if>
@@ -71,7 +71,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"$preview":{"width":960,"height":960}}'>
 class Component extends DCLogic {
-constructor(p){super(p);this.state={shown:true,v:{size:110,sound:true,vol:60},sub:{wsCustomize:true},mq:{}};}
+constructor(p){super(p);this.state={shown:true,v:{size:100,sound:true,vol:60},sub:{},mq:{}};}
 componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
 th(o={}){
 const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
@@ -94,12 +94,12 @@ if(hit(r.l))flat.push(r);});
 let n=0;const out=flat.map((r,i)=>{const key=r.k,val=v[key],ik=id+r.l,io=s.inf===ik,ctl=['sw','seg','rng','col'].includes(r.t);if(r.t!=='sep')n++;
 const open=!!(s.sub||{})[id+r.l];
 const rad=r.t==='rad',ron=rad&&(val??r.def)===r.val;
-return {isSep:r.t==='sep',isCmd:r.t==='cmd'||r.t==='sub'||rad,role:rad?'menuitemradio':'menuitem',chk:String(ron),isCtl:ctl,isSw:r.t==='sw',isSeg:r.t==='seg',isRng:r.t==='rng',isCol:r.t==='col',
+return {dis:String(!!r.off),isSep:r.t==='sep',isCmd:r.t==='cmd'||r.t==='sub'||rad,role:rad?'menuitemradio':'menuitem',chk:String(ron),isCtl:ctl,isSw:r.t==='sw',isSeg:r.t==='seg',isRng:r.t==='rng',isCol:r.t==='col',
 i:rad?'check':(r.i||''),l:r.l||'',sc:r.sc||'',hasSub:r.t==='sub',pop:r.t==='sub'?'menu':'false',subOn:open,chev:open?'transform:rotate(180deg)':'',
-st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 '+(r.kid?40:12)+'px;border:0;border-radius:12px;background:'+(open?'var(--secc)':'none')+';color:'+(open?'var(--onsecc)':'inherit')+';text-align:left;font-size:14px;flex-wrap:wrap;animation:row 240ms '+(b+i*26)+'ms cubic-bezier(.05,.7,.1,1) both',
+st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 '+(r.kid?40:12)+'px;border:0;border-radius:12px;background:'+(open?'var(--secc)':'none')+';color:'+(open?'var(--onsecc)':'inherit')+';text-align:left;font-size:14px;flex-wrap:wrap;opacity:'+(r.off?'.38':'1')+';animation:row 240ms '+(b+i*26)+'ms cubic-bezier(.05,.7,.1,1) both',
 fg:r.danger?'var(--err)':'inherit',ic:rad?(ron?'var(--p)':'transparent'):r.danger?'var(--err)':'var(--onv)',
 act:rad?()=>this.setState({v:{...v,[key]:r.val}}):r.t==='sub'?()=>this.setState({sub:{...(s.sub||{}),[id+r.l]:!open}}):(r.go||(()=>{})),
-on:!!val,tog:()=>this.setState({v:{...v,[key]:!val}}),
+on:!!(val??r.def),tog:()=>this.setState({v:{...v,[key]:!val}}),
 opts:r.o?this.seg(r.o,val??r.def??r.o[0],x=>this.setState({v:{...v,[key]:x}})):[],
 segSt:r.inl?'flex:0 0 auto;margin:0 4px 0 0':'flex:0 0 calc(100% - 44px);margin:0 4px 6px 32px',cols:(r.cols||[]).map(([nm,hex])=>({n:nm,hex,on:(val??r.cols[0][0])===nm,pick:()=>this.setState({v:{...v,[key]:nm}})})),
 min:r.min??0,max:r.max??100,step:r.step??1,val:val??r.min??0,show:(val??r.min??0)+(r.u||''),setV:e=>this.setState({v:{...v,[key]:+e.target.value}}),
@@ -112,14 +112,16 @@ tokens:[['^','starts with'],['.*','anything'],['\\d','a digit'],['(a|b)','either
 
 renderVals(){
 const t=this.th(),s=this.state,c=t.compact,st=this.stg(),dl=(i,b=80,g=40)=>'animation:row 320ms '+(b+i*g)+'ms cubic-bezier(.05,.7,.1,1) both';
-const v=s.v||{};const theme=v.theme||'System',dens=v.dens||((this.props.density??'comfortable')==='compact'?'Compact':'Comfortable');
-const T=this.th({dark:theme==='System'?undefined:theme==='Dark'});const mot=v.mot||(T.motion==='off'?'Off':'On');
-const mw=this.mn('ws',[{t:'seg',inl:1,i:'contrast',l:'Theme',k:'theme',o:['System','Light','Dark'],sc:'Ctrl+Alt+T'},{t:'seg',inl:1,i:'density_medium',l:'Row density',k:'dens',o:['Compact','Comfortable'],def:dens,info:'Compact fits more rows. Every target stays at least 40 px tall.'},
-{t:'rng',i:'format_size',l:'Text size',k:'size',min:90,max:200,step:10,u:'%',sc:'Ctrl+=',info:'Scales the whole window. Pages reflow instead of clipping.'},{t:'sw',i:'help',l:'Help mode',k:'help',sc:'F1',info:'While on, pointing at a control shows what it does.'},
-{t:'sw',i:v.sound?'volume_up':'volume_off',l:'Sound effects',k:'sound',sc:'Ctrl+Alt+S'},{t:'rng',i:'volume_down',l:'Sound volume',k:'vol',min:0,max:100,step:5,u:'%'},{t:'seg',i:'animation',l:'Motion',k:'mot',o:['On','Reduced','Off'],info:'Reduced keeps fades only. Off stills every animation; nothing depends on motion to make sense.'},
-{t:'sep'},{t:'cmd',i:'add',l:'New drive…',sc:'Ctrl+N'},{t:'cmd',i:'tab',l:'Open every tab',sc:'Ctrl+Shift+T'},{t:'cmd',i:'settings',l:'Settings',sc:'Ctrl+,'},{t:'sep'},{t:'sub',i:'tune',l:'Customize',kids:[{t:'cmd',i:'palette',l:'Edit appearance…',sc:'Ctrl+Alt+A'},{t:'cmd',i:'lock',l:'Lock this element…',sc:'Ctrl+Alt+L'}]}]);
+const v=s.v||{};const theme=v.theme||'System',dens=v.dens||'Compact';
+const T=this.th({dark:theme==='System'?undefined:theme==='Dark'});const mot=v.mot||(T.motion==='off'?'Reduced':'System');
+// The rows, labels and explanations are the app's own (src/renderer/features/shell/quick-toggles.js); Motion offers the
+// Personalization Motion values. Only Edit appearance… has a registered shortcut.
+const mw=this.mn('ws',[{t:'seg',inl:1,i:'contrast',l:'Theme',k:'theme',o:['System','Light','Dark']},{t:'seg',inl:1,i:'density_medium',l:'Row density',k:'dens',o:['Compact','Comfortable'],def:dens,info:'Compact fits more rows on screen; Comfortable gives each row more room.'},
+{t:'rng',i:'format_size',l:'Text size',k:'size',min:90,max:200,step:5,u:'%',info:'Scales every text in the app. Layouts reflow; nothing is cut off.'},{t:'sw',i:'visibility',l:'High contrast',k:'hc'},{t:'sw',i:'help',l:'Help mode',k:'help',info:'Shows a short explanation when you point at or focus a control.'},
+{t:'sw',i:'volume_up',l:'Sound effects',k:'sound'},{t:'rng',i:'volume_up',l:'Sound volume',k:'vol',min:0,max:100,step:5,u:'%'},{t:'seg',i:'animation',l:'Motion',k:'mot',o:['System','Full','Reduced'],info:'System follows the Windows animation setting. Reduced keeps only short fades.'},
+{t:'sep'},{t:'cmd',i:'add',l:'New drive…'},{t:'cmd',i:'tab',l:'Open every tab'},{t:'cmd',i:'settings',l:'Settings'},{t:'sep'},{t:'cmd',i:'content_copy',l:'Copy text'},{t:'sep'},{t:'sub',i:'tune',l:'Customize',kids:[{t:'cmd',i:'palette',l:'Edit appearance…',sc:'Ctrl+Alt+A'},{t:'cmd',i:'lock',l:'Lock this element…'}]}]);
 const rowH=dens==='Compact'?36:48;
-return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),vars:T.vars+';--rh:44px',motion:mot==='On'?'on':mot==='Off'?'off':'reduced',mw,help:!!v.help,bgFont:Math.round(14*(v.size||110)/100),
+return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),vars:T.vars+';--rh:44px',motion:mot==='Reduced'?'reduced':'on',mw,help:!!v.help,bgFont:Math.round(14*(v.size||100)/100),
 bg:[['draft','Bread starter.md','4 KB'],['image','Dumplings.jpg','2.2 MB'],['draft','Weeknight curries.pdf','860 KB']].map(([i,n,sz])=>({i,n,s:sz,st:'display:flex;align-items:center;gap:12px;height:'+rowH+'px;padding:0 8px;border-bottom:1px solid var(--ov);transition:height .3s cubic-bezier(.2,0,0,1)'}))};
 }
 }

@@ -41,11 +41,11 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3"><button class="b" role="tab" aria-selected="{{tb.on}}" aria-label="{{tb.label}}" style="{{tb.st}}"><span class="{{tb.cls}}" style="font-size:18px">{{tb.i}}</span><sc-if value="{{tb.full}}" hint-placeholder-val="{{true}}"><span style="white-space:nowrap">{{tb.label}}</span></sc-if><sc-if value="{{tb.grp}}" hint-placeholder-val="{{false}}"><span style="height:20px;padding:0 6px;border-radius:6px;background:var(--pc);color:var(--onpc);font-size:11px;display:flex;align-items:center">{{tb.grp}}</span></sc-if></button></sc-for>
 </div>
 <div aria-hidden="true" style="flex:1;border-radius:24px;background:var(--scl);opacity:.7;padding:20px;display:flex;flex-direction:column;gap:10px">
-<span style="font-size:22px;font-weight:500">Work archive</span>
+<span style="font-size:22px;font-weight:500">My drive</span>
 <span style="height:14px;width:60%;border-radius:7px;background:var(--sch)"></span><span style="height:14px;width:45%;border-radius:7px;background:var(--sch)"></span><span style="height:14px;width:52%;border-radius:7px;background:var(--sch)"></span>
 </div></div>
-<span class="msr f" aria-hidden="true" style="position:absolute;left:284px;top:120px;font-size:24px;z-index:3">arrow_selector_tool</span>
-<sc-if value="{{shown}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="F: Work archive tab" class="mcard" style="position:absolute;left:290px;top:128px;width:380px;z-index:2"><div style="display:flex;align-items:center;gap:12px;padding:8px 8px 10px;animation:fade 200ms 40ms both"><span style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f">hard_drive</span></span><span><span style="display:block;font-weight:600;font-size:15px">F: Work archive</span><span style="font-size:12px;color:var(--onv)">Drive tab · unlocked</span></span></div><div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;margin:0 2px 4px;border-radius:22px;background:var(--sch);animation:fade 200ms 70ms both">
+<span class="msr f" aria-hidden="true" style="position:absolute;left:284px;top:120px;font-size:24px;z-index:1">arrow_selector_tool</span>
+<sc-if value="{{shown}}" hint-placeholder-val="{{true}}"><div role="menu" aria-label="My drive tab" class="mcard" style="position:absolute;left:290px;top:128px;width:380px;z-index:2"><div style="display:flex;align-items:center;gap:12px;padding:8px 8px 10px;animation:fade 200ms 40ms both"><span style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f">tab</span></span><span><span style="display:block;font-weight:600;font-size:15px">My drive</span><span style="font-size:12px;color:var(--onv)">Tab · unlocked</span></span></div><div style="display:flex;align-items:center;gap:4px;height:44px;padding:0 4px 0 12px;margin:0 2px 4px;border-radius:22px;background:var(--sch);animation:fade 200ms 70ms both">
 <span class="msr" style="color:var(--onv)">search</span><label class="sr" for="q_mtab">Search tab actions</label>
 <input id="q_mtab" placeholder="Search tab actions" value="{{mtab.q}}" onInput="{{mtab.setQ}}" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:40px">
 <button class="b" aria-label="Build a pattern for this filter" aria-expanded="{{mtab.rx}}" onClick="{{mtab.togRx}}" style="width:36px;height:36px;border:0;border-radius:18px;display:grid;place-items:center;background:{{mtab.rxBg}};color:{{mtab.rxFg}}"><span class="msr">regular_expression</span></button></div>
@@ -56,7 +56,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 <p style="margin:8px 0 0;font-size:12px;color:{{mtab.rxNoteFg}}">{{mtab.rxNote}}</p></div></sc-if>
 <p role="status" class="sr">{{mtab.count}}</p><sc-for list="{{mtab.rows}}" as="r" hint-placeholder-count="5">
 <sc-if value="{{r.isSep}}" hint-placeholder-val="{{false}}"><hr style="border:0;border-top:1px solid var(--ov);margin:4px 8px;width:auto"></sc-if>
-<sc-if value="{{r.isCmd}}" hint-placeholder-val="{{true}}"><button class="b mi" role="{{r.role}}" aria-checked="{{r.chk}}" aria-haspopup="{{r.pop}}" aria-expanded="{{r.subOn}}" onClick="{{r.act}}" style="{{r.st}}"><span class="msr" style="color:{{r.ic}}">{{r.i}}</span><span style="flex:1;color:{{r.fg}}">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--onv);transition:transform .25s cubic-bezier(.2,0,0,1);{{r.chev}}">keyboard_arrow_down</span></sc-if></button></sc-if>
+<sc-if value="{{r.isCmd}}" hint-placeholder-val="{{true}}"><button class="b mi" role="{{r.role}}" aria-disabled="{{r.dis}}" aria-checked="{{r.chk}}" aria-haspopup="{{r.pop}}" aria-expanded="{{r.subOn}}" onClick="{{r.act}}" style="{{r.st}}"><span class="msr" style="color:{{r.ic}}">{{r.i}}</span><span style="flex:1;color:{{r.fg}}">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd><sc-if value="{{r.hasSub}}" hint-placeholder-val="{{false}}"><span class="msr" style="color:var(--onv);transition:transform .25s cubic-bezier(.2,0,0,1);{{r.chev}}">keyboard_arrow_down</span></sc-if></button></sc-if>
 <sc-if value="{{r.isCtl}}" hint-placeholder-val="{{false}}"><div role="none" style="{{r.st}}"><span class="msr" style="color:var(--onv)">{{r.i}}</span><span style="flex:1">{{r.l}}</span><kbd class="kb">{{r.sc}}</kbd>
 <sc-if value="{{r.hasInfo}}" hint-placeholder-val="{{true}}"><button class="b ii" aria-label="{{r.infoLabel}}" aria-expanded="{{r.infoOn}}" onClick="{{r.togInfo}}"><span class="{{r.infoCls}}">info</span></button></sc-if>
 <sc-if value="{{r.isSw}}" hint-placeholder-val="{{true}}"><button class="sw" role="switch" aria-checked="{{r.on}}" aria-label="{{r.l}}" onClick="{{r.tog}}"><span class="tr"><span class="th"></span></span></button></sc-if>
@@ -70,7 +70,7 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"$preview":{"width":960,"height":900}}'>
 class Component extends DCLogic {
-constructor(p){super(p);this.state={shown:true,v:{},sub:{tabCustomize:true},mq:{}};}
+constructor(p){super(p);this.state={shown:true,v:{},sub:{},mq:{}};}
 componentWillUnmount(){clearTimeout(this.tm);clearInterval(this.iv);}
 th(o={}){
 const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
@@ -93,12 +93,12 @@ if(hit(r.l))flat.push(r);});
 let n=0;const out=flat.map((r,i)=>{const key=r.k,val=v[key],ik=id+r.l,io=s.inf===ik,ctl=['sw','seg','rng','col'].includes(r.t);if(r.t!=='sep')n++;
 const open=!!(s.sub||{})[id+r.l];
 const rad=r.t==='rad',ron=rad&&(val??r.def)===r.val;
-return {isSep:r.t==='sep',isCmd:r.t==='cmd'||r.t==='sub'||rad,role:rad?'menuitemradio':'menuitem',chk:String(ron),isCtl:ctl,isSw:r.t==='sw',isSeg:r.t==='seg',isRng:r.t==='rng',isCol:r.t==='col',
+return {dis:String(!!r.off),isSep:r.t==='sep',isCmd:r.t==='cmd'||r.t==='sub'||rad,role:rad?'menuitemradio':'menuitem',chk:String(ron),isCtl:ctl,isSw:r.t==='sw',isSeg:r.t==='seg',isRng:r.t==='rng',isCol:r.t==='col',
 i:rad?'check':(r.i||''),l:r.l||'',sc:r.sc||'',hasSub:r.t==='sub',pop:r.t==='sub'?'menu':'false',subOn:open,chev:open?'transform:rotate(180deg)':'',
-st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 '+(r.kid?40:12)+'px;border:0;border-radius:12px;background:'+(open?'var(--secc)':'none')+';color:'+(open?'var(--onsecc)':'inherit')+';text-align:left;font-size:14px;flex-wrap:wrap;animation:row 240ms '+(b+i*26)+'ms cubic-bezier(.05,.7,.1,1) both',
+st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:'+rh+'px;padding:0 4px 0 '+(r.kid?40:12)+'px;border:0;border-radius:12px;background:'+(open?'var(--secc)':'none')+';color:'+(open?'var(--onsecc)':'inherit')+';text-align:left;font-size:14px;flex-wrap:wrap;opacity:'+(r.off?'.38':'1')+';animation:row 240ms '+(b+i*26)+'ms cubic-bezier(.05,.7,.1,1) both',
 fg:r.danger?'var(--err)':'inherit',ic:rad?(ron?'var(--p)':'transparent'):r.danger?'var(--err)':'var(--onv)',
 act:rad?()=>this.setState({v:{...v,[key]:r.val}}):r.t==='sub'?()=>this.setState({sub:{...(s.sub||{}),[id+r.l]:!open}}):(r.go||(()=>{})),
-on:!!val,tog:()=>this.setState({v:{...v,[key]:!val}}),
+on:!!(val??r.def),tog:()=>this.setState({v:{...v,[key]:!val}}),
 opts:r.o?this.seg(r.o,val??r.def??r.o[0],x=>this.setState({v:{...v,[key]:x}})):[],
 segSt:r.inl?'flex:0 0 auto;margin:0 4px 0 0':'flex:0 0 calc(100% - 44px);margin:0 4px 6px 32px',cols:(r.cols||[]).map(([nm,hex])=>({n:nm,hex,on:(val??r.cols[0][0])===nm,pick:()=>this.setState({v:{...v,[key]:nm}})})),
 min:r.min??0,max:r.max??100,step:r.step??1,val:val??r.min??0,show:(val??r.min??0)+(r.u||''),setV:e=>this.setState({v:{...v,[key]:+e.target.value}}),
@@ -114,13 +114,16 @@ const t=this.th(),s=this.state,c=t.compact,st=this.stg(),dl=(i,b=80,g=40)=>'anim
 const v=s.v||{};const dock=v.dock||'Top',vert=dock==='Left'||dock==='Right',grp=v.grp||'No group',pin=!!v.pin;
 const COLS=[['Default','var(--secc)'],['Green','#4f7a52'],['Blue','#3a5ba0'],['Amber','#9a6a1d'],['Plum','#6b5778']];
 const tcol=(COLS.find(x=>x[0]===(v.tcol||'Default'))||COLS[0])[1];
-const mtab=this.mn('tab',[{t:'sw',i:'keep',l:'Pin tab',k:'pin',sc:'Ctrl+Alt+P',info:'Pinned tabs shrink to an icon, move to the front and are left out of bulk closes.'},
-{t:'sub',i:'workspaces',l:'Move into group',kids:[{t:'rad',l:'No group',k:'grp',val:'No group',def:'No group'},{t:'rad',l:'Family',k:'grp',val:'Family',def:'No group'},{t:'rad',l:'Work',k:'grp',val:'Work',def:'No group'},{t:'cmd',i:'add',l:'New group…',sc:'Ctrl+Shift+G'}]},
+// The rows, labels and shortcuts are the app's own (src/renderer/features/shell/dock-workspace.js, menuItems).
+const mtab=this.mn('tab',[{t:'sw',i:'keep',l:'Pin tab',k:'pin',sc:'Alt+Shift+P',info:'Pinned tabs move to the front and are left out when several tabs are closed together.'},
+{t:'sw',i:'lock',l:'Lock tab',k:'lck',sc:'Alt+Shift+L'},
+{t:'sub',i:'workspaces',l:'Move into group',kids:[{t:'rad',l:'No group',k:'grp',val:'No group',def:'No group'},{t:'rad',l:'Keep safe',k:'grp',val:'Keep safe',def:'No group'},{t:'cmd',i:'add',l:'New group…'}]},
 {t:'col',i:'format_color_fill',l:'Tab colour',k:'tcol',cols:COLS},
-{t:'seg',i:'dock_to_bottom',l:'Tab dock edge',k:'dock',o:['Left','Top','Right','Bottom'],def:'Top',info:'Moves the whole tab strip. Vertical strips show full names when there is room.'},
-{t:'sep'},{t:'cmd',i:'close',l:'Close',sc:'Ctrl+W'},{t:'cmd',i:'tab_close',l:'Close others',sc:'Ctrl+Alt+W'},{t:'cmd',i:'tab_close_right',l:'Close to the right',sc:'Ctrl+Shift+W'},{t:'sep'},
-{t:'sub',i:'tune',l:'Customize',kids:[{t:'cmd',i:'palette',l:'Edit appearance…',sc:'Ctrl+Alt+A'},{t:'cmd',i:'lock',l:'Lock this element…',sc:'Ctrl+Alt+L'}]}]);
-let T=[['E: Personal vault','hard_drive',false],['F: Work archive','hard_drive',true],['G: Family photos','lock',false]];if(pin)T=[T[1],T[0],T[2]];
+{t:'seg',i:'dock_to_bottom',l:'Tab dock edge',k:'dock',o:['Left','Top','Right','Bottom'],def:'Top',info:'Moves the tab strip of this group to another edge. The choice is saved with the layout.'},
+{t:'sep'},{t:'cmd',i:'close',l:'Close',sc:'Alt+Shift+W'},{t:'cmd',i:'tab_close',l:'Close others',sc:'Alt+Shift+O'},{t:'cmd',i:'tab_close_right',l:'Close to the right'},{t:'cmd',i:'settings_backup_restore',l:'Restore closed tab',sc:'Ctrl+Shift+T'},{t:'sep'},
+{t:'sub',i:'dashboard_customize',l:'Arrange',kids:[{t:'cmd',l:'Select or deselect tab'},{t:'cmd',l:'Move tab left',off:1},{t:'cmd',l:'Move tab right'},{t:'cmd',l:'Move to next group',sc:'Alt+Shift+Right',off:1},{t:'cmd',l:'Move to previous group',sc:'Alt+Shift+Left',off:1},{t:'cmd',l:'Split right',sc:'Alt+Shift+N'},{t:'cmd',l:'Split down',sc:'Alt+Shift+J'},{t:'cmd',l:'Pick up and place tab',sc:'Alt+Shift+K'},{t:'cmd',l:'Float this group',sc:'Alt+Shift+F'},{t:'cmd',l:'Maximise group',sc:'Alt+Shift+M'}]},{t:'sep'},
+{t:'sub',i:'tune',l:'Customize',kids:[{t:'cmd',i:'palette',l:'Edit appearance…',sc:'Ctrl+Alt+A'},{t:'cmd',i:'lock',l:'Lock this element…'}]}]);
+let T=[['Home','home',false],['My drive','hard_drive',true],['History','history',false]];if(pin)T=[T[1],T[0],T[2]];
 const dirs={Top:['column','row'],Bottom:['column-reverse','row'],Left:['row','column'],Right:['row-reverse','column']};
 return {...t,vars:t.vars+';--rh:'+(c?44:56)+'px;--pad:'+(c?14:20)+'px;--gp:'+(c?8:14)+'px',stage:st,shown:s.shown!==false,replay:()=>this.rp(),mtab,frameDir:dirs[dock][0],stripDir:dirs[dock][1],
 tabs:T.map(([label,i,me])=>{const pinned=me&&pin;return {label,i:pinned?'keep':i,cls:me?'msr f':'msr',on:me,full:!pinned,grp:me&&grp!=='No group'?grp:'',
