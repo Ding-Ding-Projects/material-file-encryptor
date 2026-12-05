@@ -1336,6 +1336,497 @@ export const BUNDLED_FONT_MANIFEST = {
       }
     },
     {
+      "name": "RobotoFlex-VF.ttf",
+      "repository": "googlefonts/roboto-flex",
+      "revision": "04263028f0fe6dbb0cac9df9fc69e3dd69668b26",
+      "sourcePath": "fonts/RobotoFlex[GRAD,XOPQ,XTRA,YOPQ,YTAS,YTDE,YTFI,YTLC,YTUC,opsz,slnt,wdth,wght].ttf",
+      "url": "https://raw.githubusercontent.com/googlefonts/roboto-flex/04263028f0fe6dbb0cac9df9fc69e3dd69668b26/fonts/RobotoFlex%5BGRAD%2CXOPQ%2CXTRA%2CYOPQ%2CYTAS%2CYTDE%2CYTFI%2CYTLC%2CYTUC%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf",
+      "bytes": 1775480,
+      "sha256": "94a7ea95ccee28c54885a507e3cc0a534ce41ec61d413935df0e07261a7ffe63",
+      "face": {
+        "faceIndex": 0,
+        "family": "Roboto Flex",
+        "style": "Regular",
+        "axes": [
+          {
+            "tag": "opsz",
+            "name": "Optical Size",
+            "min": 8,
+            "default": 14,
+            "max": 144,
+            "hidden": false
+          },
+          {
+            "tag": "wght",
+            "name": "Weight",
+            "min": 100,
+            "default": 400,
+            "max": 1000,
+            "hidden": false
+          },
+          {
+            "tag": "GRAD",
+            "name": "Grade",
+            "min": -200,
+            "default": 0,
+            "max": 150,
+            "hidden": false
+          },
+          {
+            "tag": "wdth",
+            "name": "Width",
+            "min": 25,
+            "default": 100,
+            "max": 151,
+            "hidden": false
+          },
+          {
+            "tag": "slnt",
+            "name": "Slant",
+            "min": -10,
+            "default": 0,
+            "max": 0,
+            "hidden": false
+          },
+          {
+            "tag": "XOPQ",
+            "name": "Parametric Thick Stroke",
+            "min": 27,
+            "default": 96,
+            "max": 175,
+            "hidden": true
+          },
+          {
+            "tag": "YOPQ",
+            "name": "Parametric Thin Stroke",
+            "min": 25,
+            "default": 79,
+            "max": 135,
+            "hidden": true
+          },
+          {
+            "tag": "XTRA",
+            "name": "Parametric Counter Width",
+            "min": 323,
+            "default": 468,
+            "max": 603,
+            "hidden": true
+          },
+          {
+            "tag": "YTUC",
+            "name": "Parametric Uppercase Height",
+            "min": 528,
+            "default": 712,
+            "max": 760,
+            "hidden": true
+          },
+          {
+            "tag": "YTLC",
+            "name": "Parametric Lowercase Height",
+            "min": 416,
+            "default": 514,
+            "max": 570,
+            "hidden": true
+          },
+          {
+            "tag": "YTAS",
+            "name": "Parametric Ascender Height",
+            "min": 649,
+            "default": 750,
+            "max": 854,
+            "hidden": true
+          },
+          {
+            "tag": "YTDE",
+            "name": "Parametric Descender Depth",
+            "min": -305,
+            "default": -203,
+            "max": -98,
+            "hidden": true
+          },
+          {
+            "tag": "YTFI",
+            "name": "Parametric Figure Height",
+            "min": 560,
+            "default": 738,
+            "max": 788,
+            "hidden": true
+          }
+        ],
+        "instances": [
+          {
+            "name": "Thin",
+            "values": {
+              "opsz": 14,
+              "wght": 100,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": 0,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "ExtraLight",
+            "values": {
+              "opsz": 14,
+              "wght": 200,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": 0,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "Light",
+            "values": {
+              "opsz": 14,
+              "wght": 300,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": 0,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "Regular",
+            "values": {
+              "opsz": 14,
+              "wght": 400,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": 0,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "Medium",
+            "values": {
+              "opsz": 14,
+              "wght": 500,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": 0,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "SemiBold",
+            "values": {
+              "opsz": 14,
+              "wght": 600,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": 0,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "Bold",
+            "values": {
+              "opsz": 14,
+              "wght": 700,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": 0,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "ExtraBold",
+            "values": {
+              "opsz": 14,
+              "wght": 800,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": 0,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "Black",
+            "values": {
+              "opsz": 14,
+              "wght": 900,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": 0,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "ExtraBlack",
+            "values": {
+              "opsz": 14,
+              "wght": 1000,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": 0,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "Thin Italic",
+            "values": {
+              "opsz": 14,
+              "wght": 100,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": -10,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "ExtraLight Italic",
+            "values": {
+              "opsz": 14,
+              "wght": 200,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": -10,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "Light Italic",
+            "values": {
+              "opsz": 14,
+              "wght": 300,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": -10,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "Italic",
+            "values": {
+              "opsz": 14,
+              "wght": 400,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": -10,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "Medium Italic",
+            "values": {
+              "opsz": 14,
+              "wght": 500,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": -10,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "SemiBold Italic",
+            "values": {
+              "opsz": 14,
+              "wght": 600,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": -10,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "Bold Italic",
+            "values": {
+              "opsz": 14,
+              "wght": 700,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": -10,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "ExtraBold Italic",
+            "values": {
+              "opsz": 14,
+              "wght": 800,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": -10,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "Black Italic",
+            "values": {
+              "opsz": 14,
+              "wght": 900,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": -10,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          },
+          {
+            "name": "ExtraBlack Italic",
+            "values": {
+              "opsz": 14,
+              "wght": 1000,
+              "GRAD": 0,
+              "wdth": 100,
+              "slnt": -10,
+              "XOPQ": 96,
+              "YOPQ": 79,
+              "XTRA": 468,
+              "YTUC": 712,
+              "YTLC": 514,
+              "YTAS": 750,
+              "YTDE": -203,
+              "YTFI": 738
+            }
+          }
+        ],
+        "variationStatus": "available",
+        "id": "bundled:RobotoFlex-VF.ttf",
+        "cssFamily": "MFE Roboto Flex",
+        "version": "3.000",
+        "languages": [
+          "en"
+        ],
+        "completeSource": true,
+        "license": "RobotoFlex-LICENSE.txt"
+      }
+    },
+    {
       "name": "NotoSans-LICENSE.txt",
       "repository": "notofonts/noto-fonts",
       "revision": "ffebf8c1ee449e544955a7e813c54f9b73848eac",
@@ -1352,6 +1843,15 @@ export const BUNDLED_FONT_MANIFEST = {
       "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/523d033d6cb47f4a80c58a35753646f5c3608a78/LICENSE",
       "bytes": 4301,
       "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    },
+    {
+      "name": "RobotoFlex-LICENSE.txt",
+      "repository": "googlefonts/roboto-flex",
+      "revision": "04263028f0fe6dbb0cac9df9fc69e3dd69668b26",
+      "sourcePath": "OFL.txt",
+      "url": "https://raw.githubusercontent.com/googlefonts/roboto-flex/04263028f0fe6dbb0cac9df9fc69e3dd69668b26/OFL.txt",
+      "bytes": 4395,
+      "sha256": "454ec26838f2b8f2e2588e759dd3742577e0d305d3359a7b81c86641fcab7d21"
     }
   ]
 };

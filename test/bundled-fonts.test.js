@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import {BUNDLED_FONT_MANIFEST,bundledFontDescriptors} from '../src/shared/fonts/index.js';
 import {stageBundledFonts,verifyFontAsset} from '../scripts/stage-bundled-fonts.mjs';
 test('complete pinned local inventory keeps fonts unavailable until staging and rejects network origins',async()=>{
- const faces=bundledFontDescriptors({baseURL:pathToFileURL(process.cwd()+'/font-assets/').href});assert.equal(faces.length,3);assert.ok(faces.every(face=>face.availability==='unavailable'));assert.ok(faces.every(face=>face.completeSource));assert.deepEqual(faces.map(face=>face.version),['2.008','2.008','2.004']);assert.ok(faces[2].languages.includes('zh-HK'));assert.equal(faces[2].axes[0].max,900);
+ const faces=bundledFontDescriptors({baseURL:pathToFileURL(process.cwd()+'/font-assets/').href});assert.equal(faces.length,4);assert.ok(faces.every(face=>face.availability==='unavailable'));assert.ok(faces.every(face=>face.completeSource));assert.deepEqual(faces.map(face=>face.version),['2.008','2.008','2.004','3.000']);assert.ok(faces[2].languages.includes('zh-HK'));assert.equal(faces[2].axes[0].max,900);
  assert.throws(()=>bundledFontDescriptors({baseURL:'https://unrelated.example/fonts/'}),/same-origin/);
  const css=await fs.readFile(new URL('../src/shared/fonts/fonts.css',import.meta.url),'utf8');assert.doesNotMatch(css,/https?:|unicode-range/);for(const face of faces)assert.ok(css.includes(face.cssFamily));
  for(const asset of BUNDLED_FONT_MANIFEST.assets){assert.match(asset.revision,/^[a-f0-9]{40}$/);assert.match(asset.sha256,/^[a-f0-9]{64}$/);assert.ok(asset.bytes>0);assert.ok(asset.url.includes(asset.revision));}assert.equal(BUNDLED_FONT_MANIFEST.license,'OFL-1.1');
