@@ -14,6 +14,13 @@ body{margin:0}
 .msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
 .msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
 button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+/* Selection controls as the app draws them: a 2 px outlined box or ring that fills with primary when chosen. */
+input[type=checkbox],input[type=radio]{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-grid;place-content:center;width:18px;height:18px;margin:0;border:2px solid var(--onv);background:transparent;flex:none;cursor:pointer}
+input[type=checkbox]{border-radius:6px}input[type=radio]{border-radius:50%}
+input[type=checkbox]:checked{background:var(--p);border-color:var(--p)}
+input[type=checkbox]:checked::before{content:'';width:18px;height:18px;background:var(--onp);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat}
+input[type=radio]:checked{border-color:var(--p)}input[type=radio]:checked::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--p)}
+input:disabled{opacity:.38;cursor:default}
 .b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
 .b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
 :focus-visible{outline:3px solid var(--sec);outline-offset:2px}
@@ -85,7 +92,7 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 </button>
 </sc-for>
 <span style="flex:1"></span>
-<p style="margin:0;width:80px;text-align:center;font-size:11px;line-height:15px;color:var(--onv)"><span style="display:block;font-weight:600">Version 2.4.0</span>Built 4 Dec 2026, 09:12</p>
+<p style="margin:0;width:80px;text-align:center;font-size:11px;line-height:15px;color:var(--onv)"><span style="display:block;font-weight:600">Version 0.2.0</span>Built 4 Dec 2026, 09:12</p>
 </nav>
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:0 8px 6px 0">
 <div style="display:flex;align-items:center;gap:14px;min-height:64px;padding:0 4px 0 12px;animation:up 450ms 30ms cubic-bezier(.05,.7,.1,1) both">
@@ -107,7 +114,7 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 </div>
 <button class="b ib s" aria-label="New tab"><span class="msr">add</span></button>
 <span style="flex:1"></span>
-<button class="b" aria-label="23 more tabs" style="display:flex;align-items:center;gap:2px;height:32px;padding:0 8px 0 4px;border:0;border-radius:16px;background:none;color:var(--onv);font-size:12px;font-weight:600"><span class="msr" style="font-size:18px">expand_more</span>23</button>
+<button class="b" aria-label="24 more tabs" style="display:flex;align-items:center;gap:2px;height:32px;padding:0 8px 0 4px;border:0;border-radius:16px;background:none;color:var(--onv);font-size:12px;font-weight:600"><span class="msr" style="font-size:18px">expand_more</span>24</button>
 <button class="b ib s" aria-label="Pop out this group"><span class="msr" style="font-size:18px">open_in_new</span></button>
 <button class="b ib s" aria-label="Maximize this group"><span class="msr" style="font-size:18px">open_in_full</span></button>
 <button class="b ib s" aria-label="Group menu"><span class="msr">more_vert</span></button>
@@ -202,7 +209,7 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 <div role="group" aria-label="Drive actions" style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
 <sc-for list="{{acts}}" as="a" hint-placeholder-count="5"><button class="b" style="{{a.st}}"><span class="msr" style="font-size:18px">{{a.i}}</span>{{a.l}}</button></sc-for>
 </div>
-<p style="margin:0;font-size:12px;color:var(--onv)">Files stay on this computer.</p>
+<p style="margin:0;font-size:12px;color:var(--onv)">{{removeNote}}</p>
 <div class="kv" style="padding:12px 14px;border-radius:16px;background:var(--sch);gap:8px"><span style="color:var(--onv)">Encrypted storage</span><span style="overflow-wrap:anywhere">C:\Encrypted\Storage</span><span style="color:var(--onv)">Encrypted cache</span><span style="overflow-wrap:anywhere">C:\Encrypted\Cache</span><span style="color:var(--onv)">Drive letter</span><span>E:</span></div>
 </div>
 </aside>
@@ -212,6 +219,7 @@ button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
 <footer role="status" aria-label="Drive status" style="display:flex;align-items:center;gap:20px;height:28px;flex:none;padding:0 20px;font-size:12px;color:var(--onv);white-space:nowrap">
 <span style="display:flex;align-items:center;gap:6px;color:{{sbFg}}"><span class="msr f" style="font-size:16px">{{sbI}}</span>{{sbState}}</span>
 <span>{{sbMount}}</span>
+<sc-if value="{{sbSync}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">cloud_done</span>Synced 2 minutes ago</span></sc-if>
 <span style="flex:1"></span>
 <span style="display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">encrypted</span>Encrypted with AES-GCM</span>
 <span style="display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">translate</span>Language: English</span>
@@ -256,13 +264,14 @@ usePw:s.how==='Password',useKey:s.how==='Key file',pwType:s.eye?'text':'password
 auto:s.auto,toggleAuto:()=>this.setState({auto:!s.auto}),
 btnIcon:working?'progress_activity':'lock_open_right',btnIconSt:working?'animation:spin 1s linear infinite':'',btnLabel:working?'Unlocking…':'Unlock and mount',
 submit:e=>{e.preventDefault();if(!working)go();},relock:()=>{clearTimeout(this.tm);this.setState({mode:'locked'});},
-reveal:[['hard_drive','Mounted as E:','4.1 GB used of 64 GB'],['folder','7 items ready','Open them from E:'],['cloud_done','Synced','Backed up 2 minutes ago']].map(([i,tt,d],k)=>({i,t:tt,d,st:'display:flex;align-items:center;gap:12px;min-height:56px;padding:0 12px;border-radius:16px;background:var(--sch);animation:up 420ms '+(200+k*90)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+reveal:[['hard_drive','Mounted as E:','2.6 GB used'],['folder','7 items ready','Open them from E:'],['cloud_done','Synced','2 minutes ago']].map(([i,tt,d],k)=>({i,t:tt,d,st:'display:flex;align-items:center;gap:12px;min-height:56px;padding:0 12px;border-radius:16px;background:var(--sch);animation:up 420ms '+(200+k*90)+'ms cubic-bezier(.05,.7,.1,1) both'})),
 drivesTitle:'Drives · 3 · '+(done?'2':'1')+' unlocked',
 drives:D.map(([n,state,stI,l,path,sel],k)=>({n,state,stI,l,path,art:'width:20px;height:20px;border-radius:50%;flex:none;background:'+art[k],stFg:stI==='lock_open_right'?'var(--p)':'var(--onv)',pathFg:sel?'var(--on)':'var(--onv)',
 st:cols+'min-height:'+(c?40:48)+'px;animation:row 320ms '+(200+k*40)+'ms cubic-bezier(.05,.7,.1,1) both;'+(sel?'background:var(--secc);color:var(--onsecc)':'')})),
 inspState:done?'Unlocked · mounted as E:':working?'Unlocking…':'Locked',inspStateI:done?'lock_open_right':'lock',inspStateFg:done?'var(--p)':'var(--onv)',
-acts:[['image','Icon and banner…'],['folder','Open encrypted storage folder'],['folder','Open encrypted cache folder'],['folder','Open encrypted parts folder'],['delete','Remove from list']].map(([i,l],k)=>({i,l,st:btn+'color:'+(i==='delete'?'var(--err)':'var(--p)')+';animation:up 360ms '+(160+k*40)+'ms cubic-bezier(.05,.7,.1,1) both'})),
-sbState:done?'Unlocked · E: mounted':'Locked',sbI:done?'lock_open_right':'lock',sbFg:done?'var(--p)':'var(--onv)',sbMount:done?'7 items · 4.1 GB used':'Not mounted'};
+acts:[['image','Icon and banner…'],['folder','Open encrypted storage folder'],['folder','Open encrypted cache folder'],['folder','Open encrypted parts folder'],['delete','Remove from list']].map(([i,l],k)=>({i,l,st:btn+(i==='delete'&&done?'color:var(--on);opacity:.38;border-color:color-mix(in srgb,var(--on) 12%,transparent)':'color:'+(i==='delete'?'var(--err)':'var(--p)'))+';animation:up 360ms '+(160+k*40)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+removeNote:done?'Lock the drive to remove it from the list.':'Files stay on this computer.',
+sbState:done?'Unlocked · E: mounted':'Locked',sbI:done?'lock_open_right':'lock',sbFg:done?'var(--p)':'var(--onv)',sbMount:done?'7 items · 2.6 GB used':'Not mounted',sbSync:done};
 }
 }
 </script>

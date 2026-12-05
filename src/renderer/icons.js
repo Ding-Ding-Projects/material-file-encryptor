@@ -6,7 +6,8 @@ export const ICON_NAMES = Object.keys(paths);
 export function icon(name, options = {}) {
  return symbol(SYMBOL_NAMES[name] ? name : 'file', { filled: Boolean(options.filled), className: 'icon', doc: options.doc || document });
 }
-export function initializeIcons() { document.querySelectorAll('[data-icon]').forEach(el => el.replaceChildren(icon(el.dataset.icon))); }
+// data-icon-filled draws the filled form of the symbol, for marks the design shows filled (the title bar brand).
+export function initializeIcons() { document.querySelectorAll('[data-icon]').forEach(el => el.replaceChildren(icon(el.dataset.icon, {filled: el.hasAttribute('data-icon-filled')}))); }
 // Set through the CSS object model: the page's Content Security Policy blocks style attributes.
 const ICON_SVG_STYLE = 'width:20px;height:20px;display:block;flex:none';
 // Adds a leading icon to a Material Web button (light DOM or shadow DOM). The icon is re-added if a later

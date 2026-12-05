@@ -14,7 +14,7 @@ import {TAKEOVER_COPY} from './features/installation/takeover-copy.js';
 import {mountCleanMessReminder,CLEAN_MESS_COPY} from './features/clean-mess-reminder/index.js';
 import {mountQuickAdd,QUICK_ADD_COPY} from './features/settings-quick-add/index.js';
 import {mountHistoryTimeline} from './features/living-vault/timeline.js';
-import {splitFilePath,shortWhen} from './features/shell/file-row-text.js';
+import {splitFilePath,shortWhen,listWhen,fileKindIcon} from './features/shell/file-row-text.js';
 import {mountCreateWizard} from './features/shell/create-wizard.js';
 import {workspaceQuickToggles} from './features/shell/quick-toggles.js';
 import {mountMenuBar} from './features/shell/menu-bar.js';
@@ -127,6 +127,8 @@ updateDialog = (baseUpdate => function (...args) {
 let vocabularyUploadVersion = 0;
 const fileSelection = createFileSelection();
 let state = null, selected = null, view = 'drive', busy = false, dialogMode = 'create', snackbarTimer;
+// After an unlock from the drive's own card, the card stays as an "is open" summary until Open drive or Lock is chosen.
+let unlockOpenFor = null;
 let vaultConfirmationLifetime=new AbortController();
 let createWizard=null;
 let archiveRows = {history:[],recycle:[]}, archiveRequests={history:0,recycle:0};
@@ -265,7 +267,7 @@ function setShellPreference(key,value) {
 function updateChrome() {
  if(!chrome||!state)return;
  const files=currentFiles();
- chrome.update({state,files,selected:files.find(file=>file.id===selected)||null,busy,hasMore:Boolean(fileNextCursor)});
+ chrome.update({state,files,selected:files.find(file=>file.id===selected)||null,selectedCount:fileSelection.list(visibleFileIds()).length,busy,hasMore:Boolean(fileNextCursor)});
  unlockCard?.update(state);driveList?.update(state);
 }
 let shellInfoIcons=null;
@@ -465,8 +467,9 @@ function currentFiles(){return pagedFiles??state?.files??[];}
 function render() {
  if (!state) return;
  if(state.locked) {historySelection?.clear();historyBulk.clear();filePageRequest++;pagedFiles=null;filePageRevision=null;selected=null;fileSelection.clear();fileDetails?.selectEntry(null);for(const kind of ['history','recycle']) {archiveRequests[kind]++;archiveRenders[kind]++;archiveRows[kind]=[];boardPanels?.updateArchive(kind,[]);$(kind+'-list').replaceChildren();setArchiveMessage(kind,'Unlock a drive to view its history and recycle bin.');}recycledSelection.clear();}
- const status = mountState(); setText('vault-badge',status); $('vault-badge').dataset.state = state.mounted ? 'mounted' : 'locked';
- $('locked-state').hidden = !state.locked; $('drive-content').hidden = state.locked; $('lock-button').hidden = state.locked;
+ const status = mountState(); setText('vault-badge',state.mounted&&!state.locked&&status==='Mounted'?'Unlocked':status); $('vault-badge').dataset.state = state.mounted ? 'mounted' : 'locked';
+ if (state.locked || unlockOpenFor !== state.sessionId) unlockOpenFor = null; const opening = unlockOpenFor !== null;
+ $('locked-state').hidden = !state.locked && !opening; $('drive-content').hidden = state.locked || opening; if (opening) $('locked-state').dataset.unlock = 'done'; else if ($('locked-state').dataset.unlock === 'done') delete $('locked-state').dataset.unlock; $('lock-button').hidden = state.locked;
  $('driver-notice').hidden = state.driver?.checking || state.driver?.available !== false;
  const driverInfo = driverNotice({driver: state.driver, windows: /Windows/i.test(navigator.userAgent), canInstall: Boolean(api.installDriver), installing: driverInstalling});
  $('install-driver').hidden = !driverInfo.action;
@@ -479,7 +482,7 @@ function render() {
  $('vault-storage-status').textContent = `${transfer} · ${t('Versions')}: ${state.history?.versionCount ?? 0} · ${t('Pending versions')}: ${state.history?.pendingVersionCount ?? 0} · ${t(pending ? 'Synchronization pending' : state.transport?.available === false ? 'Source connection unavailable' : 'No pending synchronization')}`;
  $('cache-path').textContent = state.cacheDir || ''; $('cache-path').title = state.cacheDir || '';
  const letter = state.driveLetter?.replace(/[:\\]+$/,'');
- $('mounted-path').textContent = state.mounted && letter ? `${letter}:\\` : t('Not mounted');
+ $('mounted-path').textContent = state.mounted && letter ? t('Mounted as {letter}',{values:{letter:`${letter}:`}}) : t('Not mounted');
  foundation?.setOfflineCount(state.offlineCount??currentFiles().filter(file => file.offline).length);foundation?.refreshHome?.();
  const startupSetting=$('startup-setting'), autoUnlockSetting=$('auto-unlock-setting'), performanceSetting=$('performance-mode-setting');
  if(startupSetting)startupSetting.checked=state.startup??state.preferences?.startup??true;
@@ -501,11 +504,25 @@ function render() {
  renderOperations();renderFiles(); renderAvailability();updateDetailsListing();foundation?.updateChrome?.();
 }
 function formatDate(date) { const d = new Date(date); return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(preferences.language === 'yue' ? 'zh-HK' : 'en', { month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23' }).format(d); }
-function formatBytes(bytes) { if (!Number.isFinite(bytes)) return ''; if (bytes < 1024) return `${bytes} B`; for (const [unit, size] of [['GB',1024**3],['MB',1024**2],['KB',1024]]) if (bytes >= size) return `${new Intl.NumberFormat('en',{maximumFractionDigits:1}).format(bytes/size)} ${unit}`; }
+// File sizes use decimal units (1 MB = 1,000,000 bytes), as the design shows them: an 812,000,000-byte file reads "812 MB". Part sizes are chosen in binary units and use displayPartSize.
+function formatBytes(bytes) { if (!Number.isFinite(bytes)) return ''; if (bytes < 1000) return `${bytes} B`; for (const [unit, size] of [['GB',1e9],['MB',1e6],['KB',1e3]]) if (bytes >= size) return `${new Intl.NumberFormat('en',{maximumFractionDigits:1}).format(bytes/size)} ${unit}`; }
+function formatPartSize(bytes) { const size = displayPartSize(bytes); return `${size.value} ${size.unit}`; }
+/**
+ * The rows the file table shows for the current folder. Files in the folder are their own rows; each folder below it
+ * is one row that stands for every file inside it, as File Explorer and the app window design show a folder. A search,
+ * an availability filter and the Available offline view list the matching files themselves.
+ */
+function fileTableEntries(files,{scope,grouped}){
+ if(!grouped||!scope)return files.map(file=>({kind:'file',key:file.id,file}));
+ const base=scope.getScope().folder||'',folders=new Map(),rows=[];
+ for(const file of files){const relative=String(scope.nameFor(file));const cut=relative.search(/[\\/]/);if(cut<0){rows.push({kind:'file',key:file.id,file});continue;}const name=relative.slice(0,cut);let folder=folders.get(name);if(!folder){folder={kind:'folder',key:'folder:'+(base?base+'/':'')+name,path:(base?base+'/':'')+name,name,files:[]};folders.set(name,folder);}folder.files.push(file);}
+ const collator=new Intl.Collator(preferences.language==='yue'?'zh-HK':'en',{numeric:true,sensitivity:'base'});
+ return [...[...folders.values()].sort((a,b)=>collator.compare(a.name,b.name)),...rows];
+}
 async function renderFiles() {
  const files = currentFiles(), query = $('file-search').value.toLocaleLowerCase();
  const shellScope=foundation?.chrome||null;
- const key=JSON.stringify([state?.sessionId,filePageRevision,view,query,shellScope?.scopeKey(),fileSearch?.regex,fileSearch?.flags,preferences.language,files.map(f=>[f.id,f.path,f.size,f.offline,f.modified])]);
+ const key=JSON.stringify([state?.sessionId,filePageRevision,view,query,shellScope?.scopeKey(),fileSearch?.regex,fileSearch?.flags,fileSearch?.query,preferences.language,files.map(f=>[f.id,f.path,f.size,f.offline,f.modified])]);
  if(key===renderedFilesKey){updateSelectedFileRows();return;}
  renderedFilesKey=key;
  const candidates=(shellScope?shellScope.sortFiles(shellScope.scopeFiles(files)):files).filter(file=>fileView()!=='offline'||file.offline);const searched=fileSearch?await fileSearch.filter(candidates.map(file=>({id:file.id,text:String(file.path)})),{reportOutcome:true}):null;
@@ -514,28 +531,52 @@ async function renderFiles() {
  if(rows===null||key!==renderedFilesKey)return;
  if(searchFailed)renderedFilesKey='';const visible=new Set(rows.map(row=>row.id));const filtered=candidates.filter(file=>visible.has(file.id));
  const selectedBefore = selected; fileSelection.prune(filtered.map(file => file.id)); selected = fileSelection.primary; if (selectedBefore && !selected) fileDetails?.selectEntry(null);
- const fileById=new Map(filtered.map(file=>[file.id,file]));
- const signature=file=>JSON.stringify([file.path,file.size,file.offline,file.modified,file.partCount,file.partSizeBytes,state?.partSizeBytes,shellScope?shellScope.nameFor(file):file.path,preferences.language,fileView()]);
- patchRows($('file-list'),filtered.map(file=>({key:file.id,signature:signature(file)})),({key})=>{const file=fileById.get(key);
-  const row = document.createElement('tr'); row.dataset.fileId=file.id;row.classList.toggle('selected',fileSelection.has(file.id));row.setAttribute('aria-selected',String(fileSelection.has(file.id)));
+ const entries=fileTableEntries(filtered,{scope:shellScope,grouped:!query&&!fileSearch?.query&&fileView()!=='offline'&&(shellScope?.getScope?.().availability??'all')==='all'});
+ const entryByKey=new Map(entries.map(entry=>[entry.key,entry]));
+ const signature=entry=>entry.kind==='folder'?JSON.stringify(['folder',entry.path,entry.files.map(file=>[file.id,file.size,file.offline,file.modified]),preferences.language]):JSON.stringify([entry.file.path,entry.file.size,entry.file.offline,entry.file.modified,entry.file.partCount,entry.file.partSizeBytes,state?.partSizeBytes,shellScope?shellScope.nameFor(entry.file):entry.file.path,preferences.language,fileView()]);
+ const availabilityCell=(row,cell,offline)=>{ const availability = cell(); availability.className = 'availability'; const av = document.createElement('span'); av.className = 'availability-content'; const label = document.createElement('span'); label.textContent = t(offline ? 'Offline' : 'Online'); const availabilityHelp = t(offline ? 'An encrypted copy is kept on this PC, so it opens without a connection.' : 'Kept only in encrypted storage. Opening it reads the storage folder.'); av.title = availabilityHelp; av.setAttribute('data-help-text',availabilityHelp); av.setAttribute('aria-description',availabilityHelp); av.append(icon(offline ? 'offline' : 'cloud',{filled:offline}),label); availability.append(av); };
+ const nameCell=(cell,glyph,text,folderText,title)=>{ const name = document.createElement('div'); name.className = 'file-name'; const nameText = document.createElement('span'); nameText.className = 'file-name-text'; const filename = document.createElement('span'); filename.className = 'file-name-main'; filename.textContent = text; nameText.append(filename); if (folderText) { const folder = document.createElement('span'); folder.className = 'file-name-folder'; folder.textContent = folderText; nameText.append(folder); } const mark = icon(glyph); mark.dataset.symbol = glyph; name.append(mark,nameText); const td = cell(); td.append(name); td.title = title; };
+ const labelCells=row=>[...row.cells].forEach((td,index) => { td.dataset.label = ['','Name','Availability','Size','Modified','Parts'][index] ? t(['','Name','Availability','Size','Modified','Parts'][index]) : ''; });
+ patchRows($('file-list'),entries.map(entry=>({key:entry.key,signature:signature(entry)})),({key})=>{const entry=entryByKey.get(key);
+  const row = document.createElement('tr');
   const cell = () => { const td = document.createElement('td'); row.append(td); return td; };
+  if(entry.kind==='folder'){
+   // A folder row selects every file inside it with its box, and opens the folder with a click, double-click or Enter.
+   const ids=entry.files.map(file=>file.id);row.dataset.folder=entry.path;row.fileIds=ids;row.classList.add('folder-row');
+   const select = control('input',{type:'checkbox'}); select.type = 'checkbox'; select.className = 'file-selection'; select.setAttribute('aria-label',`${t('Select')} ${entry.path}`);
+   select.addEventListener('change',() => { for(const id of ids)fileSelection.toggle(id,select.checked); syncSelection(); });
+   select.addEventListener('keydown',event => { if (event.key === 'Enter') { event.preventDefault(); shellScope?.openFolder?.(entry.path); } });
+   cell().append(select);
+   nameCell(cell,'folder',entry.name,'',entry.path);
+   availabilityCell(row,cell,entry.files.every(file=>file.offline));
+   const sizeCell = cell(); sizeCell.className = 'numeric'; sizeCell.textContent = formatBytes(entry.files.reduce((sum,file)=>sum+(Number(file.size)||0),0));
+   const latest=entry.files.map(file=>file.modified).filter(value=>!Number.isNaN(Date.parse(value))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
+   const dateCell = cell(); dateCell.className = 'modified'; dateCell.textContent = latest?listWhen(latest,{language:preferences.language}):''; dateCell.title = latest?formatDate(latest):'';
+   const partsCell = cell(); partsCell.className = 'parts'; partsCell.textContent = ids.length===1?t('1 item'):t('{count} items',{values:{count:ids.length}});
+   labelCells(row);
+   row.addEventListener('click',event => { if (event.target === select || event.composedPath().includes(select)) return; shellScope?.openFolder?.(entry.path); });
+   return row;
+  }
+  const file=entry.file;
+  row.dataset.fileId=file.id;row.classList.toggle('selected',fileSelection.has(file.id));row.setAttribute('aria-selected',String(fileSelection.has(file.id)));
   const select = control('input',{type:'checkbox'}); select.type = 'checkbox'; select.className = 'file-selection'; select.checked = fileSelection.has(file.id); select.setAttribute('aria-label',`${t('Select')} ${file.path}`);
   select.addEventListener('click',event => { if (event.shiftKey) { event.preventDefault(); fileSelection.range(visibleFileIds(),file.id,{additive:event.ctrlKey||event.metaKey}); syncSelection(); } });
   select.addEventListener('change',() => { fileSelection.toggle(file.id,select.checked); syncSelection(); }); cell().append(select);
-  const name = document.createElement('div'); name.className = 'file-name'; const shown = splitFilePath(shellScope?shellScope.nameFor(file):file.path); const nameText = document.createElement('span'); nameText.className = 'file-name-text'; const filename = document.createElement('span'); filename.className = 'file-name-main'; filename.textContent = shown.name; nameText.append(filename); if (shown.folder) { const folder = document.createElement('span'); folder.className = 'file-name-folder'; folder.textContent = shown.folder; nameText.append(folder); } name.append(icon('file'),nameText); const nameCell = cell(); nameCell.append(name); nameCell.title = file.path;
-  const availability = cell(); availability.className = 'availability'; const av = document.createElement('span'); av.className = 'availability-content'; const label = document.createElement('span'); label.textContent = t(file.offline ? 'On this PC' : 'Online only'); const availabilityHelp = t(file.offline ? 'An encrypted copy is kept on this PC, so it opens without a connection.' : 'Kept only in encrypted storage. Opening it reads the storage folder.'); av.title = availabilityHelp; av.setAttribute('data-help-text',availabilityHelp); av.setAttribute('aria-description',availabilityHelp); av.append(icon(file.offline ? 'computer' : 'cloud'),label); availability.append(av);
-  const sizeCell = cell(); sizeCell.className = 'numeric'; sizeCell.textContent = formatBytes(file.size); sizeCell.title = `${file.partCount ?? '?'} encrypted parts · ${formatBytes(file.partSizeBytes || state.partSizeBytes)} maximum`;
-  const dateCell = cell(); dateCell.className = 'modified'; dateCell.textContent = shortWhen(file.modified,{language:preferences.language}); dateCell.title = formatDate(file.modified);
-  const partsCell = cell(); partsCell.className = 'parts'; partsCell.textContent = Number.isFinite(file.partCount) ? String(file.partCount) : '';
+  const shown = splitFilePath(shellScope?shellScope.nameFor(file):file.path);
+  nameCell(cell,fileKindIcon(shown.name),shown.name,shown.folder,file.path);
+  availabilityCell(row,cell,file.offline);
+  const sizeCell = cell(); sizeCell.className = 'numeric'; sizeCell.textContent = formatBytes(file.size); sizeCell.title = `${file.partCount ?? '?'} encrypted parts · ${formatPartSize(file.partSizeBytes || state.partSizeBytes)} maximum`;
+  const dateCell = cell(); dateCell.className = 'modified'; dateCell.textContent = listWhen(file.modified,{language:preferences.language}); dateCell.title = formatDate(file.modified);
+  const partsCell = cell(); partsCell.className = 'parts'; partsCell.textContent = Number.isFinite(file.partCount) ? (file.partCount===1?t('1 part'):t('{count} parts',{values:{count:file.partCount}})) : '';
   // Available offline, as its board draws it: each kept file has its own Remove offline copy button, using the same confirmed route.
   if (fileView() === 'offline' && file.offline) { const release = control('button'); release.type = 'button'; release.className = 'row-release'; release.textContent = t('Remove offline copy'); release.setAttribute('aria-label', `${t('Remove offline copy')}: ${file.path}`); release.disabled = busy; release.addEventListener('click', event => { event.stopPropagation(); fileSelection.only(file.id); syncSelection(); releaseOfflineCopies([file]).catch(error => showError(error)); }); partsCell.replaceChildren(release); partsCell.classList.add('has-release'); }
-  [...row.cells].forEach((td,index) => { td.dataset.label = ['','Name','Availability','Size','Modified','Parts'][index] ? t(['','Name','Availability','Size','Modified','Parts'][index]) : ''; });
+  labelCells(row);
   row.addEventListener('click',event => { if (event.target === select || event.composedPath().includes(select)) return; if (event.shiftKey) fileSelection.range(visibleFileIds(),file.id,{additive:event.ctrlKey||event.metaKey}); else if (event.ctrlKey||event.metaKey) fileSelection.toggle(file.id); else fileSelection.only(file.id); syncSelection(); });
   row.addEventListener('dblclick',() => { if (!busy && state.mounted) openSelected(); });
   select.addEventListener('keydown',event => { if (event.key === 'Enter') { event.preventDefault(); openSelected(); } });
   return row;
  });
- $('file-count').textContent = `(${filtered.length})`;
+ $('file-count').textContent = entries.length===1?t('1 item'):t('{count} items',{values:{count:entries.length}});
  boardPanels?.updateOffline({view,files,space:driveSpaces[state?.sessionId]||null,...offlineFacts()});
  updateSelectedFileRows();
  $('empty-files').hidden = filtered.length > 0; $('empty-import-button').hidden = Boolean(query) || view === 'offline';
@@ -544,17 +585,17 @@ async function renderFiles() {
 }
 /** What the Offline panel may say: hidden while locked, the drive's own count when it reports one, and whether the loaded page is the whole list. */
 function offlineFacts(){return {locked:!state||state.locked!==false,reported:Number.isSafeInteger(state?.offlineCount)&&state.offlineCount>=0?state.offlineCount:null,complete:!fileNextCursor};}
-function visibleFileIds(){return [...$('file-list').rows].map(row=>row.dataset.fileId);}
+function visibleFileIds(){return [...$('file-list').rows].flatMap(row=>row.dataset.fileId?[row.dataset.fileId]:row.fileIds||[]);}
 function selectedFiles(){const byId=new Map(currentFiles().map(file=>[file.id,file]));return fileSelection.list(visibleFileIds()).map(id=>byId.get(id)).filter(Boolean);}
 function updateSelectedFileRows(){
  const ids=visibleFileIds();
- for(const row of $('file-list').rows){const active=fileSelection.has(row.dataset.fileId);row.classList.toggle('selected',active);row.setAttribute('aria-selected',String(active));const input=row.querySelector('.file-selection');if(input&&input.checked!==active)input.checked=active;}
+ for(const row of $('file-list').rows){const ids=row.dataset.fileId?[row.dataset.fileId]:row.fileIds||[];const active=ids.length>0&&ids.every(id=>fileSelection.has(id));row.classList.toggle('selected',active);row.setAttribute('aria-selected',String(active));const input=row.querySelector('.file-selection');if(input&&input.checked!==active)input.checked=active;}
  const all=$('select-all-files');if(all){const coverage=fileSelection.coverage(ids);all.checked=coverage==='all';all.indeterminate=coverage==='some';all.setAttribute('aria-label',t('Select all visible files'));}
  const chosen=selectedFiles();
  $('offline-select-all').disabled = !ids.length || chosen.length === ids.length;
  $('offline-invert').disabled = !ids.length;
  $('offline-clear').disabled = !chosen.length;
- $('selection-label').textContent=chosen.length>1?t('{count} files selected',{message:true,values:{count:chosen.length}}):chosen.length===1?chosen[0].path:t('Select a file');
+ $('selection-label').textContent=t('{count} selected',{values:{count:chosen.length}});
 }
 /** Applies the selection model to the rows, the action buttons and the details panel. */
 function syncSelection(){selected=fileSelection.primary;updateSelectedFileRows();renderAvailability();foundation?.updateChrome?.();fileDetails?.selectEntry(currentFiles().find(file=>file.id===selected)||null);}
@@ -808,6 +849,7 @@ async function unlockInline({mode,password,keyFilePath,autoUnlock}) {
  const result = await run('Mounting drive…',() => api.unlock(options),'Drive unlocked.',true);
  const failure = $('dialog-error'), error = failure.hidden ? '' : failure.textContent; failure.hidden = true; failure.textContent = '';
  if (result?.ok && autoUnlock) { const auto = $('auto-unlock-setting'); if (auto && !auto.disabled) { auto.checked = true; auto.dispatchEvent(new Event('change')); } }
+ if (result?.ok && state && !state.locked) { unlockOpenFor = state.sessionId; render(); }
  playUnlockOutcome(result);
  return {ok:Boolean(result?.ok),error};
 }
@@ -1271,11 +1313,33 @@ async function mountFeature(id,label,labelYue,loader,mount) {
  await load();
 }
 function feedToolboxCharts(){const charts=featureMounts.get('live-charts');if(!charts)return;if(!state||state.locked)return;const files=currentFiles();if(Array.isArray(files)&&files.every(file=>Number.isFinite(file.size)))charts.reportUsedBytes(files.reduce((sum,file)=>sum+file.size,0));}
+const OPERATION_TITLES={import:'Uploading',export:'Exporting',copy:'Copying',move:'Moving',delete:'Deleting',restore:'Restoring',sync:'Synchronizing',pack:'Packing',split:'Splitting'};
+/** One running operation as the operations strip shows it: a turning sync mark, what is happening, how far it is, a
+ * progress bar and its Cancel button. Finished and failed operations are reported as notifications instead. */
+function operationRow(operation){
+ const id=operation.operationId||operation.id,state=operation.state||operation.status;
+ const row=document.createElement('div');row.className='active-operation';row.dataset.state=state||'';
+ const mark=icon('sync');mark.classList.add('operation-mark');
+ const title=document.createElement('span');title.className='operation-title';title.textContent=t(state==='queued'?'Queued':state==='cancelling'?'Cancelling':OPERATION_TITLES[operation.kind||operation.type]||'Working');
+ const total=Number(operation.totalBytes),done=Number(operation.bytesCompleted),files=Number(operation.totalFiles),filesDone=Number(operation.completedFiles);
+ const facts=[];if(Number.isFinite(total)&&total>0&&Number.isFinite(done))facts.push(t('{done} of {total}',{values:{done:formatBytes(done),total:formatBytes(total)}}));if(Number.isFinite(files)&&files>1)facts.push(t('{done} of {total} files').replaceAll('{done}',String(Number.isFinite(filesDone)?filesDone:0)).replaceAll('{total}',String(files)));if(operation.error)facts.push(String(operation.error));
+ const detail=document.createElement('span');detail.className='operation-detail';detail.textContent=facts.join(' · ');
+ const value=Number.isFinite(total)&&total>0&&Number.isFinite(done)?Math.max(0,Math.min(100,Math.round(done/total*100))):0;
+ const bar=document.createElement('span');bar.className='operation-progress';bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',t('Transfer progress'));bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(value));
+ const fill=document.createElement('span');fill.className='operation-progress-fill';fill.style.setProperty('--operation-progress',value+'%');bar.append(fill);
+ // The whole operation in words, from the shared label helper, for assistive technology.
+ const label=document.createElement('span');label.className='sr-only';label.textContent=operationLabel(operation,text=>t(text));
+ title.setAttribute('aria-hidden','true');detail.setAttribute('aria-hidden','true');
+ row.append(mark,title,detail,bar,label);
+ if(!['completed','cancelled','failed'].includes(state)&&api?.cancelOperation){const cancel=document.createElement('md-icon-button');cancel.className='operation-cancel';cancel.setAttribute('aria-label',t('Cancel operation'));cancel.title=t('Cancel operation');cancel.append(icon('cancel'));cancel.onclick=()=>api.cancelOperation(id).catch(showError);row.append(cancel);}
+ return row;
+}
 function renderOperations() {
- const host=$('active-operations');if(!host)return;const operations=state?.operations||[];const rows=Array.isArray(operations)?operations:Object.values(operations);featureMounts.get('live-charts')?.reportOperations(rows);feedToolboxCharts();const signature=JSON.stringify(rows);
+ const host=$('active-operations');if(!host)return;const operations=state?.operations||[];const rows=Array.isArray(operations)?operations:Object.values(operations);featureMounts.get('live-charts')?.reportOperations(rows);feedToolboxCharts();const signature=JSON.stringify([rows,preferences.language]);
  if(host.dataset.signature===signature)return;host.dataset.signature=signature;host.replaceChildren();
- for(const operation of rows){const id=operation.operationId||operation.id,known=operationNotifications.has(id);const notification=operationNotification(operation,{known});if(notification&&foundation){if(known)foundation.updateNotification(operationNotifications.get(id),notification);else operationNotifications.set(id,foundation.notify(notification));}const row=document.createElement('div');row.className='active-operation';const label=document.createElement('span');label.textContent=operationLabel(operation,text=>t(text));row.append(label);
- if(!['completed','cancelled','failed'].includes(operation.state||operation.status)&&api?.cancelOperation){const cancel=document.createElement('md-text-button');cancel.textContent=t('Cancel operation');cancel.onclick=()=>api.cancelOperation(operation.operationId||operation.id).catch(showError);row.append(cancel);}host.append(row);}for(const id of operationNotifications.keys())if(!rows.some(row=>(row.operationId||row.id)===id))operationNotifications.delete(id);
+ for(const operation of rows){const id=operation.operationId||operation.id,known=operationNotifications.has(id);const notification=operationNotification(operation,{known});if(notification&&foundation){if(known)foundation.updateNotification(operationNotifications.get(id),notification);else operationNotifications.set(id,foundation.notify(notification));}
+ if(['queued','running','cancelling'].includes(operation.state||operation.status))host.append(operationRow(operation));}for(const id of operationNotifications.keys())if(!rows.some(row=>(row.operationId||row.id)===id))operationNotifications.delete(id);
+ const strip=$('transfers-strip');if(strip){strip.hidden=!host.childElementCount&&!state?.sync?.error;strip.toggleAttribute('data-sync-error',Boolean(state?.sync?.error));}
 }
 // Automatic backup commands for the palette and the New tab catalog: the backup page, its settings and Back up all now.
 function openBackupPage(){const title=canonicalViewLabels.storage||'Docker Hub storage';foundation.model.openTab({id:'storage',label:title});foundation.shell.activate('storage');}
@@ -1372,13 +1436,14 @@ function setupEnhancedWorkspace() {
   copyText:value=>navigator.clipboard.writeText(value),toast:message=>toast(message),
   openView:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.shell.activate(id);},
   listVersions:id=>api?.listVersions?api.listVersions(id):Promise.resolve([]),
+  restoreVersion:api?.restoreVersion?async id=>{if(await superConfirm('desktop.restore-version'))return api.restoreVersion(id);}:null,
   backupStatus:()=>api?.registryStorageStatus?api.registryStorageStatus():Promise.resolve(null),
   autoBackupStatus:api?.autoBackupStatus?()=>api.autoBackupStatus():null,
   formatBytes,backingUp:()=>Date.now()<backupBusyUntil,getTextScale:()=>shellPreferences.textScale/100,
   driveAppearance:id=>driveAppearances[id]||null,driveSpace:id=>driveSpaces[id]||null,appearanceVersion:()=>appearanceVersion
  }});
  unlockCard=mountUnlockCard({doc:document,translate:t,hooks:{isBusy:()=>busy,chooseKeyFile:()=>api.chooseKeyFile(),unlock:unlockInline}});
- driveList=mountDriveList({doc:document,translate:t,getLanguage:()=>preferences.language,hooks:{removeDrive:id=>void removeDriveFromList(id),openStorage:(id,which)=>void openStorageFolder(id,which),appearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion,openAppearance:id=>void openDriveAppearance(id),selectSession:id=>{const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));},newOnThisPc:()=>openVaultDialog('create'),newCheapLfsDrive:()=>openVaultDialog('create',{cheapLfs:true}),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),openSettings:()=>{foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});foundation.shell.activate('settings');}}});driveList.update(state);
+ driveList=mountDriveList({doc:document,translate:t,getLanguage:()=>preferences.language,hooks:{isOpening:()=>unlockOpenFor!==null&&state?.sessionId===unlockOpenFor,openDrive:()=>{unlockOpenFor=null;render();},lockDrive:()=>$('lock-button')?.click(),openSummary:()=>{const files=currentFiles();const items=new Set(files.map(file=>{const parts=String(file.path??'').split(/[\/]/).filter(Boolean);return parts.length>1?'folder:'+parts[0]:'file:'+file.id;})).size;return {used:formatBytes(files.reduce((sum,file)=>sum+(Number(file.size)||0),0))||'0 B',items,lastSync:state?.sync?.lastSync||null};},removeDrive:id=>void removeDriveFromList(id),openStorage:(id,which)=>void openStorageFolder(id,which),appearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion,openAppearance:id=>void openDriveAppearance(id),selectSession:id=>{const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));},newOnThisPc:()=>openVaultDialog('create'),newCheapLfsDrive:()=>openVaultDialog('create',{cheapLfs:true}),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),openSettings:()=>{foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});foundation.shell.activate('settings');}}});driveList.update(state);
  boardWorkspace=mountBoardWorkspace({doc:document,getLanguage:()=>preferences.language});
  foundation.chrome=chrome;foundation.updateChrome=updateChrome;foundation.refreshChrome=()=>{unlockCard?.update(state);driveList?.update(state);chrome?.refreshOverflow();};
  workspaceDisposers.push(subscribeLanguage(()=>{updateChrome();syncShellControls();}));
@@ -1386,8 +1451,12 @@ function setupEnhancedWorkspace() {
  workspaceDisposers.push(()=>{chrome?.destroy();unlockCard?.destroy();driveList?.destroy();boardWorkspace?.destroy();});
  workspaceDisposers.push(subscribeLanguage(()=>driveList?.setLanguage()));workspaceDisposers.push(subscribeLanguage(()=>boardWorkspace?.setLanguage()));workspaceDisposers.push(subscribeLanguage(()=>boardPanels?.setLanguage()));
  const forceLockButton=document.createElement('md-outlined-button');forceLockButton.id='force-lock-button';forceLockButton.textContent=t('Force lock');forceLockButton.onclick=async()=>{if(await superConfirm('desktop.force-lock'))return run('Locking drive…',()=>api.forceLock(forceLockOptions()));};$('lock-button').after(forceLockButton);
- const fileHost=document.createElement('mfe-search');fileHost.setAttribute('data-compact','');fileHost.setAttribute('label',t(view==='offline'?'Search offline files':'Search files'));fileHost.setAttribute('scope','drive-files');fileHost.language=preferences.language;const old=$('file-search');old.closest('.search-box').hidden=true;old.closest('.search-box').after(fileHost);fileSearch=fileHost;fileHost.addEventListener('search-change',()=>{old.value=fileHost.query;renderFiles();});
+ const fileHost=document.createElement('mfe-search');fileHost.setAttribute('data-compact','');fileHost.setAttribute('data-pill','');fileHost.setAttribute('label',t(view==='offline'?'Search offline files':'Search files'));fileHost.setAttribute('scope','drive-files');fileHost.language=preferences.language;const old=$('file-search');old.closest('.search-box').hidden=true;old.closest('.search-box').after(fileHost);fileSearch=fileHost;fileHost.addEventListener('search-change',()=>{old.value=fileHost.query;renderFiles();});
+ // The selection count sits in the heading row beside Filter and the Details toggle, as the app window design places it.
+ $('inspector-toggle')?.before($('selection-label'));
  const pager=document.createElement('div');pager.className='file-page-actions';const more=document.createElement('md-outlined-button');more.id='load-more-files';more.textContent=t('Load more files');more.hidden=true;more.onclick=()=>loadFilePage(true);const retry=document.createElement('md-text-button');retry.id='retry-files';retry.textContent=t('Retry loading files');retry.onclick=()=>{filePageRevision=null;loadFilePage();};pager.append(more,retry);$('file-list').closest('.table-scroll').after(pager);
+ // The operations strip spans the docked groups under them, as the app window design draws it.
+ const transfers=$('transfers-strip');if(transfers){transfers.hidden=true;document.querySelector('mfe-main-workspace')?.append(transfers);}
  const operations=$('active-operations')||document.createElement('section');operations.id='active-operations';operations.setAttribute('aria-label',t('Operations'));operations.setAttribute('aria-live','polite');if(!operations.isConnected)$('view-drive').prepend(operations);
  const details=addFeatureRoot('details','File details','檔案詳情');
  const filesBack=control('button',{class:'button primary',type:'button'});filesBack.textContent=t('Files');dictionary.set(filesBack,'Files');filesBack.setAttribute('data-header-action','');filesBack.onclick=()=>foundation.shell.activate('drive');

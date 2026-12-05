@@ -5,26 +5,26 @@
    and reduced motion keep working. No network assets: the local font family is kept. */
 
 :root{
-  /* Colour roles, light scheme (green seed). */
-  --m3-primary:#2B6A4E;--m3-on-primary:#FFFFFF;--m3-primary-container:#AFF1CE;--m3-on-primary-container:#002114;
-  --m3-secondary-container:#CFE9D9;--m3-on-secondary-container:#0B1F15;
+  /* Colour roles come from the design boards through src/renderer/board-system.css (generated; see
+     scripts/build-board-system.mjs). These --m3- names are the app aliases the rest of the shell reads. Only roles the
+     boards do not define (tertiary, lowest surface, inverse surface, scrim) are set here. */
+  --m3-accent:var(--board-accent);
+  --m3-primary:var(--board-p);--m3-on-primary:var(--board-onp);--m3-primary-container:var(--board-pc);--m3-on-primary-container:var(--board-onpc);
+  --m3-secondary:var(--board-sec);
+  --m3-secondary-container:var(--board-secc);--m3-on-secondary-container:var(--board-onsecc);
   --m3-tertiary-container:#C1E8FB;--m3-on-tertiary-container:#001F2A;
-  --m3-surface:#F7FAF7;--m3-surface-lowest:#FFFFFF;--m3-surface-low:#F1F4F1;--m3-surface-container:#EBEFEB;--m3-surface-high:#E6E9E6;--m3-surface-highest:#E0E3E0;
-  --m3-on-surface:#191C1B;--m3-on-surface-variant:#404944;--m3-outline:#707973;--m3-outline-variant:#C0C9C3;
-  --m3-error:#BA1A1A;--m3-on-error:#FFFFFF;--m3-error-container:#FFDAD6;--m3-on-error-container:#410002;
-  --m3-inverse-surface:#2D3130;--m3-inverse-on-surface:#EEF1EE;--m3-scrim:rgba(0,0,0,.32);--m3-shadow:rgba(0,0,0,.18);
+  --m3-surface:var(--board-bg);--m3-surface-lowest:#FFFFFF;--m3-surface-low:var(--board-scl);--m3-surface-container:var(--board-sc);--m3-surface-high:var(--board-sch);--m3-surface-highest:var(--board-schh);
+  --m3-on-surface:var(--board-on);--m3-on-surface-variant:var(--board-onv);--m3-outline:var(--board-ol);--m3-outline-variant:var(--board-ov);
+  --m3-error:var(--board-err);--m3-on-error:var(--board-onerr);--m3-error-container:var(--board-errc);--m3-on-error-container:var(--board-onerrc);
+  --m3-inverse-surface:#2D3130;--m3-inverse-on-surface:#EEF1EE;--m3-scrim:rgba(0,0,0,.32);--m3-shadow:var(--board-shc);
   /* Shape scale. */
   --m3-shape-xs:4px;--m3-shape-sm:8px;--m3-shape-md:12px;--m3-shape-lg:16px;--m3-shape-xl:28px;--m3-shape-full:999px;
-  --m3-control:40px;
+  --m3-control:var(--board-size-control);
 }
 :root[data-theme=dark]{
-  --m3-primary:#8FD6B0;--m3-on-primary:#003825;--m3-primary-container:#00513A;--m3-on-primary-container:#AAF2CB;
-  --m3-secondary-container:#354B40;--m3-on-secondary-container:#CFE9D9;
   --m3-tertiary-container:#234C5D;--m3-on-tertiary-container:#C1E8FB;
-  --m3-surface:#101413;--m3-surface-lowest:#0B0F0E;--m3-surface-low:#181D1B;--m3-surface-container:#1C211F;--m3-surface-high:#272B29;--m3-surface-highest:#313634;
-  --m3-on-surface:#E0E3E0;--m3-on-surface-variant:#C0C9C3;--m3-outline:#8A938D;--m3-outline-variant:#404944;
-  --m3-error:#FFB4AB;--m3-on-error:#690005;--m3-error-container:#93000A;--m3-on-error-container:#FFDAD6;
-  --m3-inverse-surface:#E0E3E0;--m3-inverse-on-surface:#2D3130;--m3-scrim:rgba(0,0,0,.5);--m3-shadow:rgba(0,0,0,.45);
+  --m3-surface-lowest:#0C0F0C;
+  --m3-inverse-surface:#E1E4DC;--m3-inverse-on-surface:#2D3130;--m3-scrim:rgba(0,0,0,.5);
 }
 /* The personal accent replaces the primary family, light and dark, exactly as the earlier tokens did. */
 :root[data-local-accent]{--m3-primary:var(--local-ux-accent-light-primary);--m3-on-primary:var(--local-ux-accent-light-on-primary);--m3-primary-container:var(--local-ux-accent-light-primary-container);--m3-on-primary-container:var(--local-ux-accent-light-on-primary-container);
@@ -49,7 +49,7 @@
   --row-height:var(--v2-row);--bar-height:var(--v2-bar);--status-height:var(--v2-status);
   --fs:calc(14px*var(--mfe-text-scale,1));--fs-small:calc(12px*var(--mfe-text-scale,1));--fs-label:calc(12px*var(--mfe-text-scale,1));
   --md-sys-color-primary:var(--m3-primary);--md-sys-color-on-primary:var(--m3-on-primary);--md-sys-color-primary-container:var(--m3-primary-container);--md-sys-color-on-primary-container:var(--m3-on-primary-container);
-  --md-sys-color-secondary:var(--m3-primary);--md-sys-color-secondary-container:var(--m3-secondary-container);--md-sys-color-on-secondary-container:var(--m3-on-secondary-container);
+  --md-sys-color-secondary:var(--m3-secondary,var(--m3-primary));--md-sys-color-secondary-container:var(--m3-secondary-container);--md-sys-color-on-secondary-container:var(--m3-on-secondary-container);
   --md-sys-color-tertiary-container:var(--m3-tertiary-container);--md-sys-color-on-tertiary-container:var(--m3-on-tertiary-container);
   --md-sys-color-surface:var(--m3-surface);--md-sys-color-on-surface:var(--m3-on-surface);--md-sys-color-on-surface-variant:var(--m3-on-surface-variant);
   --md-sys-color-surface-variant:var(--m3-surface-highest);--md-sys-color-surface-container-lowest:var(--m3-surface-lowest);--md-sys-color-surface-container-low:var(--m3-surface-low);
@@ -86,7 +86,8 @@ html,body{background:var(--m3-surface);color:var(--m3-on-surface)}
 body{font-size:14px;line-height:20px}
 md-filled-button,md-filled-tonal-button,md-outlined-button,md-text-button{min-height:40px}
 md-filled-tonal-button{--md-filled-tonal-button-container-color:var(--m3-secondary-container);--md-filled-tonal-button-label-text-color:var(--m3-on-secondary-container);--md-filled-tonal-button-icon-color:var(--m3-on-secondary-container)}
-:focus-visible{outline-color:var(--m3-primary)}
+/* The focus ring is the board ring from board-system.css. Material Web hosts draw their own md-focus-ring, so they skip it. */
+md-filled-button:focus-visible,md-outlined-button:focus-visible,md-text-button:focus-visible,md-filled-tonal-button:focus-visible,md-icon-button:focus-visible,md-outlined-text-field:focus-visible,md-outlined-select:focus-visible,md-checkbox:focus-visible,md-radio:focus-visible,md-switch:focus-visible,md-slider:focus-visible,md-filter-chip:focus-visible,md-assist-chip:focus-visible,md-list-item:focus-visible,md-primary-tab:focus-visible{outline:none}
 
 /* Buttons that carry an icon: icon 18 px with an 8 px gap. */
 md-filled-button [data-icon],md-filled-tonal-button [data-icon],md-outlined-button [data-icon],md-text-button [data-icon]{display:inline-flex;width:18px;height:18px;margin-inline-end:8px;vertical-align:middle}
@@ -109,7 +110,7 @@ body>.app-shell{grid-template-columns:296px minmax(0,1fr);gap:0;padding:0 16px 1
 .app-shell>.sidebar{background:var(--m3-surface);border:0;padding:0 8px 0 12px}
 .sidebar mfe-navigation-rail{border:0}
 .sidebar mfe-build-provenance{padding:8px 16px;border-top:0;font-size:12px;color:var(--m3-on-surface-variant)}
-.app-shell mfe-main-workspace{background:var(--m3-surface-low);border-radius:var(--m3-shape-xl);overflow:hidden}
+.app-shell mfe-main-workspace{background:var(--m3-surface-low);border-radius:var(--board-shape-card);overflow:hidden}
 
 .tree-drive{border-radius:var(--m3-shape-full);min-height:48px;padding:0 16px 0 24px;font-size:14px;font-weight:500;gap:12px}
 .tree-drive[aria-current=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}

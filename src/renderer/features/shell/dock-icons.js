@@ -14,6 +14,7 @@ const PATHS = Object.freeze({
   right: 'M10 7l5 5-5 5',
   down: 'M7 10l5 5 5-5',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5l6 6',
+  tab_search: 'M4 5h16v14H4zM4 9h16M15 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0m-.7 1.8 2.2 2.2',
   layouts: 'M4 4h16v16H4zM4 9h16M10 9v11',
   undo: 'M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3',
   open: 'M14 4h6v6M20 4l-9 9M10 5H5v14h14v-5',

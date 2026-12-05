@@ -93,6 +93,8 @@ test('the unlock card reports a wrong password in place and unlocks with the rig
   assert.equal(await page.locator('#locked-state').isVisible(), true, 'the drive stays locked');
   await page.locator('#unlock-password input').fill('right');
   await page.locator('#unlock-submit').click();
+  // After an unlock from the card, the card says the drive is open; Open drive shows its files.
+  await page.locator('#drive-open-files').click();
   await page.waitForSelector('#drive-content', {state: 'visible'});
   assert.equal(await page.evaluate(() => document.getElementById('unlock-password').value), '', 'the password is cleared after unlocking');
   await close();

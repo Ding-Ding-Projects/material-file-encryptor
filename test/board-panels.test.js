@@ -99,9 +99,12 @@ test('a bulk bar given label functions follows a language change at the next ref
   assert.ok(bar.bar.children.some(node => node.textContent === '反轉選取'));
 });
 
-test('the details pane offers the actions the app already has, and no rename or move that it lacks', () => {
-  const source = read('src/renderer/features/shell/workspace-chrome.js');
-  for (const id of ['open-button', 'offline-button', 'export-button', 'share-button', 'file-details-button', 'delete-button']) assert.ok(source.includes(`['${id}',`), id);
+test('the file actions stay in the command bar, and the details pane adds no rename or move that the app lacks', () => {
+  const source = read('src/renderer/features/shell/workspace-chrome.js'), html = read('src/renderer/index.html'), app = read('src/renderer/app.js');
+  // As the app window design draws Details, it shows the file and holds no copies of the commands.
+  assert.doesNotMatch(source, /inspector-actions/);
+  for (const id of ['open-button', 'offline-button', 'export-button', 'share-button', 'delete-button']) assert.match(html, new RegExp(`<md-text-button id="${id}"`), id);
+  assert.match(app, /detailsButton\.id='file-details-button'/);
   assert.doesNotMatch(source, /rename|move-to/i);
 });
 

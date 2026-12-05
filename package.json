@@ -15,7 +15,8 @@
     "check": "node --test test/desktop*.test.js",
     "package": "electron-forge package",
     "make": "electron-forge make",
-    "build:symbols": "node scripts/build-material-symbols.mjs"
+    "build:symbols": "node scripts/build-material-symbols.mjs",
+    "build:board-system": "node scripts/build-board-system.mjs"
   },
   "devDependencies": {
     "@electron-forge/cli": "8.0.1",

@@ -4,10 +4,11 @@
    a new file list), normal motion is everywhere else, and all of it stops under reduced motion, motion off and low
    stimulation. */
 :root{
- --motion-emphasized:cubic-bezier(.2,0,0,1);
- --motion-emphasized-decelerate:cubic-bezier(.05,.7,.1,1);
+ /* Easing curves come from the design boards (board-system.css). */
+ --motion-emphasized:var(--board-ease-standard);
+ --motion-emphasized-decelerate:var(--board-ease-decelerate);
  --motion-emphasized-accelerate:cubic-bezier(.3,0,.8,.15);
- --motion-spring:cubic-bezier(.34,1.3,.64,1);
+ --motion-spring:var(--board-ease-spring);
  --motion-control-duration:180ms;
  --motion-medium:400ms;
  --shape-corner-medium:12px;--shape-corner-large:16px;--shape-corner-extra-large:28px;--shape-corner-full:999px;
@@ -60,7 +61,7 @@ md-dialog{--md-dialog-container-shape:var(--shape-corner-extra-large)}
   & #file-list tr:nth-child(9){--row-index:8}& #file-list tr:nth-child(10){--row-index:9}& #file-list tr:nth-child(n+11){--row-index:10}
   /* The locked drive: slow tonal shapes drift behind the unlock card, which rises in on a spring and breathes its badge. */
   & #locked-state:not([hidden]){position:relative;overflow:hidden;isolation:isolate}
-  & #locked-state:not([hidden])::before,& #locked-state:not([hidden])::after{content:'';position:absolute;z-index:-1;pointer-events:none;border-radius:40%;background:var(--md-sys-color-surface-container-high);opacity:.7}
+  & #locked-state:not([hidden]):not(.drive-list-view)::before,& #locked-state:not([hidden]):not(.drive-list-view)::after{content:'';position:absolute;z-index:-1;pointer-events:none;border-radius:40%;background:var(--md-sys-color-surface-container-high);opacity:.7}
   & #locked-state:not([hidden])::before{width:420px;height:420px;left:6%;top:4%;animation:expressive-drift-a 26s ease-in-out infinite}
   & #locked-state:not([hidden])::after{width:520px;height:300px;right:2%;bottom:-80px;border-radius:120px;background:var(--md-sys-color-primary-container);opacity:.35;animation:expressive-drift-b 34s ease-in-out infinite}
   & #locked-state:not([hidden]) .unlock-card{animation:expressive-card-in 600ms var(--motion-spring) both}
@@ -133,7 +134,7 @@ input[type=checkbox]{border-radius:6px}
 input[type=radio]{border-radius:50%}
 :is(input[type=checkbox],input[type=radio]):hover{border-color:var(--md-sys-color-primary);box-shadow:0 0 0 10px color-mix(in srgb,var(--md-sys-color-primary) 10%,transparent)}
 :is(input[type=checkbox],input[type=radio]):active{box-shadow:0 0 0 10px color-mix(in srgb,var(--md-sys-color-primary) 16%,transparent)}
-:is(input[type=checkbox],input[type=radio]):focus-visible{outline:3px solid var(--md-sys-color-secondary);outline-offset:3px}
+:is(input[type=checkbox],input[type=radio]):focus-visible{outline:var(--board-focus-ring);outline-offset:var(--board-focus-offset)}
 input[type=checkbox]:active{transform:scale(1.1,.86)}
 input[type=checkbox]:checked,input[type=checkbox]:indeterminate{border-color:var(--md-sys-color-primary);background:var(--md-sys-color-primary)}
 input[type=checkbox]::before{content:"";inline-size:18px;block-size:18px;border:0;opacity:1;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat;clip-path:inset(0 100% 0 0);transform:scale(.6);transition:clip-path var(--motion-medium) var(--motion-emphasized-decelerate),transform var(--motion-medium) var(--motion-spring)}
@@ -150,7 +151,7 @@ input[type=range]:not(.range-control input){appearance:none;-webkit-appearance:n
 input[type=range]:not(.range-control input)::-webkit-slider-runnable-track{block-size:16px;border-radius:8px;background:var(--md-sys-color-secondary-container)}
 input[type=range]:not(.range-control input)::-webkit-slider-thumb{-webkit-appearance:none;inline-size:4px;block-size:44px;margin-block-start:-14px;border:0;border-radius:2px;background:var(--md-sys-color-primary);box-shadow:0 0 0 6px var(--md-sys-color-surface);transition:inline-size var(--motion-control-duration) var(--motion-spring)}
 input[type=range]:not(.range-control input):active::-webkit-slider-thumb{inline-size:2px}
-input[type=range]:not(.range-control input):focus-visible{outline:3px solid var(--md-sys-color-secondary);outline-offset:2px;border-radius:8px}
+input[type=range]:not(.range-control input):focus-visible{outline:var(--board-focus-ring);outline-offset:var(--board-focus-offset);border-radius:8px}
 input[type=range]:not(.range-control input)::-moz-range-track{block-size:16px;border-radius:8px;background:var(--md-sys-color-secondary-container)}
 input[type=range]:not(.range-control input)::-moz-range-progress{block-size:16px;border-radius:8px;background:var(--md-sys-color-primary)}
 input[type=range]:not(.range-control input)::-moz-range-thumb{inline-size:4px;block-size:44px;border:0;border-radius:2px;background:var(--md-sys-color-primary)}

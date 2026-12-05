@@ -22,10 +22,11 @@ const file = (id, filePath, size, offline, partCount, modified) => ({id, path: f
 
 /** The files every drive board shows, in board order. */
 export const BOARD_FILES = [
-  file('f1', 'Holiday 2026.mp4', 812e6, true, 11, '2026-12-04T09:14:00Z'),
+  file('f1', 'Holiday 2026.mp4', 812e6, true, 10, '2026-12-04T09:14:00Z'),
   file('f2', 'Tax return.pdf', 2.4e6, true, 1, '2026-11-28T10:00:00Z'),
-  file('f3', 'Recipes/index.md', 146e6, false, 38, '2026-11-21T10:00:00Z'),
-  file('f4', 'Wedding album.zip', 1.6e9, false, 23, '2026-12-04T09:10:00Z'),
+  // Recipes is a folder of 38 files; the table shows it as one folder row.
+  ...Array.from({length: 38}, (_, i) => file(`r${i + 1}`, `Recipes/Recipe ${String(i + 1).padStart(2, '0')}.md`, Math.round(146e6 / 38), false, 1, '2026-11-21T10:00:00Z')),
+  file('f4', 'Wedding album.zip', 1.6e9, false, 20, '2026-12-04T09:10:00Z'),
   file('f5', 'Notes.md', 12e3, true, 1, '2026-12-04T08:51:00Z'),
   file('f6', 'Budget.xlsx', 88e3, false, 1, '2026-12-02T10:00:00Z'),
   file('f7', 'Passport scan.png', 3.1e6, true, 1, '2026-10-19T10:00:00Z')
@@ -37,34 +38,156 @@ const sessions = locked => [
   {sessionId: 'g', driveName: 'Family photos', driveLetter: 'G:', locked: true, mounted: false}
 ];
 
-const UPLOAD = {id: 'op-upload', kind: 'upload', state: 'running', label: 'Uploading', detail: 'Wedding album.zip', part: 7, partCount: 23, bytesPerSecond: 4.2 * MiB};
+// A running upload as the native host reports it: bytes and files done of the total.
+const UPLOAD = {operationId: 'op-upload', kind: 'import', state: 'running', bytesCompleted: 480e6, totalBytes: 1.6e9, completedFiles: 0, totalFiles: 1};
 
-const unlockedState = () => shellState({sessionId: 'e', driveName: 'Personal vault', driveLetter: 'E:', locked: false, mounted: true,
+// The build line the app prints under the navigation rail: the package version and a fixed build time.
+const BUILD = {version: '0.2.0', builtAt: '2026-12-04T09:12:00Z'};
+const unlockedState = () => shellState({build: BUILD, sessionId: 'e', driveName: 'Personal vault', driveLetter: 'E:', locked: false, mounted: true,
   files: BOARD_FILES, sessions: sessions(false), operations: [UPLOAD], sync: {running: false, lastSync: '2026-12-04T09:18:00Z'}});
-const lockedState = () => shellState({sessionId: 'e', driveName: 'Personal vault', driveLetter: 'E:', locked: true, mounted: false,
-  files: [], sessions: sessions(true), operations: []});
+const lockedState = () => shellState({build: BUILD, sessionId: 'e', driveName: 'Personal vault', driveLetter: 'E:', locked: true, mounted: false,
+  files: [], sessions: sessions(true), operations: [], sync: {running: false, lastSync: '2026-12-04T09:18:00Z'}});
 
+// The versions the board lists for the selected file, newest first, as the native host returns them.
+const BOARD_VERSIONS = `id => [{id: id + '-v3', timestampUtc: '2026-12-04T09:14:00Z', length: 812e6, isAvailable: true}, {id: id + '-v2', timestampUtc: '2026-12-02T18:40:00Z', length: 806e6, isAvailable: true}, {id: id + '-v1', timestampUtc: '2026-11-21T08:02:00Z', length: 790e6, isAvailable: true}]`;
+const BOARD_INIT = `window.drive.listVersions = async ${BOARD_VERSIONS}; window.drive.cancelOperation = async () => {}; window.drive.registryStorageStatus = async () => ({configured: true, state: 'idle', sessionId: 'e', configuration: {repository: 'docker.io/example/personal-vault'}});`;
 const selectFirstFile = async page => {
   await page.locator('#view-drive [role="row"], #view-drive tbody tr').filter({hasText: 'Holiday 2026.mp4'}).first().click();
   await page.waitForTimeout(400);
 };
 
-/** One row per board frame. `setup` runs after the page opens. */
+// The unlock card as the board shows it: a password typed (never submitted here) and automatic unlock ticked.
+const typeBoardPassword = async page => {
+  await page.locator('#unlock-password input').first().fill('correct horse battery');
+  await page.locator('#unlock-auto').first().click();
+  await page.locator('#unlock-password input').first().blur();
+  await page.waitForTimeout(300);
+};
+
+// Packaged setup uses only the app's own controls. The test password comes from the disposable board fixture
+// (scripts/prepare-board-fixture.mjs) named by --fixture and is typed into the real unlock form; it is never printed.
+const fixtureRoot = option('--fixture');
+const testPassword = async letter => JSON.parse(await fs.readFile(path.join(fixtureRoot, 'test-passwords.json'), 'utf8'))[letter];
+const visible = async locator => (await locator.count()) > 0 && await locator.first().isVisible();
+async function packagedPrelude(page, theme) {
+  const skip = page.getByText('Skip setup', {exact: true});
+  if (await visible(skip)) { await skip.first().click(); await page.waitForTimeout(800); }
+  const later = page.locator('.tour-offer').getByText('Not now', {exact: true});
+  if (await visible(later)) await later.first().click();
+  await page.evaluate(value => {
+    const control = document.getElementById('theme-setting');
+    if (control && control.value !== value) { control.value = value; control.dispatchEvent(new Event('input', {bubbles: true})); control.dispatchEvent(new Event('change', {bubbles: true})); }
+  }, theme);
+  await page.locator('mfe-navigation-rail [data-destination="drive"]').first().click();
+  await page.waitForTimeout(600);
+}
+async function unlockDrive(page, letter, {wait = true} = {}) {
+  if (!(await page.evaluate(() => window.drive.status().then(state => state.locked)))) return;
+  await page.locator('input[type="password"]:visible').first().fill(await testPassword(letter));
+  await page.getByRole('button', {name: /Unlock and mount/}).first().click();
+  if (wait) await page.waitForFunction(() => document.body.innerText.includes('Holiday 2026.mp4'), null, {timeout: 60000});
+}
+const packagedTheme = () => option('--theme', 'dark');
+// The packaged rows run in board order on one launch: locked, unlocking, unlocked, then Main after Open drive.
+async function typeRealPassword(page) {
+  await page.locator('#unlock-password input').first().fill(await testPassword('E:'));
+  const auto = page.locator('#unlock-auto').first();
+  if (!(await auto.evaluate(node => node.checked ?? node.selected ?? false))) await auto.click();
+  await page.locator('#unlock-password input').first().blur();
+  await page.waitForTimeout(300);
+}
+const packagedRows = {
+  locked: async page => { await packagedPrelude(page, packagedTheme()); await typeRealPassword(page); await page.mouse.move(720, 895); },
+  unlocking: async page => { await page.getByRole('button', {name: /Unlock and mount/}).first().click(); await page.mouse.move(720, 895); await page.waitForTimeout(250); },
+  unlocked: async page => {
+    // The engine reports unlocked before the drive is mounted; the board shows the mounted drive.
+    await page.waitForFunction(() => window.drive.status().then(state => !state.locked && state.mounted), null, {timeout: 300000, polling: 2000});
+    // Ticking Unlock automatically asks for consent before a drive key is saved; the capture declines.
+    const consent = page.locator(':is(dialog,md-dialog,mfe-dialog)[open]').filter({hasText: 'Automatically unlock this drive?'});
+    try { await consent.first().waitFor({state: 'visible', timeout: 5000}); await consent.first().getByText('Cancel', {exact: true}).first().click(); } catch {}
+    await page.mouse.move(720, 895);
+    await page.waitForFunction(() => document.getElementById('snackbar')?.hidden !== false, null, {timeout: 8000});
+  },
+  main: async page => {
+    // Settle everything the unlock leaves on screen before the drive view is captured: the automatic unlock
+    // consent (declined), the clean-up reminder (snoozed on the test profile) and the unlock snackbar.
+    const consent = page.locator(':is(dialog,md-dialog,mfe-dialog)[open]').filter({hasText: 'Automatically unlock this drive?'});
+    try { await consent.first().waitFor({state: 'visible', timeout: 20000}); await consent.first().getByText('Cancel', {exact: true}).first().click(); await consent.first().waitFor({state: 'hidden', timeout: 10000}); } catch {}
+    const snooze = page.getByText('Remind me in 3 hours', {exact: true});
+    if (await visible(snooze)) await snooze.first().click();
+    await page.waitForFunction(() => document.getElementById('snackbar')?.hidden !== false, null, {timeout: 15000}).catch(() => {});
+    const open = page.getByRole('button', {name: /Open drive/}).first();
+    if (await visible(open)) await open.click();
+    await page.waitForFunction(() => document.body.innerText.includes('Holiday 2026.mp4'), null, {timeout: 60000});
+    await selectFirstFile(page);
+  }
+};
+
+/** One row per board frame. `setup` runs after the fixture page opens; `packagedSetup` drives the built app. */
 export const BOARD_STATES = [
-  {board: 'Main', stage: null, state: unlockedState, setup: selectFirstFile},
-  {board: 'Unlock', stage: 'locked', state: lockedState},
-  {board: 'Unlock', stage: 'unlocking', state: lockedState, setup: async page => {
+  {board: 'Main', stage: null, state: unlockedState, setup: selectFirstFile,
+    packagedOrder: 4, packagedSetup: packagedRows.main},
+  {board: 'Unlock', stage: 'locked', state: lockedState, setup: typeBoardPassword, packagedOrder: 1, packagedSetup: packagedRows.locked},
+  {board: 'Unlock', stage: 'unlocking', state: lockedState, packagedOrder: 2, packagedSetup: packagedRows.unlocking, setup: async page => {
     await page.evaluate(() => { window.drive.unlock = () => new Promise(() => {}); });
-    await page.locator('input[type="password"]').first().fill('correct horse battery staple');
+    await typeBoardPassword(page);
     await page.getByRole('button', {name: /Unlock and mount/}).first().click();
+    await page.mouse.move(720, 895);
     await page.waitForTimeout(600);
   }},
-  {board: 'Unlock', stage: 'unlocked', state: unlockedState, setup: selectFirstFile}
+  // Unlocked: the unlock from the card succeeds; the card shows what is ready until Open drive is chosen.
+  {board: 'Unlock', stage: 'unlocked', state: lockedState, packagedOrder: 3, packagedSetup: packagedRows.unlocked, setup: async page => {
+    await page.evaluate(files => {
+      window.drive.unlock = async () => { const sessions = window.testState.sessions.map(row => row.sessionId === 'e' ? {...row, locked: false, mounted: true} : row); return window.pushState({locked: false, mounted: true, files, sessions}); };
+    }, BOARD_FILES);
+    await typeBoardPassword(page);
+    await page.getByRole('button', {name: /Unlock and mount/}).first().click();
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Escape');
+    await page.mouse.move(720, 895);
+    // The "Drive unlocked." snackbar leaves after 5.5 s; the board shows the card after it has gone.
+    await page.waitForFunction(() => document.getElementById('snackbar')?.hidden !== false, null, {timeout: 8000});
+    await page.waitForTimeout(400);
+  }}
 ];
 
+export const NOW_FIXED = NOW;
+export const BOARD_INIT_SCRIPT = () => BOARD_INIT;
 const frameName = (row, theme) => `${row.board}${row.stage ? '--' + row.stage : ''}--${theme}.png`;
 
+// Importing this module for its BOARD_STATES (for example from an inspection script) skips the capture run.
+if (process.env.BOARD_STATES_IMPORT_ONLY) { /* rows only */ } else {
 await fs.mkdir(out, {recursive: true});
+
+// Packaged mode: attach to a built app that is already running with --remote-debugging-port on loopback and capture the
+// rows named by --only for its current drive state, in the theme it is showing. The app, not a stub, supplies the data.
+const cdpPort = option('--cdp');
+if (cdpPort) {
+  const {chromium} = await import('playwright');
+  const theme = option('--theme', 'dark');
+  const remote = await chromium.connectOverCDP(`http://127.0.0.1:${Number(cdpPort)}`);
+  const results = [];
+  try {
+    const page = remote.contexts().flatMap(context => context.pages()).find(candidate => /src\/renderer\/index\.html$/.test(new URL(candidate.url()).pathname));
+    if (!page) throw new Error('The running app has no renderer page on that port.');
+    page.setDefaultTimeout(15000);
+    await page.waitForFunction(() => typeof window.drive?.status === 'function' && document.querySelector('mfe-workspace-shell'));
+    for (const row of BOARD_STATES.filter(row => only?.includes(row.board) && (!option('--stage') || row.stage === option('--stage'))).sort((a, b) => (a.packagedOrder ?? 9) - (b.packagedOrder ?? 9))) {
+      try {
+        if (row.packagedSetup ?? row.setup) await (row.packagedSetup ?? row.setup)(page);
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(800);
+        const name = frameName(row, theme);
+        // CSS scale: the boards are CSS-pixel frames; the app window runs at the display scale.
+        await page.screenshot({path: path.join(out, name), scale: 'css'});
+        results.push({board: row.board, stage: row.stage, theme, file: name, source: 'packaged'});
+      } catch (error) { results.push({board: row.board, stage: row.stage, theme, file: null, errors: [String(error.message || error)]}); }
+    }
+  } finally { await remote.close(); }
+  for (const row of results) console.log(`${row.file ? 'captured' : 'failed  '} ${row.board} ${row.stage ?? ''} ${theme}${row.errors ? ': ' + row.errors.join('; ') : ''}`);
+  process.exit(results.every(row => row.file) ? 0 : 1);
+}
+
 const browser = await launchBrowser();
 if (!browser) throw new Error('No Chromium-family browser could be launched.');
 const server = await startShellServer();
@@ -76,7 +199,7 @@ try {
       const context = await browser.newContext({viewport: {width: 1440, height: 900}, colorScheme: theme, timezoneId: 'UTC', locale: 'en-GB'});
       await context.clock?.setFixedTime?.(new Date(NOW));
       const {page, errors, close} = await openShellPage({browser, origin: server.origin, width: 1440, height: 900, colorScheme: theme, state: row.state(), context,
-        init: `try{localStorage.setItem('mfe.tour.v1',JSON.stringify({version:1,offered:true,tours:{}}))}catch{}`});
+        init: `try{localStorage.setItem('mfe.tour.v1',JSON.stringify({version:1,offered:true,tours:{}}))}catch{}${BOARD_INIT}`});
       try {
         if (row.setup) await row.setup(page);
         await page.evaluate(() => document.fonts.ready);
@@ -96,3 +219,4 @@ try {
 await fs.writeFile(path.join(out, 'captures.json'), JSON.stringify({captured: results.filter(row => row.file).length, results}, null, 1) + '\n');
 console.log(`Captured ${results.filter(row => row.file).length} of ${results.length} states into ${out}.`);
 for (const row of results.filter(row => !row.file || row.errors.length)) console.log(`  ${row.board} ${row.stage ?? ''} ${row.theme}: ${row.errors.join('; ')}`);
+}

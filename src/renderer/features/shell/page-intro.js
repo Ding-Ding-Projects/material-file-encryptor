@@ -64,7 +64,7 @@ export function createPageIntro({doc=globalThis.document}={}){
   let drive={name:'',locked:true},lastLabel='',lastLanguage='en';
   const render=()=>{const entry=PAGE_PURPOSE[current],named=current==='drive'&&drive.name;
     title.textContent=named?drive.name:localized(entry?text(...entry[0]):lastLabel||text('Workspace','工作區'),lastLanguage);
-    const named_purpose=drive.locked?text('Locked. Unlock it to see what is inside.','已鎖定，解鎖先睇到入面有乜。'):text('Files you can open, add to and organise.','可以開啟、加入同整理嘅檔案。');
+    const named_purpose=drive.locked?text('Locked. Unlock it to see what is inside.','已鎖定，解鎖先睇到入面有乜。'):text('Files you can open, add to and organise','可以開啟、加入同整理嘅檔案。');
     purpose.textContent=named?localized(named_purpose,lastLanguage):entry?localized(text(...entry[1]),lastLanguage):'';purpose.hidden=!purpose.textContent;};
   const hearDrive=event=>{const next={name:String(event?.detail?.name||''),locked:event?.detail?.locked!==false};if(next.name===drive.name&&next.locked===drive.locked)return;drive=next;if(current==='drive')render();};
   doc.addEventListener?.('mfe:drive-heading',hearDrive);

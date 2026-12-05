@@ -1,0 +1,285 @@
+/* GENERATED FILE. DO NOT EDIT. */
+/* Built by scripts/build-board-system.mjs from the design boards in design/material-polish-2026-12/project.
+   Change a board, then run: node scripts/build-board-system.mjs. The build and the tests run it with --check.
+   Tokens use the --board- prefix and control classes the board- prefix. Later app stylesheets may override them
+   deliberately; this file is loaded first.
+
+   Board divergences (20); the definition most boards use was taken:
+   - rule .b: 73 boards vs 19 boards
+   - rule .seg button: 35 boards vs 19 boards
+   - @keyframes breathe: 8 boards vs 2 boards (DrvMoments, DrvShareDialog) vs 1 board (Unlock)
+   - @keyframes burst: 8 boards vs 1 board (DrvInstall) vs 1 board (DrvShareDialog)
+   - @keyframes coach (tie, not emitted when a keyframe): 1 board (UhTour) vs 1 board (UhVdiskChains)
+   - @keyframes conf (tie, not emitted when a keyframe): 1 board (PrtAccessLadder) vs 1 board (DrvInstall)
+   - @keyframes dot (tie, not emitted when a keyframe): 2 boards (DrvHistory, PrtAccessLocks) vs 2 boards (Main, Unlock)
+   - @keyframes draw: 44 boards vs 19 boards vs 1 board (DrvHome)
+   - @keyframes fly (tie, not emitted when a keyframe): 1 board (PrtHubDriveDialog) vs 1 board (DrvMoments)
+   - @keyframes grow: 44 boards vs 11 boards
+   - @keyframes menu: 53 boards vs 2 boards (DrvDriveList, DrvHome)
+   - @keyframes open (tie, not emitted when a keyframe): 1 board (Unlock) vs 1 board (PrtAccessLocks)
+   - @keyframes pulse: 44 boards vs 19 boards vs 1 board (UhVmManager)
+   - @keyframes ring: 8 boards vs 1 board (UhTour) vs 1 board (Dropdowns) vs 1 board (Unlock) vs 1 board (DrvMoments)
+   - @keyframes ripple (tie, not emitted when a keyframe): 1 board (PrtStatusHub) vs 1 board (Unlock)
+   - @keyframes rise (tie, not emitted when a keyframe): 1 board (PrtUpdates) vs 1 board (TrayMenu)
+   - @keyframes shake: 52 boards vs 19 boards vs 1 board (DrvShared)
+   - @keyframes slide (tie, not emitted when a keyframe): 1 board (DrvCreateWizard) vs 1 board (DrvOnboarding)
+   - @keyframes tick: 5 boards vs 1 board (PrtSplitSetup)
+   - @keyframes trav (tie, not emitted when a keyframe): 1 board (PrtBackupStage) vs 1 board (DrvHome)
+
+   Source boards (92), SHA-256:
+   f0acba05e5681927c8a13c40c6ab6e8ebc921e9fd62cd8b923d601725bb69bad AltMenuBar.dc.html
+   932165cd70df44221825bcb489031d6b5aa457049804c2b6977c68dd8af6aa89 ContextFile.dc.html
+   d8f41f1f3dad39e9d93f8d05132942ff0311446dfbfe7198104cddf3fa09bc4d ContextTab.dc.html
+   fc9f46e48b838188b8520fbb381b56c4d5eb73e9fbab3a13f68c303599b12eca ContextWorkspace.dc.html
+   d3fd97114b2f0f6901b413961008d72655dd8d40f3d8eb27681d9ffc11919594 Dropdowns.dc.html
+   109c5f784d0e6da48f8c57fc3f0a4e6e30d8dfb7684f81cb8456cacb0cc829f2 DrvAppearance.dc.html
+   e4f962670d1ed537015391fe9cb0bd8e6d63c231848e6db7a7b15a0a1e08da4c DrvCleanMess.dc.html
+   a1142455d6685866c2abe2bbcf97dbef7ece34ccbddf13b6cd0b49b4c1931a34 DrvConfirm.dc.html
+   928caa1e337e832152d717bc1d4d7ea3d32d95e08d5462ec538fe996af4c2215 DrvCreateWizard.dc.html
+   2b8ed93149ed74d743e8dcd5edb33c6cf5fa95d3e47831e671180e154906e076 DrvDriveList.dc.html
+   9485642b6e2fc035035aafa560899bd981cbaf61b7bfc1e07c6cbdc0b04bf1c0 DrvFileDetails.dc.html
+   4ed56125da2f0d78c1d2be1dca2a0a160096bd382e8ca41ea0708b3f110d335c DrvHistory.dc.html
+   fdf7194c10904d2c2ae12d1bb776e486eeab68cc5fe1f54a4bffaf68d22c9237 DrvHome.dc.html
+   8aa0bc152fa37d4e8ad9e36ee3121734f8c5b911e602e0ad87d7b50f5b1d617b DrvInstall.dc.html
+   31f33818e6aec3f2c826294401a6fbec442bc0111c2494be7045c87f0735b355 DrvMoments.dc.html
+   c48be01b277ed4d8b3850c25f7b8697f3284337cd87a241c8dcde2e4cd08e198 DrvOffline.dc.html
+   63d6c107b3292104b6e07002c85b549d9ecbcc6d7fc02207ed334baca50f62c0 DrvOnboarding.dc.html
+   69e6f4d17e4dcdef6bfebb906a9971e36a600d147cd0bdef577786dadf0044d3 DrvRecycle.dc.html
+   5bd891ccaea9034398b5b7a2016b1901ac361d0b9aeaee84b6e82c7363b4cf6c DrvShareDialog.dc.html
+   23c70f94239f28b1e395ec726166736c95c5680045c0b8e3173846908245108d DrvShared.dc.html
+   5ef431f8a06c6f63e6f308d8a2b850e8f81b9ceb0ec1b0a71ba09ab3972fb477 DrvUnlockDialog.dc.html
+   acbab15e916c02eb17de39e46ea57c62197c217395b0e4b5ae2600b8a1b517e9 ExtOptConnection.dc.html
+   887db52c1299ab210a005159e3a61c386168daa36fd194322571baee4bc95fa6 ExtOptHome.dc.html
+   12c76e93a9257ba4d4ae499d5fc6cabf7dc5f36700bece6d8e3dbdb7447d3296 ExtOptPersonal.dc.html
+   5f25e1815e41f7218a63bddff46940289d9f41bfaa9327420a9738614b7c73fa ExtOptStatus.dc.html
+   7eb530c0a7138edb69427f5d06bc3627ac5e0155725dbf19a9f6e7dddacf3548 ExtPopup.dc.html
+   0d32e472688d49c69e4cc2c9d5e3858b6a6be6f12acde811ca40a9b88e4e3609 ExtSiteArticle.dc.html
+   ae31c058ad4a60149fbd6e7ad74c5c1df94154c202bd62d9b47b932139f539d0 ExtSiteHome.dc.html
+   5e0c1af4b2744b880aeb3470d3157c350b6793c41e42ec1db05a609dff5e0434 ExtSitePhone.dc.html
+   49fc5b21526fc10e70777afada40d142081f1faae1302b18ccee558c970a6e22 Icons.dc.html
+   b6cf209a9224a14c3d5e027fb61fc9904f44ff9c9a2fe2a4784e9df3f7e86a87 Main.dc.html
+   c79bf26694b37261dc536a240a98580bca846e4a6cf0d159cfe46428b3164555 Motion.dc.html
+   885a6084c310113339f811bd4b488b800ffc90c40df16921fa6d9652ce5a71e9 PrtAccessAuth.dc.html
+   109395741c0b86d19ca669f24dc802d20225494c7909b11bf6f2a8cb37c1d443 PrtAccessLadder.dc.html
+   cd97ac49ff866f662e634fd30fe31428bcb13004101da3435147a174207a7d6a PrtAccessLocks.dc.html
+   d5b9bb8ec4683aef3c75e40c0abc64ee89e251b4d5334fac20ac7625e4894071 PrtAccessTickets.dc.html
+   1c46f67eb58063be0a95a0f6f87896a4d20f89a820a84bba7d1df0f6232e1c2e PrtBackupStage.dc.html
+   34f120fad2e3e1a5da22ded1111d72220f3f70832c8e5dcdef44ac852d0ac19d PrtConflictsDialog.dc.html
+   97fb771754e93ae5954136250ea2a4f668c4a5b9efcbfb66073b7565929ea05b PrtDataFolders.dc.html
+   cb887be6352fa29d458af47a17031030fc8c29fe2daa6583b6822a26727ad811 PrtFileHostDeploy.dc.html
+   f1611a08aa803aed08d9e54eca25919856da72ed3e278b83b1b570c7fb9e94bb PrtFileHosting.dc.html
+   89bf7189c11c95e872e24d1d09374344cbbfffbb7ab23af41e244a0758c78938 PrtHubDriveDialog.dc.html
+   be9fafac067394052d357c2a57e8a2cdaec6b6b5d97f15cfe9ba6d5b1eb27040 PrtHubDrivePicker.dc.html
+   a2e35dadc8694c420edf3320bf7263cadaddff31bb848f5ab04faa6ab5b327d4 PrtHubOverview.dc.html
+   c62b28feed2680bcef90f9023b08a6e03c499412bc9e5c839fb3aa11c6fac742 PrtPairBrowser.dc.html
+   d95df5e925087bb47747f626c1597ad0cfb98157543331450f86c9c747131794 PrtProtectDialog.dc.html
+   6b14e76a656f45792bb28294ecc1a2d5b807f90ced8827560a096f1653ddc9ef PrtSplitSetup.dc.html
+   b3adc088536359c368de5d6dd276ebc0c5205aefdf2cf890474942babced05ae PrtSplitStorage.dc.html
+   71b92fc7eb0eb299fcb6423a435b6b002d0f339c120a417961f52e06cd1ac285 PrtStatusHub.dc.html
+   abfe2712e2cb0bc9e0a6ef18d189272bba3f393afbecc85553e4edcebbadaf9c PrtUpdateSoon.dc.html
+   5511e04ce7350e868e17d2d1846c8b8e97659e3d978e03cd9f7a92c9056e6831 PrtUpdates.dc.html
+   23177484c386f1b850a72e37d78fd8a40842b95a1c60858e756ef60b48a2618b TlsBase64.dc.html
+   91b24d3e0540202f4954118e4ee73a685d121c9a77299d8200ff4ceff6053bad TlsChangelog.dc.html
+   e9c2dc6940d91b66413dc77b86fc6cec4ad9827e931eba485e79b18cdf411a21 TlsCharts.dc.html
+   2e831bc806a1c012e4722a8b38f02bc9305ac02c7c4883a98900f07c2bf5a2dd TlsConverter.dc.html
+   4afa697511e93b1c68abd4e8f0cc82993e7c567e5affc085d914fb8a0d64dd1e TlsDimsum.dc.html
+   2dbd3b40dc49c737f815e5a73f99fe90540a4dc34a161d0963aeaad6b02fcf1c TlsDock.dc.html
+   b37bf412f30f7026620ab69bb10e970625baddc4498e9aca40ee1f1b209cc76a TlsDocs.dc.html
+   62aef1da21565398ef2680e8bb1f8e2602af69f63a7191011d76fd3819b1a010 TlsGroups.dc.html
+   086e9ab4ebbb9e58e3a4ca8ca8c1ec7a72a851a8c9d7dc5078b4a6b499966f11 TlsHelp.dc.html
+   5f8d0495269eff4b21d8e3c7e1099583f0b74d08d8e9d69ed955607234d632a9 TlsLayouts.dc.html
+   8e3db47a9cb675d575a768630ecd93bed6272bd37805d7e4a770bbd712584149 TlsLocalTools.dc.html
+   6483dcb73c22d97587e084af4680a2c0631ad9f05e9a199c19c514d53a1e5c8c TlsNewTab.dc.html
+   a59f4b8fc80a9dadba2a9925de64dc7c1ec1c480cc4741823de1718520ae5baf TlsNotify.dc.html
+   679e443e4be18132a471596e02928696f159cf267ce81a16d8cceb2d6103c760 TlsOllama.dc.html
+   149f5031b08a175c23134f92757e96ffed0a7400b1d946221a86bbf4ba57bad7 TlsPalette.dc.html
+   0f513feeb94a3a208b7540e3a14ca87f6b93e73cebd5ca923abd81837b862a5e TlsPersAppearance.dc.html
+   58d720141a563df3ca61946d746304b49d51b7280293ba1a59c6865029097895 TlsPersColor.dc.html
+   4dadc3333431c43670c0149a4a4f3a8a109037adb6272a2ffd9af764f3eb0fd5 TlsPersKeyframes.dc.html
+   95971e2ca2dd5149a13440f212ac33dd972ebb9c8c21c6b7611d1e36b921af43 TlsPersMotion.dc.html
+   ecd8123b58d8f0797110f3a2bd4806cd943892c38a51a8e07e2711c9ba77c527 TlsPersPage.dc.html
+   e9b40cf823e3cea52ee5b38f8b2874603d6e05887dcfc0399eb9ff982ab7b949 TlsQuicktype.dc.html
+   49c1a34f9d60dcbb054129a5f863f51dedc347a534736d3fd20883b6f1e51ad0 TlsRecord.dc.html
+   035d71bd00b2b73be3deee12260b9d3e63c8f4f6324a055f6a6c3b6591410002 TlsRegex.dc.html
+   e17503dbc338cf0bd7ed0f57c21e17681745bb7172b83258a45e134457eca110 TlsServers.dc.html
+   03bb05dbfba71382bfcdea739a450f2920bfda69e4fdbc47ee4bbcbce9c05ef0 TlsSettings.dc.html
+   f784fe3fb4620f09a5d649cd76505bbc4b0ff9dc293cd5a168ad33386c9cd1ee TlsSketch.dc.html
+   775b3a27e51f707d0d83393bd6cc8fb1ddaf6b9c12fa0e7b5bd9c983415790e8 TlsVdisks.dc.html
+   0adc58415f77e377ab518649d6517ea38ecbb7f4b4eccecc1c2535b61ed1cfc7 TlsWorldGen.dc.html
+   a18a8aca0900ed9409a2716a163a7d32db2ebf72e0ff332442033f497d174e88 TrayMenu.dc.html
+   d4253740994409d4a5b364bcda5e191482ee840f5b81892875170f3510653d9b UhA11yMenu.dc.html
+   c6e20c5b8102a0fa04975484a03d171f48beaa2824f612d27a3c70c8d16a831f UhDrawesome.dc.html
+   c25cf344691a8ceb86fa4858bd8a6af682c9a04aab71620a9a16a9f0506bc586 UhExtensions.dc.html
+   e04db5166630acfb78d7aacf6a9e3c68efe69c6ea0f5bfbe967527d38148c5a0 UhLockWizard.dc.html
+   c6d255d8b322363cbec3a388ab04d600768e90c62dfe0c30de9184a762d117ac UhTour.dc.html
+   da757d6a2ee67c930ca9bd7d2c0ac14793bc5a0be2ca5e723405cf6ed835287b UhUpdateSoon.dc.html
+   7b3b9213ed79fdfd914af901f7cd60c90632ff5948e55b2f24f255b4f1b702c5 UhVdiskChains.dc.html
+   3db82d4e0b5b457051cd9176c5c1d9409d1840f3317cd8083c2ea19f231c854c UhVdiskQuickPack.dc.html
+   74316aa382401a2a5745c796bb54a7f364d8ddc184ccb686a99e30227424b983 UhVmCreateWizard.dc.html
+   4b05414a3a1382abb108d737384a1fff0322e36cd102fab95c70a3419c00c4e8 UhVmManager.dc.html
+   caa9e98d01b8a954bebbba24af1b4988c218f1a356f8a5ee2095704e5ae87c11 UhWhitelist.dc.html
+   217ce148c349370aed32b8d93f164f3542b274d41be525a24543f7acfa08d954 Unlock.dc.html
+*/
+
+/* Colour tokens. The accent stays live: the formula is evaluated in CSS, so the personal accent drives it. */
+:root{
+  --board-accent:#455c46;
+  --board-bg:#f8faf2;
+  --board-scl:#f2f4ec;
+  --board-sc:#eceee6;
+  --board-sch:#e6e9e0;
+  --board-schh:#e1e3db;
+  --board-on:#191d17;
+  --board-onv:#42493f;
+  --board-ov:#c2c9bd;
+  --board-ol:#72796f;
+  --board-p:var(--board-accent);
+  --board-onp:#ffffff;
+  --board-pc:color-mix(in oklab,var(--board-accent) 24%,#fff);
+  --board-onpc:color-mix(in oklab,var(--board-accent) 62%,#000);
+  --board-secc:color-mix(in oklab,var(--board-accent) 20%,#e6e9e0);
+  --board-onsecc:#121f13;
+  --board-sec:color-mix(in oklab,var(--board-accent) 80%,#000);
+  --board-err:#ba1a1a;
+  --board-onerr:#ffffff;
+  --board-errc:#ffdad6;
+  --board-onerrc:#410002;
+  --board-shc:rgba(25,29,23,.18);
+}
+:root[data-theme=dark]{
+  --board-bg:#111411;
+  --board-scl:#191d19;
+  --board-sc:#1d211d;
+  --board-sch:#272b27;
+  --board-schh:#323631;
+  --board-on:#e1e4dc;
+  --board-onv:#c2c9bd;
+  --board-ov:#424940;
+  --board-ol:#8c9388;
+  --board-p:color-mix(in oklab,var(--board-accent) 48%,#fff);
+  --board-onp:color-mix(in oklab,var(--board-accent) 42%,#000);
+  --board-pc:color-mix(in oklab,var(--board-accent) 72%,#000);
+  --board-onpc:color-mix(in oklab,var(--board-accent) 22%,#fff);
+  --board-secc:color-mix(in oklab,var(--board-accent) 38%,#1d211d);
+  --board-onsecc:#dce5d8;
+  --board-sec:color-mix(in oklab,var(--board-accent) 30%,#fff);
+  --board-err:#ffb4ab;
+  --board-onerr:#690005;
+  --board-errc:#93000a;
+  --board-onerrc:#ffdad6;
+  --board-shc:rgba(0,0,0,.55);
+}
+/* The personal accent from Settings replaces the board default accent; the board formula derives every role from it. */
+:root[data-local-accent]{--board-accent:var(--local-ux-accent-light-primary)}
+
+/* Focus, shape, size and motion tokens read from the shared board rules. */
+:root{
+  --board-focus-ring:3px solid var(--board-sec);
+  --board-focus-offset:2px;
+  --board-shape-control:20px;
+  --board-shape-card:24px;
+  --board-shape-chip:8px;
+  --board-shape-switch:16px;
+  --board-size-control:40px;
+  --board-size-chip:32px;
+  --board-ease-standard:cubic-bezier(.2,0,0,1);
+  --board-ease-decelerate:cubic-bezier(.05,.7,.1,1);
+  --board-ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+
+/* Material system tokens follow the board tokens, so md-* components render with board values. */
+:root{
+  --md-sys-color-primary:var(--board-p);
+  --md-sys-color-on-primary:var(--board-onp);
+  --md-sys-color-primary-container:var(--board-pc);
+  --md-sys-color-on-primary-container:var(--board-onpc);
+  --md-sys-color-secondary:var(--board-sec);
+  --md-sys-color-secondary-container:var(--board-secc);
+  --md-sys-color-on-secondary-container:var(--board-onsecc);
+  --md-sys-color-background:var(--board-bg);
+  --md-sys-color-on-background:var(--board-on);
+  --md-sys-color-surface:var(--board-bg);
+  --md-sys-color-surface-dim:var(--board-bg);
+  --md-sys-color-surface-container-low:var(--board-scl);
+  --md-sys-color-surface-container:var(--board-sc);
+  --md-sys-color-surface-container-high:var(--board-sch);
+  --md-sys-color-surface-container-highest:var(--board-schh);
+  --md-sys-color-surface-variant:var(--board-schh);
+  --md-sys-color-on-surface:var(--board-on);
+  --md-sys-color-on-surface-variant:var(--board-onv);
+  --md-sys-color-outline:var(--board-ol);
+  --md-sys-color-outline-variant:var(--board-ov);
+  --md-sys-color-error:var(--board-err);
+  --md-sys-color-on-error:var(--board-onerr);
+  --md-sys-color-error-container:var(--board-errc);
+  --md-sys-color-on-error-container:var(--board-onerrc);
+  --md-sys-color-shadow:var(--board-shc);
+  --md-filled-button-container-shape:20px;--md-filled-tonal-button-container-shape:20px;--md-outlined-button-container-shape:20px;--md-text-button-container-shape:20px;
+  --md-filled-button-container-height:40px;--md-filled-tonal-button-container-height:40px;--md-outlined-button-container-height:40px;--md-text-button-container-height:40px;
+}
+
+/* Shared control classes. */
+.board-b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s var(--board-ease-standard),transform .2s var(--board-ease-standard),box-shadow .2s,color .2s}
+.board-b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}
+.board-b:active{transform:scale(.97)}
+.board-b:active::after{opacity:.12}
+.board-b:disabled{opacity:.38;cursor:default}
+.board-b:disabled::after{opacity:0}
+.board-b:disabled:active{transform:none}
+.board-b:hover::after{opacity:.08}
+.board-bf{border:0;background:var(--board-p);color:var(--board-onp)}
+.board-bf .board-msr,.board-bt .board-msr,.board-bo .board-msr,.board-bx .board-msr{font-size:18px;margin-left:-4px}
+.board-bf,.board-bt,.board-bo,.board-bx{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;flex:none}
+.board-bi{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--board-onv);flex:none}
+.board-bo{border:1px solid var(--board-ol);background:none;color:var(--board-p)}
+.board-bt{border:0;background:var(--board-secc);color:var(--board-onsecc)}
+.board-bx{border:0;background:none;color:var(--board-p);padding:0 12px}
+.board-cd{background:var(--board-sc);border-radius:24px;padding:20px;box-sizing:border-box}
+.board-ch{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--board-ov);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;box-sizing:border-box;background:none}
+.board-lb{font-size:12px;font-weight:500;color:var(--board-onv);margin:0}
+.board-msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.board-msr.board-f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.board-seg{display:flex;border:1px solid var(--board-ol);border-radius:20px;overflow:hidden;min-height:40px}
+.board-seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--board-on);transition:background .25s var(--board-ease-standard)}
+.board-seg button+button{border-left:1px solid var(--board-ol)}
+.board-seg button:hover{background:color-mix(in srgb,var(--board-on) 8%,transparent)}
+.board-seg button[aria-pressed=true]{background:var(--board-secc);color:var(--board-onsecc)}
+.board-sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}
+.board-sw .board-th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--board-ol);transition:all .3s var(--board-ease-spring)}
+.board-sw .board-tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--board-ol);background:var(--board-schh);transition:background .25s,border-color .25s}
+.board-sw:active .board-th{width:28px;height:28px;left:0;top:0}
+.board-sw:hover .board-th{box-shadow:0 0 0 8px color-mix(in srgb,var(--board-on) 8%,transparent)}
+.board-sw[aria-checked=true] .board-th{left:22px;top:2px;width:24px;height:24px;background:var(--board-onp)}
+.board-sw[aria-checked=true] .board-tr{background:var(--board-p);border-color:var(--board-p)}
+:focus-visible{outline:3px solid var(--board-sec);outline-offset:2px}
+
+/* Shared keyframes. */
+@keyframes board-art{to{transform:rotate(360deg)}}
+@keyframes board-breathe{50%{opacity:.45}}
+@keyframes board-burst{from{opacity:.6;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}
+@keyframes board-ck{from{transform:scale(0) rotate(-45deg)}}
+@keyframes board-dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@keyframes board-draw{from{stroke-dashoffset:600}}
+@keyframes board-fade{from{opacity:0}}
+@keyframes board-grow{from{transform:scaleY(0)}}
+@keyframes board-ind{from{transform:scaleX(.3);opacity:0}}
+@keyframes board-menu{from{opacity:0;transform:scale(.55)}}
+@keyframes board-pop{from{opacity:0;transform:scale(.8)}}
+@keyframes board-pulse{50%{transform:scale(1.12)}}
+@keyframes board-ring{from{stroke-dashoffset:0}to{stroke-dashoffset:126}}
+@keyframes board-row{from{opacity:0;transform:translateY(-6px)}}
+@keyframes board-scanline{to{top:78%}}
+@keyframes board-scrim{from{opacity:0}}
+@keyframes board-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes board-sheet{from{opacity:0;transform:translateY(40px) scale(.96)}}
+@keyframes board-shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes board-spin{to{transform:rotate(360deg)}}
+@keyframes board-sx{from{opacity:0;transform:translateX(24px)}}
+@keyframes board-tabin{from{opacity:0;transform:translateY(-4px)}}
+@keyframes board-tick{from{transform:scale(0)}60%{transform:scale(1.25)}}
+@keyframes board-up{from{opacity:0;transform:translateY(12px)}}
+
+/* Motion rules, scoped to board controls so the app keeps its own motion handling everywhere else. */
+[data-motion=reduced] :is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb),[data-motion=reduced] :is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb) *{animation-name:board-fade!important;transition-duration:.1s!important}
+[data-motion=off] :is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb),[data-motion=off] :is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb) *,[data-motion=off] :is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb)::before,[data-motion=off] :is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb) *::before,[data-motion=off] :is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb)::after,[data-motion=off] :is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb) *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){:is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb),:is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb) *,:is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb)::before,:is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb) *::before,:is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb)::after,:is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb) *::after{animation:none!important;transition:none!important}}

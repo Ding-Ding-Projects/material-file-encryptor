@@ -59,6 +59,7 @@ import { createRestartPreparation } from './restart-preparation.js';
 import { createBrowserHandoffLifecycle } from './browser-native-host.js';
 import { repairNativeHostRegistration, fixedManifestDirectory } from './browser-host-registration.js';
 import { DEFAULT_DRIVE_NAME, normalizeDriveName } from '../shared/drive-name.js';
+import { startupUnlockRequests } from './startup-unlock.js';
 import { createPairingCodes } from './browser-pairing-code.js';
 import { createSessionEnd } from './session-end.js';
 import { createShareService } from './share/share-service.js';
@@ -1005,7 +1006,7 @@ else {
       nativeClient.on('exit', () => { vaultSessions.failAll(); state = vaultSessions.selected.state; publish(); });
       try { await vaultSessions.run(() => vaultSessions.restore(preferences)); }
       catch { sessionSettingsError = 'Some saved vault sessions could not be restored. Their encrypted storage and cache choices were retained; restart to retry. No secondary vault was automatically unlocked.'; }
-      try { await vaultSessions.run(async () => { await backend('statusSummary'); await backend('setPerformanceMode', { mode: preferences.performanceMode }); if(interruptedSession){state.recoveryRequired=true;state.sync.error='An interrupted session was detected. Recovery starts locked; unlock explicitly to review encrypted records.';publish();} if (!process.argv.includes('--registry-sync') && !interruptedSession && preferences.autoUnlock && preferences.storageDir) { await backend('autoUnlock', { storageDir: preferences.storageDir, cacheDir: preferences.cacheDir, driveLetter: preferences.driveLetter, transport: preferences.transport, remoteRepository: preferences.remoteRepository }); await backend('setHistoryRetention', { days: preferences.historyRetentionDays }); await backend('mount', { driveLetter: preferences.driveLetter }); void ensureStandardPartSize(); } }); } catch (error) { state.driver.checking = false; state.sync.error = error.message; publish(); }
+      try { await vaultSessions.run(async () => { await backend('statusSummary'); await backend('setPerformanceMode', { mode: preferences.performanceMode }); if(interruptedSession){state.recoveryRequired=true;state.sync.error='An interrupted session was detected. Recovery starts locked; unlock explicitly to review encrypted records.';publish();} if (!process.argv.includes('--registry-sync') && !interruptedSession && preferences.autoUnlock && preferences.storageDir) { const startup = startupUnlockRequests(preferences); await backend('autoUnlock', startup.unlock); await backend('setHistoryRetention', { days: preferences.historyRetentionDays }); await backend('mount', startup.mount); void ensureStandardPartSize(); } }); } catch (error) { state.driver.checking = false; state.sync.error = error.message; publish(); }
     } else { state.driver.checking = false; state.driver.error = 'Windows and WinFsp are required to mount a drive.'; publish(); }
     if (!verificationMode && !testMode) {
       try { await registrySync.initialize(); }
