@@ -1,3 +1,13 @@
+## Private backups and the backup companion page, 2026-12-05
+
+Designed first on the design canvas, then built. None of these are started.
+
+- [ ] Optional setting: encrypt the drive icon, banner and drive name with the drive password before a Docker Hub backup uploads them, so they are no longer readable in the public repository. The appearance dialog and backup settings explain the choice; with it off, behaviour stays as today.
+- [ ] Enter the password before a restore from Docker Hub or Cheap LFS, so the drive unlocks by itself as soon as the restore finishes. The password is held only in memory for that restore and cleared afterwards.
+- [ ] Every Docker Hub backup image also carries a small web page served from the same image. It asks "Enter password for linux"; the entered password is used only in the visitor's browser to decrypt and show the file list, and is never sent to the server, logged or stored. A wrong password shows that it is incorrect. The page does not describe the contents as an encrypted folder.
+- [ ] That page offers a download of this app's source bundle so it can be built and run, plus the built installer when the release has one.
+- [ ] Design boards for all of the above on the design canvas before the code, with their own capture rows in the parity scripts.
+
 ## Drive creation and Cheap LFS mirror provisioning, 2026-12-03
 
 - [x] Route creation beside a mounted vault to a separate native session.
