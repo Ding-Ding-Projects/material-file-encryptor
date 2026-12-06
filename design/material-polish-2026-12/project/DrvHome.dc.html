@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Home dashboard</title>
+<title>Home</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -13,117 +13,169 @@
 body{margin:0}
 .msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
 .msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
-button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+/* Selection controls as the app draws them: a 2 px outlined box or ring that fills with primary when chosen. */
+input[type=checkbox],input[type=radio]{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-grid;place-content:center;width:18px;height:18px;margin:0;border:2px solid var(--onv);background:transparent;flex:none;cursor:pointer}
+input[type=checkbox]{border-radius:6px}input[type=radio]{border-radius:50%}
+input[type=checkbox]:checked{background:var(--p);border-color:var(--p)}
+input[type=checkbox]:checked::before{content:'';width:18px;height:18px;background:var(--onp);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat}
+input[type=radio]:checked{border-color:var(--p)}input[type=radio]:checked::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--p)}
+input:disabled{opacity:.38;cursor:default}
 .b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
 .b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
 :focus-visible{outline:3px solid var(--sec);outline-offset:2px}
-.b:disabled{opacity:.38;cursor:default}.b:disabled::after{opacity:0}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv);flex:none}
+.ib.s{width:36px;height:36px;border-radius:18px}
+.tbtn{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 8px;border:0;border-radius:20px;background:none;font-size:13px;font-weight:500;white-space:nowrap;flex:none}
+.dtw{display:flex;align-items:center;height:36px;border-radius:18px;flex:none;transition:background-color .25s cubic-bezier(.2,0,0,1)}
+.dt{height:36px;padding:0 12px;border:0;border-radius:18px;background:none;font-size:13px;font-weight:500;white-space:nowrap;color:inherit}
+.cx{display:flex;align-items:center;gap:2px;height:28px;padding:0 10px 0 6px;margin-right:4px;border:0;border-radius:14px;background:none;color:inherit;font-size:12px;font-weight:500;white-space:nowrap}
+.kv{display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 8px;font-size:12px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}@keyframes tabin{from{opacity:0;transform:translateY(-4px)}}@keyframes beat{50%{transform:scale(1.3)}}@keyframes art{to{transform:rotate(360deg)}}
+.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+select{font:inherit;color:inherit}
 .bf,.bt,.bo,.bx{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;flex:none}
 .bf{border:0;background:var(--p);color:var(--onp)}.bt{border:0;background:var(--secc);color:var(--onsecc)}.bo{border:1px solid var(--ol);background:none;color:var(--p)}.bx{border:0;background:none;color:var(--p);padding:0 12px}
 .bf .msr,.bt .msr,.bo .msr,.bx .msr{font-size:18px;margin-left:-4px}
 .bi{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv);flex:none}
+.b:disabled{opacity:.38;cursor:default}.b:disabled::after{opacity:0}
 .cd{background:var(--sc);border-radius:24px;padding:20px;box-sizing:border-box}
 .lb{font-size:12px;font-weight:500;color:var(--onv);margin:0}
-.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
-.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
-@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes sx{from{opacity:0;transform:translateX(24px)}}
-@keyframes grow{from{transform:scaleX(0)}}
-@keyframes draw{from{stroke-dashoffset:176}}@keyframes trav{from{transform:translateX(0) scale(.6);opacity:0}15%{opacity:1;transform:translateX(30px) scale(1)}85%{opacity:1}to{transform:translateX(250px) scale(.8);opacity:0}}@keyframes wv{to{transform:translateX(-50%)}}@keyframes menu{from{opacity:0;transform:scale(.6)}}
-[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
-[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ch{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--ov);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;box-sizing:border-box;background:none}
+.tf{position:relative;display:block}.tf>span{position:absolute;left:12px;top:-8px;padding:0 4px;font-size:12px;line-height:16px;background:var(--fb,var(--sc));color:var(--onv);transition:color .2s}
+.tf input,.tf select,.tf textarea{width:100%;min-height:52px;box-sizing:border-box;border:1px solid var(--ol);border-radius:12px;background:none;padding:0 16px;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.tf textarea{padding:14px 16px;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.tf:hover input,.tf:hover select,.tf:hover textarea{border-color:var(--on)}.tf input:focus,.tf select:focus,.tf textarea:focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}.tf:focus-within>span{color:var(--p)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes out{to{opacity:0;transform:translateX(-40px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes draw{from{stroke-dashoffset:176}}@keyframes menu{from{opacity:0;transform:scale(.6)}}@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}@keyframes snack{from{opacity:0;transform:translateY(40px) scale(.9)}}@keyframes trav{from{transform:translateX(0) scale(.6);opacity:0}15%{opacity:1;transform:translateX(30px) scale(1)}85%{opacity:1}to{transform:translateX(250px) scale(.8);opacity:0}}@keyframes wv{to{transform:translateX(-50%)}}
+
 </style>
 </helmet>
-<div data-motion="{{motion}}" style="{{vars}};height:100vh;min-height:640px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
-<header style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
-<div style="display:flex;align-items:center;gap:10px;padding-right:8px"><span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span><span style="font-weight:600;font-size:14px;font-variation-settings:'wdth' 112">Material File Encryptor</span></div>
-<div role="tablist" aria-label="Open tabs" style="display:flex;align-items:center;gap:4px;flex:1;min-width:0">
-<button class="b" role="tab" aria-selected="true" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 14px;border:0;border-radius:18px;background:var(--secc);color:var(--onsecc);font-weight:500"><span class="msr f" style="font-size:18px">home</span>Home<span class="msr" aria-label="Close tab" style="font-size:18px;padding:3px;border-radius:12px">close</span></button>
-<button class="b bi" aria-label="New tab" style="width:36px;height:36px"><span class="msr">add</span></button>
-<span style="flex:1"></span>
-<button class="b" aria-label="Search pages and commands, Ctrl+Shift+F" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--sch);color:var(--onv);font-size:13px;min-width:220px"><span class="msr" style="font-size:18px">search</span>Search · Ctrl+Shift+F</button>
+<div data-motion="{{motion}}" style="{{vars}};height:100vh;min-height:900px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:8px;height:48px;flex:none;padding:0 0 0 12px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<button class="b ib" aria-label="Lock the app" title="Lock the app" style="width:36px;height:36px;border-radius:12px;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:20px">shield_lock</span></button>
+<div role="tablist" aria-label="Drives" style="display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow:hidden">
+<button class="b" role="tab" aria-selected="true" aria-label="E: Personal vault, unlocked and mounted" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 6px;border:0;border-radius:18px;background:var(--secc);color:var(--onsecc);font-weight:500;white-space:nowrap;flex:none">
+<span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;flex:none;background:repeating-radial-gradient(circle at 50% 50%,var(--p) 0 2px,var(--pc) 2px 4px)"></span>
+<span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;flex:none;background:var(--p);animation:beat 2.4s ease-in-out infinite"></span>E: Personal vault</button>
+<button class="b" role="tab" aria-selected="false" aria-label="F: Work archive, unlocked, not mounted" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 6px;border:0;border-radius:18px;background:none;color:var(--onv);font-weight:500;white-space:nowrap;flex:none">
+<span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;flex:none;background:radial-gradient(circle at 30% 32%,var(--p) 0 3px,transparent 3.5px),radial-gradient(circle at 68% 58%,var(--sec) 0 3px,transparent 3.5px),radial-gradient(circle at 40% 76%,var(--p) 0 2px,transparent 2.5px),var(--pc)"></span>
+<span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;flex:none;box-sizing:border-box;border:2px solid var(--p)"></span>F: Work archive</button>
+<button class="b" role="tab" aria-selected="false" aria-label="G: Family photos, locked" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 6px;border:0;border-radius:18px;background:none;color:var(--onv);font-weight:500;white-space:nowrap;flex:none">
+<span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;flex:none;background:repeating-linear-gradient(90deg,var(--sec) 0 2px,var(--secc) 2px 4px)"></span>
+<span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;flex:none;box-sizing:border-box;border:2px solid var(--ol)"></span>G: Family photos</button>
+<button class="b ib s" aria-label="Open or create a drive"><span class="msr">add</span></button>
 </div>
-<div style="display:flex"><button class="b bi" aria-label="Minimize" style="border-radius:0;width:46px"><span class="msr">minimize</span></button><button class="b bi" aria-label="Maximize" style="border-radius:0;width:46px"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b bi" aria-label="Close" style="border-radius:0;width:46px"><span class="msr">close</span></button></div>
+<button class="b ib" aria-label="Privacy screen: hide names and previews" aria-pressed="false"><span class="msr">visibility</span></button>
+<div role="search" style="display:flex;align-items:center;gap:6px;height:40px;padding:0 6px 0 14px;border-radius:20px;background:var(--sch);flex:0 0 372px;box-sizing:border-box">
+<span class="msr" style="color:var(--onv)">search</span>
+<label for="gq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search pages and commands</label>
+<input id="gq" placeholder="Search pages and commands" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:36px">
+<button class="b ib s" aria-label="Build a search pattern for pages and commands" style="width:32px;height:32px"><span class="msr" style="font-size:18px">regular_expression</span></button>
+<kbd style="font:inherit;font-size:11px;font-weight:500;color:var(--onv);padding:3px 8px;border-radius:8px;border:1px solid var(--ov);white-space:nowrap">Ctrl+Shift+F</kbd>
+</div>
+<button class="b ib" aria-label="Help"><span class="msr">help</span></button>
+<button class="b ib" aria-label="Notifications, 2 new" style="position:relative"><span class="msr">notifications</span><span aria-hidden="true" style="position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--err);animation:pop 300ms 600ms cubic-bezier(.34,1.56,.64,1) both"></span></button>
+<div style="display:flex">
+<button class="b" aria-label="Minimize" style="width:46px;height:48px;border:0;background:none;display:grid;place-items:center"><span class="msr">minimize</span></button>
+<button class="b" aria-label="Maximize or restore" style="width:46px;height:48px;border:0;background:none;display:grid;place-items:center"><span class="msr" style="font-size:18px">crop_square</span></button>
+<button class="b" aria-label="Close" style="width:46px;height:48px;border:0;background:none;display:grid;place-items:center"><span class="msr">close</span></button>
+</div>
 </header>
 <div style="flex:1;display:flex;min-height:0">
-<nav aria-label="Main navigation" style="flex:0 0 244px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px;padding:4px 8px 12px 10px;overflow:auto;animation:up 450ms cubic-bezier(.05,.7,.1,1) both">
-<button class="b" onClick="{{newDrive}}" style="display:flex;align-items:center;gap:10px;height:52px;padding:0 20px 0 16px;margin:4px 0 10px;border:0;border-radius:16px;background:var(--pc);color:var(--onpc);font-weight:600;font-size:14px;align-self:flex-start;box-shadow:0 2px 6px var(--shc)"><span class="msr">add</span>New drive</button>
-<sc-for list="{{nav}}" as="n" hint-placeholder-count="16">
-<sc-if value="{{n.lbl}}" hint-placeholder-val="{{false}}"><p style="{{n.st}}">{{n.t}}</p></sc-if>
-<sc-if value="{{n.hd}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;justify-content:space-between;margin:10px 4px 2px 12px"><span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--onv)">{{n.t}}</span><button class="b bi" aria-label="Add a drive" style="width:32px;height:32px"><span class="msr" style="font-size:18px">add</span></button></div></sc-if>
-<sc-if value="{{n.row}}" hint-placeholder-val="{{true}}"><button class="b" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="{{n.st}};{{n.an}}"><span class="{{n.cls}}" style="font-size:20px;color:{{n.ic}}">{{n.i}}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{n.t}}</span><span style="font-size:12px;color:var(--onv)">{{n.c}}</span></button></sc-if>
+<nav aria-label="Main navigation" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:{{railGap}};padding:4px 0 10px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both">
+<button class="b ib" aria-label="Collapse navigation panel" aria-expanded="true"><span class="msr">left_panel_close</span></button>
+<button class="b" aria-label="New" style="width:56px;height:56px;margin:4px 0 8px;border:0;border-radius:16px;background:var(--pc);color:var(--onpc);display:grid;place-items:center;box-shadow:0 3px 8px var(--shc);flex:none"><span class="msr" style="font-size:24px">add</span></button>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="8">
+<button class="b" onClick="{{n.pick}}" aria-current="{{n.cur}}" aria-label="{{n.aria}}" style="width:80px;border:0;background:none;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:{{n.fg}};flex:none">
+<span style="position:relative;width:56px;height:32px;display:grid;place-items:center">
+<sc-if value="{{n.on}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both"></span></sc-if>
+<span class="{{n.cls}}" style="position:relative;font-size:22px;transition:font-variation-settings .3s">{{n.icon}}</span>
+<sc-if value="{{n.badge}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;top:-2px;right:6px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--p);color:var(--onp);font-size:11px;font-weight:600;line-height:16px;text-align:center;animation:pop 300ms 500ms cubic-bezier(.34,1.56,.64,1) both">{{n.badge}}</span></sc-if>
+</span>
+<span style="font-size:12px;font-weight:{{n.w}};line-height:15px;text-align:center;max-width:76px">{{n.label}}</span>
+</button>
 </sc-for>
+<span style="flex:1"></span>
+<p style="margin:0;width:80px;text-align:center;font-size:11px;line-height:15px;color:var(--onv)"><span style="display:block;font-weight:600">Version 0.2.0</span>Built 4 Dec 2026, 09:12</p>
 </nav>
-<main style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;margin:0 8px 8px 0;padding:20px 24px 24px;background:var(--scl);border-radius:28px;overflow:auto;animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:0 8px 6px 0">
+<div style="display:flex;align-items:center;gap:14px;min-height:64px;padding:0 4px 0 12px;animation:up 450ms 30ms cubic-bezier(.05,.7,.1,1) both">
 
-<div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;animation:up 450ms 100ms cubic-bezier(.05,.7,.1,1) both"><div style="flex:1;min-width:240px"><h1 style="margin:0;font-size:32px;line-height:40px;font-weight:500;font-variation-settings:'wdth' 112">Home</h1><p style="margin:4px 0 0;color:var(--onv)">Your drives, what needs attention and what changed lately.</p></div><div role="toolbar" aria-label="Home commands" style="display:flex;gap:8px;flex-wrap:wrap;position:relative">
-<button class="b bf" id="home-new" aria-haspopup="menu" aria-expanded="{{menu}}" onClick="{{toggleMenu}}"><span class="msr">add</span>New<span class="msr" style="margin:0 -6px 0 0;transition:transform .25s;{{caret}}">arrow_drop_down</span></button>
-<button class="b bt" onClick="{{startBackup}}"><span class="msr">cloud_upload</span>Back up drives</button>
-<button class="b bx"><span class="msr">history</span>Open history</button>
-<sc-if value="{{menu}}" hint-placeholder-val="{{false}}"><div role="menu" aria-label="New" style="position:absolute;top:46px;left:0;z-index:5;width:280px;padding:8px;border-radius:16px;background:var(--sc);box-shadow:0 10px 32px var(--shc);transform-origin:0 0;animation:menu 220ms cubic-bezier(.05,.7,.1,1) both">
-<sc-for list="{{newItems}}" as="ni" hint-placeholder-count="4"><button class="b" role="menuitem" style="{{ni.st}}"><span class="msr" style="color:var(--onv)">{{ni.i}}</span><span style="flex:1"><span style="display:block">{{ni.l}}</span><span style="font-size:12px;color:var(--onv)">{{ni.d}}</span></span></button></sc-for>
-</div></sc-if>
-</div></div>
-<sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
-<section class="cd" aria-labelledby="home-empty-t" style="margin:auto;max-width:720px;text-align:center;padding:40px;display:flex;flex-direction:column;align-items:center;gap:12px;animation:up 500ms 120ms cubic-bezier(.05,.7,.1,1) both">
-<span style="width:96px;height:96px;border-radius:32px;display:grid;place-items:center;background:var(--pc);color:var(--onpc);animation:pop 500ms 200ms cubic-bezier(.34,1.56,.64,1) both"><span class="msr f" style="font-size:48px">hard_drive</span></span>
-<h2 id="home-empty-t" style="margin:8px 0 0;font-size:24px;font-weight:500">No drives yet</h2>
-<p style="margin:0;color:var(--onv)">Choose how to start. You can add more drives later.</p>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px;width:100%">
-<sc-for list="{{starts}}" as="sq" hint-placeholder-count="3"><button class="b" style="{{sq.st}}"><span class="msr" style="font-size:32px;color:var(--p)">{{sq.i}}</span><span style="font-weight:500">{{sq.l}}</span></button></sc-for>
+<div style="flex:1;min-width:0"><h1 style="margin:0;font-size:22px;font-weight:500;line-height:28px;font-variation-settings:'wdth' 110">Home</h1><p style="margin:2px 0 0;color:var(--onv);font-size:13px">Your drives, what needs attention and what changed lately.</p></div>
+<button class="b" style="display:flex;align-items:center;gap:8px;height:40px;padding:0 20px 0 16px;border:0;border-radius:20px;background:var(--secc);color:var(--onsecc);font-weight:500"><span class="msr">cloud_upload</span>Back up drives</button><button class="b" aria-label="Search tabs" style="width:48px;height:40px;border:0;border-radius:20px;background:var(--secc);color:var(--onsecc);display:grid;place-items:center;flex:none"><span class="msr">tab_search</span></button><button class="b" aria-label="Layouts" style="width:48px;height:40px;border:0;border-radius:20px;background:var(--secc);color:var(--onsecc);display:grid;place-items:center;flex:none"><span class="msr">dashboard_customize</span></button>
 </div>
-</section>
-</sc-if>
+<div style="flex:1;min-height:0;display:flex;gap:8px">
+<section aria-label="Workspace" style="flex:1;min-width:0;display:flex;flex-direction:column;background:var(--scl);border-radius:24px;overflow:hidden;animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:4px;height:52px;flex:none;padding:0 8px;border-bottom:1px solid var(--ov)">
+<div role="tablist" aria-label="Workspace tabs" style="display:flex;align-items:center;gap:2px;min-width:0;margin-left:-6px">
+<sc-for list="{{wtabs}}" as="w" hint-placeholder-count="10">
+<div class="dtw" style="{{w.st}}">
+<button class="b dt" role="tab" aria-selected="{{w.sel}}" onClick="{{w.pick}}">{{w.l}}</button>
+<sc-if value="{{w.on}}" hint-placeholder-val="{{false}}"><button class="b cx" aria-label="Close {{w.l}} tab"><span class="msr" style="font-size:16px">close</span>Close</button></sc-if>
+</div>
+</sc-for>
+</div>
+<button class="b ib s" aria-label="New tab"><span class="msr">add</span></button>
+<span style="flex:1"></span>
+<button class="b" aria-label="20 more tabs" style="display:flex;align-items:center;gap:2px;height:32px;padding:0 8px 0 4px;border:0;border-radius:16px;background:none;color:var(--onv);font-size:12px;font-weight:600"><span class="msr" style="font-size:18px">expand_more</span>20</button>
+<button class="b ib s" aria-label="Pop out this group"><span class="msr" style="font-size:18px">open_in_new</span></button>
+<button class="b ib s" aria-label="Maximize this group"><span class="msr" style="font-size:18px">open_in_full</span></button>
+<button class="b ib s" aria-label="Group menu"><span class="msr">more_vert</span></button>
+</div>
+<div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px 16px 16px 20px">
+<div style="display:flex;align-items:center;gap:12px">
+<button class="b" aria-haspopup="menu" style="display:flex;align-items:center;gap:10px;height:44px;padding:0 20px 0 16px;border:0;border-radius:22px;background:var(--secc);color:var(--onsecc);font-weight:500"><span class="msr">add</span>New<span class="msr" style="font-size:18px">arrow_downward</span></button>
+<button class="b bx" style="color:var(--on)"><span class="msr">history</span>Open history</button></div>
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><section class="cd" style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:40px;text-align:center"><span style="width:96px;height:96px;border-radius:32px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:48px">hard_drive</span></span><h2 style="margin:8px 0 0;font-size:24px;font-weight:500">No drives yet</h2><p style="margin:0;color:var(--onv)">Choose how to start. You can add more drives later.</p></section></sc-if>
 <sc-if value="{{board}}" hint-placeholder-val="{{true}}">
-<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
-<section aria-label="Drives" style="flex:1 1 320px;max-width:360px;display:flex;flex-direction:column;gap:12px">
-<header style="display:flex;align-items:baseline;justify-content:space-between"><h2 style="margin:0;font-size:18px;font-weight:500">Drives</h2><span class="lb">3 · 2 unlocked</span></header>
-<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px">
-<sc-for list="{{drives}}" as="d" hint-placeholder-count="3"><li class="cd" style="{{d.st}}">
-<div aria-hidden="true" style="position:relative;height:{{d.bh}};margin:-20px -20px 0;border-radius:24px 24px 0 0;overflow:hidden;background:var(--sch)"><span style="{{d.a1}}"></span><span style="{{d.a2}}"></span><span class="msr f" style="position:absolute;right:16px;bottom:10px;font-size:28px;color:var(--onv)">{{d.icon}}</span></div>
-<div style="display:flex;gap:14px;align-items:center">
-<sc-if value="{{d.ring}}" hint-placeholder-val="{{true}}"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="{{d.space}}" style="flex:none;margin-top:-34px;background:var(--sc);border-radius:50%"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--schh)" stroke-width="6"></circle><circle cx="32" cy="32" r="28" fill="none" stroke="var(--p)" stroke-width="6" stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="{{d.off}}" transform="rotate(-90 32 32)" style="animation:draw 1100ms 300ms cubic-bezier(.05,.7,.1,1) both"></circle></svg></sc-if>
-<div style="flex:1;min-width:0"><h3 style="margin:0;font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>{{d.letter}}</strong>{{d.name}}<span style="{{d.chip}}">{{d.state}}</span></h3></div>
-</div>
-<p style="margin:0;color:var(--onv);font-size:13px">{{d.line}}</p>
-<p style="margin:0;color:var(--onv);font-size:13px">{{d.space}}</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="{{d.acls}}"><span class="msr">{{d.ai}}</span>{{d.action}}</button>
-<span role="group" aria-label="Open a drive folder: {{d.letter}} {{d.name}}" style="display:inline-flex"><button class="b bo" style="border-radius:20px 4px 4px 20px;padding:0 14px"><span class="msr">folder</span>Open folder</button><button class="b bo" aria-haspopup="menu" aria-label="Choose a folder to open: {{d.letter}} {{d.name}}" style="border-radius:4px 20px 20px 4px;padding:0 8px;margin-left:2px"><span class="msr" style="margin:0">arrow_drop_down</span></button></span></div>
-</li></sc-for>
-</ul>
+<h2 style="margin:4px 0 0 4px;font-size:22px;font-weight:600;display:flex;align-items:baseline;gap:10px">Drives<span style="font-size:14px;font-weight:400;color:var(--on)">3 · 2 unlocked</span></h2>
+<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,314px);gap:16px">
+<sc-for list="{{drives}}" as="d" hint-placeholder-count="3"><li style="{{d.st}}">
+<div aria-hidden="true" style="{{d.art}}"></div>
+<div style="padding:16px 20px 20px;display:flex;flex-direction:column;gap:10px">
+<h3 style="margin:0;display:flex;align-items:center;gap:8px;font-size:20px;font-weight:600"><span style="flex:1">{{d.name}}</span><span style="height:22px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;font-size:12px;font-weight:600;background:var(--schh)">{{d.state}}</span></h3>
+<p style="margin:0;font-size:13px;color:var(--onv)">{{d.line}}</p>
+<button class="b" style="{{d.bst}}"><span class="msr">{{d.ai}}</span>{{d.action}}</button></div>
+</li></sc-for></ul>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start">
+<section class="cd" aria-label="Recent activity" style="padding:16px 8px 0">
+<header style="display:flex;align-items:center;padding:0 12px 12px"><h2 style="margin:0;flex:1;font-size:16px;font-weight:500">Recent activity</h2><button class="b bx" style="color:var(--on)"><span class="msr">history</span>Open history</button></header>
+<sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><p role="status" style="margin:0;padding:12px 20px;color:var(--onv)">Loading recent activity…</p></sc-if>
+<div role="table" aria-label="Recent activity" style="font-size:14px"><div role="row" style="display:grid;grid-template-columns:334px 371px 1fr;align-items:center;height:40px;padding:0 12px;border-radius:8px;background:var(--sch);font-size:13px;font-weight:600"><span>When</span><span>Event</span><span>Detail</span></div>
+<sc-for list="{{acts}}" as="r" hint-placeholder-count="3"><div role="row" style="display:grid;grid-template-columns:334px 371px 1fr;align-items:center;height:56px;padding:0 12px"><span>{{r.w}}</span><span style="font-weight:500">{{r.e}}</span><span>{{r.d}}</span></div></sc-for></div>
 </section>
-<section class="cd" aria-label="Recent activity" style="flex:2 1 380px;min-width:0;display:flex;flex-direction:column;gap:8px;animation:up 500ms 160ms cubic-bezier(.05,.7,.1,1) both">
-<h2 style="margin:0 0 4px;font-size:18px;font-weight:500">Recent activity</h2>
-<sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div role="status" style="display:flex;flex-direction:column;gap:10px;padding:8px 0"><span style="display:flex;gap:10px;align-items:center;color:var(--onv)"><span class="msr" style="animation:spin 1.2s linear infinite">progress_activity</span>Loading recent activity…</span><sc-for list="{{skel}}" as="k" hint-placeholder-count="5"><span style="{{k.st}}"></span></sc-for></div></sc-if>
-<sc-if value="{{ready}}" hint-placeholder-val="{{true}}"><div role="table" aria-label="Recent activity" style="font-size:13px"><div role="row" style="display:grid;grid-template-columns:110px 1.2fr 1fr;align-items:center;height:36px;color:var(--onv);font-weight:500;border-bottom:1px solid var(--ov)"><span role="columnheader">When</span><span role="columnheader">Event</span><span role="columnheader">Detail</span></div>
-<sc-for list="{{acts}}" as="r" hint-placeholder-count="6"><div role="row" class="rw" style="{{r.st}}"><span role="cell" style="color:var(--onv);white-space:nowrap">{{r.w}}</span><span role="cell" style="display:flex;align-items:center;gap:8px"><span class="msr" style="font-size:18px;color:var(--p)">{{r.i}}</span>{{r.e}}</span><span role="cell" style="color:var(--onv)">{{r.d}}</span></div></sc-for></div></sc-if>
-</section>
-<div style="flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:12px;animation:sx 500ms 200ms cubic-bezier(.05,.7,.1,1) both">
-<section class="cd" aria-label="Needs attention" style="display:flex;flex-direction:column;gap:6px"><header style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;font-size:16px;font-weight:500;flex:1">Needs attention</h2><span style="min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;background:var(--errc);color:var(--onerrc);font-size:12px;font-weight:600;animation:pop 400ms 500ms cubic-bezier(.34,1.56,.64,1) both">2</span></header>
-<sc-for list="{{attn}}" as="a" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:10px;min-height:48px"><span class="msr" style="color:var(--err)">{{a.i}}</span><span style="flex:1;font-size:13px">{{a.t}}</span><button class="b bx"><span class="msr">build</span>Fix</button></div></sc-for></section>
-<section class="cd" aria-label="Docker Hub backup" style="display:flex;flex-direction:column;gap:10px;background:{{bk.bg}};transition:background .4s">
-<header style="display:flex;align-items:center;gap:8px"><span class="msr f" style="color:var(--p)">cloud_upload</span><h2 style="margin:0;font-size:16px;font-weight:500;flex:1">{{bk.title}}</h2><button class="b bx" onClick="{{startBackup}}">View backup</button></header>
-<p style="margin:0;font-size:13px;color:var(--onv)">{{bk.note}}</p>
-<sc-if value="{{bk.run}}" hint-placeholder-val="{{false}}">
-<div aria-hidden="true" style="position:relative;height:28px;overflow:hidden"><sc-for list="{{bk.parts}}" as="pt" hint-placeholder-count="5"><span style="{{pt.st}}"></span></sc-for></div>
-<div role="progressbar" aria-label="Docker Hub backup" aria-valuemin="0" aria-valuemax="100" aria-valuenow="61" style="position:relative;height:44px;border-radius:14px;background:var(--schh);overflow:hidden"><div style="position:absolute;inset:0 39% 0 0;background:var(--p);transform-origin:left;animation:grow 1200ms cubic-bezier(.05,.7,.1,1) both"><svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;right:-20px;top:-6px;width:400px;height:12px;animation:wv 2.4s linear infinite"><path d="M0 5Q12.5 0 25 5T50 5T75 5T100 5T125 5T150 5T175 5T200 5V10H0z" fill="var(--p)"></path></svg></div></div>
-<p style="margin:0;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums">14 of 23 parts · 61%</p>
-</sc-if></section>
-<section class="cd" aria-label="Status" style="display:flex;flex-direction:column;gap:2px"><h2 style="margin:0 0 6px;font-size:16px;font-weight:500">Status</h2>
-<sc-for list="{{status}}" as="st" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:10px;min-height:36px;font-size:13px"><span style="width:8px;height:8px;border-radius:4px;background:{{st.dot}}"></span><span style="flex:1;color:var(--onv)">{{st.l}}</span><span style="font-weight:500">{{st.v}}</span></div></sc-for></section>
-<section class="cd" aria-label="Quick start" style="display:flex;flex-direction:column;gap:2px;padding:16px 12px"><h2 style="margin:0 8px 6px;font-size:16px;font-weight:500">Quick start</h2>
-<button class="b bx" style="justify-content:flex-start"><span class="msr">computer</span>New drive on this PC</button><button class="b bx" style="justify-content:flex-start"><span class="msr">cloud</span>New Docker Hub drive</button><button class="b bx" style="justify-content:flex-start"><span class="msr">download</span>Open drive from Docker Hub</button></section>
-</div>
-</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<section class="cd" aria-label="Needs attention" style="padding:20px"><h2 style="margin:0 0 16px;font-size:16px;font-weight:500">Needs attention</h2><p style="margin:0;display:flex;align-items:center;gap:24px;font-weight:500"><span class="msr" style="font-size:44px;color:var(--p)">check</span>Nothing needs attention.</p></section>
+<section aria-label="Docker Hub backup" style="padding:24px;border-radius:24px;background:var(--pc);color:var(--onpc)"><h2 style="margin:0;font-size:22px;font-weight:500">Docker Hub backup</h2><p style="margin:4px 0 12px">{{bkNote}}</p><button class="b bt">View backup</button></section>
+</div></div>
 </sc-if>
-</main>
 </div>
+</section>
+</div>
+</div>
+</div>
+<footer role="status" aria-label="Drive status" style="display:flex;align-items:center;gap:20px;height:28px;flex:none;padding:0 20px;font-size:12px;color:var(--onv);white-space:nowrap">
+<span style="display:flex;align-items:center;gap:6px;color:var(--p)"><span class="msr f" style="font-size:16px">lock_open_right</span>Unlocked · E: mounted</span>
+<span>{{statusCounts}}</span>
+<span style="display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">cloud_done</span>Synced 2 minutes ago</span>
+<span style="flex:1"></span>
+<span style="display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">encrypted</span>Encrypted with AES-GCM</span>
+<span style="display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">translate</span>Language: English</span>
+</footer>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["ready","backing-up","loading","no-drives"],"default":"ready","section":"Board"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
-constructor(p){super(p);this.state={mode:null,nav:null,menu:false};}
+constructor(p){super(p);this.state={mode:null};}
 th(o={}){
 const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
 const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
@@ -136,41 +188,29 @@ stg(def){return this.state.mode||this.props.stage||def;}
 go(m){return ()=>{clearTimeout(this.tm);this.setState({mode:m});};}
 componentDidUpdate(pp){if(pp.stage!==this.props.stage&&this.state.mode){clearTimeout(this.tm);this.setState({mode:null});}}
 componentWillUnmount(){clearTimeout(this.tm);}
-navTree(active,c,folders){
-const h=c?32:36,s=this.state,cur=s.nav||active;
-const R=(id,i,t,d,cnt,ic)=>({row:true,lbl:false,hd:false,id,t,i,c:cnt||'',cur:cur===id?'page':'false',cls:cur===id?'msr f':'msr',ic:ic||(cur===id?'var(--onsecc)':'var(--onv)'),pick:()=>this.setState({nav:id}),
-st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;height:'+h+'px;padding:0 12px 0 '+(12+d*18)+'px;border:0;border-radius:'+(h/2)+'px;text-align:left;font-size:13px;font-weight:'+(cur===id?600:400)+';'+(cur===id?'background:var(--secc);color:var(--onsecc)':'background:none;color:var(--on)')});
-const L=t=>({row:false,lbl:true,hd:false,t,st:'margin:10px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--onv)'});
-const out=[R('home','home','Home',0),{row:false,lbl:false,hd:true,t:'Drives'}];
-for(const [id,i,t] of [['drive-e','hard_drive','E: Personal vault'],['drive-f','hard_drive','F: Work archive'],['drive-g','lock','G: Family photos']]){out.push(R(id,i,t,1));if(folders&&id===cur)out.push(R('f-storage','folder','Encrypted storage',2),R('f-cache','folder','Encrypted cache',2),R('f-parts','folder','Encrypted parts',2));}
-out.push(
-L('This drive'),R('offline','offline_pin','Available offline',0,'3'),R('history','history','History',0),R('recycle','delete','Recycle Bin',0,'4'),
-L('Protect'),R('storage','cloud_upload','Docker Hub backup',0),R('split','call_split','Split storage',0),R('shared','share','Shared files',0),
-L('Workspace'),R('tools','construction','Local tools',0),R('settings','settings','Settings',0),R('help','help','Help',0));
-return out.map((n,k)=>({...n,an:'animation:row 300ms '+(60+k*18)+'ms cubic-bezier(.05,.7,.1,1) both'}));
+tabsOf(list,cur,set){return list.map(([id,l])=>{const on=id===cur;return {l,on:String(on),pick:()=>set(id),st:'position:relative;height:48px;padding:0 20px;border:0;background:none;font-weight:500;color:'+(on?'var(--p)':'var(--onv)'),ind:on?'position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--p);animation:ind 300ms cubic-bezier(.34,1.56,.64,1) both':'display:none'};});}
+// The app window around the page: the rail with this page current, the workspace tabs with this page's tab open.
+shell(c,s){
+const navs=[["home","home","Home",0],["drives","hard_drive","Drives",0],["offline","offline_pin","Available offline",4],["history","history","History",0],["bin","delete","Recycle Bin",0],["hub","cloud_sync","Docker Hub backup",0],["split","call_split","Split storage",0],["tools","handyman","Local tools",0]];
+const cur=s.nav||"home",tab=s.tab||"Home";
+return {railGap:c?'0px':'4px',inspGap:c?'12px':'16px',
+nav:navs.map(([id,icon,label,badge])=>{const on=cur===id;return {icon,label,on,badge:badge?String(badge):'',aria:badge?label+', '+badge+' files':label,cur:on?'page':'false',cls:on?'msr f':'msr',w:on?700:500,fg:on?'var(--on)':'var(--onv)',pick:()=>this.setState({nav:id})};}),
+wtabs:["Keep safe 2","Pair a browser","Base64 toolkit","Live charts","Screen recording","Sketch board","Status","Dim sum","Local tools","Home"].map((l,k)=>{const on=tab===l;return {l,on,sel:on?'true':'false',pick:()=>this.setState({tab:l}),st:'animation:tabin 300ms '+(80+k*25)+'ms cubic-bezier(.05,.7,.1,1) both;'+(on?'background:var(--secc);color:var(--onsecc)':'color:var(--onv)')};}),
+statusCounts:"7 items · 2.6 GB used"};
 }
 renderVals(){
-const t=this.th(),c=t.compact,s=this.state,m=this.stg('ready'),run=m==='backing-up';
-const D=[['E:','Personal vault','Mounted','Available offline: 3','4.1 GB of 64 GB used on its disk',.064,'hard_drive','Open','open_in_new',0],['F:','Work archive','Unlocked','Available offline: 0','18 GB of 256 GB used on its disk',.07,'hard_drive','Open','open_in_new',0],['G:','Family photos','Locked','Locked. Nothing readable is kept on this PC.','Storage size is hidden while locked.',0,'lock','Unlock','lock_open',1]];
-const A=[['Today, 09:14','edit','Edited','Holiday 2026.mp4'],['Today, 08:51','upload_file','Imported','Notes.md'],['Yesterday','history','Version saved','Budget.xlsx'],['2 Dec 2026','restore','Restored','Tax return.pdf'],['1 Dec 2026','cloud_done','Backed up','E: Personal vault · 23 parts'],['28 Nov 2026','delete','Moved to the Recycle Bin','Old draft.docx']];
-const chip=st=>'height:24px;padding:0 10px;border-radius:12px;display:inline-flex;align-items:center;font-size:12px;font-weight:500;'+(st==='Locked'?'border:1px solid var(--ol);color:var(--onv)':'background:var(--secc);color:var(--onsecc)');
-return {...t,nav:this.navTree('home',c),newDrive:()=>this.setState({menu:true}),
-menu:s.menu,caret:s.menu?'transform:rotate(180deg)':'',toggleMenu:()=>this.setState({menu:!s.menu}),
-newItems:[['cloud','New Docker Hub drive','Encrypted parts backed up to Docker Hub.'],['computer','New drive on this PC','Encrypted folder on this computer.'],['download','Open drive from Docker Hub','Restore a drive that is already on Docker Hub.'],['lock_open','Unlock existing drive','Choose the encrypted storage folder of a drive made earlier.']].map(([i,l,d],k)=>({i,l,d,st:'display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 12px;border:0;border-radius:12px;background:none;text-align:left;animation:row 240ms '+(60+k*35)+'ms cubic-bezier(.05,.7,.1,1) both'})),
-startBackup:this.go('backing-up'),
-empty:m==='no-drives',board:m!=='no-drives',loading:m==='loading',ready:m!=='loading',
-starts:[['cloud','New Docker Hub drive'],['computer','New drive on this PC'],['download','Open drive from Docker Hub']].map(([i,l],k)=>({i,l,st:'display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 12px;border:1px solid var(--ov);border-radius:20px;background:var(--sch);animation:up 400ms '+(260+k*60)+'ms cubic-bezier(.05,.7,.1,1) both'})),
-drives:D.map(([letter,name,state,line,space,f,icon,action,ai,lk],k)=>({letter,name,state,line,space,icon,action,ai,ring:!lk,off:String(Math.round(176*(1-Math.max(f,.04)))),
-acls:lk?'b bf':'b bt',chip:chip(state),bh:c?'40px':'56px',
-st:'display:flex;flex-direction:column;gap:10px;animation:up 450ms '+(120+k*70)+'ms cubic-bezier(.05,.7,.1,1) both;'+(run&&k===0?'box-shadow:0 0 0 2px var(--p)':''),
-a1:'position:absolute;left:'+(18+k*40)+'px;top:-30px;width:120px;height:120px;border-radius:50%;background:var(--pc);opacity:.8',
-a2:'position:absolute;right:'+(60+k*20)+'px;top:20px;width:90px;height:90px;border-radius:28px;transform:rotate(18deg);background:var(--secc)'})),
-skel:[0,1,2,3,4].map(k=>({st:'display:block;height:'+(c?28:36)+'px;border-radius:10px;background:var(--sch);overflow:hidden;position:relative;animation:fade 600ms '+(k*80)+'ms both'})),
-acts:A.map(([w,i,e,d],k)=>({w,i,e,d,st:'display:grid;grid-template-columns:110px 1.2fr 1fr;align-items:center;padding:0 4px;border-radius:8px;height:'+(c?36:44)+'px;border-bottom:1px solid var(--ov);animation:row 300ms '+(180+k*40)+'ms cubic-bezier(.05,.7,.1,1) both'})),
-attn:[['lock','G: Family photos is locked, so it was skipped in the last backup.'],['storage','Encrypted cache folder is 92% full.']].map(([i,t])=>({i,t})),
-bk:{run,title:run?'Backing up E: Personal vault':'Docker Hub backup',note:run?'Only encrypted parts leave this PC.':'No backup is running right now.',bg:run?'var(--sch)':'var(--sc)',
-parts:[0,1,2,3,4].map(k=>({st:'position:absolute;left:0;top:6px;width:16px;height:16px;border-radius:5px;background:var(--p);animation:trav 2.2s '+(k*440)+'ms cubic-bezier(.2,0,0,1) infinite'}))},
-status:[['Drive','E: mounted','var(--p)'],['Available offline','3 kept offline','var(--p)'],['History','128 versions','var(--p)'],['Encrypted storage','Folder reachable','var(--p)']].map(([l,v,dot])=>({l,v,dot}))};
+const t=this.th(),c=t.compact,s=this.state;
+const m=this.stg('ready');
+const D=[['E: Personal vault','Mounted','Available offline: 4','Open files','open_in_new',0],['F: Work archive','Unlocked','','Open files','open_in_new',0],['G: Family photos','Locked','Locked. Nothing readable is kept on this PC.','Unlock','lock_open',1]];
+const art=["repeating-radial-gradient(circle at 70% 10%,#d0761a 0 10px,#5b3412 10px 22px)","radial-gradient(circle at 12% 58%,#7fd28e 0 18px,transparent 19px),radial-gradient(circle at 30% 92%,#7fd28e 0 14px,transparent 15px),#3d3c12","repeating-linear-gradient(115deg,#8f7f6c 0 6px,#3d3a4c 6px 28px)"];
+return {...t,...this.shell(c,s),empty:m==='no-drives',board:m!=='no-drives',loading:m==='loading',
+drives:D.map(([name,state,line,action,ai,lk],k)=>({name,state,line,action,ai,art:'height:132px;background:'+art[k],
+bst:'align-self:flex-start;display:flex;align-items:center;gap:10px;height:44px;padding:0 20px 0 16px;border:0;border-radius:22px;font-weight:500;'+(lk?'background:var(--p);color:var(--onp)':'background:var(--sch);color:var(--on)'),
+st:'border-radius:24px;overflow:hidden;background:var(--sc);animation:up 450ms '+(120+k*70)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+acts:m==='loading'?[]:[['Dec 4, 09:18','Synchronization','Encrypted storage synchronized'],['Dec 4, 08:40','Version saved','Budget.xlsx'],['Dec 2, 18:40','Version saved','Holiday 2026.mp4']].map(([w,e,d])=>({w,e,d})),
+bkNote:m==='backing-up'?'Backing up · 14 of 23 parts':'Open backup to view its status.'};
+}
+x(){
 }
 }
 </script>

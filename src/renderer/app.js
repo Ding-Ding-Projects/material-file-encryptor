@@ -70,6 +70,7 @@ import {mountUnlockCard} from './features/shell/unlock-card.js';
 import {mountDriveList} from './features/shell/drive-list.js';
 import {mountBoardWorkspace} from './features/shell/board-workspace.js';
 import {mountBoardPanels} from './features/shell/board-panels.js';
+import {arrangeArchivePage,iconArchiveActions} from './features/shell/archive-pages.js';
 import {DRIVE_FOLDERS} from './features/shell/drive-folders.js';
 import {mountHomeDashboard} from './features/home-dashboard/index.js';
 import {createQuickAccess} from './features/quick-access/store.js';
@@ -134,7 +135,7 @@ let state = null, selected = null, view = 'drive', busy = false, dialogMode = 'c
 let unlockOpenFor = null;
 let vaultConfirmationLifetime=new AbortController();
 let createWizard=null;
-let archiveRows = {history:[],recycle:[]}, archiveRequests={history:0,recycle:0};
+let archiveRows = {history:[],recycle:[]}, archiveRequests={history:0,recycle:0}, archivePages={};
 const archiveFilters={},archiveStats={};
 const archiveRenders={history:0,recycle:0};
 const historyBulk=createBulkSelection(),recycleBulk=createBulkSelection(),vaultBulk=createBulkSelection(),archiveBulk={};
@@ -439,6 +440,7 @@ function renderAvailability() {
  $('open-button').disabled = !can.open;
  $('export-button').disabled = !can.export;
  $('offline-export').disabled = !can.export;
+ if($('offline-release'))$('offline-release').disabled = !can.releaseOffline;
  $('offline-button').disabled = !can.keepOffline;
  $('release-button').disabled = !can.releaseOffline;
  $('delete-button').disabled = !can.delete;
@@ -572,7 +574,7 @@ async function renderFiles() {
   const dateCell = cell(); dateCell.className = 'modified'; dateCell.textContent = listWhen(file.modified,{language:preferences.language}); dateCell.title = formatDate(file.modified);
   const partsCell = cell(); partsCell.className = 'parts'; partsCell.textContent = Number.isFinite(file.partCount) ? (file.partCount===1?t('1 part'):t('{count} parts',{values:{count:file.partCount}})) : '';
   // Available offline, as its board draws it: each kept file has its own Remove offline copy button, using the same confirmed route.
-  if (fileView() === 'offline' && file.offline) { const release = control('button'); release.type = 'button'; release.className = 'row-release'; release.textContent = t('Remove offline copy'); release.setAttribute('aria-label', `${t('Remove offline copy')}: ${file.path}`); release.disabled = busy; release.addEventListener('click', event => { event.stopPropagation(); fileSelection.only(file.id); syncSelection(); releaseOfflineCopies([file]).catch(error => showError(error)); }); partsCell.replaceChildren(release); partsCell.classList.add('has-release'); }
+  if (fileView() === 'offline' && file.offline) { const release = control('button'); release.type = 'button'; release.className = 'row-release'; release.title = t('Remove offline copy'); release.append(icon('release')); release.setAttribute('aria-label', `${t('Remove offline copy')}: ${file.path}`); release.disabled = busy; release.addEventListener('click', event => { event.stopPropagation(); fileSelection.only(file.id); syncSelection(); releaseOfflineCopies([file]).catch(error => showError(error)); }); partsCell.replaceChildren(release); partsCell.classList.add('has-release'); }
   labelCells(row);
   row.addEventListener('click',event => { if (event.target === select || event.composedPath().includes(select)) return; if (event.shiftKey) fileSelection.range(visibleFileIds(),file.id,{additive:event.ctrlKey||event.metaKey}); else if (event.ctrlKey||event.metaKey) fileSelection.toggle(file.id); else fileSelection.only(file.id); syncSelection(); });
   row.addEventListener('dblclick',() => { if (!busy && state.mounted) openSelected(); });
@@ -1025,6 +1027,7 @@ listen('offline-select-all','click',() => {fileSelection.selectAll(visibleFileId
 listen('offline-invert','click',() => {for(const id of visibleFileIds())fileSelection.toggle(id,!fileSelection.has(id));syncSelection();});
 listen('offline-clear','click',() => {fileSelection.clear();syncSelection();});
 listen('offline-export','click',() => $('export-button').click());
+listen('offline-release','click',() => releaseOfflineCopies(selectedFiles().filter(file => file.offline)));
 listen('select-all-files','change',event => { if (event.target.checked) fileSelection.selectAll(visibleFileIds()); else fileSelection.clear(); syncSelection(); });
 $('file-list').addEventListener('keydown',event => {
  const row = event.target.closest?.('tr'); if (!row) return;
@@ -1117,7 +1120,7 @@ else {
 function initializeArchive() {
  const button=(id,text,handler)=>{const el=control('button',{class:'button outlined'});el.id=id;el.type='button';el.textContent=t(text);dictionary.set(el,text);el.onclick=handler;return el;};
  let historyTimeline=null;
- historySelection=createHistorySelection({host:$('view-history'),translate:t,formatDate,formatBytes,isBusy:()=>busy||!state||state.locked||$('view-history').dataset.archiveState!=='ready',onRestore:restoreHistoryVersion,onRefresh:({records,selectedId})=>historyTimeline?.update(records,selectedId)});
+ historySelection=createHistorySelection({host:$('view-history'),translate:t,formatDate,formatBytes,isBusy:()=>busy||!state||state.locked||$('view-history').dataset.archiveState!=='ready',onRestore:restoreHistoryVersion,onRefresh:({records,selectedId})=>{historyTimeline?.update(records,selectedId);archivePages.history?.drawDots(records,selectedId);}});
  historyTimeline=mountHistoryTimeline({doc:document,host:$('view-history'),formatDate,translate:t,onSelect:id=>historySelection.select(id)});
  $('history-actions').before(historyTimeline.root);
  
@@ -1144,12 +1147,12 @@ async function loadArchive(kind) {
  const surface=$('view-'+kind);
  const request=++archiveRequests[kind]; archiveRows[kind]=[];boardPanels?.updateArchive(kind,[]);$(kind+'-list').replaceChildren();
  surface.dataset.archiveRequest=String(request);surface.dataset.archiveState='loading';surface.setAttribute('aria-busy','true');if(kind==='history')historySelection.refresh();
- if(!state || state.locked) {setArchiveMessage(kind,'Unlock a drive to view its history and recycle bin.');surface.dataset.archiveState='locked';surface.dataset.archiveCompletedRequest=String(request);surface.setAttribute('aria-busy','false');if(view===kind)void observeViewReady(kind,'unavailable');return;}
+ if(!state || state.locked) {setArchiveMessage(kind,'Unlock a drive to view its history and recycle bin.');surface.dataset.archiveState='locked';refreshArchivePage(kind);surface.dataset.archiveCompletedRequest=String(request);surface.setAttribute('aria-busy','false');if(view===kind)void observeViewReady(kind,'unavailable');return;}
  setArchiveMessage(kind,'Loading…');
  try {const rows=await (kind==='history'?api.history():api.recycled());if(request!==archiveRequests[kind])return;if(!Array.isArray(rows))throw new Error(t('History is unavailable.'));archiveRows[kind]=rows;boardPanels?.updateArchive(kind,rows);if(kind==='history')historySelection.setRecords(rows);const renderOutcome=await renderArchive(kind);
  if(request!==archiveRequests[kind])return;
  const value=state.preferences?.historyRetentionDays ?? state.history?.retentionDays ?? null; if(kind==='history'&&!historyRetentionDraft) {$('history-retention').value=value===null?'forever':[30,90].includes(value)?String(value):'custom';$('history-days').hidden=$('history-retention').value!=='custom';if(value!==null)$('history-days').value=value;}
- surface.dataset.archiveCompletedRequest=String(request);surface.dataset.archiveState='ready';surface.setAttribute('aria-busy','false');if(kind==='history')historySelection.refresh();if(view===kind)void observeViewReady(kind,renderOutcome||'superseded',()=>request===archiveRequests[kind]);}
+ surface.dataset.archiveCompletedRequest=String(request);surface.dataset.archiveState='ready';surface.setAttribute('aria-busy','false');refreshArchivePage(kind);if(kind==='history')historySelection.refresh();if(view===kind)void observeViewReady(kind,renderOutcome||'superseded',()=>request===archiveRequests[kind]);}
  catch(error){if(request===archiveRequests[kind]){surface.dataset.archiveState='error';surface.setAttribute('aria-busy','false');setArchiveMessage(kind,'History is unavailable.');showError(error);if(view===kind)void observeViewReady(kind,'failed');}}
 }
 async function renderArchive(kind) {
@@ -1162,8 +1165,8 @@ async function renderArchive(kind) {
  const nameCell=cell('');nameCell.className='archive-name';nameCell.title=version.path;const entry=document.createElement('div');entry.className='archive-entry';const tile=document.createElement('span');tile.className='archive-tile';tile.append(icon(version.isDirectory?'folder':'file'));const words=document.createElement('span');words.className='archive-words';const main=document.createElement('strong');main.className='archive-main';main.textContent=shown.name;const sub=document.createElement('span');sub.className='archive-sub';sub.textContent=[shown.folder,sizeText].filter(Boolean).join(' · ');words.append(main,sub);entry.append(tile,words);nameCell.append(entry);
  const whenCell=cell('');whenCell.className='archive-when';whenCell.title=formatDate(version.timestampUtc);const whenText=shortWhen(version.timestampUtc,{language:preferences.language});const cut=whenText.lastIndexOf(' ');const day=document.createElement('span');day.className='archive-day';day.textContent=cut>0?whenText.slice(0,cut):whenText;const clock=document.createElement('span');clock.className='archive-clock';clock.textContent=cut>0?whenText.slice(cut+1):'';whenCell.append(day,clock);
  const sizeCell=cell(sizeText);sizeCell.className='archive-size';const availCell=cell(t(version.isAvailable?'Available':'Encrypted data unavailable'));availCell.className='archive-avail';const actions=cell('');actions.className='archive-actions';
- if(kind==='history'){const restore=control('button');restore.className='button small archive-restore';restore.textContent=t('Restore as new version');restore.disabled=busy||!version.isAvailable;restore.dataset.archiveRestore='true';restore.dataset.versionId=version.id;restore.dataset.available=String(version.isAvailable);restore.onclick=()=>restoreHistoryVersion(version.id);actions.append(restore);}else{const restore=control('md-filled-tonal-button',{class:'recycle-restore',type:'button'});restore.dataset.recycleRestore='true';restore.dataset.available=String(version.isAvailable);restore.disabled=busy||!version.isAvailable;restore.textContent=t('Restore');restore.ariaLabel=t('Restore')+' '+shown.name;restore.onclick=()=>restoreRecycledSelection([version.id]);actions.append(restore);}fragment.append(row);}
- $(kind+'-list').replaceChildren(fragment);if(kind==='history')historySelection.refresh();setArchiveMessage(kind,rows.length?'':'No matching entries.');renderAvailability();$('view-'+kind).dataset.archiveRendered=String(generation);updateArchiveStatistics(kind,rows);(kind==='history'?historyBulk:recycleBulk).prune(bulkOrderedIds(kind));archiveBulk[kind]?.refresh();return result.outcome;
+ if(kind==='history'){const restore=control('button');restore.className='button small archive-restore';restore.title=t('Restore as new version');restore.setAttribute('aria-label',t('Restore as new version')+' '+shown.name);restore.append(icon('restore'));restore.disabled=busy||!version.isAvailable;restore.dataset.archiveRestore='true';restore.dataset.versionId=version.id;restore.dataset.available=String(version.isAvailable);restore.onclick=()=>restoreHistoryVersion(version.id);actions.append(restore);}else{const restore=control('md-filled-tonal-button',{class:'recycle-restore',type:'button'});restore.dataset.recycleRestore='true';restore.dataset.available=String(version.isAvailable);restore.disabled=busy||!version.isAvailable;restore.textContent=t('Restore');restore.ariaLabel=t('Restore')+' '+shown.name;restore.onclick=()=>restoreRecycledSelection([version.id]);actions.append(restore);}fragment.append(row);}
+ $(kind+'-list').replaceChildren(fragment);if(kind==='history')historySelection.refresh();setArchiveMessage(kind,rows.length?'':archiveRows[kind].length?'No matching entries.':kind==='history'?'Every save is a version you can restore.':'No files in the current listing.');renderAvailability();$('view-'+kind).dataset.archiveRendered=String(generation);updateArchiveStatistics(kind,rows);(kind==='history'?historyBulk:recycleBulk).prune(bulkOrderedIds(kind));archiveBulk[kind]?.refresh();return result.outcome;
 }
 
 /** Search rows, statistics and bulk toolbars for history and the Recycle Bin, and the Manage vaults section. */
@@ -1176,12 +1179,18 @@ function mountArchiveChrome(){
   filters.root.after(stats.root);dictionary.set(stats.toggle,'Statistics');archiveFilters[kind]=filters;archiveStats[kind]=stats;
   // Select shown, invert, clear and an exact count, with Export selected for what is ticked.
   const bulkHost=document.createElement('div');bulkHost.className='bulk-host';$(kind+'-actions').after(bulkHost);
-  archiveBulk[kind]=mountBulkBar({doc:document,host:bulkHost,labels:()=>bulkLabels(en=>t(en)),noun:()=>t(kind==='history'?'versions':'deleted entries'),selection:bulkSelectionFor(kind),getShown:()=>bulkOrderedIds(kind),onChange:()=>{syncBulkChecks(kind);if(kind==='recycle')renderAvailability();},actions:[{label:t('Export selected'),run:()=>exportSelectedArchive(kind)}]});
+  archiveBulk[kind]=mountBulkBar({doc:document,host:bulkHost,labels:()=>bulkLabels(en=>t(en)),noun:()=>t(kind==='history'?'versions':'deleted entries'),selection:bulkSelectionFor(kind),getShown:()=>bulkOrderedIds(kind),onChange:()=>{syncBulkChecks(kind);if(kind==='recycle')renderAvailability();refreshArchivePage(kind);},actions:[{label:t('Export selected'),run:()=>exportSelectedArchive(kind)},...(kind==='history'?[{label:t('Restore selected'),run:()=>restoreHistorySelection(),enabled:ids=>ids.every(id=>archiveRows.history.some(row=>row.id===id&&row.isAvailable))}]:[])]});
  }
  mountVaultBulk();
  boardPanels=mountBoardPanels({doc:document,getLanguage:()=>preferences.language,formatDate,formatBytes,onFilter:kind=>void renderArchive(kind)});
  for(const kind of ['history','recycle'])boardPanels.mountArchive(kind,{actions:$(kind+'-actions'),stats:archiveStats[kind]?.root});
+ // The pages as their boards draw them: a top card (the timeline or the summary banner) and one list card.
+ for(const kind of ['history','recycle']){const page=arrangeArchivePage({doc:document,kind,getLanguage:()=>preferences.language,formatDate,filters:archiveFilters[kind],stats:archiveStats[kind],onSelectVersion:id=>historySelection?.select(id)});if(!page)continue;archivePages[kind]=page;boardPanels.hostArchive(kind,{chips:page.chipsHost,facts:page.factsHost});
+  const extra=[...$('view-'+kind).querySelectorAll('.bulk-bar > :not(.bulk-status)')].slice(3);extra[0]?.setAttribute('data-archive-action','export');extra[1]?.setAttribute('data-archive-action','restore');iconArchiveActions($('view-'+kind));refreshArchivePage(kind);}
+ workspaceDisposers?.push?.(subscribeLanguage(()=>{for(const page of Object.values(archivePages))page.setLanguage();}));
 }
+/** Keeps the board layout's message, footer line and counts in step with the list. */
+function refreshArchivePage(kind){const page=archivePages[kind];if(!page)return;const shown=$(kind+'-list')?.children.length||0;page.update({state:$('view-'+kind).dataset.archiveState||'',total:(archiveRows[kind]||[]).length,shown,selected:bulkSelectionFor(kind).list(bulkOrderedIds(kind)).length});}
 
 /** Ids of the checkboxes a list shows right now, in display order. */
 function bulkOrderedIds(kind){return [...(kind==='vault'?document.querySelector('.vault-bulk-list'):$(kind+'-list'))?.querySelectorAll('[data-bulk]:not([disabled])')||[]].map(input=>input.value);}
@@ -1258,6 +1267,13 @@ async function restoreHistoryVersion(id) {
  }
 }
 
+/** Restores each selected saved version as a new version, after one confirmation. The current files are kept. */
+async function restoreHistorySelection(){
+ const session=state?.sessionId,ids=historyBulk.list(bulkOrderedIds('history'));
+ const permitted=()=>!busy&&state&&!state.locked&&state.sessionId===session&&ids.length>0&&ids.every(id=>archiveRows.history.some(row=>row.id===id&&row.isAvailable));
+ if(!permitted()||!await superConfirm('desktop.restore-version')||!permitted())return;
+ return archiveMutation('history',async()=>{for(const id of ids)await api.restoreVersion(id);},'restore');
+}
 async function restoreRecycledSelection(wanted=[...recycledSelection]) {
  const session=state?.sessionId;
  const valid=ids=>!busy&&state?.locked===false&&state?.sessionId===session&&ids.every(id=>archiveRows.recycle.some(row=>row.id===id&&row.isAvailable));
@@ -1279,7 +1295,7 @@ async function restoreRecycledSelection(wanted=[...recycledSelection]) {
  if(['folder','subtree'].includes(action)&&valid(ids))await archiveMutation('recycle',()=>api.restoreDeleted(ids),'undo');
 }
 
-function setArchiveMessage(kind,source) {const message=$(kind+'-message');message.textContent=t(source);message.hidden=!source;}
+function setArchiveMessage(kind,source) {const message=$(kind+'-message');message.textContent=t(source);message.hidden=!source;refreshArchivePage(kind);}
 
 function featureRequest(feature,action,payload={}) {
  if(!api?.featureRequest)return Promise.reject(new Error('The desktop feature bridge is unavailable. Update and reopen the application.'));

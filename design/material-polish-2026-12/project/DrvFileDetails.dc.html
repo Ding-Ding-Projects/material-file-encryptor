@@ -13,15 +13,40 @@
 body{margin:0}
 .msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
 .msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
-button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(--p)}
+button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+/* Selection controls as the app draws them: a 2 px outlined box or ring that fills with primary when chosen. */
+input[type=checkbox],input[type=radio]{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-grid;place-content:center;width:18px;height:18px;margin:0;border:2px solid var(--onv);background:transparent;flex:none;cursor:pointer}
+input[type=checkbox]{border-radius:6px}input[type=radio]{border-radius:50%}
+input[type=checkbox]:checked{background:var(--p);border-color:var(--p)}
+input[type=checkbox]:checked::before{content:'';width:18px;height:18px;background:var(--onp);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat}
+input[type=radio]:checked{border-color:var(--p)}input[type=radio]:checked::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--p)}
+input:disabled{opacity:.38;cursor:default}
 .b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
 .b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
 :focus-visible{outline:3px solid var(--sec);outline-offset:2px}
-.b:disabled{opacity:.38;cursor:default}.b:disabled::after{opacity:0}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv);flex:none}
+.ib.s{width:36px;height:36px;border-radius:18px}
+.tbtn{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 8px;border:0;border-radius:20px;background:none;font-size:13px;font-weight:500;white-space:nowrap;flex:none}
+.dtw{display:flex;align-items:center;height:36px;border-radius:18px;flex:none;transition:background-color .25s cubic-bezier(.2,0,0,1)}
+.dt{height:36px;padding:0 12px;border:0;border-radius:18px;background:none;font-size:13px;font-weight:500;white-space:nowrap;color:inherit}
+.cx{display:flex;align-items:center;gap:2px;height:28px;padding:0 10px 0 6px;margin-right:4px;border:0;border-radius:14px;background:none;color:inherit;font-size:12px;font-weight:500;white-space:nowrap}
+.kv{display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 8px;font-size:12px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}@keyframes tabin{from{opacity:0;transform:translateY(-4px)}}@keyframes beat{50%{transform:scale(1.3)}}@keyframes art{to{transform:rotate(360deg)}}
+.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+select{font:inherit;color:inherit}
 .bf,.bt,.bo,.bx{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;flex:none}
 .bf{border:0;background:var(--p);color:var(--onp)}.bt{border:0;background:var(--secc);color:var(--onsecc)}.bo{border:1px solid var(--ol);background:none;color:var(--p)}.bx{border:0;background:none;color:var(--p);padding:0 12px}
 .bf .msr,.bt .msr,.bo .msr,.bx .msr{font-size:18px;margin-left:-4px}
 .bi{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv);flex:none}
+.b:disabled{opacity:.38;cursor:default}.b:disabled::after{opacity:0}
 .cd{background:var(--sc);border-radius:24px;padding:20px;box-sizing:border-box}
 .lb{font-size:12px;font-weight:500;color:var(--onv);margin:0}
 .ch{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--ov);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;box-sizing:border-box;background:none}
@@ -29,61 +54,120 @@ button,input,select,textarea{font:inherit;color:inherit}input{accent-color:var(-
 .tf input,.tf select,.tf textarea{width:100%;min-height:52px;box-sizing:border-box;border:1px solid var(--ol);border-radius:12px;background:none;padding:0 16px;font-size:15px;transition:border-color .2s,box-shadow .2s}
 .tf textarea{padding:14px 16px;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .tf:hover input,.tf:hover select,.tf:hover textarea{border-color:var(--on)}.tf input:focus,.tf select:focus,.tf textarea:focus{outline:none;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}.tf:focus-within>span{color:var(--p)}
-.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
-.rw{transition:background-color .2s}.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
-@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}
-@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}
-[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
-[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes out{to{opacity:0;transform:translateX(-40px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes draw{from{stroke-dashoffset:176}}@keyframes menu{from{opacity:0;transform:scale(.6)}}@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}@keyframes snack{from{opacity:0;transform:translateY(40px) scale(.9)}}@keyframes trav{from{transform:translateX(0) scale(.6);opacity:0}15%{opacity:1;transform:translateX(30px) scale(1)}85%{opacity:1}to{transform:translateX(250px) scale(.8);opacity:0}}@keyframes wv{to{transform:translateX(-50%)}}
+
 </style>
 </helmet>
-<div data-motion="{{motion}}" style="{{vars}};height:100vh;min-height:640px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
-<header style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0 0 0 14px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
-<div style="display:flex;align-items:center;gap:10px;padding-right:8px"><span style="width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:18px">shield_lock</span></span><span style="font-weight:600;font-size:14px;font-variation-settings:'wdth' 112">Material File Encryptor</span></div>
-<div role="tablist" aria-label="Open tabs" style="display:flex;align-items:center;gap:4px;flex:1;min-width:0">
-<button class="b" role="tab" aria-selected="true" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 14px;border:0;border-radius:18px;background:var(--secc);color:var(--onsecc);font-weight:500"><span class="msr f" style="font-size:18px">info</span>File details<span class="msr" aria-label="Close tab" style="font-size:18px;padding:3px;border-radius:12px">close</span></button>
-<button class="b bi" aria-label="New tab" style="width:36px;height:36px"><span class="msr">add</span></button>
-<span style="flex:1"></span>
-<button class="b" aria-label="Search pages and commands, Ctrl+Shift+F" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--sch);color:var(--onv);font-size:13px;min-width:220px"><span class="msr" style="font-size:18px">search</span>Search · Ctrl+Shift+F</button>
+<div data-motion="{{motion}}" style="{{vars}};height:100vh;min-height:900px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:8px;height:48px;flex:none;padding:0 0 0 12px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<button class="b ib" aria-label="Lock the app" title="Lock the app" style="width:36px;height:36px;border-radius:12px;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:20px">shield_lock</span></button>
+<div role="tablist" aria-label="Drives" style="display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow:hidden">
+<button class="b" role="tab" aria-selected="true" aria-label="E: Personal vault, unlocked and mounted" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 6px;border:0;border-radius:18px;background:var(--secc);color:var(--onsecc);font-weight:500;white-space:nowrap;flex:none">
+<span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;flex:none;background:repeating-radial-gradient(circle at 50% 50%,var(--p) 0 2px,var(--pc) 2px 4px)"></span>
+<span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;flex:none;background:var(--p);animation:beat 2.4s ease-in-out infinite"></span>E: Personal vault</button>
+<button class="b" role="tab" aria-selected="false" aria-label="F: Work archive, unlocked, not mounted" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 6px;border:0;border-radius:18px;background:none;color:var(--onv);font-weight:500;white-space:nowrap;flex:none">
+<span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;flex:none;background:radial-gradient(circle at 30% 32%,var(--p) 0 3px,transparent 3.5px),radial-gradient(circle at 68% 58%,var(--sec) 0 3px,transparent 3.5px),radial-gradient(circle at 40% 76%,var(--p) 0 2px,transparent 2.5px),var(--pc)"></span>
+<span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;flex:none;box-sizing:border-box;border:2px solid var(--p)"></span>F: Work archive</button>
+<button class="b" role="tab" aria-selected="false" aria-label="G: Family photos, locked" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 6px;border:0;border-radius:18px;background:none;color:var(--onv);font-weight:500;white-space:nowrap;flex:none">
+<span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;flex:none;background:repeating-linear-gradient(90deg,var(--sec) 0 2px,var(--secc) 2px 4px)"></span>
+<span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;flex:none;box-sizing:border-box;border:2px solid var(--ol)"></span>G: Family photos</button>
+<button class="b ib s" aria-label="Open or create a drive"><span class="msr">add</span></button>
 </div>
-<div style="display:flex"><button class="b bi" aria-label="Minimize" style="border-radius:0;width:46px"><span class="msr">minimize</span></button><button class="b bi" aria-label="Maximize" style="border-radius:0;width:46px"><span class="msr" style="font-size:18px">crop_square</span></button><button class="b bi" aria-label="Close" style="border-radius:0;width:46px"><span class="msr">close</span></button></div>
+<button class="b ib" aria-label="Privacy screen: hide names and previews" aria-pressed="false"><span class="msr">visibility</span></button>
+<div role="search" style="display:flex;align-items:center;gap:6px;height:40px;padding:0 6px 0 14px;border-radius:20px;background:var(--sch);flex:0 0 372px;box-sizing:border-box">
+<span class="msr" style="color:var(--onv)">search</span>
+<label for="gq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search pages and commands</label>
+<input id="gq" placeholder="Search pages and commands" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:36px">
+<button class="b ib s" aria-label="Build a search pattern for pages and commands" style="width:32px;height:32px"><span class="msr" style="font-size:18px">regular_expression</span></button>
+<kbd style="font:inherit;font-size:11px;font-weight:500;color:var(--onv);padding:3px 8px;border-radius:8px;border:1px solid var(--ov);white-space:nowrap">Ctrl+Shift+F</kbd>
+</div>
+<button class="b ib" aria-label="Help"><span class="msr">help</span></button>
+<button class="b ib" aria-label="Notifications, 2 new" style="position:relative"><span class="msr">notifications</span><span aria-hidden="true" style="position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--err);animation:pop 300ms 600ms cubic-bezier(.34,1.56,.64,1) both"></span></button>
+<div style="display:flex">
+<button class="b" aria-label="Minimize" style="width:46px;height:48px;border:0;background:none;display:grid;place-items:center"><span class="msr">minimize</span></button>
+<button class="b" aria-label="Maximize or restore" style="width:46px;height:48px;border:0;background:none;display:grid;place-items:center"><span class="msr" style="font-size:18px">crop_square</span></button>
+<button class="b" aria-label="Close" style="width:46px;height:48px;border:0;background:none;display:grid;place-items:center"><span class="msr">close</span></button>
+</div>
 </header>
 <div style="flex:1;display:flex;min-height:0">
-<nav aria-label="Main navigation" style="flex:0 0 244px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px;padding:4px 8px 12px 10px;overflow:auto;animation:up 450ms cubic-bezier(.05,.7,.1,1) both">
-<button class="b" onClick="{{newDrive}}" style="display:flex;align-items:center;gap:10px;height:52px;padding:0 20px 0 16px;margin:4px 0 10px;border:0;border-radius:16px;background:var(--pc);color:var(--onpc);font-weight:600;font-size:14px;align-self:flex-start;box-shadow:0 2px 6px var(--shc)"><span class="msr">add</span>New drive</button>
-<sc-for list="{{nav}}" as="n" hint-placeholder-count="16">
-<sc-if value="{{n.lbl}}" hint-placeholder-val="{{false}}"><p style="{{n.st}}">{{n.t}}</p></sc-if>
-<sc-if value="{{n.hd}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;justify-content:space-between;margin:10px 4px 2px 12px"><span style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--onv)">{{n.t}}</span><button class="b bi" aria-label="Add a drive" style="width:32px;height:32px"><span class="msr" style="font-size:18px">add</span></button></div></sc-if>
-<sc-if value="{{n.row}}" hint-placeholder-val="{{true}}"><button class="b" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="{{n.st}};{{n.an}}"><span class="{{n.cls}}" style="font-size:20px;color:{{n.ic}}">{{n.i}}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{n.t}}</span><span style="font-size:12px;color:var(--onv)">{{n.c}}</span></button></sc-if>
+<nav aria-label="Main navigation" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:{{railGap}};padding:4px 0 10px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both">
+<button class="b ib" aria-label="Collapse navigation panel" aria-expanded="true"><span class="msr">left_panel_close</span></button>
+<button class="b" aria-label="New" style="width:56px;height:56px;margin:4px 0 8px;border:0;border-radius:16px;background:var(--pc);color:var(--onpc);display:grid;place-items:center;box-shadow:0 3px 8px var(--shc);flex:none"><span class="msr" style="font-size:24px">add</span></button>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="8">
+<button class="b" onClick="{{n.pick}}" aria-current="{{n.cur}}" aria-label="{{n.aria}}" style="width:80px;border:0;background:none;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:{{n.fg}};flex:none">
+<span style="position:relative;width:56px;height:32px;display:grid;place-items:center">
+<sc-if value="{{n.on}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both"></span></sc-if>
+<span class="{{n.cls}}" style="position:relative;font-size:22px;transition:font-variation-settings .3s">{{n.icon}}</span>
+<sc-if value="{{n.badge}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;top:-2px;right:6px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--p);color:var(--onp);font-size:11px;font-weight:600;line-height:16px;text-align:center;animation:pop 300ms 500ms cubic-bezier(.34,1.56,.64,1) both">{{n.badge}}</span></sc-if>
+</span>
+<span style="font-size:12px;font-weight:{{n.w}};line-height:15px;text-align:center;max-width:76px">{{n.label}}</span>
+</button>
 </sc-for>
+<span style="flex:1"></span>
+<p style="margin:0;width:80px;text-align:center;font-size:11px;line-height:15px;color:var(--onv)"><span style="display:block;font-weight:600">Version 0.2.0</span>Built 4 Dec 2026, 09:12</p>
 </nav>
-<main style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;margin:0 8px 8px 0;padding:20px 24px 24px;background:var(--scl);border-radius:28px;overflow:auto;animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
-<div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;animation:up 450ms 100ms cubic-bezier(.05,.7,.1,1) both"><div style="flex:1;min-width:240px"><h1 style="margin:0;font-size:32px;line-height:40px;font-weight:500;font-variation-settings:'wdth' 112">File details</h1><p style="margin:4px 0 0;color:var(--onv)">Properties, versions and activity for the files in a drive.</p></div></div>
-<div style="display:flex;gap:16px;flex-wrap:wrap;flex:1;align-items:stretch">
-<section class="cd" aria-label="Files" style="flex:1 1 260px;max-width:320px;display:flex;flex-direction:column;gap:8px;padding:16px;animation:up 450ms 120ms cubic-bezier(.05,.7,.1,1) both"><h2 style="margin:0 4px;font-size:16px;font-weight:500">Files</h2>
-<div class="seg" role="group" aria-label="Availability"><sc-for list="{{avail}}" as="o" hint-placeholder-count="2"><button aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
-<sc-for list="{{files}}" as="f" hint-placeholder-count="6"><button class="b" onClick="{{f.pick}}" style="{{f.st}}"><span class="msr" style="color:var(--onv)">{{f.i}}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{f.n}}</span><span style="font-size:12px;color:var(--onv)">{{f.sz}}</span></button></sc-for></section>
-<section class="cd" aria-label="Selected file details" style="flex:3 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px;animation:sx 500ms 180ms cubic-bezier(.05,.7,.1,1) both">
-<header style="display:flex;gap:16px;align-items:center"><span aria-hidden="true" style="width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--pc);color:var(--onpc);animation:pop 450ms 260ms cubic-bezier(.34,1.56,.64,1) both"><span class="msr f" style="font-size:32px">{{fi}}</span></span><div><h2 style="margin:0;font-size:22px;font-weight:500">{{fn}}</h2><p style="margin:2px 0 0;color:var(--onv)">{{fmeta}}</p></div></header>
-<div role="tablist" aria-label="{{tabLabel}}" style="display:flex;gap:4px;border-bottom:1px solid var(--ov)"><sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3"><button class="b" role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="{{tb.st}}">{{tb.l}}<span aria-hidden="true" style="{{tb.ind}}"></span></button></sc-for></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap"><label class="tf" style="flex:1 1 150px"><span>From date (UTC)</span><input type="date" value="2026-11-01"></label><label class="tf" style="flex:1 1 150px"><span>Through date (UTC)</span><input type="date" value="2026-12-04"></label><label class="tf" style="flex:2 1 200px"><span>Regular expression</span><input type="search" maxlength="256" placeholder="^Version" ></label>
-<sc-if value="{{onAct}}" hint-placeholder-val="{{false}}"><label class="tf" style="flex:1 1 160px"><span>Activity type</span><select><option>All activity</option><option>import</option><option>edit</option><option>rename</option><option>restore</option><option>cancel</option><option>sync</option><option>delete</option><option>create</option><option>export</option><option>label</option></select></label></sc-if></div>
-<sc-if value="{{onVer}}" hint-placeholder-val="{{true}}"><div role="toolbar" aria-label="Versions" style="display:flex;gap:4px;flex-wrap:wrap"><button class="b bx">Select visible</button><button class="b bx">Clear selection</button><button class="b bt" onClick="{{cmp}}"><span class="msr">compare</span>Preview / compare</button><button class="b bx"><span class="msr">file_export</span>Export selected</button><button class="b bx"><span class="msr">restore</span>Restore selected</button></div>
-<div role="tabpanel" tabindex="0" style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{vers}}" as="v" hint-placeholder-count="4"><article class="rw" style="{{v.st}}"><label style="display:flex;align-items:center;gap:12px;flex:1;min-width:220px;cursor:pointer"><input type="checkbox" checked="{{v.on}}" onChange="{{v.tick}}" style="width:18px;height:18px"><span style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--schh)"><span class="msr">history</span></span><span><strong style="display:block;font-weight:500">{{v.h}}</strong><span style="font-size:12px;color:var(--onv)">{{v.sub}}</span></span></label>
-<sc-if value="{{v.newest}}" hint-placeholder-val="{{false}}"><span class="ch" style="height:26px;border:0;background:var(--pc);color:var(--onpc)">Newest</span></sc-if>
-<label class="tf" style="--fb:var(--sch);width:180px"><span>Version label</span><input maxlength="120" value="{{v.lab}}" style="min-height:40px"></label><button class="b bx">Save label</button></article></sc-for></div>
-<sc-if value="{{showCmp}}" hint-placeholder-val="{{false}}"><pre tabindex="0" aria-label="Version preview" style="margin:0;padding:16px;border-radius:16px;background:var(--bg);font-size:12px;line-height:20px;overflow:auto;animation:up 400ms cubic-bezier(.05,.7,.1,1) both"><sc-for list="{{diff}}" as="df" hint-placeholder-count="6"><span style="{{df.st}}">{{df.t}}</span></sc-for></pre></sc-if></sc-if>
-<sc-if value="{{onAct}}" hint-placeholder-val="{{false}}"><div role="tabpanel" tabindex="0" style="display:flex;flex-direction:column;gap:2px"><sc-for list="{{acts}}" as="a" hint-placeholder-count="6"><p style="{{a.st}}"><span class="msr" style="font-size:18px;color:var(--p)">{{a.i}}</span>{{a.t}}</p></sc-for></div><button class="b bo" style="align-self:center"><span class="msr">arrow_downward</span>Load more activity</button></sc-if>
-<p role="status" aria-live="polite" class="lb">{{status}}</p>
-</section></div>
-</main>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:0 8px 6px 0">
+<div style="display:flex;align-items:center;gap:14px;min-height:64px;padding:0 4px 0 12px;animation:up 450ms 30ms cubic-bezier(.05,.7,.1,1) both">
+<span aria-hidden="true" style="width:48px;height:48px;border-radius:50%;flex:none;background:repeating-radial-gradient(circle at 50% 50%,var(--p) 0 3px,var(--pc) 3px 6px);box-shadow:0 0 0 3px var(--sc);animation:art 60s linear infinite"></span>
+<div style="flex:1;min-width:0"><h1 style="margin:0;font-size:22px;font-weight:500;line-height:28px;font-variation-settings:'wdth' 110">File details</h1><p style="margin:2px 0 0;color:var(--onv);font-size:13px">Properties, versions and activity for the files in a drive.</p></div>
+<button class="b" style="height:40px;padding:0 20px;border:0;border-radius:20px;background:var(--p);color:var(--onp);font-weight:500">Files</button><button class="b" aria-label="Search tabs" style="width:48px;height:40px;border:0;border-radius:20px;background:var(--secc);color:var(--onsecc);display:grid;place-items:center;flex:none"><span class="msr">tab_search</span></button><button class="b" aria-label="Layouts" style="width:48px;height:40px;border:0;border-radius:20px;background:var(--secc);color:var(--onsecc);display:grid;place-items:center;flex:none"><span class="msr">dashboard_customize</span></button>
 </div>
+<div style="flex:1;min-height:0;display:flex;gap:8px">
+<section aria-label="Workspace" style="flex:1;min-width:0;display:flex;flex-direction:column;background:var(--scl);border-radius:24px;overflow:hidden;animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:4px;height:52px;flex:none;padding:0 8px;border-bottom:1px solid var(--ov)">
+<div role="tablist" aria-label="Workspace tabs" style="display:flex;align-items:center;gap:2px;min-width:0;">
+<sc-for list="{{wtabs}}" as="w" hint-placeholder-count="10">
+<div class="dtw" style="{{w.st}}">
+<button class="b dt" role="tab" aria-selected="{{w.sel}}" onClick="{{w.pick}}">{{w.l}}</button>
+<sc-if value="{{w.on}}" hint-placeholder-val="{{false}}"><button class="b cx" aria-label="Close {{w.l}} tab"><span class="msr" style="font-size:16px">close</span>Close</button></sc-if>
+</div>
+</sc-for>
+</div>
+<button class="b ib s" aria-label="New tab"><span class="msr">add</span></button>
+<span style="flex:1"></span>
+<button class="b" aria-label="22 more tabs" style="display:flex;align-items:center;gap:2px;height:32px;padding:0 8px 0 4px;border:0;border-radius:16px;background:none;color:var(--onv);font-size:12px;font-weight:600"><span class="msr" style="font-size:18px">expand_more</span>22</button>
+<button class="b ib s" aria-label="Pop out this group"><span class="msr" style="font-size:18px">open_in_new</span></button>
+<button class="b ib s" aria-label="Maximize this group"><span class="msr" style="font-size:18px">open_in_full</span></button>
+<button class="b ib s" aria-label="Group menu"><span class="msr">more_vert</span></button>
+</div>
+<div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px 16px 16px 20px">
+<div style="flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px">
+<section class="cd" aria-label="Files" style="padding:16px;display:flex;flex-direction:column;gap:2px;overflow:hidden;animation:up 450ms 120ms cubic-bezier(.05,.7,.1,1) both">
+<sc-if value="{{top}}" hint-placeholder-val="{{false}}"><h2 style="margin:0 4px 8px;font-size:16px;font-weight:500">Files</h2></sc-if>
+<sc-for list="{{files}}" as="f" hint-placeholder-count="12"><button class="b" onClick="{{f.pick}}" style="{{f.st}}"><span class="msr" style="color:var(--onv)">draft</span><span style="width:178px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left">{{f.n}}</span><span style="flex:1;text-align:right;font-size:12px;color:var(--onv)">{{f.sz}}</span></button></sc-for></section>
+<section class="cd" aria-label="Selected file details" style="min-width:0;display:flex;flex-direction:column;gap:12px;overflow:hidden;animation:sx 500ms 180ms cubic-bezier(.05,.7,.1,1) both">
+<header style="display:flex;gap:16px;align-items:center"><span aria-hidden="true" style="width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--pc);color:var(--onpc)"><span class="msr" style="font-size:32px">draft</span></span><div><h2 style="margin:0;font-size:22px;font-weight:500">{{fn}}</h2><p style="margin:2px 0 0;color:var(--onv);font-size:12px">{{fmeta}}</p></div></header>
+<sc-if value="{{has}}" hint-placeholder-val="{{true}}">
+<div role="tablist" aria-label="File details" style="display:flex;border-bottom:1px solid var(--ov)"><sc-for list="{{tabs}}" as="tb" hint-placeholder-count="2"><button class="b" role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="{{tb.st}}">{{tb.l}}<span aria-hidden="true" style="{{tb.ind}}"></span></button></sc-for></div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;border-radius:16px;background:var(--scl)"><label class="tf" style="--fb:var(--sch);width:190px"><span>From date (UTC)</span><input style="min-height:48px"></label><button class="b bo" style="color:var(--on)">Choose</button><label class="tf" style="--fb:var(--sch);width:190px"><span>Through date (UTC)</span><input style="min-height:48px"></label><button class="b bo" style="color:var(--on)">Choose</button><label class="tf" style="--fb:var(--sch);width:240px"><span>Regular expression</span><input style="min-height:48px"></label><sc-if value="{{onAct}}" hint-placeholder-val="{{false}}"><label class="tf" style="--fb:var(--scl);width:180px"><span>Activity type</span><select style="min-height:48px"><option>All activity</option></select></label></sc-if></div>
+<sc-if value="{{onVer}}" hint-placeholder-val="{{true}}"><div role="toolbar" aria-label="Versions" style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{tools}}" as="tl" hint-placeholder-count="5"><button class="b bx" disabled="{{tl.off}}" style="color:var(--on)"><span class="msr">{{tl.i}}</span>{{tl.l}}</button></sc-for></div>
+<sc-if value="{{showCmp}}" hint-placeholder-val="{{false}}"><pre tabindex="0" aria-label="Version preview" style="margin:0;padding:16px;border-radius:16px;background:var(--bg);font-size:12px;line-height:20px;overflow:auto"><sc-for list="{{diff}}" as="df" hint-placeholder-count="6"><span style="{{df.st}}">{{df.t}}</span></sc-for></pre></sc-if>
+<div role="tabpanel" tabindex="0" style="display:flex;flex-direction:column;gap:6px;overflow:hidden"><sc-for list="{{vers}}" as="v" hint-placeholder-count="4"><article class="rw" style="{{v.st}}"><input type="checkbox" aria-label="Select {{v.h}}" checked="{{v.on}}" onChange="{{v.tick}}"><span style="width:32px;height:32px;border-radius:12px;display:grid;place-items:center;background:var(--schh)"><span class="msr" style="font-size:18px">history</span></span><span style="flex:1;min-width:0"><strong style="display:block;font-weight:500">{{v.h}}</strong><span style="font-size:12px;color:var(--onv)">{{v.sub}}</span></span>
+<sc-if value="{{v.newest}}" hint-placeholder-val="{{false}}"><span style="height:24px;padding:0 8px;border-radius:12px;display:inline-flex;align-items:center;font-size:12px;font-weight:600;background:var(--pc);color:var(--onpc)">Newest</span></sc-if>
+<label class="tf" style="--fb:var(--sch);width:200px"><span class="sr">Version label</span><input maxlength="120" value="{{v.lab}}" style="min-height:52px"></label><button class="b bx" style="color:var(--on)"><span class="msr">save</span>Save label</button></article></sc-for></div></sc-if>
+<sc-if value="{{onAct}}" hint-placeholder-val="{{false}}"><div role="tabpanel" tabindex="0" style="display:flex;flex-direction:column;gap:2px"><sc-for list="{{acts}}" as="a" hint-placeholder-count="6"><p style="{{a.st}}">{{a.t}}</p></sc-for></div></sc-if>
+</sc-if>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}"><p style="margin:0">Select a file to view its recorded versions and activity.</p></sc-if>
+</section></div>
+</div>
+</section>
+</div>
+</div>
+</div>
+<footer role="status" aria-label="Drive status" style="display:flex;align-items:center;gap:20px;height:28px;flex:none;padding:0 20px;font-size:12px;color:var(--onv);white-space:nowrap">
+<span style="display:flex;align-items:center;gap:6px;color:var(--p)"><span class="msr f" style="font-size:16px">lock_open_right</span>Unlocked · E: mounted</span>
+<span>{{statusCounts}}</span>
+<span style="display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">cloud_done</span>Synced 2 minutes ago</span>
+<span style="flex:1"></span>
+<span style="display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">encrypted</span>Encrypted with AES-GCM</span>
+<span style="display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">translate</span>Language: English</span>
+</footer>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"stage":{"editor":"enum","options":["versions","activity","compare","no-file"],"default":"versions","section":"Board"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
-constructor(p){super(p);this.state={mode:null,nav:null,av:'On this PC',sel:0,ticks:{0:true,1:true}};}
+constructor(p){super(p);this.state={mode:null,ticks:{}};}
 th(o={}){
 const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
 const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
@@ -96,35 +180,35 @@ stg(def){return this.state.mode||this.props.stage||def;}
 go(m){return ()=>{clearTimeout(this.tm);this.setState({mode:m});};}
 componentDidUpdate(pp){if(pp.stage!==this.props.stage&&this.state.mode){clearTimeout(this.tm);this.setState({mode:null});}}
 componentWillUnmount(){clearTimeout(this.tm);}
-navTree(active,c,folders){
-const h=c?32:36,s=this.state,cur=s.nav||active;
-const R=(id,i,t,d,cnt,ic)=>({row:true,lbl:false,hd:false,id,t,i,c:cnt||'',cur:cur===id?'page':'false',cls:cur===id?'msr f':'msr',ic:ic||(cur===id?'var(--onsecc)':'var(--onv)'),pick:()=>this.setState({nav:id}),
-st:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;height:'+h+'px;padding:0 12px 0 '+(12+d*18)+'px;border:0;border-radius:'+(h/2)+'px;text-align:left;font-size:13px;font-weight:'+(cur===id?600:400)+';'+(cur===id?'background:var(--secc);color:var(--onsecc)':'background:none;color:var(--on)')});
-const L=t=>({row:false,lbl:true,hd:false,t,st:'margin:10px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--onv)'});
-const out=[R('home','home','Home',0),{row:false,lbl:false,hd:true,t:'Drives'}];
-for(const [id,i,t] of [['drive-e','hard_drive','E: Personal vault'],['drive-f','hard_drive','F: Work archive'],['drive-g','lock','G: Family photos']]){out.push(R(id,i,t,1));if(folders&&id===cur)out.push(R('f-storage','folder','Encrypted storage',2),R('f-cache','folder','Encrypted cache',2),R('f-parts','folder','Encrypted parts',2));}
-out.push(
-L('This drive'),R('offline','offline_pin','Available offline',0,'3'),R('history','history','History',0),R('recycle','delete','Recycle Bin',0,'4'),
-L('Protect'),R('storage','cloud_upload','Docker Hub backup',0),R('split','call_split','Split storage',0),R('shared','share','Shared files',0),
-L('Workspace'),R('tools','construction','Local tools',0),R('settings','settings','Settings',0),R('help','help','Help',0));
-return out.map((n,k)=>({...n,an:'animation:row 300ms '+(60+k*18)+'ms cubic-bezier(.05,.7,.1,1) both'}));
+tabsOf(list,cur,set){return list.map(([id,l])=>{const on=id===cur;return {l,on:String(on),pick:()=>set(id),st:'position:relative;height:48px;padding:0 20px;border:0;background:none;font-weight:500;color:'+(on?'var(--p)':'var(--onv)'),ind:on?'position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--p);animation:ind 300ms cubic-bezier(.34,1.56,.64,1) both':'display:none'};});}
+// The app window around the page: the rail with this page current, the workspace tabs with this page's tab open.
+shell(c,s){
+const navs=[["home","home","Home",0],["drives","hard_drive","Drives",0],["offline","offline_pin","Available offline",4],["history","history","History",0],["bin","delete","Recycle Bin",0],["hub","cloud_sync","Docker Hub backup",0],["split","call_split","Split storage",0],["tools","handyman","Local tools",0]];
+const cur=s.nav||"tools",tab=s.tab||"File details";
+return {railGap:c?'0px':'4px',inspGap:c?'12px':'16px',
+nav:navs.map(([id,icon,label,badge])=>{const on=cur===id;return {icon,label,on,badge:badge?String(badge):'',aria:badge?label+', '+badge+' files':label,cur:on?'page':'false',cls:on?'msr f':'msr',w:on?700:500,fg:on?'var(--on)':'var(--onv)',pick:()=>this.setState({nav:id})};}),
+wtabs:["My drive","Available offline","History","Recycle Bin","Settings","How it works","File details","Setup guide","Documents and downloads","Converter"].map((l,k)=>{const on=tab===l;return {l,on,sel:on?'true':'false',pick:()=>this.setState({tab:l}),st:'animation:tabin 300ms '+(80+k*25)+'ms cubic-bezier(.05,.7,.1,1) both;'+(on?'background:var(--secc);color:var(--onsecc)':'color:var(--onv)')};}),
+statusCounts:"7 items · 2.6 GB used"};
 }
-tabsOf(list,cur,set){return list.map(([id,l])=>{const on=id===cur;return {l,on:String(on),pick:()=>set(id),st:'position:relative;height:48px;padding:0 20px;border:0;background:none;font-weight:500;color:'+(on?'var(--p)':'var(--onv)'),ind:on?'position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--p);animation:ind 300ms cubic-bezier(.34,1.56,.64,1) both':''};});}
 renderVals(){
-const t=this.th(),c=t.compact,s=this.state,m=this.stg('versions'),none=m==='no-file';
-const F=[['Notes.md','draft','12 KB'],['Holiday 2026.mp4','movie','812 MB'],['Tax return.pdf','picture_as_pdf','2.4 MB'],['Budget.xlsx','table_chart','88 KB'],['Passport scan.png','image','3.1 MB']];
-const V=[['Version 4','Today, 08:51 · 12 KB','Draft for Sunday',1],['Version 3','2 Dec 2026, 11:02 · 11 KB','',0],['Version 2','30 Nov 2026, 21:15 · 9.8 KB','',0],['Version 1','21 Nov 2026, 08:02 · 4 KB · Content unavailable','First import',0]];
-const tab=m==='activity'?'activity':'versions';
-return {...t,nav:this.navTree('drive-e',c),newDrive:()=>{},tabLabel:'File details',
+const t=this.th(),c=t.compact,s=this.state;
+const m=this.stg('versions'),none=m==='no-file',tab=m==='activity'?'activity':'versions',ticks=s.ticks||(m==='compare'?{0:true,1:true}:{});
+const recipes=n=>Array.from({length:n},(_,k)=>['Recipe '+String(k+1).padStart(2,'0')+'.md','3.8 MB']);
+const TOP=[['Holiday 2026.mp4','812 MB'],['Tax return.pdf','2.4 MB'],...recipes(10)];
+const SCROLLED=[...recipes(38).slice(29),['Wedding album.zip','1.6 GB'],['Notes.md','12 KB'],['Budget.xlsx','88 KB'],['Passport scan.png','3.1 MB']];
+const list=none?TOP:SCROLLED;
+const V=[['Draft for Sunday','Today 08:51 · 12 KB','Draft for Sunday',1],['Version 3','2 Dec 11:02 · 11 KB','',0],['Version 2','30 Nov 21:15 · 9.8 KB','',0],['Version 1','21 Nov 08:02 · 4 KB · Content unavailable','First import',0]];
+return {...t,...this.shell(c,s),top:none,has:!none,none,onVer:!none&&tab==='versions',onAct:!none&&tab==='activity',showCmp:m==='compare',
 tabs:this.tabsOf([['versions','Versions'],['activity','Activity']],tab,id=>this.setState({mode:id})),
-onVer:!none&&tab==='versions',onAct:!none&&tab==='activity',showCmp:m==='compare',cmp:this.go('compare'),
-avail:this.seg(['On this PC','Online only'],s.av,v=>this.setState({av:v})),
-files:F.map(([n,i,sz],k)=>({n,i,sz,pick:()=>this.setState({sel:k,mode:null}),st:'display:flex;align-items:center;gap:10px;width:100%;height:'+(c?36:44)+'px;padding:0 12px;border:0;border-radius:12px;text-align:left;animation:row 300ms '+(160+k*35)+'ms cubic-bezier(.05,.7,.1,1) both;'+(!none&&k===s.sel?'background:var(--secc);color:var(--onsecc)':'background:none')})),
-fi:none?'description':F[s.sel][1],fn:none?'Select a file':F[s.sel][0],fmeta:none?'Select a file to view its recorded versions and activity.':F[s.sel][2]+' · E:\\Notes · 4 versions · Offline',
-vers:V.map(([h,sub,lab,nw],k)=>({h:lab||h,sub,lab,newest:!!nw,on:!!s.ticks[k],tick:()=>{const x={...s.ticks};x[k]=!x[k];this.setState({ticks:x});},st:'display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:'+(c?'4px 12px':'8px 12px')+';border-radius:16px;background:var(--sch);animation:up 350ms '+(200+k*50)+'ms cubic-bezier(.05,.7,.1,1) both'})),
-diff:[['  # Sunday dim sum',0],['- Har gow x2',-1],['+ Har gow x3',1],['  Siu mai x2',0],['+ Cheung fun with shrimp',1],['  Egg tarts to finish',0]].map(([tx,d],k)=>({t:tx,st:'display:block;padding:0 8px;border-radius:4px;animation:row 260ms '+(k*60)+'ms both;'+(d>0?'background:color-mix(in srgb,var(--p) 22%,transparent)':d<0?'background:color-mix(in srgb,var(--err) 22%,transparent);text-decoration:line-through':'')})),
-acts:[['edit','Today, 08:51 · edit · E:\\Notes.md'],['label','Today, 08:52 · label · E:\\Notes.md · Draft for Sunday'],['sync','Today, 08:53 · sync · E:\\Notes.md'],['restore','2 Dec 2026, 11:00 · restore · E:\\Notes.md · from Version 2'],['drive_file_rename_outline','30 Nov 2026, 21:15 · rename · E:\\Notes.md · was Note.md'],['upload_file','21 Nov 2026, 08:02 · import · E:\\Notes.md']].map(([i,tx],k)=>({i,t:tx,st:'margin:0;display:flex;gap:10px;align-items:center;min-height:'+(c?32:40)+'px;padding:0 12px;border-radius:10px;font-size:13px;animation:row 280ms '+(140+k*40)+'ms both'})),
-status:none?'Select a file to view its recorded versions and activity.':m==='compare'?'Comparing Version 4 with Version 3.':tab==='activity'?'6 activity entries shown.':'4 versions · 2 selected'};
+files:list.map(([n,sz])=>{const on=!none&&n==='Notes.md';return {n,sz,pick:()=>{},st:'display:flex;align-items:center;gap:10px;width:100%;height:'+(c?40:48)+'px;padding:0 12px;border:0;border-radius:12px;font-size:14px;'+(on?'background:var(--secc);color:var(--onsecc)':'background:none;color:var(--on)')};}),
+fn:none?'Select a file':'Notes.md',fmeta:none?'':'12 KB · Available offline',
+tools:[['check','Select visible',0],['close','Clear selection',!Object.values(ticks).some(Boolean)],['play_arrow','Preview / compare',Object.values(ticks).filter(Boolean).length!==2],['file_export','Export selected',!Object.values(ticks).some(Boolean)],['settings_backup_restore','Restore selected',!Object.values(ticks).some(Boolean)]].map(([i,l,off])=>({i,l,off:!!off})),
+vers:V.map(([h,sub,lab,nw],k)=>({h,sub,lab,newest:!!nw,on:!!ticks[k],tick:()=>{const x={...ticks};x[k]=!x[k];this.setState({ticks:x});},st:'display:flex;align-items:center;gap:10px;padding:'+(c?'4px 12px':'8px 12px')+';border-radius:16px;background:var(--sch);animation:up 350ms '+(200+k*50)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+diff:[['  # Sunday dim sum',0],['- Har gow x2',-1],['+ Har gow x3',1],['  Siu mai x2',0],['+ Cheung fun with shrimp',1],['  Egg tarts to finish',0]].map(([tx,d],k)=>({t:tx,st:'display:block;padding:0 8px;border-radius:4px;'+(d>0?'background:color-mix(in srgb,var(--p) 22%,transparent)':d<0?'background:color-mix(in srgb,var(--err) 22%,transparent);text-decoration:line-through':'')})),
+acts:['4 Dec 2026, 08:51 · edit · E:\\Notes.md','4 Dec 2026, 08:52 · label · E:\\Notes.md · Draft for Sunday','4 Dec 2026, 08:53 · sync · E:\\Notes.md','2 Dec 2026, 11:00 · restore · E:\\Notes.md · from Version 2','30 Nov 2026, 21:15 · rename · E:\\Notes.md · was Note.md','21 Nov 2026, 08:02 · import · E:\\Notes.md'].map((tx,k)=>({t:tx,st:'margin:0;display:flex;align-items:center;min-height:'+(c?32:40)+'px;padding:0 12px;border-radius:10px;font-size:13px'})),
+statusCounts:none?'7 items · 2.6 GB used':'7 items · 2.6 GB used · 1 selected'};
+}
+x(){
 }
 }
 </script>

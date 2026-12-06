@@ -22,7 +22,7 @@ An icon never reads the live value of its control, never copies private text suc
 
 The inventories below cover the static markup of each page and the controls that the page code creates at start-up. A coverage check reads each page as text and fails when a capable control has neither an explanation nor a stated reason.
 
-- Desktop app (`src/renderer/index.html`): 101 explanations (1 for groups of related controls), 9 stated exemptions.
+- Desktop app (`src/renderer/index.html`): 102 explanations (1 for groups of related controls), 9 stated exemptions.
 - Split storage page (`src/renderer/features/split-storage/panel.js`): 2 explanations (0 for groups of related controls), 0 stated exemptions.
 - Docker Hub drive dialog (`src/renderer/features/docker-hub-drive/dialog.js`): 4 explanations (0 for groups of related controls), 0 stated exemptions.
 - Share via Docker Hub dialog (`src/renderer/features/share/dialog.js`): 7 explanations (0 for groups of related controls), 0 stated exemptions.
@@ -1077,6 +1077,16 @@ Source checks mount every icon on a document fixture and open it from the keyboa
 - Effects: Only the list is written. File contents stay encrypted in the drive and are not copied.
 - Default: Not invoked
 - Example: Example for "Export selected pinned files list": only the list is written. File contents stay encrypted in the drive and are not copied.
+
+### desktop-offline-release
+
+**Remove offline copy of the selected files** — `#offline-release`
+
+- Kind: button
+- Purpose: Stop keeping the ticked pinned files on this PC. They open from the storage folder again.
+- Effects: Asks the two-key confirmation first. Only the local offline copies go; the encrypted files stay in the drive.
+- Default: Not invoked
+- Example: Example for "Remove offline copy of the selected files": asks the two-key confirmation first. Only the local offline copies go; the encrypted files stay in the drive.
 
 ### desktop-accessibility-button
 

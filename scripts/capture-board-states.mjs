@@ -241,6 +241,119 @@ const packagedMenu = open => async page => {
   await open(page);
 };
 
+// ----- Drive pages: Home, Available offline, History, Recycle Bin, Shared files, File details and the drive list -----
+// Each page is opened the way a person opens it: the rail for the pages it lists, the workspace tab for the others.
+// The source loop has no rail entry for a page whose feature is not registered, so it falls back to the shell's own
+// activate(), which is what the tab does.
+const RAIL_PAGES = {home: 'home', drive: 'drive', offline: 'offline', history: 'history', recycle: 'recycle'};
+const PAGE_TABS = {shared: 'Shared files', details: 'File details'};
+async function openPage(page, id) {
+  await page.mouse.move(2, 2);
+  if (RAIL_PAGES[id]) {
+    const rail = page.locator(`mfe-navigation-rail [data-destination="${RAIL_PAGES[id]}"]`).first();
+    if (await visible(rail)) { await rail.click(); await page.waitForTimeout(900); await page.mouse.move(2, 2); return; }
+  }
+  const tab = page.locator('.dv-tab .dock-tab').filter({hasText: PAGE_TABS[id] ?? id}).first();
+  // A tab scrolled out of the strip cannot take a click; the shell then opens it the way the tab does.
+  const clicked = await visible(tab) && await tab.click({timeout: 3000}).then(() => true, () => false);
+  if (!clicked) await page.evaluate(([id, label]) => { const shell = document.querySelector('mfe-workspace-shell'); shell.model.openTab({id, label}); shell.activate(id); }, [id, PAGE_TABS[id] ?? id]);
+  await page.waitForTimeout(900);
+  await page.mouse.move(2, 2);
+}
+// The board rows as the native host returns them: newest first, with the sizes and times the boards print.
+const HISTORY_ROWS = [
+  {id: 'h1', path: 'Budget.xlsx', timestampUtc: '2026-12-04T08:40:00Z', length: 88e3, isAvailable: true, isDirectory: false},
+  {id: 'h2', path: 'Holiday 2026.mp4', timestampUtc: '2026-12-02T18:40:00Z', length: 806e6, isAvailable: true, isDirectory: false},
+  {id: 'h3', path: 'Notes.md', timestampUtc: '2026-12-02T11:02:00Z', length: 11e3, isAvailable: true, isDirectory: false},
+  {id: 'h4', path: 'Tax return.pdf', timestampUtc: '2026-11-28T16:20:00Z', length: 2.3e6, isAvailable: true, isDirectory: false},
+  {id: 'h5', path: 'Recipes/Recipe 01.md', timestampUtc: '2026-11-21T08:02:00Z', length: 4e3, isAvailable: true, isDirectory: false}
+];
+const RECYCLE_ROWS = [
+  {id: 'r1', path: 'Old draft.docx', timestampUtc: '2026-11-28T10:00:00Z', length: 46e3, isAvailable: true, isDirectory: false},
+  {id: 'r2', path: 'Screenshots', timestampUtc: '2026-11-24T10:00:00Z', length: 212e6, isAvailable: true, isDirectory: true},
+  {id: 'r3', path: 'Invoice 0423.pdf', timestampUtc: '2026-11-19T10:00:00Z', length: 310e3, isAvailable: true, isDirectory: false},
+  {id: 'r4', path: 'Trip plan.xlsx', timestampUtc: '2026-10-02T10:00:00Z', length: 64e3, isAvailable: true, isDirectory: false}
+];
+const SHARE_ROWS = [
+  {id: 's1', name: 'Holiday 2026.mp4', size: 812e6, createdAt: '2026-12-04T09:30:00Z', state: 'active', passphrase: true},
+  {id: 's2', name: 'Tax return.pdf', size: 2.4e6, createdAt: '2026-11-28T10:00:00Z', state: 'active', passphrase: false},
+  {id: 's3', name: 'Budget.xlsx', size: 88e3, createdAt: '2026-11-21T10:00:00Z', state: 'active', passphrase: false},
+  {id: 's4', name: 'Recipes.zip', size: 146e6, createdAt: '2026-10-02T10:00:00Z', state: 'revoked', passphrase: false}
+];
+// The share bridge is present before the app starts (the init scripts run after the bridge stub), so the Shared
+// files page is registered.
+const shareInit = ({rows = SHARE_ROWS, persistent = true} = {}) => `window.__boardShares=${JSON.stringify({entries: rows, persistent})};` +
+  'Object.assign(window.drive,{shareList:async()=>JSON.parse(JSON.stringify(window.__boardShares)),shareCommand:async()=>({command:""}),shareRevoke:async()=>{},shareRevokeAll:async()=>({results:[]}),shareForget:async()=>{}});';
+const withArchive = (history, recycled) => async page => page.evaluate(([history, recycled]) => {
+  window.drive.history = async () => JSON.parse(JSON.stringify(history));
+  window.drive.recycled = async () => JSON.parse(JSON.stringify(recycled));
+}, [history, recycled]);
+const lockedDrive = page => page.evaluate(() => window.pushState({locked: true, mounted: false, files: [], sessions: window.testState.sessions.map(row => row.sessionId === 'e' ? {...row, locked: true, mounted: false} : row)}));
+const offlineOnly = files => files.map(row => ({...row, offline: false}));
+const pageRow = (board, stage, id, {state = unlockedState, before = null, after = null, init = ''} = {}) => ({board, stage, state, init, setup: async page => {
+  await withArchive(HISTORY_ROWS, RECYCLE_ROWS)(page);
+  if (before) await before(page);
+  await openPage(page, id);
+  if (after) await after(page);
+}});
+// File details: Notes.md is the file the board shows; the native host returns its four versions and its activity.
+const NOTES_VERSIONS = [{id: 'n4', entryId: 'f5', path: 'Notes.md', timestampUtc: '2026-12-04T08:51:00Z', length: 12e3, isAvailable: true, label: 'Draft for Sunday'},
+  {id: 'n3', entryId: 'f5', path: 'Notes.md', timestampUtc: '2026-12-02T11:02:00Z', length: 11e3, isAvailable: true},
+  {id: 'n2', entryId: 'f5', path: 'Notes.md', timestampUtc: '2026-11-30T21:15:00Z', length: 9.8e3, isAvailable: true},
+  {id: 'n1', entryId: 'f5', path: 'Notes.md', timestampUtc: '2026-11-21T08:02:00Z', length: 4e3, isAvailable: false, label: 'First import'}];
+const NOTES_ACTIVITY = [['edit', '2026-12-04T08:51:00Z', ''], ['label', '2026-12-04T08:52:00Z', 'Draft for Sunday'], ['sync', '2026-12-04T08:53:00Z', ''], ['restore', '2026-12-02T11:00:00Z', 'from Version 2'], ['rename', '2026-11-30T21:15:00Z', 'was Note.md'], ['import', '2026-11-21T08:02:00Z', '']]
+  .map(([action, timestampUtc, detail], i) => ({id: 'a' + i, entryId: 'f5', action, timestampUtc, path: 'E:\Notes.md', detail}));
+async function pickDetailsFile(page) {
+  await page.evaluate(([versions, activity]) => {
+    window.drive.listVersions = async () => JSON.parse(JSON.stringify(versions));
+    window.drive.listActivity = async () => ({items: JSON.parse(JSON.stringify(activity)), nextCursor: null});
+  }, [NOTES_VERSIONS, NOTES_ACTIVITY]);
+  await page.locator('#view-details').getByRole('button', {name: /Notes.md/}).first().click();
+  await page.waitForTimeout(900);
+  await page.mouse.move(2, 2);
+}
+// offlineCount is the count the native host reports for the open drive: the four files kept on this PC.
+const quietState = (patch = {}) => () => ({...unlockedState(), operations: [], offlineCount: 4, ...patch});
+const DRIVE_PAGE_ROWS = [
+  // Home
+  pageRow('DrvHome', 'ready', 'home', {state: quietState()}),
+  pageRow('DrvHome', 'backing-up', 'home', {state: quietState({operations: [{operationId: 'op-backup', kind: 'backup', state: 'running', bytesCompleted: 14, totalBytes: 23, completedFiles: 14, totalFiles: 23}]})}),
+  pageRow('DrvHome', 'loading', 'home', {state: quietState(), before: page => page.evaluate(() => { window.drive.history = () => new Promise(() => {}); })}),
+  pageRow('DrvHome', 'no-drives', 'home', {state: () => ({...lockedState(), sessions: [], sessionId: null, driveName: '', driveLetter: ''})}),
+  // Available offline
+  pageRow('DrvOffline', 'ready', 'offline', {state: quietState()}),
+  pageRow('DrvOffline', 'removing', 'offline', {state: quietState()}),
+  pageRow('DrvOffline', 'empty', 'offline', {state: quietState({files: offlineOnly(BOARD_FILES)})}),
+  pageRow('DrvOffline', 'locked', 'offline', {state: lockedState}),
+  // History
+  pageRow('DrvHistory', 'ready', 'history', {state: quietState()}),
+  pageRow('DrvHistory', 'restoring', 'history', {state: quietState()}),
+  pageRow('DrvHistory', 'empty', 'history', {state: quietState(), before: withArchive([], RECYCLE_ROWS)}),
+  pageRow('DrvHistory', 'locked', 'history', {state: lockedState}),
+  // Recycle Bin
+  pageRow('DrvRecycle', 'ready', 'recycle', {state: quietState()}),
+  pageRow('DrvRecycle', 'emptying', 'recycle', {state: quietState()}),
+  pageRow('DrvRecycle', 'empty', 'recycle', {state: quietState(), before: withArchive(HISTORY_ROWS, [])}),
+  pageRow('DrvRecycle', 'locked', 'recycle', {state: lockedState}),
+  // Shared files
+  pageRow('DrvShared', 'ready', 'shared', {state: quietState(), init: shareInit()}),
+  pageRow('DrvShared', 'revoking', 'shared', {state: quietState(), init: shareInit()}),
+  pageRow('DrvShared', 'empty', 'shared', {state: quietState(), init: shareInit({rows: []})}),
+  pageRow('DrvShared', 'memory-only', 'shared', {state: quietState(), init: shareInit({persistent: false})}),
+  pageRow('DrvShared', 'revoke-unconfirmed', 'shared', {state: quietState(), init: shareInit()}),
+  // File details
+  pageRow('DrvFileDetails', 'versions', 'details', {state: quietState(), after: pickDetailsFile}),
+  pageRow('DrvFileDetails', 'activity', 'details', {state: quietState(), after: async page => { await pickDetailsFile(page); await page.locator('#view-details [role=tab]').filter({hasText: 'Activity'}).first().click(); await page.waitForTimeout(700); await page.mouse.move(2, 2); }}),
+  pageRow('DrvFileDetails', 'compare', 'details', {state: quietState(), after: async page => { await pickDetailsFile(page); const boxes = page.locator('#view-details .file-details-row input[type=checkbox], #view-details .file-details-row md-checkbox'); for (const index of [0, 1]) await boxes.nth(index).click().catch(() => {}); await page.locator('#view-details').getByText(/Preview|compare/i).first().click().catch(() => {}); await page.waitForTimeout(700); await page.mouse.move(2, 2); }}),
+  pageRow('DrvFileDetails', 'no-file', 'details', {state: quietState()}),
+  // The drive list: the app lists every drive under the unlock card while the open drive is locked.
+  pageRow('DrvDriveList', 'locked', 'drive', {state: () => ({...lockedState(), operations: []})}),
+  pageRow('DrvDriveList', 'folder-menu', 'drive', {state: () => ({...lockedState(), operations: []}), after: async page => {
+    await page.locator('.drive-row-folders').first().click();
+    await settleMenu(page);
+  }})
+];
+
 /** One row per board frame. `setup` runs after the fixture page opens; `packagedSetup` drives the built app. */
 export const BOARD_STATES = [
   {board: 'Main', stage: null, state: unlockedState, setup: selectFirstFile,
@@ -278,7 +391,8 @@ export const BOARD_STATES = [
   ...[['new', '#new-button'], ['sort-by', '#sort-button', {width: 540}], ['filter', '#filter-button'], ['more', '#more-button'], ['drive', '#drive-switcher', {width: 800}]].map(([name, selector, options], index) => (
     {board: 'Dropdowns', stage: `menu-${name}`, state: unlockedState, setup: openDropdown(selector, options), crop: menuSurfaceBox, packagedOrder: 9 + index / 10, packagedSetup: packagedMenu(openDropdown(selector, options))})),
   // The tray card, cropped to the card. Packaged capture needs the tray icon, which a page cannot click, so it has none.
-  {board: 'TrayMenu', stage: 'menu', state: unlockedState, setup: openTrayCard, crop: trayCardBox}
+  {board: 'TrayMenu', stage: 'menu', state: unlockedState, setup: openTrayCard, crop: trayCardBox},
+  ...DRIVE_PAGE_ROWS
 ];
 
 export const NOW_FIXED = NOW;
@@ -332,7 +446,7 @@ try {
       const context = await browser.newContext({viewport: {width: 1440, height: 900}, colorScheme: theme, timezoneId: 'UTC', locale: 'en-GB'});
       await context.clock?.setFixedTime?.(new Date(NOW));
       const {page, errors, close} = await openShellPage({browser, origin: server.origin, width: 1440, height: 900, colorScheme: theme, state: row.state(), context,
-        init: `try{localStorage.setItem('mfe.tour.v1',JSON.stringify({version:1,offered:true,tours:{}}))}catch{}${BOARD_INIT}`});
+        init: `try{localStorage.setItem('mfe.tour.v1',JSON.stringify({version:1,offered:true,tours:{}}))}catch{}${row.init ?? ''}${BOARD_INIT}`});
       try {
         if (row.setup) await row.setup(page);
         await page.evaluate(() => document.fonts.ready);

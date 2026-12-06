@@ -12,6 +12,21 @@ export function formatBytes(bytes) {
   while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit++; }
   return `${unit ? value.toFixed(value < 10 ? 1 : 0) : value} ${units[unit]}`;
 }
+/** Sizes in the shared files list, in the decimal units the drive list uses (812 MB for 812,000,000 bytes). */
+export function listBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes < 0) return '';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB']; let value = bytes, unit = 0;
+  while (value >= 1000 && unit < units.length - 1) { value /= 1000; unit++; }
+  return `${unit ? (value < 10 ? value.toFixed(1) : String(Math.round(value))) : value} ${units[unit]}`;
+}
+/** When an entry was shared, as the drive list says it: Today, 09:30 for today, otherwise 28 Nov 2026. */
+export function listWhen(value, { now = Date.now(), language = 'en' } = {}) {
+  const date = new Date(value); if (Number.isNaN(date.getTime())) return '';
+  const locale = language === 'yue' ? 'zh-HK' : 'en-GB';
+  const today = new Date(now);
+  if (date.toDateString() === today.toDateString()) return `${language === 'yue' ? '今日' : 'Today'}, ${new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date)}`;
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+}
 export function formatTime(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(); }
 
 /**

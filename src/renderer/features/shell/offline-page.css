@@ -1,0 +1,10 @@
+/* Available offline as its board draws it (DrvOffline): the drive list with every column My drive shows, a Remove
+   offline copy icon button on each kept row, and the selection row with Export selected and Remove offline copy.
+   The Offline list is the drive list whose kept rows carry a release button (td.has-release). Loaded last; values
+   come from the generated board tokens. */
+#view-drive #drive-content:has(#file-list td.has-release) :is(thead th:nth-child(3),th.modified,#file-list td.availability,#file-list td.modified){display:table-cell}
+#view-drive #drive-content:has(#file-list td.has-release) thead th:last-child{color:transparent}
+#view-drive #drive-content #file-list td.parts.has-release{text-align:end}
+#view-drive #drive-content #file-list .row-release{display:inline-grid;place-items:center;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:20px;background:none;color:var(--board-err)}
+#view-drive #drive-content #file-list .row-release svg{width:20px;height:20px}
+#view-drive #offline-release{--md-outlined-button-container-height:40px;--md-outlined-button-label-text-color:var(--board-err);--md-outlined-button-icon-color:var(--board-err);--md-outlined-button-outline-color:var(--board-ol)}

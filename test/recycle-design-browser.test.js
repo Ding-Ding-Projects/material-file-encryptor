@@ -21,13 +21,14 @@ test('Recycle Bin renders real archive rows, its side panel summary, exact one-r
   const shell=document.querySelector('mfe-workspace-shell');shell.activate('recycle');
  });
  const root=page.locator('#view-recycle');
- // The board's side panel carries the summary; its first fact is the item count, the second the space held.
+ // The board's summary banner carries the facts; its first fact is the item count, the second the space held.
  const fact=n=>root.locator('#recycle-side dl dd').nth(n);
  await root.locator('#recycle-list .archive-row').first().waitFor({state:'visible'});assert.equal(await root.locator('#recycle-list .archive-row').count(),4);
  assert.equal(await fact(0).textContent(),'4');
  assert.match(await fact(1).textContent(),/MB/);
  const boxA=await root.locator('mfe-data-table').boundingBox(),boxB=await root.locator('#recycle-side').boundingBox();
- assert.ok(boxA.x+boxA.width<=boxB.x);
+ // The board draws the summary as a banner above the list.
+ assert.ok(boxB.y+boxB.height<=boxA.y);
  assert.equal(await root.locator('#empty-recycle').evaluate(e=>!e.disabled),true);
  const out=process.env.MFE_RECYCLE_CAPTURE;
  if(out){await page.evaluate(()=>document.activeElement?.blur());await fs.mkdir(out,{recursive:true});await page.screenshot({path:path.join(out,'recycle-desktop.png'),animations:'disabled'});}

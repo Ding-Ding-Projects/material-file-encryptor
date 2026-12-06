@@ -172,7 +172,7 @@ export function mountHomeDashboard(root, {hooks}) {
     const drives = el('section', {class: 'home-drives', 'aria-label': L('Drives')}, [el('header', {class: 'home-drives-head'}, [el('h2', {text: L('Drives')}), el('span', {text: `${sessions.length} · ${L('{count} unlocked').replaceAll('{count}', String(unlocked))}`})]), el('ul', {class: 'home-drive-cards'}, driveCards)]);
     const activityRows = (recent || []).slice(0, 12).map(row => {
       const when = row.time ? new Date(row.time) : null;
-      const whenText = when && Number.isFinite(when.getTime()) ? when.toLocaleString(language === 'yue' ? 'zh-HK' : 'en', {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
+      const whenText = when && Number.isFinite(when.getTime()) ? when.toLocaleString(language === 'yue' ? 'zh-HK' : 'en', {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}) : '';
       const show = value => typeof value === 'object' && value ? localized(value, language) : String(value ?? '');
       return el('tr', {}, [el('td', {class: 'when', text: whenText}), el('td', {text: show(row.kind)}), el('td', {class: 'detail', text: show(row.what)})]);
     });

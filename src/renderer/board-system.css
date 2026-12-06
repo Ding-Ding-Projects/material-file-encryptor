@@ -6,25 +6,25 @@
 
    Board divergences (20); the definition most boards use was taken:
    - rule .b: 73 boards vs 19 boards
-   - rule .seg button: 35 boards vs 19 boards
-   - @keyframes breathe: 8 boards vs 2 boards (DrvMoments, DrvShareDialog) vs 1 board (Unlock)
+   - rule .seg button: 42 boards vs 12 boards
+   - @keyframes breathe: 8 boards vs 2 boards (DrvDriveList, Unlock) vs 2 boards (DrvMoments, DrvShareDialog)
    - @keyframes burst: 8 boards vs 1 board (DrvInstall) vs 1 board (DrvShareDialog)
    - @keyframes coach (tie, not emitted when a keyframe): 1 board (UhTour) vs 1 board (UhVdiskChains)
    - @keyframes conf (tie, not emitted when a keyframe): 1 board (PrtAccessLadder) vs 1 board (DrvInstall)
    - @keyframes dot (tie, not emitted when a keyframe): 2 boards (DrvHistory, PrtAccessLocks) vs 2 boards (Main, Unlock)
-   - @keyframes draw: 45 boards vs 19 boards vs 1 board (DrvHome)
+   - @keyframes draw: 45 boards vs 19 boards vs 6 boards
    - @keyframes fly (tie, not emitted when a keyframe): 1 board (PrtHubDriveDialog) vs 1 board (DrvMoments)
-   - @keyframes grow: 45 boards vs 11 boards
-   - @keyframes menu: 53 boards vs 2 boards (DrvDriveList, DrvHome)
-   - @keyframes open (tie, not emitted when a keyframe): 1 board (Unlock) vs 1 board (PrtAccessLocks)
+   - @keyframes grow: 45 boards vs 15 boards
+   - @keyframes menu: 53 boards vs 7 boards
+   - @keyframes open: 2 boards (DrvDriveList, Unlock) vs 1 board (PrtAccessLocks)
    - @keyframes pulse: 45 boards vs 19 boards vs 1 board (UhVmManager)
-   - @keyframes ring: 8 boards vs 1 board (UhTour) vs 1 board (Dropdowns) vs 1 board (Unlock) vs 1 board (DrvMoments)
-   - @keyframes ripple (tie, not emitted when a keyframe): 1 board (PrtStatusHub) vs 1 board (Unlock)
+   - @keyframes ring: 8 boards vs 2 boards (DrvDriveList, Unlock) vs 1 board (UhTour) vs 1 board (Dropdowns) vs 1 board (DrvMoments)
+   - @keyframes ripple: 2 boards (DrvDriveList, Unlock) vs 1 board (PrtStatusHub)
    - @keyframes rise (tie, not emitted when a keyframe): 1 board (PrtUpdates) vs 1 board (TrayMenu)
-   - @keyframes shake: 53 boards vs 19 boards vs 1 board (DrvShared)
+   - @keyframes shake: 53 boards vs 19 boards vs 6 boards
    - @keyframes slide (tie, not emitted when a keyframe): 1 board (DrvCreateWizard) vs 1 board (DrvOnboarding)
    - @keyframes tick: 5 boards vs 1 board (PrtSplitSetup)
-   - @keyframes trav (tie, not emitted when a keyframe): 1 board (PrtBackupStage) vs 1 board (DrvHome)
+   - @keyframes trav: 6 boards vs 1 board (PrtBackupStage)
 
    Source boards (92), SHA-256:
    31aa54c768f8c87b6e7c3a8cfd629b27a0927a4e1cc7a9eb1ef3b544bdc76d2d AltMenuBar.dc.html
@@ -36,17 +36,17 @@
    e4f962670d1ed537015391fe9cb0bd8e6d63c231848e6db7a7b15a0a1e08da4c DrvCleanMess.dc.html
    a1142455d6685866c2abe2bbcf97dbef7ece34ccbddf13b6cd0b49b4c1931a34 DrvConfirm.dc.html
    928caa1e337e832152d717bc1d4d7ea3d32d95e08d5462ec538fe996af4c2215 DrvCreateWizard.dc.html
-   2b8ed93149ed74d743e8dcd5edb33c6cf5fa95d3e47831e671180e154906e076 DrvDriveList.dc.html
-   9485642b6e2fc035035aafa560899bd981cbaf61b7bfc1e07c6cbdc0b04bf1c0 DrvFileDetails.dc.html
-   4ed56125da2f0d78c1d2be1dca2a0a160096bd382e8ca41ea0708b3f110d335c DrvHistory.dc.html
-   fdf7194c10904d2c2ae12d1bb776e486eeab68cc5fe1f54a4bffaf68d22c9237 DrvHome.dc.html
+   b6229c7cde330b151b91f597f0962ce557457b92ae3f3f6a1263c1e408fedb3f DrvDriveList.dc.html
+   58edc5357bdb0e1442ff5c8d2bfba34492a42b54f9e125faec39530d5fbb775d DrvFileDetails.dc.html
+   539ea46c1be372290e2fc882bd38c494a4350226632a058fad028d035bb37eb5 DrvHistory.dc.html
+   ede1a9345f7537a1032d5a03ea710ba04ec056bdb907fb706b514edc3005c018 DrvHome.dc.html
    8aa0bc152fa37d4e8ad9e36ee3121734f8c5b911e602e0ad87d7b50f5b1d617b DrvInstall.dc.html
    31f33818e6aec3f2c826294401a6fbec442bc0111c2494be7045c87f0735b355 DrvMoments.dc.html
-   c48be01b277ed4d8b3850c25f7b8697f3284337cd87a241c8dcde2e4cd08e198 DrvOffline.dc.html
+   04976e1005f70104f9acb8cade2b5ad9c77b91193b77b3d54b809616581e61fb DrvOffline.dc.html
    63d6c107b3292104b6e07002c85b549d9ecbcc6d7fc02207ed334baca50f62c0 DrvOnboarding.dc.html
-   69e6f4d17e4dcdef6bfebb906a9971e36a600d147cd0bdef577786dadf0044d3 DrvRecycle.dc.html
+   d77c767a73b34eb78f31ccc86a61b1d6f4d7866213898865f0f358079b6e09aa DrvRecycle.dc.html
    5bd891ccaea9034398b5b7a2016b1901ac361d0b9aeaee84b6e82c7363b4cf6c DrvShareDialog.dc.html
-   23c70f94239f28b1e395ec726166736c95c5680045c0b8e3173846908245108d DrvShared.dc.html
+   352144b1bbc1696d77c1f219735bcf26049db959e5629bfb888d9042d9a053b4 DrvShared.dc.html
    5ef431f8a06c6f63e6f308d8a2b850e8f81b9ceb0ec1b0a71ba09ab3972fb477 DrvUnlockDialog.dc.html
    acbab15e916c02eb17de39e46ea57c62197c217395b0e4b5ae2600b8a1b517e9 ExtOptConnection.dc.html
    887db52c1299ab210a005159e3a61c386168daa36fd194322571baee4bc95fa6 ExtOptHome.dc.html
@@ -255,29 +255,40 @@
 
 /* Shared keyframes. */
 @keyframes board-art{to{transform:rotate(360deg)}}
+@keyframes board-beat{50%{transform:scale(1.3)}}
 @keyframes board-breathe{50%{opacity:.45}}
 @keyframes board-burst{from{opacity:.6;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}
 @keyframes board-ck{from{transform:scale(0) rotate(-45deg)}}
+@keyframes board-d1{50%{transform:translate(60px,40px) rotate(18deg)}}
+@keyframes board-d2{50%{transform:translate(-50px,-30px) rotate(-12deg)}}
+@keyframes board-d3{50%{transform:translate(30px,-50px) scale(1.08)}}
 @keyframes board-dlg{from{opacity:0;transform:translateY(24px) scale(.94)}}
 @keyframes board-draw{from{stroke-dashoffset:600}}
 @keyframes board-fade{from{opacity:0}}
 @keyframes board-grow{from{transform:scaleY(0)}}
 @keyframes board-ind{from{transform:scaleX(.3);opacity:0}}
 @keyframes board-menu{from{opacity:0;transform:scale(.55)}}
+@keyframes board-open{from{opacity:0;transform:scale(.4) rotate(25deg)}}
+@keyframes board-out{to{opacity:0;transform:translateX(-40px)}}
 @keyframes board-pop{from{opacity:0;transform:scale(.8)}}
 @keyframes board-pulse{50%{transform:scale(1.12)}}
 @keyframes board-ring{from{stroke-dashoffset:0}to{stroke-dashoffset:126}}
+@keyframes board-ripple{from{transform:scale(.6);opacity:.55}to{transform:scale(2.6);opacity:0}}
 @keyframes board-row{from{opacity:0;transform:translateY(-6px)}}
 @keyframes board-scanline{to{top:78%}}
 @keyframes board-scrim{from{opacity:0}}
 @keyframes board-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @keyframes board-sheet{from{opacity:0;transform:translateY(40px) scale(.96)}}
 @keyframes board-shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes board-shut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.6) rotate(-20deg)}}
+@keyframes board-snack{from{opacity:0;transform:translateY(40px) scale(.9)}}
 @keyframes board-spin{to{transform:rotate(360deg)}}
 @keyframes board-sx{from{opacity:0;transform:translateX(24px)}}
 @keyframes board-tabin{from{opacity:0;transform:translateY(-4px)}}
 @keyframes board-tick{from{transform:scale(0)}60%{transform:scale(1.25)}}
+@keyframes board-trav{from{transform:translateX(0) scale(.6);opacity:0}15%{opacity:1;transform:translateX(30px) scale(1)}85%{opacity:1}to{transform:translateX(250px) scale(.8);opacity:0}}
 @keyframes board-up{from{opacity:0;transform:translateY(12px)}}
+@keyframes board-wv{to{transform:translateX(-50%)}}
 
 /* Motion rules, scoped to board controls so the app keeps its own motion handling everywhere else. */
 [data-motion=reduced] :is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb),[data-motion=reduced] :is(.board-msr,.board-b,.board-bf,.board-bt,.board-bo,.board-bx,.board-bi,.board-ch,.board-seg,.board-sw,.board-cd,.board-lb) *{animation-name:board-fade!important;transition-duration:.1s!important}

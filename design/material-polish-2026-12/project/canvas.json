@@ -1181,7 +1181,7 @@
    "x": 0,
    "y": 960,
    "w": 360,
-   "text": "Shows: Home as a Material 3 status board: New menu (Docker Hub drive, drive on this PC, open from Docker Hub, unlock existing), Back up drives, Open history; drive cards with storage ring, state chip, Open/Unlock and the Open folder split button; Recent activity (When/Event/Detail); Needs attention with Fix; Docker Hub backup wave; Status; Quick start. Try: stage ready / backing-up / loading / no-drives, open the New menu, press Back up drives. Stands for: features/home-dashboard. Not built or verified: the design is not implemented; the art is placeholder shapes.",
+   "text": "The whole app window is drawn as the app shows it (title bar, rail, page intro, workspace group tabs, status bar). Shows: Home as the app builds it: New and Open history, Drives 3 · 2 unlocked, three drive cards with their artwork, state chip, line and Open files or Unlock, Recent activity (24-hour times), Needs attention and the Docker Hub backup card. Try: stage ready / backing-up / loading / no-drives. Built in the app; the drive card artwork is generated per drive, so the board paints stand-ins. Not built from the earlier design: storage rings, the Open folder split button, Status and Quick start cards.",
    "fill": "orange",
    "page": "drive"
   },
@@ -1189,7 +1189,7 @@
    "x": 1520,
    "y": 960,
    "w": 360,
-   "text": "Shows: pinned files with search plus pattern builder, Select all shown / Invert / Clear selection / Export selected / Remove offline copy, a per-row remove button, and a details panel with filled encrypted parts. Try: stage ready / removing / empty / locked, type a pattern, tick rows. Stands for: Available offline (offline-board.css, page intro). Not built or verified.",
+   "text": "The whole app window is drawn as the app shows it (title bar, rail, page intro, workspace group tabs, status bar). Shows: the drive list filtered to the 4 files kept on this PC (817.5 MB), every My drive column, a Remove offline copy icon button per row, the selection row with Export selected and Remove offline copy (new, works on the selected kept files), and the Details group with the Kept on this PC summary. Try: stage ready / removing / empty / locked, type a pattern, tick rows. Built and captured in the app; removing and locked show the app's nearest real state.",
    "fill": "teal",
    "page": "drive"
   },
@@ -1197,7 +1197,7 @@
    "x": 3040,
    "y": 960,
    "w": 360,
-   "text": "Shows: Save version now, Version timeline (First/Latest, Selected), Show history retention (Forever / Last 30 / Last 90 / Custom days) with Apply, Search and filters, Select all visible / Restore selected, rows with Restore as new version, and a version details panel. Try: stage ready / restoring / empty / locked, click timeline dots. Stands for: living-vault history-board and timeline. Not built or verified.",
+   "text": "The whole app window is drawn as the app shows it (title bar, rail, page intro, workspace group tabs, status bar). Shows: the Version timeline card (one dot per saved version, the history facts, Show history retention with Apply) and one list card: search with its pattern builder, filter chips, Select all shown / Invert / Clear / Export selected / Restore selected (new: restores each selected version as a new version after one confirmation), the table and the Statistics fold. Try: stage ready / restoring / empty / locked, click timeline dots. Built in the app.",
    "fill": "orange",
    "page": "drive"
   },
@@ -1205,7 +1205,7 @@
    "x": 4560,
    "y": 960,
    "w": 360,
-   "text": "Shows: a 'Deleted files wait here' banner with Size held and Oldest, Search the Recycle Bin, Select all visible / Restore selected / Empty Recycle Bin, per-row Restore, a deleted-entry details panel, and the 'asks twice' footnote. Try: stage ready / emptying (rows fly out) / empty / locked. Stands for: recycle-board.css and the app.js recycle actions. Not built or verified.",
+   "text": "The whole app window is drawn as the app shows it (title bar, rail, page intro, workspace group tabs, status bar). Shows: the Deleted files wait here banner with Items, Size held and Oldest (folders are not counted in Size held, as the app reports it), one list card with search, filter chips, Select all shown / Invert / Clear / Export selected / Restore selected / Empty Recycle Bin, per-row Restore, the table and the Statistics fold. Try: stage ready / emptying / empty / locked. Built in the app.",
    "fill": "teal",
    "page": "drive"
   },
@@ -1213,7 +1213,7 @@
    "x": 0,
    "y": 2680,
    "w": 360,
-   "text": "Shows: Shared files with Refresh, Revoke all, Receive a shared file…; tabs Shared files / Share a file / Receive; entries with Active/Revoked and Passphrase chips, Copy command, Revoke, Remove from list. Try: stage ready / revoking (snackbar) / empty / memory-only / revoke-unconfirmed (a status), switch tabs. Stands for: features/share list. Not built or verified.",
+   "text": "The whole app window is drawn as the app shows it (title bar, rail, page intro, workspace group tabs, status bar). Shows: the Shared files page: section tabs, Refresh and Revoke all at the top, the two notes, one card per shared file with Active / Revoked and Passphrase chips, Copy command, Web link… and Revoke, or Remove from list. Sizes use the same decimal units as the drive list; dates read Today, 09:30 or 28 Nov 2026. Try: stage ready / revoking / empty / memory-only / revoke-unconfirmed, switch tabs. Built in the app; the revoking and revoke-unconfirmed captures are not driven yet (they need the revoke confirmation).",
    "fill": "orange",
    "page": "drive"
   },
@@ -1221,7 +1221,7 @@
    "x": 1520,
    "y": 2680,
    "w": 360,
-   "text": "Shows: Files list (On this PC / Online only), file header, Versions / Activity tabs, From and Through date (UTC), Regular expression, Activity type, Select visible / Clear / Preview / compare / Export selected / Restore selected, Version label and Save label, the Newest chip, a compare preview, and Load more activity. Try: stage versions / activity / compare / no-file, pick files. Stands for: features/file-details. Not built or verified.",
+   "text": "The whole app window is drawn as the app shows it (title bar, rail, page intro, workspace group tabs, status bar). Shows: the Files card (every file, scrolling inside its card, the chosen file highlighted) and the selected file card: header, Versions / Activity tabs, From and Through date (UTC) with Choose, Regular expression, Activity type, Select visible / Clear selection / Preview / compare / Export selected / Restore selected, version rows with the Newest chip and Version label with Save label. Try: stage versions / activity / compare / no-file. Built in the app.",
    "fill": "teal",
    "page": "drive"
   },
@@ -1229,7 +1229,7 @@
    "x": 3040,
    "y": 2680,
    "w": 360,
-   "text": "Shows: the navigation tree (New drive, Home, Drives with add, the drive's encrypted storage/cache/parts folders, This drive, Protect, Workspace); the drive table (Name/State/Drive letter/Folder); the Open a drive folder menu; a Details panel (Icon and banner…, three open-folder buttons, Remove from list with its rule, facts); the locked hero with an iris. Try: stage ready / folder-menu / locked / empty, click rows. Stands for: shell drive-list.js, drive-folders.js, navigation.js. Not built or verified.",
+   "text": "Shows: the drive list the app shows while the open drive is locked: the unlock card over the drive table (Name / State / Drive letter / Encrypted storage with a folder button per row) and the Details group with the drive's actions and folders, plus the Open a drive folder menu. Try: stage locked / folder-menu. The earlier ready and empty stages are removed: the app has no drive list while a drive is open, and no drives at all shows Home. Built in the app.",
    "fill": "orange",
    "page": "drive"
   },

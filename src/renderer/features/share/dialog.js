@@ -7,7 +7,7 @@ import { icon, withKeyIcon } from '../../icons.js';
 import { BACKUP_ADVANCED_LOOK } from '../storage-maintenance/backup-advanced-look.js';
 import { PROTECT_DIALOG_STYLE, PROTECT_PAGE_STYLE, protectHeadTile, protectEmptyScene, staggerChildren, protectTabs } from '../storage-maintenance/protect-dialog-look.js';
 import { SHARE_COPY } from './copy.js';
-import { fill, formatBytes, formatTime, shareErrorKey, passphraseProblems, shareBlocker, looksLikeShare, SHARE_LIMIT_BYTES } from './model.js';
+import { fill, formatBytes, formatTime, listBytes, listWhen, shareErrorKey, passphraseProblems, shareBlocker, looksLikeShare, SHARE_LIMIT_BYTES } from './model.js';
 
 // The close button draws the filled Material Symbol; a document without SVG support keeps a plain cross.
 function closeSymbol(button) { try { if (typeof document?.createElementNS !== 'function') throw new Error('no svg'); button.append(icon('close')); } catch { button.textContent = '×'; } }
@@ -133,10 +133,10 @@ export class ShareDialog extends SurfaceElement {
     if (this.disposed) return;
     const title = this.t(this.mode === 'receive' ? 'receiveTitle' : this.mode === 'list' ? 'listTitle' : 'shareTitle');
     const close = element('md-icon-button', { 'aria-label': this.t('close') }); closeSymbol(close); close.addEventListener('click', () => this.close());
-    const head = element('div', { class: 'head' }, [protectHeadTile(this.mode === 'receive' ? 'receive' : 'share'), element('h2', { id: 'share-title', text: title }), close].filter(Boolean));
+    const head = this.page ? null : element('div', { class: 'head' }, [protectHeadTile(this.mode === 'receive' ? 'receive' : 'share'), element('h2', { id: 'share-title', text: title }), close].filter(Boolean));
     const body = this[`${this.mode}_${this.stage}`]?.() ?? [];
     const tabs = protectTabs([{ id: 'list', label: this.t('tabShared') }, { id: 'share', label: this.t('tabShare') }, { id: 'receive', label: this.t('tabReceive') }], this.mode, id => this.selectTab(id), { disabled: this.busy, label: this.t('tabLabel') });
-    this.dialog.replaceChildren(element('div', { class: 'frame' }, [head, tabs, ...body]));
+    this.dialog.replaceChildren(element('div', { class: 'frame' }, [head, tabs, ...body].filter(Boolean)));
   }
 
   // ---- Share ----
@@ -263,7 +263,11 @@ export class ShareDialog extends SurfaceElement {
     this.render();
   }
   list_list() {
-    const out = [element('p', { text: this.t('listIntro') }), element('p', { class: 'note', text: this.t('revokeLimit') })];
+    const active = (this.entries || []).filter(entry => entry.state === 'active').length;
+    const commands = [this.button(this.t('refresh'), () => { this.entries = null; this.render(); void this.loadList(); }),
+      element('div', { class: 'with-info' }, [this.button(this.t('revokeAll'), () => void this.revokeAll(), { id: 'share-revoke-all', disabled: !active || this.busy })])];
+    // As a docked page the list commands lead the page, and there is nothing to be done with: the page stays open.
+    const out = [...(this.page ? [this.actions(commands)] : []), element('p', { text: this.t('listIntro') }), element('p', { class: 'note', text: this.t('revokeLimit') })];
     if (this.listInfo?.persistent === false) out.push(element('p', { class: 'note', text: this.t('listMemoryOnly') }));
     if (this.listInfo?.error) out.push(element('p', { class: 'error', text: this.t('listUnreadable') }));
     out.push(...this.errorBox());
@@ -271,14 +275,11 @@ export class ShareDialog extends SurfaceElement {
     if (this.entries === null) out.push(element('md-linear-progress', { indeterminate: true }));
     else if (!this.entries.length) out.push(protectEmptyScene('share', this.t('listEmpty')) ?? element('p', { text: this.t('listEmpty') }));
     else out.push(staggerChildren(element('ul', { class: 'entries', 'aria-label': this.t('listTitle') }, this.entries.map(entry => this.entryRow(entry)))));
-    const active = (this.entries || []).filter(entry => entry.state === 'active').length;
-    out.push(this.actions([this.button(this.t('refresh'), () => { this.entries = null; this.render(); void this.loadList(); }),
-      element('div', { class: 'with-info' }, [this.button(this.t('revokeAll'), () => void this.revokeAll(), { id: 'share-revoke-all', disabled: !active || this.busy })]),
-      this.button(this.t('done'), () => this.close(), { filled: true })]));
+    if (!this.page) out.push(this.actions([...commands, this.button(this.t('done'), () => this.close(), { filled: true })]));
     return out;
   }
   entryRow(entry) {
-    const meta = element('div', {}, [element('b', { text: entry.name }), element('p', { class: 'meta', text: this.t('entryMeta', { size: formatBytes(entry.size), when: formatTime(entry.createdAt) }) }),
+    const meta = element('div', {}, [element('b', { text: entry.name }), element('p', { class: 'meta', text: this.t('entryMeta', { size: listBytes(entry.size), when: listWhen(entry.createdAt, { language: this.language }) }) }),
       element('div', { class: 'row' }, [element('span', { class: 'badge', text: this.t(entry.state === 'active' ? 'statusActive' : 'statusRevoked') }), ...(entry.passphrase ? [element('span', { class: 'badge', text: this.t('withPassphrase') })] : [])])]);
     const actions = entry.state === 'active'
       ? [this.button(this.t('copyAgain'), () => void this.copyAgain(entry), { disabled: this.busy }), this.button(this.t('webLink'), () => this.openWebLink(entry), { disabled: this.busy }), this.button(this.t('revoke'), () => void this.revoke(entry), { disabled: this.busy })]

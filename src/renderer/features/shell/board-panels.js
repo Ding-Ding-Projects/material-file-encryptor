@@ -73,6 +73,9 @@ export function mountBoardPanels({doc = document, getLanguage = () => 'en', form
 
   // ----- History and Recycle Bin: a panel beside the list -----
   const panels = {};
+  // A page laid out as its board (archive-pages.js) gives hosts for the chips and the facts in place of the side
+  // panel; the side panel is then removed.
+  function hostArchive(kind, hosts) { const old = panels[kind]; if (old?.aside) { old.aside.remove(); old.scene?.remove(); } panels[kind] = {...(old || {}), aside: null, scene: null, hosts}; drawArchive(kind); }
   function mountArchive(kind, {actions = null, stats = null} = {}) {
     const view = doc.getElementById('view-' + kind);
     if (!view || panels[kind]) return;
@@ -104,6 +107,13 @@ export function mountBoardPanels({doc = document, getLanguage = () => 'en', form
     const panel = panels[kind];
     if (!panel) return;
     const summary = summarizeArchive(state[kind].rows);
+    if (panel.hosts) {
+      panel.hosts.chips.replaceChildren(chips(kind));
+      panel.hosts.facts.replaceChildren(kind === 'history'
+        ? facts([[say('Versions kept', '保留嘅版本'), String(summary.count)], summary.oldest !== null ? [say('Oldest version', '最舊版本'), formatDate(new Date(summary.oldest).toISOString())] : null, [say('Space used by history', '歷史佔用'), formatBytes(summary.bytes)], summary.unreadable ? [say('Not readable', '讀唔到'), String(summary.unreadable)] : null])
+        : facts([[say('Items', '項目'), String(summary.count)], [say('Size held', '佔用空間'), formatBytes(summary.bytes)], [say('Oldest', '最舊'), summary.oldest !== null ? formatDate(new Date(summary.oldest).toISOString()) : say('None', '冇')]]));
+      return;
+    }
     const parts = [];
     if (kind === 'history') {
       parts.push(head(say('File history', '檔案歷史'), say('Every save is a version you can open or restore.', '每次儲存都係一個可以開啟或還原嘅版本。')), chips(kind),
@@ -119,12 +129,12 @@ export function mountBoardPanels({doc = document, getLanguage = () => 'en', form
   }
 
   return {
-    mountArchive,
+    mountArchive, hostArchive,
     /** The rows the list shows for the chip chosen in a panel. */
     filterRows: (kind, rows) => (state[kind] ? rows.filter(row => acceptsRow(state[kind].filter, row)) : rows),
     updateOffline({view, files, space, locked = false, reported = null, complete = true}) { state.view = view; state.offline = files; state.space = space || null; state.offlineFacts = {locked: locked === true, reported: Number.isSafeInteger(reported) && reported >= 0 ? reported : null, complete: complete !== false}; drawOffline(); },
     updateArchive(kind, rows) { if (!state[kind]) return; state[kind].rows = Array.isArray(rows) ? rows : []; drawArchive(kind); },
     setLanguage() { drawOffline(); drawArchive('history'); drawArchive('recycle'); },
-    destroy() { offline.remove(); for (const panel of Object.values(panels)) { panel.aside.remove(); panel.scene?.remove(); } }
+    destroy() { offline.remove(); for (const panel of Object.values(panels)) { panel.aside?.remove(); panel.scene?.remove(); } }
   };
 }
