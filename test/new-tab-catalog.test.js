@@ -215,3 +215,11 @@ test('the dialog labels itself in the active language and the Cantonese copy is 
   assert.deepEqual(headings, ['頁面', '工具', '設定頁面同選項', '選單選項同分頁操作']);
   assert.match(items(catalog)[0].find(node => node.attrs.get('slot') === 'headline')[0].textContent, /首頁/);
 });
+
+test('the search field never turns a pill-sized corner radius into padding', async () => {
+  // Material turns the container shape into the field's inline padding, so a 999px radius pushed the whole text
+  // area about a thousand pixels sideways. The New tab catalog then scrolled sideways and looked empty.
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../src/shared/surface/search.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /md-outlined-text-field\{--md-outlined-text-field-container-shape:var\(--shape-corner-full/);
+});
