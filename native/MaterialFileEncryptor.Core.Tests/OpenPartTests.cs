@@ -50,6 +50,22 @@ internal static class OpenPartTests
         Assert(reopened.ReadRange("copy",offset-MiB,actual)==actual.Length&&actual.SequenceEqual(bytes),"Durable copy did not reopen with the correct tail.");
     }
 
+
+    // Every sync used to re-read and re-authenticate each commit, so its cost grew with the drive's history.
+    // The second and later syncs of an unchanged drive must cost a small fraction of the first.
+    internal static void RepeatedSyncDoesNotRereadHistory()
+    {
+        using var fixture=new Fixture();using var engine=fixture.Create();
+        for(int index=0;index<600;index++){engine.CreateFile("f"+index);engine.WriteRange("f"+index,0,Data(64,index));engine.FlushAsync().GetAwaiter().GetResult();}
+        var watch=System.Diagnostics.Stopwatch.StartNew();
+        engine.SyncAsync().GetAwaiter().GetResult();var first=watch.Elapsed;
+        watch.Restart();
+        for(int count=0;count<3;count++)engine.SyncAsync().GetAwaiter().GetResult();
+        var later=watch.Elapsed/3;
+        Console.WriteLine($"Sync over 600 commits: first {first.TotalMilliseconds:F0} ms, later {later.TotalMilliseconds:F0} ms each.");
+        Assert(later<first/4,"A repeated sync cost more than a quarter of a cold one, so the history is being read again.");
+    }
+
     internal static void MountedFileInfoDoesNotCountParts()
     {
         using var fixture=new Fixture();using var engine=fixture.Create(128*1024);

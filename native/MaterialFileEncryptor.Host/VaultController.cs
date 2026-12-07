@@ -326,14 +326,14 @@ internal sealed partial class VaultController : IDisposable
         if (Volatile.Read(ref syncFlight) != 0) throw new InvalidOperationException("Previous synchronization is stopping. Wait before opening another vault.");
         string selectedTransport = OptionalString(args, "transport") ?? "folder";
         if (selectedTransport is not ("folder" or "privateGit")) throw new ArgumentException("Choose a supported transfer method.");
-        var options = new VaultOptions { StorageRoot = System.IO.Path.GetFullPath(RequiredString(args, "storageDir")), CacheRoot = System.IO.Path.GetFullPath(RequiredString(args, "cacheDir")), PartSizeBytes = OptionalLong(args, "partSizeBytes") ?? 80L * 1024 * 1024, FileHistory = !(args.TryGetProperty("fileHistory", out var history) && history.ValueKind == JsonValueKind.False) };
+        var options = new VaultOptions { StorageRoot = System.IO.Path.GetFullPath(RequiredString(args, "storageDir")), CacheRoot = System.IO.Path.GetFullPath(RequiredString(args, "cacheDir")), PartSizeBytes = OptionalLong(args, "partSizeBytes") ?? 80L * 1024 * 1024, FileHistory = args.TryGetProperty("fileHistory", out var history) && history.ValueKind == JsonValueKind.True };
         string chosenDrive = ValidateDrive(OptionalString(args, "driveLetter") ?? driveLetter);
         string chosenName = ValidateDriveName(OptionalString(args, "driveName") ?? driveName);
         string? selectedRepository = OptionalString(args, "remoteRepository");
         string historyIdentity = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(options.StorageRoot.ToUpperInvariant() + "|" + selectedTransport + "|" + selectedRepository))).ToLowerInvariant();
         string historyRoot = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MaterialFileEncryptor-Data", "History", historyIdentity);
         IVaultTransport selectedBackend;
-        GitVaultHistory selectedHistory;
+        GitVaultHistory? selectedHistory;
         if (selectedTransport == "privateGit")
         {
             string repository = selectedRepository ?? throw new ArgumentException("Choose a private repository.");
@@ -352,7 +352,10 @@ internal sealed partial class VaultController : IDisposable
             // every synchronization with an immutable ciphertext collision.
             if (create && !File.Exists(System.IO.Path.Combine(options.StorageRoot, "vault.json")) && !File.Exists(System.IO.Path.Combine(options.CacheRoot, "vault.json")))
                 SetAsideOrphanedHistory(historyRoot);
-            selectedHistory = new GitVaultHistory(options.CacheRoot, historyRoot);
+            // Recording a local snapshot history hashes every encrypted part again after each change, which made
+            // synchronization of a large drive take minutes or stall. It is off unless a caller asks for it.
+            bool snapshotHistory = args.TryGetProperty("snapshotHistory", out var wanted) && wanted.ValueKind == JsonValueKind.True;
+            selectedHistory = snapshotHistory ? new GitVaultHistory(options.CacheRoot, historyRoot) : null;
         }
         bool establishedLocalVault = File.Exists(System.IO.Path.Combine(options.StorageRoot, "vault.json")) || File.Exists(System.IO.Path.Combine(options.CacheRoot, "vault.json"));
         bool connected = true;

@@ -606,6 +606,7 @@ public sealed partial class VaultEngine : IDisposable
     // authenticating every commit file again. Without it each sync cost grew with the whole history.
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string,Commit> parsedCommits=new(StringComparer.Ordinal);
     private const int ParsedCommitLimit=50000;
+    private HashSet<string>? replayedCommits;
     private Commit ReadCommitCached(string path,string id)
     {
         if(parsedCommits.TryGetValue(id,out var cached))return cached;
@@ -623,7 +624,7 @@ public sealed partial class VaultEngine : IDisposable
             lock(gate){Check();cancellationToken.ThrowIfCancellationRequested();FlushLocal();initial=known.ToArray();incoming=0;}
             Publish(cancellationToken);
             var commits=new Dictionary<string,Commit>();
-            foreach(var id in initial){var path=ObjectPath(cache,"commits",id);if(File.Exists(path))commits[id]=ReadCommitCached(path,id);}
+            foreach(var id in initial){if(parsedCommits.TryGetValue(id,out var parsed)){commits[id]=parsed;continue;}var path=ObjectPath(cache,"commits",id);if(File.Exists(path))commits[id]=ReadCommitCached(path,id);}
             int incomplete=0;string? incomingError=null;
             if(Directory.Exists(source))
             {
@@ -655,6 +656,11 @@ public sealed partial class VaultEngine : IDisposable
                 FlushLocal();
                 foreach(var id in known)if(!commits.ContainsKey(id))commits[id]=ReadCommitCached(ObjectPath(cache,"commits",id),id);
                 incoming=incomplete;if(incomingError!=null)lastError=incomingError;
+            // Replaying every commit costs more than linear time. When this exact set of commits was already replayed
+            // into the current namespace, nothing can differ, so the replay is skipped.
+            bool unchanged=incomplete==0&&replayedCommits!=null&&replayedCommits.Count==commits.Count&&commits.Keys.All(replayedCommits.Contains);
+            if(!unchanged)
+            {
             var rebuilt=new Dictionary<string,Entry>(StringComparer.OrdinalIgnoreCase); var directories=new Dictionary<string,Entry>(StringComparer.OrdinalIgnoreCase); var applied=new HashSet<string>(); var remaining=new Dictionary<string,Commit>(commits);
             while(remaining.Count>0)
             {
@@ -680,6 +686,9 @@ public sealed partial class VaultEngine : IDisposable
                     if(orphans.ContainsKey(entry.Id)) { entry.Id=Guid.NewGuid().ToString("N");Touch(entry);repairedIdentity=true; }
                 AdoptEntries(rebuilt); foreach(var queued in packingQueue.Keys.Where(id=>!entries.Values.Any(e=>e.Id==id)).ToArray())packingQueue.Remove(queued); known=applied; heads=new(applied); foreach(var c in commits.Values.Where(c=>applied.Contains(c.Id)))heads.ExceptWith(c.Parents);
                 if(repairedIdentity)FlushLocal();
+                replayedCommits=remaining.Count==0&&!repairedIdentity?new(applied,StringComparer.Ordinal):null;
+            }
+            else replayedCommits=null;
             }
 
                 SaveJournal();

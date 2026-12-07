@@ -1,3 +1,13 @@
+# Faster sync and history off by default, 2026-12-06
+
+- Fixed: a drive list row and the navigation have a remove button, and an open drive has an Open drive folder button.
+- Fixed: the New tab dialog showed an empty list because its search field was wider than the dialog.
+- Changed: a partly filled encrypted part is published after two minutes instead of ten, so new parts no longer appear to stall.
+- Changed: a repeated sync no longer reads and replays every earlier change again. In a test with 600 changes a repeat sync went from about 960 ms to about 26 ms.
+- Changed: the local snapshot history of encrypted files is off unless it is asked for. It hashed every encrypted part after each change and could hold a sync for a long time on a large drive.
+- Changed: a new drive starts with file history off. Existing drives keep their setting, and it can be turned on in Storage maintenance. Saved versions and the Recycle Bin still work.
+- Not verified: these changes were tested with the native core and controller tests, not yet in a packaged build against a large real drive. The lifecycle test "First edit repacked entire legacy file" fails with and without these changes.
+
 # Drive creation and Cheap LFS, 2026-12-03
 
 - Creating a drive while another one is open uses a separate vault session.
