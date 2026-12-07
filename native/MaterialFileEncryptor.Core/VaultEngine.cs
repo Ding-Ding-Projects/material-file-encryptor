@@ -602,6 +602,17 @@ public sealed partial class VaultEngine : IDisposable
         }
     }
     private static string ConflictId(string original,string commit,string path) => Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(original+"/"+commit+"/"+path))).ToLowerInvariant()[..32];
+    // A commit never changes once written under its id, so each sync reuses the parsed copy instead of reading and
+    // authenticating every commit file again. Without it each sync cost grew with the whole history.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string,Commit> parsedCommits=new(StringComparer.Ordinal);
+    private const int ParsedCommitLimit=50000;
+    private Commit ReadCommitCached(string path,string id)
+    {
+        if(parsedCommits.TryGetValue(id,out var cached))return cached;
+        var commit=ReadMetadata<Commit>(path,"commit",id);
+        if(parsedCommits.Count>=ParsedCommitLimit)parsedCommits.Clear();
+        parsedCommits[id]=commit;return commit;
+    }
     public async Task SyncAsync(CancellationToken cancellationToken=default)
     {
         using var lifetime=AcquireStorageOperation();
@@ -612,7 +623,7 @@ public sealed partial class VaultEngine : IDisposable
             lock(gate){Check();cancellationToken.ThrowIfCancellationRequested();FlushLocal();initial=known.ToArray();incoming=0;}
             Publish(cancellationToken);
             var commits=new Dictionary<string,Commit>();
-            foreach(var id in initial){var path=ObjectPath(cache,"commits",id);if(File.Exists(path))commits[id]=ReadMetadata<Commit>(path,"commit",id);}
+            foreach(var id in initial){var path=ObjectPath(cache,"commits",id);if(File.Exists(path))commits[id]=ReadCommitCached(path,id);}
             int incomplete=0;string? incomingError=null;
             if(Directory.Exists(source))
             {
@@ -642,7 +653,7 @@ public sealed partial class VaultEngine : IDisposable
                 Check();cancellationToken.ThrowIfCancellationRequested();
                 // Capture writes admitted while source I/O was in flight before replay.
                 FlushLocal();
-                foreach(var id in known)if(!commits.ContainsKey(id))commits[id]=ReadMetadata<Commit>(ObjectPath(cache,"commits",id),"commit",id);
+                foreach(var id in known)if(!commits.ContainsKey(id))commits[id]=ReadCommitCached(ObjectPath(cache,"commits",id),id);
                 incoming=incomplete;if(incomingError!=null)lastError=incomingError;
             var rebuilt=new Dictionary<string,Entry>(StringComparer.OrdinalIgnoreCase); var directories=new Dictionary<string,Entry>(StringComparer.OrdinalIgnoreCase); var applied=new HashSet<string>(); var remaining=new Dictionary<string,Commit>(commits);
             while(remaining.Count>0)

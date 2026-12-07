@@ -13,7 +13,7 @@ public sealed partial class VaultEngine
     private const string OpenPartSuffix=".open";
     private const int MaximumOpenParts=16;
     internal static readonly TimeSpan OpenPartIdleLimit=TimeSpan.FromSeconds(30);
-    internal static readonly TimeSpan OpenPartAgeLimit=TimeSpan.FromMinutes(10);
+    internal static readonly TimeSpan OpenPartAgeLimit=TimeSpan.FromMinutes(2);
     private readonly Dictionary<string,PartWriter> openParts=[];
     // Set when a part is left with its open name and no writer owns it.
     private bool strandedParts;
