@@ -19,6 +19,8 @@
 .sidebar .tree-drives>*{grid-column:1/-1}
 .sidebar .tree-drives>.tree-drive:has(+.tree-drive-folders){grid-column:1}
 .sidebar .tree-drives>.tree-drive-folders{grid-column:2;--md-icon-button-state-layer-width:36px;--md-icon-button-state-layer-height:36px;--md-icon-button-icon-size:18px;width:36px;height:36px}
+.sidebar .tree-drives>.tree-drive-folders{display:flex;width:auto;height:auto}
+.sidebar .tree-drive-folders md-icon-button{--md-icon-button-state-layer-width:36px;--md-icon-button-state-layer-height:36px;--md-icon-button-icon-size:18px;width:36px;height:36px}
 .tree-drive-folders[hidden]{display:none}
 @media (pointer:coarse){.sidebar .tree-drives>.tree-drive-folders{--md-icon-button-state-layer-width:48px;--md-icon-button-state-layer-height:48px;width:48px;height:48px}}
 .drive-row-folders{margin-inline-start:8px}

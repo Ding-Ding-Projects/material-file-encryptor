@@ -143,12 +143,25 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
       if (art?.banner) { row.classList.add('has-banner'); row.style.setProperty('--drive-banner', `url("${art.banner}")`); }
       row.append(mark, label, badge);
       fragment.append(row);
-      if (hooks.openFolder) {
-        const folders = doc.createElement('md-icon-button'); folders.className = 'tree-drive-folders'; folders.type = 'button'; folders.dataset.sessionId = session.sessionId;
-        folders.setAttribute('aria-haspopup', 'menu'); folders.setAttribute('aria-label', `${t('Open a drive folder')}: ${[letter, name].filter(Boolean).join(' ')}`); folders.title = t('Open a drive folder');
-        folders.append(icon('folder'));
-        folders.addEventListener('click', event => openDriveFolderMenu({anchor: folders, event, language: getLanguage(), sessionId: session.sessionId, open: hooks.openFolder}));
-        fragment.append(folders);
+      if (hooks.openFolder || hooks.removeDrive) {
+        // One cell holds this drive's buttons so the two-column list keeps its shape.
+        const actions = doc.createElement('div'); actions.className = 'tree-drive-folders'; actions.dataset.sessionId = session.sessionId;
+        if (hooks.openFolder) {
+          const folders = doc.createElement('md-icon-button'); folders.type = 'button';
+          folders.setAttribute('aria-haspopup', 'menu'); folders.setAttribute('aria-label', `${t('Open a drive folder')}: ${[letter, name].filter(Boolean).join(' ')}`); folders.title = t('Open a drive folder');
+          folders.append(icon('folder'));
+          folders.addEventListener('click', event => openDriveFolderMenu({anchor: folders, event, language: getLanguage(), sessionId: session.sessionId, open: hooks.openFolder}));
+          actions.append(folders);
+        }
+        if (hooks.removeDrive) {
+          const removable = session.locked && !session.mounted && !session.operation && !session.recoveryRequired && (session.sessionId !== 'main' || Boolean(state?.storageDir));
+          const remove = doc.createElement('md-icon-button'); remove.type = 'button';
+          remove.setAttribute('aria-label', `${t('Remove from list')}: ${[letter, name].filter(Boolean).join(' ')}`); remove.title = t(removable ? 'Remove from list' : 'Lock the drive to remove it from the list.');
+          remove.disabled = !removable; remove.append(icon('delete'));
+          remove.addEventListener('click', () => { if (!remove.disabled) hooks.removeDrive(session.sessionId); });
+          actions.append(remove);
+        }
+        fragment.append(actions);
       }
     });
     treeDrives.replaceChildren(fragment);

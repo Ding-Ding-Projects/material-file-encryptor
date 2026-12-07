@@ -116,6 +116,13 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
         folders.addEventListener('click', event => { event.stopPropagation(); openDriveFolderMenu({anchor: folders, event, language: getLanguage(), sessionId: session.sessionId, open: hooks.openStorage}); });
         row.lastElementChild.append(folders);
       }
+      if (hooks.removeDrive) {
+        const removable = session.locked && !session.mounted && !session.operation && !session.recoveryRequired && (session.sessionId !== 'main' || Boolean(session.storageDir || state?.storageDir));
+        const remove = node('md-icon-button', {class: 'drive-row-remove', type: 'button', 'aria-label': `${t('Remove from list')}: ${letter} ${name}`, title: t(removable ? 'Remove from list' : 'Lock the drive to remove it from the list.')}, [icon('delete')]);
+        remove.disabled = !removable;
+        remove.addEventListener('click', event => { event.stopPropagation(); if (!remove.disabled) hooks.removeDrive(session.sessionId); });
+        row.lastElementChild.append(remove);
+      }
       body.append(row);
     });
     // The open drive's own state decides the hero; the session list can lag a moment behind an unlock.

@@ -1,3 +1,4 @@
+import {openDriveFolderMenu} from './features/shell/drive-folders.js';
 import {createStartupSurprise,observeStartupInteraction} from '../shared/local-ux/surprise.js';
 import {plainErrorMessage} from '../shared/ipc-error.js';
 import {isBackupBusyRefusal,BACKUP_BUSY_HOLD_MS,BACKUP_BUSY_RETRY_MS} from '../shared/backup-busy.js';
@@ -951,6 +952,7 @@ createWizard=mountCreateWizard({form:$('vault-form'),translate:source=>t(source)
   return [[t('Encrypted storage folder'),$('storage-input').value],[t('Encrypted cache folder'),$('cache-input').value],[t('Back up with Cheap LFS (GitHub releases)'),$('cheap-lfs-enable').checked?repo:t('Off')],[t('Drive letter'),`${normalizedDriveLetter($('drive-letter').value)}:`],[t('Drive name'),normalizeDriveName($('drive-name').value)||''],[t('Maximum encrypted part size'),`${$('create-split-value').value} ${$('create-split-unit').value==='KB'?'KiB':$('create-split-unit').value==='GB'?'GiB':'MiB'}`],[t('Unlock with'),isKey?`${t('Key file')}: ${$('key-path').value}`:t('Password')]];}});
 listen('vault-place-hub','click',() => { const unlocking = dialogMode === 'unlock'; closeVaultDialog(); void openHubDrive(unlocking ? 'open' : 'create'); });
 listen('vault-place-pc','click',() => { $('vault-place-pc').selected = true; $('vault-place-hub').selected = false; });
+listen('open-folder-button','click',event=>{if(!api?.openStorageFolder||!state?.sessionId)return;openDriveFolderMenu({anchor:$('open-folder-button'),event,language:preferences.language,sessionId:state.sessionId,open:(id,which)=>void openStorageFolder(id,which)});});
 listen('lock-button','click',async () => { const result=await run('Locking drive…',() => api.lock(),'Drive locked.'); if(result?.ok)moments.lock(); });
 listen('share-button','click',() => void openShare('share'));
 window.addEventListener('mfe:open-shared-files',() => void openShare('list'));
@@ -1445,6 +1447,7 @@ function setupEnhancedWorkspace() {
   addSession:()=>changeVaultSession('add'),removeSession:()=>changeVaultSession('remove',state?.sessionId),
   onScopeChange:()=>{renderedFilesKey='';renderFiles();renderAvailability();},
   openFolder:api?.openStorageFolder?(id,which)=>void openStorageFolder(id,which):null,
+  removeDrive:id=>void removeDriveFromList(id),
   copyText:value=>navigator.clipboard.writeText(value),toast:message=>toast(message),
   openView:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.shell.activate(id);},
   listVersions:id=>api?.listVersions?api.listVersions(id):Promise.resolve([]),
