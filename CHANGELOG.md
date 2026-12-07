@@ -1,3 +1,8 @@
+# Faster unlock for drives with many files, 2026-12-06
+
+- Fixed: unlocking a drive with many small files could take minutes. Three steps on the unlock path looked up each queued or journalled file by scanning every file on the drive: removing stale packing work after the first sync, replaying unsynchronized local edits, and choosing packing work. Each now uses one lookup per pass. On a test drive of 50,000 small files with 20,000 unsynchronized edits, opening the drive went from 37 to 182 seconds (it varied between runs) to about 3.5 seconds.
+- New: `MaterialFileEncryptor.Performance --unlock-scale` builds that drive, reopens it and fails when opening takes more than 15 seconds. It failed on the previous code (37.4 seconds) and passes on this one (3.4 seconds).
+- Checked: native core tests 85/85.
 # Faster sync and history off by default, 2026-12-06
 
 - Fixed: a drive list row and the navigation have a remove button, and an open drive has an Open drive folder button.

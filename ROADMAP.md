@@ -1,3 +1,9 @@
+## Faster unlock for drives with many files, 2026-12-06
+
+- [x] Replace the per-item namespace scans on the unlock path (stale packing work, journal replay of update frames, packing work selection) with one id lookup per pass.
+- [x] Add the `--unlock-scale` performance check and watch it fail on the previous code and pass on the fix.
+- [ ] Measure unlock time in the installed application on a real large drive, including the private Git transport.
+- [ ] Decide whether the controller's second synchronization after opening (about 1.3 seconds on the test drive) can be skipped for folder drives without losing the hydration and split-storage hooks it needs.
 ## Drive creation and Cheap LFS mirror provisioning, 2026-12-03
 
 - [x] Route creation beside a mounted vault to a separate native session.

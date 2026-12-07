@@ -5,7 +5,7 @@ using System.Text.Json;
 using MaterialFileEncryptor.Core;
 
 if(args.Length==1 && args[0]=="--cleanup-check"){FixtureCleanup.Check();return;}
-if(args.Length==2 && args[0]=="--core-crash"){CoreBenchmark.CrashChild(args[1]);return;}
+if(args.Length==2 && args[0]=="--core-crash"){CoreBenchmark.CrashChild(args[1]);return;} if(args.Length==1 && args[0]=="--unlock-scale"){Environment.ExitCode=UnlockScaleBenchmark.Run();return;}
 if(args.Length!=2)throw new ArgumentException("Supply the built native host path and an output JSON path.");
 string host=Path.GetFullPath(args[0]),output=Path.GetFullPath(args[1]);
 if(!File.Exists(host))throw new FileNotFoundException("Build the native host first.");

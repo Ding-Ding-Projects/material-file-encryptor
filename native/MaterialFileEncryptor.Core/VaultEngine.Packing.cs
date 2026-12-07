@@ -138,7 +138,9 @@ public sealed partial class VaultEngine
             lock(gate)
             {
                 Check();if(packingPaused)return;packingRunning=true;packingError=null;
-                work=packingQueue.Select(p=>(Id:p.Key,Cap:p.Value,Entry:entries.Values.FirstOrDefault(e=>e.Id==p.Key))).Where(p=>p.Entry!=null&&!p.Entry.Directory).Select(p=>(p.Id,p.Cap,p.Entry!.Length)).ToArray();
+                // One lookup per pass; the queue can hold every file, so a namespace scan per item was quadratic.
+                var byId=new Dictionary<string,Entry>(StringComparer.Ordinal);foreach(var e in entries.Values)byId.TryAdd(e.Id,e);
+                work=packingQueue.Select(p=>(Id:p.Key,Cap:p.Value,Entry:byId.GetValueOrDefault(p.Key))).Where(p=>p.Entry!=null&&!p.Entry.Directory).Select(p=>(p.Id,p.Cap,p.Entry!.Length)).ToArray();
             }
             long total=work.Sum(p=>p.Length),completedBytes=0;int completed=0;
             foreach(var item in work)

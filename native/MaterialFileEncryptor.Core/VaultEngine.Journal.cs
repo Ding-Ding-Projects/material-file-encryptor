@@ -55,6 +55,23 @@ public sealed partial class VaultEngine
         if(logSequence<0||logDigest.Length!=32)throw new InvalidDataException("Invalid local journal checkpoint.");
         if(!File.Exists(LogPath))return;
         VaultCrypto.ValidatePhysicalPath(LogPath);
+        replayPaths=null;
+        try { ReplayJournalFrames(checkpointSequence); }
+        finally { replayPaths=null; }
+    }
+    // Path by entry id while the local journal is replayed. Each update frame names an entry by id, and
+    // finding it by scanning the namespace made reopening a large drive cost frames times entries.
+    private Dictionary<string,string>? replayPaths;
+    private Entry? ReplayEntryById(string id)
+    {
+        if(replayPaths==null){replayPaths=new(StringComparer.Ordinal);foreach(var pair in entries)replayPaths.TryAdd(pair.Value.Id,pair.Key);}
+        if(replayPaths.TryGetValue(id,out var path)&&entries.TryGetValue(path,out var hit)&&hit.Id==id)return hit;
+        var found=entries.FirstOrDefault(p=>p.Value.Id==id);
+        if(found.Value==null)return null;
+        replayPaths[id]=found.Key;return found.Value;
+    }
+    private void ReplayJournalFrames(long checkpointSequence)
+    {
         using var stream=new FileStream(LogPath,FileMode.Open,FileAccess.ReadWrite,FileShare.Read);
         long previous=0;byte[] previousDigest=new byte[32];bool first=true,checkpointSeen=checkpointSequence==0;
         while(stream.Position<stream.Length)
@@ -93,12 +110,12 @@ public sealed partial class VaultEngine
         if(mutation.Kind=="create")
         {
             var path=VaultPath.Normalize(mutation.Path);if(path==""||mutation.Metadata==null||entries.ContainsKey(path))throw new InvalidDataException("Invalid local create mutation.");
-            AddEntry(path,mutation.Metadata);return;
+            AddEntry(path,mutation.Metadata);replayPaths?.TryAdd(mutation.Metadata.Id,path);return;
         }
         if(mutation.Kind=="delete")
         {
             var path=VaultPath.Normalize(mutation.Path);if(!entries.TryGetValue(path,out var target)||target.Id!=mutation.Id)throw new InvalidDataException("Invalid local delete mutation.");
-            entries.Remove(path);versionDue.Remove(mutation.Id);packingQueue.Remove(mutation.Id);if(mutation.Version!=null)pendingVersions.Add(mutation.Version);return;
+            entries.Remove(path);replayPaths?.Remove(mutation.Id);versionDue.Remove(mutation.Id);packingQueue.Remove(mutation.Id);if(mutation.Version!=null)pendingVersions.Add(mutation.Version);return;
         }
         if(mutation.Kind=="rename")
         {
@@ -106,10 +123,10 @@ public sealed partial class VaultEngine
             if(path==""||destination==""||!entries.TryGetValue(path,out var target)||target.Id!=mutation.Id)throw new InvalidDataException("Invalid local rename mutation.");
             var moved=entries.Where(p=>p.Key.Equals(path,StringComparison.OrdinalIgnoreCase)||p.Key.StartsWith(path+"/",StringComparison.OrdinalIgnoreCase)).ToArray();
             foreach(var item in moved)entries.Remove(item.Key);
-            foreach(var item in moved) { var next=destination+item.Key[path.Length..];if(entries.ContainsKey(next))throw new InvalidDataException("Local rename destination is occupied.");AddEntry(next,item.Value); }return;
+            foreach(var item in moved) { var next=destination+item.Key[path.Length..];if(entries.ContainsKey(next))throw new InvalidDataException("Local rename destination is occupied.");AddEntry(next,item.Value);if(replayPaths!=null)replayPaths[item.Value.Id]=next; }return;
         }
         if(mutation.Kind!="update"||mutation.Metadata==null)throw new InvalidDataException("Unknown local journal mutation.");
-        var entry=entries.Values.FirstOrDefault(e=>e.Id==mutation.Id)??throw new InvalidDataException("Local update entry is absent.");
+        var entry=ReplayEntryById(mutation.Id)??throw new InvalidDataException("Local update entry is absent.");
         var replacement=mutation.Metadata;if(replacement.Id!=entry.Id)throw new InvalidDataException("Local update identity mismatch.");
         replacement.Records=entry.Records;replacement.Overlays=entry.Overlays;
         if(mutation.TruncateOverlayAt is long limit)foreach(var index in replacement.Overlays.Keys.Where(i=>i>=limit).ToArray())replacement.Overlays.Remove(index);

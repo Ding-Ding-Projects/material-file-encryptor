@@ -1,3 +1,11 @@
+## Slow unlock on drives with many files, 2026-12-06
+
+Opening a drive with tens of thousands of small files took minutes. The cause was three lookups that scanned every file once per queued packing item or journal frame (`VaultEngine.cs` stale packing cleanup in `SyncAsync`, `VaultEngine.Journal.cs` update replay, `VaultEngine.Packing.cs` work selection). They now use a set or dictionary built once per pass. Journal replay keeps a path-by-id index that is updated on create, delete and rename and checks every hit, falling back to a scan on a miss.
+
+- Measured with `MaterialFileEncryptor.Performance --unlock-scale` (50,000 files, 20,000 unsynchronized edits): 37.4 seconds before, 3.4 seconds after. An earlier run of the same fixture took 182 seconds before the fix.
+- Native core tests: 85/85.
+- Not yet checked: unlock time in the installed app, the private Git transport path, and the lifecycle and controller suites.
+- Remaining cost on the test drive: the controller runs a second synchronization right after opening (about 1.3 seconds). It also wires the hydration and split-storage hooks, so it was left alone.
 ## Redesign and new feature pages: hand-off for testing on a real Windows PC, 2026-12-04
 
 Everything below is on `main` at `5b68484` and was tested only on Linux with unit and source tests. None of it has run on Windows, in a packaged build or against real VMware, VirtualBox, Hyper-V, Minecraft or Docker. The next person should test each item on a real Windows 11 PC and record the result here.

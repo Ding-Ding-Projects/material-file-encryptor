@@ -748,7 +748,11 @@ public sealed partial class VaultEngine : IDisposable
                 bool repairedIdentity=false;
                 foreach(var entry in rebuilt.Values)
                     if(orphans.ContainsKey(entry.Id)) { entry.Id=Guid.NewGuid().ToString("N");Touch(entry);repairedIdentity=true; }
-                AdoptEntries(rebuilt); foreach(var queued in packingQueue.Keys.Where(id=>!entries.Values.Any(e=>e.Id==id)).ToArray())packingQueue.Remove(queued); known=applied; heads=new(applied); foreach(var c in commits.Values.Where(c=>applied.Contains(c.Id)))heads.ExceptWith(c.Parents);
+                AdoptEntries(rebuilt);
+                // Every new small file is queued for packing, so the queue can be as large as the namespace.
+                // Checking each queued id against a set keeps unlock linear instead of queue times entries.
+                var liveIds=new HashSet<string>(entries.Values.Select(e=>e.Id),StringComparer.Ordinal);
+                foreach(var queued in packingQueue.Keys.Where(id=>!liveIds.Contains(id)).ToArray())packingQueue.Remove(queued); known=applied; heads=new(applied); foreach(var c in commits.Values.Where(c=>applied.Contains(c.Id)))heads.ExceptWith(c.Parents);
                 if(repairedIdentity)FlushLocal();
                 replayedCommits=remaining.Count==0&&!repairedIdentity?new(applied,StringComparer.Ordinal):null;
             }
