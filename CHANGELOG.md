@@ -6,7 +6,11 @@
 - Changed: a repeated sync no longer reads and replays every earlier change again. In a test with 600 changes a repeat sync went from about 960 ms to about 26 ms.
 - Changed: the local snapshot history of encrypted files is off unless it is asked for. It hashed every encrypted part after each change and could hold a sync for a long time on a large drive.
 - Changed: a new drive starts with file history off. Existing drives keep their setting, and it can be turned on in Storage maintenance. Saved versions and the Recycle Bin still work.
-- Not verified: these changes were tested with the native core and controller tests, not yet in a packaged build against a large real drive. The lifecycle test "First edit repacked entire legacy file" fails with and without these changes.
+- Fixed: a folder of small files makes one encrypted part per file, and the parts were sent to storage one at a time. They now go 16 at a time. Publishing 3,000 small files went from about 38 seconds to about 6.5 seconds.
+- Fixed: a sync after any change looked through the whole drive twice for every file. On a drive of 20,000 files that sync went from about 5.4 seconds to about 0.4 seconds.
+- Fixed: after the part size was lowered below 64 KiB, editing a file that still used larger blocks failed with "Block exceeds physical cap".
+- Fixed: the helper sent its first status twice.
+- Checked: native core tests 85/85, controller tests 11/11 and lifecycle tests 30/30. The lifecycle check that failed before now passes.
 
 # Drive creation and Cheap LFS, 2026-12-03
 

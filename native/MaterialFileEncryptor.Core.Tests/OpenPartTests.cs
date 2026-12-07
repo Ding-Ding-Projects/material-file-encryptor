@@ -66,6 +66,38 @@ internal static class OpenPartTests
         Assert(later<first/4,"A repeated sync cost more than a quarter of a cold one, so the history is being read again.");
     }
 
+    internal static void ManySmallFilesPublishTogether()
+    {
+        using var fixture=new Fixture();
+        using(var engine=fixture.Create())
+        {
+            for(int index=0;index<400;index++){engine.CreateFile("small"+index);engine.WriteRange("small"+index,0,Data(200,index));}
+            var watch=System.Diagnostics.Stopwatch.StartNew();
+            engine.FlushAsync().GetAwaiter().GetResult();
+            Console.WriteLine($"Published 400 small files in {watch.ElapsedMilliseconds} ms.");
+            Assert(engine.Status.PendingCommits==0&&engine.Status.LastError==null,"Small files stayed queued after publication");
+            Assert(fixture.Parts("source").Length==fixture.Parts("cache").Length,"Storage does not hold every encrypted part");
+            Assert(Directory.GetFiles(Path.Combine(fixture.Root,"source","parts"),"*.tmp").Length==0,"A temporary part was left in storage");
+        }
+        using var reader=fixture.Open("second");
+        reader.SyncAsync().GetAwaiter().GetResult();
+        for(int index=0;index<400;index+=37)Assert(Read(reader,"small"+index).SequenceEqual(Data(200,index)),"A small file changed on its way through storage");
+    }
+
+    internal static void SyncAfterOneChangeDoesNotScanTheWholeDrive()
+    {
+        using var fixture=new Fixture();using var engine=fixture.Create();
+        const int count=20000;
+        for(int index=0;index<count;index++)engine.CreateFile("folder"+(index%40)+"-file"+index);
+        engine.FlushAsync().GetAwaiter().GetResult();engine.SyncAsync().GetAwaiter().GetResult();
+        engine.WriteRange("folder1-file1",0,Data(64,1));engine.FlushAsync().GetAwaiter().GetResult();
+        var watch=System.Diagnostics.Stopwatch.StartNew();
+        engine.SyncAsync().GetAwaiter().GetResult();
+        Console.WriteLine($"Sync after one change on a drive of {count} files: {watch.ElapsedMilliseconds} ms.");
+        Assert(watch.Elapsed<TimeSpan.FromSeconds(3),"A sync after one change scanned the whole drive for every file.");
+        Assert(engine.GetInfo("folder39-file19999")!=null&&engine.GetInfo("folder0-file0")!=null&&Read(engine,"folder1-file1").SequenceEqual(Data(64,1)),"The replay lost entries");
+    }
+
     internal static void MountedFileInfoDoesNotCountParts()
     {
         using var fixture=new Fixture();using var engine=fixture.Create(128*1024);

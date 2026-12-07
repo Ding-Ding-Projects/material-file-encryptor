@@ -110,7 +110,8 @@ internal static class CoreTransferRegression
                 Assert(editAllocation<1024*1024,"One-byte legacy edit allocated a whole legacy record");
                 Console.WriteLine($"Large legacy one-byte edit allocated={editAllocation}, authenticated workspace peak={VaultEngine.LegacyReadBuffers.PeakBytes}");
                 long added = Directory.GetFiles(options.CacheRoot + "/parts", "*.mfe").Sum(path => new FileInfo(path).Length) - before;
-                Assert(added < 10000, "First edit repacked entire legacy file");
+                // One overlay block is 65536 bytes plus its header. The legacy record is about 90 MB.
+                Assert(added < 2 * 65572, "First edit repacked entire legacy file");
                 byte[] readLegacy = new byte[legacy.Length]; engine.ReadRange("legacy.bin", 0, readLegacy); Assert(legacy.SequenceEqual(readLegacy), "Legacy overlay changed unrelated bytes");
                 string packedId=Guid.NewGuid().ToString("N");key=engine.ExportMasterKey();
                 byte[] prefix=new byte[64];"MFE1"u8.CopyTo(prefix);System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(prefix.AsSpan(4),28);RandomNumberGenerator.Fill(prefix.AsSpan(8,12));

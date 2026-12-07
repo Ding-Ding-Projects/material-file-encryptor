@@ -32,6 +32,8 @@ var cases = new (string,Action)[] {
     ("a copy in 1 MiB writes fills one part and publishes it once",OpenPartTests.CopyFillsOnePart),
     ("append preparation allocations stay bounded as a copy grows",OpenPartTests.CopyPreparationAllocationsStayBounded),
     ("mounted file information skips encrypted part statistics",OpenPartTests.MountedFileInfoDoesNotCountParts),
+    ("sync after one change does not scan the whole drive",OpenPartTests.SyncAfterOneChangeDoesNotScanTheWholeDrive),
+    ("many small files publish together and read back intact",OpenPartTests.ManySmallFilesPublishTogether),
     ("repeated sync does not re-read the whole history",OpenPartTests.RepeatedSyncDoesNotRereadHistory),
     ("open parts seal at the physical cap",OpenPartTests.FullPartsSealAtTheCap),
     ("open parts seal on idle, flush, snapshot and lock",OpenPartTests.SealingAndPublication),

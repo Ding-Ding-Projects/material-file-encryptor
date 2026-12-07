@@ -377,7 +377,7 @@ public sealed partial class VaultEngine : IDisposable
     }
     private void WriteOverlay(Entry e,long offset,ReadOnlySpan<byte> data)
     {
-        var replacements=new Dictionary<long,RecordRef>(); var consumed=0; using var appending=new AppendScope(this,e); var writer=appending.Writer;
+        var replacements=new Dictionary<long,RecordRef>(); var consumed=0; using var appending=new AppendScope(this,e,e.OverlaySize+VaultCrypto.Overhead); var writer=appending.Writer;
         while(consumed<data.Length)
         {
             var index=offset/e.OverlaySize;var within=(int)(offset%e.OverlaySize);var take=Math.Min(data.Length-consumed,e.OverlaySize-within);
@@ -507,6 +507,7 @@ public sealed partial class VaultEngine : IDisposable
                 {
                     VerifyComplete(commit,false);
                     var encodings=commit.Changes.Where(c=>c.Value!=null).SelectMany(c=>AllRecords(c.Value!)).Concat(commit.Versions.SelectMany(v=>AllRecords(v.Value))).GroupBy(r=>r.Part).ToDictionary(g=>g.Key,g=>g.First().Encoding);
+                    PublishNewPartsTogether(referenced,encodings,verifiedSource,token);
                     foreach(var part in referenced)
                     {
                         token.ThrowIfCancellationRequested();PublicationTestPoint?.Invoke("part");
@@ -553,6 +554,38 @@ public sealed partial class VaultEngine : IDisposable
         catch(Exception error)when(error is IOException or UnauthorizedAccessException or CryptographicException or InvalidDataException)
         {bool remainsAvailable=Directory.Exists(source);lock(gate){sourceAvailable=remainsAvailable;lastError="Encrypted source publication is incomplete; durable local changes remain queued.";}}
     }
+    // A folder of small files makes one encrypted part per file, and each durable copy waits for the disk.
+    // Parts are immutable and named by their content, so the plain case (sealed in the cache, absent from
+    // storage) is copied by several workers. Anything else, and any failure here, is left to the ordered loop.
+    private const int PartPublicationWorkers=16;
+    private void PublishNewPartsTogether(string[] referenced,Dictionary<string,int> encodings,HashSet<string> verifiedSource,CancellationToken token)
+    {
+        // The same exclusions as the ordered loop: a part kept by the transport or moved to a split
+        // storage location is never copied back into the main folder.
+        var placement=PlacementOrNull();
+        var candidates=referenced.Where(part=>!verifiedSource.Contains(part)&&!File.Exists(ObjectPath(source,"parts",part))&&File.Exists(ObjectPath(cache,"parts",part))
+            &&IsEncryptedFileAvailable?.Invoke("parts/"+part+".mfe")!=true&&placement?.IsPlaced(part)!=true).ToArray();
+        if(candidates.Length<4)return;
+        var published=new System.Collections.Concurrent.ConcurrentBag<string>();
+        try
+        {
+            Parallel.ForEach(candidates,new ParallelOptions{MaxDegreeOfParallelism=PartPublicationWorkers,CancellationToken=token},part=>
+            {
+                var target=ObjectPath(source,"parts",part);var cached=ObjectPath(cache,"parts",part);
+                try
+                {
+                    if(File.Exists(target)||!File.Exists(cached))return;
+                    VerifyPart(cached,part,encodings[part],token);
+                    using(var input=File.OpenRead(cached))CopyAtomic(input,target,token);
+                    VerifyPart(target,part,encodings[part],token);
+                    published.Add(part);
+                }
+                catch(Exception error)when(error is IOException or UnauthorizedAccessException or CryptographicException or InvalidDataException){ }
+            });
+        }
+        catch(AggregateException error)when(error.InnerExceptions.All(inner=>inner is OperationCanceledException)){throw new OperationCanceledException(token);}
+        verifiedSource.UnionWith(published);
+    }
     private bool VerifyComplete(Commit commit,bool authenticateContent=true)
     {
         foreach(var resolution in commit.ConflictResolutions)ValidateResolution(resolution);
@@ -572,31 +605,52 @@ public sealed partial class VaultEngine : IDisposable
     {
         var parent=VaultPath.Parent(path); var name=Name(path); var suffix=" (conflict "+id[..8]+")"; if(name.Length+suffix.Length+12>255)name=name[..(255-suffix.Length-12)]; var candidate=(parent==""?"":parent+"/")+name+suffix; var counter=0; while(current.ContainsKey(candidate))candidate=(parent==""?"":parent+"/")+name+suffix+"-"+(++counter); return candidate;
     }
-    private static void Apply(Commit commit,Dictionary<string,Entry> current,List<ReplayConflict>? conflicts=null)
+    // Replay asks two questions for every change: is this exact spelling of the path present, and does another
+    // entry already use this identity. Answering each by scanning the namespace made a sync cost the square of
+    // the file count. The index answers both directly. It is valid only while Apply is the sole writer of the namespace.
+    private sealed class ReplayIndex
     {
+        internal readonly Dictionary<string,int> Identities=new(StringComparer.Ordinal);
+        internal readonly Dictionary<string,string> Spellings=new(StringComparer.OrdinalIgnoreCase);
+    }
+    private static void Apply(Commit commit,Dictionary<string,Entry> current,List<ReplayConflict>? conflicts=null,ReplayIndex? index=null)
+    {
+        bool Remove(string path)
+        {
+            if(!current.Remove(path,out var removed))return false;
+            if(index!=null){index.Spellings.Remove(path);if(index.Identities.TryGetValue(removed.Id,out var count)){if(count<=1)index.Identities.Remove(removed.Id);else index.Identities[removed.Id]=count-1;}}
+            return true;
+        }
+        void Add(string path,Entry value)
+        {
+            current[path]=value;
+            if(index!=null){index.Spellings[path]=path;index.Identities[value.Id]=index.Identities.GetValueOrDefault(value.Id)+1;}
+        }
+        bool SameSpelling(string path)=>index!=null?index.Spellings.TryGetValue(path,out var stored)&&string.Equals(stored,path,StringComparison.Ordinal):current.Keys.Contains(path,StringComparer.Ordinal);
+        Entry? SameIdentity(string id)=>index!=null&&!index.Identities.ContainsKey(id)?null:current.Values.FirstOrDefault(e=>e.Id==id);
         // Remove destinations before adding moved entries; a namespace commit is one transaction.
         foreach(var change in commit.Changes.OrderBy(c=>c.Value==null?0:1))
         {
             var path=VaultPath.Normalize(change.Path); current.TryGetValue(path,out var existing);
-            if(existing?.Version==change.Value?.Version && current.Keys.Contains(path,StringComparer.Ordinal))continue;
+            if(existing?.Version==change.Value?.Version && SameSpelling(path))continue;
             if(existing?.Version==change.ExpectedVersion || existing==null)
             {
-                if(change.Value==null)current.Remove(path);else {
-                    current.Remove(path); var value=Clone(change.Value);
-                    var sameIdentity=current.Values.FirstOrDefault(e=>e.Id==value.Id);
+                if(change.Value==null)Remove(path);else {
+                    Remove(path); var value=Clone(change.Value);
+                    var sameIdentity=SameIdentity(value.Id);
                     if(sameIdentity!=null) {
                         value.Id=ConflictId(value.Id,commit.Id,path);
                         conflicts?.Add(NewReplayConflict(commit,change,sameIdentity,value,"rename"));
                     }
                     else if(existing==null && change.ExpectedVersion!=null)
                         conflicts?.Add(NewReplayConflict(commit,change,null,value,"delete-versus-edit"));
-                    current[path]=value;
+                    Add(path,value);
                 }
             }
             else if(change.Value!=null) {
                 var value=Clone(change.Value); value.Id=ConflictId(value.Id,commit.Id,path);
                 conflicts?.Add(NewReplayConflict(commit,change,existing,value,existing!.Directory||value.Directory?"directory":"file-edit"));
-                current[ConflictPath(path,commit.Id,current)]=value;
+                Add(ConflictPath(path,commit.Id,current),value);
             }
             else conflicts?.Add(NewReplayConflict(commit,change,existing,null,"delete-versus-edit"));
         }
@@ -661,11 +715,21 @@ public sealed partial class VaultEngine : IDisposable
             bool unchanged=incomplete==0&&replayedCommits!=null&&replayedCommits.Count==commits.Count&&commits.Keys.All(replayedCommits.Contains);
             if(!unchanged)
             {
-            var rebuilt=new Dictionary<string,Entry>(StringComparer.OrdinalIgnoreCase); var directories=new Dictionary<string,Entry>(StringComparer.OrdinalIgnoreCase); var applied=new HashSet<string>(); var remaining=new Dictionary<string,Commit>(commits);
+            var rebuilt=new Dictionary<string,Entry>(StringComparer.OrdinalIgnoreCase); var directories=new Dictionary<string,Entry>(StringComparer.OrdinalIgnoreCase); var applied=new HashSet<string>(); var remaining=new Dictionary<string,Commit>(commits);var replayIndex=new ReplayIndex();
+            // Each round takes the commits whose parents are all applied, in id order. The waiting counts give the
+            // same rounds without looking at every remaining commit again for each round.
+            var waitingParents=new Dictionary<string,int>(StringComparer.Ordinal);var children=new Dictionary<string,List<string>>(StringComparer.Ordinal);
+            foreach(var commit in remaining.Values)
+            {
+                var parents=commit.Parents.Distinct(StringComparer.Ordinal).ToArray();waitingParents[commit.Id]=parents.Length;
+                foreach(var parent in parents){if(!children.TryGetValue(parent,out var list))children[parent]=list=[];list.Add(commit.Id);}
+            }
+            var round=waitingParents.Where(p=>p.Value==0).Select(p=>p.Key).ToList();
             while(remaining.Count>0)
             {
-                var ready=remaining.Values.Where(c=>c.Parents.All(applied.Contains)).OrderBy(c=>c.Id,StringComparer.Ordinal).ToArray(); if(ready.Length==0) {incoming+=remaining.Count;break;}
-                foreach(var commit in ready) { foreach(var pair in commit.Directories)directories[pair.Key]=Clone(pair.Value); foreach(var change in commit.Changes.Where(c=>c.Value?.Directory==true))directories[change.Path]=Clone(change.Value!); Apply(commit,rebuilt); applied.Add(commit.Id); remaining.Remove(commit.Id); }
+                var ready=round.Select(id=>remaining[id]).OrderBy(c=>c.Id,StringComparer.Ordinal).ToArray(); if(ready.Length==0) {incoming+=remaining.Count;break;}
+                round=[];foreach(var commit in ready)if(children.TryGetValue(commit.Id,out var list))foreach(var child in list)if(--waitingParents[child]==0)round.Add(child);
+                foreach(var commit in ready) { foreach(var pair in commit.Directories)directories[pair.Key]=Clone(pair.Value); foreach(var change in commit.Changes.Where(c=>c.Value?.Directory==true))directories[change.Path]=Clone(change.Value!); Apply(commit,rebuilt,null,replayIndex); applied.Add(commit.Id); remaining.Remove(commit.Id); }
             }
             foreach(var path in rebuilt.Keys.ToArray())for(var parent=VaultPath.Parent(path);parent!="";parent=VaultPath.Parent(parent))if(!rebuilt.TryGetValue(parent,out var ancestor)||!ancestor.Directory)
             {

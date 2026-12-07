@@ -45,6 +45,8 @@ internal static class Program
         if (managedRootIndex >= 0 && managedRootIndex + 1 < args.Length)
             managedRuntime = new OllamaRuntimeBroker(args[managedRootIndex + 1], startupAdmitted: true);
         var previousSummaries = new Dictionary<string, object>();
+        // The first summary is recorded here so the timer does not send the same one again a second later.
+        foreach (var (sessionId, summary) in sessions.Summaries()) { previousSummaries[sessionId] = summary; Send(new { @event = "status", sessionId, status = summary }); }
         Task background = Task.Run(async () =>
         {
             using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
@@ -64,7 +66,6 @@ internal static class Program
             }
             catch (OperationCanceledException) { }
         });
-        foreach (var (sessionId, summary) in sessions.Summaries()) Send(new { @event = "status", sessionId, status = summary });
         var requests = new List<Task>();
         try
         {

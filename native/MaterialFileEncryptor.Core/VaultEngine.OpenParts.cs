@@ -92,10 +92,13 @@ public sealed partial class VaultEngine
         private readonly bool retained;
         private readonly (string Id,long Position) mark;
         private bool completed;
-        internal AppendScope(VaultEngine engine,Entry e)
+        // A file keeps the block size it was first overlaid with. If the part cap was lowered below one
+        // such block afterwards, that block gets a part of its own size, or the file could never be edited.
+        internal AppendScope(VaultEngine engine,Entry e,long minimumCap=0)
         {
-            retained=engine.writers.GetValueOrDefault(e.Id)!=0;
-            Writer=retained?engine.OpenPartFor(e.Id):new PartWriter(engine);
+            bool oversized=minimumCap>engine.partSize;
+            retained=!oversized&&engine.writers.GetValueOrDefault(e.Id)!=0;
+            Writer=retained?engine.OpenPartFor(e.Id):oversized?new PartWriter(engine,minimumCap):new PartWriter(engine);
             mark=Writer.Mark();
         }
         internal PartWriter Writer { get; }
