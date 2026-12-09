@@ -42,8 +42,11 @@ public sealed partial class VaultEngine
         var result=new List<StoredVersion>();
         foreach(var id in known.Order(StringComparer.Ordinal))
         {
-            var commit=ReadMetadata<Commit>(ObjectPath(cache,"commits",id),"commit",id);
-            result.AddRange(commit.Versions); hiddenBin.UnionWith(commit.BinHiddenIds);
+            // The parsed commit is shared, so callers get their own copies. Reading every commit from disk here
+            // made each status refresh after a change cost the whole history.
+            var commit=ReadCommitCached(ObjectPath(cache,"commits",id),id);
+            foreach(var version in commit.Versions)result.Add(new StoredVersion{Id=version.Id,Path=version.Path,Value=Clone(version.Value),Timestamp=version.Timestamp,Deleted=version.Deleted,DeletionBatch=version.DeletionBatch,Ancestors=new(version.Ancestors)});
+            hiddenBin.UnionWith(commit.BinHiddenIds);
         }
         result.AddRange(pendingVersions);return result;
     }

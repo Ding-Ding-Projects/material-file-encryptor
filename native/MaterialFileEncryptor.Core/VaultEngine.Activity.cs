@@ -117,9 +117,15 @@ public sealed partial class VaultEngine
         }
     }
 
+    // Activity objects never change once written. A pair that was authenticated and found equal in both folders
+    // is remembered with each file's size and write time, so a later sync reads only what is new or has changed
+    // on disk. Without this every sync read and decrypted the whole activity history twice.
+    private readonly Dictionary<string,(long,long,long,long)> mirroredActivity=new(StringComparer.Ordinal);
+    private readonly object activityMirror=new();
     /// <summary>Merge immutable authenticated activity objects without trusting a filename as evidence.</summary>
     public void SynchronizeActivity()
     {
+        using var lifetime=AcquireStorageOperation();
         lock (gate)
         {
             Check();
@@ -128,18 +134,42 @@ public sealed partial class VaultEngine
             {
                 var folder = Path.Combine(root, "activity"); VaultCrypto.ValidatePhysicalPath(folder); Directory.CreateDirectory(folder);
             }
-            foreach (var (from, to) in new[] { (source, cache), (cache, source) })
-            foreach (var file in Directory.EnumerateFiles(Path.Combine(from, "activity"), "*.mfe"))
+        }
+        // File reads and durable writes happen outside the namespace lock, so an open drive stays responsive.
+        lock (activityMirror)
+        {
+            Dictionary<string,(long Length,long Written)> Listing(string root) => new DirectoryInfo(Path.Combine(root, "activity")).EnumerateFiles("*.mfe")
+                .ToDictionary(file => Path.GetFileNameWithoutExtension(file.Name), file => (file.Length, file.LastWriteTimeUtc.Ticks), StringComparer.Ordinal);
+            var local = Listing(cache); var remote = Listing(source);
+            var work = new List<(string From, string To, string Id)>();
+            foreach (var (from, to, present, other) in new[] { (source, cache, remote, local), (cache, source, local, remote) })
+            foreach (var id in present.Keys)
             {
-                var id = ValidateId(Path.GetFileNameWithoutExtension(file));
-                var authenticated = ReadAuthenticatedActivity(file, id);
-                var item = authenticated.Item;
-                var destination = ObjectPath(to, "activity", id);
-                if (File.Exists(destination))
+                bool both = local.TryGetValue(id, out var a) & remote.TryGetValue(id, out var b);
+                if (both && mirroredActivity.TryGetValue(id, out var stamp) && stamp == (a.Length, a.Written, b.Length, b.Written)) continue;
+                work.Add((from, to, id));
+            }
+            if (work.Count == 0) return;
+            try
+            {
+                Parallel.ForEach(work, new ParallelOptions { MaxDegreeOfParallelism = 8 }, item =>
                 {
-                    if (ReadActivity(destination, id) != item) throw new InvalidDataException("Conflicting activity object.");
-                }
-                else PublishActivityCiphertext(destination, item, authenticated.Ciphertext);
+                    var id = ValidateId(item.Id);
+                    var file = ObjectPath(item.From, "activity", id);
+                    var authenticated = ReadAuthenticatedActivity(file, id);
+                    var destination = ObjectPath(item.To, "activity", id);
+                    if (File.Exists(destination))
+                    {
+                        if (ReadActivity(destination, id) != authenticated.Item) throw new InvalidDataException("Conflicting activity object.");
+                    }
+                    else PublishActivityCiphertext(destination, authenticated.Item, authenticated.Ciphertext);
+                });
+            }
+            catch (AggregateException error) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error.InnerExceptions[0]).Throw(); }
+            foreach (var id in work.Select(item => item.Id).Distinct(StringComparer.Ordinal))
+            {
+                var a = new FileInfo(ObjectPath(cache, "activity", id)); var b = new FileInfo(ObjectPath(source, "activity", id));
+                if (a.Exists && b.Exists) mirroredActivity[id] = (a.Length, a.LastWriteTimeUtc.Ticks, b.Length, b.LastWriteTimeUtc.Ticks);
             }
         }
     }

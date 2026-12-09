@@ -222,7 +222,7 @@ public sealed partial class VaultEngine
     private long ReferencedEnd(string id)
     {
         var current=entries.Values.Concat(baseline.Values).Concat(pendingVersions.Select(v=>v.Value));
-        var committed=pending.Select(commit=>ReadMetadata<Commit>(ObjectPath(cache,"commits",commit),"commit",commit))
+        var committed=pending.Select(commit=>ReadCommitCached(ObjectPath(cache,"commits",commit),commit))
             .SelectMany(c=>c.Changes.Where(change=>change.Value!=null).Select(change=>change.Value!).Concat(c.Versions.Select(v=>v.Value)));
         return current.Concat(committed).SelectMany(AllRecords).Where(r=>r.Part==id).Select(r=>r.Offset+r.RecordLength).DefaultIfEmpty(0).Max();
     }

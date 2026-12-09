@@ -496,9 +496,36 @@ public sealed partial class VaultEngine : IDisposable
         lock(gate){sourceAvailable=available;if(!available)lastError="Storage folder is offline; encrypted changes are queued locally.";}
         if(!available)return;
         var verifiedSource=new HashSet<string>(StringComparer.Ordinal);
+        // Each acknowledgement rewrites the whole journal. They are saved in groups; a commit published but not
+        // yet saved as acknowledged is simply published again, which changes nothing in storage.
+        var acknowledged=new List<string>();
+        void SaveAcknowledged()
+        {
+            lock(gate)
+            {
+                if(acknowledged.Count==0)return;
+                try{Check();SaveJournal();acknowledged.Clear();}
+                catch{foreach(var id in acknowledged)pending.Add(id);acknowledged.Clear();throw;}
+            }
+        }
         try
         {
-            foreach(var id in PublicationOrder(batch,token))
+            var order=PublicationOrder(batch,token);
+            // Many small changes, one part each: send all their plain new parts ahead of the ordered loop.
+            if(order.Count>=4)
+            {
+                var encodingsAhead=new Dictionary<string,int>(StringComparer.Ordinal);
+                foreach(var id in order)
+                {
+                    token.ThrowIfCancellationRequested();var ahead=ReadCommitCached(ObjectPath(cache,"commits",id),id);
+                    foreach(var record in ahead.Changes.Where(c=>c.Value!=null).SelectMany(c=>AllRecords(c.Value!)).Concat(ahead.Versions.SelectMany(v=>AllRecords(v.Value))))encodingsAhead.TryAdd(record.Part,record.Encoding);
+                }
+                var partsAhead=encodingsAhead.Keys.ToArray();
+                lock(gate){Check();publicationParts.UnionWith(partsAhead);}
+                try{PublishNewPartsTogether(partsAhead,encodingsAhead,verifiedSource,token);}
+                finally{lock(gate)publicationParts.ExceptWith(partsAhead);}
+            }
+            foreach(var id in order)
             {
                 token.ThrowIfCancellationRequested();var local=ObjectPath(cache,"commits",id);var commit=ReadMetadata<Commit>(local,"commit",id);
                 var referenced=Parts(commit).ToArray();
@@ -540,19 +567,21 @@ public sealed partial class VaultEngine : IDisposable
                     token.ThrowIfCancellationRequested();PublicationTestPoint?.Invoke("before-metadata");
                     using(var input=File.OpenRead(local))CopyAtomic(input,ObjectPath(source,"commits",id),token);
                     PublicationTestPoint?.Invoke("published");
-                    lock(gate)
-                    {
-                        Check();if(pending.Remove(id))
-                        {try{SaveJournal();}catch{pending.Add(id);throw;}}
-                    }
+                    lock(gate){Check();if(pending.Remove(id))acknowledged.Add(id);}
+                    if(acknowledged.Count>=64)SaveAcknowledged();
                     commitOutlines.Remove(id);
                     PublicationTestPoint?.Invoke("acknowledged");
                 }
                 finally{lock(gate)publicationParts.ExceptWith(referenced);}
             }
+            SaveAcknowledged();
         }
         catch(Exception error)when(error is IOException or UnauthorizedAccessException or CryptographicException or InvalidDataException)
-        {bool remainsAvailable=Directory.Exists(source);lock(gate){sourceAvailable=remainsAvailable;lastError="Encrypted source publication is incomplete; durable local changes remain queued.";}}
+        {
+            bool remainsAvailable=Directory.Exists(source);lock(gate){sourceAvailable=remainsAvailable;lastError="Encrypted source publication is incomplete; durable local changes remain queued.";}
+            try{SaveAcknowledged();}catch(Exception inner)when(inner is IOException or UnauthorizedAccessException or CryptographicException or InvalidDataException or ObjectDisposedException){}
+        }
+        catch{try{SaveAcknowledged();}catch(Exception inner)when(inner is IOException or UnauthorizedAccessException or CryptographicException or InvalidDataException or ObjectDisposedException){}throw;}
     }
     // A folder of small files makes one encrypted part per file, and each durable copy waits for the disk.
     // Parts are immutable and named by their content, so the plain case (sealed in the cache, absent from
