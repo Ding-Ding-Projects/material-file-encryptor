@@ -19592,6 +19592,72 @@
         "visual": "unverified",
         "reason": "No built-app drag and drop receipt yet."
       }
+    },
+    {
+      "id": "rich-text-editor",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [
+        "test/rich-text-editor-guard.test.js"
+      ],
+      "evidence": [],
+      "reason": "No box in the app or the browser extension formats text today; plain text uses text fields. A guard fails on any hand-rolled contenteditable editor, another rich-text library, or a Tiny Cloud script, so TinyMCE is added when the first rich text box is.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "rich-text-editor",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No rich text box to exercise."
+      }
+    },
+    {
+      "id": "first-account-owner",
+      "surface": "desktop",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The app and its file-hosting server have no user accounts or registration. The server is reached only with an administrator key that the desktop app generates, so there is no first account to become the owner.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The app and its file-hosting server have no user accounts or registration. The server is reached only with an administrator key that the desktop app generates, so there is no first account to become the owner.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "first-account-owner",
+          "declaredScope": "Products with account registration"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "not-applicable",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "Excluded by explicit applicability."
+      }
     }
   ],
   "referenceSources": {
