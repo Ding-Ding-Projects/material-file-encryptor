@@ -114,6 +114,17 @@ Variables become environment reads, such as `API_TOKEN` or `process.env.API_TOKE
 
 Addresses can use environment variables. A secret value used in an address, or echoed back in a message, is shown as `•••`. gRPC is not supported yet.
 
+## gRPC
+
+**Load a .proto file** reads a proto3 file with its packages, messages, nested types, enums, and repeated, map and oneof fields. The services are then listed for you to call.
+
+- Pick a method, type the server as `grpc://host:port` (plain) or `grpcs://host:port` (TLS), and edit the request as JSON. A skeleton is filled in from the message.
+- Add metadata rows if the call needs them, then choose **Call**. The status name, the server's message and the decoded response are shown.
+- Messages follow proto3 JSON: 64-bit numbers are strings, bytes are base64 and enums are names.
+- Addresses, requests and metadata can use environment variables, and secret values are masked in what comes back.
+
+Only unary methods can be called. Streaming methods are listed and refused by name. Well-known types such as `google.protobuf.Timestamp` need their own .proto file loaded, and compressed responses are not read.
+
 ## Documentation
 
 **Export documentation** saves one self-contained HTML page describing every request: its method, URL, query parameters, headers, authorization, body and saved examples. It works offline and follows the system's light or dark setting. **Export Markdown** writes the same content as Markdown. Variables stay as `{{names}}`, and secret variables are listed only as secret.
@@ -154,7 +165,7 @@ A host with neither Docker nor Node.js is reported, and nothing is installed on 
 
 These parts of the feature are not built yet:
 
-- gRPC requests
+- gRPC streaming methods
 - the browser version on the documentation site
 
-The request engine, scripts, runner, imports, snippets, mock and live connections, documentation, the capture proxy and the container arguments are covered by scripted tests against local test servers, including small WebSocket, event stream, Socket.IO and MQTT servers. A real container run has not been done, because no Docker engine was running where the tests ran. They have not been run in the built app on Windows.
+The request engine, scripts, runner, imports, snippets, mock and live connections, gRPC against a local HTTP/2 server, documentation, the capture proxy and the container arguments are covered by scripted tests against local test servers, including small WebSocket, event stream, Socket.IO and MQTT servers. A real container run has not been done, because no Docker engine was running where the tests ran. They have not been run in the built app on Windows.

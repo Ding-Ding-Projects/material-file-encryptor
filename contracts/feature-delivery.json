@@ -20164,7 +20164,8 @@
         "src/features/api-machine/docs.js",
         "src/features/api-machine/proxy.js",
         "src/features/api-machine/container.js",
-        "src/features/api-machine/ssh-run.js"
+        "src/features/api-machine/ssh-run.js",
+        "src/features/api-machine/grpc.js"
       ],
       "documentation": [
         "docs/features/tools/api-machine.md"
@@ -20175,12 +20176,13 @@
       "tests": [
         "test/api-machine.test.js",
         "test/api-machine-page.test.js",
-        "test/api-machine-realtime.test.js"
+        "test/api-machine-realtime.test.js",
+        "test/api-machine-grpc.test.js"
       ],
       "evidence": [
         "design/api-machine-2026-12/HANDOFF.md"
       ],
-      "reason": "HTTP requests, Postman v2.1 collections, environments with Postman precedence and protected secrets, ten authorization types, sandboxed pm scripts, a collection runner with CSV/JSON data and setNextRequest, a Newman-style CLI, Postman/cURL/OpenAPI/HAR/Insomnia import and export, 14-language snippets, a local mock, a read-only example collection that passes its own tests, and live WebSocket, Server-Sent Events, Socket.IO v4 and MQTT 3.1.1 connections. It also generates HTML and Markdown documentation, has an opt-in capture proxy that saves plain HTTP as a collection, runs collections in a hardened disposable Docker container, and runs them on an SSH host (key sign-in, Docker or Node.js there, folder always removed), each with a kept, masked log. Not built yet: gRPC. No real container or SSH run has been done yet. Scripted tests run against local servers; the built Windows app is not verified.",
+      "reason": "HTTP requests, Postman v2.1 collections, environments with Postman precedence and protected secrets, ten authorization types, sandboxed pm scripts, a collection runner with CSV/JSON data and setNextRequest, a Newman-style CLI, Postman/cURL/OpenAPI/HAR/Insomnia import and export, 14-language snippets, a local mock, a read-only example collection that passes its own tests, and live WebSocket, Server-Sent Events, Socket.IO v4 and MQTT 3.1.1 connections. It also generates HTML and Markdown documentation, has an opt-in capture proxy that saves plain HTTP as a collection, runs collections in a hardened disposable Docker container, and runs them on an SSH host (key sign-in, Docker or Node.js there, folder always removed), each with a kept, masked log. Unary gRPC calls from loaded proto3 files with a built-in protobuf codec. Not built yet: gRPC streaming. No real container or SSH run has been done yet. Scripted tests run against local servers; the built Windows app is not verified.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [

@@ -114,6 +114,17 @@ node scripts/api-machine-run.mjs run collection.json -e environment.json -d data
 
 地址可以用環境變數。地址入面用到嘅秘密值，或者喺訊息入面被傳返嚟，都會顯示做 `•••`。仲未支援 gRPC。
 
+## gRPC
+
+**載入 .proto 檔** 會讀取 proto3 檔案，包括套件、訊息、巢狀類型、列舉，同 repeated、map、oneof 欄位。之後會列出啲服務畀你呼叫。
+
+- 揀方法，輸入伺服器 `grpc://host:port`（明文）或者 `grpcs://host:port`（TLS），再用 JSON 改請求。程式會由訊息填好一個骨架。
+- 有需要就加中繼資料，然後撳 **呼叫**。會顯示狀態名稱、伺服器訊息同解碼咗嘅回應。
+- 訊息跟 proto3 JSON：64 位元數字係字串，bytes 係 base64，列舉用名稱。
+- 地址、請求同中繼資料都可以用環境變數，傳返嚟嘅秘密值會被遮蓋。
+
+只可以呼叫單次方法。串流方法會列出，但會講明唔支援。`google.protobuf.Timestamp` 呢類常用類型要另外載入佢哋嘅 .proto 檔，壓縮咗嘅回應亦唔會讀取。
+
 ## 文件
 
 **匯出文件** 會儲存一頁獨立嘅 HTML，記錄每個請求嘅方法、網址、查詢參數、標頭、授權、內容同儲存咗嘅範例。佢離線都用得，會跟系統嘅淺色或者深色設定。**匯出 Markdown** 會用 Markdown 寫出同樣內容。變數保持做 `{{名}}`，秘密變數只會列明係秘密。
@@ -154,7 +165,7 @@ node scripts/api-machine-run.mjs run collection.json -e environment.json -d data
 
 以下部分仲未建好：
 
-- gRPC 請求
+- gRPC 串流方法
 - 說明網站上嘅瀏覽器版本
 
-請求引擎、腳本、運行器、匯入、片段、模擬、即時連線、文件、擷取代理同容器參數都有腳本測試，對住本機測試伺服器運行過，包括細型嘅 WebSocket、事件串流、Socket.IO 同 MQTT 伺服器。因為測試環境冇運行緊嘅 Docker 引擎，所以仲未真正喺容器運行過；仲未喺 Windows 上建置好嘅程式入面運行過。
+請求引擎、腳本、運行器、匯入、片段、模擬、即時連線、對住本機 HTTP/2 伺服器嘅 gRPC、文件、擷取代理同容器參數都有腳本測試，對住本機測試伺服器運行過，包括細型嘅 WebSocket、事件串流、Socket.IO 同 MQTT 伺服器。因為測試環境冇運行緊嘅 Docker 引擎，所以仲未真正喺容器運行過；仲未喺 Windows 上建置好嘅程式入面運行過。

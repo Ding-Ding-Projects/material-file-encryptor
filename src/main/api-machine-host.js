@@ -7,7 +7,7 @@ import {createLineRunner} from './installer-builder-host.js';
 import {createApiMachineService, API_ACTIONS} from '../features/api-machine/service.js';
 
 /** Host actions on top of the service: file pickers for imports, data files and exports. */
-export const API_MACHINE_ACTIONS = Object.freeze([...API_ACTIONS, 'chooseImport', 'chooseData', 'saveExport', 'openLog']);
+export const API_MACHINE_ACTIONS = Object.freeze([...API_ACTIONS, 'chooseImport', 'chooseData', 'saveExport', 'openLog', 'chooseProto']);
 const MAX_FILE = 20 * 1024 * 1024;
 
 const ENGINE_DIR = fileURLToPath(new URL('../features/api-machine/', import.meta.url));
@@ -57,6 +57,10 @@ export function registerApiMachineFeature({dataDirectory, safeStorage, dialog, g
       if (action === 'chooseImport') {
         const file = await readChosen('Import a collection, environment or API description', [{name: 'Postman, OpenAPI, HAR, Insomnia or cURL', extensions: ['json', 'har', 'txt', 'sh']}, {name: 'All files', extensions: ['*']}]);
         return file ? service.dispatch('import', file) : {chosen: false};
+      }
+      if (action === 'chooseProto') {
+        const file = await readChosen('Load a .proto file', [{name: 'Protocol Buffers', extensions: ['proto']}]);
+        return file ? service.dispatch('grpcLoad', file) : {chosen: false};
       }
       if (action === 'chooseData') {
         const file = await readChosen('Choose a data file for the run', [{name: 'CSV or JSON', extensions: ['csv', 'json']}]);

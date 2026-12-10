@@ -15,12 +15,13 @@ import {collectionMarkdown, collectionHtml} from './docs.js';
 import {startCaptureProxy} from './proxy.js';
 import {runInContainer} from './container.js';
 import {runOverSsh, sshTarget} from './ssh-run.js';
+import {parseProto, grpcCall, sampleMessage} from './grpc.js';
 import {REALTIME_KINDS, openWebSocket, openSse, openSocketIo, openMqtt} from './realtime.js';
 
-export const API_ACTIONS = Object.freeze(['list', 'collection', 'saveCollection', 'deleteCollection', 'copyExample', 'environments', 'saveEnvironment', 'deleteEnvironment', 'send', 'run', 'cancel', 'jobs', 'import', 'export', 'snippet', 'languages', 'mockStart', 'mockStop', 'mocks', 'history', 'clearHistory', 'connect', 'message', 'subscribe', 'disconnect', 'sessions', 'session', 'proxyStart', 'proxyStop', 'proxyStatus', 'proxySave', 'containerRun', 'containerJobs', 'sshRun']);
+export const API_ACTIONS = Object.freeze(['list', 'collection', 'saveCollection', 'deleteCollection', 'copyExample', 'environments', 'saveEnvironment', 'deleteEnvironment', 'send', 'run', 'cancel', 'jobs', 'import', 'export', 'snippet', 'languages', 'mockStart', 'mockStop', 'mocks', 'history', 'clearHistory', 'connect', 'message', 'subscribe', 'disconnect', 'sessions', 'session', 'proxyStart', 'proxyStop', 'proxyStatus', 'proxySave', 'containerRun', 'containerJobs', 'sshRun', 'grpcLoad', 'grpcProtos', 'grpcRemove', 'grpcSample', 'grpcCall']);
 const KEYS = {list: [], collection: ['id'], saveCollection: ['collection'], deleteCollection: ['id'], copyExample: [], environments: [], saveEnvironment: ['environment'], deleteEnvironment: ['id'],
   send: ['collectionId', 'requestId', 'request', 'environmentId'], run: ['collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName', 'delayMs', 'bail'], cancel: ['jobId'], jobs: [],
-  import: ['text', 'name'], export: ['collectionId', 'environmentId', 'format', 'requestId', 'jobId'], snippet: ['collectionId', 'requestId', 'request', 'language', 'folder'], languages: [], mockStart: ['collectionId', 'port'], mockStop: ['collectionId'], mocks: [], history: [], clearHistory: [], connect: ['kind', 'url', 'environmentId', 'protocols', 'namespace', 'subscribe', 'headers'], message: ['sessionId', 'data', 'event'], subscribe: ['sessionId', 'topic'], disconnect: ['sessionId'], sessions: [], session: ['sessionId'], proxyStart: ['port'], proxyStop: [], proxyStatus: [], proxySave: ['name'], containerRun: ['collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName', 'network'], containerJobs: [], sshRun: ['host', 'port', 'mode', 'collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName']};
+  import: ['text', 'name'], export: ['collectionId', 'environmentId', 'format', 'requestId', 'jobId'], snippet: ['collectionId', 'requestId', 'request', 'language', 'folder'], languages: [], mockStart: ['collectionId', 'port'], mockStop: ['collectionId'], mocks: [], history: [], clearHistory: [], connect: ['kind', 'url', 'environmentId', 'protocols', 'namespace', 'subscribe', 'headers'], message: ['sessionId', 'data', 'event'], subscribe: ['sessionId', 'topic'], disconnect: ['sessionId'], sessions: [], session: ['sessionId'], proxyStart: ['port'], proxyStop: [], proxyStatus: [], proxySave: ['name'], containerRun: ['collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName', 'network'], containerJobs: [], grpcLoad: ['text', 'name'], grpcProtos: [], grpcRemove: ['id'], grpcSample: ['protoId', 'method'], grpcCall: ['protoId', 'address', 'method', 'request', 'metadata', 'environmentId', 'timeoutMs'], sshRun: ['host', 'port', 'mode', 'collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName']};
 const plain = v => v !== null && typeof v === 'object' && !Array.isArray(v) && [Object.prototype, null].includes(Object.getPrototypeOf(v));
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const idOf = v => { if (typeof v !== 'string' || !ID.test(v)) throw new Error('Unknown collection or environment.'); return v; };
@@ -31,7 +32,7 @@ function assignIds(items, newId) { for (const it of items ?? []) { it.id ??= new
 /** deps: {dataDir, randomUUID, emit(event), protect(text)->string, unprotect(string)->text, send?, script?} */
 export function createApiMachineService({dataDir, randomUUID, emit = () => {}, protect, unprotect, send, script, container = null}) {
   const root = path.join(dataDir, 'api-machine');
-  const dirs = {collections: path.join(root, 'collections'), environments: path.join(root, 'environments')};
+  const dirs = {collections: path.join(root, 'collections'), environments: path.join(root, 'environments'), protos: path.join(root, 'protos')};
   const jobs = new Map(), mocks = new Map(), history = [], sessions = new Map(), containerJobs = new Map();
   let proxy = null;
   const newId = () => randomUUID().replace(/-/g, '').slice(0, 20);
@@ -243,9 +244,51 @@ export function createApiMachineService({dataDir, randomUUID, emit = () => {}, p
       return {jobId};
     },
     async containerJobs() { return [...containerJobs.values()].map(({controller, ...rest}) => rest).slice(-20); },
+    async grpcLoad({text, name}) {
+      if (typeof text !== 'string' || text.length > 2 * 1024 * 1024) throw new Error('Choose a .proto file under 2 MB.');
+      const proto = parseProto(text);
+      if (!proto.services.length) throw new Error('That .proto file has no service to call.');
+      const id = newId();
+      await fs.mkdir(dirs.protos, {recursive: true});
+      await fs.writeFile(path.join(dirs.protos, id + '.proto'), text);
+      await writeJson(path.join(dirs.protos, id + '.json'), {name: String(name ?? 'service.proto').slice(0, 120)});
+      return {id, name, services: viewServices(proto), missingImports: proto.imports};
+    },
+    async grpcProtos() {
+      const out = [];
+      for (const f of (await fs.readdir(dirs.protos).catch(() => [])).filter(n => n.endsWith('.proto'))) {
+        const id = f.slice(0, -6);
+        try { const proto = parseProto(await fs.readFile(path.join(dirs.protos, f), 'utf8')); const meta = await readJson(path.join(dirs.protos, id + '.json')).catch(() => ({name: f})); out.push({id, name: meta.name, services: viewServices(proto), missingImports: proto.imports}); } catch (error) { out.push({id, name: f, error: error.message, services: []}); }
+      }
+      return out;
+    },
+    async grpcRemove({id}) { await fs.rm(path.join(dirs.protos, idOf(id) + '.proto'), {force: true}); await fs.rm(path.join(dirs.protos, id + '.json'), {force: true}); return {removed: true}; },
+    async grpcSample({protoId, method}) {
+      const proto = parseProto(await fs.readFile(path.join(dirs.protos, idOf(protoId) + '.proto'), 'utf8'));
+      const m = proto.services.flatMap(s => s.methods).find(x => x.path === method);
+      if (!m) throw new Error('That method is not in the .proto file.');
+      return {request: JSON.stringify(sampleMessage(proto, m.requestType, m.path.slice(1).split('/')[0].split('.').slice(0, -1).join('.')), null, 2)};
+    },
+    async grpcCall({protoId, address, method, request, metadata, environmentId, timeoutMs}) {
+      const proto = parseProto(await fs.readFile(path.join(dirs.protos, idOf(protoId) + '.proto'), 'utf8').catch(() => { throw new Error('That .proto file is no longer loaded.'); }));
+      const env = await getEnvironment(environmentId, {reveal: true});
+      const scope = createScope({environment: env?.values ?? []});
+      const target = scope.resolve(String(address ?? '')).trim().replace(/^grpc:\/\//i, 'http://').replace(/^grpcs:\/\//i, 'https://');
+      if (!/^https?:\/\/[^/]+$/i.test(target.replace(/\/$/, ''))) throw new Error('Type the server as host:port with http:// (plain) or https:// (TLS).');
+      let body; try { body = JSON.parse(scope.resolve(String(request ?? '{}')) || '{}'); } catch { throw new Error('The request is not valid JSON.'); }
+      const meta = Array.isArray(metadata) ? metadata.filter(h => h?.key && !h.disabled).map(h => ({key: scope.resolve(String(h.key)), value: scope.resolve(String(h.value ?? ''))})) : [];
+      const out = await grpcCall({address: target.replace(/\/$/, ''), proto, method, request: body, metadata: meta, timeoutMs: Number.isInteger(timeoutMs) ? Math.min(Math.max(timeoutMs, 1000), 600000) : 30000});
+      const lists = [env?.values ?? []];
+      const scrub = t => maskResult({logs: [{text: t}], errors: [], tests: []}, lists).logs[0].text;
+      const safe = {...out, message: scrub(out.message), response: out.response && JSON.parse(scrub(JSON.stringify(out.response))), headers: JSON.parse(scrub(JSON.stringify(out.headers))), trailers: undefined, address: scrub(target)};
+      history.unshift({at: new Date().toISOString(), name: method, method: 'gRPC', url: safe.address + method, code: out.statusName, time: out.time, error: out.status ? safe.message || out.statusName : null}); history.splice(200);
+      return safe;
+    },
     async history() { return history; },
     async clearHistory() { history.length = 0; return {cleared: true}; }
   };
+
+  const viewServices = proto => proto.services.map(s => ({name: s.name, methods: s.methods.map(m => ({name: m.name, path: m.path, requestType: m.requestType, responseType: m.responseType, streaming: m.clientStream || m.serverStream}))}));
 
   async function persistEnv(env, scope, finalEnv) {
     const values = finalEnv ? finalEnv.values : [...scope.maps.environment].map(([key, value]) => ({key, value}));

@@ -138,3 +138,28 @@ test('API machine page: capture proxy and a container run with its log', async (
   await buttons(root, 'Run on the SSH host')[0].click(); await flush();
   assert.deepEqual(calls.find(c => c.action === 'sshRun').payload, {host: 'me@lab', mode: 'auto', collectionId: 'example-api-machine'});
 });
+
+test('API machine page: gRPC load, sample request and call', async () => {
+  const {mountApiMachine} = await import('../src/renderer/features/api-machine/index.js');
+  const {root} = scene();
+  const calls = [];
+  const protos = [{id: 'p1', name: 'shop.proto', services: [{name: 'shop.v1.Orders', methods: [{name: 'GetOrder', path: '/shop.v1.Orders/GetOrder', streaming: false}, {name: 'Watch', path: '/shop.v1.Orders/Watch', streaming: true}]}]}];
+  const request = async (action, payload) => {
+    calls.push({action, payload});
+    if (action === 'list') return [{id: 'example-api-machine', name: 'Example', readOnly: true}];
+    if (action === 'collection') return structuredClone(example);
+    if (action === 'grpcProtos') return protos;
+    if (action === 'grpcSample') return {request: '{\n  "id": ""\n}'};
+    if (action === 'grpcCall') return {status: 0, statusName: 'OK', message: '', response: {id: 'ord_1'}, time: 4};
+    return ['environments', 'languages', 'mocks', 'sessions'].includes(action) ? [] : {};
+  };
+  mountApiMachine(root, {request});
+  await flush(); await flush();
+  assert.match(root.textContent, /Watch \(streaming, not supported yet\)/);
+  const method = field(root, 'gRPC method'); method.value = '/shop.v1.Orders/GetOrder'; method.dispatchEvent({type: 'change', target: method}); await flush(); await flush();
+  assert.equal(field(root, 'Request (JSON)').value, '{\n  "id": ""\n}');
+  const server = field(root, 'Server (host:port)'); server.value = 'grpc://localhost:50051'; server.dispatchEvent({type: 'input', target: server});
+  await buttons(root, 'Call')[0].click(); await flush(); await flush();
+  assert.deepEqual(calls.find(c => c.action === 'grpcCall').payload, {protoId: 'p1', address: 'grpc://localhost:50051', method: '/shop.v1.Orders/GetOrder', request: '{\n  "id": ""\n}', metadata: []});
+  assert.match(root.textContent, /"id": "ord_1"/);
+});

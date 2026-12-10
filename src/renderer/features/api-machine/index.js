@@ -21,7 +21,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
   const kit = createKit(root, {getLanguage, subscribeLanguage});
   const {tr, plain, el} = kit;
   const state = {list: [], envs: [], languages: [], collection: null, collectionId: null, requestId: null, draft: null, dirty: false, envId: '', reqTab: 'params', resTab: 'body', result: null, snippetLang: 'curl', snippet: null,
-    run: null, runRows: [], data: null, iterations: '', mocks: [], proxy: {running: false, captured: []}, ssh: {host: '', port: '22', mode: 'auto'}, container: null, containerLines: [], network: 'bridge', live: {kind: 'websocket', url: '', extra: '', message: '', event: '', sessions: [], open: null, log: []}, query: '', busy: false, message: '', tone: '', envEdit: null, history: []};
+    run: null, runRows: [], data: null, iterations: '', mocks: [], proxy: {running: false, captured: []}, ssh: {host: '', port: '22', mode: 'auto'}, grpc: {protos: [], protoId: '', method: '', address: '', request: '{}', metadata: [], result: null}, container: null, containerLines: [], network: 'bridge', live: {kind: 'websocket', url: '', extra: '', message: '', event: '', sessions: [], open: null, log: []}, query: '', busy: false, message: '', tone: '', envEdit: null, history: []};
   let alive = true, stopEvents = null;
   const section = plain('section', 'studio-suite api-machine');
   root.append(section);
@@ -36,7 +36,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
   const readOnly = () => !!state.collection?.readOnly;
 
   async function load() {
-    try { [state.list, state.envs, state.languages, state.mocks, state.live.sessions, state.proxy] = await Promise.all([request('list'), request('environments'), request('languages'), request('mocks'), request('sessions'), request('proxyStatus')]); if (!state.proxy || !Array.isArray(state.proxy.captured)) state.proxy = {running: false, captured: []}; if (!Array.isArray(state.live.sessions)) state.live.sessions = []; if (!state.collectionId && state.list[0]) await openCollection(state.list[0].id); }
+    try { [state.list, state.envs, state.languages, state.mocks, state.live.sessions, state.proxy, state.grpc.protos] = await Promise.all([request('list'), request('environments'), request('languages'), request('mocks'), request('sessions'), request('proxyStatus'), request('grpcProtos')]); if (!Array.isArray(state.grpc.protos)) state.grpc.protos = []; state.grpc.protoId ||= state.grpc.protos[0]?.id ?? ''; if (!state.proxy || !Array.isArray(state.proxy.captured)) state.proxy = {running: false, captured: []}; if (!Array.isArray(state.live.sessions)) state.live.sessions = []; if (!state.collectionId && state.list[0]) await openCollection(state.list[0].id); }
     catch (error) { say(errorText(error), 'error'); }
     if (alive) render();
   }
@@ -343,6 +343,36 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
 
   const LIVE = [['websocket', 'WebSocket', 'WebSocket'], ['sse', 'Server-Sent Events', 'Server-Sent Events'], ['socketio', 'Socket.IO', 'Socket.IO'], ['mqtt', 'MQTT', 'MQTT']];
   const LIVE_EXTRA = {websocket: ['Subprotocols (comma-separated)', '子協定（用逗號分隔）'], socketio: ['Namespace', '命名空間'], mqtt: ['Topics to subscribe (comma-separated)', '要訂閱嘅主題（用逗號分隔）'], sse: null};
+  function renderGrpc(host) {
+    const G = state.grpc, card = plain('div', 'am-card am-grpc');
+    card.append(plain('h3', '', tr('gRPC', 'gRPC')));
+    const row = plain('div', 'studio-row');
+    row.append(kit.button('Load a .proto file', '載入 .proto 檔', () => act(tr('loading', '載入中'), async () => { const r = await request('chooseProto'); if (r.chosen === false) return; G.protos = await request('grpcProtos'); G.protoId = r.id; G.method = ''; return {detail: r.missingImports?.length ? tr('Loaded. Imports not loaded: ', '已載入。未載入嘅 import：') + r.missingImports.join(', ') : tr('Loaded.', '已載入。')}; }), {icon: 'upload', variant: 'text', disabled: state.busy}));
+    if (G.protos.length) row.append(kit.select('Proto file', 'Proto 檔', G.protos.map(x => [x.id, x.name]), G.protoId, v => { G.protoId = v; G.method = ''; render(); }));
+    card.append(row);
+    const proto = G.protos.find(x => x.id === G.protoId);
+    if (proto) {
+      const methods = proto.services.flatMap(sv => sv.methods.map(m => [m.path, sv.name.split('.').pop() + ' / ' + m.name + (m.streaming ? tr(' (streaming, not supported yet)', '（串流，仲未支援）') : '')]));
+      const pickRow = plain('div', 'studio-row');
+      pickRow.append(kit.select('gRPC method', 'gRPC 方法', [['', tr('Choose a method', '揀方法')], ...methods], G.method, v => act(tr('preparing', '準備中'), async () => { G.method = v; G.result = null; if (v) G.request = (await request('grpcSample', {protoId: G.protoId, method: v})).request; }, {quiet: true})));
+      pickRow.append(kit.textField('Server (host:port)', '伺服器（host:port）', G.address, v => { G.address = v; }, {hint: 'grpc://localhost:50051 · grpcs://api.example.com:443'}));
+      card.append(pickRow);
+      card.append(kit.textField('Request (JSON)', '請求（JSON）', G.request, v => { G.request = v; }, {multiline: true, rows: 6}));
+      card.append(kvTable(G.metadata, (re = true) => { if (re) render(); }, {label: tr('Metadata', '中繼資料')}));
+      card.append(kit.button('Call', '呼叫', () => act(tr('calling', '呼叫中'), async () => {
+        if (!G.method) throw new Error(tr('Choose a method first.', '先揀方法。'));
+        G.result = await request('grpcCall', {protoId: G.protoId, address: G.address, method: G.method, request: G.request, metadata: G.metadata, ...(state.envId ? {environmentId: state.envId} : {})});
+        return {detail: G.result.statusName + ' · ' + G.result.time + ' ms'};
+      }), {variant: 'primary', icon: 'send', disabled: state.busy}));
+      if (G.result) {
+        const code = plain('span', 'am-code', G.result.statusName + (G.result.message ? ' · ' + G.result.message : '')); code.dataset.ok = String(G.result.status === 0);
+        card.append(code, plain('pre', 'am-body', G.result.response ? JSON.stringify(G.result.response, null, 2) : tr('(no response message)', '（冇回應訊息）')));
+      }
+      card.append(kit.button('Remove this .proto file', '移除呢個 .proto 檔', () => act(tr('removing', '移除中'), async () => { await request('grpcRemove', {id: G.protoId}); G.protos = await request('grpcProtos'); G.protoId = G.protos[0]?.id ?? ''; G.method = ''; G.result = null; }), {icon: 'remove', variant: 'text', disabled: state.busy}));
+    } else card.append(plain('p', 'studio-lede', tr('Load the service\'s .proto file to call its unary methods. Messages are written as JSON; 64-bit numbers are strings and bytes are base64.', '載入服務嘅 .proto 檔就可以呼叫佢嘅單次方法。訊息用 JSON 寫；64 位元數字係字串，bytes 係 base64。')));
+    host.append(card);
+  }
+
   function renderLive(host) {
     const L = state.live, card = plain('div', 'am-card am-live');
     card.append(plain('h3', '', tr('Live connections', '即時連線')));
@@ -378,7 +408,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
       }
       card.append(kit.button('Disconnect', '中斷連線', () => act(tr('disconnecting', '中斷中'), async () => { await request('disconnect', {sessionId: open.sessionId}); L.sessions = await request('sessions'); L.open = L.sessions[0]?.sessionId ?? null; L.log = L.open ? (await request('session', {sessionId: L.open})).log : []; }), {icon: 'close', variant: 'text', disabled: state.busy}));
     }
-    card.append(plain('p', 'studio-lede', tr('gRPC is not supported yet. WebSocket connections cannot carry custom headers from here; put a token in the address or a subprotocol.', '仲未支援 gRPC。WebSocket 連線喺度唔可以加自訂標頭；權杖要放喺地址或者子協定。')));
+    card.append(plain('p', 'studio-lede', tr('WebSocket connections cannot carry custom headers from here; put a token in the address or a subprotocol. gRPC is below.', 'WebSocket 連線喺度唔可以加自訂標頭；權杖要放喺地址或者子協定。gRPC 喺下面。')));
     host.append(card);
   }
 
@@ -405,6 +435,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     section.append(grid);
     if (state.collection) { const lower = plain('div', 'studio-grid am-lower'); renderRunner(lower); renderMock(lower); renderProxy(lower); section.append(lower); }
     renderLive(section);
+    renderGrpc(section);
     const status = kit.status(); status.dataset.role = 'status'; status.textContent = state.message; if (state.tone) status.dataset.tone = state.tone;
     section.append(status);
     if (focusId) [...section.querySelectorAll('[aria-label]')].find(n => n.getAttribute?.('aria-label') === focusId)?.focus?.();
