@@ -17,7 +17,9 @@ An authorized read-only organization lookup found more than 200 repositories. Th
 
 A later isolated hidden-desktop session reached the actual Cheap LFS wizard in the packaged baseline. Its sign-in illustration consumed most of the dialog and pushed controls below the visible area; the session recorded one page error. A source change moves the panel stylesheet into its shadow root, but its cause and the repaired layout still need verification in a newly built package. The earlier capture is not proof of the repair.
 
-Next: inspect the final source diff and publication scan, preserve and push the paging follow-up, then build the resulting candidate and exercise the actual restore and repository-browser controls on an isolated desktop. Record unavailable authentication or desktop proof without marking the related roadmap items complete.
+The follow-up was committed as `4fdf852724036c30573f063f29fb04e61a9c5c2c`, pushed to the default branch, and built successfully. A hidden-desktop screenshot still showed the illustration pushing sign-in actions below the initially visible dialog. Its task-owned processes were subsequently stopped and the hidden desktop was closed. A further source change hides the decorative illustration in this wizard and compacts the card; it still needs a fresh build and visual interaction verification.
+
+Next: build the latest candidate and exercise the actual restore and repository-browser controls on an isolated desktop. Record unavailable authentication or desktop proof without marking the related roadmap items complete.
 
 ## Slow unlock on drives with many files, 2026-12-06
 

@@ -829,7 +829,7 @@ function ensureCheapLfsBrowser() {
  cheapLfsSignInPanel = new GithubSignInPanel();
  const signInHost = $('cheap-lfs-github-signin'), signInShadow = signInHost.shadowRoot ?? signInHost.attachShadow({mode:'open'});
  const signInStyle = new CSSStyleSheet();
- signInStyle.replaceSync(':host{display:block;min-width:0}.actions{display:flex;flex-wrap:wrap;gap:8px}[hidden]{display:none!important}' + GITHUB_SIGN_IN_STYLE);
+ signInStyle.replaceSync(':host{display:block;min-width:0}.actions{display:flex;flex-wrap:wrap;gap:8px}[hidden]{display:none!important}' + GITHUB_SIGN_IN_STYLE + '.github-card{padding:12px;gap:8px;justify-items:start;text-align:start}.github-card .gh-scene{display:none}.github-card .actions{justify-content:flex-start}.gh-intro{margin:0}');
  signInShadow.adoptedStyleSheets = [signInStyle]; signInShadow.replaceChildren(cheapLfsSignInPanel.root);
  const browser = $('cheap-lfs-browser');
  browser.addEventListener('github-repository-select', event => {
