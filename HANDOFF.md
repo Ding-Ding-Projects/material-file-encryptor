@@ -1,5 +1,7 @@
 ## Restore retry and GitHub repository setup, 2026-12-09
 
+Commit `162a42d43a73848613e2748bc3d22c3e61dab9ff` built successfully. In the packaged application with an isolated profile and loopback registry option, account status, account recheck, and drive-catalog requests were all rejected before reaching a real provider. The fixture processes exited and the hidden desktop closed. Normal-profile dispatch is covered by the focused test; a dedicated isolated catalog transport remains unimplemented.
+
 The isolated verification endpoint previously permitted account and drive-catalog methods that still used the real Docker Hub provider. The current change blocks those real-provider methods in test and verification modes, including when the loopback transport is configured; normal profiles retain their existing path. A focused dispatch regression verifies both boundaries. A dedicated isolated catalog transport is not yet implemented, so verification-mode catalog and account actions are intentionally unavailable. Build and packaged verification remain pending.
 
 The directly affected Cheap LFS Cantonese article now retains the exact identifier template from the English article; its translation binding is updated. The broader documentation translation inventory has pre-existing gaps and remains unverified.

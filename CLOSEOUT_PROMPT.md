@@ -33,3 +33,5 @@ Commit `01a5a4a61d1991858300557a8bfd6d2dbd7a2106` built successfully. Isolated b
 The Cheap LFS Cantonese article keeps the exact identifier template and its translation hash has been refreshed. The broader documentation translation inventory has pre-existing gaps and remains unverified.
 
 The current change blocks real Docker Hub account and drive-catalog methods in isolated verification and test modes, including when another loopback registry transport is configured. Normal profiles retain their existing path. Focused dispatch checks passed; a dedicated isolated catalog transport and packaged verification remain pending.
+
+Commit `162a42d43a73848613e2748bc3d22c3e61dab9ff` built successfully. The packaged isolated-profile check with a loopback option rejected account status, account recheck and drive-catalog calls before provider access. Its recorded processes exited and hidden desktop closed. The dedicated isolated catalog transport remains unimplemented.
