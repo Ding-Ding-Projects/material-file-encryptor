@@ -20442,13 +20442,15 @@
       "documentation": [
         "docs/features/batch-j/minecraft-whitelist.md"
       ],
-      "localization": [],
+      "localization": [
+        "docs/features/batch-j/minecraft-whitelist.zh-HK.md"
+      ],
       "tests": [
         "test/whitelist-visitor-approval.test.js",
         "test/server-targets-service.test.js"
       ],
       "evidence": [],
-      "reason": "Per-server whitelist controls, operator removal and code cancellation, and a visitor approval page on its own port that serves only the approval route, with rate limits, short-lived codes, try limits, banned, operator and reserved names refused, offline-mode servers refused, and whitelist.json written and read back. Differs from the required flow: the visitor types their name on the page and gets the code there, and a refused join under that name proves the account; the code is not shown in the server disconnect message, which needs a server-side plugin that is not built. No tunnel option, no Cantonese article, and no run against a real server or reconnect has been recorded.",
+      "reason": "Per-server whitelist controls, operator removal and code cancellation, and a visitor approval page on its own port that serves only the approval route, with rate limits, short-lived codes, try limits, banned, operator and reserved names refused, offline-mode servers refused, and whitelist.json written and read back. Differs from the required flow: the visitor types their name on the page and gets the code there, and a refused join under that name proves the account; the code is not shown in the server disconnect message, which needs a server-side plugin that is not built. No tunnel option, and no run against a real server or reconnect has been recorded.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [
