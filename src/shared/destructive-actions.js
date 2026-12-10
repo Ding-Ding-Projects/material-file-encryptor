@@ -131,6 +131,8 @@ export const DESTRUCTIVE_ACTIONS = Object.freeze([
 export const EXEMPT_ACTIONS = Object.freeze({
   cancel: 'Cancels an in-flight transient job or closes a dialog. Committed data is never removed.',
   cancelOperation: 'Cancels an in-flight transient operation. Committed data is never removed.',
+  deleteGroup: 'Removes a virtual machine list group only. Its machines stay recorded and unchanged and show under No group; the page asks a second time before it acts.',
+  pauseOperation: 'Pauses an in-flight transfer at a safe point. Finished files stay and the rest can be resumed.',
   cancelDownload: 'Cancels a queued download. Nothing stored is removed.',
   cancelBrowserProposal: 'Dismisses an unaccepted proposal. Nothing stored is removed.',
   cancelPublication: 'Cancels an unfinished publication review. Nothing is published or removed.',

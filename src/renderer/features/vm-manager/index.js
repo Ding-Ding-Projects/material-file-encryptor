@@ -1,5 +1,6 @@
 import {createKit, errorText} from '../studio-kit.js';
 import {createScopedSearch} from '../../scoped-search.js';
+import {ORGANIZER_COLORS, arrangeGuests, emptyOrganizer} from '../../../features/vm-manager/organizer.js';
 
 const STATE_TEXT = {
   running: ['Running', '運行中'], stopped: ['Stopped', '已停止'], poweroff: ['Stopped', '已停止'], stopping: ['Stopping', '停止中'],
@@ -16,7 +17,8 @@ export function mountVmManager(root, {request, subscribe, confirmDestructive, ge
   const kit = createKit(root, {getLanguage, subscribeLanguage});
   const {tr, plain} = kit;
   const state = {caps: null, catalog: null, guests: [], jobs: [], selected: null, detail: null, provider: 'all', message: '', tone: '', busy: false,
-    wizard: null, reveal: null, removeName: ''};
+    wizard: null, reveal: null, removeName: '',
+    organizer: emptyOrganizer(), groupFilter: 'all', collapsed: [], managing: false, newGroup: {name: '', color: 'blue'}};
   let alive = true, search = null, timer = null, stopEvents = null;
   const section = plain('section', 'studio-suite vm-manager');
   root.append(section);
@@ -33,6 +35,54 @@ export function mountVmManager(root, {request, subscribe, confirmDestructive, ge
     finally { state.busy = false; await refresh(); }
   }
 
+  const colorName = id => { const found = ORGANIZER_COLORS.find(item => item.id === id); return found ? tr(found.en, found.yue) : ''; };
+  const colorHex = id => ORGANIZER_COLORS.find(item => item.id === id)?.hex ?? 'transparent';
+  const colorOptions = (none) => [...(none ? [['', tr(none[0], none[1])]] : []), ...ORGANIZER_COLORS.map(item => [item.id, tr(item.en, item.yue)])];
+  // Groups, pins and colour codes only change how the list is shown; no machine is touched.
+  async function organize(change, done) {
+    try {
+      const outcome = await request('organize', change);
+      state.organizer = outcome.organizer;
+      done?.(outcome);
+      say('');
+    } catch (error) { say(errorText(error), 'error'); }
+    render();
+  }
+  function swatch(id) {
+    const dot = plain('span', 'vm-swatch'); dot.style.setProperty('--vm-swatch', colorHex(id)); dot.setAttribute('aria-hidden', 'true');
+    return dot;
+  }
+
+  function renderGroupManager(parent) {
+    const box = plain('div', 'vm-groups studio-fieldset'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', tr('Groups', '群組'));
+    box.append(plain('h3', '', tr('Groups', '群組')), plain('p', 'studio-lede', tr('Groups, pins and colours only organise this list. Machines are never changed or moved.', '群組、釘選同顏色只係整理呢個清單，唔會改動或者搬動任何機器。')));
+    const list = plain('ul', 'vm-group-list');
+    state.organizer.groups.forEach((group, position) => {
+      const item = plain('li', 'vm-group-row'); item.dataset.color = group.color;
+      let name = group.name;
+      const nameField = kit.textField('Group name', '群組名稱', name, value => { name = value; });
+      nameField.addEventListener('change', () => { if (name.trim() && name !== group.name) void organize({op: 'renameGroup', groupId: group.id, name}); });
+      const members = Object.values(state.organizer.assignments).filter(value => value === group.id).length;
+      item.append(swatch(group.color), nameField,
+        kit.select('Colour', '顏色', colorOptions(), group.color, value => organize({op: 'recolorGroup', groupId: group.id, color: value})),
+        plain('span', 'vm-group-count', tr(members === 1 ? '1 machine' : members + ' machines', members + ' 部機器')),
+        kit.button('Move up', '上移', () => organize({op: 'moveGroup', groupId: group.id, direction: 'up'}), {variant: 'text', icon: 'arrow_upward', disabled: position === 0}),
+        kit.button('Move down', '下移', () => organize({op: 'moveGroup', groupId: group.id, direction: 'down'}), {variant: 'text', icon: 'arrow_downward', disabled: position === state.organizer.groups.length - 1}),
+        state.deleting === group.id
+          ? kit.button('Delete “' + group.name + '”? Its machines stay', '刪除「' + group.name + '」？機器會保留', () => { state.deleting = null; void organize({op: 'deleteGroup', groupId: group.id}); }, {icon: 'delete'})
+          : kit.button('Delete group', '刪除群組', () => { state.deleting = group.id; render(); }, {variant: 'text', icon: 'delete'}));
+      list.append(item);
+    });
+    if (!state.organizer.groups.length) list.append(plain('li', 'studio-lede', tr('No groups yet. Add one below, for example “Domain lab” or “Linux servers”.', '未有群組。喺下面加一個，例如「網域實驗室」或者「Linux 伺服器」。')));
+    const create = row(); create.classList.add('vm-group-create');
+    const field = kit.textField('New group name', '新群組名稱', state.newGroup.name, value => { state.newGroup.name = value; });
+    const add = () => organize({op: 'createGroup', name: state.newGroup.name, color: state.newGroup.color}, () => { state.newGroup = {name: '', color: state.newGroup.color}; });
+    field.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); void add(); } });
+    create.append(field, kit.select('Colour', '顏色', colorOptions(), state.newGroup.color, value => { state.newGroup.color = value; }), kit.button('Add group', '加群組', add, {icon: 'add', disabled: !state.organizer || state.organizer.groups.length >= 64}));
+    box.append(list, create);
+    parent.append(box);
+  }
+
   async function load() {
     try { state.caps = await request('capabilities', {}); } catch (error) { state.caps = {supported: false, reason: errorText(error)}; }
     try { state.catalog = await request('catalog', {}); } catch { state.catalog = null; }
@@ -42,6 +92,8 @@ export function mountVmManager(root, {request, subscribe, confirmDestructive, ge
   async function refresh() {
     try { state.guests = (await request('guests', {})).guests ?? []; } catch (error) { say(errorText(error), 'error'); }
     try { state.jobs = (await request('jobs', {})).jobs ?? []; } catch { state.jobs = []; }
+    try { state.organizer = (await request('organizer', {})).organizer ?? emptyOrganizer(); } catch { /* the list still works ungrouped */ }
+    if (state.groupFilter !== 'all' && !['pinned', 'ungrouped'].includes(state.groupFilter) && !state.organizer.groups.some(group => group.id === state.groupFilter)) state.groupFilter = 'all';
     if (state.selected && !state.guests.some(guest => guest.id === state.selected)) { state.selected = null; state.detail = null; }
     if (!state.selected && state.guests[0]) state.selected = state.guests[0].id;
     const running = state.jobs.some(job => job.status === 'running');
@@ -157,29 +209,58 @@ export function mountVmManager(root, {request, subscribe, confirmDestructive, ge
     const head = row();
     const searchHost = plain('div'); head.append(searchHost);
     head.append(kit.select('Provider', '提供者', [['all', tr('All providers', '所有提供者')], ...(state.catalog?.providers ?? []).map(item => [item.id, item.name])], state.provider, value => { state.provider = value; render(); }));
+    head.append(kit.select('Show', '顯示', [['all', tr('All groups', '所有群組')], ['pinned', tr('Pinned', '已釘選')], ...state.organizer.groups.map(group => [group.id, group.name + ' · ' + colorName(group.color)]), ['ungrouped', tr('No group', '冇群組')]], state.groupFilter, value => { state.groupFilter = value; render(); }));
+    const manage = kit.button(state.managing ? 'Done' : 'Groups…', state.managing ? '完成' : '群組…', () => { state.managing = !state.managing; render(); }, {variant: 'text', icon: 'workspaces'});
+    manage.setAttribute('aria-expanded', String(state.managing));
+    head.append(manage);
     parent.append(head);
-    const list = plain('ul', 'vm-guests'); list.setAttribute('aria-label', tr('Recorded machines', '已記錄機器'));
+    if (state.managing) renderGroupManager(parent);
+    const list = plain('div', 'vm-guests'); list.setAttribute('aria-label', tr('Recorded machines', '已記錄機器'));
     parent.append(list);
-    const paint = guests => {
-      list.replaceChildren();
-      for (const guest of guests) {
+    const guestRow = guest => {
         const item = plain('li', 'vm-guest'); item.dataset.selected = String(guest.id === state.selected); item.dataset.state = guest.state;
+        if (guest.color) { item.dataset.color = guest.color; item.style.setProperty('--vm-code', colorHex(guest.color)); }
         const pick = kit.button(guest.name, guest.name, () => inspect(guest.id), {variant: 'text', icon: 'computer'});
         pick.setAttribute('aria-current', String(guest.id === state.selected));
-        const copy = plain('span', 'vd-path', (guest.guestName ?? guest.guest) + ' · ' + (state.catalog?.providers?.find(p => p.id === guest.provider)?.name ?? guest.provider) + (guest.domain ? ' · ' + guest.domain.name : ''));
+        const copy = plain('span', 'vd-path', (guest.guestName ?? guest.guest) + ' · ' + (state.catalog?.providers?.find(p => p.id === guest.provider)?.name ?? guest.provider) + (guest.domain ? ' · ' + guest.domain.name : '') + (guest.color ? ' · ' + colorName(guest.color) : ''));
         const chip = plain('span', 'vm-state', words(STATE_TEXT[guest.state]));
         const running = guest.state === 'running';
         const power = kit.button(running ? 'Stop' : 'Start', running ? '停止' : '啟動', () => act(running ? tr('stopping', '停止中') : tr('starting', '啟動中'), () => request(running ? 'stop' : 'start', {id: guest.id})), {icon: running ? 'stop' : 'play', disabled: state.busy || guest.state === 'creating'});
         power.setAttribute('aria-label', tr(running ? 'Stop ' : 'Start ', running ? '停止 ' : '啟動 ') + guest.name);
-        item.append(pick, copy, chip, power);
+        const pin = kit.button(guest.pinned ? 'Unpin' : 'Pin', guest.pinned ? '取消釘選' : '釘選', () => organize({op: 'pin', guestId: guest.id, pinned: !guest.pinned}), {variant: 'text', icon: 'keep'});
+        pin.setAttribute('aria-pressed', String(guest.pinned)); pin.setAttribute('aria-label', tr(guest.pinned ? 'Unpin ' : 'Pin ', guest.pinned ? '取消釘選 ' : '釘選 ') + guest.name); pin.classList.add('vm-pin');
+        const tools = plain('span', 'vm-guest-tools');
+        tools.append(pin,
+          kit.select('Group for ' + guest.name, guest.name + ' 嘅群組', [['', tr('No group', '冇群組')], ...state.organizer.groups.map(group => [group.id, group.name])], guest.groupId ?? '', value => organize({op: 'assign', guestId: guest.id, groupId: value || null})),
+          kit.select('Colour code for ' + guest.name, guest.name + ' 嘅顏色標記', colorOptions(['No colour', '冇顏色']), guest.color ?? '', value => organize({op: 'color', guestId: guest.id, color: value || null})));
+        item.append(guest.color ? swatch(guest.color) : plain('span', 'vm-swatch vm-swatch-empty'), pick, copy, chip, power, tools);
         const job = state.jobs.find(entry => entry.recordId === guest.id && entry.status === 'running');
         if (job) {
           const steps = plain('ol', 'vm-job'); steps.setAttribute('aria-label', tr('Creation progress', '建立進度'));
           job.steps.forEach((step, position) => { const entry = plain('li', '', step.text); if (position === job.steps.length - 1) entry.setAttribute('aria-current', 'step'); steps.append(entry); });
           item.append(steps, kit.button('Cancel and keep it for recovery', '取消並保留以便修復', () => act(tr('cancelling', '取消中'), () => request('cancel', {jobId: job.id})), {variant: 'text', icon: 'cancel'}));
         }
-        list.append(item);
+        return item;
+    };
+    const paint = guests => {
+      list.replaceChildren();
+      const sections = arrangeGuests(guests, state.organizer, {filter: state.groupFilter, collapsed: state.collapsed});
+      for (const section of sections) {
+        const block = plain('section', 'vm-section'); block.dataset.kind = section.kind;
+        if (section.color) block.style.setProperty('--vm-group', colorHex(section.color));
+        const title = section.kind === 'pinned' ? tr('Pinned', '已釘選') : section.kind === 'ungrouped' ? tr('No group', '冇群組') : section.name;
+        const toggle = plain('button', 'vm-section-head'); toggle.type = 'button';
+        toggle.setAttribute('aria-expanded', String(!section.collapsed));
+        const bodyId = 'vm-section-' + section.id; toggle.setAttribute('aria-controls', bodyId);
+        toggle.append(section.color ? swatch(section.color) : plain('span', 'vm-swatch vm-swatch-empty'), plain('span', 'vm-section-title', title),
+          plain('span', 'vm-section-meta', (section.color ? colorName(section.color) + ' · ' : '') + tr(section.guests.length === 1 ? '1 machine' : section.guests.length + ' machines', section.guests.length + ' 部機器')));
+        toggle.addEventListener('click', () => { state.collapsed = section.collapsed ? state.collapsed.filter(id => id !== section.id) : [...state.collapsed, section.id]; render(); });
+        const body = plain('ul', 'vm-section-body'); body.id = bodyId; body.hidden = section.collapsed;
+        if (!section.guests.length) body.append(plain('li', 'studio-lede', tr('No machines in this group. Choose this group from a machine’s Group menu.', '呢個群組未有機器。喺機器嘅群組選單揀呢個群組。')));
+        for (const guest of section.guests) body.append(guestRow(guest));
+        block.append(toggle, body); list.append(block);
       }
+      if (!sections.length) list.append(plain('p', 'studio-lede', tr('No machines match.', '冇機器符合。')));
     };
     const visible = () => state.guests.filter(guest => state.provider === 'all' || guest.provider === state.provider);
     search?.destroy();

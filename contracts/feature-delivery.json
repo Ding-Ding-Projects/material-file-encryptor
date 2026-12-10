@@ -19699,6 +19699,53 @@
         "visual": "unverified",
         "reason": "No real local publication receipt yet."
       }
+    },
+    {
+      "id": "deen-chee-chae-manager",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/features/vm-manager/service.js",
+        "src/features/vm-manager/organizer.js",
+        "src/main/vm-manager-host.js",
+        "src/renderer/features/vm-manager/index.js"
+      ],
+      "documentation": [
+        "docs/features/batch-j/vm-manager.md"
+      ],
+      "localization": [
+        "docs/features/batch-j/vm-manager.zh-HK.md",
+        "src/renderer/features/vm-manager/index.js"
+      ],
+      "tests": [
+        "test/vm-manager.test.js",
+        "test/vm-manager-organizer.test.js"
+      ],
+      "evidence": [],
+      "reason": "VMware Workstation and VirtualBox guests can be planned, created, started, stopped, snapshotted, restored, reconfigured and removed, with a domain-controller workflow and credential vault; the list has search, named colour groups, pins and colour codes. Automatic download and caching of every guest installation medium, a custom guest account, the Material VirtualBox hand-off and runs on a real Windows host remain unverified or missing.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [
+        "src/features/vm-manager/organizer.js"
+      ],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "deen-chee-chae-manager",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No built-app run with a real hypervisor yet."
+      }
     }
   ],
   "referenceSources": {

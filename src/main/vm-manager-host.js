@@ -64,4 +64,4 @@ export function registerVmManagerFeature({dataDirectory, safeStorage, emit = () 
   return createVmManagerService({platform, dataDirectory, runCli, powershell, vault: createCredentialVault({directory: resultDirectory, safeStorage}), launch, emit: data => emit('vm-manager', data)});
 }
 
-export const VM_MANAGER_FEATURE = Object.freeze({feature: 'vm-manager', actions: VM_ACTIONS, passiveReads: ['vm-manager:catalog', 'vm-manager:guests', 'vm-manager:jobs', 'vm-manager:capabilities']});
+export const VM_MANAGER_FEATURE = Object.freeze({feature: 'vm-manager', actions: VM_ACTIONS, passiveReads: ['vm-manager:catalog', 'vm-manager:guests', 'vm-manager:jobs', 'vm-manager:capabilities', 'vm-manager:organizer']});

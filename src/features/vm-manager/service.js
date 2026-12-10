@@ -7,12 +7,14 @@ import {NETWORKS, buildPlan} from './plan.js';
 import {FUNCTIONAL_LEVELS, parseHealth, recoverySteps} from './domain-controller.js';
 import {assertNoSecrets, linuxSetupFiles, windowsSetupFiles} from './answer-files.js';
 import {buildFatImage, readFatImage} from './fat-image.js';
+import {ORGANIZER_COLORS, applyOrganize, normalizeOrganizer} from './organizer.js';
 import {PROBE_SCRIPT, INSTALL_CHOCOLATEY_SCRIPT, WINDOWS_IMAGE_NAMES_SCRIPT, digestFor, evaluateHost, installProviderScript} from './prerequisites.js';
 import {OWNER_KEY, flatVmdkDescriptor, parseExtraData, parseGuestProperty, parseMachineReadable, parseVirtualBoxSnapshots, parseVmwareSnapshots, reconfigureVmx, validSnapshotName, vdiskmanager, virtualbox, virtualboxCreateSteps, vmware, vmwareRunning, vmwareVmx} from './providers.js';
 
-export const VM_ACTIONS = Object.freeze(['capabilities', 'catalog', 'probe', 'plan', 'create', 'cancel', 'jobs', 'guests', 'inspect', 'start', 'stop', 'reset', 'snapshot', 'snapshots', 'restore', 'reconfigure', 'remove', 'acquire', 'openInManager', 'revealCredential', 'forgetCredential']);
+export const VM_ACTIONS = Object.freeze(['capabilities', 'catalog', 'probe', 'plan', 'create', 'cancel', 'jobs', 'guests', 'inspect', 'start', 'stop', 'reset', 'snapshot', 'snapshots', 'restore', 'reconfigure', 'remove', 'acquire', 'openInManager', 'revealCredential', 'forgetCredential', 'organizer', 'organize']);
 const KEYS = {
-  capabilities: [], catalog: [], probe: [], jobs: [], guests: [],
+  capabilities: [], catalog: [], probe: [], jobs: [], guests: [], organizer: [],
+  organize: ['op', 'groupId', 'guestId', 'name', 'color', 'pinned', 'direction'],
   plan: ['provider', 'guest', 'name', 'cpus', 'memoryMb', 'diskGb', 'network', 'domainController', 'domain'],
   create: ['provider', 'guest', 'name', 'cpus', 'memoryMb', 'diskGb', 'network', 'domainController', 'domain', 'acquireMissing', 'saveCredential'],
   cancel: ['jobId'], inspect: ['id'], start: ['id'], stop: ['id', 'hard'], reset: ['id'], snapshot: ['id', 'name'], snapshots: ['id'], restore: ['id', 'name'],
@@ -84,6 +86,14 @@ export function createVmManagerService({
       await fs.rename(temporary, recordsFile);
     });
     return writeTail;
+  }
+  // Groups, pins and colour codes for the list. Kept in its own file so a damaged organizer never touches the records.
+  const organizerFile = path.join(root, 'organizer.json');
+  let organizerTail = Promise.resolve();
+  async function readOrganizer() {
+    await load();
+    try { return normalizeOrganizer(JSON.parse(await fs.readFile(organizerFile, 'utf8')), records.map(item => item.id)); }
+    catch (error) { if (error.code === 'ENOENT' || error instanceof SyntaxError) return normalizeOrganizer({}, []); throw error; }
   }
   const owned = id => { const rec = records.find(item => item.id === idOf(id)); if (!rec) throw new Error('This guest is not recorded by this app, so it is left untouched.'); return rec; };
 
@@ -515,6 +525,23 @@ export function createVmManagerService({
       if (!value) throw new Error('No saved credential exists for this guest.');
       if (rec.forgetAfterReveal) { await vault.remove(rec.id); rec.credentialSaved = false; rec.forgetAfterReveal = false; await persist(); }
       return rec.family === 'windows' ? {kind: 'password', user: rec.domain ? `${rec.domain.netbios}\\Administrator` : 'Administrator', value} : {kind: 'ssh-key', user: 'mfe', value, port: rec.sshPort};
+    },
+    async organizer(payload) { exact(payload, KEYS.organizer); return {organizer: await readOrganizer(), colors: ORGANIZER_COLORS}; },
+    async organize(payload) {
+      exact(payload, KEYS.organize);
+      // Serialised with the write queue so two quick changes never lose one another.
+      const run = organizerTail.catch(() => {}).then(async () => {
+        const current = await readOrganizer();
+        const {organizer, groupId} = applyOrganize(current, payload, {knownGuestIds: records.map(item => item.id), newId: () => 'group-' + randomBytes(8).toString('hex')});
+        const temporary = organizerFile + '.' + randomUUID() + '.tmp';
+        await fs.writeFile(temporary, JSON.stringify(organizer, null, 1));
+        await fs.rename(temporary, organizerFile);
+        return {organizer, groupId: groupId ?? null};
+      });
+      organizerTail = run.then(() => {}, () => {});
+      const result = await run;
+      changed({organizer: true});
+      return {...result, colors: ORGANIZER_COLORS};
     },
     async forgetCredential(payload) { exact(payload, KEYS.forgetCredential); await load(); const rec = owned(payload.id); await vault.remove(rec.id); rec.credentialSaved = false; await persist(); changed({id: rec.id}); return {forgotten: true}; }
   };

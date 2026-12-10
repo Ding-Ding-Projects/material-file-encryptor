@@ -5,6 +5,7 @@ Checked-in copy of the design canvas for features added from the shared feature 
 | Page | Board | Feature | Motion |
 | --- | --- | --- | --- |
 | Path boxes | `PathDrop.dc.html` | Drop helper beside path boxes | Drop target scales while dragging over, shakes on refusal |
+| Virtual machines | `VmGroups.dc.html` | Groups, pins and colour codes for the machine list | Sections rise in, fold chevron turns |
 
 Tweaks on every board: accent, motion and dark (same names and defaults as earlier canvases), plus stage.
 

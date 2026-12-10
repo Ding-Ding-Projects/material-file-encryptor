@@ -11,6 +11,18 @@ A guided creator and manager for virtual machines on Windows, so a person can cr
 - **Domain controller.** One guided workflow that provisions a Windows Server domain controller and checks that it is healthy.
 - **Prerequisites.** Missing tools and installation media are found, downloaded from their official sources and verified before use, while respecting existing licences, consent and data.
 
+## Keeping a long list manageable
+
+This part is available in the current source.
+
+- **Search** filters the list by machine name, guest, provider or domain.
+- **Groups** have a name and a label colour. Create, rename, recolour, reorder and delete them from **Groups…** above the list. Deleting a group never touches its machines; they show under **No group**. Each machine has a **Group** menu to move it.
+- **Pins** keep a machine at the top of the list under **Pinned**, newest pin first.
+- **Colour codes** mark single machines with one of nine named colours. The colour's name is always written next to it.
+- **Show** limits the list to one group, the pinned machines or the machines in no group. Each section folds open and closed.
+
+Groups, pins and colours only change how this list looks. They are kept in `virtual-machines/organizer.json` in the app's data folder, separate from the machine records, and an entry for a removed machine is dropped automatically.
+
 ## Safety boundaries
 
 - Existing virtual machines, snapshots and settings are never replaced without a confirmation.
