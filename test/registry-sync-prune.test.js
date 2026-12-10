@@ -20,6 +20,14 @@ async function fixture(t, registry, extra = {}) {
     nativeRequest: async method => method === 'beginSnapshot' ? { leaseId: 'lease', storageDir: source } : method === 'releaseSnapshot' ? { released: true } : {},
     chooseRestore: async () => root, testDestination: registry.destination, now: () => clock,
     storageFactory: value => createRegistryStorage({ ...value, fetcher: registry.fetcher }), ...extra };
+  // These tests exercise retention, not packing; model a completed native pack before the snapshot.
+  const inner = options.nativeRequest;
+  options.nativeRequest = async (method, params, id) => {
+    const value = await inner(method, params, id);
+    if (method === 'startPacking' && !value?.operationId) return { operationId: 'pack-fixture' };
+    if (method === 'operations' && !Array.isArray(value)) return [];
+    return value;
+  };
   const service = createRegistrySyncService(options);
   await service.configure('main', { repository: registry.destination.repository, visibility: 'public', schedule: DEFAULT_REGISTRY_SCHEDULE });
   return { source, service, advance: ms => { clock += ms; }, options };

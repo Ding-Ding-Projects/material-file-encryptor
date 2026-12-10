@@ -1,6 +1,6 @@
 ## Home drive removal, 2026-12-09
 
-- [ ] Implement a dedicated isolated drive-catalog transport for verification profiles; real-provider account and catalog actions are blocked there until it exists.
+- [ ] Implement dedicated isolated account, drive-catalog, automatic-backup, sharing and file-hosting transports for verification profiles; their real-provider actions are blocked there until safe fixtures exist.
 
 - [x] Verify the actual title-bar close control while idle and during a task-owned native mount. The idle window hid; the busy mount showed the keep-open prompt and completed, and the fixture was locked afterward.
 

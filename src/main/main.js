@@ -29,7 +29,7 @@ import { finishBackupBeforeQuit } from './auto-backup/quit-flush.js';
 import { AUTO_BACKUP_METHODS, dispatchAutoBackup } from './auto-backup/ipc.js';
 import { createRegistryBackground } from './registry-background.js';
 import { createDockerImageTransport } from './vault-image-docker.js';
-import { registryVerificationDestination } from './registry-verification.js';
+import { guardLiveRegistryProvider, registryVerificationDestination } from './registry-verification.js';
 import { createRegistryConflictRequests, REGISTRY_CONFLICT_METHODS } from './registry-conflict-requests.js';
 import { createVaultImageRequests, VAULT_IMAGE_METHODS } from './vault-image-requests.js';
 import { createDriveLocations } from './drive-locations.js';
@@ -190,7 +190,7 @@ let sessionSettingsError = null;
 const vaultImages = createVaultImageService({ workRoot: path.join(app.getPath('userData'), 'VaultImages'), nativeRequest: (method, params, sessionId) => vaultSessions.request(method, params, sessionId) });
 const imageRequest = createVaultImageRequests({ service: vaultImages, confirm: options => uiDialog.showMessageBox(window, options), available: () => Boolean(helper) && !verificationMode && !testMode, exiting: () => quitPending || shuttingDown || updateInstallLease });
 const registryRoot = path.join(app.getPath('userData'), 'RegistrySync');
-const registryDocker = createDockerImageTransport();
+const registryDocker = guardLiveRegistryProvider(createDockerImageTransport(), verificationMode || testMode);
 const registryLogin = createRegistryLogin({ transport: registryDocker, openPage: url => shell.openExternal(url), packaged: app.isPackaged, resourcesPath: process.resourcesPath });
 const autoBackupSettings = createAutoBackupSettings({ file: path.join(registryRoot, 'auto-backup.json') });
 // A drive's icon and banner: local copies here, published unencrypted beside its backups (the person confirms that).
@@ -200,11 +200,11 @@ const registrySync = createRegistrySyncService({ root: registryRoot, onChanged: 
   testDestination: registryTestDestination,
   contexts: id => id === undefined ? [...vaultSessions.rows] : (() => { const row = vaultSessions.rows.get(id); return row && { storageDir: row.state.storageDir || row.preferences.storageDir, transport: row.preferences.transport || 'folder', driveName: row.state.driveName || row.preferences.driveName }; })(),
   nativeRequest: (method, params, id) => vaultSessions.request(method, params, id),
-  authorize: (repository, signal, visibility) => registryDocker.registryAuthorization(repository, signal, visibility),
+  authorize: registryTestDestination ? null : (repository, signal, visibility) => registryDocker.registryAuthorization(repository, signal, visibility),
   // Old snapshots of a drive are removed after each verified backup, by digest, with a delete-scoped token.
-  authorizeDelete: (repository, signal, visibility) => registryDocker.registryBackupDeleteAuthorization(repository, signal, visibility),
-  deleteTag: (repository, tag, signal) => registryDocker.deleteSnapshotTag(repository, tag, signal),
-  tagDates: createTagDates((pathname, signal) => registryDocker.hubGet(pathname, signal)),
+  authorizeDelete: registryTestDestination ? null : (repository, signal, visibility) => registryDocker.registryBackupDeleteAuthorization(repository, signal, visibility),
+  deleteTag: registryTestDestination ? null : (repository, tag, signal) => registryDocker.deleteSnapshotTag(repository, tag, signal),
+  tagDates: registryTestDestination ? null : createTagDates((pathname, signal) => registryDocker.hubGet(pathname, signal)),
   chooseRestore: () => chooseRestoreParent(),
   backgroundRegistration: createRegistryBackground({ root: registryRoot, executable: process.execPath, packaged: app.isPackaged && !verificationMode && Boolean(fixedManifestDirectory(process.execPath)) }) });
 async function chooseRestoreParent() { const result = await uiDialog.showOpenDialog(window, { title: 'Choose a parent folder for a new restored vault · 選擇還原磁碟嘅上層資料夾', properties: ['openDirectory', 'createDirectory'] }); if (result.canceled) return null; return safeDestination(result.filePaths[0], [...vaultSessions.rows.values()].flatMap(row => [row.state.storageDir, row.preferences.storageDir, row.state.cacheDir, row.preferences.cacheDir])); }
@@ -354,7 +354,7 @@ const conflictRequest = createRegistryConflictRequests({
 let registryTimer;
 async function runRegistryDue() { if (helper && (!verificationMode || registryTestDestination) && !testMode && !shuttingDown && !quitPending && !updateInstallLease) await registrySync.tick(); }
 async function runAutoBackupDue() {
-  if (!helper || verificationMode && !registryTestDestination || testMode || shuttingDown || quitPending || updateInstallLease) return;
+  if (!helper || verificationMode || testMode || shuttingDown || quitPending || updateInstallLease) return;
   // Status events are not pushed for every write, so each open drive's cached summary is read here. It is skipped
   // while a backup runs, because any native request briefly delays the backup's snapshot lease.
   if (!registrySync.pending) for (const [sessionId, row] of vaultSessions.rows) {
@@ -544,7 +544,8 @@ async function dispatchRequest(method, params, context) {
     });
   }
   if (['backupAllPlan', 'backupAllStart', 'backupAllStatus', 'backupAllCancel'].includes(method)) {
-    if (!helper || (verificationMode || testMode) && !registryTestDestination) throw Error('Registry synchronization requires the native vault helper.');
+    if (verificationMode || testMode) throw Error('Automatic backup is not available in verification runs.');
+    if (!helper) throw Error('Registry synchronization requires the native vault helper.');
     if (method === 'backupAllStatus') return registryBackupAll.status();
     if (method === 'backupAllCancel') return registryBackupAll.cancel();
     if (quitPending || shuttingDown || updateInstallLease) throw Error('The application is preparing to close.');
@@ -563,10 +564,12 @@ async function dispatchRequest(method, params, context) {
   }
   if (APPEARANCE_METHODS.has(method)) return driveAppearanceRequest(method, params);
   if (HOSTING_METHODS.has(method)) {
+    if (verificationMode || testMode) throw Error('File hosting is not available in verification runs.');
     if (!['hostingStatus', 'hostingCancel', 'hostingInstances', 'hostingLinkUrl'].includes(method) && (quitPending || shuttingDown || updateInstallLease)) throw Error('The application is preparing to close.');
     return dispatchHosting(hostingService, method, params);
   }
   if (SHARE_METHODS.has(method)) {
+    if (verificationMode || testMode) throw Error('Sharing is not available in verification runs.');
     if (!['shareStatus', 'shareCancel', 'shareList', 'shareReceiveDiscard'].includes(method) && (quitPending || shuttingDown || updateInstallLease)) throw Error('The application is preparing to close.');
     return dispatchShare(shareService, method, params);
   }
@@ -589,7 +592,8 @@ async function dispatchRequest(method, params, context) {
     if (method === 'restoreRegistrySnapshot') return registrySync.restore(id, params.digest);
   }
   if (AUTO_BACKUP_METHODS.has(method)) {
-    if (!helper || (verificationMode || testMode) && !registryTestDestination) throw Error('Automatic backup requires the native vault helper.');
+    if (verificationMode || testMode) throw Error('Automatic backup is not available in verification runs.');
+    if (!helper) throw Error('Automatic backup requires the native vault helper.');
     if (method !== 'autoBackupStatus' && (quitPending || shuttingDown || updateInstallLease)) throw Error('The application is preparing to close.');
     return dispatchAutoBackup({ auto: autoBackup, sync: registrySync }, method, params);
   }

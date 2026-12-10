@@ -58,7 +58,7 @@ The local encrypted copy sits in a per-drive folder below the application data a
 
 ## Verification
 
-Isolated verification profiles cannot use the real Docker Hub sign-in or drive catalog, even when a loopback registry is configured for other storage tests. Those account and drive workflows are unavailable in verification until a dedicated isolated transport is provided.
+Isolated verification profiles cannot use the real Docker Hub sign-in or drive catalog, even when a loopback registry is configured for other storage tests. Those account and drive workflows are unavailable in verification until a dedicated isolated transport is provided. Automatic backup, sharing and file hosting are also unavailable there. Loopback synchronization does not use live-provider authorization or retention callbacks, and the verification profile blocks live-provider methods even through indirect services.
 
 
 The host side, the picker and both flows have source tests with a fake registry. Real Docker Hub listing, upload and restore are not covered by source tests and remain unverified until run against a real account.
