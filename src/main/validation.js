@@ -151,7 +151,7 @@ export function validateRequest(method, value = {}) {
   }
   const schemas = {
     githubSignInStatus: {}, githubSignInStart: {}, githubSignInCancel: {}, githubSignInOpen: {},
-    githubRepositoryPersonal: {}, githubRepositoryOrganizations: {}, githubRepositoryOwner: { owner: 'githublogin' },
+    githubRepositoryPersonal: { page: 'page?' }, githubRepositoryOrganizations: { page: 'page?' }, githubRepositoryOwner: { owner: 'githublogin', page: 'page?' },
     githubRepositoryCreate: { owner: 'githublogin', name: 'githubreponame', visibility: 'visibility' },
     registryLoginStatus: {}, recheckRegistryLogin: {}, startRegistryLogin: {}, cancelRegistryLogin: {}, openRegistryLoginPage: {}, backupAllPlan: {}, backupAllStatus: {}, backupAllCancel: {},
     hubDriveFolders: {}, hubDriveFoldersDiscard: { driveId: 'driveid' }, hubCatalogStart: { force: 'boolean?' }, hubCatalogStatus: {}, hubCatalogCancel: {},

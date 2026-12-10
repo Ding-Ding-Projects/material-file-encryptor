@@ -48,6 +48,10 @@ export class GithubRepositoryBrowser extends SurfaceElement {
     this.repositoryList = element('ul', { class: 'list', 'aria-label': this.t('githubRepositories') });
     this.ownerStatus = element('p', { class: 'status', role: 'status', 'aria-live': 'polite' });
     this.repositoryStatus = element('p', { class: 'status', role: 'status', 'aria-live': 'polite' });
+    this.moreOwners = element('md-outlined-button', { type: 'button', text: this.t('githubMoreOrganizations'), hidden: true });
+    this.moreOwners.addEventListener('click', () => void this.loadMoreOwners());
+    this.moreRepositories = element('md-outlined-button', { type: 'button', text: this.t('githubMoreRepositories'), hidden: true });
+    this.moreRepositories.addEventListener('click', () => void this.loadMoreRepositories());
     this.accountLabel = element('p', { class: 'account', role: 'status', 'aria-live': 'polite' });
     this.createName = element('input', { type: 'text', autocomplete: 'off', spellcheck: false, maxLength: 100 });
     this.createVisibility = element('select', {}, [
@@ -74,8 +78,8 @@ export class GithubRepositoryBrowser extends SurfaceElement {
       this.accountLabel,
       element('div', { class: 'toolbar' }, [this.refreshButton]),
       element('div', { class: 'lists' }, [
-        element('section', { class: 'list-pane', 'aria-label': this.t('githubOwners') }, [this.ownerHeading, this.ownerSearch, this.ownerStatus, this.ownerList]),
-        element('section', { class: 'list-pane', 'aria-label': this.t('githubRepositories') }, [this.repositoryHeading, this.repositorySearch, this.repositoryStatus, this.repositoryList]),
+        element('section', { class: 'list-pane', 'aria-label': this.t('githubOwners') }, [this.ownerHeading, this.ownerSearch, this.ownerStatus, this.ownerList, this.moreOwners]),
+        element('section', { class: 'list-pane', 'aria-label': this.t('githubRepositories') }, [this.repositoryHeading, this.repositorySearch, this.repositoryStatus, this.repositoryList, this.moreRepositories]),
       ]),
       element('section', { class: 'list-pane', 'aria-label': this.t('githubCreateRepository') }, [
         this.createHeading, this.createHelp,
@@ -107,7 +111,8 @@ export class GithubRepositoryBrowser extends SurfaceElement {
     else this.accountLabel.textContent = this.t('githubNeedsSignIn');
     this.updateVisibilityNotice();
     if (changedAccount) {
-      this.owners = []; this.repositories = []; this.owner = this.account ?? '';
+      this.accountEpoch = (this.accountEpoch ?? 0) + 1; this.busy = false;
+      this.owners = []; this.repositories = []; this.ownerNextPage = null; this.repositoryNextPage = null; this.owner = this.account ?? '';
       if (this.account) void this.loadOwners();
       else { this.ownerList.replaceChildren(); this.repositoryList.replaceChildren(); this.ownerStatus.textContent = ''; this.repositoryStatus.textContent = ''; }
     }
@@ -119,6 +124,7 @@ export class GithubRepositoryBrowser extends SurfaceElement {
   setLanguage(language) {
     this.language = language; this.ownerSearch.language = language; this.repositorySearch.language = language;
     this.refreshButton.textContent = this.t('githubRefresh'); this.createButton.textContent = this.t('githubCreateRepository');
+    this.moreOwners.textContent = this.t('githubMoreOrganizations'); this.moreRepositories.textContent = this.t('githubMoreRepositories');
     this.ownerSearch.setAttribute('label', this.t('githubOwnerSearch')); this.ownerSearch.setLanguage?.(language);
     this.repositorySearch.setAttribute('label', this.t('githubRepositorySearch')); this.repositorySearch.setLanguage?.(language);
     this.ownerSearch.setAttribute('aria-label', this.t('githubOwnerSearch')); this.repositorySearch.setAttribute('aria-label', this.t('githubRepositorySearch'));
@@ -141,38 +147,43 @@ export class GithubRepositoryBrowser extends SurfaceElement {
 
   async loadOwners() {
     if (!this.account || this.busy || this.disposed) return;
+    const epoch = this.accountEpoch, account = this.account;
     this.busy = true; this.ownerStatus.textContent = this.t('githubLoading'); this.updateButtons();
     try {
       const orgResult = await this.services.githubRepositoryOrganizations?.();
-      if (this.disposed) return;
+      if (this.disposed || this.accountEpoch !== epoch) return;
       this.orgsAvailable = orgResult?.available === true;
       this.orgReason = orgResult?.reason ?? null;
-      this.ownerTruncated = orgResult?.truncated === true;
+      this.ownerNextPage = Number.isInteger(orgResult?.nextPage) ? orgResult.nextPage : null;
+      this.ownerTruncated = this.ownerNextPage !== null;
       const organizations = Array.isArray(orgResult?.organizations) ? orgResult.organizations.map(row => ({ login: row.login, type: 'organization', description: row.description || '' })) : [];
-      this.owners = [{ login: this.account, type: 'user', description: this.t('githubPersonalAccount') }, ...organizations];
-      if (!this.owners.some(row => row.login.toLowerCase() === this.owner.toLowerCase())) this.owner = this.account;
-      await this.loadRepositories(this.owner);
+      this.owners = [{ login: account, type: 'user', description: this.t('githubPersonalAccount') }, ...organizations];
+      if (!this.owners.some(row => row.login.toLowerCase() === this.owner.toLowerCase())) this.owner = account;
+      await this.loadRepositories(this.owner, epoch);
+      if (this.disposed || this.accountEpoch !== epoch) return;
       await this.renderOwners();
     } catch {
-      this.ownerStatus.textContent = this.t('githubLoadFailed');
-    } finally { this.busy = false; this.updateButtons(); await this.renderOwners(); await this.renderRepositories(); }
+      if (this.accountEpoch === epoch) this.ownerStatus.textContent = this.t('githubLoadFailed');
+    } finally { if (this.accountEpoch === epoch) { this.busy = false; this.updateButtons(); await this.renderOwners(); await this.renderRepositories(); } }
   }
 
-  async loadRepositories(owner) {
+  async loadRepositories(owner, epoch = this.accountEpoch) {
     if (!owner || !this.account || this.disposed) return;
+    const account = this.account;
     this.busy = true; this.repositoryStatus.textContent = this.t('githubLoading'); this.updateButtons();
     try {
-      const result = owner.toLowerCase() === this.account.toLowerCase()
+      const result = owner.toLowerCase() === account.toLowerCase()
         ? await this.services.githubRepositoryPersonal?.()
         : await this.services.githubRepositoryOwner?.({ owner });
-      if (this.disposed) return;
+      if (this.disposed || this.accountEpoch !== epoch || this.owner !== owner) return;
       this.repositoriesTruncated = result?.truncated === true;
+      this.repositoryNextPage = Number.isInteger(result?.nextPage) ? result.nextPage : null;
       this.repositories = Array.isArray(result?.items) ? result.items : [];
       this.repositoryStatus.textContent = this.repositoriesTruncated ? this.t('githubRepositoryResultsTruncated', { count: this.repositories.length })
         : this.repositories.length ? this.t('githubRepositoryCount', { count: this.repositories.length }) : this.t('githubNoRepositories');
       await this.renderRepositories();
-    } catch { this.repositories = []; this.repositoryStatus.textContent = this.t('githubLoadFailed'); this.repositoryList.replaceChildren(); }
-    finally { this.busy = false; this.updateButtons(); await this.renderRepositories(); }
+    } catch { if (this.accountEpoch === epoch && this.owner === owner) { this.repositories = []; this.repositoryStatus.textContent = this.t('githubLoadFailed'); this.repositoryList.replaceChildren(); } }
+    finally { if (this.accountEpoch === epoch && this.owner === owner) { this.busy = false; this.updateButtons(); await this.renderRepositories(); } }
   }
 
   async filter(search, items, text) {
@@ -201,7 +212,7 @@ export class GithubRepositoryBrowser extends SurfaceElement {
     this.ownerList.replaceChildren(...controls);
     if (this.orgReason === 'read-org-scope-required') this.ownerStatus.textContent = this.t('githubOrganizationScopeRequired');
     else if (this.orgReason) this.ownerStatus.textContent = this.t('githubOrganizationsUnavailable');
-    else if (this.ownerTruncated) this.ownerStatus.textContent = this.t('githubOwnerResultsTruncated', { count: rows.length });
+    else if (this.ownerTruncated) this.ownerStatus.textContent = this.t('githubOwnerResultsTruncated', { count: this.owners.length - 1 });
     else if (this.owners.length <= 1) this.ownerStatus.textContent = this.t('githubNoOrganizations');
     else if (!rows.length) this.ownerStatus.textContent = this.t('githubNoSearchMatches');
     else this.ownerStatus.textContent = this.t('githubOwnerCount', { count: rows.length });
@@ -209,7 +220,7 @@ export class GithubRepositoryBrowser extends SurfaceElement {
 
   async selectOwner(owner) {
     if (this.busy || typeof owner !== 'string' || !this.owners.some(item => item.login === owner)) return;
-    this.owner = owner; this.repositories = []; this.repositoryList.replaceChildren();
+    this.owner = owner; this.repositories = []; this.repositoryNextPage = null; this.repositoryList.replaceChildren();
     this.ownerStatus.textContent = this.t('githubOwnerSelected', { owner });
     await this.renderOwners(); await this.loadRepositories(owner); this.updateButtons();
   }
@@ -242,18 +253,19 @@ export class GithubRepositoryBrowser extends SurfaceElement {
 
   async createRepository() {
     if (this.busy || !this.account || !this.owner || !this.services.githubRepositoryCreate) return;
-    const name = this.createName.value.trim(), visibility = this.createVisibility.value;
+    const name = this.createName.value.trim(), visibility = this.createVisibility.value, epoch = this.accountEpoch, owner = this.owner;
     this.busy = true; this.createStatus.textContent = this.t('githubCreating'); this.createStatus.removeAttribute('role'); this.updateButtons();
     try {
-      const result = await this.services.githubRepositoryCreate({ owner: this.owner, name, visibility });
+      const result = await this.services.githubRepositoryCreate({ owner, name, visibility });
+      if (this.disposed || this.accountEpoch !== epoch || this.owner !== owner) return;
       const repository = result?.repository;
       if (!repository || repository.writable !== true || repository.visibility !== visibility) throw new Error('unverified');
       this.repositories = [repository, ...this.repositories.filter(item => item.fullName.toLowerCase() !== repository.fullName.toLowerCase())];
       this.createStatus.textContent = this.t(result.created ? 'githubCreated' : 'githubAlreadyExists', { repository: repository.fullName });
       this.createStatus.setAttribute('role', 'status'); this.choose(repository); this.createName.value = '';
     } catch {
-      this.createStatus.textContent = this.t('githubCreateFailed'); this.createStatus.setAttribute('role', 'alert');
-    } finally { this.busy = false; this.updateButtons(); await this.renderRepositories(); await this.renderOwners(); }
+      if (this.accountEpoch === epoch && this.owner === owner) { this.createStatus.textContent = this.t('githubCreateFailed'); this.createStatus.setAttribute('role', 'alert'); }
+    } finally { if (this.accountEpoch === epoch && this.owner === owner) { this.busy = false; this.updateButtons(); await this.renderRepositories(); await this.renderOwners(); } }
   }
 
   updateButtons() {
@@ -261,6 +273,38 @@ export class GithubRepositoryBrowser extends SurfaceElement {
     this.createButton.disabled = this.busy || !this.account || !this.owner || !this.createName.value.trim();
     this.createName.disabled = this.busy || !this.account;
     this.createVisibility.disabled = this.busy || !this.account;
+    this.moreOwners.hidden = this.ownerNextPage === null || this.ownerNextPage === undefined;
+    this.moreOwners.disabled = this.busy || !this.account;
+    this.moreRepositories.hidden = this.repositoryNextPage === null || this.repositoryNextPage === undefined;
+    this.moreRepositories.disabled = this.busy || !this.account;
+  }
+
+  async loadMoreOwners() {
+    if (this.busy || !this.account || !this.ownerNextPage) return;
+    const page = this.ownerNextPage, epoch = this.accountEpoch; this.busy = true; this.updateButtons();
+    try {
+      const result = await this.services.githubRepositoryOrganizations({ page });
+      if (this.disposed || this.accountEpoch !== epoch) return;
+      if (!result?.available) { this.orgReason = result?.reason ?? 'organization-list-failed'; return; }
+      const known = new Set(this.owners.map(item => item.login.toLowerCase()));
+      for (const row of result.organizations ?? []) if (!known.has(row.login.toLowerCase())) { this.owners.push({ login: row.login, type: 'organization', description: row.description || '' }); known.add(row.login.toLowerCase()); }
+      this.ownerNextPage = Number.isInteger(result.nextPage) ? result.nextPage : null; this.ownerTruncated = this.ownerNextPage !== null;
+    } catch { if (this.accountEpoch === epoch) this.orgReason = 'organization-list-failed'; }
+    finally { if (this.accountEpoch === epoch) { this.busy = false; this.updateButtons(); await this.renderOwners(); } }
+  }
+
+  async loadMoreRepositories() {
+    if (this.busy || !this.account || !this.owner || !this.repositoryNextPage) return;
+    const page = this.repositoryNextPage, owner = this.owner, account = this.account, epoch = this.accountEpoch; this.busy = true; this.updateButtons();
+    try {
+      const result = owner.toLowerCase() === account.toLowerCase() ? await this.services.githubRepositoryPersonal({ page }) : await this.services.githubRepositoryOwner({ owner, page });
+      if (this.disposed || this.accountEpoch !== epoch || this.owner !== owner) return;
+      const known = new Set(this.repositories.map(item => item.id));
+      for (const row of result.items ?? []) if (!known.has(row.id)) { this.repositories.push(row); known.add(row.id); }
+      this.repositoryNextPage = Number.isInteger(result.nextPage) ? result.nextPage : null; this.repositoriesTruncated = this.repositoryNextPage !== null;
+      this.repositoryStatus.textContent = this.t('githubRepositoryCount', { count: this.repositories.length });
+    } catch { if (this.accountEpoch === epoch && this.owner === owner) this.repositoryStatus.textContent = this.t('githubLoadFailed'); }
+    finally { if (this.accountEpoch === epoch && this.owner === owner) { this.busy = false; this.updateButtons(); await this.renderRepositories(); } }
   }
 
   updateVisibilityNotice(selectedVisibility = null) {

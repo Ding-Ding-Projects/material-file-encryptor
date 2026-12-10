@@ -11,7 +11,13 @@ Source changes now present on `main` in the primary checkout:
 
 Acceptance is still open. Focused source checks passed: 100 of 101 checks passed with one platform skip, and a later 45-check run covered paging, visibility and restore behavior. The real GitHub CLI returned 31 personal repositories and two organizations through the new read-only service after fixing its incompatible pagination flags. No real repository was created. A complete package build, packaged Windows interaction, restore against a real Docker Hub account, in-app GitHub CLI sign-in, repository creation/readback, current screenshots and design-board review remain pending. The previous package build was stopped after source changes superseded it, and the hosted design tools were unavailable. Existing captures show an earlier application build.
 
-Next: inspect the final source diff, run the permitted syntax and build checks, then attempt the built-app capture route. Record unavailable authentication or desktop proof without marking the related roadmap items complete. Update the GitHub issue and deployment state from their actual readbacks.
+The first release, `v1.1124.1`, was published for `164596d4adf3da62a8912da2cb0a022ecb3e1b52`; the documentation deployment completed and the updated articles returned HTTP 200. A packaged baseline opened on an isolated hidden desktop and its owned processes were closed, but three targeted wizard attempts did not reach the requested controls. The existing installation is running version `1.1003.1`; an applied update has not been verified.
+
+An authorized read-only organization lookup found more than 200 repositories. The follow-up changes add bounded Load more controls to both lists, preserve each search across loaded results, and reject late responses from an earlier signed-in account. A real lookup returned 200 repositories followed by 43 more, without overlapping IDs. Forty focused browser and split-storage checks passed. This follow-up still needs its own package and built-interface verification.
+
+A later isolated hidden-desktop session reached the actual Cheap LFS wizard in the packaged baseline. Its sign-in illustration consumed most of the dialog and pushed controls below the visible area; the session recorded one page error. A source change moves the panel stylesheet into its shadow root, but its cause and the repaired layout still need verification in a newly built package. The earlier capture is not proof of the repair.
+
+Next: inspect the final source diff and publication scan, preserve and push the paging follow-up, then build the resulting candidate and exercise the actual restore and repository-browser controls on an isolated desktop. Record unavailable authentication or desktop proof without marking the related roadmap items complete.
 
 ## Slow unlock on drives with many files, 2026-12-06
 

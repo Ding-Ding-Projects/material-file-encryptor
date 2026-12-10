@@ -34,3 +34,23 @@ test('repository creation verifies requested visibility and write permission', a
   writable = true; isPrivate = true;
   await assert.rejects(browser.createRepository({ owner: 'Alice', name: 'example', visibility: 'public' }), /does not match/);
 });
+
+test('a large organization can load later pages without skipping or duplicating repositories', async () => {
+  const browser = createGithubRepositoryBrowser({ resolveTool: async () => 'gh', execute: async (_tool, args) => {
+    if (args[3] === 'users/Team') return { code: 0, output: JSON.stringify({ login: 'Team', type: 'Organization' }) };
+    const url = new URL('https://example.invalid/' + args[3]);
+    const page = Number(url.searchParams.get('page'));
+    const count = page <= 3 ? 100 : page === 4 ? 3 : 0;
+    const rows = Array.from({ length: count }, (_, index) => {
+      const id = (page - 1) * 100 + index + 1;
+      return { id, full_name: `Team/repo-${id}`, name: `repo-${id}`, owner: 'Team', owner_type: 'Organization', private: true, default_branch: 'main', permissions: { push: true } };
+    });
+    return { code: 0, output: JSON.stringify(rows) };
+  } });
+  const first = await browser.listOwnerRepositories({ owner: 'Team' });
+  assert.equal(first.items.length, 200); assert.equal(first.nextPage, 3);
+  const second = await browser.listOwnerRepositories({ owner: 'Team', page: first.nextPage });
+  assert.equal(second.items.length, 103); assert.equal(second.nextPage, null);
+  assert.equal(new Set([...first.items, ...second.items].map(item => item.id)).size, 303);
+  await assert.rejects(browser.listOwnerRepositories({ owner: 'Team', page: 1001 }), /valid results page/);
+});

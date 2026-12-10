@@ -3,6 +3,7 @@
 - [ ] Keep the restore and unlock dialog visible while either action is running; prevent duplicate unlock requests and check the live mount state before attempting the same mount again. Source changes are present; built-app verification is pending.
 - [ ] Persist the source identity of a completed automatic restore and reuse its local drive folder on a later attempt, while always creating a new destination for an explicitly chosen parent. Source changes are present; restore-after-restart and data-preservation verification are pending.
 - [ ] Add an in-app GitHub account and organization browser for Cheap LFS, with independent repository and owner searches, assisted GitHub CLI sign-in, repository creation and a verified private/public choice. Source changes are present; built-app interaction and actual GitHub readback are pending.
+- [ ] Verify the browser's Load more controls in the built application. Source checks cover later pages and switching accounts while a request is pending; the real read-only GitHub service returned 200 repositories followed by 43 more with no overlap.
 - [ ] Capture the changed restore, unlock, repository-browser and create-repository states from the rebuilt application. The existing README images predate these changes and remain historical evidence only.
 - [ ] Complete the required design-board handoff and inspect the built layout matrix. The configured design tools were unavailable during this task, so this acceptance item remains open.
 

@@ -827,8 +827,10 @@ function updateCheapLfsBrowser(status = cheapLfsSignInPanel?.view) {
 function ensureCheapLfsBrowser() {
  if (cheapLfsSignInPanel) return;
  cheapLfsSignInPanel = new GithubSignInPanel();
- const signInStyle = document.createElement('style'); signInStyle.textContent = GITHUB_SIGN_IN_STYLE;
- $('cheap-lfs-github-signin').replaceChildren(signInStyle, cheapLfsSignInPanel.root);
+ const signInHost = $('cheap-lfs-github-signin'), signInShadow = signInHost.shadowRoot ?? signInHost.attachShadow({mode:'open'});
+ const signInStyle = new CSSStyleSheet();
+ signInStyle.replaceSync(':host{display:block;min-width:0}.actions{display:flex;flex-wrap:wrap;gap:8px}[hidden]{display:none!important}' + GITHUB_SIGN_IN_STYLE);
+ signInShadow.adoptedStyleSheets = [signInStyle]; signInShadow.replaceChildren(cheapLfsSignInPanel.root);
  const browser = $('cheap-lfs-browser');
  browser.addEventListener('github-repository-select', event => {
   const repository = event.detail;
@@ -839,7 +841,7 @@ function ensureCheapLfsBrowser() {
  cheapLfsSignInPanel.onChange = status => updateCheapLfsBrowser(status);
   workspaceDisposers.push(subscribeLanguage(() => {
    cheapLfsSignInPanel?.setLanguage(preferences.language); $('cheap-lfs-browser')?.setLanguage?.(preferences.language); updateCheapLfsBrowser();
-  }), () => { cheapLfsSignInPanel?.destroy(); $('cheap-lfs-github-signin')?.replaceChildren(); cheapLfsSignInPanel = null; });
+  }), () => { cheapLfsSignInPanel?.destroy(); $('cheap-lfs-github-signin')?.shadowRoot?.replaceChildren(); cheapLfsSignInPanel = null; });
  cheapLfsSignInPanel.configure(api, preferences.language);
 }
 /** Shows the in-app GitHub CLI login and repository browser when Cheap LFS is selected. */

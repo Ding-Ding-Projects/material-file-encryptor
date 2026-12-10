@@ -344,3 +344,42 @@ test('split stage cards use reported phases and do not imply success when held o
   assert.deepEqual(done.phaseRows.map(row => row.dataset.state), ['complete', 'complete']);
   assert.ok(done.phaseRows.every(row => !row.textContent.includes('Verifying')));
 });
+
+test('repository browser loads later results and keeps the selected organization', async () => {
+  const Browser = customElements.get('mfe-github-repository-browser');
+  const browser = new Browser();
+  const calls = [];
+  const repo = id => ({ id, fullName: `Team/repo-${id}`, name: `repo-${id}`, owner: 'Team', description: '', visibility: 'private', writable: true });
+  const services = {
+    githubRepositoryOrganizations: async () => ({ available: true, organizations: [{ login: 'Team', description: '' }], nextPage: null }),
+    githubRepositoryPersonal: async () => ({ items: [], nextPage: null }),
+    githubRepositoryOwner: async ({ owner, page }) => { calls.push({ owner, page }); return page ? { items: [repo(201)], nextPage: null } : { items: [repo(1)], nextPage: 3 }; },
+  };
+  browser.configure({ services, account: 'Alice', language: 'en' });
+  await settle(() => !browser.busy && browser.owners.length === 2);
+  await browser.selectOwner('Team');
+  assert.equal(browser.moreRepositories.hidden, false);
+  await browser.loadMoreRepositories();
+  assert.deepEqual(browser.repositories.map(item => item.id), [1, 201]);
+  assert.deepEqual(calls, [{ owner: 'Team', page: undefined }, { owner: 'Team', page: 3 }]);
+  assert.equal(browser.moreRepositories.hidden, true);
+  browser.destroy();
+});
+
+test('a late organization response cannot replace the newly selected account', async () => {
+  const Browser = customElements.get('mfe-github-repository-browser');
+  const browser = new Browser(); let release; let calls = 0;
+  const held = new Promise(resolve => { release = resolve; });
+  const services = {
+    githubRepositoryOrganizations: async () => ++calls === 1 ? held : { available: true, organizations: [{ login: 'NewTeam' }], nextPage: null },
+    githubRepositoryPersonal: async () => ({ items: [], nextPage: null }),
+  };
+  browser.configure({ services, account: 'Alice', language: 'en' });
+  browser.configure({ services, account: 'Bob', language: 'en' });
+  await settle(() => !browser.busy && browser.owners.some(item => item.login === 'NewTeam'));
+  release({ available: true, organizations: [{ login: 'OldTeam' }], nextPage: null });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(browser.account, 'Bob');
+  assert.deepEqual(browser.owners.map(item => item.login), ['Bob', 'NewTeam']);
+  browser.destroy();
+});

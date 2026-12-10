@@ -30,6 +30,10 @@ function requireRepositoryName(value) {
     throw new GithubRepositoryBrowserError('invalid-name', 'Enter a valid repository name.');
   return value;
 }
+function requirePage(value) {
+  if (!Number.isInteger(value) || value < 1 || value > 1000) throw new GithubRepositoryBrowserError('invalid-page', 'Choose a valid results page.');
+  return value;
+}
 const responseStatus = result => Number(/\bHTTP\s+(\d{3})\b/i.exec(String(result?.output ?? ''))?.[1] ?? 0);
 
 function normalizeRepository(row) {
@@ -76,9 +80,10 @@ export function createGithubRepositoryBrowser({ resolveTool, execute = runForgeC
       throw new GithubRepositoryBrowserError('response-too-large', 'GitHub returned more data than this view can safely process.');
     try { return JSON.parse(result.output); } catch { throw new GithubRepositoryBrowserError('invalid-response', 'GitHub returned data that could not be verified.'); }
   }
-  async function listRepositoriesAt(endpoint, cap, signal) {
+  async function listRepositoriesAt(endpoint, cap, signal, startPage = 1) {
+    requirePage(startPage);
     const items = []; let truncated = false;
-    for (let page = 1; page <= Math.ceil((cap + 1) / PAGE_SIZE); page++) {
+    for (let page = startPage; page <= Math.min(1000, startPage + Math.ceil((cap + 1) / PAGE_SIZE) - 1); page++) {
       const separator = endpoint.includes('?') ? '&' : '?';
       const result = await command([`${endpoint}${separator}page=${page}`, '--jq', `map(${REPOSITORY_FIELDS})`], signal);
       if (result.code !== 0) { const status = responseStatus(result); throw new GithubRepositoryBrowserError(status === 404 ? 'not-found' : status === 403 ? 'permission-denied' : 'request-failed', 'GitHub did not return repositories for this owner.'); }
@@ -89,7 +94,7 @@ export function createGithubRepositoryBrowser({ resolveTool, execute = runForgeC
       if (items.length > cap) { truncated = true; break; }
       if (rows.length < PAGE_SIZE) break;
     }
-    return { items: items.slice(0, cap), truncated };
+    return { items: items.slice(0, cap), truncated, nextPage: truncated && startPage + cap / PAGE_SIZE <= 1000 ? startPage + cap / PAGE_SIZE : null };
   }
   async function viewer(signal) {
     const data = await apiJson(['user'], signal);
@@ -106,17 +111,18 @@ export function createGithubRepositoryBrowser({ resolveTool, execute = runForgeC
 
   return {
     /** Lists the signed-in account's personal repositories, with bounded renderer-search fields. */
-    async listPersonalRepositories({ signal } = {}) {
+    async listPersonalRepositories({ signal, page = 1 } = {}) {
       const account = await viewer(signal);
-      const result = await listRepositoriesAt(`user/repos?affiliation=owner&sort=updated&per_page=${PAGE_SIZE}`, MAX_REPOSITORIES, signal);
+      const result = await listRepositoriesAt(`user/repos?affiliation=owner&sort=updated&per_page=${PAGE_SIZE}`, MAX_REPOSITORIES, signal, page);
       return { owner: account, ...result, items: result.items.filter(repository => repository.owner.toLowerCase() === account.toLowerCase()) };
     },
     /** Lists organizations only when the existing CLI credential includes the required read:org scope. */
-    async listOrganizations({ signal } = {}) {
+    async listOrganizations({ signal, page = 1 } = {}) {
+      requirePage(page);
       if (!await authScopes(signal)) return { available: false, reason: 'read-org-scope-required', organizations: [], truncated: false };
       const rows = [];
-      for (let page = 1; page <= 2; page++) {
-        const result = await command([`user/orgs?per_page=${PAGE_SIZE}&page=${page}`, '--jq', 'map({login,avatar_url,description})'], signal);
+      for (let offset = 0; offset < 2 && page + offset <= 1000; offset++) {
+        const result = await command([`user/orgs?per_page=${PAGE_SIZE}&page=${page + offset}`, '--jq', 'map({login,avatar_url,description})'], signal);
         if (result.code !== 0) return { available: false, reason: responseStatus(result) === 403 ? 'organization-access-unavailable' : 'organization-list-failed', organizations: [], truncated: false };
         if (typeof result.output !== 'string' || Buffer.byteLength(result.output, 'utf8') > 65536) return { available: false, reason: 'response-too-large', organizations: [], truncated: false };
         let next; try { next = JSON.parse(result.output); } catch { return { available: false, reason: 'invalid-response', organizations: [], truncated: false }; }
@@ -128,15 +134,16 @@ export function createGithubRepositoryBrowser({ resolveTool, execute = runForgeC
         avatarUrl: typeof row.avatar_url === 'string' && row.avatar_url.startsWith('https://') ? row.avatar_url.slice(0, 300) : null,
         description: typeof row.description === 'string' ? row.description.slice(0, 300) : '',
       }));
-      return { available: true, reason: null, organizations, truncated: rows.length > MAX_ORGANIZATIONS };
+      const truncated = rows.length > MAX_ORGANIZATIONS;
+      return { available: true, reason: null, organizations, truncated, nextPage: truncated && page < 1000 ? page + 1 : null };
     },
     /** Lists repositories for an owner explicitly selected by the caller. */
-    async listOwnerRepositories({ owner, signal } = {}) {
+    async listOwnerRepositories({ owner, signal, page = 1 } = {}) {
       owner = requireLogin(owner, 'owner');
       const profile = await apiJson([`users/${owner}`], signal);
       if (!['User', 'Organization'].includes(profile?.type)) throw new GithubRepositoryBrowserError('unsupported-owner', 'That owner is not a supported GitHub account or organization.');
       const endpoint = profile.type === 'Organization' ? `orgs/${owner}/repos` : `users/${owner}/repos`;
-      const result = await listRepositoriesAt(`${endpoint}?sort=updated&per_page=${PAGE_SIZE}`, MAX_REPOSITORIES, signal);
+      const result = await listRepositoriesAt(`${endpoint}?sort=updated&per_page=${PAGE_SIZE}`, MAX_REPOSITORIES, signal, page);
       return { owner, ownerType: profile.type === 'Organization' ? 'organization' : 'user', ...result };
     },
     /** Creates or verifies a repository. Existing automatic provisioning remains private by default. */
@@ -168,8 +175,8 @@ export function createGithubRepositoryBrowser({ resolveTool, execute = runForgeC
 
 export function dispatchGithubRepositoryBrowser(browser, method, params = {}) {
   if (!GITHUB_REPOSITORY_BROWSER_METHODS.has(method)) throw new Error('Unsupported GitHub repository browser request.');
-  if (method === 'githubRepositoryPersonal') return browser.listPersonalRepositories();
-  if (method === 'githubRepositoryOrganizations') return browser.listOrganizations();
+  if (method === 'githubRepositoryPersonal') return browser.listPersonalRepositories(params);
+  if (method === 'githubRepositoryOrganizations') return browser.listOrganizations(params);
   if (method === 'githubRepositoryOwner') return browser.listOwnerRepositories(params);
   return browser.createRepository(params);
 }
