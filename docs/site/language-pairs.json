@@ -841,8 +841,8 @@
     {
       "source": "docs/features/tools/site-builder.md",
       "translation": "docs/features/tools/site-builder.zh-HK.md",
-      "sourceSha256": "ab078c350a68c440551f42439f9c534558065e613770f2ab6783865847917d95",
-      "translationSha256": "05232486bb7ec6454185644736ba667857a658a408924778acb079fe43f0371c"
+      "sourceSha256": "913398ec8629d2e7420d21d58fc46122e29eca1b91fb584ae8fee7c62243ba8a",
+      "translationSha256": "0ced8bd12f315f6fd376dccfd2274d96653ead1499ade1b83c20b5823a8ec489"
     },
     {
       "source": "docs/features/release/setup-command.md",

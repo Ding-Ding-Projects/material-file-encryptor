@@ -46,8 +46,16 @@ Every save is a numbered version. Saving with nothing changed says so and does n
 
 **Roll back** returns a target to its previous version. **Stop** stops the local site. **Save generated site** writes the static files, the `Dockerfile`, `nginx.conf`, `compose.yaml` and a `README.md` into an empty folder you choose.
 
+## In the browser
+
+The documentation site's workspace has a **Website builder** tab with the same editor. It needs no pairing with the desktop app.
+
+- Websites and their versions are saved in this browser profile only (IndexedDB). Clearing site data removes them.
+- **Deploy** offers **Download as a ZIP file**: the static site, a `Dockerfile`, `nginx.conf`, `compose.yaml` and a `README.md`. Each download is listed under the deploy target.
+- Deploying to this PC or Docker is listed but runs from the desktop app. **Save project file** here and open the file in the app to deploy it there.
+- **Import an HTML page** and **Open a project file** use the browser's file picker, up to 5 MB.
+
 ## Not built yet
 
-- The browser edition of the website builder.
 - Super local, AWS and AWS super deployment.
-- The built Windows app and a real Docker deployment have not been verified yet.
+- The built Windows app, a real Docker deployment and the browser edition on the live site have not been verified yet.

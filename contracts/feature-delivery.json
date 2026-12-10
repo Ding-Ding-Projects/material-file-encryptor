@@ -20272,7 +20272,7 @@
       "evidence": [
         "design/site-builder-2026-12/HANDOFF.md"
       ],
-      "reason": "Website builder with 23 element types, ready-made sections and three starters, a layers tree with drag and drop and keyboard reordering, a live canvas drawn with the published CSS at desktop, tablet and phone widths, per-breakpoint and per-state styles checked against an allow list, theme tokens, editable JSON data sources with repeaters, page routes, element actions, HTML import that reports what it drops, project files, numbered versions with compare and restore, and deployment to this PC or Docker with a health check before going live and one-step rollback. Not built yet: the browser edition and the super local, AWS and AWS super targets. A real local deployment runs in the scripted tests; no real Docker deployment has run and the built Windows app is not verified.",
+      "reason": "Website builder with 23 element types, ready-made sections and three starters, a layers tree with drag and drop and keyboard reordering, a live canvas drawn with the published CSS at desktop, tablet and phone widths, per-breakpoint and per-state styles checked against an allow list, theme tokens, editable JSON data sources with repeaters, page routes, element actions, HTML import that reports what it drops, project files, numbered versions with compare and restore, and deployment to this PC or Docker with a health check before going live and one-step rollback. Not built yet: the super local, AWS and AWS super targets. A real local deployment runs in the scripted tests; no real Docker deployment has run and the built Windows app is not verified.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [
@@ -20301,20 +20301,32 @@
     {
       "id": "website-builder",
       "surface": "site",
-      "status": "missing",
-      "implementation": [],
+      "status": "unverified",
+      "implementation": [
+        "src/shared/site-builder/browser-service.js",
+        "src/shared/site-builder/zip.js",
+        "src/renderer/features/site-builder/index.js",
+        "src/renderer/features/site-builder/preview.js",
+        "docs/site/workspace.js",
+        "scripts/build-site-workspace.mjs"
+      ],
       "documentation": [
         "docs/features/tools/site-builder.md"
       ],
       "localization": [
         "docs/features/tools/site-builder.zh-HK.md"
       ],
-      "tests": [],
+      "tests": [
+        "test/site-builder-browser.test.js",
+        "test/site-builder-page.test.js"
+      ],
       "evidence": [],
-      "reason": "Not built yet: the website builder has no browser edition.",
+      "reason": "The documentation workspace has a Website builder tab with the same editor, projects and numbered versions kept in browser storage, compare and restore, HTML import and project files through the browser file picker, and deployment as a ZIP download of the generated site with a Dockerfile, nginx.conf and compose.yaml. Deploying to this PC or Docker stays in the desktop app. Scripted tests cover the browser service and the ZIP; the workspace bundle builds, but the tab has not been checked on the live site.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
-      "persistence": [],
+      "persistence": [
+        "IndexedDB material-website-builder"
+      ],
       "applicability": {
         "kind": "product",
         "applies": true,
@@ -20326,7 +20338,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "builtEvidenceVerdict": {
         "interaction": "unverified",
