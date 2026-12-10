@@ -1,3 +1,11 @@
+## Restore and manage drives
+
+To open a backup, choose **Open a drive from Docker Hub**, select its snapshot, and follow the restore and unlock steps. The application shows progress, avoids repeated unlock requests, and reuses a completed automatic local restore when the same snapshot is opened again. Closing the main window during a restore or mount keeps it open until the action finishes; once idle, closing the window normally hides it in the tray.
+
+On Home, **Remove from list** is available for locked, idle drives. It asks for confirmation and keeps the encrypted folders on the computer. A different drive may stay mounted while a locked drive is removed. For Cheap LFS, the application offers assisted GitHub CLI sign-in, searchable accounts and organizations, and repository selection or creation with a visibility choice.
+
+See the [restore walkthrough](https://ding-ding-projects.github.io/material-file-encryptor/articles/docs--features--storage--docker-hub-drive.html) and [multiple-drive guide](https://ding-ding-projects.github.io/material-file-encryptor/articles/docs--features--drive--multiple-vaults.html) for details and limitations.
+
 ## Installed icon repair verification, 2026-10-17 UTC
 
 The product logo repair is implemented at source `ca91b0209c3aa0bf0f378f62a60cefc778ef869a`. The existing folder-and-lock mark now supplies nine ICO sizes (16, 20, 24, 32, 40, 48, 64, 128 and 256), executable and root-launcher resources, shared native windows, tray, Setup and updater packaging. The immutable icon URL was retrieved and matched to the committed ICO.

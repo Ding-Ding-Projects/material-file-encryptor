@@ -341,7 +341,7 @@
   "wiki": {
     "status": "available",
     "source": "https://github.com/Ding-Ding-Projects/material-file-encryptor/wiki",
-    "sourceCommit": "ae27aece587738e7d1207d72d158cb4b5c01dbdd",
+    "sourceCommit": "5cd393caf7e53c401d94afddf016ff465defac6d",
     "files": [
       "Browser-extension.md",
       "CLOSEOUT_PROMPT.md",
@@ -350,8 +350,8 @@
     "previousBoundary": "An earlier attempt returned Repository not found. A subsequent Git CLI read succeeded; this snapshot contains every Markdown page in that fetched revision.",
     "fileSha256": {
       "Browser-extension.md": "bf6102fbffc486f5fbf9b4d3d927ce1297fbce0083c8c9f62c01b334a8c3410a",
-      "CLOSEOUT_PROMPT.md": "86676867382c85f42558d2997578b5738dac7ea7b3ccf4e7ac2d9ddd18b56c47",
-      "Home.md": "c518e68fdaa3889882f8f570150cb24462a53ef4727d13a78284c188e95600d5"
+      "CLOSEOUT_PROMPT.md": "2738cf314f12ae056222c4a6a495c5eb4772a4df432fb80d2df9a2bc95a091c4",
+      "Home.md": "c70856077f51b85b50e82cd70b4de3b5126302b73921efdf36324b23c26231b2"
     }
   },
   "excluded": [
