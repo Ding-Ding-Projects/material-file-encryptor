@@ -21,6 +21,10 @@
   {
    "id": "remote-pack",
    "name": "Remote Quick pack"
+  },
+  {
+   "id": "shell",
+   "name": "Shell"
   }
  ],
  "boards": {
@@ -53,12 +57,23 @@
    "title": "Quick pack on a GitHub runner: sign-in, limits, stages, failure",
    "expand": "fill",
    "is_interactive": true
+  },
+  "GlassShell.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "shell",
+   "title": "Floating glass shell: sidebar, panes and transfer bar",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
   "PathDrop.dc.html",
   "VmGroups.dc.html",
-  "RemotePack.dc.html"
+  "RemotePack.dc.html",
+  "GlassShell.dc.html"
  ],
  "notes": {
   "tPaths": {
@@ -108,6 +123,22 @@
    "page": "remote-pack",
    "fill": "blue",
    "text": "Floating glass panels for packing on a GitHub-hosted runner: the device-code sign-in with the scopes it asks for and why, the account confirmation, the limits table with the public-until-deleted warning, the stage strip, and a failed stage with Retry and Clean up. Tweaks: accent, motion, dark, stage (signin, plan, running, failed, done) and overLimit. Real behaviour: src/features/virtual-disks/remote-pack and the Quick pack panel. Unverified: never run against GitHub; the runner script has not run on a real runner."
+  },
+  "tShell": {
+   "x": 0,
+   "y": -300,
+   "text": "Shell",
+   "kind": "title1",
+   "maxW": 1680,
+   "page": "shell"
+  },
+  "nShell": {
+   "x": 1360,
+   "y": 0,
+   "w": 320,
+   "page": "shell",
+   "fill": "blue",
+   "text": "The app shell in floating glass: the sidebar, the dock panes and the transfer bar float over a soft colour field from the theme, with frosted translucent surfaces, a hairline edge and a lifted shadow. Try the glass Tweak to compare with the opaque fallback. Tweaks: accent, motion, dark, glass. Real behaviour: src/renderer/features/shell/floating-glass.css; reduced transparency, high contrast, forced colours and Low stimulation use the opaque surfaces. Unverified: not captured in the built app."
   }
  }
 }
