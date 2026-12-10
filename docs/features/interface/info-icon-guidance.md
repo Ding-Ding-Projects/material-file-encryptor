@@ -22,7 +22,7 @@ An icon never reads the live value of its control, never copies private text suc
 
 The inventories below cover the static markup of each page and the controls that the page code creates at start-up. A coverage check reads each page as text and fails when a capable control has neither an explanation nor a stated reason.
 
-- Desktop app (`src/renderer/index.html`): 101 explanations (1 for groups of related controls), 9 stated exemptions.
+- Desktop app (`src/renderer/index.html`): 102 explanations (1 for groups of related controls), 9 stated exemptions.
 - Split storage page (`src/renderer/features/split-storage/panel.js`): 2 explanations (0 for groups of related controls), 0 stated exemptions.
 - Docker Hub drive dialog (`src/renderer/features/docker-hub-drive/dialog.js`): 4 explanations (0 for groups of related controls), 0 stated exemptions.
 - Share via Docker Hub dialog (`src/renderer/features/share/dialog.js`): 7 explanations (0 for groups of related controls), 0 stated exemptions.
@@ -697,6 +697,16 @@ Source checks mount every icon on a document fixture and open it from the keyboa
 - Effects: Only the tone of Cantonese messages changes. Facts and numbers do not.
 - Default: The control’s starting value
 - Example: Example for "Cantonese playfulness": only the tone of Cantonese messages changes. Facts and numbers do not.
+
+### desktop-glass-setting
+
+**Glass surfaces** — `#glass-setting`
+
+- Kind: toggle
+- Purpose: Show the drawer, panes, rows and menus as frosted glass over a soft wash of your accent colour.
+- Effects: Only the surfaces change; layout, text and controls stay the same. Reduced transparency, high contrast and Low stimulation always use solid panels.
+- Default: Off
+- Example: Example for "Glass surfaces": only the surfaces change; layout, text and controls stay the same. Reduced transparency, high contrast and Low stimulation always use solid panels.
 
 ### desktop-soundeffects-setting
 

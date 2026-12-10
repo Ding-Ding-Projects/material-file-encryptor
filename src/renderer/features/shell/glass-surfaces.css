@@ -1,0 +1,30 @@
+/* Glass surfaces, built from the "Glass app window" design canvas (design/glass-2026-12). The layout, components, icons,
+   motion and copy stay exactly as they are; only the surface tokens become translucent over a soft wash of the accent,
+   and the main panels frost what is behind them. Settings › Appearance › Glass surfaces turns it off. Reduced
+   transparency, high contrast, forced colours and Low stimulation always keep solid panels. */
+@media not ((prefers-reduced-transparency:reduce) or (forced-colors:active) or (prefers-contrast:more)){
+:root[data-glass=on]:not([data-low-stimulation=true]){
+  --glass-frost:22px;
+  --glass-edge:rgba(25,29,23,.08);
+  --board-scl:color-mix(in srgb,#f2f4ec 66%,transparent);
+  --board-sc:color-mix(in srgb,#eceee6 70%,transparent);
+  --board-sch:color-mix(in srgb,#e6e9e0 76%,transparent);
+  --board-schh:color-mix(in srgb,#e1e3db 80%,transparent);
+  --board-secc:color-mix(in srgb,color-mix(in oklab,var(--board-accent) 20%,#e6e9e0) 82%,transparent);
+  --glass-field:radial-gradient(1100px 700px at 6% 0%,color-mix(in oklab,var(--board-accent) 26%,transparent),transparent 70%),radial-gradient(900px 640px at 96% 100%,color-mix(in oklab,var(--board-accent) 18%,transparent),transparent 70%)}
+:root[data-glass=on][data-theme=dark]:not([data-low-stimulation=true]){
+  --glass-edge:rgba(255,255,255,.08);
+  --board-scl:color-mix(in srgb,#191d19 62%,transparent);
+  --board-sc:color-mix(in srgb,#1d211d 66%,transparent);
+  --board-sch:color-mix(in srgb,#272b27 72%,transparent);
+  --board-schh:color-mix(in srgb,#323631 76%,transparent);
+  --board-secc:color-mix(in srgb,color-mix(in oklab,var(--board-accent) 38%,#1d211d) 78%,transparent);
+  --glass-field:radial-gradient(1100px 700px at 6% 0%,color-mix(in oklab,var(--board-accent) 40%,transparent),transparent 70%),radial-gradient(900px 640px at 96% 100%,color-mix(in oklab,var(--board-accent) 28%,transparent),transparent 70%)}
+/* The wash sits behind the whole window; the window frame itself stops painting over it. */
+:root[data-glass=on]:not([data-low-stimulation=true]) body{background:var(--glass-field),var(--board-bg);background-attachment:fixed}
+:root[data-glass=on]:not([data-low-stimulation=true]) :is(.titlebar,.app-shell){background:transparent}
+/* Frosted panels: the same rule the canvas uses, a blur, an inner highlight, a hairline edge and a lifted shadow. */
+:root[data-glass=on]:not([data-low-stimulation=true]) :is(.app-shell>.sidebar,.app-shell mfe-main-workspace:not([data-docked]),#workspace-dock .dv-groupview,mfe-main-workspace>#transfers-strip,#drive-content .drive-center>.transfers-strip,#drive-content #inspector,#unlock-card:not(.unlock-bar),dialog[open],.vd-remote>section,.vd-remote-job,.vm-section){
+  -webkit-backdrop-filter:blur(var(--glass-frost)) saturate(160%);backdrop-filter:blur(var(--glass-frost)) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px var(--glass-edge),0 18px 40px -22px var(--board-shc)}
+}

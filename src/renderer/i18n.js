@@ -140,7 +140,7 @@ export const cantonese = {
  'Drop one wording file at a time. Nothing was changed.':'一次只可以放一個用詞檔案，乜都冇改。',
  'Only a .json wording file can be dropped. Nothing was changed.':'只可以放 .json 用詞檔案，乜都冇改。',
  'The wording file could not be read. Nothing was changed.':'讀取唔到用詞檔案，乜都冇改。',
- 'Sound effects':'音效',
+ 'Sound effects':'音效','Glass surfaces':'玻璃面板','Frosted panels over a soft wash of your accent colour. Turn off for solid panels.':'磨砂玻璃面板襯住柔和嘅強調色。關閉就會變返實色面板。',
  'Short, quiet cues for unlocking, locking, finished transfers, copying and errors. They never replace the on-screen message.':'解鎖、上鎖、傳輸完成、複製同出錯嘅短促輕聲提示。佢哋唔會取代畫面上嘅訊息。',
  'Sound volume':'音效音量',
  'Volume of the cues only, from 0 to 100. Your computer volume is never changed.':'只係提示音嘅音量，由 0 至 100。唔會改動你部電腦嘅音量。',

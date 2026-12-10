@@ -291,13 +291,14 @@ function applyPreferences() {
  narrationEvents.changed();
  document.documentElement.dataset.theme = preferences.theme === 'system' ? colorQuery.matches ? 'dark' : 'light' : preferences.theme;
  document.documentElement.lang = preferences.language === 'yue' ? 'yue-Hant' : 'en';setControlLanguage(document,preferences.language);
+ document.documentElement.dataset.glass = preferences.glass === false ? 'off' : 'on';
  for (const [el, source] of dictionary) el.textContent = t(source);
  for (const el of document.querySelectorAll('[data-view]')) { const label = t(({drive:'My drive',offline:'Available offline',history:'History',recycle:'Recycle Bin',settings:'Settings',help:'How it works'})[el.dataset.view]); el.setAttribute('aria-label',label); el.title = label; }
  $('file-search').placeholder = t(view==='offline'?'Search offline files':'Search files');
  $('file-search').setAttribute('aria-label',t(view==='offline'?'Search offline files':'Search files'));
  fileSearch?.setAttribute('label',t(view==='offline'?'Search offline files':'Search files'));
  // Settings controls may not be mounted during an asynchronous access refresh.
- for (const [id,property,value] of [['theme-setting','value',preferences.theme],['language-setting','value',preferences.language],['emoji-setting','checked',preferences.emoji]]) {
+ for (const [id,property,value] of [['theme-setting','value',preferences.theme],['language-setting','value',preferences.language],['emoji-setting','checked',preferences.emoji],['glass-setting','selected',preferences.glass!==false]]) {
   const field=$(id); if(field) field[property]=value;
  }
  for (const key of ['funnyEnglish','funnyCantonese']) {
@@ -1112,6 +1113,7 @@ function applySoundSettings() {
  if ($('soundVolume-output')) $('soundVolume-output').textContent = String(preferences.soundVolume);
  $('sound-test')?.toggleAttribute('disabled', !preferences.soundEffects);
 }
+listen('glass-setting', 'change', event => { preferences.glass = event.target.selected === true || event.target.checked === true; savePreferences(); applyPreferences(); });
 listen('soundEffects-setting', 'change', event => { preferences.soundEffects = event.target.selected === true || event.target.checked === true; localSettings.update({ soundEffects: preferences.soundEffects }, 'preference changed'); savePreferences(); applySoundSettings(); if (preferences.soundEffects) playCue('toggle'); });
 listen('soundVolume-setting', 'input', event => { preferences.soundVolume = Math.max(0, Math.min(100, Math.round(Number(event.target.value) || 0))); applySoundSettings(); });
 listen('soundVolume-setting', 'change', () => { savePreferences(); playCue('toggle'); });

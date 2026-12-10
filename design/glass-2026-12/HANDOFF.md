@@ -7,4 +7,4 @@ Checked-in copy of the design canvas. A board is a design, not shipped behaviour
 
 Tweaks: the shared accent, motion, dark and density, plus glass (on or off) and frost (blur strength).
 
-Not built into the app. It is waiting for review on the hosted canvas before anything changes in the app.
+Built into the app after review: `src/renderer/features/shell/glass-surfaces.css` makes the same surface tokens translucent over the same accent wash and frosts the main panels, with no layout change. Settings › Appearance › Glass surfaces turns it off; reduced transparency, high contrast, forced colours and Low stimulation keep solid panels. Not yet captured in the built app.
