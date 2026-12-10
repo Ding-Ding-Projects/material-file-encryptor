@@ -11,7 +11,7 @@ const MODE_HELP = {
 };
 
 /** Virtual disk manager for VHD, VHDX and ISO files. Every operation runs in the main process; this surface only asks. */
-export function mountVirtualDisks(root, {request, confirmDestructive, getLanguage = () => 'en', subscribeLanguage, pathForFile = () => ''} = {}) {
+export function mountVirtualDisks(root, {request, remoteRequest = null, subscribeRemote = null, confirmDestructive, getLanguage = () => 'en', subscribeLanguage, pathForFile = () => ''} = {}) {
   if (typeof request !== 'function') throw new Error('The virtual disk host is required.');
   const kit = createKit(root, {getLanguage, subscribeLanguage});
   const {tr, plain} = kit;
@@ -19,7 +19,8 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
     create: {path: '', size: '10 GB', type: 'dynamic', block: 0, sector: 0, initialize: false, fileSystem: 'NTFS', label: ''},
     resize: {size: ''}, extend: true, readOnly: false, mode: 'Full', convert: {destination: '', type: 'dynamic'},
     chain: {result: null, target: 2, child: ''}, set: {path: '', result: null, size: '20 GB'}, dev: {path: '', size: '100 GB', type: 'dynamic', trust: true, label: 'Dev Drive', check: null},
-    pack: {items: [], plan: null, fileSystem: 'NTFS', diskType: 'dynamic', tightFit: true, copyPermissions: false, running: false, progress: null, paused: false, result: null, message: '', tone: '', dragging: false}};
+    pack: {items: [], plan: null, fileSystem: 'NTFS', diskType: 'dynamic', tightFit: true, copyPermissions: false, running: false, progress: null, paused: false, result: null, message: '', tone: '', dragging: false, where: 'local'},
+    remote: {about: null, sign: null, confirmed: false, plan: null, jobs: [], busy: false, message: '', tone: ''}};
   let alive = true, search = null, packTimer = null;
   const section = plain('section', 'studio-suite virtual-disks');
   root.append(section);
@@ -259,6 +260,7 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
       for (const item of admitted.items) if (!seen.has(item.path.toLowerCase())) state.pack.items.push(item);
       state.pack.result = null;
       await packPlan();
+      if (state.pack.where === 'runner') await remotePlan();
     } catch (error) { packSay(errorText(error), 'error'); }
   }
   async function packPlan() {
@@ -299,6 +301,125 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
   async function packControl(word) {
     try { await request('quickPackControl', {word}); if (word !== 'cancel') state.pack.paused = word === 'pause'; renderPack(); } catch (error) { packSay(errorText(error), 'error'); }
   }
+  // ---- Pack on a GitHub runner ----------------------------------------------------------------------------------
+  // Same result as a local pack; the packing runs on a GitHub-hosted Windows runner in a temporary public repository.
+  const remoteSay = (message, tone = '') => { state.remote.message = message; state.remote.tone = tone; renderPack(); };
+  let signTimer = null, stopRemote = null;
+  async function remoteRefresh() {
+    if (!remoteRequest) return;
+    const remote = state.remote;
+    try {
+      remote.about ??= await remoteRequest('about', {});
+      remote.sign = await remoteRequest('signInStatus', {});
+      remote.jobs = (await remoteRequest('jobs', {})).jobs ?? [];
+    } catch (error) { remoteSay(errorText(error), 'error'); return; }
+    clearInterval(signTimer); signTimer = null;
+    if (['starting', 'waiting', 'checking'].includes(remote.sign?.state)) signTimer = setInterval(() => { void remoteRefresh(); }, 2000);
+    if (remote.sign?.state !== 'signed-in') remote.confirmed = false;
+    renderPack();
+  }
+  async function remotePlan() {
+    const remote = state.remote; remote.plan = null;
+    if (!state.pack.items.length || !remoteRequest) { renderPack(); return; }
+    try { remote.plan = await remoteRequest('plan', {items: state.pack.items.map(item => ({path: item.path, kind: item.kind ?? 'file'})), fileSystem: state.pack.fileSystem}); remoteSay(''); }
+    catch (error) { remoteSay(errorText(error), 'error'); }
+  }
+  async function remoteAct(label, work) {
+    const remote = state.remote; if (remote.busy) return;
+    remote.busy = true; remoteSay(tr('Working: ', '處理中：') + label);
+    try { await work(); remoteSay(''); } catch (error) { remoteSay(errorText(error), 'error'); }
+    finally { remote.busy = false; await remoteRefresh(); }
+  }
+  async function remoteStart() {
+    const remote = state.remote, plan = remote.plan;
+    if (!plan?.limits?.ok || !remote.confirmed || remote.sign?.state !== 'signed-in') return;
+    const warning = tr('The encrypted parts and the run’s logs are public on GitHub until the temporary repository is deleted. Logs show only counts, sizes and steps; the files stay encrypted with a password made on this PC.', '加密分段同執行紀錄喺臨時儲存庫刪除之前喺 GitHub 係公開嘅。紀錄只顯示數量、大小同步驟；檔案會一直用呢部電腦整出嚟嘅密碼加密。');
+    if (typeof confirmDestructive === 'function' && !(await confirmDestructive('desktop.remote-quick-pack', warning))) return;
+    await remoteAct(tr('starting the remote pack', '開始遠端打包'), async () => {
+      await remoteRequest('start', {items: state.pack.items.map(item => ({path: item.path, kind: item.kind ?? 'file'})), fileSystem: state.pack.fileSystem, account: remote.sign.account});
+      state.pack.items = []; state.pack.plan = null; remote.plan = null;
+    });
+  }
+  function renderSignIn(parent) {
+    const remote = state.remote, sign = remote.sign ?? {state: 'checking'};
+    const box = plain('section', 'vd-remote-sign studio-fieldset'); box.setAttribute('aria-label', tr('GitHub sign-in', 'GitHub 登入'));
+    box.append(plain('h4', '', tr('GitHub account', 'GitHub 帳戶')));
+    const why = plain('ul', 'vd-remote-scopes');
+    for (const item of remote.about?.scopes ?? []) { const li = plain('li'); li.append(plain('code', '', item.scope), document.createTextNode(' ' + tr(item.en, item.yue))); why.append(li); }
+    if (sign.state === 'signed-in') {
+      box.append(plain('p', 'studio-lede', tr('Signed in as ', '已登入：') + sign.account));
+      box.append(kit.toggle('Use this account for the temporary repository', '用呢個帳戶建立臨時儲存庫', remote.confirmed, value => { remote.confirmed = value; renderPack(); }));
+      box.append(kit.button('Sign out of GitHub', '登出 GitHub', () => remoteAct(tr('signing out', '登出中'), () => remoteRequest('signOut', {})), {variant: 'text', icon: 'logout'}));
+    } else if (sign.state === 'waiting') {
+      box.append(plain('p', 'studio-lede', tr('Copy this one-time code, then open the GitHub page and paste it there. You type your password and approve only on GitHub’s own page.', '複製呢個一次性代碼，再打開 GitHub 頁面貼上。密碼同批准只會喺 GitHub 自己嘅頁面輸入。')));
+      const code = kit.textField('One-time code', '一次性代碼', sign.code ?? '', () => {}, {readOnly: true}); code.classList.add('vd-remote-code');
+      const copy = kit.button('Copy code', '複製代碼', async () => { try { await navigator.clipboard.writeText(sign.code ?? ''); remoteSay(tr('Code copied.', '已複製代碼。')); } catch { remoteSay(tr('Select the code and copy it.', '請選取代碼再複製。'), 'error'); } }, {icon: 'content_copy'});
+      const link = document.createElement('a'); link.href = remote.about?.devicePage ?? 'https://github.com/login/device'; link.textContent = link.href; link.className = 'vd-remote-link';
+      link.addEventListener('click', event => { event.preventDefault(); void remoteAct(tr('opening GitHub', '開啟 GitHub'), () => remoteRequest('signInOpen', {})); });
+      box.append(row(), code, copy, link, plain('p', 'studio-lede', tr('Waiting for GitHub…', '等緊 GitHub…')),
+        kit.button('Cancel sign-in', '取消登入', () => remoteAct(tr('cancelling', '取消中'), () => remoteRequest('signInCancel', {})), {variant: 'text', icon: 'close'}));
+    } else {
+      const text = {
+        'needs-scopes': tr('Signed in as ' + sign.account + ', but GitHub has not allowed: ' + (sign.missingScopes ?? []).join(', ') + '. Sign in again to add only those.', '已登入 ' + sign.account + '，但 GitHub 未批准：' + (sign.missingScopes ?? []).join('、') + '。再登入一次就只會加呢啲。'),
+        cancelled: tr('Sign-in was cancelled.', '已取消登入。'), failed: tr('Sign-in did not finish. Try again.', '登入未完成，請再試。'),
+        unavailable: tr('The GitHub command-line tool is not available, so remote packing cannot start.', '冇 GitHub 命令列工具，所以未能遠端打包。'),
+        starting: tr('Starting the sign-in…', '開始登入…'), checking: tr('Checking the sign-in…', '檢查登入…')
+      }[sign.state] ?? tr('Not signed in to GitHub.', '未登入 GitHub。');
+      box.append(plain('p', 'studio-lede', text));
+      if (!['starting', 'checking', 'unavailable'].includes(sign.state)) box.append(kit.button(sign.state === 'needs-scopes' ? 'Allow the missing permissions' : 'Sign in to GitHub', sign.state === 'needs-scopes' ? '批准欠缺嘅權限' : '登入 GitHub', () => remoteAct(tr('starting sign-in', '開始登入'), () => remoteRequest('signInStart', {})), {variant: 'primary', icon: 'key'}));
+    }
+    box.append(plain('p', 'studio-lede', tr('It asks only for these permissions:', '只會要求以下權限：')), why);
+    parent.append(box);
+  }
+  function renderRemotePlan(parent) {
+    const remote = state.remote, plan = remote.plan;
+    if (!plan) return;
+    const box = plain('section', 'vd-remote-plan'); box.setAttribute('aria-label', tr('Runner limits', '執行器限制'));
+    box.append(plain('p', 'studio-lede', tr('Makes ', '會建立 ') + plan.target + ' · ' + formatSize(plan.vhdxBytes) + ' · ' + plan.files + tr(' files', ' 個檔案') + ' · ' + formatSize(plan.inputBytes)));
+    const table = plain('table', 'vd-remote-limits'); const head = plain('tr');
+    for (const [en, yue] of [['Limit', '限制'], ['This job needs', '今次需要'], ['Available', '可用'], ['', '']]) head.append(plain('th', '', en ? tr(en, yue) : ''));
+    table.append(head);
+    for (const check of plan.limits.checks) {
+      const line = plain('tr'); line.dataset.ok = String(check.ok);
+      const value = n => Number.isFinite(n) ? (check.id === 'parts' ? String(n) : formatSize(n)) : tr('unknown', '未知');
+      line.append(plain('td', '', tr(check.en, check.yue)), plain('td', '', value(check.need)), plain('td', '', value(check.limit)), plain('td', '', check.ok ? tr('OK', '可以') : tr('Over the limit', '超出限制')));
+      table.append(line);
+    }
+    box.append(table, plain('p', 'studio-lede', tr('A runner job may run for at most ', '執行器工作最多可以行 ') + Math.round(plan.limits.jobMinutes / 60) + tr(' hours.', ' 個鐘。')));
+    if (!plan.limits.ok) { const note = plain('p', 'studio-status', tr('This job is over a limit above, so it cannot start. Pack fewer items, or pack on this PC.', '今次工作超出以上限制，未能開始。請減少項目，或者喺呢部電腦打包。')); note.dataset.tone = 'error'; box.append(note); }
+    const warn = plain('p', 'vd-remote-warning'); warn.textContent = tr('Public until deleted: the temporary repository, its encrypted parts and its logs can be seen by anyone until the app deletes it. Logs carry only counts, sizes and steps.', '刪除之前係公開嘅：臨時儲存庫、加密分段同紀錄任何人都睇到，直至程式刪除佢。紀錄只有數量、大小同步驟。');
+    box.append(warn);
+    parent.append(box);
+  }
+  function renderRemoteJobs(parent) {
+    const remote = state.remote; if (!remote.jobs.length) return;
+    const list = plain('ul', 'vd-remote-jobs'); list.setAttribute('aria-label', tr('Remote packs', '遠端打包'));
+    for (const job of remote.jobs.slice(0, 8)) {
+      const item = plain('li', 'vd-remote-job'); item.dataset.state = job.state;
+      const title = {running: tr('Packing on GitHub', '喺 GitHub 打包緊'), done: tr('Packed and verified', '打包並核對完成'), failed: tr('Stopped at a stage', '喺某個階段停咗'), interrupted: tr('Waiting to carry on', '等緊繼續'), cancelling: tr('Cancelling', '取消緊'), cancelled: tr('Cancelled. Nothing was left behind.', '已取消，冇留低任何嘢。')}[job.state] ?? job.state;
+      item.append(plain('strong', '', title), plain('span', 'vd-path', baseName(job.placed ?? job.target ?? '')));
+      const stages = plain('ol', 'vd-remote-stages');
+      for (const stage of remote.about?.stages ?? []) {
+        const li = plain('li', '', tr(stage.en, stage.yue));
+        li.dataset.state = job.done.includes(stage.id) ? 'done' : job.stage === stage.id ? (job.state === 'running' ? 'active' : job.state === 'failed' || job.state === 'interrupted' ? 'failed' : 'waiting') : 'waiting';
+        if (li.dataset.state === 'active') li.setAttribute('aria-current', 'step');
+        stages.append(li);
+      }
+      item.append(stages);
+      if (job.state === 'running' && job.progress?.total) { const bar = plain('div', 'vd-pack-bar'); const percent = Math.min(100, Math.round(job.progress.done * 100 / job.progress.total)); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuenow', String(percent)); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); const fill = plain('span'); fill.style.inlineSize = percent + '%'; bar.append(fill); item.append(bar); }
+      if (job.steps?.length) { const steps = plain('ul', 'vd-remote-steps'); for (const step of job.steps) steps.append(plain('li', '', step.name + ' · ' + (step.conclusion ?? step.status))); item.append(steps); }
+      if (job.error) { const error = plain('p', 'studio-status', tr('Stage: ', '階段：') + (job.errorStage ?? '') + ' · ' + job.error); error.dataset.tone = 'error'; item.append(error); }
+      if (job.needsManualDelete) { const link = document.createElement('a'); link.href = job.needsManualDelete; link.textContent = tr('Delete the temporary repository on GitHub', '喺 GitHub 刪除臨時儲存庫'); item.append(link); }
+      const actions = row();
+      if (job.runUrl) { const link = document.createElement('a'); link.href = job.runUrl; link.textContent = tr('Open the run on GitHub', '喺 GitHub 打開執行紀錄'); actions.append(link); }
+      if (['running', 'cancelling'].includes(job.state)) actions.append(kit.button('Cancel and delete the repository', '取消並刪除儲存庫', () => remoteAct(tr('cancelling', '取消中'), () => remoteRequest('cancel', {id: job.id})), {variant: 'text', icon: 'close'}));
+      if (['failed', 'interrupted'].includes(job.state)) actions.append(kit.button('Retry from this stage', '由呢個階段重試', () => remoteAct(tr('retrying', '重試中'), () => remoteRequest('retry', {id: job.id})), {icon: 'refresh'}),
+        kit.button('Clean up', '清理', () => remoteAct(tr('cleaning up', '清理中'), () => remoteRequest('cleanUp', {id: job.id})), {variant: 'text', icon: 'delete'}));
+      item.append(actions); list.append(item);
+    }
+    parent.append(list);
+  }
+
   const seconds = value => value == null ? '' : value < 60 ? tr('about ', '大約 ') + value + tr(' s', ' 秒') : tr('about ', '大約 ') + Math.round(value / 60) + tr(' min', ' 分鐘');
   function renderPack() {
     const host = section.querySelector('[data-role="pack"]');
@@ -343,15 +464,24 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
         kit.select('File system', '檔案系統', [['NTFS', 'NTFS'], ['exFAT', 'exFAT'], ['ReFS', 'ReFS']], draft.fileSystem, value => { draft.fileSystem = value; void packPlan(); }),
         kit.toggle('Fit tightly when done', '完成後收細到啱啱好', draft.tightFit, value => { draft.tightFit = value; }),
         kit.toggle('Copy permissions', '複製權限', draft.copyPermissions, value => { draft.copyPermissions = value; }));
+      if (remoteRequest) options.append(kit.select('Where to pack', '喺邊度打包', [['local', tr('On this PC', '喺呢部電腦')], ['runner', tr('On a GitHub-hosted runner', '喺 GitHub 託管執行器')]], draft.where, value => { draft.where = value; if (value === 'runner') { void remoteRefresh(); void remotePlan(); } else renderPack(); }));
       nodes.push(options);
-      if (draft.plan) {
+      if (draft.where === 'runner' && remoteRequest) {
+        const remoteHost = plain('div', 'vd-remote');
+        renderSignIn(remoteHost); renderRemotePlan(remoteHost);
+        remoteHost.append(kit.button('Pack on GitHub…', '喺 GitHub 打包…', remoteStart, {variant: 'primary', icon: 'storage', disabled: !state.remote.plan?.limits?.ok || !state.remote.confirmed || state.remote.sign?.state !== 'signed-in' || state.remote.busy}));
+        const remoteStatus = kit.status(); remoteStatus.textContent = state.remote.message; if (state.remote.tone) remoteStatus.dataset.tone = state.remote.tone;
+        remoteHost.append(remoteStatus);
+        nodes.push(remoteHost);
+      }
+      if (draft.plan && draft.where !== 'runner') {
         const plan = draft.plan;
         const summary = plain('p', 'studio-lede', tr('Makes ', '會建立 ') + plan.target + ' · ' + formatSize(plan.sizeBytes) + ' · ' + plan.totals.files + tr(' files', ' 個檔案') + ' · ' + formatSize(plan.totals.bytes) + tr('. It grows by itself if anything does not fit.', '。如果裝唔落會自動加大。'));
         nodes.push(summary);
         if (plan.mixed) nodes.push(plain('p', 'studio-status', tr('These items come from different folders. The disk goes beside the first one.', '呢啲項目嚟自唔同資料夾，磁碟會放喺第一個旁邊。')));
         if (plan.totals.links) nodes.push(plain('p', 'studio-status', plan.totals.links + tr(' links or junctions are skipped, never followed.', ' 個連結或者連接點會略過，唔會跟隨。')));
       }
-      nodes.push(kit.button('Pack', '打包', packStart, {variant: 'primary', icon: 'storage', disabled: !draft.plan || state.busy}));
+      if (draft.where !== 'runner') nodes.push(kit.button('Pack', '打包', packStart, {variant: 'primary', icon: 'storage', disabled: !draft.plan || state.busy}));
     }
     if (draft.result) {
       const result = draft.result, partial = result.status === 'partial';
@@ -367,6 +497,7 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
     }
     const status = kit.status(); status.textContent = draft.message; if (draft.tone) status.dataset.tone = draft.tone;
     nodes.push(status);
+    if (remoteRequest) { const jobsHost = plain('div'); renderRemoteJobs(jobsHost); nodes.push(jobsHost); }
     host.replaceChildren(...nodes);
   }
 
@@ -520,5 +651,6 @@ export function mountVirtualDisks(root, {request, confirmDestructive, getLanguag
   kit.onLanguage(() => render());
   render();
   void loadCapabilities();
-  return {refresh: () => refreshList(false), setLanguage: render, destroy() { alive = false; packPoll(false); search?.destroy(); kit.destroy(); section.remove(); }};
+  if (remoteRequest) { stopRemote = typeof subscribeRemote === 'function' ? subscribeRemote(event => { if (event?.type === 'remote-pack' && event.job) { const index = state.remote.jobs.findIndex(job => job.id === event.job.id); if (index >= 0) state.remote.jobs[index] = event.job; else state.remote.jobs.unshift(event.job); renderPack(); } }) : null; void remoteRefresh(); }
+  return {refresh: () => refreshList(false), setLanguage: render, destroy() { alive = false; packPoll(false); clearInterval(signTimer); stopRemote?.(); search?.destroy(); kit.destroy(); section.remove(); }};
 }

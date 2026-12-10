@@ -71,6 +71,12 @@
       "translationSha256": "badf1330c0b1730ab173eb1dfc4a401ed45e585a30715d9ef0e7951a40f1b59d"
     },
     {
+      "source": "docs/features/batch-j/remote-quick-pack.md",
+      "translation": "docs/features/batch-j/remote-quick-pack.zh-HK.md",
+      "sourceSha256": "c919da5776cfa487801868a37d14b3ead08934e5af9ff6ed01ff2d5294d63da6",
+      "translationSha256": "c5afb7d0be0bbd3fae28d00e19c34941c0487a01ac26bd77d7dce6b19c2ebb4e"
+    },
+    {
       "source": "docs/features/browser/README.md",
       "translation": "docs/features/browser/README.zh-HK.md",
       "sourceSha256": "5293d5cda5bb155256e65e6dd91e9097a6da450c9ffd1ab77bbde21e4cbea67d",

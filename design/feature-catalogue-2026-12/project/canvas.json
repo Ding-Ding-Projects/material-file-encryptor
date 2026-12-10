@@ -17,6 +17,10 @@
   {
    "id": "machines",
    "name": "Virtual machines"
+  },
+  {
+   "id": "remote-pack",
+   "name": "Remote Quick pack"
   }
  ],
  "boards": {
@@ -39,11 +43,22 @@
    "title": "Virtual machine list: groups, pins and colour codes",
    "expand": "fill",
    "is_interactive": true
+  },
+  "RemotePack.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "remote-pack",
+   "title": "Quick pack on a GitHub runner: sign-in, limits, stages, failure",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
   "PathDrop.dc.html",
-  "VmGroups.dc.html"
+  "VmGroups.dc.html",
+  "RemotePack.dc.html"
  ],
  "notes": {
   "tPaths": {
@@ -77,6 +92,22 @@
    "page": "machines",
    "fill": "blue",
    "text": "The recorded-machine list with pinned machines first, then named colour groups in order, then machines in no group. Try: pin and unpin a machine, fold a section. Tweaks: accent, motion, dark, stage (grouped or ungrouped) and count. Real behaviour: src/features/vm-manager/organizer.js and the vm-manager page; colours always show their written name. Unverified: not run in a built app or with a real hypervisor; group editing is shown in the app, not on this board."
+  },
+  "tRemote": {
+   "x": 0,
+   "y": -300,
+   "text": "Remote Quick pack",
+   "kind": "title1",
+   "maxW": 1680,
+   "page": "remote-pack"
+  },
+  "nRemote": {
+   "x": 1360,
+   "y": 0,
+   "w": 320,
+   "page": "remote-pack",
+   "fill": "blue",
+   "text": "Floating glass panels for packing on a GitHub-hosted runner: the device-code sign-in with the scopes it asks for and why, the account confirmation, the limits table with the public-until-deleted warning, the stage strip, and a failed stage with Retry and Clean up. Tweaks: accent, motion, dark, stage (signin, plan, running, failed, done) and overLimit. Real behaviour: src/features/virtual-disks/remote-pack and the Quick pack panel. Unverified: never run against GitHub; the runner script has not run on a real runner."
   }
  }
 }

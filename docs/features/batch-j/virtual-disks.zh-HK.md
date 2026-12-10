@@ -38,3 +38,4 @@
 - [虛擬機管理](vm-manager.zh-HK.md)
 - [加密資料夾映像](../drive/encrypted-folder-images.md)
 - [分拆儲存](../storage/split-storage.md)
+- [喺 GitHub 託管執行器快速打包](remote-quick-pack.zh-HK.md)

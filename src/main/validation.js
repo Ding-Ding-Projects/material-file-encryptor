@@ -1,6 +1,7 @@
 import { validateRegistrySchedule } from './registry-schedule.js';
 import {EXTENSION_ACTIONS} from './extensions-host/service.js';
 import {VM_ACTIONS} from '../features/vm-manager/service.js';
+import {REMOTE_PACK_ACTIONS} from './remote-pack-host.js';
 import { REGISTRY_CONFLICT_METHODS, validateRegistryConflictRequest } from './registry-conflict-requests.js';
 import {ACCESS_HOST_ACTIONS,validateAccessHostRequest} from './access-host.js';
 import {normalizeDriveName} from '../shared/drive-name.js';
@@ -80,7 +81,7 @@ export function validateFeatureRequest(feature, action, payload, { browser = fal
     ollama: [...(!browser?['configureRuntime','runtimeInstall','runtimeInstallCancel','runtimeStop']:[]),'status','catalog','refreshCatalog','models','show','deleteModel','copyModel','generate','hardware','cart','addToCart','removeFromCart','retryPull','startPulls','cancel','sessions','session','renameSession','deleteSession','exportSession','chat','profiles','preflight','launch','snapshots','restore','events','runtimeInstallStatus','runtimeStart','chooseRuntimeExecutable','registerProfile'],
     documentation: ['catalog','changelog'], status: ['status'],
     ...(!browser?{toolbox:TOOLBOX_ACTIONS}:{}),
-    ...(!browser?{quicktype:['languages','generate'],'virtual-disks':['capabilities','list','inspect','pickDisk','pickNewDisk','create','attach','detach','mountIso','resize','compact','convert','script','pickSources','chain','inspectFull','createDifferencing','merge','setCreate','setList','setTake','setApply','setDelete','setAttach','setOptimize','devDriveCheck','devDriveStatus','devDriveCreate','quickPackDropped','quickPackPlan','quickPackStart','quickPackControl','quickPackStatus']}:{}),
+    ...(!browser?{quicktype:['languages','generate'],'virtual-disks':['capabilities','list','inspect','pickDisk','pickNewDisk','create','attach','detach','mountIso','resize','compact','convert','script','pickSources','chain','inspectFull','createDifferencing','merge','setCreate','setList','setTake','setApply','setDelete','setAttach','setOptimize','devDriveCheck','devDriveStatus','devDriveCreate','quickPackDropped','quickPackPlan','quickPackStart','quickPackControl','quickPackStatus'],'remote-pack':[...REMOTE_PACK_ACTIONS]}:{}),
     ...(!browser?{'browser-pairing':['issue','clear']}:{}),
     ...(!browser?{extensions:[...EXTENSION_ACTIONS]}:{}),
     ...(!browser?{'vm-manager':[...VM_ACTIONS]}:{}),

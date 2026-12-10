@@ -19972,22 +19972,34 @@
     {
       "id": "remote-quick-pack",
       "surface": "desktop",
-      "status": "missing",
+      "status": "unverified",
       "implementation": [
-        "src/features/virtual-disks/quick-pack.js"
+        "src/features/virtual-disks/remote-pack/service.js",
+        "src/features/virtual-disks/remote-pack/huisrc.js",
+        "src/features/virtual-disks/remote-pack/parts.js",
+        "src/features/virtual-disks/remote-pack/github.js",
+        "src/features/virtual-disks/remote-pack/runner/pack.ps1",
+        "src/main/remote-pack-host.js",
+        "src/renderer/features/virtual-disks/index.js"
       ],
       "documentation": [
-        "docs/features/batch-j/virtual-disks.md"
+        "docs/features/batch-j/remote-quick-pack.md"
       ],
-      "localization": [],
+      "localization": [
+        "docs/features/batch-j/remote-quick-pack.zh-HK.md"
+      ],
       "tests": [
-        "test/virtual-disks-quick-pack-ui.test.js"
+        "test/remote-pack-core.test.js",
+        "test/remote-pack-runner.test.js",
+        "test/remote-pack-service.test.js"
       ],
       "evidence": [],
-      "reason": "Quick pack runs only on this computer. Packing on a public hosted Windows runner, with per-job encryption, temporary repository, round trip and clean-up, is not built yet.",
+      "reason": "Quick pack can run on a GitHub-hosted runner: HUISRC1 encryption both ways with a per-job password from a protected seed, parts of at most 1.5 GB, a neutral temporary public repository, limits checked first, bare public logs, staged progress with cancel, retry and clean-up, and device-flow sign-in for the needed scopes. A full round trip passes against a simulated GitHub and runner. No real run on GitHub, the PowerShell runner side and the app surface remain unverified.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
-      "persistence": [],
+      "persistence": [
+        "src/features/virtual-disks/remote-pack/service.js"
+      ],
       "applicability": {
         "kind": "product",
         "applies": true,
@@ -19999,12 +20011,12 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "builtEvidenceVerdict": {
         "interaction": "unverified",
         "visual": "unverified",
-        "reason": "Not built."
+        "reason": "No real GitHub round trip yet."
       }
     },
     {

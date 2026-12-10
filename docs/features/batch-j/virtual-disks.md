@@ -35,6 +35,7 @@ In progress: differencing disks and merging them, VHD Set checkpoints, identity 
 
 ## Suggested articles
 
+- [Quick pack on a GitHub-hosted runner](remote-quick-pack.md)
 - [Virtual machine manager](vm-manager.md)
 - [Encrypted folder images](../drive/encrypted-folder-images.md)
 - [Split storage](../storage/split-storage.md)
