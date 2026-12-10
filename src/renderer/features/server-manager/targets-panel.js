@@ -250,6 +250,23 @@ export function mountServerTargets(host, services = {}) {
         row.append(el('code', url)); button(row, 'Copy', async () => { await navigator.clipboard?.writeText(url); message = t('Copied.'); }, {kind: 'text'}); panel.append(row);
       }
       panel.append(el('p', t('Share the approval page address yourself, for example in your group chat. It is never put in the game. Only the approval page is reachable; the console stays private.'), 'server-whitelist-note'));
+      const tunnel = list.tunnel ?? {mode: 'none'}, tunnelBox = el('div', '', 'server-form-grid');
+      const tunnelMode = ctx.drafts['tunnel.mode'] ?? tunnel.mode;
+      select(tunnelBox, 'Reach the approval page from the internet', [['none', t('No tunnel: this network only')], ['quick', t('Quick Cloudflare tunnel (temporary trycloudflare.com address)')], ['named', t('My own Cloudflare tunnel')]], tunnelMode, value => { ctx.drafts['tunnel.mode'] = value; render(); });
+      if (tunnelMode === 'named') {
+        field(tunnelBox, 'Tunnel token', '', value => { ctx.drafts['tunnel.token'] = value; }, {type: 'password', maxLength: 4096});
+        field(tunnelBox, 'Public address (https://)', ctx.drafts['tunnel.publicUrl'] ?? '', value => { ctx.drafts['tunnel.publicUrl'] = value; }, {maxLength: 200});
+      }
+      button(tunnelBox, tunnelMode === 'none' ? 'Stop the tunnel' : 'Start the tunnel', async () => {
+        const payload = {serverId: server.serverId, mode: tunnelMode, ...(tunnelMode === 'named' ? {token: ctx.drafts['tunnel.token'] ?? '', publicUrl: ctx.drafts['tunnel.publicUrl'] ?? ''} : {})};
+        delete ctx.drafts['tunnel.token'];
+        ctx.whitelist = await request('setApprovalTunnel', payload); delete ctx.drafts['tunnel.mode'];
+        message = t(ctx.whitelist.tunnel?.url ? 'The tunnel answers with the approval page.' : 'The tunnel is stopped.');
+      }, {kind: 'text', disabled: tunnelMode === 'none' && tunnel.mode === 'none'});
+      panel.append(tunnelBox);
+      if (tunnel.url) { const row = el('div', '', 'server-setting-row'); row.append(el('code', tunnel.url)); button(row, 'Copy', async () => { await navigator.clipboard?.writeText(tunnel.url); message = t('Copied.'); }, {kind: 'text'}); panel.append(row); }
+      if (tunnel.error) { const note = el('p', t(tunnel.error)); note.setAttribute('role', 'alert'); panel.append(note); }
+      panel.append(el('p', t('A tunnel forwards only the approval page. It needs Docker, is checked before its address is shown, and stops when this app closes. For your own tunnel, point its public hostname at http://host.docker.internal and the approval page port; the token is kept in memory only.'), 'server-whitelist-note'));
       const modeRow = el('div', '', 'server-setting-row');
       select(modeRow, 'How visitors get a code', [['page', t('They type their name on the approval page')], ['code', t('The server shows it when they are turned away')]], visitor.mode ?? 'page', value => void attempt(async () => {
         if (value === 'code' && !list.plugin?.installed) { ctx.whitelist = await request('installApprovalPlugin', {serverId: server.serverId}); message = t(ctx.whitelist.applied === 'after-restart' ? 'Plugin installed. Restart the server to show codes when visitors are turned away.' : 'Plugin installed. It starts with the server.'); return; }

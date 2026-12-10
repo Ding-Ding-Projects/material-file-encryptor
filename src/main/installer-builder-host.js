@@ -11,12 +11,12 @@ export const INSTALLER_BUILDER_ACTIONS = Object.freeze([...INSTALLER_ACTIONS, 'c
 
 /** Runs a build tool with no shell, passing each output line on. Cancelling kills the tool. */
 export function createLineRunner({spawnProcess = spawn} = {}) {
-  return (file, args, {cwd, onLine = () => {}, signal, timeoutMs = 60 * 60 * 1000} = {}) => new Promise(resolve => {
+  return (file, args, {cwd, onLine = () => {}, signal, timeoutMs = 60 * 60 * 1000, env = null} = {}) => new Promise(resolve => {
     let child, settled = false, carry = '';
     const done = code => { if (settled) return; settled = true; clearTimeout(timer); signal?.removeEventListener?.('abort', abort); if (carry) onLine(carry); resolve(code); };
     const abort = () => { try { child?.kill(); } catch { /* gone */ } done(null); };
     const timer = setTimeout(abort, timeoutMs);
-    try { child = spawnProcess(file, args, {cwd, shell: false, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']}); }
+    try { child = spawnProcess(file, args, {cwd, shell: false, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], ...(env && Object.keys(env).length ? {env: {...process.env, ...env}} : {})}); }
     catch (error) { onLine(error.message); done(null); return; }
     signal?.addEventListener?.('abort', abort, {once: true});
     const feed = chunk => { const text = carry + chunk.toString('utf8'); const lines = text.split(/\r?\n/); carry = lines.pop(); lines.filter(Boolean).forEach(line => onLine(line.slice(0, 2000))); };

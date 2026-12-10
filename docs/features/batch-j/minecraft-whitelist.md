@@ -34,9 +34,12 @@ Visitors can get their code in one of two ways, chosen under **How visitors get 
 
 In both ways, banned players, operators and reserved names are refused, and offline-mode servers are refused because their names are not verified. The plugin talks to the manager only on 127.0.0.1, through a separate listener that accepts nothing but its own server's token.
 
-Not built yet:
+**Reach the approval page from the internet** starts a Cloudflare tunnel for the approval page only, when you choose one. It needs Docker and runs the pinned `cloudflared` image:
 
-- A tunnel option for the approval page.
+- **Quick Cloudflare tunnel** gets a temporary trycloudflare.com address.
+- **My own Cloudflare tunnel** uses your tunnel token and your https:// address. Point the tunnel's public hostname at `http://host.docker.internal` and the approval page port. The token is passed to the container through its environment and kept in memory only, so paste it again after restarting the app.
+
+The address is shown only after it answers with the approval page; otherwise the tunnel is stopped and the reason is shown. Every tunnel stops when the app closes or visitor approval is turned off.
 
 Nothing here has been run against a real server yet. The plugin is compiled against the Paper API 1.21.10 and its message is checked by a test, but it has not been loaded by a real server.
 

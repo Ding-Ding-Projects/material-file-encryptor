@@ -17,7 +17,7 @@ import { APPEARANCE_METHODS, validateAppearanceRequest } from './drive-appearanc
 
 // Managed-server (flavor, container and SSH target) requests. Only fixed identifiers and bounded plain values are accepted: no
 // path, URL, command, key path or password can be expressed here. File and key choosers run in the main process.
-const MANAGED_SERVER_ACTIONS = ['targets','servers','flavorVersions','chooseSshKey','createServer','cancelServer','acceptServerLicense','startServer','stopServer','restartServer','serverStatus','serverLogs','serverSettings','changeServerSetting','searchExtensions','installExtension','listExtensions','whitelist','setWhitelistEnforced','setVisitorApproval','revokePlayer','cancelVisitorCodes','installApprovalPlugin'];
+const MANAGED_SERVER_ACTIONS = ['targets','servers','flavorVersions','chooseSshKey','createServer','cancelServer','acceptServerLicense','startServer','stopServer','restartServer','serverStatus','serverLogs','serverSettings','changeServerSetting','searchExtensions','installExtension','listExtensions','whitelist','setWhitelistEnforced','setVisitorApproval','revokePlayer','cancelVisitorCodes','installApprovalPlugin','setApprovalTunnel'];
 function managedServerSchemas() {
   const id = value => typeof value === 'string' && /^managed-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(value);
   const optional = valid => value => value === undefined || valid(value);
