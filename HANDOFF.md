@@ -1,5 +1,7 @@
 ## Restore retry and GitHub repository setup, 2026-12-09
 
+The directly affected Cheap LFS Cantonese article now retains the exact identifier template from the English article; its translation binding is updated. The broader documentation translation inventory has pre-existing gaps and remains unverified.
+
 Commit `01a5a4a61d1991858300557a8bfd6d2dbd7a2106` built successfully. In an isolated built-app fixture, invoking the real window-control route during a native test-drive mount showed the keep-open prompt, and the test drive completed mounting before it was locked and its fixture vault retained. A separate settled idle check verified the owned window changed from visible to hidden after the same close route. Both fixture desktops were confirmed closed after their recorded processes exited. A literal title-bar click and a full desktop restart after registry restore remain separate checks.
 
 The wiki update was pushed and read back at `5cd393caf7e53c401d94afddf016ff465defac6d`. Its checked-in site copies match the wiki blobs; verify the deployed site after this source update is pushed.
