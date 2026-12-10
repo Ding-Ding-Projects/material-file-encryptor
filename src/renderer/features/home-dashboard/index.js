@@ -114,11 +114,11 @@ export function mountHomeDashboard(root, {hooks}) {
     // Table rows animate in, so the view is rebuilt only when what it shows has changed.
     lastArgs = {language: next, state, status, recent};
     const pinned = hooks.quickAccess?.list?.() || [];
-    const signature = JSON.stringify([JSON.stringify(pinned), next, hooks.appearanceVersion?.() ?? 0, JSON.stringify((state?.sessions || []).map(session => hooks.driveSpace?.(session.sessionId)?.usedBytes ?? null)), state?.sessionId, state?.offlineCount, (state?.sessions || []).map(session => [session.sessionId, session.driveName, session.driveLetter, session.locked, session.mounted, Boolean(session.recoveryRequired), session.usedBytes, session.capacityBytes]), state?.locked, state?.mounted, state?.driveName, status, recent]);
+    const signature = JSON.stringify([JSON.stringify(pinned), next, hooks.appearanceVersion?.() ?? 0, JSON.stringify((state?.sessions || []).map(session => hooks.driveSpace?.(session.sessionId)?.usedBytes ?? null)), state?.sessionId, state?.offlineCount, (state?.sessions || []).map(session => [session.sessionId, session.driveName, session.driveLetter, session.storageDir, session.locked, session.mounted, session.operation, Boolean(session.recoveryRequired), session.usedBytes, session.capacityBytes]), state?.locked, state?.mounted, state?.driveName, state?.storageDir, state?.operation, state?.recoveryRequired, status, recent]);
     if (signature === lastSignature) return;
     lastSignature = signature;
     language = next;
-    const sessions = state?.sessions?.length ? state.sessions : state ? [{sessionId: state.sessionId, driveName: state.driveName, driveLetter: state.driveLetter, locked: state.locked, mounted: state.mounted}] : [];
+    const sessions = state?.sessions?.length ? state.sessions : state ? [{sessionId: state.sessionId, driveName: state.driveName, driveLetter: state.driveLetter, storageDir: state.storageDir, locked: state.locked, mounted: state.mounted, operation: state.operation, recoveryRequired: state.recoveryRequired}] : [];
     const unlocked = sessions.filter(session => !session.locked).length;
     const toolbar = el('div', {class: 'v2-toolbar', role: 'toolbar', 'aria-label': L('Home commands')}, [
       withIcon(el('md-filled-button', {id: 'home-new-menu', type: 'button', 'aria-haspopup': 'menu', onclick: event => newMenu(event.currentTarget, event)}, [el('span', {text: L('New')}), el('span', {class: 'caret', 'aria-hidden': 'true'}, [icon('arrow_down', {doc})])]), 'add'),
@@ -166,7 +166,15 @@ export function mountHomeDashboard(root, {hooks}) {
       // The drive's own size, when the drive reports it and is unlocked.
       const measured = !session.locked && Number.isFinite(session.usedBytes) && Number.isFinite(session.capacityBytes) && session.usedBytes >= 0 && session.capacityBytes > 0;
       if (measured) body.push(el('p', {class: 'home-drive-space', text: L('{used} of {capacity} used').replace('{used}', formatBytes(session.usedBytes)).replace('{capacity}', formatBytes(session.capacityBytes))}));
-      body.push(el('div', {class: 'home-drive-actions'}, [action, ...(folders ? [folders] : [])]));
+      const remove = hooks.removeDrive ? withIcon(el('md-outlined-button', {type: 'button', class: 'home-drive-remove', 'aria-label': `${L('Remove from list')}: ${letter} ${name}`}, [el('span', {text: L('Remove from list')})]), 'delete') : null;
+      if (remove) {
+        const removable = session.locked === true && !session.mounted && !session.operation && !session.recoveryRequired && (session.sessionId !== 'main' || Boolean(session.storageDir));
+        remove.disabled = !removable;
+        const reason = session.recoveryRequired ? 'Finish the recovery first' : session.operation ? 'Wait for the current action to finish.' : session.sessionId === 'main' && !session.storageDir ? 'There is no drive here to remove' : 'Lock the drive to remove it from the list.';
+        remove.title = L(removable ? 'Files stay on this computer.' : reason);
+        remove.addEventListener('click', () => { if (!remove.disabled) hooks.removeDrive(session.sessionId); });
+      }
+      body.push(el('div', {class: 'home-drive-actions'}, [action, ...(folders ? [folders] : []), ...(remove ? [remove] : [])]));
       return el('li', {class: 'home-drive-card', 'data-state': session.recoveryRequired ? 'recovery' : session.locked ? 'locked' : session.mounted ? 'mounted' : 'unlocked'}, [banner, ...(ring ? [ring] : []), el('div', {class: 'home-drive-body'}, body)]);
     });
     const drives = el('section', {class: 'home-drives', 'aria-label': L('Drives')}, [el('header', {class: 'home-drives-head'}, [el('h2', {text: L('Drives')}), el('span', {text: `${sessions.length} · ${L('{count} unlocked').replaceAll('{count}', String(unlocked))}`})]), el('ul', {class: 'home-drive-cards'}, driveCards)]);

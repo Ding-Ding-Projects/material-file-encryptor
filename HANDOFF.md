@@ -1,5 +1,7 @@
 ## Restore retry and GitHub repository setup, 2026-12-09
 
+Home drive cards now offer Remove from list through the existing per-drive confirmation and removal flow. It is disabled for mounted, busy or recovery-needed drives and keeps the stored files. Focused source checks cover the target session, disabled states, status changes and Cantonese label; the built interface and removal interaction remain unverified.
+
 A read-only authenticated registry scan completed. A bounded real encrypted snapshot was restored into an owner-restricted task fixture without mounting it. A newly created request service reused that same local copy without another registry authorization; a separate new process also reused its persisted receipt with zero provider calls. The source snapshot was not changed. This verifies real provider restore and service-level recovery across processes, but not a full desktop restart and unlock.
 
 A packaged browser check using synthetic accounts and services verified organization search, organization selection, repository search, repository selection, and passing the chosen public visibility to the create service. Both public and private options were present; no actual repository was created. Its recorded processes were absent and its hidden desktop closed. Separately, the packaged GitHub CLI resolver reported a signed-in account with release-write access, and the read-only service returned 31 personal repositories and two organizations. Real in-app login and creation remain unverified.
