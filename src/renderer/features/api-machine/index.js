@@ -21,7 +21,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
   const kit = createKit(root, {getLanguage, subscribeLanguage});
   const {tr, plain, el} = kit;
   const state = {list: [], envs: [], languages: [], collection: null, collectionId: null, requestId: null, draft: null, dirty: false, envId: '', reqTab: 'params', resTab: 'body', result: null, snippetLang: 'curl', snippet: null,
-    run: null, runRows: [], data: null, iterations: '', mocks: [], query: '', busy: false, message: '', tone: '', envEdit: null, history: []};
+    run: null, runRows: [], data: null, iterations: '', mocks: [], live: {kind: 'websocket', url: '', extra: '', message: '', event: '', sessions: [], open: null, log: []}, query: '', busy: false, message: '', tone: '', envEdit: null, history: []};
   let alive = true, stopEvents = null;
   const section = plain('section', 'studio-suite api-machine');
   root.append(section);
@@ -36,7 +36,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
   const readOnly = () => !!state.collection?.readOnly;
 
   async function load() {
-    try { [state.list, state.envs, state.languages, state.mocks] = await Promise.all([request('list'), request('environments'), request('languages'), request('mocks')]); if (!state.collectionId && state.list[0]) await openCollection(state.list[0].id); }
+    try { [state.list, state.envs, state.languages, state.mocks, state.live.sessions] = await Promise.all([request('list'), request('environments'), request('languages'), request('mocks'), request('sessions')]); if (!Array.isArray(state.live.sessions)) state.live.sessions = []; if (!state.collectionId && state.list[0]) await openCollection(state.list[0].id); }
     catch (error) { say(errorText(error), 'error'); }
     if (alive) render();
   }
@@ -67,6 +67,11 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     if (!alive || !event) return;
     if (event.type === 'run-result' && state.run?.jobId === event.jobId) { state.runRows.push(event.result); state.run.done = event.done; render(); }
     else if (event.type === 'run-done' && state.run?.jobId === event.jobId) { state.run.state = event.state; state.run.stats = event.stats; say(event.error ?? (tr('Run ', '運行') + (event.state === 'cancelled' ? tr('cancelled', '已取消') : tr('finished', '完成')) + ': ' + event.stats.requests + tr(' requests, ', ' 個請求，') + event.stats.failedTests + tr(' failed tests.', ' 個測試失敗。')), event.stats?.failedTests || event.error ? 'warning' : ''); void request('environments').then(e => { state.envs = e; render(); }); render(); }
+    else if (event.type === 'realtime') {
+      if (event.sessionId === state.live.open && event.entry) { state.live.log.push(event.entry); if (state.live.log.length > 500) state.live.log.splice(0, state.live.log.length - 500); }
+      if (event.type === 'realtime' && event.state) void request('sessions').then(x => { state.live.sessions = x; render(); });
+      else render();
+    }
     else if (event.type === 'mock-hit') void request('mocks').then(m => { state.mocks = m; render(); });
   }
 
@@ -292,6 +297,47 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     host.append(card);
   }
 
+  const LIVE = [['websocket', 'WebSocket', 'WebSocket'], ['sse', 'Server-Sent Events', 'Server-Sent Events'], ['socketio', 'Socket.IO', 'Socket.IO'], ['mqtt', 'MQTT', 'MQTT']];
+  const LIVE_EXTRA = {websocket: ['Subprotocols (comma-separated)', '子協定（用逗號分隔）'], socketio: ['Namespace', '命名空間'], mqtt: ['Topics to subscribe (comma-separated)', '要訂閱嘅主題（用逗號分隔）'], sse: null};
+  function renderLive(host) {
+    const L = state.live, card = plain('div', 'am-card am-live');
+    card.append(plain('h3', '', tr('Live connections', '即時連線')));
+    const row = plain('div', 'studio-row');
+    row.append(kit.select('Protocol', '協定', LIVE.map(([id, en, yue]) => [id, tr(en, yue)]), L.kind, v => { L.kind = v; render(); }));
+    row.append(kit.textField('Address', '地址', L.url, v => { L.url = v; }, {hint: {websocket: 'ws://localhost:8080/{{path}}', sse: 'https://host/events', socketio: 'http://localhost:3000', mqtt: 'mqtt://broker:1883'}[L.kind]}));
+    if (LIVE_EXTRA[L.kind]) row.append(kit.textField(...LIVE_EXTRA[L.kind], L.extra, v => { L.extra = v; }));
+    row.append(kit.button('Connect', '連線', () => act(tr('connecting', '連線中'), async () => {
+      if (!L.url.trim()) throw new Error(tr('Type the address to connect to.', '輸入要連線嘅地址。'));
+      const list = L.extra.split(',').map(x => x.trim()).filter(Boolean);
+      const out = await request('connect', {kind: L.kind, url: L.url, ...(state.envId ? {environmentId: state.envId} : {}), ...(L.kind === 'websocket' ? {protocols: list} : L.kind === 'socketio' ? {namespace: L.extra || '/'} : L.kind === 'mqtt' ? {subscribe: list} : {})});
+      L.open = out.sessionId; L.log = []; L.sessions = await request('sessions');
+      return {detail: tr('Connecting to ', '連線去 ') + out.url};
+    }), {variant: 'primary', icon: 'link', disabled: state.busy}));
+    card.append(row);
+    if (L.sessions.length) {
+      const tabs = el('div', {class: 'am-tabs', role: 'tablist', 'aria-label': tr('Open connections', '開住嘅連線')});
+      for (const x of L.sessions) { const t = el('button', {role: 'tab', 'aria-selected': String(L.open === x.sessionId)}, [x.kind + ' · ' + x.url + ' · ' + x.state]); t.addEventListener('click', () => act(tr('opening', '開啟中'), async () => { L.open = x.sessionId; L.log = (await request('session', {sessionId: x.sessionId})).log; }, {quiet: true})); tabs.append(t); }
+      card.append(tabs);
+    }
+    const open = L.sessions.find(x => x.sessionId === L.open);
+    if (open) {
+      const log = el('ol', {class: 'am-live-log', 'aria-label': tr('Messages', '訊息'), 'aria-live': 'polite'});
+      for (const m of L.log.slice(-300)) { const li = plain('li', '', (m.direction === 'in' ? '← ' : m.direction === 'out' ? '→ ' : m.direction === 'error' ? '! ' : '· ') + (m.event && m.event !== 'message' ? '[' + m.event + '] ' : '') + (m.binary ? tr('(binary, base64) ', '（二進位，base64）') : '') + m.data); li.dataset.direction = m.direction; log.append(li); }
+      card.append(log);
+      if (open.kind !== 'sse') {
+        const send = plain('div', 'studio-row');
+        send.append(kit.textField('Message', '訊息', L.message, v => { L.message = v; }, {multiline: true, rows: 2}));
+        if (open.kind !== 'websocket') send.append(kit.textField(open.kind === 'mqtt' ? 'Topic' : 'Event name', open.kind === 'mqtt' ? '主題' : '事件名稱', L.event, v => { L.event = v; }));
+        send.append(kit.button('Send message', '傳送訊息', () => act(tr('sending', '傳送中'), async () => { await request('message', {sessionId: open.sessionId, data: L.message, ...(L.event ? {event: L.event} : {})}); }, {quiet: true}), {icon: 'send', disabled: state.busy || open.state !== 'open'}));
+        if (open.kind === 'mqtt') send.append(kit.button('Subscribe', '訂閱', () => act(tr('subscribing', '訂閱中'), () => request('subscribe', {sessionId: open.sessionId, topic: L.event}), {quiet: true}), {icon: 'add', variant: 'text', disabled: state.busy || open.state !== 'open'}));
+        card.append(send);
+      }
+      card.append(kit.button('Disconnect', '中斷連線', () => act(tr('disconnecting', '中斷中'), async () => { await request('disconnect', {sessionId: open.sessionId}); L.sessions = await request('sessions'); L.open = L.sessions[0]?.sessionId ?? null; L.log = L.open ? (await request('session', {sessionId: L.open})).log : []; }), {icon: 'close', variant: 'text', disabled: state.busy}));
+    }
+    card.append(plain('p', 'studio-lede', tr('gRPC is not supported yet. WebSocket connections cannot carry custom headers from here; put a token in the address or a subprotocol.', '仲未支援 gRPC。WebSocket 連線喺度唔可以加自訂標頭；權杖要放喺地址或者子協定。')));
+    host.append(card);
+  }
+
   function render() {
     if (!alive) return;
     const focusId = document.activeElement && section.contains?.(document.activeElement) ? document.activeElement.getAttribute?.('aria-label') : null;
@@ -312,6 +358,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     grid.append(left, mid, right);
     section.append(grid);
     if (state.collection) { const lower = plain('div', 'studio-grid am-lower'); renderRunner(lower); renderMock(lower); section.append(lower); }
+    renderLive(section);
     const status = kit.status(); status.dataset.role = 'status'; status.textContent = state.message; if (state.tone) status.dataset.tone = state.tone;
     section.append(status);
     if (focusId) [...section.querySelectorAll('[aria-label]')].find(n => n.getAttribute?.('aria-label') === focusId)?.focus?.();

@@ -75,3 +75,34 @@ test('API machine page: read-only example, send, tests, snippet, copy, edit and 
   page.destroy();
   assert.equal(listener, null);
 });
+
+test('API machine page: live connections send, receive and disconnect', async () => {
+  const {mountApiMachine} = await import('../src/renderer/features/api-machine/index.js');
+  const {root} = scene();
+  const calls = []; let listener = null; let sessions = [];
+  const request = async (action, payload) => {
+    calls.push({action, payload});
+    if (action === 'list') return [{id: 'example-api-machine', name: 'Example', readOnly: true}];
+    if (action === 'collection') return structuredClone(example);
+    if (action === 'sessions') return sessions;
+    if (action === 'connect') { sessions = [{sessionId: 's1', kind: 'mqtt', url: 'mqtt://b:1883', state: 'open'}]; return {sessionId: 's1', url: 'mqtt://b:1883'}; }
+    if (action === 'disconnect') { sessions = []; return {closed: true}; }
+    return Array.isArray({}) ? [] : (['environments', 'languages', 'mocks'].includes(action) ? [] : {});
+  };
+  mountApiMachine(root, {request, subscribe: cb => { listener = cb; return () => {}; }});
+  await flush(); await flush();
+  const proto = field(root, 'Protocol'); proto.value = 'mqtt'; proto.dispatchEvent({type: 'change', target: proto}); await flush();
+  const addr = field(root, 'Address'); addr.value = 'mqtt://b:1883'; addr.dispatchEvent({type: 'input', target: addr});
+  const topics = field(root, 'Topics to subscribe (comma-separated)'); topics.value = 'a/b, c'; topics.dispatchEvent({type: 'input', target: topics});
+  await flush();
+  await buttons(root, 'Connect')[0].click(); await flush(); await flush();
+  assert.deepEqual(calls.find(c => c.action === 'connect').payload, {kind: 'mqtt', url: 'mqtt://b:1883', subscribe: ['a/b', 'c']});
+  listener({type: 'realtime', sessionId: 's1', entry: {direction: 'in', data: '21.5', event: 'a/b'}}); await flush();
+  assert.match(root.textContent, /← \[a\/b\] 21\.5/);
+  const msg = field(root, 'Message'); msg.value = 'hello'; msg.dispatchEvent({type: 'input', target: msg});
+  const topic = field(root, 'Topic'); topic.value = 'a/b'; topic.dispatchEvent({type: 'input', target: topic});
+  await buttons(root, 'Send message')[0].click(); await flush();
+  assert.deepEqual(calls.find(c => c.action === 'message').payload, {sessionId: 's1', data: 'hello', event: 'a/b'});
+  await buttons(root, 'Disconnect')[0].click(); await flush(); await flush();
+  assert.equal(buttons(root, 'Send message').length, 0);
+});

@@ -103,6 +103,17 @@ node scripts/api-machine-run.mjs run collection.json -e environment.json -d data
 
 變數會變成讀取環境變數，例如 `API_TOKEN` 或 `process.env.API_TOKEN`，所以片段入面一定冇金鑰。成個資料夾都可以寫成一個腳本。
 
+## 即時連線
+
+**即時連線** 會開長時間嘅連線，可以同時開幾條，並記錄每個收發嘅訊息：
+
+- **WebSocket**（`ws://`、`wss://`），可以揀子協定。佢唔可以加自訂標頭，所以權杖要放喺地址或者子協定。
+- **Server-Sent Events**，按 HTML 標準讀取 `event`、`data`、`id` 同註解。
+- **Socket.IO v4**，有命名空間，兩個方向都可以用具名事件。伺服器嘅 ping 會自動回應。
+- **MQTT 3.1.1**（`mqtt://`、`mqtts://`），有用戶名同密碼、訂閱同發佈到主題。代理拒絕連線嘅原因會顯示出嚟。
+
+地址可以用環境變數。地址入面用到嘅秘密值，或者喺訊息入面被傳返嚟，都會顯示做 `•••`。仲未支援 gRPC。
+
 ## 模擬伺服器
 
 **由呢個集合開模擬** 會喺 `127.0.0.1` 聽，用集合儲存咗嘅範例回應回答。路徑參數同 `{{變數}}` 配合任何值。`x-mock-response-name` 或者 `x-mock-response-code` 標頭可以揀用邊個範例。最近嘅請求會列喺模擬下面。
@@ -111,10 +122,10 @@ node scripts/api-machine-run.mjs run collection.json -e environment.json -d data
 
 以下部分仲未建好：
 
-- WebSocket、Socket.IO、Server-Sent Events、gRPC 同 MQTT 請求
+- gRPC 請求
 - 喺用完即棄嘅容器或者 SSH 主機運行
 - 自動產生文件
 - 擷取代理
 - 說明網站上嘅瀏覽器版本
 
-請求引擎、腳本、運行器、匯入、片段同模擬都有腳本測試，對住本機測試伺服器運行過；仲未喺 Windows 上建置好嘅程式入面運行過。
+請求引擎、腳本、運行器、匯入、片段、模擬同即時連線都有腳本測試，對住本機測試伺服器運行過，包括細型嘅 WebSocket、事件串流、Socket.IO 同 MQTT 伺服器；仲未喺 Windows 上建置好嘅程式入面運行過。

@@ -11,11 +11,12 @@ import {importAny, exportCollection, exportEnvironment, exportCurl, exportOpenAp
 import {snippet, folderSnippet, LANGUAGES} from './snippets.js';
 import {startMock} from './mock.js';
 import {exampleCollection, EXAMPLE_ID} from './example.js';
+import {REALTIME_KINDS, openWebSocket, openSse, openSocketIo, openMqtt} from './realtime.js';
 
-export const API_ACTIONS = Object.freeze(['list', 'collection', 'saveCollection', 'deleteCollection', 'copyExample', 'environments', 'saveEnvironment', 'deleteEnvironment', 'send', 'run', 'cancel', 'jobs', 'import', 'export', 'snippet', 'languages', 'mockStart', 'mockStop', 'mocks', 'history', 'clearHistory']);
+export const API_ACTIONS = Object.freeze(['list', 'collection', 'saveCollection', 'deleteCollection', 'copyExample', 'environments', 'saveEnvironment', 'deleteEnvironment', 'send', 'run', 'cancel', 'jobs', 'import', 'export', 'snippet', 'languages', 'mockStart', 'mockStop', 'mocks', 'history', 'clearHistory', 'connect', 'message', 'subscribe', 'disconnect', 'sessions', 'session']);
 const KEYS = {list: [], collection: ['id'], saveCollection: ['collection'], deleteCollection: ['id'], copyExample: [], environments: [], saveEnvironment: ['environment'], deleteEnvironment: ['id'],
   send: ['collectionId', 'requestId', 'request', 'environmentId'], run: ['collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName', 'delayMs', 'bail'], cancel: ['jobId'], jobs: [],
-  import: ['text', 'name'], export: ['collectionId', 'environmentId', 'format', 'requestId', 'jobId'], snippet: ['collectionId', 'requestId', 'request', 'language', 'folder'], languages: [], mockStart: ['collectionId', 'port'], mockStop: ['collectionId'], mocks: [], history: [], clearHistory: []};
+  import: ['text', 'name'], export: ['collectionId', 'environmentId', 'format', 'requestId', 'jobId'], snippet: ['collectionId', 'requestId', 'request', 'language', 'folder'], languages: [], mockStart: ['collectionId', 'port'], mockStop: ['collectionId'], mocks: [], history: [], clearHistory: [], connect: ['kind', 'url', 'environmentId', 'protocols', 'namespace', 'subscribe', 'headers'], message: ['sessionId', 'data', 'event'], subscribe: ['sessionId', 'topic'], disconnect: ['sessionId'], sessions: [], session: ['sessionId']};
 const plain = v => v !== null && typeof v === 'object' && !Array.isArray(v) && [Object.prototype, null].includes(Object.getPrototypeOf(v));
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const idOf = v => { if (typeof v !== 'string' || !ID.test(v)) throw new Error('Unknown collection or environment.'); return v; };
@@ -27,7 +28,7 @@ function assignIds(items, newId) { for (const it of items ?? []) { it.id ??= new
 export function createApiMachineService({dataDir, randomUUID, emit = () => {}, protect, unprotect, send, script}) {
   const root = path.join(dataDir, 'api-machine');
   const dirs = {collections: path.join(root, 'collections'), environments: path.join(root, 'environments')};
-  const jobs = new Map(), mocks = new Map(), history = [];
+  const jobs = new Map(), mocks = new Map(), history = [], sessions = new Map();
   const newId = () => randomUUID().replace(/-/g, '').slice(0, 20);
   const writeJson = async (file, data) => { await fs.mkdir(path.dirname(file), {recursive: true}); const tmp = file + '.' + newId() + '.tmp'; await fs.writeFile(tmp, JSON.stringify(data, null, 2)); await fs.rename(tmp, file); };
   const readJson = async file => JSON.parse(await fs.readFile(file, 'utf8'));
@@ -160,6 +161,30 @@ export function createApiMachineService({dataDir, randomUUID, emit = () => {}, p
     },
     async mockStop({collectionId}) { const m = mocks.get(collectionId); if (!m) return {stopped: false}; await m.mock.close(); mocks.delete(collectionId); return {stopped: true}; },
     async mocks() { return [...mocks.values()].map(m => m.view); },
+    async connect({kind, url, environmentId, protocols, namespace, subscribe, headers}) {
+      if (!REALTIME_KINDS.includes(kind)) throw new Error('Choose WebSocket, Server-Sent Events, Socket.IO or MQTT.');
+      if (sessions.size >= 20) throw new Error('Close a connection first: at most 20 can be open.');
+      const env = await getEnvironment(environmentId, {reveal: true});
+      const scope = createScope({environment: env?.values ?? []});
+      const target = scope.resolve(String(url ?? '')).trim();
+      const missing = scope.unresolved(String(url ?? ''));
+      if (missing.length) throw new Error('Not set in the environment: ' + missing.map(n => '{{' + n + '}}').join(', '));
+      const sessionId = newId(), lists = [env?.values ?? []];
+      const scrub = maskResult({logs: [], errors: [], tests: []}, lists) && (t => maskResult({logs: [{text: t}], errors: [], tests: []}, lists).logs[0].text);
+      const onEvent = e => emit({type: 'realtime', sessionId, ...(e.entry ? {entry: {...e.entry, data: typeof e.entry.data === 'string' ? scrub(e.entry.data) : e.entry.data}} : e)});
+      const hs = Array.isArray(headers) ? headers.filter(h => h?.key).map(h => ({key: String(h.key), value: scope.resolve(String(h.value ?? ''))})) : [];
+      const s = kind === 'websocket' ? openWebSocket(target, {protocols: Array.isArray(protocols) ? protocols.map(String) : [], onEvent})
+        : kind === 'sse' ? openSse(target, {headers: hs, onEvent})
+        : kind === 'socketio' ? openSocketIo(target, {namespace: namespace || '/', onEvent})
+        : openMqtt(target, {subscribe: Array.isArray(subscribe) ? subscribe.map(t => scope.resolve(String(t))) : [], onEvent});
+      sessions.set(sessionId, {s, kind, url: scrub(target), scrub});
+      return {sessionId, kind, url: scrub(target)};
+    },
+    async message({sessionId, data, event}) { const x = sessions.get(sessionId); if (!x) throw new Error('That connection is closed.'); x.s.send(String(data ?? ''), event ? String(event) : undefined); return {sent: true}; },
+    async subscribe({sessionId, topic}) { const x = sessions.get(sessionId); if (!x || x.kind !== 'mqtt') throw new Error('Subscribe works on an MQTT connection.'); x.s.subscribe(String(topic ?? '')); return {subscribed: true}; },
+    async disconnect({sessionId}) { const x = sessions.get(sessionId); if (!x) return {closed: false}; x.s.close(); sessions.delete(sessionId); return {closed: true}; },
+    async sessions() { return [...sessions].map(([id, x]) => ({sessionId: id, kind: x.kind, url: x.url, state: x.s.state, messages: x.s.log.length})); },
+    async session({sessionId}) { const x = sessions.get(sessionId); if (!x) throw new Error('That connection is closed.'); return {sessionId, kind: x.kind, url: x.url, state: x.s.state, log: x.s.log.map(e => ({...e, data: typeof e.data === 'string' ? x.scrub(e.data) : e.data}))}; },
     async history() { return history; },
     async clearHistory() { history.length = 0; return {cleared: true}; }
   };
@@ -183,7 +208,7 @@ export function createApiMachineService({dataDir, randomUUID, emit = () => {}, p
       if (!plain(p) || Object.keys(p).some(k => !KEYS[action].includes(k))) throw new Error('Unsupported API machine request.');
       return handlers[action](p);
     },
-    async close() { for (const m of mocks.values()) await m.mock.close().catch(() => {}); mocks.clear(); for (const j of jobs.values()) j.controller.abort(); },
+    async close() { for (const x of sessions.values()) x.s.close(); sessions.clear(); for (const m of mocks.values()) await m.mock.close().catch(() => {}); mocks.clear(); for (const j of jobs.values()) j.controller.abort(); },
     waitFor: jobId => jobs.get(jobId)?.promise
   };
 }

@@ -103,6 +103,17 @@ The **Code** tab writes the request in 14 forms:
 
 Variables become environment reads, such as `API_TOKEN` or `process.env.API_TOKEN`, so a snippet never contains a key. A whole folder can be written out as one script.
 
+## Live connections
+
+**Live connections** opens long-lived connections, several at a time, and logs every message in and out:
+
+- **WebSocket** (`ws://`, `wss://`), with optional subprotocols. Custom headers cannot be set on it, so put a token in the address or a subprotocol.
+- **Server-Sent Events**, which read `event`, `data`, `id` and comments as the HTML standard describes.
+- **Socket.IO v4**, with a namespace and named events in both directions. The server's pings are answered.
+- **MQTT 3.1.1** (`mqtt://`, `mqtts://`), with a user name and password, subscriptions and publishing to a topic. The broker's refusal reason is shown.
+
+Addresses can use environment variables. A secret value used in an address, or echoed back in a message, is shown as `•••`. gRPC is not supported yet.
+
 ## Mock server
 
 **Start a mock from this collection** listens on `127.0.0.1` and answers from the collection's saved example responses. Path parameters and `{{variables}}` match any value. The `x-mock-response-name` or `x-mock-response-code` header picks one example. Recent hits are listed under the mock.
@@ -111,10 +122,10 @@ Variables become environment reads, such as `API_TOKEN` or `process.env.API_TOKE
 
 These parts of the feature are not built yet:
 
-- WebSocket, Socket.IO, Server-Sent Events, gRPC and MQTT requests
+- gRPC requests
 - running in a disposable container or on an SSH host
 - generated documentation
 - the capture proxy
 - the browser version on the documentation site
 
-The request engine, scripts, runner, imports, snippets and mock are covered by scripted tests against local test servers. They have not been run in the built app on Windows.
+The request engine, scripts, runner, imports, snippets, mock and live connections are covered by scripted tests against local test servers, including small WebSocket, event stream, Socket.IO and MQTT servers. They have not been run in the built app on Windows.
