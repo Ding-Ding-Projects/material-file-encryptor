@@ -154,6 +154,8 @@ internal sealed partial class VaultController : IDisposable
     {
         if (method == "operations") return operations.Snapshot();
         if (method == "cancelOperation") return operations.Cancel(RequiredString(args, "operationId"));
+        if (method == "pauseOperation") return operations.Pause(RequiredString(args, "operationId"));
+        if (method == "resumeOperation") { lock (admissionGate) { if (ForceBusy) throw new InvalidOperationException("The vault is locking."); } return operations.Resume(RequiredString(args, "operationId")); }
         if (method == "forceLock") return ForceLock(args);
         if (method == "flushJournal") return FlushJournal();
         if (method == "startImport") return StartImport(args);

@@ -59,6 +59,11 @@ export function mountUnlockCard({doc = document, translate, hooks}) {
   listen($('unlock-choose-key'), 'click', async () => {
     try { const path = await hooks.chooseKeyFile(); if (path) $('unlock-key-path').value = path; } catch (failure) { error(String(failure?.message || failure)); }
   });
+  // The Material text fields sit inside the form's shadow boundary, so Enter does not submit it on its own.
+  for (const id of ['unlock-password', 'unlock-key-path']) listen($(id), 'keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault(); form.requestSubmit();
+  });
   listen(form, 'submit', async event => {
     event.preventDefault();
     if (working || hooks.isBusy()) return;

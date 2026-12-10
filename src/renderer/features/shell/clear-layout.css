@@ -303,8 +303,12 @@ mfe-main-workspace>#transfers-strip #active-operations{display:flex;flex-directi
 #transfers-strip .operation-detail{flex:none;font-size:13px;color:var(--md-sys-color-on-surface-variant);white-space:nowrap}
 #transfers-strip .operation-progress{position:relative;flex:1;min-width:160px;height:6px;border-radius:3px;background:var(--md-sys-color-surface-container-highest);overflow:hidden}
 #transfers-strip .operation-progress-fill{position:absolute;inset:0 auto 0 0;width:var(--operation-progress,0%);border-radius:3px;background:var(--md-sys-color-primary)}
-#transfers-strip .operation-cancel{flex:none;width:40px;height:40px;color:var(--md-sys-color-on-surface);--md-icon-button-icon-size:20px}
-#transfers-strip .operation-cancel .icon{width:20px;height:20px}
+#transfers-strip :is(.operation-cancel,.operation-pause,.operation-resume){flex:none;width:40px;height:40px;color:var(--md-sys-color-on-surface);--md-icon-button-icon-size:20px}
+#transfers-strip :is(.operation-cancel,.operation-pause,.operation-resume) .icon{width:20px;height:20px}
+#transfers-strip .operation-resume{color:var(--md-sys-color-primary)}
+#transfers-strip .active-operation[data-state=paused] .operation-progress-fill{background:var(--md-sys-color-outline)}
+@media (prefers-reduced-motion:no-preference){:root:not([data-motion=off]):not([data-motion=reduced]):not([data-low-stimulation=true]) #transfers-strip .active-operation[data-state=paused] .operation-resume{animation:operation-resume-pulse 1.8s cubic-bezier(.2,0,0,1) infinite}}
+@keyframes operation-resume-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--md-sys-color-primary) 40%,transparent);border-radius:20px}50%{box-shadow:0 0 0 8px transparent;border-radius:20px}}
 @media (prefers-reduced-motion:no-preference){:root:not([data-motion=off]):not([data-motion=reduced]):not([data-low-stimulation=true]) #transfers-strip .active-operation[data-state=running] .operation-mark{animation:spin 1.6s linear infinite}}
 
 /* Transfers: a rounded tonal strip under the rows. */

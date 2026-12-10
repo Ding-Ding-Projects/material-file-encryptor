@@ -228,18 +228,24 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
     catch (error) { if (signal.aborted) throw error; throw Error(PACK_REFUSED); }
     const operationId = started?.operationId;
     if (typeof operationId !== 'string' || !operationId) throw Error(PACK_REFUSED);
-    const deadline = now() + 6 * 3600000;
+    let deadline = now() + 6 * 3600000;
     try {
       for (;;) {
         signal.throwIfAborted();
         const list = await abortable(nativeRequest('operations', {}, id), signal);
         const operation = Array.isArray(list) ? list.find(item => item?.operationId === operationId) : null;
-        if (operation) Object.assign(row.progress, { phase: operation.phase === 'publication' ? 'packing-publication' : 'packing',
+        const paused = operation?.state === 'paused' || operation?.state === 'pausing';
+        if (operation) Object.assign(row.progress, { phase: paused ? 'packing-paused' : operation.phase === 'publication' ? 'packing-publication' : 'packing',
           completedBytes: Number(operation.bytesCompleted) || 0, totalBytes: Number(operation.totalBytes) || null,
           completedFiles: Number(operation.completedFiles) || 0, totalFiles: Number(operation.totalFiles) || null });
         if (!operation || operation.state === 'completed') return { packed: true, partSizeBytes: cap };
-        if (operation.state === 'failed' || operation.state === 'cancelled') throw Error(PACK_FAILED);
-        if (now() >= deadline) throw Error(PACK_UNFINISHED);
+        if (operation.state === 'failed') throw Error(PACK_FAILED);
+        // Cancelling packing only stops the rewrite. The original parts are intact, so the backup
+        // carries on with them as they are, exactly like a backup taken on lock.
+        if (operation.state === 'cancelled') return { packed: false, reason: 'cancelled' };
+        // A paused pack waits for Resume or Cancel; time spent paused never counts against the deadline.
+        if (paused) deadline = now() + 6 * 3600000;
+        else if (now() >= deadline) throw Error(PACK_UNFINISHED);
         await abortable(sleep(500), signal);
       }
     } catch (error) {

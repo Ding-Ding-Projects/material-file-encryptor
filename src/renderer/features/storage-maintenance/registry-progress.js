@@ -53,7 +53,7 @@ export function progressView(progress, nowMs = Date.now()) {
   const elapsedMs = started === null ? null : Math.max(0, nowMs - started);
   const totalElapsedMs = Number.isFinite(progress.startedAt) ? Math.max(0, nowMs - progress.startedAt) : null;
   const slow = elapsedMs !== null && elapsedMs >= SLOW_AFTER_MS[step];
-  const phase = ['copying', 'checking', 'checking-copy', 'staging', 'waiting-drive', 'drive-busy', 'packing', 'packing-publication'].includes(progress.phase) ? progress.phase : null;
+  const phase = ['copying', 'checking', 'checking-copy', 'staging', 'waiting-drive', 'drive-busy', 'packing', 'packing-publication', 'packing-paused'].includes(progress.phase) ? progress.phase : null;
   // Speed and time left come from this step's own bytes, once there is enough of a sample to mean anything.
   const rate = bytesDone !== null && elapsedMs !== null && elapsedMs >= 3000 && bytesDone > 0 ? bytesDone / (elapsedMs / 1000) : null;
   const remainingMs = rate !== null && bytesTotal !== null && bytesTotal > bytesDone ? Math.round((bytesTotal - bytesDone) / rate * 1000) : null;

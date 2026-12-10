@@ -36,7 +36,7 @@ export const REGISTRY_COPY = {
   progressFiles:['files','個檔案'], progressBytes:['bytes processed','位元組已處理'],
   step_discovering:['Checking the destination','正在檢查目的地'], 'step_waiting-drive':['Waiting for the drive to be ready','正在等候磁碟準備好'],
   step_downloading:['Downloading changes from other devices','正在下載其他裝置的變更'], step_applying:['Applying downloaded history to the drive','正在將已下載的歷史套用到磁碟'],
-  step_packing:['Packing files into your part size','正在將檔案打包成你揀嘅分段大小'], phase_packing:['joining small parts','正在合併細分段'], 'phase_packing-publication':['saving the packed parts','正在儲存已打包嘅分段'],
+  step_packing:['Packing files into your part size','正在將檔案打包成你揀嘅分段大小'], phase_packing:['joining small parts','正在合併細分段'], 'phase_packing-publication':['saving the packed parts','正在儲存已打包嘅分段'],'phase_packing-paused':['packing is paused. Resume it from the transfer bar, or cancel it to back up the parts as they are','打包已暫停。喺傳輸列按繼續，或者取消就會照現有分段備份'],
   step_preparing:['Preparing the encrypted snapshot','正在準備加密快照'], step_uploading:['Uploading encrypted objects','正在上傳加密物件'],
   step_verifying:['Verifying the upload','正在驗證上傳'], step_restoring:['Downloading the restored copy','正在下載還原副本'],
   phase_staging:['the drive is copying its encrypted parts','磁碟正在複製加密部分'], phase_copying:['copying encrypted files','正在複製加密檔案'],

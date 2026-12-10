@@ -50,7 +50,7 @@ const api = {
   chooseExport: name => invoke('chooseExport', { name }), chooseKeyFile: () => invoke('selectKeyFile'),
   generateKeyFile: (options = {}) => invoke('createKeyFile', Object.fromEntries(Object.entries(options).filter(([, value]) => value !== ''))),
   importFiles: paths => invoke('importSelected', { paths }),
-  startImport: paths => invoke('startImport', { paths }), operations: () => invoke('operations'), cancelOperation: operationId => invoke('cancelOperation', {operationId}),
+  startImport: paths => invoke('startImport', { paths }), operations: () => invoke('operations'), cancelOperation: operationId => invoke('cancelOperation', {operationId}), pauseOperation: operationId => invoke('pauseOperation', {operationId}), resumeOperation: operationId => invoke('resumeOperation', {operationId}),
   storageDiagnostics: () => invoke('storageDiagnostics'), startPacking: (options = {}) => invoke('startPacking', options),
   repairInheritedHistory: () => invoke('repairInheritedHistory'),
   setFileHistory: enabled => invoke('setFileHistory', { enabled }),

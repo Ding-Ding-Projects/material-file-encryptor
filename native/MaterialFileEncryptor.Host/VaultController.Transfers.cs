@@ -36,7 +36,7 @@ internal sealed partial class VaultController
         if (method == "status") return Task.FromResult<object?>(Volatile.Read(ref cachedStatus) ?? new { busy = true });
         if (method == "statusSummary") return Task.FromResult<object?>(StatusSummary());
         if (method is "forceLock" or "flushJournal") return Task.Run(() => Execute(method,args));
-        if (method is "operations" or "cancelOperation")
+        if (method is "operations" or "cancelOperation" or "pauseOperation" or "resumeOperation")
             return Task.FromResult(Execute(method, args));
         long requestBytes = args.ValueKind == JsonValueKind.Undefined ? 0 : System.Text.Encoding.UTF8.GetByteCount(args.GetRawText());
         lock (admissionGate)
