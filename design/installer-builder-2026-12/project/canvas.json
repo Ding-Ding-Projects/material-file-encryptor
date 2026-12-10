@@ -25,10 +25,32 @@
    "title": "Installer builder: one project, six targets",
    "is_interactive": true,
    "expand": "fill"
+  },
+  "InstallerFlow.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "installer",
+   "title": "Setup pages: the flow every installer follows",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "InstallerConvert.dc.html": {
+   "x": 0,
+   "y": 1320,
+   "w": 1440,
+   "h": 900,
+   "page": "installer",
+   "title": "Convert an Inno Setup, NSIS or WiX script",
+   "is_interactive": true,
+   "expand": "fill"
   }
  },
  "order": [
-  "InstallerBuilder.dc.html"
+  "InstallerBuilder.dc.html",
+  "InstallerFlow.dc.html",
+  "InstallerConvert.dc.html"
  ],
  "notes": {
   "tInstaller": {
@@ -36,7 +58,7 @@
    "y": -300,
    "text": "Installer builder",
    "kind": "title1",
-   "maxW": 1440,
+   "maxW": 2960,
    "page": "installer"
   },
   "nInstaller": {
@@ -45,7 +67,23 @@
    "w": 460,
    "page": "installer",
    "fill": "blue",
-   "text": "The app's own installer builder, drawn from the real Virtual machines page. One installer.isproj.json project drives six targets: Inno Setup, NSIS, WiX MSI, Squirrel.Windows, 7-Zip self-extracting and zip. Build tools are pinned by version and SHA-256. Signing stays off. Try the stage Tweak: empty, ready, building, failed (NSIS missing a file) and built. Pick a target, then the Project, Payload, Build log and Install test tabs."
+   "text": "The app's own installer builder, drawn from the real Virtual machines page. One installer.isproj.json project drives seven targets: Inno Setup, NSIS, WiX MSI, Squirrel.Windows, 7-Zip self-extracting, zip and a VHDX virtual disk. Build tools are pinned by version and SHA-256. Signing stays off. Try the stage Tweak: empty, ready, building, failed (NSIS missing a file) and built. Pick a target, then the Project, Payload, Build log and Install test tabs."
+  },
+  "nFlow": {
+   "x": 1520,
+   "y": 940,
+   "w": 460,
+   "page": "installer",
+   "fill": "blue",
+   "text": "Setup pages: the pages people see while installing, in order. Pick a page to preview it and edit its title, text or file. Installing is always shown. WiX skips Read me and Shortcuts; Squirrel, portable, zip and disk have no pages."
+  },
+  "nConvert": {
+   "x": 1520,
+   "y": 1320,
+   "w": 460,
+   "page": "installer",
+   "fill": "blue",
+   "text": "Convert: read an existing .iss, .nsi or .wxs into a new project. It lists what carried over and what did not (code sections, signing lines, custom registry keys). Nothing in the script runs. Try the stage Tweak: drop or read."
   }
  },
  "designSystems": []
