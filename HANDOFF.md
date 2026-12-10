@@ -1,5 +1,7 @@
 ## Restore retry and GitHub repository setup, 2026-12-09
 
+A read-only authenticated registry scan completed. A bounded real encrypted snapshot was restored into an owner-restricted task fixture without mounting it. A newly created request service reused that same local copy without another registry authorization; a separate new process also reused its persisted receipt with zero provider calls. The source snapshot was not changed. This verifies real provider restore and service-level recovery across processes, but not a full desktop restart and unlock.
+
 A packaged browser check using synthetic accounts and services verified organization search, organization selection, repository search, repository selection, and passing the chosen public visibility to the create service. Both public and private options were present; no actual repository was created. Its recorded processes were absent and its hidden desktop closed. Separately, the packaged GitHub CLI resolver reported a signed-in account with release-write access, and the read-only service returned 31 personal repositories and two organizations. Real in-app login and creation remain unverified.
 
 The earlier release run for `d7f0714d` failed on a GitHub API timeout; the later `be8c3d3f` release run succeeded. Release `v1.1130.1` is a normal release targeted at `ebe6a216a3a58f8c9af98ace59c9a535857367ed` with five assets, while its workflow was still in progress at the last check.
