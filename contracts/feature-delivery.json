@@ -20243,6 +20243,96 @@
         "visual": "unverified",
         "reason": "Not built."
       }
+    },
+    {
+      "id": "website-builder",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/shared/site-builder/model.js",
+        "src/shared/site-builder/generate.js",
+        "src/shared/site-builder/import-html.js",
+        "src/shared/site-builder/starters.js",
+        "src/features/site-builder/service.js",
+        "src/main/site-builder-host.js",
+        "src/renderer/features/site-builder/index.js",
+        "src/renderer/features/site-builder/preview.js",
+        "src/renderer/features/site-builder/site-builder.css"
+      ],
+      "documentation": [
+        "docs/features/tools/site-builder.md"
+      ],
+      "localization": [
+        "docs/features/tools/site-builder.zh-HK.md"
+      ],
+      "tests": [
+        "test/site-builder.test.js",
+        "test/site-builder-page.test.js"
+      ],
+      "evidence": [
+        "design/site-builder-2026-12/HANDOFF.md"
+      ],
+      "reason": "Website builder with 23 element types, ready-made sections and three starters, a layers tree with drag and drop and keyboard reordering, a live canvas drawn with the published CSS at desktop, tablet and phone widths, per-breakpoint and per-state styles checked against an allow list, theme tokens, editable JSON data sources with repeaters, page routes, element actions, HTML import that reports what it drops, project files, numbered versions with compare and restore, and deployment to this PC or Docker with a health check before going live and one-step rollback. Not built yet: the browser edition and the super local, AWS and AWS super targets. A real local deployment runs in the scripted tests; no real Docker deployment has run and the built Windows app is not verified.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [
+        "site-builder/projects",
+        "site-builder/versions"
+      ],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "website-builder",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No run of the built app yet."
+      }
+    },
+    {
+      "id": "website-builder",
+      "surface": "site",
+      "status": "missing",
+      "implementation": [],
+      "documentation": [
+        "docs/features/tools/site-builder.md"
+      ],
+      "localization": [
+        "docs/features/tools/site-builder.zh-HK.md"
+      ],
+      "tests": [],
+      "evidence": [],
+      "reason": "Not built yet: the website builder has no browser edition.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "website-builder",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "missing",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "Not built."
+      }
     }
   ],
   "referenceSources": {

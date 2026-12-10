@@ -7,8 +7,8 @@
     {
       "source": "docs/features/README.md",
       "translation": "docs/features/README.zh-HK.md",
-      "sourceSha256": "fcf3e504102ba78cd70a75f780311a43a06216d3c243304e9adc4bfd02b0c761",
-      "translationSha256": "521442cabff021f4fba1645edaa4183b042a074d4fb6c3bc0c03f2fcb62b4c7d"
+      "sourceSha256": "32730ddaf6c017ec1e839e840fa152f8bce0f1519bc1b2d131f2ac2ac206f198",
+      "translationSha256": "1df5887a8b623cee6f8c83a7af9b51dd39668689e7e957ec3426a272d5c6afb1"
     },
     {
       "source": "docs/features/access-local.md",
@@ -837,6 +837,12 @@
       "translation": "docs/features/tools/api-machine.zh-HK.md",
       "sourceSha256": "2f93529f49c1831d179ba37802f4346abdfa06bd2896adf97316ab6bbd2dc261",
       "translationSha256": "8c6b473c692142cf7ad54dc7bed40299c0ce341aaa55c9f95cdb9d121ac67589"
+    },
+    {
+      "source": "docs/features/tools/site-builder.md",
+      "translation": "docs/features/tools/site-builder.zh-HK.md",
+      "sourceSha256": "ab078c350a68c440551f42439f9c534558065e613770f2ab6783865847917d95",
+      "translationSha256": "05232486bb7ec6454185644736ba667857a658a408924778acb079fe43f0371c"
     }
   ]
 }

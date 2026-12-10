@@ -52,6 +52,7 @@
 - [瀏覽器擴充功能](browser/README.zh-HK.md)
 - [檔案轉換器](converter/README.zh-HK.md)
 - [API 機](tools/api-machine.zh-HK.md)
+- [網站建置器](tools/site-builder.zh-HK.md)
 - [安裝程式建置器](release/installer-builder.zh-HK.md)
 - [桌面封裝](desktop/README.zh-HK.md)
 - [磁碟](drive/README.zh-HK.md)

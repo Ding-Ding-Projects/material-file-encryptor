@@ -149,7 +149,7 @@ export function createSiteBuilderService({dataDir, randomUUID, docker = null, em
     async list() {
       const out = [];
       for (const id of (await fs.readdir(path.join(root, 'projects')).catch(() => [])).filter(n => ID.test(n))) {
-        try { const p = await readJson(path.join(dir(id), 'project.json')); const v = await versionsOf(id); const dep = await readDeployments(id); out.push({id, name: p.name, pages: p.pages.length, version: v.at(-1)?.version ?? 0, savedAt: v.at(-1)?.at ?? null, live: [...dep.local, ...dep.docker].filter(d => d.state === 'live').map(d => d.url), homeHtml: generateSite(p)['site/index.html'], css: generateSite(p)['site/assets/site.css']}); }
+        try { const p = await readJson(path.join(dir(id), 'project.json')); const v = await versionsOf(id); const dep = await readDeployments(id); out.push({id, name: p.name, pages: p.pages.length, version: v.at(-1)?.version ?? 0, savedAt: v.at(-1)?.at ?? null, live: [...dep.local, ...dep.docker].filter(d => d.state === 'live').map(d => d.url), project: normalizeProject(p)}); }
         catch { out.push({id, name: id, broken: true}); }
       }
       return out.sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)));
@@ -172,7 +172,7 @@ export function createSiteBuilderService({dataDir, randomUUID, docker = null, em
       const [pa, pb] = [await loadVersion(id, a), await loadVersion(id, b)];
       const page = p => { const g = generateSite(p); const key = 'site/' + (route === '/' ? '' : route.slice(1) + '/') + 'index.html'; return {html: g[key] ?? null, css: g['site/assets/site.css']}; };
       const count = p => { let n = 0; const walk = e => { n++; (e.children ?? []).forEach(walk); }; p.pages.forEach(x => walk(x.root)); return n; };
-      return {a: {version: a, ...page(pa), elements: count(pa), pages: pa.pages.map(x => x.route)}, b: {version: b, ...page(pb), elements: count(pb), pages: pb.pages.map(x => x.route)}};
+      return {a: {version: a, ...page(pa), project: pa, elements: count(pa), pages: pa.pages.map(x => x.route)}, b: {version: b, ...page(pb), project: pb, elements: count(pb), pages: pb.pages.map(x => x.route)}};
     },
     async importHtml({id, html, name, route}) {
       return serial(id, async () => {

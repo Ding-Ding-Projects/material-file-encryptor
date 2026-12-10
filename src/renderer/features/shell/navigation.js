@@ -6,7 +6,7 @@ const ICON_PATHS=Object.freeze(Object.fromEntries(["newtab","home","storage","co
 function glyphIcon(name,{filled=false,className='glyph'}={}){return symbol(ICON_PATHS[name]?name:'tools',{className,filled});}
 const PRIMARY=[['drive','Drive','磁碟','drive'],['offline','Offline','離線','offline'],['history','History','歷史','history'],['recycle','Recycle Bin','資源回收筒','recycle'],['storage','Docker Hub storage','Docker Hub 儲存','storage'],['tools','Local tools','本機工具','tools']];
 // Local tools is a destination of its own; these destinations keep its tree entry highlighted while they are open.
-const TOOL_MEMBERS=new Set(['converter','workflow','ollama','server-manager','quicktype','virtual-disks','vm-manager','installer-builder','api-machine','extensions','status','details','base64-tools','live-charts','split-storage','screen-recording','drawing','dimsum','browser-pairing']);
+const TOOL_MEMBERS=new Set(['converter','workflow','ollama','server-manager','quicktype','virtual-disks','vm-manager','installer-builder','api-machine','site-builder','extensions','status','details','base64-tools','live-charts','split-storage','screen-recording','drawing','dimsum','browser-pairing']);
 const GROUPS={settings:['settings','personalization','access','updates'],help:['help','documentation','changelog']};
 export function navigationDestinations(labels){const rows=[...PRIMARY,['settings','Settings','設定','settings'],['help','Help','說明','help']];if(labels.has('connection'))rows.unshift(['connection','Connection','連線','connection']);return rows.filter(([id])=>GROUPS[id]?GROUPS[id].some(key=>labels.has(key)):labels.has(id));}
 // Tree labels for the destinations a person reads in the left tree.

@@ -21,6 +21,7 @@ const HTML_BUTTON = /<md-(?:filled|filled-tonal|outlined|text)-button\b[^>]*>([\
 
 // Buttons that genuinely cannot carry an icon. Each entry is [file, text that identifies the creation site, reason].
 const ALLOW = [
+  ['site-builder/preview.js', "make('button', {type: 'button'})", 'Button inside the user\'s own website drawn in the editor canvas; its look comes from the website\'s styles, not the app\'s, so an app icon would misrepresent the published page.'],
   ['docker-hub-drive/picker.js', "element('button', { type: 'button', class: 'info'", 'Hidden "i" toggle that is itself an information glyph; its label is the letter i, not an action.'],
   ['local-tools/index.js', "el('button', {type: 'button', role: 'radio'", 'Compact 26 px segmented "Group by" radio choice (Category / Name); it is a selection state, not an action, and an icon would break the segmented layout.'],
   ['local-tools/index.js', "el('button', {type: 'button', class: 'tool-open'", 'Whole-card control: its drawn tool glyph and its name are the content, and the glyph is its icon.'],

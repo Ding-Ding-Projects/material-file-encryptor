@@ -20,6 +20,7 @@
 - [Access, authenticator and support desk](access/local-access.md)
 - [Local file converter](converter/README.md)
 - [API machine](tools/api-machine.md)
+- [Website builder](tools/site-builder.md)
 - [Installer builder](release/installer-builder.md)
 - [Reviewed minimal media component](converter/minimal-component.md)
 - [External schedule sources](schedules/external-sources.md)

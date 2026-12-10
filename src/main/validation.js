@@ -3,6 +3,7 @@ import {EXTENSION_ACTIONS} from './extensions-host/service.js';
 import {VM_ACTIONS} from '../features/vm-manager/service.js';
 import {INSTALLER_BUILDER_ACTIONS} from './installer-builder-host.js';
 import {API_MACHINE_ACTIONS} from './api-machine-host.js';
+import {SITE_BUILDER_ACTIONS} from './site-builder-host.js';
 import {REMOTE_PACK_ACTIONS} from './remote-pack-host.js';
 import { REGISTRY_CONFLICT_METHODS, validateRegistryConflictRequest } from './registry-conflict-requests.js';
 import {ACCESS_HOST_ACTIONS,validateAccessHostRequest} from './access-host.js';
@@ -89,11 +90,12 @@ export function validateFeatureRequest(feature, action, payload, { browser = fal
     ...(!browser?{'vm-manager':[...VM_ACTIONS]}:{}),
     ...(!browser?{'installer-builder':[...INSTALLER_BUILDER_ACTIONS]}:{}),
     ...(!browser?{'api-machine':[...API_MACHINE_ACTIONS]}:{}),
+    ...(!browser?{'site-builder':[...SITE_BUILDER_ACTIONS]}:{}),
     personalization: [...(!browser?['accessibilityState']:[]),'sharedRead','sharedWrite','verifySharedCredential','setSharedCredential','fetchScheduleSource','listFonts',...(!browser?['setScheduleCredential','clearScheduleCredential','normalizeImage','fontMetadata','cancelFontMetadata']:[])],
     ...(!browser ? { 'server-manager': ['snapshot','refreshCatalogue','versions','resolveVersion','prepare','cancel','reviewLicense','capabilities','acceptLicense','start','status','stop','runtimeCandidate','prepareRuntime','runtimeStatus','cancelRuntime','worldOptions','pickWorldDestination','startWorldGeneration','worldGenerationStatus','abortWorldGeneration',...MANAGED_SERVER_ACTIONS] } : {}),
     ...(!browser ? { access: ['credentialGet','credentialSet','credentialDelete','credentialList','openDataFolder','dataFolder',...ACCESS_HOST_ACTIONS] } : {}),
   };
-  const limit=!browser&&feature==='personalization'&&action==='normalizeImage'?Math.ceil(4*1024*1024*4/3)+256:!browser&&feature==='api-machine'&&['saveCollection','run','send','import'].includes(action)?8*1024*1024:262144;
+  const limit=!browser&&feature==='personalization'&&action==='normalizeImage'?Math.ceil(4*1024*1024*4/3)+256:!browser&&(feature==='api-machine'&&['saveCollection','run','send','import'].includes(action)||feature==='site-builder'&&['save','importHtml','importProject'].includes(action))?8*1024*1024:262144;
   if (!actions[feature]?.includes(action) || !object(payload)) throw new Error('Unsupported feature request.');
   if(feature==='ollama'&&['runtimeInstall','runtimeStart','runtimeStop'].includes(action)){if(Reflect.ownKeys(payload).some(key=>!['confirmed','language'].includes(key))||typeof payload.confirmed!=='boolean'||payload.language!==undefined&&!['en','yue','bilingual'].includes(payload.language))throw new Error('Unsupported runtime action payload.');}
   if(feature==='access'&&ACCESS_HOST_ACTIONS.includes(action)){

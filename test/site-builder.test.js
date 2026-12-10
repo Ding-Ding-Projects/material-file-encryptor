@@ -140,7 +140,7 @@ test('the service keeps versions, compares and restores, round-trips project fil
     const list = await svc.dispatch('list');
     assert.equal(list.length, 2);
     assert.ok(list.find(x => x.id === id).live.includes(d1.url));
-    assert.match(list[0].homeHtml, /<main/);
+    assert.equal(list.find(x => x.id === id).project.name, 'Dumpling House');
     await assert.rejects(svc.dispatch('open', {id: '../x'}), /no longer exists/);
   } finally { await svc.close(); await fs.rm(data, {recursive: true, force: true}); }
 });
