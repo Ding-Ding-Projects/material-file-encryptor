@@ -236,6 +236,8 @@
     "docs/features/release/README.zh-HK.md",
     "docs/features/release/installer-repair.md",
     "docs/features/release/installer-repair.zh-HK.md",
+    "docs/features/release/local-installer-release.md",
+    "docs/features/release/local-installer-release.zh-HK.md",
     "docs/features/release/native-update-controller.md",
     "docs/features/release/native-update-controller.zh-HK.md",
     "docs/features/release/preview-delivery.md",

@@ -2336,6 +2336,24 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/release/local-installer-release",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/local-installer-release",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/release/local-installer-release.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/local-installer-release.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/release/native-update-controller",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -7911,6 +7929,42 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/release/local-installer-release.md",
+      "family": "site",
+      "route": "articles/docs--features--release--local-installer-release.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/release/local-installer-release.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--release--local-installer-release.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/release/local-installer-release.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--release--local-installer-release.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/release/local-installer-release.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--release--local-installer-release.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/release/native-update-controller.md",
       "family": "site",
       "route": "articles/docs--features--release--native-update-controller.html",
@@ -12210,6 +12264,24 @@
       "route": "workspace.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/release/installer-repair.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/release/local-installer-release",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/local-installer-release",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/release/local-installer-release.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/local-installer-release.zh-HK",
       "template": "required-families",
       "proofs": {}
     },

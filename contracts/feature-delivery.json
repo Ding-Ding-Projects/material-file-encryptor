@@ -19658,6 +19658,47 @@
         "visual": "unverified",
         "reason": "Excluded by explicit applicability."
       }
+    },
+    {
+      "id": "local-installer-release",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "scripts/publish-local-release.mjs",
+        "build-installer.bat"
+      ],
+      "documentation": [
+        "docs/features/release/local-installer-release.md"
+      ],
+      "localization": [
+        "docs/features/release/local-installer-release.zh-HK.md"
+      ],
+      "tests": [
+        "test/publish-local-release.test.js"
+      ],
+      "evidence": [],
+      "reason": "build-installer.bat ends by publishing a GitHub release bound to HEAD, after refusing a dirty tree, an unpushed HEAD, an existing tag, missing assets, a RELEASES mismatch or a signed setup; it reads the release back and re-downloads every asset. Refusals are covered by scripted tests. No real local run has published a release yet.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "local-installer-release",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No real local publication receipt yet."
+      }
     }
   ],
   "referenceSources": {

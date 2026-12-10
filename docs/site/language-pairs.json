@@ -553,14 +553,20 @@
     {
       "source": "docs/features/release/README.md",
       "translation": "docs/features/release/README.zh-HK.md",
-      "sourceSha256": "f3bc91981b391a4e085195067b1b92da4137299efef16fdd0dfdb225e1ae0fbe",
-      "translationSha256": "899b55566a9dcb97e384eefa0515983967e5dfbba9559779c1608f3935665f7c"
+      "sourceSha256": "5c76df5356a631551906fca28206f9e1e176a1d56acf0f04c745957f780047bd",
+      "translationSha256": "31b1d50b31c20c586e9db3ec61ae8d0912e5062846f0d5e83073855a1f72565a"
     },
     {
       "source": "docs/features/release/installer-repair.md",
       "translation": "docs/features/release/installer-repair.zh-HK.md",
       "sourceSha256": "d556d7f950c3611ab715cde22d9e397de58d83032477fd5bca100e7960897952",
       "translationSha256": "e9cd194bb3c0ddb2e309106101780afe94def4e971c03e1118f9ee8e8a0a8bd5"
+    },
+    {
+      "source": "docs/features/release/local-installer-release.md",
+      "translation": "docs/features/release/local-installer-release.zh-HK.md",
+      "sourceSha256": "05d9f3f5d56f35b7ec05b46566f3d53f34ed6b0eec4f6ce05c16bde3ce2fae51",
+      "translationSha256": "80d3fc0ce33a9d8f36708e408053667eea2c47328df700628487ec4f769e9034"
     },
     {
       "source": "docs/features/release/native-update-controller.md",
