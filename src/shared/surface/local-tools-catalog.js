@@ -12,7 +12,7 @@ export const LOCAL_TOOL_CATEGORIES = Object.freeze([
   {id: 'files', label: text('Files and documents', '檔案同文件'), items: ['converter', 'workflow']},
   {id: 'development', label: text('Development', '開發'), items: ['quicktype', 'base64-tools']},
   {id: 'media', label: text('Media', '媒體'), items: ['screen-recording', 'drawing']},
-  {id: 'system', label: text('System', '系統'), items: ['virtual-disks', 'vm-manager', 'extensions', 'split-storage', 'server-manager', 'ollama', 'live-charts', 'status', 'browser-pairing']},
+  {id: 'system', label: text('System', '系統'), items: ['virtual-disks', 'vm-manager', 'installer-builder', 'extensions', 'split-storage', 'server-manager', 'ollama', 'live-charts', 'status', 'browser-pairing']},
   {id: 'fun', label: text('Fun', '趣味'), items: ['dimsum']},
 ]);
 
@@ -25,6 +25,7 @@ export const LOCAL_TOOL_SUMMARIES = Object.freeze({
   'screen-recording': text('Record a screen or window to a local file.', '將螢幕或視窗錄成本機檔案。'),
   drawing: text('Draw and annotate, then export PNG or SVG.', '繪圖同註解，再匯出 PNG 或 SVG。'),
   'virtual-disks': text('Create, attach and mount VHD, VHDX and ISO files.', '建立、連接同掛載 VHD、VHDX 同 ISO。'),
+  'installer-builder': text('Build every installer for an app from one project: Inno Setup, NSIS, MSI, Squirrel, portable and zip.', '由一個項目建置程式所有安裝程式：Inno Setup、NSIS、MSI、Squirrel、可攜同 zip。'),
   'vm-manager': text('Create, run and snapshot test guests, including domain controllers.', '建立、運行同快照測試客體，包括網域控制站。'),
   extensions: text('Add actions with small programs, each allowed only what it asks for.', '用細程式加入動作，每個只可以做你批准嘅嘢。'),
   'split-storage': text('Spread encrypted parts across disks, USB drives and Docker Hub, and keep mirrors.', '將加密分段分散放喺磁碟、USB 同 Docker Hub，並保留鏡像備份。'),
@@ -40,7 +41,7 @@ export const LOCAL_TOOL_SUMMARIES = Object.freeze({
 export const LOCAL_TOOL_LABELS = Object.freeze({
   converter: text('Converter', '轉換工具'), workflow: text('Documents and downloads', '文件與下載'), quicktype: text('Type generator', '型別產生器'),
   'base64-tools': text('Base64 toolkit', 'Base64 工具'), 'screen-recording': text('Screen recording', '螢幕錄影'), drawing: text('Sketch board', '繪圖板'),
-  'virtual-disks': text('Virtual disks', '虛擬磁碟'), extensions: text('Extensions', '擴充功能'), 'vm-manager': text('Virtual machines', '虛擬機器'), 'split-storage': text('Split storage', '分散存放'), 'server-manager': text('Server preparation', '伺服器準備'), ollama: text('Local models', '本機模型'),
+  'virtual-disks': text('Virtual disks', '虛擬磁碟'), extensions: text('Extensions', '擴充功能'), 'vm-manager': text('Virtual machines', '虛擬機器'), 'installer-builder': text('Installer builder', '安裝程式建置器'), 'split-storage': text('Split storage', '分散存放'), 'server-manager': text('Server preparation', '伺服器準備'), ollama: text('Local models', '本機模型'),
   'live-charts': text('Live charts', '即時圖表'), status: text('Status', '狀態'), 'browser-pairing': text('Pair a browser', '配對瀏覽器'), dimsum: text('Dim sum', '點心'),
 });
 
@@ -48,7 +49,7 @@ export const LOCAL_TOOL_LABELS = Object.freeze({
 export const LOCAL_TOOL_KEYWORDS = Object.freeze({
   converter: 'convert pdf image document format 轉換', workflow: 'download folder documents 下載', quicktype: 'json schema types code 型別',
   'base64-tools': 'base64 encode decode data url hex 編碼', 'screen-recording': 'record video webm capture 錄影', drawing: 'sketch draw annotate png svg 繪圖',
-  'virtual-disks': 'vhd vhdx iso mount disk 虛擬磁碟', 'vm-manager': 'vm virtual machine vmware virtualbox domain controller guest 虛擬機器', extensions: 'extension plugin add-on manifest permissions 擴充功能', 'split-storage': 'split usb drive mirror backup redundancy docker hub 分散 鏡像 備份', 'server-manager': 'minecraft server world generator 伺服器', ollama: 'ai model llm language 模型',
+  'virtual-disks': 'vhd vhdx iso mount disk 虛擬磁碟', 'installer-builder': 'installer setup msi nsis inno squirrel wix zip package release 安裝程式', 'vm-manager': 'vm virtual machine vmware virtualbox domain controller guest 虛擬機器', extensions: 'extension plugin add-on manifest permissions 擴充功能', 'split-storage': 'split usb drive mirror backup redundancy docker hub 分散 鏡像 備份', 'server-manager': 'minecraft server world generator 伺服器', ollama: 'ai model llm language 模型',
   'live-charts': 'chart graph usage progress 圖表', status: 'version build coverage 狀態', 'browser-pairing': 'browser extension pair code 配對', dimsum: 'dim sum food catalogue 點心',
 });
 

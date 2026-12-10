@@ -236,6 +236,8 @@
     "docs/features/platform/renderer-task-timing.zh-HK.md",
     "docs/features/release/README.md",
     "docs/features/release/README.zh-HK.md",
+    "docs/features/release/installer-builder.md",
+    "docs/features/release/installer-builder.zh-HK.md",
     "docs/features/release/installer-repair.md",
     "docs/features/release/installer-repair.zh-HK.md",
     "docs/features/release/local-installer-release.md",

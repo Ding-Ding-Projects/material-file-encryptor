@@ -2336,6 +2336,24 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/release/installer-builder",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/installer-builder",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/release/installer-builder.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/installer-builder.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/release/installer-repair",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -7947,6 +7965,42 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/release/installer-builder.md",
+      "family": "site",
+      "route": "articles/docs--features--release--installer-builder.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/release/installer-builder.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--release--installer-builder.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/release/installer-builder.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--release--installer-builder.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/release/installer-builder.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--release--installer-builder.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/release/installer-repair.md",
       "family": "site",
       "route": "articles/docs--features--release--installer-repair.html",
@@ -12318,6 +12372,24 @@
       "route": "workspace.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/README.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/release/installer-builder",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/installer-builder",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/release/installer-builder.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/installer-builder.zh-HK",
       "template": "required-families",
       "proofs": {}
     },

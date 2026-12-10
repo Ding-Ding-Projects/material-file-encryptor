@@ -100,7 +100,7 @@ export function mountMenuBar({doc=document,getLanguage=()=>'en',helpMode,openPal
   {key:'T',label:{en:'Tools',yue:'工具'},items:()=>[
    {...view('history',{en:'History',yue:'歷史'},'history'),section:0},{...view('recycle',{en:'Recycle Bin',yue:'資源回收筒'},'delete'),section:0},
    {...page('tools',{en:'Local tools',yue:'本機工具'},'tools'),section:1},{...page('virtual-disks',{en:'Virtual disks',yue:'虛擬磁碟'},'vdisk'),section:1},
-   {...page('vm-manager',{en:'Virtual machines',yue:'虛擬機'},'vm'),section:1},{...page('extensions',{en:'Extensions',yue:'擴充功能'},'extension'),section:1},
+   {...page('vm-manager',{en:'Virtual machines',yue:'虛擬機'},'vm'),section:1},{...page('installer-builder',{en:'Installer builder',yue:'安裝程式建置器'},'archive'),section:1},{...page('extensions',{en:'Extensions',yue:'擴充功能'},'extension'),section:1},
    {...view('settings',{en:'Settings',yue:'設定'},'settings'),section:2},
    {id:'menu-sounds',section:2,icon:'volume',label:{en:'Sound effects',yue:'音效'},control:{type:'switch',...settingDriver(doc,'soundEffects-setting','switch')}}]},
   {key:'H',label:{en:'Help',yue:'說明'},items:()=>[

@@ -9,7 +9,7 @@ export const TASK_GROUPS = Object.freeze([
   {id: 'create', label: text('Convert and create', '轉換同創作'), shape: 'scallop', ids: ['converter', 'drawing', 'screen-recording']},
   {id: 'data', label: text('Text and data', '文字同資料'), shape: 'blob', ids: ['quicktype', 'base64-tools', 'ollama']},
   {id: 'connect', label: text('Share and connect', '分享同連接'), shape: 'flower', ids: ['browser-pairing', 'server-manager', 'split-storage']},
-  {id: 'care', label: text('Care for this PC', '照顧呢部電腦'), shape: 'diamond', ids: ['virtual-disks', 'vm-manager', 'extensions', 'workflow', 'live-charts', 'status']},
+  {id: 'care', label: text('Care for this PC', '照顧呢部電腦'), shape: 'diamond', ids: ['virtual-disks', 'vm-manager', 'installer-builder', 'extensions', 'workflow', 'live-charts', 'status']},
   {id: 'fun', label: text('Just for fun', '輕鬆一下'), shape: 'cookie', ids: ['dimsum']},
 ]);
 export const PINNED_GROUP = Object.freeze({id: 'pinned', label: text('Pinned', '已釘選'), shape: 'star', ids: []});
@@ -18,7 +18,7 @@ export const MORE_GROUP = Object.freeze({id: 'more', label: text('More tools', '
 /** One Material Symbol per tool (names from material-symbols.js), drawn filled. Decoration only; the tool name always sits beside it. */
 export const TOOL_GLYPHS = Object.freeze({
   converter: 'sync', drawing: 'edit', 'screen-recording': 'image', quicktype: 'text', 'base64-tools': 'regex', ollama: 'tune',
-  'browser-pairing': 'link', 'server-manager': 'connection', 'split-storage': 'split', 'virtual-disks': 'drive', extensions: 'layouts', 'vm-manager': 'computer', workflow: 'download',
+  'browser-pairing': 'link', 'server-manager': 'connection', 'split-storage': 'split', 'virtual-disks': 'drive', extensions: 'layouts', 'vm-manager': 'computer', 'installer-builder': 'archive', workflow: 'download',
   'live-charts': 'curve', status: 'info', dimsum: 'palette',
 });
 export const FALLBACK_GLYPH = 'tools';

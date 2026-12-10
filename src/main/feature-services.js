@@ -33,6 +33,7 @@ import {createVirtualDiskService,createPowerShellRunner} from '../features/virtu
 import {registerExtensionsFeature,EXTENSION_FEATURE} from './extensions-host/index.js';
 import {registerVmManagerFeature,VM_MANAGER_FEATURE} from './vm-manager-host.js';
 import {registerRemotePackFeature} from './remote-pack-host.js';
+import {registerInstallerBuilderFeature} from './installer-builder-host.js';
 import {createApprovalPages} from './whitelist-approval-server.js';
 import os from 'node:os';
 const scrypt=promisify(scryptCallback);
@@ -127,6 +128,7 @@ export function createFeatureServices({dataDirectory,applicationRoot,isPackaged=
   sources:async kind=>{const result=await dialog.showOpenDialog(getWindow(),{title:kind==='folders'?'Choose folders to pack':'Choose files to pack',properties:kind==='folders'?['openDirectory','multiSelections']:['openFile','multiSelections']});return result.canceled?[]:result.filePaths;},
   save:async()=>{const result=await dialog.showSaveDialog(getWindow(),{title:'Save the new virtual disk as',defaultPath:'disk.vhdx',filters:[{name:'Virtual disk',extensions:['vhdx','vhd','avhdx','vhds']}]});return result.canceled?null:result.filePath||null;}}});
  let remotePackHost=null;const remotePack=()=>remotePackHost??=registerRemotePackFeature({dataDirectory,toolsDirectory,safeStorage,openExternal,emit});
+ let installerHost=null;const installerBuilder=()=>installerHost??=registerInstallerBuilderFeature({dataDirectory,dialog,getWindow,openPath,emit});
  let extensionsHost=null,vmHost=null;const vmService=()=>vmHost??=registerVmManagerFeature({dataDirectory,safeStorage,emit});const extensionsService=()=>extensionsHost??=registerExtensionsFeature({dataDirectory,applicationRoot,dialog,getWindow,openPath,emit});
  const grants=new Map();let converter,ollama,ollamaPromise,closed=false,exiting=false,sharedCredentialGranted=false,pendingRequests=0;
  const modelEvents=[];let modelSequence=0,modelEventBytes=0,activeOllamaRequests=0;
@@ -159,6 +161,7 @@ export function createFeatureServices({dataDirectory,applicationRoot,isPackaged=
   if(feature==='quicktype'){if(exiting)throw Error('Application is closing.');return typeGenerator.dispatch(action,payload);}
   if(feature==='virtual-disks'){if(exiting)throw Error('Application is closing.');await fs.mkdir(diskResults,{recursive:true});return diskManager.dispatch(action,payload);}
   if(feature==='remote-pack'){if(exiting&&!['jobs','signInStatus','about','cancel'].includes(action))throw Error('Application is closing.');return remotePack().dispatch(action,payload);}
+  if(feature==='installer-builder'){if(exiting&&!['status','tools','cancel'].includes(action))throw Error('Application is closing.');return installerBuilder().dispatch(action,payload);}
   if(feature==='vm-manager'){if(exiting&&!['guests','jobs','catalog','capabilities','cancel'].includes(action))throw Error('Application is closing.');return vmService().dispatch(action,payload);}
   if(feature==='extensions'){if(exiting)throw Error('Application is closing.');return extensionsService().dispatch(action,payload);}
   if(feature==='workflow')return workflows.dispatch(action,payload);

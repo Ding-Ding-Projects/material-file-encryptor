@@ -1,0 +1,43 @@
+#view-installer-builder{
+  .ib-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .ib-tools{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+  .ib-tool{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 6px 0 12px;border-radius:12px;background:var(--m3-surface-container-high);font-size:.9em}
+  .ib-tool>span{color:var(--m3-on-surface-variant)}
+  .ib-tool[data-state=changed]{background:var(--m3-error-container);color:var(--m3-on-error-container)}
+  .ib-tool[data-state=changed]>span{color:inherit}
+  .ib-count{margin:0;font-size:.85em;font-weight:500;color:var(--m3-on-surface-variant)}
+  .ib-targets{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .ib-target{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:6px 8px 6px 6px;border-radius:18px;background:var(--m3-surface-container);transition:background-color var(--motion-control-duration,200ms) linear}
+  .ib-target[data-selected=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+  .ib-target-pick{flex:1 1 220px;min-width:0;display:grid;gap:2px;min-height:48px;padding:6px 10px;border:0;border-radius:14px;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+  .ib-target-pick:focus-visible{outline:2px solid var(--m3-primary);outline-offset:2px}
+  .ib-file{font-size:.85em;color:var(--m3-on-surface-variant);overflow-wrap:anywhere}
+  .ib-target[data-selected=true] .ib-file{color:inherit}
+  .ib-state{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:8px;font-size:.85em;font-weight:600;background:var(--m3-surface-container-highest);color:var(--m3-on-surface-variant)}
+  .ib-target[data-state=built] .ib-state{background:var(--m3-primary-container);color:var(--m3-on-primary-container)}
+  .ib-target[data-state=building] .ib-state{background:var(--m3-tertiary-container,var(--m3-secondary-container));color:var(--m3-on-tertiary-container,var(--m3-on-secondary-container))}
+  .ib-target[data-state=failed] .ib-state{background:var(--m3-error-container);color:var(--m3-on-error-container)}
+  .ib-detail{display:grid;gap:12px;align-content:start;padding:16px 20px;border-radius:24px;background:var(--m3-surface-container)}
+  .ib-detail>h3{margin:0}
+  .ib-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:20px;background:var(--m3-surface-container-high)}
+  .ib-tabs>[role=tab]{flex:1 1 auto;min-height:40px;padding:0 14px;border:0;border-radius:16px;background:none;color:var(--m3-on-surface-variant);font:inherit;font-weight:500;cursor:pointer}
+  .ib-tabs>[aria-selected=true]{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+  .ib-panel{display:grid;gap:10px}
+  .ib-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+  .ib-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0;font-size:.9em}
+  .ib-facts dt{color:var(--m3-on-surface-variant)}
+  .ib-facts dd{margin:0;overflow-wrap:anywhere}
+  .ib-unsigned{margin:0;padding:10px 12px;border-radius:14px;background:var(--m3-surface-container-high);font-size:.9em}
+  .ib-alert{padding:12px 14px;border-radius:16px;background:var(--m3-error-container);color:var(--m3-on-error-container)}
+  .ib-log{margin:0;max-height:360px;overflow:auto;padding:12px 14px;border-radius:14px;background:var(--m3-surface-container-highest);font:12px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+  .ib-tree,.ib-tree ul{list-style:none;margin:0;padding-inline-start:16px;font-size:.9em}
+  .ib-tree{padding:0;max-height:420px;overflow:auto}
+  .ib-tree summary{cursor:pointer;min-height:28px;color:var(--m3-primary)}
+  .ib-checks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+  .ib-checks>li{padding:6px 10px;border-radius:10px;background:var(--m3-surface-container-high)}
+  .ib-checks>li[data-ok=true]::before{content:'✓ ';color:var(--m3-primary);font-weight:700}
+  .ib-checks>li[data-ok=false]::before{content:'✕ ';color:var(--m3-error);font-weight:700}
+  .ib-empty{display:grid;justify-items:center;gap:8px;padding:32px 16px;text-align:center}
+}
+@media (max-width:900px){#view-installer-builder .ib-grid{grid-template-columns:minmax(0,1fr)}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #view-installer-builder .ib-target{transition:none}

@@ -20062,6 +20062,63 @@
         "visual": "unverified",
         "reason": "No built-app receipt yet."
       }
+    },
+    {
+      "id": "installer-builder",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/features/installer-builder/project.js",
+        "src/features/installer-builder/generators.js",
+        "src/features/installer-builder/toolchains.js",
+        "src/features/installer-builder/payload.js",
+        "src/features/installer-builder/builder.js",
+        "src/features/installer-builder/install-test.js",
+        "src/features/installer-builder/convert.js",
+        "src/features/installer-builder/service.js",
+        "src/main/installer-builder-host.js",
+        "src/renderer/features/installer-builder/index.js",
+        "src/renderer/features/installer-builder/installer-builder.css"
+      ],
+      "documentation": [
+        "docs/features/release/installer-builder.md"
+      ],
+      "localization": [
+        "docs/features/release/installer-builder.zh-HK.md"
+      ],
+      "tests": [
+        "test/installer-builder.test.js",
+        "test/installer-builder-page.test.js"
+      ],
+      "evidence": [
+        "design/installer-builder-2026-12/HANDOFF.md"
+      ],
+      "reason": "The app's own installer builder: one installer.isproj.json drives Inno Setup, NSIS, WiX MSI, Squirrel.Windows, 7-Zip self-extracting and zip targets with SHA-256 tool pins, staging folders that keep earlier output on failure, a NotSigned check, a build receipt, an install test and an electron-builder converter. Scripted tests build a real zip and cover refusals. The Windows tools have not yet run from the page on a real Windows computer.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [
+        "installer.isproj.json",
+        "installer-builder.json",
+        "installer-tools/pins.json"
+      ],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "installer-builder",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No run of the Windows tools from the page yet."
+      }
     }
   ],
   "referenceSources": {

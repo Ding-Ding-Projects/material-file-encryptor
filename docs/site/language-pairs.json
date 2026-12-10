@@ -825,6 +825,12 @@
       "translation": "docs/features/workflows/forge-publication.zh-HK.md",
       "sourceSha256": "a3b7ba5280411b9f1ee738dbb88d65321b999cdae051eb705704d090dfa67323",
       "translationSha256": "85b8d2ab581d44f51db16fd4f668370cbc02f8f45709bfda856d79e4d4abea8e"
+    },
+    {
+      "source": "docs/features/release/installer-builder.md",
+      "translation": "docs/features/release/installer-builder.zh-HK.md",
+      "sourceSha256": "d1720ed5dae8c301216e80209257c738a030a12a4b499cd4bccaf3d8c7716242",
+      "translationSha256": "165ee7e7214f87751be8ab32813e88adbfb38c17ca9a75b0ab6c5ca4481dd712"
     }
   ]
 }
