@@ -13,7 +13,11 @@ import {randomInt} from 'node:crypto';
 
 export const PLAYER_NAME = /^[A-Za-z0-9_]{3,16}$/;
 export const LIMITS = Object.freeze({life: [1, 15], tries: [1, 5], rate: [1, 10]});
-export const DEFAULT_SETTINGS = Object.freeze({enabled: false, lifeMinutes: 5, triesPerCode: 3, codesPerHour: 4, port: 8170});
+export const DEFAULT_SETTINGS = Object.freeze({enabled: false, lifeMinutes: 5, triesPerCode: 3, codesPerHour: 4, port: 8170, mode: 'page'});
+/** page: the visitor types a name on the page and proves it with one refused join. code: the server plugin shows a code in the disconnect message. */
+export const APPROVAL_MODES = Object.freeze(['page', 'code']);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const REDEEM_FAILURES_PER_MINUTE = 10;
 const CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const HISTORY_LIMIT = 200;
 
@@ -29,6 +33,7 @@ export function validateSettings(input = {}) {
   const whole = (key, [min, max]) => { if (input[key] === undefined) return; if (!Number.isSafeInteger(input[key]) || input[key] < min || input[key] > max) throw new Error(`Choose ${key} between ${min} and ${max}.`); out[key] = input[key]; };
   if (input.enabled !== undefined) { if (typeof input.enabled !== 'boolean') throw new Error('Visitor approval is on or off.'); out.enabled = input.enabled; }
   whole('lifeMinutes', LIMITS.life); whole('triesPerCode', LIMITS.tries); whole('codesPerHour', LIMITS.rate);
+  if (input.mode !== undefined) { if (!APPROVAL_MODES.includes(input.mode)) throw new Error('Choose how visitors get a code.'); out.mode = input.mode; }
   if (input.port !== undefined) { if (!Number.isSafeInteger(input.port) || input.port < 1024 || input.port > 65535) throw new Error('Choose an approval page port between 1024 and 65535.'); out.port = input.port; }
   return out;
 }
@@ -94,7 +99,7 @@ const safeList = text => { try { return parseList(text, 'list'); } catch { retur
  * writes whitelist.json and reads it back before calling settle(). History keeps outcomes, never codes.
  */
 export function createVisitorApprovals({now = () => Date.now(), random = randomInt} = {}) {
-  const open = new Map(), issued = [], history = [];
+  const open = new Map(), issued = [], history = [], failures = [];
   const log = (name, outcome) => { history.unshift({name, outcome, at: new Date(now()).toISOString()}); history.length = Math.min(history.length, HISTORY_LIMIT); };
   const expire = () => { for (const [key, item] of open) if (item.expiresAt <= now()) { open.delete(key); log(item.name, 'expired'); } };
   return {
@@ -142,6 +147,47 @@ export function createVisitorApprovals({now = () => Date.now(), random = randomI
       item.applying = false;
       if (ok) { item.approvedAt = now(); log(item.name, 'approved'); } else { item.failed = reason ?? 'The server did not confirm the change.'; log(item.name, 'not-added'); }
     },
+    /**
+     * Code mode: the server plugin reports a refused join of a verified account. The code is bound to that account (name
+     * and UUID) and this server; asking again for the same account replaces its open code.
+     */
+    issueForJoin({name, uuid}, {settings, blocked = new Set(), onlineMode = true, whitelisted = new Set()}) {
+      expire();
+      if (!settings.enabled || settings.mode !== 'code') return {message: 'Ask the server operator to add you.'};
+      if (!onlineMode) return {message: 'This server does not verify accounts, so ask the operator to add you.'};
+      if (!PLAYER_NAME.test(name ?? '') || !UUID.test(String(uuid ?? '').toLowerCase())) throw new Error('Invalid join report.');
+      const key = name.toLowerCase(); uuid = uuid.toLowerCase();
+      if (blocked.has(key)) { log(name, 'refused'); return {message: 'Ask the server operator to add you.'}; }
+      if (whitelisted.has(key)) return {message: 'You are already on the whitelist. Join again.'};
+      const hour = now() - 3600000;
+      if (issued.filter(item => item.key === key && item.at > hour).length >= settings.codesPerHour) return {message: 'Too many codes for this account in the last hour. Try again later.'};
+      for (const [k, item] of open) if (item.uuid === uuid) open.delete(k);
+      let code; do code = newCode(random); while (open.has('code:' + code));
+      const expiresAt = now() + settings.lifeMinutes * 60000;
+      open.set('code:' + code, {name, uuid, code, issuedAt: now(), expiresAt, tries: 0, byCode: true});
+      issued.push({key, at: now()}); while (issued.length > 1000) issued.shift();
+      log(name, 'code-issued');
+      return {code, expiresInMinutes: settings.lifeMinutes, expiresAt};
+    },
+    /**
+     * Code mode: the visitor types only the code. It is taken atomically, so two requests can never both apply it, and
+     * eligibility is checked again. Failed attempts are throttled for the whole server.
+     */
+    redeem(code, {settings, blocked = new Set(), onlineMode = true}) {
+      expire();
+      if (!settings.enabled || settings.mode !== 'code') throw new Error('Approval codes are off on this server.');
+      const minute = now() - 60000;
+      failures.splice(0, failures.length, ...failures.filter(at => at > minute));
+      if (failures.length >= REDEEM_FAILURES_PER_MINUTE) throw new Error('Too many wrong codes. Wait a minute and try again.');
+      const key = 'code:' + String(code ?? '').trim().toUpperCase();
+      const item = open.get(key);
+      if (!item || !item.byCode) { failures.push(now()); return {state: 'invalid'}; }
+      open.delete(key);
+      if (!onlineMode) { log(item.name, 'refused'); return {state: 'refused', reason: 'This server no longer verifies accounts.'}; }
+      if (blocked.has(item.name.toLowerCase())) { log(item.name, 'refused'); return {state: 'refused', reason: 'Ask the server operator to add you.'}; }
+      return {state: 'apply', name: item.name, uuid: item.uuid};
+    },
+    record(name, outcome) { log(name, outcome); },
     cancelAll() { for (const item of open.values()) log(item.name, 'cancelled'); open.clear(); },
     get openCount() { expire(); return [...open.values()].filter(item => !item.approvedAt).length; },
     get history() { return history.slice(); }

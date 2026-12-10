@@ -20456,11 +20456,14 @@
       "surface": "desktop",
       "status": "unverified",
       "implementation": [
+        "scripts/build-whitelist-plugin.mjs",
+        "server-plugins/whitelist-approval/src/main/java/dev/materialfileencryptor/whitelist/WhitelistApprovalPlugin.java",
+        "src/features/server-manager/whitelist/plugin/MaterialWhitelistApproval.jar",
         "src/features/server-manager/whitelist/visitor-approval.js",
-        "src/main/whitelist-approval-server.js",
         "src/main/server-targets-service.js",
-        "src/renderer/features/server-manager/targets-panel.js",
-        "src/renderer/features/server-manager/targets-copy.js"
+        "src/main/whitelist-approval-server.js",
+        "src/renderer/features/server-manager/targets-copy.js",
+        "src/renderer/features/server-manager/targets-panel.js"
       ],
       "documentation": [
         "docs/features/batch-j/minecraft-whitelist.md"
@@ -20469,11 +20472,12 @@
         "docs/features/batch-j/minecraft-whitelist.zh-HK.md"
       ],
       "tests": [
-        "test/whitelist-visitor-approval.test.js",
-        "test/server-targets-service.test.js"
+        "test/server-targets-service.test.js",
+        "test/whitelist-approval-plugin.test.js",
+        "test/whitelist-visitor-approval.test.js"
       ],
       "evidence": [],
-      "reason": "Per-server whitelist controls, operator removal and code cancellation, and a visitor approval page on its own port that serves only the approval route, with rate limits, short-lived codes, try limits, banned, operator and reserved names refused, offline-mode servers refused, and whitelist.json written and read back. Differs from the required flow: the visitor types their name on the page and gets the code there, and a refused join under that name proves the account; the code is not shown in the server disconnect message, which needs a server-side plugin that is not built. No tunnel option, and no run against a real server or reconnect has been recorded.",
+      "reason": "Per-server whitelist controls, operator removal and code cancellation, and a visitor approval page on its own port. In code mode (Paper and Purpur on this PC) the manager installs its server plugin with a per-server token; a refused join of an unlisted verified account gets a one-time code bound to that account and server, shown with its expiry in the disconnect message without any address or link; the visitor types only the code; redemption is atomic and single-use, rechecks eligibility, throttles wrong codes, writes whitelist.json, reads it back and reloads a running server. The plugin reaches the manager only through a loopback listener that needs its token. The name-and-refused-join page stays available for other flavours. Not built: a tunnel option. The plugin is compiled against the Paper API and its message is tested, but no real server has loaded it, and no ordinary reconnect has been recorded.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [

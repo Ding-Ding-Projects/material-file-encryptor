@@ -1,0 +1,5 @@
+name: MaterialWhitelistApproval
+version: '1.0.0'
+main: dev.materialfileencryptor.whitelist.WhitelistApprovalPlugin
+api-version: '1.20'
+description: Shows a one-time approval code in the whitelist disconnect message for servers managed by Material File Encryptor.

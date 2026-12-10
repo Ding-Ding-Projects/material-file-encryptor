@@ -226,7 +226,7 @@ export function mountServerTargets(host, services = {}) {
       panel.append(row);
     }
   }
-  const OUTCOMES = {'code-issued': 'Code issued from the approval page', approved: 'Approved · read back from whitelist.json', 'not-added': 'Not added: the server did not confirm', expired: 'Code expired before use', refused: 'Refused: banned, operator or reserved name', 'too-many-tries': 'Closed after too many wrong codes', cancelled: 'Code cancelled'};
+  const OUTCOMES = {'code-issued': 'Code issued', approved: 'Approved · read back from whitelist.json', 'not-added': 'Not added: the server did not confirm', expired: 'Code expired before use', refused: 'Refused: banned, operator or reserved name', 'too-many-tries': 'Closed after too many wrong codes', cancelled: 'Code cancelled'};
   function renderWhitelist(panel, server, ctx) {
     const list = ctx.whitelist;
     if (!list) { button(panel, 'Load whitelist', async () => { ctx.whitelist = await request('whitelist', {serverId: server.serverId}); }, {kind: 'primary', disabled: server.state === 'preparing'}); return; }
@@ -250,6 +250,19 @@ export function mountServerTargets(host, services = {}) {
         row.append(el('code', url)); button(row, 'Copy', async () => { await navigator.clipboard?.writeText(url); message = t('Copied.'); }, {kind: 'text'}); panel.append(row);
       }
       panel.append(el('p', t('Share the approval page address yourself, for example in your group chat. It is never put in the game. Only the approval page is reachable; the console stays private.'), 'server-whitelist-note'));
+      const modeRow = el('div', '', 'server-setting-row');
+      select(modeRow, 'How visitors get a code', [['page', t('They type their name on the approval page')], ['code', t('The server shows it when they are turned away')]], visitor.mode ?? 'page', value => void attempt(async () => {
+        if (value === 'code' && !list.plugin?.installed) { ctx.whitelist = await request('installApprovalPlugin', {serverId: server.serverId}); message = t(ctx.whitelist.applied === 'after-restart' ? 'Plugin installed. Restart the server to show codes when visitors are turned away.' : 'Plugin installed. It starts with the server.'); return; }
+        ctx.whitelist = await request('setVisitorApproval', {serverId: server.serverId, mode: value});
+      }), {disabled: !!list.plugin?.unavailable && (visitor.mode ?? 'page') === 'page'});
+      panel.append(modeRow);
+      if (list.plugin?.unavailable) panel.append(el('p', t(list.plugin.unavailable), 'server-whitelist-note'));
+      else if ((visitor.mode ?? 'page') === 'code') {
+        const pluginPage = list.page?.plugin;
+        panel.append(el('p', t(list.plugin?.installed ? 'The approval plugin is installed. When a player who is not on the whitelist joins, the disconnect message shows a one-time code and when it expires, with no address or link. They type only the code on the approval page; their account comes from the code.' : 'Install the approval plugin to show codes when visitors are turned away.'), 'server-whitelist-note'));
+        if (pluginPage?.error) { const note = el('p', pluginPage.error); note.setAttribute('role', 'alert'); panel.append(note); }
+        if (list.plugin?.installed) button(panel, 'Reinstall the approval plugin', async () => { ctx.whitelist = await request('installApprovalPlugin', {serverId: server.serverId}); }, {kind: 'text'});
+      }
       const limits = el('div', '', 'server-form-grid');
       for (const [key, label, min, max] of [['lifeMinutes', 'Code lifetime (minutes)', 1, 15], ['triesPerCode', 'Tries per code', 1, 5], ['codesPerHour', 'Codes per player per hour', 1, 10], ['port', 'Approval page port', 1024, 65535]]) {
         field(limits, label, String(visitor[key]), value => { ctx.drafts['visitor.' + key] = value; }, {type: 'number', maxLength: 5});

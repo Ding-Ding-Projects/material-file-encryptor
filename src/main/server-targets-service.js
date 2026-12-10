@@ -1,7 +1,9 @@
 import fs from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
-import {randomUUID} from 'node:crypto';
+import {randomUUID, randomBytes, timingSafeEqual} from 'node:crypto';
+import os from 'node:os';
+import {fileURLToPath} from 'node:url';
 import {FLAVOR_IDS, FLAVOR_NAMES, listFlavorVersions, resolveFlavorDistribution, resolveJavaRequirement, validVersion} from '../features/server-manager/flavors.js';
 import {downloadToFile} from '../features/server-manager/bounded-http.js';
 import {validHost, validMemoryMb, validPort, validServerId, validUser} from '../features/server-manager/launch-plans.js';
@@ -11,7 +13,7 @@ import {createTargetDrivers, defaultDeps} from '../features/server-manager/targe
 import {TARGET_IDS} from '../features/server-manager/targets.js';
 import {addToWhitelist, removeFromWhitelist, parseList, parseJoinEvents, blockedNames, createVisitorApprovals, validateSettings, DEFAULT_SETTINGS, PLAYER_NAME} from '../features/server-manager/whitelist/visitor-approval.js';
 
-export const MANAGED_ACTIONS = Object.freeze(['targets', 'servers', 'flavorVersions', 'chooseSshKey', 'createServer', 'cancelServer', 'acceptServerLicense', 'startServer', 'stopServer', 'restartServer', 'serverStatus', 'serverLogs', 'serverSettings', 'changeServerSetting', 'whitelist', 'setWhitelistEnforced', 'setVisitorApproval', 'revokePlayer', 'cancelVisitorCodes', 'searchExtensions', 'installExtension', 'listExtensions']);
+export const MANAGED_ACTIONS = Object.freeze(['targets', 'servers', 'flavorVersions', 'chooseSshKey', 'createServer', 'cancelServer', 'acceptServerLicense', 'startServer', 'stopServer', 'restartServer', 'serverStatus', 'serverLogs', 'serverSettings', 'changeServerSetting', 'whitelist', 'setWhitelistEnforced', 'setVisitorApproval', 'revokePlayer', 'cancelVisitorCodes', 'installApprovalPlugin', 'searchExtensions', 'installExtension', 'listExtensions']);
 const EULA = 'https://www.minecraft.net/en-us/eula';
 const LIVE = new Set(['starting', 'running', 'stopping']);
 const MAX_SERVERS = 50, MAX_EXTENSIONS = 100, MAX_KEYS = 16;
@@ -20,6 +22,15 @@ const CONTAINER_JAR_FLAVORS = new Set(['vanilla', 'paper', 'purpur', 'fabric']);
 const plain = value => value !== null && typeof value === 'object' && !Array.isArray(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 function record(payload, keys, optional = []) {
   if (!plain(payload) || Object.keys(payload).some(key => ![...keys, ...optional].includes(key)) || keys.some(key => !Object.hasOwn(payload, key))) throw Error('Invalid server request.');
+}
+/** The server plugin that shows approval codes in the whitelist disconnect message (built from server-plugins/whitelist-approval). */
+export const APPROVAL_PLUGIN_JAR = fileURLToPath(new URL('../features/server-manager/whitelist/plugin/MaterialWhitelistApproval.jar', import.meta.url));
+export const APPROVAL_PLUGIN_FLAVORS = Object.freeze(['paper', 'purpur']);
+/** Why code mode is unavailable for a server, or null when it can be used. */
+export function approvalPluginBlocker(rec) {
+  if (!APPROVAL_PLUGIN_FLAVORS.includes(rec.flavor)) return 'Approval codes in the disconnect message need a Paper or Purpur server. Use the approval page with a player name instead.';
+  if (rec.target !== 'local-process') return 'Approval codes in the disconnect message need the server to run on this PC, so the plugin can reach the manager on 127.0.0.1.';
+  return null;
 }
 const text = (value, max) => typeof value === 'string' && value.length > 0 && value.length <= max && !/[\u0000-\u001f\u007f-\u009f]/.test(value);
 const idOf = value => { if (!validServerId(value)) throw Error('Invalid server identity.'); return value; };
@@ -352,6 +363,31 @@ export function createServerTargetsService({
       await persist(); changed(rec.id); visitorChanged(rec);
       return whitelistView(rec);
     }
+    if (action === 'installApprovalPlugin') {
+      record(payload, ['serverId']); const rec = owned(payload.serverId);
+      const blocker = approvalPluginBlocker(rec); if (blocker) throw Error(blocker);
+      if (rec.state === 'preparing') throw Error('The server is still being prepared.');
+      return withOperation(rec, async () => {
+        const token = rec.approvalPlugin?.token ?? randomBytes(32).toString('base64url');
+        const settings = rec.visitor ?? {...DEFAULT_SETTINGS};
+        const port = settings.port < 65535 ? settings.port + 1 : settings.port - 1;
+        const config = '# Written by the Material File Encryptor server manager. Keep this file private.\nmanager-port: ' + port + '\nserver-id: ' + rec.id + '\ntoken: ' + token + '\n';
+        const temporary = path.join(os.tmpdir(), 'mfe-approval-' + randomUUID());
+        await fs.mkdir(temporary, {recursive: true, mode: 0o700});
+        try {
+          await fs.writeFile(path.join(temporary, 'config.yml'), config, {mode: 0o600});
+          const driver = driverOf(rec);
+          await driver.putFile(rec, 'plugins', 'MaterialWhitelistApproval.jar', APPROVAL_PLUGIN_JAR);
+          await driver.putFile(rec, 'plugins/MaterialWhitelistApproval', 'config.yml', path.join(temporary, 'config.yml'));
+          const back = await driver.readText(rec, 'plugins/MaterialWhitelistApproval/config.yml');
+          if (!back.includes('server-id: ' + rec.id) || !back.includes('token: ' + token)) throw Error('The plugin settings did not read back, so code mode was not switched on.');
+        } finally { await fs.rm(temporary, {recursive: true, force: true}); }
+        rec.approvalPlugin = {token, port, installedAt: now()};
+        rec.visitor = validateSettings({...settings, mode: 'code'});
+        await persist(); changed(rec.id); visitorChanged(rec);
+        return {...await whitelistView(rec), applied: LIVE.has(rec.state) ? 'after-restart' : 'next-start'};
+      });
+    }
     if (action === 'cancelVisitorCodes') { record(payload, ['serverId']); const rec = owned(payload.serverId); approvalsOf(rec).cancelAll(); return whitelistView(rec); }
     if (action === 'revokePlayer') {
       record(payload, ['serverId', 'name']); const rec = owned(payload.serverId);
@@ -405,6 +441,7 @@ export function createServerTargetsService({
 
   /* Whitelist and visitor approval. Codes live only in memory, per server. */
   const approvals = new Map();
+  const redeemChains = new Map();
   const approvalsOf = rec => { if (!approvals.has(rec.id)) approvals.set(rec.id, createVisitorApprovals({now: () => Date.parse(now())})); return approvals.get(rec.id); };
   const visitorListeners = new Set();
   const visitorChanged = rec => { for (const listener of visitorListeners) try { listener(rec.id); } catch { /* a listener never breaks the service */ } };
@@ -416,7 +453,7 @@ export function createServerTargetsService({
     try { players = parseList(list, 'whitelist.json').map(entry => ({name: entry.name, uuid: entry.uuid ?? null})); } catch (error) { listError = error.message; }
     const visitor = rec.visitor ?? {...DEFAULT_SETTINGS};
     return {serverId: rec.id, enforced: String(values['white-list']) === 'true', onlineMode: String(values['online-mode'] ?? 'true') !== 'false', players, listError,
-      readAt: now(), visitor, openCodes: approvalsOf(rec).openCount, history: approvalsOf(rec).history, liveReload: typeof driver.command === 'function' && rec.target === 'local-process'};
+      readAt: now(), visitor, openCodes: approvalsOf(rec).openCount, plugin: {installed: !!rec.approvalPlugin, installedAt: rec.approvalPlugin?.installedAt ?? null, port: rec.approvalPlugin?.port ?? null, unavailable: approvalPluginBlocker(rec)}, history: approvalsOf(rec).history, liveReload: typeof driver.command === 'function' && rec.target === 'local-process'};
   }
   async function visitorContext(rec) {
     const driver = driverOf(rec), read = name => driver.readText(rec, name).catch(() => '');
@@ -443,7 +480,36 @@ export function createServerTargetsService({
   }
   /** What the approval page may do. It names a server id, a player name and a code; nothing else crosses. */
   const visitor = {
-    servers() { return [...records.values()].filter(rec => rec.visitor?.enabled).map(rec => ({serverId: rec.id, name: rec.name, port: rec.visitor.port})); },
+    servers() { return [...records.values()].filter(rec => rec.visitor?.enabled).map(rec => ({serverId: rec.id, name: rec.name, port: rec.visitor.port, mode: rec.visitor.mode ?? 'page', pluginPort: rec.visitor.mode === 'code' ? rec.approvalPlugin?.port ?? null : null})); },
+    /** The plugin's report of a refused join. Only a request carrying this server's plugin token is accepted. */
+    async join(serverId, token, {name, uuid}) {
+      const rec = owned(serverId), expected = Buffer.from(rec.approvalPlugin?.token ?? ''), given = Buffer.from(String(token ?? ''));
+      if (!expected.length || expected.length !== given.length || !timingSafeEqual(expected, given)) throw Error('Not allowed.');
+      const result = approvalsOf(rec).issueForJoin({name: String(name ?? ''), uuid: String(uuid ?? '')}, await visitorContext(rec));
+      changed(rec.id);
+      return result.code ? {code: result.code, expiresInMinutes: result.expiresInMinutes} : {message: result.message};
+    },
+    /** The visitor types only the code; the account and the server come from the code. */
+    async redeem(serverId, code) {
+      const rec = owned(serverId), pending = approvalsOf(rec), context = await visitorContext(rec);
+      const result = pending.redeem(code, context);
+      if (result.state !== 'apply') { changed(rec.id); return {state: result.state, reason: result.reason ?? null}; }
+      const run = (redeemChains.get(rec.id) ?? Promise.resolve()).then(async () => {
+        try {
+          const driver = driverOf(rec), next = addToWhitelist(await driver.readText(rec, 'whitelist.json').catch(() => ''), {name: result.name, uuid: result.uuid});
+          if (next.added) await driver.writeText(rec, 'whitelist.json', next.text);
+          const back = parseList(await driver.readText(rec, 'whitelist.json'), 'whitelist.json');
+          const ok = back.some(entry => String(entry.uuid).toLowerCase() === result.uuid && String(entry.name).toLowerCase() === result.name.toLowerCase());
+          if (!ok) { pending.record(result.name, 'not-added'); return {state: 'failed', reason: 'The whitelist did not read back with your account. Nothing else changed; ask the operator to add you.'}; }
+          const reloaded = await driver.command?.(rec, 'whitelist reload').then(() => true, () => false) ?? false;
+          pending.record(result.name, 'approved');
+          return {state: 'approved', name: result.name, reloaded, live: LIVE.has(rec.state)};
+        } catch (error) { pending.record(result.name, 'not-added'); return {state: 'failed', reason: String(error.message ?? error).slice(0, 200)}; }
+        finally { changed(rec.id); }
+      });
+      redeemChains.set(rec.id, run.catch(() => {}));
+      return run;
+    },
     async request(serverId, name) { const rec = owned(serverId); const result = approvalsOf(rec).request(name, await visitorContext(rec)); changed(rec.id); return result; },
     async check(serverId, name, code) { const rec = owned(serverId); await visitorPoll(rec); return approvalsOf(rec).check(name, code, {settings: rec.visitor ?? DEFAULT_SETTINGS}); },
     onChange(listener) { visitorListeners.add(listener); return () => visitorListeners.delete(listener); }

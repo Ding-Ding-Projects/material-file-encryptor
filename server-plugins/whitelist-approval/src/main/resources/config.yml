@@ -1,0 +1,5 @@
+# Written by the Material File Encryptor server manager. Do not share this file: the token lets this plugin ask the
+# manager for approval codes.
+manager-port: 0
+server-id: ''
+token: ''

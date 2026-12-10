@@ -27,14 +27,18 @@ The server manager has a **Whitelist** section for each managed server:
 - See the players on the server's real `whitelist.json`, remove a player, and cancel every open code.
 - The approval page runs on its own port and serves only the approval route. The console, RCON and the rest of the manager stay unreachable through it. Each address is limited to 30 requests a minute.
 
-The flow today is different from steps 1 to 3 above. The player types their player name on the page and gets the code there. They then try to join once while the code is open. On an online-mode server the join is checked with Mojang before it is refused, so that refused join proves the player owns the name, and the name is then added to `whitelist.json` and read back. Banned players, operators and reserved names are refused. Offline-mode servers are refused, because their names are not verified.
+Visitors can get their code in one of two ways, chosen under **How visitors get a code**:
+
+- **The server shows it when they are turned away** (Paper and Purpur servers running on this PC). Choosing it installs the approval plugin into the server's `plugins` folder with its own settings file, which is read back before the mode switches on; restart a running server to load it. This is steps 1 to 3 above: a player who is not on the whitelist tries to join, and the disconnect message shows a one-time code and when it expires, never an address or link. They type only the code on the approval page. The account and the server come from the code, so a visitor cannot choose either. A code works once, two requests cannot both use it, asking again replaces the earlier code, and after 10 wrong codes in a minute the page pauses. Eligibility is checked again when the code is used. The account is then added to `whitelist.json`, the list is read back, and a running server reloads it.
+- **They type their name on the approval page** (any flavour). The player types their player name on the page and gets the code there, then tries to join once while the code is open. On an online-mode server the join is checked with Mojang before it is refused, so that refused join proves the player owns the name. The name is then added to `whitelist.json` and read back.
+
+In both ways, banned players, operators and reserved names are refused, and offline-mode servers are refused because their names are not verified. The plugin talks to the manager only on 127.0.0.1, through a separate listener that accepts nothing but its own server's token.
 
 Not built yet:
 
-- Showing the code in the server's disconnect message. This needs a server plugin.
 - A tunnel option for the approval page.
 
-Nothing here has been run against a real server yet.
+Nothing here has been run against a real server yet. The plugin is compiled against the Paper API 1.21.10 and its message is checked by a test, but it has not been loaded by a real server.
 
 ## Suggested articles
 

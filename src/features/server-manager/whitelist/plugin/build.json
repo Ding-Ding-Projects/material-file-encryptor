@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "jar": "MaterialWhitelistApproval.jar",
+  "sha256": "bcd04b173c317245c6d47d19d86f2e9b182cf9f8e13421818c40c6c9f1286c7a",
+  "bytes": 8058,
+  "entries": [
+    "META-INF/MANIFEST.MF",
+    "config.yml",
+    "dev/materialfileencryptor/whitelist/WhitelistApprovalPlugin.class",
+    "plugin.yml"
+  ],
+  "compiler": "javac 21.0.13.1",
+  "release": 21,
+  "compileClasspath": [
+    {
+      "name": "paper-api-1.21.10-R0.1-SNAPSHOT.jar",
+      "sha256": "fec4c4ad2784df735e5f9399545a20aa792f775dca718b49c59156ee7b35ef1c"
+    },
+    {
+      "name": "adventure-api-4.25.0.jar",
+      "sha256": "8e281bf1357ff91af9783a6c24276b483d8154a7b3cab5b04e909e6bf5e72c9d"
+    },
+    {
+      "name": "adventure-key-4.25.0.jar",
+      "sha256": "cec8f0abf642df0e627bf5a9fff6f17cbb620ea6fe05f2162b96cad1564d8857"
+    }
+  ],
+  "sources": [
+    {
+      "path": "src/main/java/dev/materialfileencryptor/whitelist/WhitelistApprovalPlugin.java",
+      "sha256": "342b3b932bbd0dc7b3713926cc33c11fb6cb76f64c02cc62feb1c35f51992917"
+    },
+    {
+      "path": "src/main/resources/config.yml",
+      "sha256": "881bdbcde5f84c0571561c829e532b67742f892facf5d936f5a84c0d2d30a479"
+    },
+    {
+      "path": "src/main/resources/plugin.yml",
+      "sha256": "bb2bc7512804d1f6836f6a0fc490373b5afb320080a791fbcd240a12a76d50d7"
+    }
+  ]
+}
