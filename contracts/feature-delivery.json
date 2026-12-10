@@ -18427,6 +18427,8 @@
       "surface": "desktop",
       "status": "unverified",
       "implementation": [
+        "src/renderer/app.js",
+        "src/shared/surface/action-sounds.js",
         "src/shared/surface/notification-audio.js",
         "src/shared/surface/notification-center.js"
       ],
@@ -18435,10 +18437,12 @@
       ],
       "localization": [],
       "tests": [
-        "test/notification-audio.test.js"
+        "test/action-sounds.test.js",
+        "test/notification-audio.test.js",
+        "test/wording-drop-cues.test.js"
       ],
       "evidence": [],
-      "reason": "A single notification beep exists in the notification centre with its own off switch. There is no global Settings switch, no cue set for real outcomes, no volume or quiet hours, and no cue on a vocabulary drop yet; the settings and cue service are being added. Nothing is verified in a built application.",
+      "reason": "One synthesised Web Audio service with cues for success, errors, uploads, sync, lock and unlock, copy, toggles, installs and the wording-drop celebration. Settings has the Sound effects switch, volume and a test button; the service also honours mute, reduced sound and quiet hours and never changes an action result. Scripted tests cover the gates; playback through a real device in the built app is not verified.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [
@@ -18500,17 +18504,22 @@
     {
       "id": "action-sound-effects",
       "surface": "extension",
-      "status": "missing",
+      "status": "unverified",
       "implementation": [
-        "browser-extension/options.js"
+        "browser-extension/sound-effects.js",
+        "browser-extension/sound-settings.js"
       ],
       "documentation": [
-        "docs/features/workflows/browser-extension-workspace.md"
+        "docs/features/browser/action-sound-effects.md"
       ],
-      "localization": [],
-      "tests": [],
+      "localization": [
+        "docs/features/browser/action-sound-effects.zh-HK.md"
+      ],
+      "tests": [
+        "test/browser-extension-sound.test.js"
+      ],
       "evidence": [],
-      "reason": "The extension has no action sound service or Settings switch.",
+      "reason": "One synthesised Web Audio playback service with a master switch, volume and quiet hours in Personalization, cues for saved and refused settings and for applied or refused wording drops, and a test-sound control that reports what happened. Covered by scripted tests and a stubbed-audio headless pass; playback through a real audio device in an installed extension is not verified.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -18525,7 +18534,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "completion": {
         "owner": "browser-extension/options.js",
@@ -18551,12 +18560,17 @@
       "id": "live-charts",
       "surface": "desktop",
       "status": "unverified",
-      "implementation": [],
+      "implementation": [
+        "src/renderer/features/live-charts/index.js",
+        "src/shared/surface/live-chart.js"
+      ],
       "documentation": [],
       "localization": [],
-      "tests": [],
+      "tests": [
+        "test/toolbox-chart-drawing.test.js"
+      ],
       "evidence": [],
-      "reason": "No live chart exists in the desktop application.",
+      "reason": "A Live charts tool page draws from the shared live-chart surface. A real built run with live data and a recording are not verified.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -18628,17 +18642,21 @@
     {
       "id": "live-charts",
       "surface": "extension",
-      "status": "missing",
+      "status": "unverified",
       "implementation": [
-        "browser-extension/options.js"
+        "browser-extension/activity-chart.js"
       ],
       "documentation": [
-        "docs/features/workflows/browser-extension-workspace.md"
+        "docs/features/browser/live-charts.md"
       ],
-      "localization": [],
-      "tests": [],
+      "localization": [
+        "docs/features/browser/live-charts.zh-HK.md"
+      ],
+      "tests": [
+        "test/browser-extension-activity-chart.test.js"
+      ],
       "evidence": [],
-      "reason": "No live chart exists in the extension.",
+      "reason": "Personalization draws a 14-day change-activity live chart from real local history, with easing redraws, a pulsing newest point, keyboard and pointer scrubbing, a table alternative and reduced motion. Covered by scripted tests and a headless pass; an installed extension and a timed recording are not verified.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -18653,7 +18671,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "completion": {
         "owner": "browser-extension/options.js",
