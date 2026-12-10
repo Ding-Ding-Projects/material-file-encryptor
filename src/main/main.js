@@ -488,6 +488,14 @@ async function forceLockDrive(language = 'en') {
   return result;
 }
 async function request(method, params, context, expectedSessionId) {
+  // Closing the window is not drive work. Counting this request as foreground would make every idle close look busy.
+  // Real restore, session switching, and foreground work remain visible to the window-close handler.
+  if (method === 'windowControl' && params?.action === 'close') {
+    params = validateRequest(method, params);
+    if (expectedSessionId !== undefined && expectedSessionId !== vaultSessions.selectedId)
+      throw new Error('The selected vault changed. Review it and try again.');
+    return dispatchRequest(method, params, context);
+  }
   if (method === 'createVault' && state.locked === false) {
     params = validateRequest(method, params);
     if (expectedSessionId !== undefined && expectedSessionId !== vaultSessions.selectedId)

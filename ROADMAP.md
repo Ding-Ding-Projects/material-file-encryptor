@@ -1,5 +1,7 @@
 ## Home drive removal, 2026-12-09
 
+- [ ] Verify the actual title-bar close control both when idle and during restore or mount; source checks cover its request accounting and busy behavior.
+
 - [ ] Verify each Home drive card offers safe removal for locked, idle drives, preserves stored files, and blocks mounted, busy or recovery-needed drives in the built application.
 
 ## Restore retries and GitHub repository setup, 2026-12-09
