@@ -1,0 +1,52 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T16:00:00Z"
+ },
+ "title": "Material File Encryptor: website builder",
+ "launch": {
+  "view": "canvas",
+  "page": "builder"
+ },
+ "pages": [
+  {
+   "id": "builder",
+   "name": "Website builder"
+  }
+ ],
+ "boards": {
+  "WebsiteBuilder.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 980,
+   "page": "builder",
+   "title": "Website builder: palette, layers, canvas, inspector, deploy",
+   "is_interactive": true,
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "WebsiteBuilder.dc.html"
+ ],
+ "notes": {
+  "tB": {
+   "x": 0,
+   "y": -300,
+   "text": "Website builder",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "builder"
+  },
+  "nB": {
+   "x": 0,
+   "y": 1020,
+   "w": 480,
+   "page": "builder",
+   "fill": "blue",
+   "text": "The website builder, drawn from the real app window. Elements palette and layers tree on the left, the page canvas with Desktop, Tablet and Phone widths, and the inspector with Content, Layout, Style and Data (a breakpoint chip marks values set only for that width). Deploy lists each target and its exact reason when it cannot be used, and only says it worked after the health check. Try the stage Tweak."
+  }
+ },
+ "designSystems": []
+}
