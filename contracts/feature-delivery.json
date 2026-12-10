@@ -19746,6 +19746,310 @@
         "visual": "unverified",
         "reason": "No built-app run with a real hypervisor yet."
       }
+    },
+    {
+      "id": "clean-mess-reminder",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/renderer/features/clean-mess-reminder/reminder.js",
+        "src/renderer/features/clean-mess-reminder/index.js",
+        "src/renderer/features/clean-mess-reminder/toast.js",
+        "src/renderer/features/clean-mess-reminder/settings.js"
+      ],
+      "documentation": [
+        "docs/features/interface/clean-mess-reminder.md"
+      ],
+      "localization": [
+        "src/renderer/features/clean-mess-reminder/copy.js",
+        "docs/features/interface/clean-mess-reminder.zh-HK.md"
+      ],
+      "tests": [
+        "test/clean-mess-reminder.test.js"
+      ],
+      "evidence": [],
+      "reason": "A small non-blocking reminder at most once per three hours with the full reason sentence, Cleaned, Remind me in 3 hours and Turn off, a Settings switch and longer intervals, quiet hours and motion handling. Its source tests pass; restart, two-window and sleep behaviour in a built app remain unverified.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [
+        "src/renderer/features/clean-mess-reminder/settings.js"
+      ],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "clean-mess-reminder",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No built-app receipt yet."
+      }
+    },
+    {
+      "id": "update-coming-soon",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/renderer/features/update-coming-soon/model.js",
+        "src/renderer/features/update-coming-soon/view.js",
+        "src/renderer/features/update-coming-soon/run-detail.js",
+        "src/main/update-progress.js",
+        "src/main/update-run-log.js"
+      ],
+      "documentation": [
+        "docs/features/release/update-coming-soon.md"
+      ],
+      "localization": [
+        "src/renderer/features/update-coming-soon/copy.js",
+        "docs/features/release/update-coming-soon.zh-HK.md"
+      ],
+      "tests": [
+        "test/update-coming-soon.test.js",
+        "test/update-coming-soon-run-detail.test.js"
+      ],
+      "evidence": [],
+      "reason": "Shows Update coming soon with build stages, jobs and steps, a segmented run bar, failure log links and a live console model while a newer build is in flight, and turns into the update offer when published. Source tests pass; watching a real in-flight build in a built app remains unverified.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "update-coming-soon",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No built-app receipt yet."
+      }
+    },
+    {
+      "id": "settings-quick-add",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/renderer/features/settings-quick-add/quick-add.js",
+        "src/renderer/features/settings-quick-add/pointers.js",
+        "src/renderer/features/settings-quick-add/writers.js"
+      ],
+      "documentation": [
+        "docs/features/interface/settings-quick-add.md"
+      ],
+      "localization": [
+        "src/renderer/features/settings-quick-add/copy.js",
+        "docs/features/interface/settings-quick-add.zh-HK.md"
+      ],
+      "tests": [
+        "test/settings-quick-add.test.js"
+      ],
+      "evidence": [],
+      "reason": "Settings pointers carry a quick-add input and Save that write the same stored value as the Settings row. Source tests pass, including the hand-written pointer list; built-app interaction remains unverified.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [
+        "src/renderer/features/settings-quick-add/writers.js"
+      ],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "settings-quick-add",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No built-app receipt yet."
+      }
+    },
+    {
+      "id": "data-folder-choice",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/renderer/features/data-folders/index.js"
+      ],
+      "documentation": [
+        "docs/features/storage/profile-and-save-folders.md"
+      ],
+      "localization": [
+        "src/renderer/features/data-folders/copy.js"
+      ],
+      "tests": [
+        "test/data-folders.test.js",
+        "test/data-folders-ui.test.js",
+        "test/data-folders-startup.test.js"
+      ],
+      "evidence": [],
+      "reason": "Profile and save folders can be chosen in Settings with validation, move or copy, and reset to default. Source tests pass except one Windows path rule that only runs correctly on Windows; the profile folder as a Git repository and built-app moves remain unverified.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "data-folder-choice",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No built-app receipt yet."
+      }
+    },
+    {
+      "id": "install-on-path",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/main/path-command/install-path-command.js",
+        "src/main/path-command/launcher.js",
+        "src/main/path-command/path-value.js",
+        "src/main/path-command/registry-adapter.js"
+      ],
+      "documentation": [
+        "docs/features/desktop/install-on-path.md"
+      ],
+      "localization": [
+        "docs/features/desktop/install-on-path.zh-HK.md"
+      ],
+      "tests": [
+        "test/install-on-path-proof.test.js"
+      ],
+      "evidence": [],
+      "reason": "Installing adds the per-user mfe launcher to PATH once, updates never add a second entry, and uninstall removes only its own entry. Source tests pass; a real install, update and uninstall with a new terminal remain unverified.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "install-on-path",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No built-app receipt yet."
+      }
+    },
+    {
+      "id": "remote-quick-pack",
+      "surface": "desktop",
+      "status": "missing",
+      "implementation": [
+        "src/features/virtual-disks/quick-pack.js"
+      ],
+      "documentation": [
+        "docs/features/batch-j/virtual-disks.md"
+      ],
+      "localization": [],
+      "tests": [
+        "test/virtual-disks-quick-pack-ui.test.js"
+      ],
+      "evidence": [],
+      "reason": "Quick pack runs only on this computer. Packing on a public hosted Windows runner, with per-job encryption, temporary repository, round trip and clean-up, is not built yet.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "remote-quick-pack",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "missing",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "Not built."
+      }
+    },
+    {
+      "id": "dockview-workspace",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/renderer/features/shell/dock-workspace.js",
+        "src/renderer/features/shell/workspace-dock.js",
+        "src/renderer/features/shell/dock-layouts.js"
+      ],
+      "documentation": [
+        "docs/features/batch-j/tabs.md"
+      ],
+      "localization": [],
+      "tests": [
+        "test/dockview-vendor.test.js",
+        "test/workspace-dock.test.js",
+        "test/dock-workspace.test.js"
+      ],
+      "evidence": [],
+      "reason": "The workspace uses a vendored dockview build with saved layouts. Source tests pass apart from earlier dock-workspace failures that also fail without this change; built-app drag, split and restore remain unverified.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [
+        "src/renderer/features/shell/dock-layouts.js"
+      ],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "dockview-workspace",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No built-app receipt yet."
+      }
     }
   ],
   "referenceSources": {
