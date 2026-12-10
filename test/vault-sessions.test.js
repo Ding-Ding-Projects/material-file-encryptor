@@ -77,16 +77,34 @@ test('the first drive is forgotten, not deleted, and its session stays', async (
   assert.equal(sessions.rows.get('main').preferences.storageDir, undefined);
   assert.equal(sessions.rows.get('main').preferences.autoUnlock, false);
 });
-test('removal requires a verified lock', async () => {
+test('removal locks an unlocked drive first and forgets a drive whose helper stopped', async () => {
   const { sessions } = fixture(); await sessions.add({});
-  sessions.accept('main', { ...locked(), locked: false });
-  await assert.rejects(sessions.remove('main'), /verify/);
-  sessions.accept('main', locked());
-  sessions.accept('second', { ...locked(), lockVerified: false });
-  await assert.rejects(sessions.remove('second'), /verify/);
-  sessions.accept('second', locked());
+  const calls = []; let next = 2;
+  sessions.client = { request: async method => { calls.push(method); if (method === 'createSession') return { sessionId: 'drive-' + next++, status: locked() }; if (method === 'statusSummary') return locked(); return {}; } };
+  sessions.accept('second', { ...locked(), locked: false, mounted: true });
   await sessions.remove('second');
-  assert.equal(sessions.selectedId, 'main'); assert.equal(sessions.rows.size, 1);
+  assert.deepEqual(calls.slice(0, 2), ['lock', 'statusSummary'], 'an unlocked drive is locked before it is removed');
+  assert.equal(sessions.rows.has('second'), false);
+  await sessions.add({}); const [lostId] = [...sessions.rows.keys()].filter(id => id !== 'main');
+  sessions.failAll(); calls.length = 0;
+  await sessions.remove(lostId);
+  assert.ok(!calls.includes('lock') && !calls.includes('removeSession'), 'a lost session is forgotten without asking the helper about it');
+  assert.equal(sessions.rows.has(lostId), false); assert.equal(sessions.selectedId, 'main');
+});
+test('after the helper restarts, every drive gets a fresh session and can be unlocked again', async () => {
+  const { sessions } = fixture(); await sessions.add({}); sessions.select('second');
+  let next = 2; const original = sessions.client.request;
+  sessions.client = { request: async (method, params) => method === 'createSession' ? { sessionId: 'drive-' + next++, status: locked() } : original(method, params) };
+  const preferences = sessions.rows.get('second').preferences;
+  sessions.failAll();
+  assert.equal(sessions.stale, true);
+  assert.equal(await sessions.reattach(), true);
+  assert.equal(sessions.stale, false);
+  assert.equal(sessions.rows.has('second'), false, 'the lost session id is gone');
+  const [fresh] = [...sessions.rows.keys()].filter(id => id !== 'main');
+  assert.equal(sessions.selectedId, fresh, 'the selection follows the drive');
+  assert.equal(sessions.rows.get(fresh).preferences, preferences, 'the saved storage and cache choices are kept');
+  assert.ok(sessions.inventory().every(row => !row.recoveryRequired));
 });
 test('helper failure marks every session uncertain without pretending keys were released', async () => {
   const { sessions } = fixture(); await sessions.add({}); sessions.failAll();

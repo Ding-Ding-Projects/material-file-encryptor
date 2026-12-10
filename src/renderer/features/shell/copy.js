@@ -177,7 +177,7 @@ export const SHELL_COPY = Object.freeze({
   'Open drive from Docker Hub': '從 Docker Hub 開啟磁碟',
   'Restore a drive that is already on Docker Hub.': '還原一個已經喺 Docker Hub 嘅磁碟。',
   'Switch drive': '切換磁碟',
-  'Remove from list': '由清單移除', 'Files stay on this computer.': '檔案會留喺呢部電腦。', 'Lock the drive to remove it from the list.': '鎖定磁碟先可以由清單移除。', 'There is no drive here to remove': '呢度冇磁碟可以移除',
+  'Remove from list': '由清單移除', 'That drive is no longer in the list': '嗰個磁碟已經唔喺清單入面', 'Files stay on this computer.': '檔案會留喺呢部電腦。', 'Lock the drive to remove it from the list.': '鎖定磁碟先可以由清單移除。', 'There is no drive here to remove': '呢度冇磁碟可以移除',
   'Unlock existing drive': '解鎖現有磁碟',
   'Choose the encrypted storage folder of a drive made earlier.': '揀之前建立嘅磁碟嘅加密儲存資料夾。',
   'Choose storage folder…': '選擇儲存資料夾…',

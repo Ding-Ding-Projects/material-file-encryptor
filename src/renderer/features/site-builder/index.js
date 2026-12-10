@@ -370,8 +370,19 @@ export function mountSiteBuilder(root, {request, subscribe, confirmDestructive, 
   }
   section.addEventListener('keydown', onKey);
 
+  // A view that fails to draw shows why, with a way back, instead of leaving the page blank.
   function render() {
     if (!alive) return;
+    try { renderView(); }
+    catch (error) {
+      section.replaceChildren();
+      const note = plain('p', 'sb-error', tr('The website builder could not show this view: ', '網站建置器顯示唔到呢個畫面：') + (error?.message || String(error)));
+      note.setAttribute('role', 'alert');
+      section.append(note, kit.button('Back to all websites', '返去所有網站', () => { state.view = 'projects'; state.id = null; state.project = null; render(); }, {icon: 'back'}));
+      console.error('[website builder]', error);
+    }
+  }
+  function renderView() {
     section.replaceChildren(); canvasHost = null; treeHost = null; toolbarState = null;
     section.setAttribute('aria-label', tr('Website builder', '網站建置器'));
     if (state.view === 'projects') renderProjects(); else renderEditor();

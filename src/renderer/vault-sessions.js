@@ -12,5 +12,6 @@ export function vaultSessionAvailability(state, busy = false, removalId = state?
  const blocked = busy || !state || Boolean(state.operation);
  const selected = sessions.find(session => session.sessionId === removalId);
  return {switch: !blocked && sessions.length > 1, add: !blocked,
-  remove: !blocked && (removalId !== 'main' ? sessions.length > 1 : Boolean(selected?.storageDir)) && selected?.locked === true && !selected.mounted && !selected.recoveryRequired && !selected.operation};
+  // Removing never deletes files, so it stays available for unlocked, mounted and recovering drives.
+  remove: !blocked && Boolean(selected) && (removalId !== 'main' ? sessions.length > 1 : Boolean(selected?.storageDir))};
 }

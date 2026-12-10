@@ -12,7 +12,7 @@ test('removal availability checks the requested drive rather than the selected d
  const state={sessionId:'main',sessions};
  assert.equal(vaultSessionAvailability(state).remove,false);
  assert.equal(vaultSessionAvailability(state,false,'second').remove,true);
- assert.equal(vaultSessionAvailability(state,false,'main').remove,false);
+ assert.equal(vaultSessionAvailability(state,false,'main').remove,Boolean(sessions[0].storageDir),'the primary drive is removable once it has a drive');
  assert.equal(vaultSessionAvailability({...state,operation:'mounting'},false,'second').remove,false);
  assert.equal(vaultSessionAvailability(state,true,'second').remove,false);
 });
@@ -34,7 +34,8 @@ test('session choices expose only display metadata and removal requires a safe l
  const state={sessionId:'second',sessions};
  assert.deepEqual(vaultSessionChoices(state),[{id:'main',label:'First · M: · Mounted'},{id:'second',label:'Second · N: · Locked'}]);
  assert.deepEqual(vaultSessionAvailability(state),{switch:true,add:true,remove:true});
- for(const patch of [{locked:false},{mounted:true},{recoveryRequired:true},{operation:'locking'}])assert.equal(vaultSessionAvailability({...state,sessions:[sessions[0],{...sessions[1],...patch}]}).remove,false);
+ // Removing never deletes files, so an unlocked, mounted or recovering drive can still be removed (it is locked first).
+ for(const patch of [{locked:false},{mounted:true},{recoveryRequired:true},{operation:'locking'}])assert.equal(vaultSessionAvailability({...state,sessions:[sessions[0],{...sessions[1],...patch}]}).remove,true);
  assert.deepEqual(vaultSessionAvailability(state,true),{switch:false,add:false,remove:false});
  assert.equal(vaultSessionAvailability({sessionId:'second',sessions:[sessions[1]]}).remove,false);
  assert.equal(vaultSessionAvailability({sessionId:'main',sessions:[{...sessions[0],locked:true,mounted:false},sessions[1]]}).remove,false);

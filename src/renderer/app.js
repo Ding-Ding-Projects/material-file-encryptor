@@ -1236,11 +1236,11 @@ async function exportSelectedArchive(kind){
  archiveBulk[kind]?.showReport(t('Exported selected')+': '+rows.length+' '+t(kind==='history'?'versions':'deleted entries'));
 }
 /** Why a vault cannot be removed, or null when it can. Reasons are reported, never hidden. */
+// Removing a drive from the list never deletes its files, so it is always allowed: the desktop locks an unlocked drive
+// first, and forgets a drive whose helper stopped.
 function vaultRemovalReason(session){
- if(!session)return t('Only a locked vault that is not mounted can be removed');
+ if(!session)return t('That drive is no longer in the list');
  if(session.sessionId==='main'&&!session.storageDir)return t('There is no drive here to remove');
- if(session.recoveryRequired)return t('Finish the recovery first');
- if(!session.locked||session.mounted||session.operation)return t('Only a locked vault that is not mounted can be removed');
  return null;
 }
 // Takes a drive off the list. Its encrypted folders stay on the computer, so it can be added again.

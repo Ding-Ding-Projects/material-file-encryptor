@@ -117,7 +117,8 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
         row.lastElementChild.append(folders);
       }
       if (hooks.removeDrive) {
-        const removable = session.locked && !session.mounted && !session.operation && !session.recoveryRequired && (session.sessionId !== 'main' || Boolean(session.storageDir || state?.storageDir));
+        // Removing never deletes files, so it is always offered; an unlocked drive is locked first.
+        const removable = (session.sessionId !== 'main' || Boolean(session.storageDir || state?.storageDir));
         const remove = node('md-icon-button', {class: 'drive-row-remove', type: 'button', 'aria-label': `${t('Remove from list')}: ${letter} ${name}`, title: t(removable ? 'Remove from list' : 'Lock the drive to remove it from the list.')}, [icon('delete')]);
         remove.disabled = !removable;
         remove.addEventListener('click', event => { event.stopPropagation(); if (!remove.disabled) hooks.removeDrive(session.sessionId); });
@@ -190,7 +191,8 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
     if (hooks.openStorage) for (const [which, label] of DRIVE_FOLDERS) { const open = node('md-outlined-button', {text: t(label), class: 'drive-appearance-button', 'data-open-folder': which}); withIcon(open, 'folder'); open.addEventListener('click', () => hooks.openStorage(session.sessionId, which)); actions.append(open); }
     if (hooks.removeDrive) {
       // Offered for any drive that is locked and idle; the first drive only once it has folders to forget.
-      const removable = session.locked && !session.mounted && !session.operation && !session.recoveryRequired && (session.sessionId !== 'main' || Boolean(session.storageDir || state?.storageDir));
+      // Removing never deletes files, so it is always offered; an unlocked drive is locked first.
+        const removable = (session.sessionId !== 'main' || Boolean(session.storageDir || state?.storageDir));
       const remove = node('md-outlined-button', {text: t('Remove from list'), class: 'drive-appearance-button drive-remove-button'}); withIcon(remove, 'delete'); remove.disabled = !removable;
       remove.addEventListener('click', () => { if (!remove.disabled) hooks.removeDrive(session.sessionId); });
       actions.append(remove);

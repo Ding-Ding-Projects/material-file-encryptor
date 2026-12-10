@@ -19,7 +19,7 @@ function fixture() {
   return { home, buttons, removed };
 }
 
-test('Home removes the selected locked drive through the existing removal hook', () => {
+test('Home removes any drive through the existing removal hook', () => {
   const f = fixture();
   const sessions = [
     { sessionId: 'main', driveName: 'First', driveLetter: 'D:', storageDir: 'C:\\one', locked: true, mounted: false },
@@ -32,16 +32,17 @@ test('Home removes the selected locked drive through the existing removal hook',
   assert.equal(buttons.length, 4);
   assert.match(buttons[1].attributes['aria-label'], /Remove from list: E: Second/);
   buttons[1].click(); buttons[2].click(); buttons[3].click();
-  assert.deepEqual(f.removed, ['second']);
-  assert.equal(buttons[2].disabled, true); assert.equal(buttons[3].disabled, true);
+  // Removing never deletes files: an open drive is locked first and a recovering drive is forgotten.
+  assert.deepEqual(f.removed, ['second', 'open', 'recovery']);
+  assert.equal(buttons[2].disabled, false); assert.equal(buttons[3].disabled, false);
 });
 
-test('Home refreshes removal availability when a drive becomes busy or loses its remembered folder', () => {
+test('Home keeps removal available while a drive is busy and refuses it once the drive is gone', () => {
   const f = fixture();
   const main = { sessionId: 'main', driveName: 'First', storageDir: 'C:\\one', locked: true, mounted: false };
   const render = () => f.home.render({ state: { sessionId: 'main', sessions: [main] } });
   render(); assert.equal(f.buttons()[0].disabled, false);
-  main.operation = 'mounting'; render(); assert.equal(f.buttons()[0].disabled, true);
+  main.operation = 'mounting'; render(); assert.equal(f.buttons()[0].disabled, false);
   main.operation = null; main.storageDir = ''; render(); assert.equal(f.buttons()[0].disabled, true);
   assert.equal(f.buttons()[0].title, 'There is no drive here to remove');
 });

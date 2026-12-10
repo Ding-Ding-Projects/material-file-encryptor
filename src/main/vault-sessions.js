@@ -11,6 +11,7 @@ export class VaultSessions {
     this.switching = false;
     this.savedSettingsLoaded = false;
     this.pendingSettings = [];
+    this.stale = false;
   }
   get selected() { return this.rows.get(this.selectedId); }
   remember(state, preferences) { Object.assign(this.selected, { state, preferences }); }
@@ -89,11 +90,45 @@ export class VaultSessions {
     if (!this.rows.has(sessionId)) throw new Error('The vault session no longer exists.');
     this.selectedId = sessionId;
   }
+  /**
+   * After the native helper stops, its sessions are gone: the restarted helper knows only the primary session. Every
+   * secondary row gets a fresh native session with its saved choices, and every row takes the new helper's state, so
+   * the drives can be unlocked or removed without reopening the application. No file is moved or deleted.
+   */
+  async reattach(map = value => value) {
+    if (!this.stale || !this.client) return false;
+    const rows = [...this.rows];
+    this.rows = new Map();
+    for (const [sessionId, row] of rows) {
+      if (sessionId === 'main') {
+        const status = await this.client.request('statusSummary', { sessionId: 'main' }).catch(() => null);
+        this.rows.set('main', { preferences: row.preferences, state: status ? map(status) : row.state });
+        continue;
+      }
+      try {
+        const result = await this.client.request('createSession');
+        if (!result || typeof result.sessionId !== 'string' || !/^[A-Za-z0-9-]{1,64}$/.test(result.sessionId) || this.rows.has(result.sessionId)) throw new Error('invalid');
+        this.rows.set(result.sessionId, { preferences: row.preferences, state: map(result.status) });
+        if (this.selectedId === sessionId) this.selectedId = result.sessionId;
+      } catch { this.rows.set(sessionId, row); }
+    }
+    if (!this.rows.has(this.selectedId)) this.selectedId = 'main';
+    this.stale = [...this.rows.values()].some(row => row.state.recoveryRequired && row.state.lockVerified === false);
+    return true;
+  }
   async remove(sessionId) {
     const row = this.rows.get(sessionId);
     if (!row) throw new Error('The vault session no longer exists.');
-    if (!row.state.locked || row.state.mounted || row.state.lockVerified === false)
-      throw new Error('Lock this vault and verify its teardown before removing it.');
+    // Removing a drive from the list never deletes its files, so it is always allowed: an unlocked drive is locked
+    // first, and a drive whose helper stopped is forgotten without asking the helper about a session it lost.
+    const lost = row.state.recoveryRequired && row.state.lockVerified === false;
+    if (!lost && (!row.state.locked || row.state.mounted)) {
+      await this.client.request('lock', { sessionId });
+      const status = await this.client.request('statusSummary', { sessionId });
+      if (!status?.locked || status.mounted) throw new Error('The drive could not be locked, so it was kept in the list. Close the files open on it and try again.');
+      row.state = status;
+    }
+    if (lost && sessionId !== 'main') { this.rows.delete(sessionId); if (this.selectedId === sessionId) this.selectedId = 'main'; return; }
     if (sessionId === 'main') {
       // The first session stays and forgets its drive. No file is moved or deleted.
       const { storageDir, cacheDir } = row.preferences;
@@ -131,6 +166,7 @@ export class VaultSessions {
     return [...this.rows.values()].every(({ state }) => state.locked && !state.mounted && state.lockVerified !== false);
   }
   failAll() {
+    this.stale = true;
     for (const row of this.rows.values()) row.state = {
       ...row.state, mounted: false, lockVerified: false, recoveryRequired: true, files: [],
       sync: { ...row.state.sync, error: 'The native helper stopped. Drive teardown is unverified. Reopen the application for locked recovery.' },

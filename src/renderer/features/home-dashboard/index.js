@@ -168,9 +168,10 @@ export function mountHomeDashboard(root, {hooks}) {
       if (measured) body.push(el('p', {class: 'home-drive-space', text: L('{used} of {capacity} used').replace('{used}', formatBytes(session.usedBytes)).replace('{capacity}', formatBytes(session.capacityBytes))}));
       const remove = hooks.removeDrive ? withIcon(el('md-outlined-button', {type: 'button', class: 'home-drive-remove', 'aria-label': `${L('Remove from list')}: ${letter} ${name}`}, [el('span', {text: L('Remove from list')})]), 'delete') : null;
       if (remove) {
-        const removable = session.locked === true && !session.mounted && !session.operation && !session.recoveryRequired && (session.sessionId !== 'main' || Boolean(session.storageDir));
+        // Removing never deletes files, so it is always offered; an unlocked drive is locked first.
+        const removable = (session.sessionId !== 'main' || Boolean(session.storageDir));
         remove.disabled = !removable;
-        const reason = session.recoveryRequired ? 'Finish the recovery first' : session.operation ? 'Wait for the current action to finish.' : session.sessionId === 'main' && !session.storageDir ? 'There is no drive here to remove' : 'Lock the drive to remove it from the list.';
+        const reason = 'There is no drive here to remove';
         remove.title = L(removable ? 'Files stay on this computer.' : reason);
         remove.addEventListener('click', () => { if (!remove.disabled) hooks.removeDrive(session.sessionId); });
       }

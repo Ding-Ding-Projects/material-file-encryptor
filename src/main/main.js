@@ -488,6 +488,9 @@ async function forceLockDrive(language = 'en') {
   return result;
 }
 async function request(method, params, context, expectedSessionId) {
+  if (vaultSessions.stale && helper && !['windowControl'].includes(method)) {
+    try { if (await vaultSessions.reattach(nativeState)) { ({ state, preferences } = vaultSessions.selected); publish(); } } catch { /* the next request retries */ }
+  }
   // Closing the window is not drive work. Counting this request as foreground would make every idle close look busy.
   // Real restore, session switching, and foreground work remain visible to the window-close handler.
   if (method === 'windowControl' && params?.action === 'close') {

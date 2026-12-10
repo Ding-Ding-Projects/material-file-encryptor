@@ -154,7 +154,8 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
           actions.append(folders);
         }
         if (hooks.removeDrive) {
-          const removable = session.locked && !session.mounted && !session.operation && !session.recoveryRequired && (session.sessionId !== 'main' || Boolean(state?.storageDir));
+          // Removing never deletes files, so it is always offered; an unlocked drive is locked first.
+        const removable = (session.sessionId !== 'main' || Boolean(state?.storageDir));
           const remove = doc.createElement('md-icon-button'); remove.type = 'button';
           remove.setAttribute('aria-label', `${t('Remove from list')}: ${[letter, name].filter(Boolean).join(' ')}`); remove.title = t(removable ? 'Remove from list' : 'Lock the drive to remove it from the list.');
           remove.disabled = !removable; remove.append(icon('delete'));
