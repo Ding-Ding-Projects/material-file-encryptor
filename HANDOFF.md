@@ -1,5 +1,7 @@
 ## Restore retry and GitHub repository setup, 2026-12-09
 
+Commit `6618cbc62015dee8f8f27eff8facc4a51ffc20f9` added Home-card removal and built successfully; the package privacy check rejected no entries. A built component fixture with synthetic drives showed Remove from list, sent the locked card to the correct removal hook, disabled mounted and busy cards, rendered the Cantonese label, and kept the control within a 360 by 480 viewport without horizontal overflow. The fixture did not remove a real drive or exercise the final confirmation. The recorded processes were later confirmed absent and its hidden desktop closed. Full integrated interaction and design review remain open.
+
 Home drive cards now offer Remove from list through the existing per-drive confirmation and removal flow. It is disabled for mounted, busy or recovery-needed drives and keeps the stored files. Focused source checks cover the target session, disabled states, status changes and Cantonese label; the built interface and removal interaction remain unverified.
 
 A read-only authenticated registry scan completed. A bounded real encrypted snapshot was restored into an owner-restricted task fixture without mounting it. A newly created request service reused that same local copy without another registry authorization; a separate new process also reused its persisted receipt with zero provider calls. The source snapshot was not changed. This verifies real provider restore and service-level recovery across processes, but not a full desktop restart and unlock.
