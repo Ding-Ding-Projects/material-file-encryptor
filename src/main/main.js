@@ -621,8 +621,13 @@ async function dispatchRequest(method, params, context) {
   if (method === 'buildMetadata') return buildMetadata;
   if (method === 'browserPairing') { if(state.locked||state.lockVerified===false)throw Error('Unlock the drive before pairing the browser.');await localAdapter.start();return{address:localAdapter.address,...localAdapter.pairingCode()}; }
   if (method === 'quit') return quit(true);
-  if (['listVersions', 'listVersionLabels', 'listDeleted', 'listFiles', 'listActivity', 'previewVersion', 'labelVersion', 'operations', 'cancelOperation'].includes(method)) {
+  if (['listVersions', 'listVersionLabels', 'listDeleted', 'listFiles', 'listActivity', 'previewVersion', 'labelVersion', 'operations', 'cancelOperation', 'pauseOperation'].includes(method)) {
     if (!helper) throw new Error('Unlock a Windows vault to browse its history.');
+    return helper.request(method, params);
+  }
+  if (method === 'resumeOperation') {
+    if (!helper || state.locked) throw new Error('Unlock the drive before resuming a transfer.');
+    if (quitPending || shuttingDown) throw new Error('The application is waiting to quit.');
     return helper.request(method, params);
   }
   if (['storageDiagnostics', 'startPacking', 'previewUnfinishedCopies', 'clearUnfinishedCopies', 'setFileHistory', 'repairInheritedHistory'].includes(method)) {
@@ -745,7 +750,7 @@ async function handleExplorerCopy(argumentsList){
  if(state.locked){await uiDialog.showMessageBox(window,{type:'info',title:'Unlock the encrypted drive',message:'Unlock the drive, then choose Copy to encrypted drive again.'});return;}
  try{if(!(await fs.stat(source)).isFile())throw Error('Choose a regular file.');const result=await uiDialog.showMessageBox(window,{type:'question',buttons:['Cancel','Copy file'],defaultId:0,cancelId:0,title:'Copy to encrypted drive',message:'Import the selected file into encrypted storage?',detail:'The copy uses encrypted staging. Cancel from the workspace or tray to discard the unfinished file.'});if(result.response===1&&!quitPending&&!shuttingDown)await helper.request('startImport',{paths:[source]});}catch(error){await uiDialog.showMessageBox(window,{type:'error',title:'File could not be imported',message:error.message});}
 }
-const activeTransfers = () => [...vaultSessions.rows].flatMap(([sessionId, row]) => (row.state.operations || []).filter(item => ['queued','running','cancelling'].includes(item.state)).map(item => ({ ...item, sessionId })));
+const activeTransfers = () => [...vaultSessions.rows].flatMap(([sessionId, row]) => (row.state.operations || []).filter(item => ['queued','running','cancelling','pausing'].includes(item.state)).map(item => ({ ...item, sessionId })));
 async function lockAllVaults() {
   vaultSessions.remember(state, preferences);
   try { await vaultSessions.each('lock'); }
@@ -755,7 +760,7 @@ async function lockAllVaults() {
 async function hasActiveWork() {
   if (restartPreparation.started) return false;
   const active=await vaultSessions.operations();
-  return Boolean(operation || registryLogin.pending || registryBackupAll.pending || shareService.pending || hostingService.pending || registrySync.pending || splitStorage.pending || vaultImages.pending || browserHandoff?.pending || await features?.pending() || active.some(item=>['queued','running','cancelling'].includes(item.state)));
+  return Boolean(operation || registryLogin.pending || registryBackupAll.pending || shareService.pending || hostingService.pending || registrySync.pending || splitStorage.pending || vaultImages.pending || browserHandoff?.pending || await features?.pending() || active.some(item=>['queued','running','cancelling','pausing'].includes(item.state)));
 }
 const updateProgress=createUpdateProgress();
 // Update coming soon: read-only progress of a build that is not published yet. It only reads the public build record
@@ -933,16 +938,16 @@ async function quit(ownRequest = false) {
   if (autoBackup.pendingChanges().length) { try { await flushAutoBackup(); } catch { /* closing continues; the backup runs at the next start */ } }
   try {
     let active=await vaultSessions.operations();
-    if (operation || registrySync.pending || await features.pending() || active.some(item=>['queued','running','cancelling'].includes(item.state))) {
-      const transfers=(operation?1:0)+active.filter(item=>['queued','running','cancelling'].includes(item.state)).length;
+    if (operation || registrySync.pending || await features.pending() || active.some(item=>['queued','running','cancelling','pausing'].includes(item.state))) {
+      const transfers=(operation?1:0)+active.filter(item=>['queued','running','cancelling','pausing'].includes(item.state)).length;
       showWindow();
       const prompt=shutdownPrompt(describePending(await features.pendingDetail(),transfers));
       const answer=await uiDialog.showMessageBox(window,{type:'question',buttons:['Keep running','Finish then quit','Cancel unfinished work then quit'],defaultId:0,cancelId:0,title:prompt.title,message:'What should happen to unfinished work?',detail:prompt.detail});
       if(answer.response===0)return;
       features.beginExit();
-      if(answer.response===2)await Promise.all(active.filter(item=>['queued','running','cancelling'].includes(item.state)).map(item=>vaultSessions.request('cancelOperation',{operationId:item.operationId},item.sessionId)));
+      if(answer.response===2)await Promise.all(active.filter(item=>['queued','running','cancelling','pausing'].includes(item.state)).map(item=>vaultSessions.request('cancelOperation',{operationId:item.operationId},item.sessionId)));
       if(answer.response===2){await features.cancelAll();await registryBackupAll.cancel();if(registrySync.pending)await registrySync.cancel(registrySync.activeSessionId);}
-      while(operation || registrySync.pending || await features.pending() || active.some(item=>['queued','running','cancelling'].includes(item.state))) { await new Promise(resolve=>setTimeout(resolve,200));active=await vaultSessions.operations(); }
+      while(operation || registrySync.pending || await features.pending() || active.some(item=>['queued','running','cancelling','pausing'].includes(item.state))) { await new Promise(resolve=>setTimeout(resolve,200));active=await vaultSessions.operations(); }
     }
     features.beginExit();
     if (helper) await perform('unmounting', lockAllVaults);
@@ -1001,7 +1006,7 @@ else {
     ipcMain.handle('vault:verification-quit', async event => {
       if (!verificationMode || !verificationStartup || !trustedFrame(event, window, rendererURL)) throw new Error('Verification quit is unavailable.');
       const active=await vaultSessions.operations();
-      if (operation || registrySync.pending || await features.pending() || active.some(item=>['queued','running','cancelling'].includes(item.state))) throw new Error('Wait for the current work to finish.');
+      if (operation || registrySync.pending || await features.pending() || active.some(item=>['queued','running','cancelling','pausing'].includes(item.state))) throw new Error('Wait for the current work to finish.');
       if (helper) await perform('unmounting', lockAllVaults);
       const proof = verificationStartup.restore();
       if (!vaultSessions.safelyLocked) throw new Error('All vaults must confirm that they are locked.');
