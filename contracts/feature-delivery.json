@@ -20427,6 +20427,51 @@
         "visual": "unverified",
         "reason": "Not built."
       }
+    },
+    {
+      "id": "minecraft-whitelist-approval",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/features/server-manager/whitelist/visitor-approval.js",
+        "src/main/whitelist-approval-server.js",
+        "src/main/server-targets-service.js",
+        "src/renderer/features/server-manager/targets-panel.js",
+        "src/renderer/features/server-manager/targets-copy.js"
+      ],
+      "documentation": [
+        "docs/features/batch-j/minecraft-whitelist.md"
+      ],
+      "localization": [],
+      "tests": [
+        "test/whitelist-visitor-approval.test.js",
+        "test/server-targets-service.test.js"
+      ],
+      "evidence": [],
+      "reason": "Per-server whitelist controls, operator removal and code cancellation, and a visitor approval page on its own port that serves only the approval route, with rate limits, short-lived codes, try limits, banned, operator and reserved names refused, offline-mode servers refused, and whitelist.json written and read back. Differs from the required flow: the visitor types their name on the page and gets the code there, and a refused join under that name proves the account; the code is not shown in the server disconnect message, which needs a server-side plugin that is not built. No tunnel option, no Cantonese article, and no run against a real server or reconnect has been recorded.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [
+        "whitelist.json"
+      ],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "minecraft-whitelist-approval",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No run of the built app yet."
+      }
     }
   ],
   "referenceSources": {
