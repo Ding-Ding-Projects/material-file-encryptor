@@ -1,5 +1,9 @@
 ## Restore retry and GitHub repository setup, 2026-12-09
 
+A packaged browser check using synthetic accounts and services verified organization search, organization selection, repository search, repository selection, and passing the chosen public visibility to the create service. Both public and private options were present; no actual repository was created. Its recorded processes were absent and its hidden desktop closed. Separately, the packaged GitHub CLI resolver reported a signed-in account with release-write access, and the read-only service returned 31 personal repositories and two organizations. Real in-app login and creation remain unverified.
+
+The earlier release run for `d7f0714d` failed on a GitHub API timeout; the later `be8c3d3f` release run succeeded. Release `v1.1130.1` is a normal release targeted at `ebe6a216a3a58f8c9af98ace59c9a535857367ed` with five assets, while its workflow was still in progress at the last check.
+
 A packaged-dialog check with a simulated provider issued one unlock despite repeated activation, showed progress, kept the dialog open during the pending request, blocked Escape, and reached its mounted stage after the simulated response. The screenshots were taken during transitions and are not accepted as visual evidence. The owned hidden desktop and processes closed. Two additional close-handler checks verified a pending operation keeps the main window visible, repeated close attempts do not stack prompts, and an unavailable busy check fails safely. Actual main-window close during a real restore remains unverified.
 
 The `d7f0714d3976255b853925a85e3454ed834315c6` release run failed because a GitHub API request timed out while listing releases (`GITHUB_CLI_OPERATION_FAILED`); packaging checks had passed. The later `be8c3d3f4d2a8eca2f079274c5ca12b45de6521b` release run was still in progress when checked.
