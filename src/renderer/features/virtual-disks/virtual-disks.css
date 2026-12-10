@@ -1,0 +1,22 @@
+/* Pack on a GitHub-hosted runner: the same surfaces, shapes and type as the rest of Quick pack. */
+.vd-remote{display:grid;gap:12px;margin-block:12px}
+.vd-remote>section,.vd-remote-job{padding:16px 18px;border-radius:var(--board-shape-card,24px);background:var(--m3-surface-container,var(--md-sys-color-surface-container))}
+.vd-remote h4{margin:0 0 6px;font-size:16px;font-weight:600}
+.vd-remote-scopes{margin:4px 0 0;padding-inline-start:18px;display:grid;gap:4px;font-size:13px;color:var(--md-sys-color-on-surface-variant)}
+.vd-remote-scopes code{font-size:12px;padding:1px 6px;border-radius:6px;background:var(--m3-secondary-container,var(--md-sys-color-secondary-container));color:var(--m3-on-secondary-container,var(--md-sys-color-on-secondary-container))}
+.vd-remote-code{font-family:ui-monospace,Consolas,monospace;font-size:22px;letter-spacing:.12em;max-inline-size:220px}
+.vd-remote-link{display:inline-block;margin-inline-start:8px;color:var(--md-sys-color-primary);font-weight:500;overflow-wrap:anywhere}
+.vd-remote-limits{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:13px}
+.vd-remote-limits th{text-align:start;font-weight:500;color:var(--md-sys-color-on-surface-variant);padding:0 8px}
+.vd-remote-limits td{padding:8px;background:var(--m3-surface-container-high,var(--md-sys-color-surface-container-high))}
+.vd-remote-limits td:first-child{border-radius:12px 0 0 12px}.vd-remote-limits td:last-child{border-radius:0 12px 12px 0;font-weight:500}
+.vd-remote-limits tr[data-ok=false] td:last-child{color:var(--md-sys-color-error)}
+.vd-remote-warning{margin:10px 0 0;padding:10px 14px;border-radius:16px;background:var(--m3-tertiary-container,var(--md-sys-color-tertiary-container));color:var(--m3-on-tertiary-container,var(--md-sys-color-on-tertiary-container));font-size:13px}
+.vd-remote-jobs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.vd-remote-job>strong{display:block;font-size:15px}
+.vd-remote-stages{list-style:none;margin:10px 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.vd-remote-stages li{font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid var(--md-sys-color-outline-variant);color:var(--md-sys-color-on-surface-variant)}
+.vd-remote-stages li[data-state=done]{background:var(--m3-secondary-container,var(--md-sys-color-secondary-container));border-color:transparent;color:var(--m3-on-secondary-container,var(--md-sys-color-on-secondary-container))}
+.vd-remote-stages li[data-state=active]{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);border-color:transparent}
+.vd-remote-stages li[data-state=failed]{background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container);border-color:transparent}
+.vd-remote-steps{margin:6px 0 0;padding-inline-start:18px;font-size:12px;color:var(--md-sys-color-on-surface-variant)}
