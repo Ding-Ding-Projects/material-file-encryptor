@@ -42,3 +42,21 @@ The current isolation follow-up also guards the shared live-provider object, blo
 
 
 The root `build.bat /s` completed for source `845307c9b639b81a8273932d4d51520555c36418`; the package privacy check passed. A packaged isolated-profile check rejected seven live-provider routes while retaining loopback status. The recorded fixture processes exited and its hidden desktop closed. Dedicated isolated catalog, automatic backup, sharing and hosting transports remain unimplemented. Full desktop restore after restart and real in-app repository creation remain unverified.
+
+## Verification still needed for the features added through 65e5279
+
+Every item below is built and covered by scripted tests in the repository. None has run in the built Windows app or against real services yet. Run them on a Windows 10 or 11 PC from a checkout of current main, record the evidence, and update the matching rows in `contracts/feature-delivery.json`. Do not mark a row verified without a real run.
+
+1. **Setup command (`interactive-setup`).** On a fresh Windows PC, run `setup.bat`. Then run it with `--plain`, then with `--yes --build installer`, and re-run once to show the saved answers are kept. Record the printed running path and process id.
+2. **Website builder (`website-builder`).** In the built app, create a project from each starter. Edit at all three widths, save versions, compare and restore, and import an HTML page. Deploy to this PC and check the health check and rollback. If Docker Desktop is running, deploy to Docker as well. On the published documentation site, check the Website builder tab, version history and ZIP download.
+3. **API machine (`api-running-machine`).** In the built app:
+   - Send a request, run the example collection against its mock, and run once in a container and once on an SSH host.
+   - Make a unary gRPC call, a server-stream call and a client-stream call, then open a two-way stream and type messages one at a time.
+   - On the published site, pair with the app and repeat a send and a run from the API machine tab.
+4. **Whitelist approval (`minecraft-whitelist-approval`).** In the built app, create a local Paper server and turn on the whitelist and visitor approval.
+   - Choose codes in the disconnect message. Confirm the plugin and its settings file are written, then restart the server.
+   - Join with an account that is not on the whitelist and record the disconnect message. It must show a code and its expiry, with no address or link.
+   - Enter the code on the approval page. Confirm the account appears in `whitelist.json` and rejoin normally.
+   - Repeat with a wrong code, an expired code, a reused code, a banned account and an operator account.
+   - Start a quick tunnel and open its address from another network. Confirm only the approval page answers.
+5. **Installer builder (`installer-builder`).** Build every available format from one project and run the install test for each.
