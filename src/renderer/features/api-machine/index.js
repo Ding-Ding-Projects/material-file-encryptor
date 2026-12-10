@@ -21,7 +21,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
   const kit = createKit(root, {getLanguage, subscribeLanguage});
   const {tr, plain, el} = kit;
   const state = {list: [], envs: [], languages: [], collection: null, collectionId: null, requestId: null, draft: null, dirty: false, envId: '', reqTab: 'params', resTab: 'body', result: null, snippetLang: 'curl', snippet: null,
-    run: null, runRows: [], data: null, iterations: '', mocks: [], proxy: {running: false, captured: []}, container: null, containerLines: [], network: 'bridge', live: {kind: 'websocket', url: '', extra: '', message: '', event: '', sessions: [], open: null, log: []}, query: '', busy: false, message: '', tone: '', envEdit: null, history: []};
+    run: null, runRows: [], data: null, iterations: '', mocks: [], proxy: {running: false, captured: []}, ssh: {host: '', port: '22', mode: 'auto'}, container: null, containerLines: [], network: 'bridge', live: {kind: 'websocket', url: '', extra: '', message: '', event: '', sessions: [], open: null, log: []}, query: '', busy: false, message: '', tone: '', envEdit: null, history: []};
   let alive = true, stopEvents = null;
   const section = plain('section', 'studio-suite api-machine');
   root.append(section);
@@ -74,7 +74,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     }
     else if (event.type === 'proxy-capture') { state.proxy.captured.push(event.entry); if (state.proxy.captured.length > 200) state.proxy.captured.shift(); render(); }
     else if (event.type === 'container-line' && state.container?.jobId === event.jobId) { state.containerLines.push(event.line); if (state.containerLines.length > 1000) state.containerLines.shift(); render(); }
-    else if (event.type === 'container-done' && state.container?.jobId === event.jobId) { state.container.state = event.state; say(event.error ?? (tr('Container run ', '容器運行') + {passed: tr('passed', '通過'), failed: tr('had failures', '有失敗'), cancelled: tr('was cancelled', '已取消'), error: tr('could not run', '運行唔到')}[event.state] + tr('. The log file is kept.', '。記錄檔會保留。')), event.state === 'passed' ? '' : 'warning'); render(); }
+    else if (event.type === 'container-done' && state.container?.jobId === event.jobId) { state.container.state = event.state; say(event.error ?? (tr('Remote run ', '遠端運行') + {passed: tr('passed', '通過'), failed: tr('had failures', '有失敗'), cancelled: tr('was cancelled', '已取消'), error: tr('could not run', '運行唔到')}[event.state] + tr('. The log file is kept.', '。記錄檔會保留。')), event.state === 'passed' ? '' : 'warning'); render(); }
     else if (event.type === 'mock-hit') void request('mocks').then(m => { state.mocks = m; render(); });
   }
 
@@ -280,8 +280,21 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     row.append(state.container?.state === 'running'
       ? kit.button('Stop the container run', '停止容器運行', () => act(tr('stopping', '停止中'), () => request('cancel', {jobId: state.container.jobId})), {icon: 'stop'})
       : kit.button('Run in a disposable container', '喺用完即棄嘅容器運行', () => act(tr('starting the container', '開緊容器'), async () => { const n = state.iterations ? Number(state.iterations) : undefined; const r = await request('containerRun', {collectionId: state.collectionId, network: state.network, ...(state.envId ? {environmentId: state.envId} : {}), ...(n ? {iterations: n} : {}), ...(state.data ? {data: state.data.text, dataName: state.data.name} : {})}); state.container = {jobId: r.jobId, state: 'running'}; state.containerLines = []; }), {icon: 'play', variant: 'text', disabled: state.busy || !state.collectionId}));
-    if (state.run && !running) row.append(kit.button('Export HAR', '匯出 HAR', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {format: 'har', jobId: state.run.jobId}); return {detail: r.saved ? tr('Exported with secret headers masked.', '已匯出，秘密標頭已遮蓋。') : ''}; }), {icon: 'export', variant: 'text'}));
     card.append(row);
+    const sshRow = plain('div', 'studio-row');
+    sshRow.append(kit.textField('SSH host (user@name)', 'SSH 主機（user@name）', state.ssh.host, v => { state.ssh.host = v.trim(); }, {hint: tr('Key or agent sign-in only.', '只用金鑰或者代理登入。')}));
+    sshRow.append(kit.textField('SSH port', 'SSH 埠', state.ssh.port, v => { state.ssh.port = v; }, {type: 'number'}));
+    sshRow.append(kit.select('Run with', '用乜運行', [['auto', tr('Docker if running, else Node.js', '有 Docker 就用，否則用 Node.js')], ['docker', 'Docker'], ['node', 'Node.js']], state.ssh.mode, v => { state.ssh.mode = v; }));
+    sshRow.append(kit.button('Run on the SSH host', '喺 SSH 主機運行', () => act(tr('starting on the host', '喺主機開始'), async () => {
+      if (!state.ssh.host) throw new Error(tr('Type the SSH host first.', '先輸入 SSH 主機。'));
+      const n = state.iterations ? Number(state.iterations) : undefined, port = Number(state.ssh.port) || 22;
+      const r = await request('sshRun', {host: state.ssh.host, ...(port !== 22 ? {port} : {}), mode: state.ssh.mode, collectionId: state.collectionId, ...(state.envId ? {environmentId: state.envId} : {}), ...(n ? {iterations: n} : {}), ...(state.data ? {data: state.data.text, dataName: state.data.name} : {})});
+      state.container = {jobId: r.jobId, state: 'running'}; state.containerLines = [];
+    }), {icon: 'play', variant: 'text', disabled: state.busy || !state.collectionId || state.container?.state === 'running'}));
+    card.append(sshRow);
+    const after = plain('div', 'studio-row');
+    if (state.run && !running) after.append(kit.button('Export HAR', '匯出 HAR', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {format: 'har', jobId: state.run.jobId}); return {detail: r.saved ? tr('Exported with secret headers masked.', '已匯出，秘密標頭已遮蓋。') : ''}; }), {icon: 'export', variant: 'text'}));
+    card.append(after);
     if (state.run) {
       const prog = el('progress', {max: String(state.run.total || 1), value: String(state.run.done ?? 0), 'aria-label': tr('Run progress', '運行進度')});
       card.append(prog, plain('p', 'am-meta', (state.run.done ?? 0) + ' / ' + state.run.total + (state.run.stats ? ' · ' + state.run.stats.failedTests + tr(' failed tests', ' 個測試失敗') : '')));
@@ -290,7 +303,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
       card.append(ul);
     }
     if (state.container) {
-      card.append(plain('h4', '', tr('Container run', '容器運行') + ' · ' + state.container.state));
+      card.append(plain('h4', '', tr('Remote run', '遠端運行') + ' · ' + state.container.state));
       card.append(plain('pre', 'am-body', state.containerLines.join('\n') || tr('Starting…', '開始緊…')));
       if (state.container.state !== 'running') card.append(kit.button('Open the log file', '開記錄檔', () => act(tr('opening', '開啟中'), () => request('openLog', {jobId: state.container.jobId}), {quiet: true}), {icon: 'open', variant: 'text'}));
     }

@@ -135,6 +135,17 @@ node scripts/api-machine-run.mjs run collection.json -e environment.json -d data
 
 運行完或者停止時，容器會被移除。完整輸出會保留做記錄檔，秘密值會被遮蓋，**開記錄檔** 就睇得到。要安裝並開住 Docker Desktop。
 
+## 喺 SSH 主機運行
+
+**喺 SSH 主機運行** 會喺另一部電腦（例如實驗室伺服器）運行集合，只用你嘅 SSH 金鑰或者代理登入。程式唔會幫你喺 SSH 輸入密碼。
+
+1. 喺主機嘅 `/tmp` 開一個私人資料夾。
+2. 用 `scp` 將運行器同工作檔案複製過去。
+3. 主機有運行緊嘅 Docker 就喺用完即棄嘅 `node:22-alpine` 容器運行，否則用主機嘅 Node.js 18 或以上。兩樣都可以指定。
+4. 之後刪除個資料夾，失敗或者停止都一樣會刪。
+
+主機兩樣都冇嘅話會報告出嚟，唔會喺上面安裝任何嘢。輸出會保留喺本機記錄檔，秘密值會被遮蓋。呢部電腦要裝 OpenSSH 用戶端（`ssh` 同 `scp`）。
+
 ## 模擬伺服器
 
 **由呢個集合開模擬** 會喺 `127.0.0.1` 聽，用集合儲存咗嘅範例回應回答。路徑參數同 `{{變數}}` 配合任何值。`x-mock-response-name` 或者 `x-mock-response-code` 標頭可以揀用邊個範例。最近嘅請求會列喺模擬下面。
@@ -144,7 +155,6 @@ node scripts/api-machine-run.mjs run collection.json -e environment.json -d data
 以下部分仲未建好：
 
 - gRPC 請求
-- 喺 SSH 主機運行
 - 說明網站上嘅瀏覽器版本
 
 請求引擎、腳本、運行器、匯入、片段、模擬、即時連線、文件、擷取代理同容器參數都有腳本測試，對住本機測試伺服器運行過，包括細型嘅 WebSocket、事件串流、Socket.IO 同 MQTT 伺服器。因為測試環境冇運行緊嘅 Docker 引擎，所以仲未真正喺容器運行過；仲未喺 Windows 上建置好嘅程式入面運行過。

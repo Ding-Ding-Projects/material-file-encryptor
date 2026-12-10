@@ -131,7 +131,10 @@ test('API machine page: capture proxy and a container run with its log', async (
   assert.equal(calls.find(c => c.action === 'containerRun').payload.network, 'bridge');
   listener({type: 'container-line', jobId: 'c1', line: '→ Status'});
   listener({type: 'container-done', jobId: 'c1', state: 'passed', code: 0}); await flush();
-  assert.match(root.textContent, /Container run passed\. The log file is kept\./);
+  assert.match(root.textContent, /Remote run passed\. The log file is kept\./);
   await buttons(root, 'Open the log file')[0].click(); await flush();
   assert.deepEqual(calls.find(c => c.action === 'openLog').payload, {jobId: 'c1'});
+  const host = field(root, 'SSH host (user@name)'); host.value = 'me@lab'; host.dispatchEvent({type: 'input', target: host});
+  await buttons(root, 'Run on the SSH host')[0].click(); await flush();
+  assert.deepEqual(calls.find(c => c.action === 'sshRun').payload, {host: 'me@lab', mode: 'auto', collectionId: 'example-api-machine'});
 });

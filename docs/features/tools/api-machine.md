@@ -135,6 +135,17 @@ Addresses can use environment variables. A secret value used in an address, or e
 
 The container is removed when the run ends or is stopped. The full output is kept as a log file, with secret values masked, and **Open the log file** shows it. Docker Desktop must be installed and running.
 
+## Runs on an SSH host
+
+**Run on the SSH host** runs the collection on another computer, for example a lab server, signing in with your SSH key or agent only. The app never types a password into SSH.
+
+1. It makes a private folder under `/tmp` on the host.
+2. It copies the runner and the job there with `scp`.
+3. It runs the collection in a disposable `node:22-alpine` container if Docker is running there, otherwise with the host's Node.js 18 or newer. Either choice can also be forced.
+4. It deletes the folder afterwards, also when the run fails or is stopped.
+
+A host with neither Docker nor Node.js is reported, and nothing is installed on it. The output is kept in a local log file with secret values masked. The OpenSSH client (`ssh` and `scp`) must be installed on this computer.
+
 ## Mock server
 
 **Start a mock from this collection** listens on `127.0.0.1` and answers from the collection's saved example responses. Path parameters and `{{variables}}` match any value. The `x-mock-response-name` or `x-mock-response-code` header picks one example. Recent hits are listed under the mock.
@@ -144,7 +155,6 @@ The container is removed when the run ends or is stopped. The full output is kep
 These parts of the feature are not built yet:
 
 - gRPC requests
-- running on an SSH host
 - the browser version on the documentation site
 
 The request engine, scripts, runner, imports, snippets, mock and live connections, documentation, the capture proxy and the container arguments are covered by scripted tests against local test servers, including small WebSocket, event stream, Socket.IO and MQTT servers. A real container run has not been done, because no Docker engine was running where the tests ran. They have not been run in the built app on Windows.

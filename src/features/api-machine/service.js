@@ -14,12 +14,13 @@ import {exampleCollection, EXAMPLE_ID} from './example.js';
 import {collectionMarkdown, collectionHtml} from './docs.js';
 import {startCaptureProxy} from './proxy.js';
 import {runInContainer} from './container.js';
+import {runOverSsh, sshTarget} from './ssh-run.js';
 import {REALTIME_KINDS, openWebSocket, openSse, openSocketIo, openMqtt} from './realtime.js';
 
-export const API_ACTIONS = Object.freeze(['list', 'collection', 'saveCollection', 'deleteCollection', 'copyExample', 'environments', 'saveEnvironment', 'deleteEnvironment', 'send', 'run', 'cancel', 'jobs', 'import', 'export', 'snippet', 'languages', 'mockStart', 'mockStop', 'mocks', 'history', 'clearHistory', 'connect', 'message', 'subscribe', 'disconnect', 'sessions', 'session', 'proxyStart', 'proxyStop', 'proxyStatus', 'proxySave', 'containerRun', 'containerJobs']);
+export const API_ACTIONS = Object.freeze(['list', 'collection', 'saveCollection', 'deleteCollection', 'copyExample', 'environments', 'saveEnvironment', 'deleteEnvironment', 'send', 'run', 'cancel', 'jobs', 'import', 'export', 'snippet', 'languages', 'mockStart', 'mockStop', 'mocks', 'history', 'clearHistory', 'connect', 'message', 'subscribe', 'disconnect', 'sessions', 'session', 'proxyStart', 'proxyStop', 'proxyStatus', 'proxySave', 'containerRun', 'containerJobs', 'sshRun']);
 const KEYS = {list: [], collection: ['id'], saveCollection: ['collection'], deleteCollection: ['id'], copyExample: [], environments: [], saveEnvironment: ['environment'], deleteEnvironment: ['id'],
   send: ['collectionId', 'requestId', 'request', 'environmentId'], run: ['collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName', 'delayMs', 'bail'], cancel: ['jobId'], jobs: [],
-  import: ['text', 'name'], export: ['collectionId', 'environmentId', 'format', 'requestId', 'jobId'], snippet: ['collectionId', 'requestId', 'request', 'language', 'folder'], languages: [], mockStart: ['collectionId', 'port'], mockStop: ['collectionId'], mocks: [], history: [], clearHistory: [], connect: ['kind', 'url', 'environmentId', 'protocols', 'namespace', 'subscribe', 'headers'], message: ['sessionId', 'data', 'event'], subscribe: ['sessionId', 'topic'], disconnect: ['sessionId'], sessions: [], session: ['sessionId'], proxyStart: ['port'], proxyStop: [], proxyStatus: [], proxySave: ['name'], containerRun: ['collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName', 'network'], containerJobs: []};
+  import: ['text', 'name'], export: ['collectionId', 'environmentId', 'format', 'requestId', 'jobId'], snippet: ['collectionId', 'requestId', 'request', 'language', 'folder'], languages: [], mockStart: ['collectionId', 'port'], mockStop: ['collectionId'], mocks: [], history: [], clearHistory: [], connect: ['kind', 'url', 'environmentId', 'protocols', 'namespace', 'subscribe', 'headers'], message: ['sessionId', 'data', 'event'], subscribe: ['sessionId', 'topic'], disconnect: ['sessionId'], sessions: [], session: ['sessionId'], proxyStart: ['port'], proxyStop: [], proxyStatus: [], proxySave: ['name'], containerRun: ['collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName', 'network'], containerJobs: [], sshRun: ['host', 'port', 'mode', 'collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName']};
 const plain = v => v !== null && typeof v === 'object' && !Array.isArray(v) && [Object.prototype, null].includes(Object.getPrototypeOf(v));
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const idOf = v => { if (typeof v !== 'string' || !ID.test(v)) throw new Error('Unknown collection or environment.'); return v; };
@@ -219,6 +220,24 @@ export function createApiMachineService({dataDir, randomUUID, emit = () => {}, p
       containerJobs.set(jobId, {...job, controller});
       const copy = structuredClone(collection); delete copy.readOnly;
       runInContainer({collection: copy, environment: env && {name: env.name, values: env.values.map(v => ({key: v.key, value: v.value, enabled: v.enabled !== false}))}, data, dataName, iterations, folder, network}, {...container, randomUUID, scrub, signal: controller.signal, onLine: safe => { const j = containerJobs.get(jobId); j.lines.push(safe); if (j.lines.length > 5000) j.lines.shift(); emit({type: 'container-line', jobId, line: safe}); }})
+        .then(r => { const j = containerJobs.get(jobId); j.state = controller.signal.aborted ? 'cancelled' : r.code === 0 ? 'passed' : r.code === 1 ? 'failed' : 'error'; j.code = r.code; j.logFile = r.logFile; emit({type: 'container-done', jobId, state: j.state, code: r.code, logFile: r.logFile}); })
+        .catch(error => { const j = containerJobs.get(jobId); j.state = 'error'; j.error = error.message; emit({type: 'container-done', jobId, state: 'error', error: error.message}); });
+      return {jobId};
+    },
+    async sshRun({host, port, mode, collectionId, environmentId, folder, iterations, data, dataName}) {
+      if (!container?.exec) throw new Error('SSH runs need the OpenSSH client (ssh and scp) on this computer.');
+      const target = sshTarget({host, port});
+      if (mode !== undefined && !['auto', 'docker', 'node'].includes(mode)) throw new Error('Choose auto, Docker or Node.js.');
+      await container.prepare?.();
+      const collection = await getCollection(collectionId);
+      const env = await getEnvironment(environmentId, {reveal: true});
+      const lists = [collection.variable ?? [], env?.values ?? []];
+      const scrub = t => maskResult({logs: [{text: t}], errors: [], tests: []}, lists).logs[0].text;
+      const jobId = newId(), controller = new AbortController();
+      containerJobs.set(jobId, {id: jobId, name: collection.info.name + ' on ' + target.host, kind: 'ssh', state: 'running', startedAt: new Date().toISOString(), lines: [], controller});
+      const copy = structuredClone(collection); delete copy.readOnly;
+      runOverSsh({...target, mode: mode ?? 'auto', collection: copy, environment: env && {name: env.name, values: env.values.map(v => ({key: v.key, value: v.value, enabled: v.enabled !== false}))}, data, dataName, iterations, folder},
+        {exec: container.exec, engineDir: container.engineDir, scriptPath: container.scriptPath, tmpDir: container.tmpDir, logDir: container.logDir, randomUUID, scrub, signal: controller.signal, onLine: safe => { const j = containerJobs.get(jobId); j.lines.push(safe); if (j.lines.length > 5000) j.lines.shift(); emit({type: 'container-line', jobId, line: safe}); }})
         .then(r => { const j = containerJobs.get(jobId); j.state = controller.signal.aborted ? 'cancelled' : r.code === 0 ? 'passed' : r.code === 1 ? 'failed' : 'error'; j.code = r.code; j.logFile = r.logFile; emit({type: 'container-done', jobId, state: j.state, code: r.code, logFile: r.logFile}); })
         .catch(error => { const j = containerJobs.get(jobId); j.state = 'error'; j.error = error.message; emit({type: 'container-done', jobId, state: 'error', error: error.message}); });
       return {jobId};

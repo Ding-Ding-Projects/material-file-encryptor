@@ -24,6 +24,7 @@ function containerDeps(dataDirectory) {
   let ready = null;
   return {
     engineDir, scriptPath, tmpDir: os.tmpdir(), logDir: path.join(dataDirectory, 'api-machine', 'logs'),
+    exec: (file, args, {onLine, signal} = {}) => run(process.platform === 'win32' ? file + '.exe' : file, args, {onLine, signal, timeoutMs: 2 * 60 * 60 * 1000}).then(code => { if (code === null) onLine?.(file + ' did not start. Install the OpenSSH client (Windows Settings > Optional features).'); return code ?? 255; }),
     runDocker: (args, {onLine, signal} = {}) => run(process.platform === 'win32' ? 'docker.exe' : 'docker', args, {onLine, signal, timeoutMs: 2 * 60 * 60 * 1000}).then(code => { if (code === null) onLine?.('Docker did not start. Install Docker Desktop and make sure it is running.'); return code; }),
     prepare: () => ready ??= (async () => {
       await fs.rm(engineDir, {recursive: true, force: true});

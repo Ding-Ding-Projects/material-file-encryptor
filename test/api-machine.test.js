@@ -244,3 +244,34 @@ test('documentation, the capture proxy and container runs', async () => {
     await svc.close();
   } finally { await fs.rm(data, {recursive: true, force: true}); }
 });
+
+test('SSH runs: checked host, fixed remote command, folder always removed, masked log', async () => {
+  const {sshTarget, remoteCommand, runOverSsh} = await import('../src/features/api-machine/ssh-run.js');
+  assert.throws(() => sshTarget({host: '-oProxyCommand=evil'}), /Type the host/);
+  assert.throws(() => sshTarget({host: 'a b'}), /Type the host/);
+  assert.deepEqual(sshTarget({host: 'me@lab-1.local', port: 2222}), {host: 'me@lab-1.local', port: 2222});
+  assert.throws(() => remoteCommand('/tmp/x; rm -rf /', {}), /Unexpected remote folder/);
+  assert.match(remoteCommand('/tmp/mfe-api-run-0123abcd', {useDocker: true, hasEnv: true, folderB64: Buffer.from('Ord"ers').toString('base64')}), /trap 'rm -rf "\$D"' EXIT; docker run --rm --read-only .* node:22-alpine node scripts\/api-machine-run\.mjs run job\/collection\.json -e job\/environment\.json --folder "\$\(printf %s T3JkImVycw== \| base64 -d\)"$/);
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ssh-'));
+  const engineDir = path.join(dir, 'engine'); await fs.mkdir(engineDir); await fs.writeFile(path.join(engineDir, 'model.js'), '//'); await fs.writeFile(path.join(dir, 'run.mjs'), '//');
+  try {
+    const calls = [];
+    const exec = async (file, args, {onLine} = {}) => {
+      calls.push([file, args.at(-1)]);
+      if (file === 'ssh' && args.at(-1).startsWith('mkdir')) { onLine('HAS_NODE'); return 0; }
+      if (file === 'scp') { const [job] = args.slice(-4, -3); assert.ok((await fs.readdir(job)).includes('environment.json')); return 0; }
+      if (file === 'ssh' && args.at(-1).startsWith('D=')) { onLine('GET http://h/?t=ssh-secret-1'); return 1; }
+      return 0;
+    };
+    const r = await runOverSsh({host: 'lab', collection: {info: {name: 'c'}}, environment: {values: [{key: 't', value: 'ssh-secret-1'}]}}, {exec, engineDir, scriptPath: path.join(dir, 'run.mjs'), tmpDir: dir, logDir: path.join(dir, 'logs'), randomUUID, scrub: t => t.split('ssh-secret-1').join('•••')});
+    assert.equal(r.code, 1);
+    assert.ok(calls.some(([f, c]) => f === 'ssh' && /^D=\/tmp\/mfe-api-run-[a-f0-9]{8}; cd "\$D" \|\| exit 125; trap 'rm -rf "\$D"' EXIT; node /.test(c)), 'Node.js is used when Docker is not running there');
+    const log = await fs.readFile(r.logFile, 'utf8');
+    assert.doesNotMatch(log, /ssh-secret-1|HAS_NODE/);
+    assert.match(log, /The run folder on lab was removed/);
+    assert.equal((await fs.readdir(dir)).filter(n => n.startsWith('api-ssh-')).length, 0);
+    const refused = await runOverSsh({host: 'lab', collection: {info: {name: 'c'}}}, {exec: async (f, a) => f === 'ssh' && a.at(-1).startsWith('mkdir') ? 255 : 0, engineDir, scriptPath: path.join(dir, 'run.mjs'), tmpDir: dir, logDir: path.join(dir, 'logs'), randomUUID});
+    assert.equal(refused.code, 255);
+    assert.match(refused.lines.join('\n'), /could not connect or sign in/);
+  } finally { await fs.rm(dir, {recursive: true, force: true}); }
+});
