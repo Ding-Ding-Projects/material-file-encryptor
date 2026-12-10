@@ -30,6 +30,7 @@ var cases = new (string,Action)[] {
     ("packing dense 80 MiB physical caps and bounded records",PackingTests.Dense),
     ("backup packing repacks a 1 MiB drive to 80 MiB parts",PackingTests.BackupRepacksSmallDriveTarget),
     ("a copy in 1 MiB writes fills one part and publishes it once",OpenPartTests.CopyFillsOnePart),
+    ("sync now during a copy keeps the copied part open and reports no error",OpenPartTests.SyncNowDuringACopyKeepsTheCopyOpen),
     ("append preparation allocations stay bounded as a copy grows",OpenPartTests.CopyPreparationAllocationsStayBounded),
     ("mounted file information skips encrypted part statistics",OpenPartTests.MountedFileInfoDoesNotCountParts),
     ("sync after one change does not scan the whole drive",OpenPartTests.SyncAfterOneChangeDoesNotScanTheWholeDrive),

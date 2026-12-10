@@ -128,6 +128,9 @@ public sealed partial class VaultEngine
         writer.Finish();openParts.Remove(entryId);
     }
     private void SealOpenParts() { foreach(var id in openParts.Keys.ToArray())SealOpenPart(id);RecoverOpenParts(); }
+    // Sync now and import: parts that a writer still holds keep filling; the rest are sealed, and one that cannot be
+    // renamed yet stays open for the next tick instead of failing the whole synchronization.
+    private void SealInactiveOpenParts() { foreach(var id in openParts.Keys.Where(id=>writers.GetValueOrDefault(id)==0).ToArray())TrySealOpenPart(id);RecoverOpenParts(); }
     // Closing, ticking and locking must not fail on a part that cannot be renamed yet; it stays open and is retried.
     private void TrySealOpenPart(string entryId)
     {

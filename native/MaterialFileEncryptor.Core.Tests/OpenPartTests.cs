@@ -137,6 +137,22 @@ internal static class OpenPartTests
         Assert(engine.GetInfo("big")!.PartCount==1&&fixture.Parts("source").Length==1,"A 12 MiB copy left "+fixture.Parts("source").Length+" parts in storage");
         using var observer=fixture.Open("observer");Assert(Read(observer,"big").SequenceEqual(bytes),"Published content differs");
     }
+    internal static void SyncNowDuringACopyKeepsTheCopyOpen()
+    {
+        using var fixture=new Fixture();using var engine=fixture.Create();engine.CreateFile("copying");engine.CreateFile("done");var bytes=Data(3*MiB,5);
+        engine.WriteRange("done",0,Data(100,9));
+        var writer=engine.AcquireWriterById(engine.GetInfo("copying")!.EntryId);
+        Copy(engine,"copying",bytes,0,MiB);
+        engine.FlushAsync().GetAwaiter().GetResult();
+        Assert(engine.Status.LastError==null,"Sync now during a copy reported an error: "+engine.Status.LastError);
+        Assert(fixture.Parts("cache","*.open").Length==1,"Sync now sealed the part a copy is still writing");
+        Copy(engine,"copying",bytes,MiB,3*MiB);
+        writer.Dispose();
+        engine.ProcessPackingQueueAsync().GetAwaiter().GetResult();engine.FlushAsync().GetAwaiter().GetResult();
+        Assert(engine.Status.PendingCommits==0&&engine.Status.LastError==null,"The finished copy was not published");
+        Assert(engine.GetInfo("copying")!.PartCount==1,"The copy was split by the sync");
+        using var observer=fixture.Open("observer");Assert(Read(observer,"copying").SequenceEqual(bytes),"Published copy differs");
+    }
     internal static void FullPartsSealAtTheCap()
     {
         const long cap=4*MiB;using var fixture=new Fixture();using var engine=fixture.Create(cap);engine.CreateFile("big");var bytes=Data(10*MiB,5);
@@ -162,7 +178,10 @@ internal static class OpenPartTests
             Assert(fixture.Parts("cache","*.open").Length==0,"An idle part stayed open");
             Copy(engine,"data",bytes,MiB,2*MiB);
             engine.FlushAsync().GetAwaiter().GetResult();
-            Assert(engine.Status.PendingCommits==0&&fixture.Parts("source").Length==2,"An explicit flush did not seal and publish");
+            Assert(engine.Status.LastError==null&&fixture.Parts("cache","*.open").Length==1,"An explicit flush sealed the part a writer still holds");
+            engine.SealIdleParts(DateTime.UtcNow+VaultEngine.OpenPartIdleLimit+TimeSpan.FromSeconds(1));
+            engine.FlushAsync().GetAwaiter().GetResult();
+            Assert(engine.Status.PendingCommits==0&&fixture.Parts("source").Length==2,"An explicit flush did not publish the sealed part");
             Copy(engine,"data",bytes,2*MiB,3*MiB);
             using(var snapshot=engine.StageEncryptedSnapshotAsync().GetAwaiter().GetResult())
                 Assert(Directory.GetFiles(Path.Combine(snapshot.StorageRoot,"parts"),"*.mfe").Length==3,"Snapshot missed a part");

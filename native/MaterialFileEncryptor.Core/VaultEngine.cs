@@ -471,6 +471,8 @@ public sealed partial class VaultEngine : IDisposable
     private readonly SemaphoreSlim publicationWorker=new(1,1);
     private readonly HashSet<string> publicationParts=[];
     /// <summary>Seals open parts, then publishes every pending change.</summary>
+    /// <summary>Publishes pending changes, sealing open parts first. A part a file is still being copied into stays open and
+    /// its change stays queued, so a sync started during a copy never fails because of the copy.</summary>
     public Task FlushAsync(CancellationToken cancellationToken=default) => FlushAsync(true,cancellationToken);
     /// <summary>Publishes pending changes whose parts are sealed. A change that uses an open part stays queued.</summary>
     public Task PublishSettledAsync(CancellationToken cancellationToken=default) => FlushAsync(false,cancellationToken);
@@ -480,7 +482,7 @@ public sealed partial class VaultEngine : IDisposable
         await publicationWorker.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            lock(gate){Check();cancellationToken.ThrowIfCancellationRequested();if(sealOpenParts)SealOpenParts();FlushLocal();}
+            lock(gate){Check();cancellationToken.ThrowIfCancellationRequested();if(sealOpenParts)SealInactiveOpenParts();FlushLocal();}
             Publish(cancellationToken);
         }
         finally{publicationWorker.Release();}
