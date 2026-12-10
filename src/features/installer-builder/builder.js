@@ -5,7 +5,8 @@ import {createReadStream, createWriteStream} from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {TARGETS, TARGET_LABELS, outputNames, packageId} from './project.js';
-import {innoScript, nsisScript, wixSource, squirrelNuspec, sfxConfig, xml} from './generators.js';
+import {innoScript, nsisScript, wixSource, wixUi, textToRtf, squirrelNuspec, sfxConfig, xml} from './generators.js';
+import {vhdxScript} from './vhdx.js';
 import {TOOLCHAINS} from './toolchains.js';
 import {scanPayload} from './payload.js';
 import {writeZip} from '../virtual-disks/remote-pack/zip.js';
@@ -46,7 +47,7 @@ export async function writeNupkg(file, project, payloadDir, files, signal) {
  * signature(file) -> 'NotSigned'|'Valid'|..., now(), onEvent(event)}.
  */
 export async function buildProject(project, deps, {only = null, signal} = {}) {
-  const {root, platform, findTool, run, signature, now = () => new Date(), onEvent = () => {}} = deps;
+  const {root, platform, findTool, run, signature, elevated, now = () => new Date(), onEvent = () => {}} = deps;
   const payloadDir = path.join(root, project.payload.folder);
   const outRoot = path.join(root, project.output, project.product.version);
   const work = path.join(root, project.output, '.work');
@@ -70,13 +71,27 @@ export async function buildProject(project, deps, {only = null, signal} = {}) {
     state(target, 'building');
     try {
       if (target !== 'zip' && platform !== 'win32') throw Object.assign(new Error(TARGET_LABELS[target] + ' builds only on Windows.'), {skip: true});
-      const tool = target === 'zip' ? null : await findTool(target);
-      if (target !== 'zip' && !tool) throw Object.assign(new Error(TOOLCHAINS[target].name + ' ' + TOOLCHAINS[target].version + ' is not installed. Fetch it from the tools row, then build again.'), {missingTool: true});
+      const builtIn = target === 'zip' || target === 'vhdx';
+      const tool = builtIn ? null : await findTool(target);
+      if (!builtIn && !tool) throw Object.assign(new Error(TOOLCHAINS[target].name + ' ' + TOOLCHAINS[target].version + ' is not installed. Fetch it from the tools row, then build again.'), {missingTool: true});
       const exec = async (file, args) => { log(target, '> ' + path.basename(file) + ' ' + args.join(' ')); const code = await run(file, args, {cwd: src, signal, onLine: line => log(target, line)}); if (code !== 0) throw new Error(path.basename(file) + ' exited with ' + code + '. The earlier ' + TARGET_LABELS[target] + ' output was kept.'); };
-      const gen = {payloadDir, outputDir: stage};
+      const gen = {payloadDir, outputDir: stage, rootDir: root};
+      for (const page of ['license', 'readme']) if (project.pages[page].show && !(await fs.stat(path.join(root, project.pages[page].file)).catch(() => null))?.isFile()) throw new Error('The ' + (page === 'license' ? 'licence' : 'read me') + ' file ' + project.pages[page].file + ' was not found in the app folder.');
       if (target === 'inno') { await fs.writeFile(path.join(src, 'setup.iss'), '\ufeff' + innoScript(project, scan.files, gen)); await exec(tool, ['/Q', path.join(src, 'setup.iss')]); }
       else if (target === 'nsis') { await fs.writeFile(path.join(src, 'setup.nsi'), nsisScript(project, scan.files, gen)); await exec(tool, ['/V2', '/INPUTCHARSET', 'UTF8', path.join(src, 'setup.nsi')]); }
-      else if (target === 'msi') { await fs.writeFile(path.join(src, 'setup.wxs'), wixSource(project, scan.files, gen)); await exec(tool, ['build', path.join(src, 'setup.wxs'), '-arch', 'x64', '-o', path.join(stage, names.msi)]); }
+      else if (target === 'msi') {
+        const ui = wixUi(project.pages);
+        let licenseRtf = null;
+        if (ui) {
+          licenseRtf = path.join(src, 'license.rtf');
+          const file = project.pages.license.show ? path.join(root, project.pages.license.file) : null;
+          const text = file ? await fs.readFile(file, 'utf8') : project.product.name + ' ' + project.product.version + '\n\nNo licence was given for this installer.';
+          await fs.writeFile(licenseRtf, file && /\.rtf$/i.test(file) ? text : textToRtf(text));
+          if (!project.pages.license.show) log(target, 'WiX setup shows a licence page; it says no licence was given. Add a licence file to show your own.');
+        }
+        await fs.writeFile(path.join(src, 'setup.wxs'), wixSource(project, scan.files, {...gen, licenseRtf}));
+        await exec(tool, ['build', path.join(src, 'setup.wxs'), '-arch', 'x64', ...(ui ? ['-ext', 'WixToolset.UI.wixext'] : []), '-o', path.join(stage, names.msi)]);
+      }
       else if (target === 'squirrel') {
         const pkg = path.join(src, packageId(project) + '.' + project.product.version.split('.').slice(0, 3).join('.') + '.nupkg');
         await writeNupkg(pkg, project, payloadDir, scan.files, signal);
@@ -95,6 +110,14 @@ export async function buildProject(project, deps, {only = null, signal} = {}) {
           else for await (const chunk of createReadStream(part)) if (!out.write(chunk)) await new Promise(r => out.once('drain', r));
         }
         await new Promise((resolve, reject) => out.end(e => e ? reject(e) : resolve()));
+      } else if (target === 'vhdx') {
+        if (typeof elevated !== 'function') throw new Error('Building a virtual disk needs administrator approval, which is not available here.');
+        const list = path.join(src, 'files.txt');
+        await fs.writeFile(list, scan.files.map(f => f.relative.replace(/\//g, '\\')).join('\r\n'), 'utf8');
+        log(target, 'Asking Windows for administrator approval to create and fill ' + names.vhdx);
+        const result = await elevated(vhdxScript(), {disk: path.join(stage, names.vhdx), payload: payloadDir, list, label: project.product.name, bytes: scan.bytes});
+        if (!result?.ok) throw new Error(result?.cancelled ? 'Administrator approval was not given, so no disk was made.' : 'The virtual disk was not made: ' + (result?.error || 'no result') + '. The earlier disk was kept.');
+        log(target, 'Copied ' + result.result.files + ' files into a ' + result.result.sizeMb + ' MB disk and detached it');
       } else if (target === 'zip') {
         log(target, 'Writing ' + names.zip + ' (' + scan.files.length + ' files)');
         await zipTo(path.join(stage, names.zip), scan.files.map(f => ({name: f.relative, file: path.join(payloadDir, f.relative)})), signal);

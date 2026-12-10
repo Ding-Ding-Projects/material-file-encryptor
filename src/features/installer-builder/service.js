@@ -6,10 +6,10 @@ import {TOOLCHAINS, candidates, checkPin, fetchPlan} from './toolchains.js';
 import {scanPayload, payloadTree} from './payload.js';
 import {buildProject, sha256File} from './builder.js';
 import {installTestScript, parseInstallTest} from './install-test.js';
-import {fromPackageJson, exportProject, importProject} from './convert.js';
+import {fromPackageJson, exportProject, importProject, fromInstallerScript} from './convert.js';
 
-export const INSTALLER_ACTIONS = Object.freeze(['status', 'open', 'create', 'save', 'payload', 'tools', 'fetchTool', 'trustTool', 'build', 'cancel', 'test', 'importProject', 'exportProject']);
-const KEYS = {status: [], open: ['folder'], create: [], save: ['project'], payload: [], tools: [], fetchTool: ['tool'], trustTool: ['tool'], build: ['targets'], cancel: [], test: ['target'], importProject: ['text'], exportProject: []};
+export const INSTALLER_ACTIONS = Object.freeze(['status', 'open', 'create', 'save', 'payload', 'tools', 'fetchTool', 'trustTool', 'build', 'cancel', 'test', 'importProject', 'exportProject', 'previewScript', 'createFromScript']);
+const KEYS = {status: [], open: ['folder'], create: [], save: ['project'], payload: [], tools: [], fetchTool: ['tool'], trustTool: ['tool'], build: ['targets'], cancel: [], test: ['target'], importProject: ['text'], exportProject: [], previewScript: ['kind', 'text'], createFromScript: ['kind', 'text']};
 const plain = v => v !== null && typeof v === 'object' && !Array.isArray(v) && [Object.prototype, null].includes(Object.getPrototypeOf(v));
 function exact(action, payload) {
   if (!INSTALLER_ACTIONS.includes(action)) throw new Error('Unsupported installer builder request.');
@@ -17,14 +17,14 @@ function exact(action, payload) {
   if (!plain(p) || Object.keys(p).some(k => !KEYS[action].includes(k))) throw new Error('Unsupported installer builder request.');
   return p;
 }
-const toolId = v => { if (!TARGETS.includes(v) || v === 'zip') throw new Error('Unknown build tool.'); return v; };
+const toolId = v => { if (!TARGETS.includes(v) || TOOLCHAINS[v].kind === 'builtin') throw new Error('Unknown build tool.'); return v; };
 
 /**
  * deps: {dataDir, platform, env, randomUUID, emit(event), exists(file), run(file, args, opts) -> code,
  * powershell(script, {timeoutMs}) -> stdout, signature(file) -> status string}
  */
 export function createInstallerBuilderService(deps) {
-  const {dataDir, platform, env, randomUUID, emit = () => {}, run, powershell, signature} = deps;
+  const {dataDir, platform, env, randomUUID, emit = () => {}, run, powershell, signature, elevated} = deps;
   const stateFile = path.join(dataDir, 'installer-builder.json');
   const pinsFile = path.join(dataDir, 'installer-tools', 'pins.json');
   let folder = null, job = null, loaded = false;
@@ -42,7 +42,7 @@ export function createInstallerBuilderService(deps) {
     const out = [];
     for (const id of TARGETS) {
       const t = TOOLCHAINS[id];
-      if (id === 'zip') { out.push({id, name: t.name, version: t.version, state: 'ready', note: 'Built into the app'}); continue; }
+      if (t.kind === 'builtin') { out.push({id, name: t.name, version: t.version, state: t.windowsOnly && platform !== 'win32' ? 'windows-only' : 'ready', builtIn: true}); continue; }
       if (platform !== 'win32') { out.push({id, name: t.name, version: t.version, state: 'windows-only'}); continue; }
       let found = null;
       for (const c of candidates(id, {dataDir, env})) if (await exists(c)) { found = c; break; }
@@ -122,7 +122,7 @@ export function createInstallerBuilderService(deps) {
         if (e.type === 'log') { view.log.push(e); if (view.log.length > 2000) view.log.splice(0, view.log.length - 2000); }
         emit({type: 'build', ...e});
       };
-      const done = buildProject(project, {root: folder, platform, findTool, run, signature, onEvent}, {only: targets ?? null, signal: controller.signal})
+      const done = buildProject(project, {root: folder, platform, findTool, run, signature, elevated, onEvent}, {only: targets ?? null, signal: controller.signal})
         .then(receipt => { emit({type: 'build-done', receipt}); return receipt; }, error => { emit({type: 'build-done', error: error.message}); throw error; })
         .finally(() => { job = null; });
       job.done = done;
@@ -141,6 +141,14 @@ export function createInstallerBuilderService(deps) {
       return {target, ...result};
     },
     async importProject({text}) { await ensure(); needFolder(); if (await loadProject()) throw new Error('This folder already has an installer project. Export it first if you want to keep it.'); await writeJson(projectPath(), importProject(text)); return handlers.status(); },
+    async previewScript({kind, text}) { const r = fromInstallerScript(kind, text, {randomUUID}); return {kind, project: r.project, kept: r.kept, lost: r.lost}; },
+    async createFromScript({kind, text}) {
+      await ensure(); needFolder();
+      if (await loadProject()) throw new Error('This folder already has an installer project. Export it first if you want to keep it.');
+      const r = fromInstallerScript(kind, text, {randomUUID});
+      await writeJson(projectPath(), r.project);
+      return {...(await handlers.status()), converted: {kept: r.kept, lost: r.lost}};
+    },
     async exportProject() { await ensure(); return {text: exportProject(await needProject()), name: PROJECT_FILE}; }
   };
   return {

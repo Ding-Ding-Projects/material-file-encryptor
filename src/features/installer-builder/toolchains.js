@@ -11,7 +11,8 @@ export const TOOLCHAINS = Object.freeze({
   msi: {id: 'msi', name: 'WiX', version: '5.0.2', exe: 'wix.exe', source: 'dotnet tool install wix --version 5.0.2', kind: 'dotnet-tool', found: ['%USERPROFILE%\\.dotnet\\tools\\wix.exe']},
   squirrel: {id: 'squirrel', name: 'Squirrel.Windows', version: '2.0.1', exe: 'tools\\Squirrel.exe', source: 'https://www.nuget.org/api/v2/package/squirrel.windows/2.0.1', kind: 'zip', found: []},
   sfx: {id: 'sfx', name: '7-Zip', version: '24.09', exe: '7zr.exe', source: 'https://www.7-zip.org/a/lzma2409.7z', kind: '7z-sdk', bootstrap: 'https://www.7-zip.org/a/7zr.exe', module: 'bin\\7zSD.sfx', found: []},
-  zip: {id: 'zip', name: 'Built in', version: 'app', exe: null, source: null, kind: 'builtin', found: []}
+  zip: {id: 'zip', name: 'Built in', version: 'app', exe: null, source: null, kind: 'builtin', found: []},
+  vhdx: {id: 'vhdx', name: 'Windows disk tools', version: 'Windows', exe: null, source: null, kind: 'builtin', found: [], windowsOnly: true}
 });
 
 /** Expands %VAR% from `env`; an unset variable makes the path unusable rather than pointing somewhere else. */

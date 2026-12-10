@@ -41,3 +41,24 @@
 }
 @media (max-width:900px){#view-installer-builder .ib-grid{grid-template-columns:minmax(0,1fr)}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) #view-installer-builder .ib-target{transition:none}
+#view-installer-builder{
+  .ib-flow{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;counter-reset:page}
+  .ib-flow-page{position:relative;counter-increment:page}
+  .ib-flow-pick{display:grid;gap:2px;width:132px;min-height:72px;padding:10px 12px;border:0;border-radius:18px;background:var(--m3-surface-container-high);color:var(--m3-on-surface);font:inherit;text-align:start;cursor:pointer}
+  .ib-flow-pick>span{font-size:.8em;color:var(--m3-on-surface-variant)}
+  .ib-flow-page[data-shown=false] .ib-flow-pick{background:none;outline:1px dashed var(--m3-outline-variant);color:var(--m3-on-surface-variant)}
+  .ib-flow-page[data-selected=true] .ib-flow-pick{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+  .ib-flow-pick:focus-visible{outline:2px solid var(--m3-primary);outline-offset:2px}
+  .ib-page-edit{display:grid;gap:10px}
+  .ib-page-edit>h4{margin:0}
+  .ib-preview{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--m3-outline-variant);background:var(--m3-surface)}
+  .ib-preview[data-hidden=true]{opacity:.5}
+  .ib-preview-bar{padding:8px 12px;background:var(--m3-surface-container-high);font-size:.85em}
+  .ib-preview-body{display:grid;gap:8px;min-height:120px;padding:16px 16px 16px 136px;background:linear-gradient(90deg,var(--m3-primary-container) 0 120px,transparent 120px);white-space:pre-line}
+  .ib-preview-body>span{font-size:.9em;color:var(--m3-on-surface-variant)}
+  .ib-file-line{margin:0;font-size:.9em;overflow-wrap:anywhere}
+  .ib-convert{display:grid;gap:8px;margin-top:12px;padding:16px 20px;border-radius:24px;background:var(--m3-surface-container)}
+  .ib-convert h3,.ib-convert h4{margin:0}
+  .ib-kept,.ib-lost{margin:0;padding-inline-start:20px;display:grid;gap:4px}
+  .ib-lost>li{color:var(--m3-on-surface-variant)}
+}

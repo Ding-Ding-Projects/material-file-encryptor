@@ -1,13 +1,18 @@
 import {createKit, errorText} from '../studio-kit.js';
 
-const TARGET_ORDER = ['inno', 'nsis', 'msi', 'squirrel', 'sfx', 'zip'];
-const TARGET_TEXT = {inno: ['Inno Setup', 'Inno Setup'], nsis: ['NSIS', 'NSIS'], msi: ['WiX MSI', 'WiX MSI'], squirrel: ['Squirrel.Windows', 'Squirrel.Windows'], sfx: ['7-Zip self-extracting', '7-Zip 自解壓'], zip: ['Zip archive', 'Zip 壓縮檔']};
+const TARGET_ORDER = ['inno', 'nsis', 'msi', 'squirrel', 'sfx', 'zip', 'vhdx'];
+const TARGET_TEXT = {inno: ['Inno Setup', 'Inno Setup'], nsis: ['NSIS', 'NSIS'], msi: ['WiX MSI', 'WiX MSI'], squirrel: ['Squirrel.Windows', 'Squirrel.Windows'], sfx: ['7-Zip self-extracting', '7-Zip 自解壓'], zip: ['Zip archive', 'Zip 壓縮檔'], vhdx: ['Virtual disk', '虛擬磁碟']};
 const STATE_TEXT = {
   waiting: ['Waiting', '等緊'], building: ['Building', '建置中'], built: ['Built', '已建置'], failed: ['Failed', '失敗'], skipped: ['Needs Windows', '要 Windows'],
   cancelled: ['Cancelled', '已取消'], off: ['Off', '已關'], none: ['Not built', '未建置']
 };
 const TOOL_TEXT = {ready: ['ready', '準備好'], missing: ['not installed', '未安裝'], changed: ['changed since pinned', '釘選之後有改動'], 'windows-only': ['Windows only', '只限 Windows']};
-const TABS = [['project', 'Project', '項目'], ['payload', 'Payload', '內容'], ['log', 'Build log', '建置記錄'], ['test', 'Install test', '安裝測試']];
+const TABS = [['project', 'Project', '項目'], ['pages', 'Setup pages', '安裝頁面'], ['payload', 'Payload', '內容'], ['log', 'Build log', '建置記錄'], ['test', 'Install test', '安裝測試']];
+const PAGE_TEXT = {
+  welcome: ['Welcome', '歡迎', 'Greets and names the app', '打招呼同介紹程式'], license: ['Licence', '授權', 'A file to agree to', '要同意嘅檔案'], readme: ['Read me', '讀我', 'Short notes before install', '安裝前嘅簡短說明'],
+  directory: ['Install folder', '安裝資料夾', 'Where files go', '檔案放喺邊'], shortcuts: ['Shortcuts', '捷徑', 'Start menu and desktop', '開始功能表同桌面'], progress: ['Installing', '安裝中', 'Always shown', '一定會顯示'], finish: ['Finish', '完成', 'Optionally starts the app', '可以順手開程式']
+};
+const PAGE_ORDER = ['welcome', 'license', 'readme', 'directory', 'shortcuts', 'progress', 'finish'];
 const size = bytes => bytes >= 1 << 30 ? (bytes / (1 << 30)).toFixed(2) + ' GB' : bytes >= 1 << 20 ? (bytes / (1 << 20)).toFixed(1) + ' MB' : bytes >= 1024 ? Math.round(bytes / 1024) + ' KB' : bytes + ' B';
 
 /**
@@ -18,7 +23,7 @@ export function mountInstallerBuilder(root, {request, subscribe, confirmDestruct
   if (typeof request !== 'function') throw new Error('The installer builder host is required.');
   const kit = createKit(root, {getLanguage, subscribeLanguage});
   const {tr, plain, el} = kit;
-  const state = {status: null, draft: null, selected: 'inno', tab: 'project', payload: null, test: null, live: null, log: [], busy: false, message: '', tone: ''};
+  const state = {status: null, draft: null, base: null, selected: 'inno', tab: 'project', page: 'welcome', payload: null, test: null, convert: null, live: null, log: [], busy: false, message: '', tone: ''};
   let alive = true, stopEvents = null, logNode = null;
   const section = plain('section', 'studio-suite installer-builder');
   root.append(section);
@@ -26,7 +31,15 @@ export function mountInstallerBuilder(root, {request, subscribe, confirmDestruct
   const say = (message, tone = '') => { state.message = message; state.tone = tone; const node = section.querySelector('[data-role="status"]'); if (node) { node.textContent = message; if (tone) node.dataset.tone = tone; else delete node.dataset.tone; } };
 
   async function refresh() {
-    try { state.status = await request('status'); if (state.status.project && (!state.draft || !state.busy)) state.draft = structuredClone(state.status.project); }
+    try {
+      state.status = await request('status');
+      // Unsaved edits survive a refresh; the draft follows the saved project only while it has no edits of its own.
+      const saved = state.status.project ? JSON.stringify(state.status.project) : null;
+      if (!saved) { state.draft = null; state.base = null; }
+      else if (state.draft && JSON.stringify(state.draft) === saved) state.base = saved;
+      else if (!state.draft || JSON.stringify(state.draft) === state.base) { state.draft = structuredClone(state.status.project); state.base = saved; }
+      else if (saved !== state.base) { state.base = saved; say(tr('The project changed on disk. Your unsaved edits are kept; save to replace it, or undo to load it.', '項目喺磁碟上改咗。你未儲存嘅更改會保留；儲存就會取代，取消更改就會載入。'), 'warning'); }
+    }
     catch (error) { say(errorText(error), 'error'); }
     if (alive) render();
   }
@@ -80,14 +93,14 @@ export function mountInstallerBuilder(root, {request, subscribe, confirmDestruct
   function renderTargets(host) {
     const project = state.status.project, names = state.status.names ?? {};
     const built = TARGET_ORDER.filter(id => targetState(id) === 'built');
-    host.append(plain('p', 'ib-count', tr('Targets · ', '目標 · ') + TARGET_ORDER.filter(id => project.targets[id]).length + tr(' of 6 switched on · ', ' / 6 已開 · ') + built.length + tr(' built · unsigned', ' 已建置 · 未簽署')));
+    host.append(plain('p', 'ib-count', tr('Targets · ', '目標 · ') + TARGET_ORDER.filter(id => project.targets[id]).length + tr(' of ' + TARGET_ORDER.length + ' switched on · ', ' / ' + TARGET_ORDER.length + ' 已開 · ') + built.length + tr(' built · unsigned', ' 已建置 · 未簽署')));
     const list = el('ul', {class: 'ib-targets', 'aria-label': tr('Installer targets', '安裝程式目標')});
     for (const id of TARGET_ORDER) {
       const s = targetState(id), result = targetResult(id);
       const item = plain('li', 'ib-target'); item.dataset.state = s; item.dataset.selected = String(state.selected === id);
       const pick = el('button', {class: 'ib-target-pick', 'aria-pressed': String(state.selected === id)}, []);
       const bytes = result?.outputs?.reduce((n, o) => n + o.bytes, 0);
-      pick.append(plain('strong', '', words(TARGET_TEXT[id])), plain('span', 'ib-file', (id === 'squirrel' ? 'Setup.exe, RELEASES, .nupkg' : names[id] ?? '') + (bytes ? ' · ' + size(bytes) : '')));
+      pick.append(plain('strong', '', words(TARGET_TEXT[id])), plain('span', 'ib-file', (id === 'squirrel' ? 'Setup.exe, RELEASES, .nupkg' : names[id] ?? '') + (id === 'vhdx' ? tr(' · needs administrator approval', ' · 要管理員批准') : '') + (bytes ? ' · ' + size(bytes) : '')));
       pick.addEventListener('click', () => { state.selected = id; state.test = null; if (s === 'failed') state.tab = 'log'; render(); });
       const chip = plain('span', 'ib-state', words(STATE_TEXT[s] ?? STATE_TEXT.none));
       const toggle = kit.toggle('Build', '建置', project.targets[id], value => act(tr('saving', '儲存中'), async () => { const next = structuredClone(project); next.targets[id] = value; await request('save', {project: next}); }), {disabled: state.busy || running()});
@@ -121,9 +134,65 @@ export function mountInstallerBuilder(root, {request, subscribe, confirmDestruct
     const actions = plain('div', 'studio-row');
     actions.append(
       kit.button('Save project', '儲存項目', () => act(tr('saving', '儲存中'), async () => { await request('save', {project: d}); return {detail: tr('Saved to installer.isproj.json.', '已儲存到 installer.isproj.json。')}; }), {variant: 'primary', icon: 'save', disabled: state.busy || running()}),
-      kit.button('Undo changes', '取消更改', () => { state.draft = structuredClone(state.status.project); render(); }, {icon: 'undo', disabled: state.busy})
+      kit.button('Undo changes', '取消更改', () => { state.draft = structuredClone(state.status.project); state.base = JSON.stringify(state.status.project); render(); }, {icon: 'undo', disabled: state.busy})
     );
     host.append(form, facts, note, actions);
+  }
+
+  function renderPages(host) {
+    const d = state.draft, pages = d.pages;
+    const save = () => act(tr('saving', '儲存中'), async () => { await request('save', {project: d}); return {detail: tr('Saved. Every page-based installer follows these pages.', '已儲存。所有有頁面嘅安裝程式都會跟呢啲頁面。')}; });
+    const flow = el('ol', {class: 'ib-flow', 'aria-label': tr('Setup pages in order', '安裝頁面次序')});
+    for (const id of PAGE_ORDER) {
+      const fixed = id === 'progress', shown = fixed || pages[id].show;
+      const item = plain('li', 'ib-flow-page'); item.dataset.shown = String(shown); item.dataset.selected = String(state.page === id);
+      const pick = el('button', {class: 'ib-flow-pick', 'aria-pressed': String(state.page === id)}, []);
+      pick.append(plain('strong', '', words(PAGE_TEXT[id].slice(0, 2))), plain('span', '', shown ? tr(PAGE_TEXT[id][2], PAGE_TEXT[id][3]) : tr('Hidden', '已隱藏')));
+      pick.addEventListener('click', () => { state.page = id; render(); });
+      item.append(pick); flow.append(item);
+    }
+    host.append(flow);
+    const id = state.page, page = pages[id];
+    const card = plain('div', 'ib-page-edit');
+    card.append(plain('h4', '', words(PAGE_TEXT[id].slice(0, 2))));
+    if (id === 'progress') card.append(plain('p', 'studio-lede', tr('The installing page always shows, so people can see setup is working.', '安裝中頁面一定會顯示，等人知道安裝緊。')));
+    else card.append(kit.toggle('Show this page', '顯示呢頁', page.show, value => { page.show = value; if (value && 'file' in page && !page.file) say(tr('Choose a file for this page before saving.', '儲存之前揀一個檔案畀呢頁。'), 'warning'); render(); }));
+    if ('title' in (page ?? {})) card.append(kit.textField('Page title', '頁面標題', page.title, v => { page.title = v; }), kit.textField('Text', '內容', page.text, v => { page.text = v; }, {multiline: true, rows: 3}));
+    if ('file' in (page ?? {})) {
+      card.append(plain('p', 'ib-file-line', page.file ? tr('File: ', '檔案：') + page.file : tr('No file chosen yet.', '未揀檔案。')));
+      card.append(kit.button('Choose a file', '揀檔案', () => act(tr('choosing a file', '揀緊檔案'), async () => { const r = await request('chooseFile'); if (r.file) { page.file = r.file; page.show = true; } }), {icon: 'file', disabled: state.busy}));
+    }
+    const preview = el('figure', {class: 'ib-preview', 'aria-label': tr('Preview of this page', '呢頁嘅預覽')});
+    const body = plain('div', 'ib-preview-body');
+    const title = page?.title ?? (id === 'directory' ? tr('Choose where to install', '揀安裝位置') : id === 'shortcuts' ? tr('Shortcuts', '捷徑') : id === 'progress' ? tr('Installing', '安裝中') : words(PAGE_TEXT[id].slice(0, 2)));
+    body.append(plain('strong', '', title), plain('span', '', page?.text ?? (page?.file ? tr('Shows ', '顯示 ') + page.file : id === 'directory' ? (d.install.scope === 'user' ? '%LOCALAPPDATA%\\Programs\\' : '%ProgramFiles%\\') + d.product.name : id === 'shortcuts' ? tr('Start menu and desktop shortcut choices', '開始功能表同桌面捷徑選擇') : tr('Copying files…', '複製緊檔案…'))));
+    preview.append(plain('div', 'ib-preview-bar', d.product.name + ' ' + d.product.version + tr(' Setup', ' 安裝')), body);
+    if (page && !page.show) preview.dataset.hidden = 'true';
+    card.append(preview);
+    card.append(plain('p', 'ib-unsigned', tr('Inno Setup and NSIS show every page. WiX MSI shows welcome, licence, folder, installing and finish, and always has a licence page when any page shows. Squirrel, portable, zip and disk installers have no pages.', 'Inno Setup 同 NSIS 會顯示所有頁面。WiX MSI 會顯示歡迎、授權、資料夾、安裝中同完成，只要有任何頁面就一定有授權頁。Squirrel、可攜、zip 同磁碟冇頁面。')));
+    const actions = plain('div', 'studio-row');
+    actions.append(kit.button('Save project', '儲存項目', save, {variant: 'primary', icon: 'save', disabled: state.busy || running()}), kit.button('Undo changes', '取消更改', () => { state.draft = structuredClone(state.status.project); state.base = JSON.stringify(state.status.project); render(); }, {icon: 'undo', disabled: state.busy}));
+    card.append(actions);
+    host.append(card);
+  }
+
+  function renderConvert(host) {
+    const c = state.convert;
+    const card = plain('div', 'ib-convert');
+    card.append(plain('h3', '', tr('Convert ', '轉換 ') + c.name));
+    card.append(plain('p', 'studio-lede', tr('Read on this PC only; nothing in the script runs and the file is not changed. Every target starts switched on and signing stays off.', '只喺呢部電腦讀取；腳本入面嘅嘢唔會運行，檔案亦唔會改。所有目標預設開啟，簽署保持關閉。')));
+    const kept = el('ul', {class: 'ib-kept', 'aria-label': tr('Carried over', '已帶過嚟')});
+    for (const k of c.kept) kept.append(plain('li', '', k.label + ': ' + k.value));
+    const lost = el('ul', {class: 'ib-lost', 'aria-label': tr('Not carried over, so check these', '冇帶過嚟，請檢查')});
+    for (const l of c.lost) lost.append(plain('li', '', l));
+    card.append(plain('h4', '', tr('Carried over', '已帶過嚟')), kept);
+    if (c.lost.length) card.append(plain('h4', '', tr('Not carried over, so check these', '冇帶過嚟，請檢查')), lost);
+    const actions = plain('div', 'studio-row');
+    actions.append(
+      kit.button('Create this project', '建立呢個項目', () => act(tr('creating the project', '建立項目中'), async () => { await request('createFromChosen'); state.convert = null; return {detail: tr('Created installer.isproj.json from the script. Check the Project and Setup pages tabs, then build.', '已由腳本建立 installer.isproj.json。檢查項目同安裝頁面分頁，然後建置。')}; }), {variant: 'primary', icon: 'add', disabled: state.busy}),
+      kit.button('Cancel', '取消', () => { state.convert = null; render(); }, {icon: 'cancel', variant: 'text'}));
+    card.append(actions);
+    host.append(card);
   }
 
   function renderPayload(host) {
@@ -189,7 +258,7 @@ export function mountInstallerBuilder(root, {request, subscribe, confirmDestruct
     }
     const panel = el('div', {class: 'ib-panel', role: 'tabpanel'});
     logNode = null;
-    ({project: renderProject, payload: renderPayload, log: renderLog, test: renderTest})[state.tab](panel);
+    ({project: renderProject, pages: renderPages, payload: renderPayload, log: renderLog, test: renderTest})[state.tab](panel);
     card.append(tabs, panel); host.append(card);
   }
 
@@ -200,7 +269,7 @@ export function mountInstallerBuilder(root, {request, subscribe, confirmDestruct
     const s = state.status;
     const head = plain('div', 'studio-row');
     head.append(plain('h2', '', tr('Installer builder', '安裝程式建置器')));
-    head.append(kit.button(s?.folder ? 'Open another folder' : 'Open a project folder', s?.folder ? '開第二個資料夾' : '開項目資料夾', () => act(tr('choosing a folder', '揀緊資料夾'), async () => { await request('chooseFolder'); state.payload = null; state.draft = null; }), {icon: 'explorer', disabled: state.busy || running()}));
+    head.append(kit.button(s?.folder ? 'Open another folder' : 'Open a project folder', s?.folder ? '開第二個資料夾' : '開項目資料夾', () => act(tr('choosing a folder', '揀緊資料夾'), async () => { await request('chooseFolder'); state.payload = null; state.draft = null; state.base = null; }), {icon: 'explorer', disabled: state.busy || running()}));
     if (s?.project) {
       if (running()) head.append(kit.button('Cancel the build', '取消建置', () => act(tr('cancelling', '取消中'), async () => { await request('cancel'); return {detail: tr('Cancelling. Finished installers are kept; the current one keeps its earlier output.', '取消中。已完成嘅安裝程式會保留，目前嗰個保留之前嘅輸出。')}; }), {icon: 'cancel'}));
       else head.append(kit.button('Build all', '全部建置', () => act(tr('starting the build', '開始建置'), async () => { state.live = {running: true, targets: {}}; state.log = []; await request('build', {}); return {detail: tr('Building. You can leave this page; progress keeps going.', '建置中。你可以離開呢頁，進度會繼續。')}; }), {variant: 'primary', icon: 'play', disabled: state.busy}));
@@ -221,8 +290,10 @@ export function mountInstallerBuilder(root, {request, subscribe, confirmDestruct
         const actions = plain('div', 'studio-row');
         if (s.folder) actions.append(
           kit.button('Create from this app', '由呢個程式建立', () => act(tr('creating the project', '建立項目中'), async () => { await request('create'); return {detail: tr('Created installer.isproj.json. Check the Project tab, then build.', '已建立 installer.isproj.json。檢查項目分頁，然後建置。')}; }), {variant: 'primary', icon: 'add', disabled: state.busy}),
-          kit.button('Import a project', '匯入項目', () => act(tr('importing', '匯入中'), () => request('chooseImport')), {icon: 'upload', disabled: state.busy}));
+          kit.button('Import a project', '匯入項目', () => act(tr('importing', '匯入中'), () => request('chooseImport')), {icon: 'upload', disabled: state.busy}),
+          kit.button('Convert an installer script', '轉換安裝程式腳本', () => act(tr('reading the script', '讀取腳本中'), async () => { const r = await request('chooseScript'); if (r.chosen) state.convert = r; }), {icon: 'file', disabled: state.busy}));
         empty.append(actions); section.append(empty);
+        if (state.convert) renderConvert(section);
       } else {
         const grid = plain('div', 'studio-grid ib-grid');
         const left = plain('div', 'studio-col'), right = plain('div', 'studio-col');

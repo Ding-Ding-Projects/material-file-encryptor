@@ -1,7 +1,10 @@
 // The installer project: one `installer.isproj.json` that every target reads. Normalising is strict so a project from
 // another place (an import, a hand edit) can never smuggle in a path outside its folder, a script hook or a signing step.
-export const TARGETS = Object.freeze(['inno', 'nsis', 'msi', 'squirrel', 'sfx', 'zip']);
-export const TARGET_LABELS = Object.freeze({inno: 'Inno Setup', nsis: 'NSIS', msi: 'WiX MSI', squirrel: 'Squirrel.Windows', sfx: '7-Zip self-extracting', zip: 'Zip archive'});
+export const TARGETS = Object.freeze(['inno', 'nsis', 'msi', 'squirrel', 'sfx', 'zip', 'vhdx']);
+/** Targets that stay off unless switched on: the disk needs administrator approval to build. */
+export const OPT_IN_TARGETS = Object.freeze(['vhdx']);
+export const PAGES = Object.freeze(['welcome', 'license', 'readme', 'directory', 'shortcuts', 'finish']);
+export const TARGET_LABELS = Object.freeze({inno: 'Inno Setup', nsis: 'NSIS', msi: 'WiX MSI', squirrel: 'Squirrel.Windows', sfx: '7-Zip self-extracting', zip: 'Zip archive', vhdx: 'Virtual disk'});
 export const SCOPES = Object.freeze(['user', 'machine']);
 export const PROJECT_FILE = 'installer.isproj.json';
 export const PROJECT_VERSION = 1;
@@ -46,7 +49,7 @@ export function defaultProject({name, version, publisher = '', exe, payload = 'd
   return normalizeProject({
     version: PROJECT_VERSION, product: {name, version, publisher, appId: newGuid(randomUUID), exe, icon},
     payload: {folder: payload, exclude: ['*.pdb', '*.map']}, install: {scope: 'user', startMenu: true, desktop: false, launchAfter: true},
-    targets: Object.fromEntries(TARGETS.map(t => [t, true])), output: 'out/installers', signing: {enabled: false}
+    targets: Object.fromEntries(TARGETS.map(t => [t, !OPT_IN_TARGETS.includes(t)])), output: 'out/installers', signing: {enabled: false}
   });
 }
 
@@ -74,17 +77,47 @@ export function normalizeProject(input) {
   const scope = inst.scope ?? 'user';
   if (!SCOPES.includes(scope)) throw new Error('Install for must be this user or everyone on this PC.');
   const targets = {};
-  for (const t of TARGETS) targets[t] = input.targets?.[t] !== false;
+  for (const t of TARGETS) targets[t] = OPT_IN_TARGETS.includes(t) ? input.targets?.[t] === true : input.targets?.[t] !== false;
   for (const key of Object.keys(input.targets ?? {})) if (!TARGETS.includes(key)) throw new Error('Unknown installer target: ' + key + '.');
   if (!Object.values(targets).some(Boolean)) throw new Error('Switch on at least one installer target.');
   if (input.signing?.enabled) throw new Error('Signing is not offered. Installers from this app are always unsigned.');
-  for (const key of Object.keys(input)) if (!['version', 'product', 'payload', 'install', 'targets', 'output', 'signing'].includes(key)) throw new Error('The installer project has an unknown field: ' + key + '.');
+  for (const key of Object.keys(input)) if (!['version', 'product', 'payload', 'install', 'pages', 'targets', 'output', 'signing'].includes(key)) throw new Error('The installer project has an unknown field: ' + key + '.');
   return {
     version: PROJECT_VERSION, product,
     payload: {folder: relativePath(pay.folder ?? 'dist/win-unpacked', 'The payload folder'), exclude},
     install: {scope, startMenu: inst.startMenu !== false, desktop: inst.desktop === true, launchAfter: inst.launchAfter !== false},
+    pages: normalizePages(input.pages, product),
     targets, output: relativePath(input.output ?? 'out/installers', 'The output folder'), signing: {enabled: false}
   };
+}
+
+/** The setup pages every page-based installer follows. Installing is always shown, so it is not a setting. */
+export function defaultPages(product) {
+  return {
+    welcome: {show: true, title: 'Welcome to ' + product.name + ' setup', text: 'This installs ' + product.name + ' ' + product.version + '. Close other copies of it first.'},
+    license: {show: false, file: ''}, readme: {show: false, file: ''}, directory: {show: true}, shortcuts: {show: true},
+    finish: {show: true, title: 'Setup is complete', text: product.name + ' is installed.'}
+  };
+}
+
+export function normalizePages(input, product) {
+  const base = defaultPages(product);
+  if (input === undefined) return base;
+  if (!plain(input)) throw new Error('The setup pages are not in the right shape.');
+  for (const key of Object.keys(input)) if (!PAGES.includes(key)) throw new Error('Unknown setup page: ' + key + '.');
+  const out = {};
+  for (const key of PAGES) {
+    const page = plain(input[key]) ? input[key] : {};
+    const show = page.show === undefined ? base[key].show : page.show === true;
+    out[key] = {show};
+    if ('title' in base[key]) { out[key].title = text(page.title ?? base[key].title, 'The ' + key + ' page title', {max: 100}); out[key].text = text(page.text ?? base[key].text, 'The ' + key + ' page text', {max: 1000, pattern: /^[^\0<>"|]*$/}); }
+    if ('file' in base[key]) {
+      out[key].file = page.file ? relativePath(page.file, 'The ' + key + ' file') : '';
+      if (out[key].file && !/\.(txt|rtf)$/i.test(out[key].file)) throw new Error('The ' + key + ' file must be a .txt or .rtf file.');
+      if (show && !out[key].file) throw new Error((key === 'license' ? 'The licence page' : 'The read me page') + ' needs a file. Choose one or hide the page.');
+    }
+  }
+  return out;
 }
 
 /** Output file names for each target, so the page can show them before anything is built. */
@@ -93,7 +126,7 @@ export function outputNames(project) {
   const v = project.product.version;
   return {
     inno: base + '-' + v + '-setup.exe', nsis: base + '-' + v + '-nsis.exe', msi: base + '-' + v + '-x64.msi',
-    squirrel: 'squirrel', sfx: base + '-' + v + '-portable.exe', zip: base + '-' + v + '-win-x64.zip'
+    squirrel: 'squirrel', sfx: base + '-' + v + '-portable.exe', zip: base + '-' + v + '-win-x64.zip', vhdx: base + '-' + v + '.vhdx'
   };
 }
 

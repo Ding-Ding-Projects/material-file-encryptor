@@ -20074,6 +20074,7 @@
         "src/features/installer-builder/payload.js",
         "src/features/installer-builder/builder.js",
         "src/features/installer-builder/install-test.js",
+        "src/features/installer-builder/vhdx.js",
         "src/features/installer-builder/convert.js",
         "src/features/installer-builder/service.js",
         "src/main/installer-builder-host.js",
@@ -20093,7 +20094,7 @@
       "evidence": [
         "design/installer-builder-2026-12/HANDOFF.md"
       ],
-      "reason": "The app's own installer builder: one installer.isproj.json drives Inno Setup, NSIS, WiX MSI, Squirrel.Windows, 7-Zip self-extracting and zip targets with SHA-256 tool pins, staging folders that keep earlier output on failure, a NotSigned check, a build receipt, an install test and an electron-builder converter. Scripted tests build a real zip and cover refusals. The Windows tools have not yet run from the page on a real Windows computer.",
+      "reason": "The app's own installer builder: one installer.isproj.json drives Inno Setup, NSIS, WiX MSI, Squirrel.Windows, 7-Zip self-extracting, zip and VHDX virtual disk targets, with setup pages (welcome, licence, read me, folder, shortcuts, finish) applied to every page-based installer and conversion from existing .iss, .nsi and .wxs scripts. It has SHA-256 tool pins, staging folders that keep earlier output on failure, a NotSigned check, a build receipt, an install test and an electron-builder converter. Scripted tests build a real zip, cover the elevated disk path with a stubbed prompt, conversions and refusals. The Windows tools and the disk have not yet run from the page on a real Windows computer.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [
