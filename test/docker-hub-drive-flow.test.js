@@ -37,6 +37,75 @@ test('an already mounted restored folder is not unlocked again', async () => {
   assert.equal(api.calls.filter(call => call[0] === 'unlock').length, 0);
 });
 
+test('a restored folder mounted in another session is selected instead of unlocked again', async () => {
+  const storageDir = path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'storage');
+  const mounted = { sessionId: 'existing', locked: false, mounted: true, storageDir, driveLetter: 'P:' };
+  const api = fakeApi({ status: async () => ({ sessionId: 'main', locked: true, mounted: false, sessions: [mounted] }),
+    selectSession: async id => { api.calls.push(['selectSession', id]); return mounted; } });
+  const result = await runOpenFlow({ api, draft: draft({ digest: 'sha256:' + 'a'.repeat(64) }) });
+  assert.equal(result.ok, true);
+  assert.equal(result.driveLetter, 'P:');
+  assert.deepEqual(api.calls.filter(call => call[0] === 'selectSession'), [['selectSession', 'existing']]);
+  assert.equal(api.calls.filter(call => call[0] === 'unlock').length, 0);
+});
+
+test('an existing mounted session that cannot be selected is never unlocked a second time', async () => {
+  const storageDir = path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'storage');
+  const mounted = { sessionId: 'existing', locked: false, mounted: true, storageDir, driveLetter: 'P:' };
+  const api = fakeApi({ status: async () => ({ sessionId: 'main', locked: true, mounted: false, sessions: [mounted] }),
+    selectSession: async () => { throw Error('selection busy'); } });
+  const result = await runOpenFlow({ api, draft: draft({ digest: 'sha256:' + 'a'.repeat(64) }) });
+  assert.equal(result.ok, false);
+  assert.equal(result.failedStep, 'unlock');
+  assert.equal(api.calls.filter(call => call[0] === 'unlock').length, 0);
+});
+
+test('a failed drive status lookup does not risk issuing another unlock', async () => {
+  const api = fakeApi({ status: async () => { throw Error('status unavailable'); } });
+  const result = await runOpenFlow({ api, draft: draft({ digest: 'sha256:' + 'a'.repeat(64) }) });
+  assert.equal(result.ok, false);
+  assert.equal(result.failedStep, 'unlock');
+  assert.equal(api.calls.filter(call => call[0] === 'unlock').length, 0);
+});
+
+test('an incomplete session inventory does not risk issuing another unlock', async () => {
+  const api = fakeApi({ status: async () => ({ sessionId: 'main', locked: true, mounted: false }) });
+  const result = await runOpenFlow({ api, draft: draft({ digest: 'sha256:' + 'a'.repeat(64) }) });
+  assert.equal(result.ok, false);
+  assert.equal(result.failedStep, 'unlock');
+  assert.equal(api.calls.filter(call => call[0] === 'unlock').length, 0);
+});
+
+test('a lost unlock response discovers and selects the copy mounted in another session', async () => {
+  const storageDir = path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'storage');
+  const mounted = { sessionId: 'existing', locked: false, mounted: true, storageDir, driveLetter: 'P:' };
+  let reads = 0;
+  const api = fakeApi({ status: async () => (++reads === 1 ? { locked: true, mounted: false, sessions: [] } : { locked: true, mounted: false, sessions: [mounted] }),
+    unlock: async () => { api.calls.push(['unlock']); throw Error('response lost'); },
+    selectSession: async id => { api.calls.push(['selectSession', id]); return mounted; } });
+  const result = await runOpenFlow({ api, draft: draft({ digest: 'sha256:' + 'a'.repeat(64) }) });
+  assert.equal(result.ok, true);
+  assert.equal(result.driveLetter, 'P:');
+  assert.equal(api.calls.filter(call => call[0] === 'unlock').length, 1);
+  assert.deepEqual(api.calls.filter(call => call[0] === 'selectSession'), [['selectSession', 'existing']]);
+});
+
+test('retrying the repository link retains the mounted session drive letter', async () => {
+  const storageDir = path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'storage');
+  const mounted = { sessionId: 'existing', locked: false, mounted: true, storageDir, driveLetter: 'P:' };
+  let links = 0;
+  const api = fakeApi({ status: async () => ({ sessionId: 'main', locked: true, mounted: false, sessions: [mounted] }),
+    selectSession: async () => mounted,
+    configureRegistryStorage: async () => { if (++links === 1) throw Error('temporary'); } });
+  const input = draft({ digest: 'sha256:' + 'a'.repeat(64), driveLetter: 'M:' });
+  const first = await runOpenFlow({ api, draft: input });
+  const second = await runOpenFlow({ api, draft: input, resume: first.resume });
+  assert.equal(first.linked, false);
+  assert.equal(second.linked, true);
+  assert.equal(second.driveLetter, 'P:');
+  assert.equal(api.calls.filter(call => call[0] === 'unlock').length, 0);
+});
+
 test('creating a Docker Hub drive never asks for a folder and uses the host allocated paths', async () => {
   const api = fakeApi(); const steps = [];
   const result = await runCreateFlow({ api, draft: draft(), onStep: (step, status) => steps.push(`${step}:${status}`) });
@@ -227,10 +296,10 @@ test('only a wrong password or key file is reported as one', () => {
 
 test('a restored drive opens beside a drive that is already open', async () => {
   const added = [];
-  const api = fakeApi({ status: async () => ({ locked: false, storageDir: 'D:\other' }), addSession: async () => { added.push('session'); return {}; } });
+  const api = fakeApi({ status: async () => ({ locked: false, mounted: true, storageDir: 'D:\\other' }), addSession: async () => { added.push('session'); return {}; } });
   const input = { repository: 'pat/mfe-storage', digest: 'sha256:' + 'c'.repeat(64), driveLetter: 'N:', credentialMode: 'password', password: 'pw' };
   assert.equal((await runOpenFlow({ api, draft: input })).ok, true); assert.equal(added.length, 1);
-  const locked = []; const free = fakeApi({ status: async () => ({ locked: true, storageDir: 'D:\other' }), addSession: async () => locked.push(1) });
+  const locked = []; const free = fakeApi({ status: async () => ({ locked: true, mounted: false, storageDir: 'D:\\other' }), addSession: async () => locked.push(1) });
   await runOpenFlow({ api: free, draft: input }); assert.equal(locked.length, 0, 'a locked place is used as it is');
 });
 

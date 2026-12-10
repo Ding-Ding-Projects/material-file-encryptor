@@ -643,8 +643,8 @@
     {
       "source": "docs/features/storage/docker-hub-drive.md",
       "translation": "docs/features/storage/docker-hub-drive.zh-HK.md",
-      "sourceSha256": "34b9cc195c2b6a45c8596005bbb5229e6d14306f30ac777754aaa1064fb7d1d4",
-      "translationSha256": "e8feb55d54a24cccc1a110affce197b4f7407223eb4b065172a29ce46b0daf06"
+      "sourceSha256": "c6174159d0dd7635cba4ad4a701cfdcbb6d103f64f1c801d952adff2caaf7028",
+      "translationSha256": "8a1965e5037acf184a91195242b597d1e81500f4d3277b591aeb0f25fae42004"
     },
     {
       "source": "docs/features/storage/file-history-activity.md",

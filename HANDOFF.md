@@ -1,5 +1,9 @@
 ## Restore retry and GitHub repository setup, 2026-12-09
 
+The default branch at `a2753d02e5ebd4b8b7ee02c81d46f9e4c5abf978` built successfully and produced normal release `v1.1126.1` with five attached assets. A hidden-desktop capture of its Cheap LFS wizard showed the sign-in and retry actions within the visible dialog; its isolated profile reported the GitHub CLI unavailable. The task-owned processes were absent and the hidden desktop closed. Real sign-in and creation remain unverified.
+
+A subsequent source review reproduced a duplicate-unlock attempt when the same restored folder was already mounted in another vault session. The current change selects the matching mounted session, checks selection readback, and stops before unlocking when state or selection cannot be verified. Thirty-nine focused restore and request checks passed; the new candidate still needs build and real mounted-session verification.
+
 Current scope: stop duplicate restore/unlock work, make the in-flight state visible if the user closes the dialog or main window, and provide an in-app GitHub repository browser for Cheap LFS with organization selection and explicit repository visibility.
 
 Source changes now present on `main` in the primary checkout:

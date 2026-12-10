@@ -83,6 +83,16 @@ export function validateOpenDrive(draft) {
   return problems;
 }
 const samePath = (left, right) => String(left ?? '').replaceAll('/', '\\').replace(/\\+$/, '').toLowerCase() === String(right ?? '').replaceAll('/', '\\').replace(/\\+$/, '').toLowerCase();
+async function selectMountedCopy(api, status, storageDir) {
+  const matches = row => row?.locked === false && row?.mounted === true && row.storageDir && samePath(row.storageDir, storageDir);
+  if (matches(status)) return status;
+  const existing = status?.sessions?.find(matches);
+  if (!existing) return null;
+  if (!existing.sessionId || typeof api.selectSession !== 'function') throw Object.assign(Error('The mounted drive session cannot be selected.'), { code: 'BUSY' });
+  const selected = await api.selectSession(existing.sessionId);
+  if (!matches(selected) || selected.sessionId !== existing.sessionId) throw Object.assign(Error('The mounted drive session changed before it could be selected.'), { code: 'BUSY' });
+  return selected;
+}
 const letter = value => `${String(value)[0].toUpperCase()}:`;
 const credentials = draft => draft.credentialMode === 'keyFile' ? { keyFilePath: draft.keyFilePath } : { password: draft.password };
 export function errorKey(error) {
@@ -167,9 +177,19 @@ export async function runOpenFlow({ api, draft, onStep = () => {}, onProgress = 
     });
     if (until === 'restore') return { ok: true, partial: true, restored: state.restored, resume: state };
     // A drive that is already open keeps its place. If it is this exact local copy, do not ask the native engine to mount it twice.
-    let current = state.done.has('unlock') || state.session ? null : await Promise.resolve(api.status?.()).catch(() => null);
-    let actualDriveLetter = current?.driveLetter ?? null;
-    if (current && current.locked === false && current.mounted === true && samePath(current.storageDir, state.restored.storageDir)) {
+    let current = null;
+    if (!state.done.has('unlock') && !state.session && typeof api.status === 'function') {
+      try { current = await api.status(); }
+      catch (error) { throw stepError('unlock', error); }
+      if (!current || typeof current.locked !== 'boolean' || typeof current.mounted !== 'boolean')
+        throw stepError('unlock', Object.assign(Error('The current drive state could not be checked.'), { code: 'BUSY' }));
+      if (current.sessionId && !Array.isArray(current.sessions))
+        throw stepError('unlock', Object.assign(Error('The mounted drive sessions could not be checked.'), { code: 'BUSY' }));
+    }
+    let actualDriveLetter = state.driveLetter ?? current?.driveLetter ?? null;
+    const existing = await selectMountedCopy(api, current, state.restored.storageDir).catch(error => { throw stepError('unlock', error); });
+    if (existing) {
+      actualDriveLetter = existing.driveLetter ?? actualDriveLetter;
       state.done.add('unlock'); state.session = true; onStep('unlock', 'done');
     } else {
       if (current && current.locked === false && !samePath(current.storageDir, state.restored.storageDir) && typeof api.addSession === 'function') {
@@ -177,13 +197,15 @@ export async function runOpenFlow({ api, draft, onStep = () => {}, onProgress = 
         current = await Promise.resolve(api.status?.()).catch(() => null);
       }
       try {
+        const alreadyUnlocked = state.done.has('unlock');
         await run('unlock', () => api.unlock({ transport: 'folder', storageDir: state.restored.storageDir, cacheDir: state.restored.cacheDir, driveLetter: letter(draft.driveLetter),
           driveName: normalizeDriveName(draft.driveName ?? state.restored.driveName), ...credentials(draft) }));
-        actualDriveLetter = letter(draft.driveLetter);
+        if (!alreadyUnlocked) actualDriveLetter = letter(draft.driveLetter);
       } catch (error) {
         // The native request may mount successfully even if its response is lost. Read the live state before offering another Unlock.
-        const mounted = await Promise.resolve(api.status?.()).catch(() => null);
-        if (!mounted || mounted.locked !== false || mounted.mounted !== true || !samePath(mounted.storageDir, state.restored.storageDir)) throw error;
+        const status = await Promise.resolve(api.status?.()).catch(() => null);
+        const mounted = await selectMountedCopy(api, status, state.restored.storageDir).catch(() => null);
+        if (!mounted) throw error;
         state.done.add('unlock'); state.session = true; actualDriveLetter = mounted.driveLetter ?? null; onStep('unlock', 'done');
       }
     }
