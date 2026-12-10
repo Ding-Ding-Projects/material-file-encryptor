@@ -835,8 +835,8 @@
     {
       "source": "docs/features/tools/api-machine.md",
       "translation": "docs/features/tools/api-machine.zh-HK.md",
-      "sourceSha256": "93b10367d2466c555c5e1c0613abe1e74725ef6ae990f11a207ffe9fdb5c9852",
-      "translationSha256": "dfd1ed64491cba47545f0d49b13c31d895bc5c4c93ddb82b590b66a63fa3ec39"
+      "sourceSha256": "2e7f3246bc6af72cef1387e9f2de1adf4ac7c97f2718dc34a5f61e8babb4836d",
+      "translationSha256": "ee10bda3e8bea0d76b5461a5828dfa2e5100bfc69f776162886bb8e2f82fbfa1"
     },
     {
       "source": "docs/features/tools/site-builder.md",

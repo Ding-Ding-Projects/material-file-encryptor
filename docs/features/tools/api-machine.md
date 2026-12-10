@@ -123,7 +123,7 @@ Addresses can use environment variables. A secret value used in an address, or e
 - Messages follow proto3 JSON: 64-bit numbers are strings, bytes are base64 and enums are names.
 - Addresses, requests and metadata can use environment variables, and secret values are masked in what comes back.
 
-Every method kind can be called. The method list marks server, client and two-way streams. For a client or two-way stream, the request is a JSON list and each item is sent as one message, in order, after which the call waits for the server to finish; messages cannot yet be typed one at a time while the call is open. For a server or two-way stream, every message received is listed with the time it arrived, including messages that came before an error status. Well-known types such as `google.protobuf.Timestamp` need their own .proto file loaded, and compressed responses are not read.
+Every method kind can be called. The method list marks server, client and two-way streams. For a client or two-way stream, the request is a JSON list and each item is sent as one message, in order, after which the call waits for the server to finish. To type messages one at a time instead, choose **Open the stream**: the call appears under live connections, each message you send is written straight away, answers are listed as they arrive, and **Finish sending** closes your side of the call. For a server or two-way stream, every message received is listed with the time it arrived, including messages that came before an error status. Well-known types such as `google.protobuf.Timestamp` need their own .proto file loaded, and compressed responses are not read.
 
 ## Documentation
 
@@ -169,11 +169,10 @@ The documentation site's workspace has an **API machine** tab with the same page
 - The capture proxy, container runs and SSH host runs are not offered in the browser, and the desktop app refuses them from a paired page.
 - Secret values stay in the desktop app, exactly as on the desktop page.
 
-## Not built yet
+## Not verified yet
 
-These parts of the feature are not built yet:
+Every part described above is built. These checks have not been done yet:
 
-- typing gRPC stream messages one at a time while a call is open
 - the browser page has not been checked on the live site with a paired app
 
 The request engine, scripts, runner, imports, snippets, mock and live connections, gRPC against a local HTTP/2 server, documentation, the capture proxy and the container arguments are covered by scripted tests against local test servers, including small WebSocket, event stream, Socket.IO and MQTT servers. A real container run has not been done, because no Docker engine was running where the tests ran. They have not been run in the built app on Windows.

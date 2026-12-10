@@ -231,3 +231,50 @@ export function sampleMessage(proto, typeName, scope = proto.package, depth = 0)
   }
   return out;
 }
+
+/**
+ * An open streaming call for typing messages one at a time: client and two-way streams accept send(json) until end()
+ * half-closes the request side; server and two-way streams log every message as it arrives. The object matches the
+ * live connection sessions (state, log, send, close) so it shares their list, log view and close action.
+ */
+export function openGrpcStream({address, proto, method, metadata = [], onEvent = () => {}, connect = http2.connect}) {
+  const m = proto.services.flatMap(s => s.methods.map(x => ({...x, service: s.name}))).find(x => x.path === method || x.service + '/' + x.name === method || x.service + '.' + x.name === method);
+  if (!m) throw new Error('The method ' + method + ' is not in the loaded .proto files.');
+  if (!m.clientStream && !m.serverStream) throw new Error(m.name + ' is a single call; use Call instead of opening a stream.');
+  const scope = m.service.split('.').slice(0, -1).join('.');
+  const s = {kind: 'grpc', url: address + m.path, state: 'connecting', log: [], requestOpen: true, method: m.path, clientStream: m.clientStream};
+  s.add = (direction, data, extra = {}) => { const entry = {at: new Date().toISOString(), direction, data, ...extra}; s.log.push(entry); if (s.log.length > 2000) s.log.splice(0, s.log.length - 2000); onEvent({type: 'message', entry}); };
+  s.setState = (state, detail) => { s.state = state; onEvent({type: 'state', state, detail}); };
+  const client = connect(address);
+  client.on('error', e => { if (s.state !== 'closed') { s.add('error', e.code === 'ECONNREFUSED' ? 'Nothing answered at ' + address + ' (ECONNREFUSED).' : 'The connection failed: ' + e.message); s.setState('closed', 'Connection failed'); } });
+  const headers = {':method': 'POST', ':path': m.path, 'content-type': 'application/grpc', te: 'trailers'};
+  for (const h of metadata) if (h?.key && !/^(:|content-type$|te$|grpc-)/i.test(h.key)) headers[h.key.toLowerCase()] = String(h.value ?? '');
+  const req = client.request(headers);
+  let pending = Buffer.alloc(0), sent = 0;
+  req.on('response', h => s.setState('open', 'HTTP/2 ' + h[':status']));
+  req.on('data', chunk => {
+    pending = Buffer.concat([pending, chunk]);
+    while (pending.length >= 5) {
+      if (pending[0] !== 0) { s.add('error', 'The server sent a compressed message, which is not supported.'); req.close(http2.constants.NGHTTP2_CANCEL); return; }
+      const length = pending.readUInt32BE(1);
+      if (pending.length < 5 + length) break;
+      const body = pending.subarray(5, 5 + length); pending = pending.subarray(5 + length);
+      try { s.add('in', JSON.stringify(decodeMessage(proto, m.responseType, body, scope))); } catch (error) { s.add('error', 'A message could not be read: ' + error.message); }
+    }
+  });
+  req.on('trailers', t => { const code = Number(t['grpc-status'] ?? 2); s.add(code === 0 ? 'info' : 'error', (GRPC_STATUS[code] ?? String(code)) + (t['grpc-message'] ? ': ' + decodeURIComponent(String(t['grpc-message'])) : '')); });
+  req.on('error', e => s.add('error', 'The call failed: ' + e.message));
+  req.on('close', () => { s.requestOpen = false; client.close(); s.setState('closed', 'Call ended'); });
+  s.send = text => {
+    if (!m.clientStream && sent >= 1) throw new Error(m.name + ' takes one request message; the server now streams its answers.');
+    if (!s.requestOpen || req.writableEnded) throw new Error('The request side of this call is closed.');
+    let value; try { value = JSON.parse(String(text)); } catch { throw new Error('Type the message as JSON.'); }
+    if (Array.isArray(value)) throw new Error('Type one message at a time.');
+    req.write(frame(encodeMessage(proto, m.requestType, value, scope)));
+    sent++; s.add('out', JSON.stringify(value));
+    if (!m.clientStream) { req.end(); s.requestOpen = false; }
+  };
+  s.end = () => { if (!req.writableEnded) { req.end(); s.requestOpen = false; s.add('info', 'Finished sending; waiting for the server.'); } };
+  s.close = () => { try { req.close(http2.constants.NGHTTP2_CANCEL); } catch { /* already closed */ } client.close(); };
+  return s;
+}

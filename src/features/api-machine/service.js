@@ -15,13 +15,13 @@ import {collectionMarkdown, collectionHtml} from './docs.js';
 import {startCaptureProxy} from './proxy.js';
 import {runInContainer} from './container.js';
 import {runOverSsh, sshTarget} from './ssh-run.js';
-import {parseProto, grpcCall, sampleMessage} from './grpc.js';
+import {parseProto, grpcCall, sampleMessage, openGrpcStream} from './grpc.js';
 import {REALTIME_KINDS, openWebSocket, openSse, openSocketIo, openMqtt} from './realtime.js';
 
-export const API_ACTIONS = Object.freeze(['list', 'collection', 'saveCollection', 'deleteCollection', 'copyExample', 'environments', 'saveEnvironment', 'deleteEnvironment', 'send', 'run', 'cancel', 'jobs', 'import', 'export', 'snippet', 'languages', 'mockStart', 'mockStop', 'mocks', 'history', 'clearHistory', 'connect', 'message', 'subscribe', 'disconnect', 'sessions', 'session', 'proxyStart', 'proxyStop', 'proxyStatus', 'proxySave', 'containerRun', 'containerJobs', 'sshRun', 'grpcLoad', 'grpcProtos', 'grpcRemove', 'grpcSample', 'grpcCall']);
+export const API_ACTIONS = Object.freeze(['list', 'collection', 'saveCollection', 'deleteCollection', 'copyExample', 'environments', 'saveEnvironment', 'deleteEnvironment', 'send', 'run', 'cancel', 'jobs', 'import', 'export', 'snippet', 'languages', 'mockStart', 'mockStop', 'mocks', 'history', 'clearHistory', 'connect', 'message', 'subscribe', 'disconnect', 'sessions', 'session', 'proxyStart', 'proxyStop', 'proxyStatus', 'proxySave', 'containerRun', 'containerJobs', 'sshRun', 'grpcLoad', 'grpcProtos', 'grpcRemove', 'grpcSample', 'grpcCall', 'grpcOpen', 'grpcEnd']);
 const KEYS = {list: [], collection: ['id'], saveCollection: ['collection'], deleteCollection: ['id'], copyExample: [], environments: [], saveEnvironment: ['environment'], deleteEnvironment: ['id'],
   send: ['collectionId', 'requestId', 'request', 'environmentId'], run: ['collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName', 'delayMs', 'bail'], cancel: ['jobId'], jobs: [],
-  import: ['text', 'name'], export: ['collectionId', 'environmentId', 'format', 'requestId', 'jobId'], snippet: ['collectionId', 'requestId', 'request', 'language', 'folder'], languages: [], mockStart: ['collectionId', 'port'], mockStop: ['collectionId'], mocks: [], history: [], clearHistory: [], connect: ['kind', 'url', 'environmentId', 'protocols', 'namespace', 'subscribe', 'headers'], message: ['sessionId', 'data', 'event'], subscribe: ['sessionId', 'topic'], disconnect: ['sessionId'], sessions: [], session: ['sessionId'], proxyStart: ['port'], proxyStop: [], proxyStatus: [], proxySave: ['name'], containerRun: ['collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName', 'network'], containerJobs: [], grpcLoad: ['text', 'name'], grpcProtos: [], grpcRemove: ['id'], grpcSample: ['protoId', 'method'], grpcCall: ['protoId', 'address', 'method', 'request', 'metadata', 'environmentId', 'timeoutMs'], sshRun: ['host', 'port', 'mode', 'collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName']};
+  import: ['text', 'name'], export: ['collectionId', 'environmentId', 'format', 'requestId', 'jobId'], snippet: ['collectionId', 'requestId', 'request', 'language', 'folder'], languages: [], mockStart: ['collectionId', 'port'], mockStop: ['collectionId'], mocks: [], history: [], clearHistory: [], connect: ['kind', 'url', 'environmentId', 'protocols', 'namespace', 'subscribe', 'headers'], message: ['sessionId', 'data', 'event'], subscribe: ['sessionId', 'topic'], disconnect: ['sessionId'], sessions: [], session: ['sessionId'], proxyStart: ['port'], proxyStop: [], proxyStatus: [], proxySave: ['name'], containerRun: ['collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName', 'network'], containerJobs: [], grpcLoad: ['text', 'name'], grpcProtos: [], grpcRemove: ['id'], grpcSample: ['protoId', 'method'], grpcCall: ['protoId', 'address', 'method', 'request', 'metadata', 'environmentId', 'timeoutMs'], grpcOpen: ['protoId', 'address', 'method', 'metadata', 'environmentId'], grpcEnd: ['sessionId'], sshRun: ['host', 'port', 'mode', 'collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName']};
 const plain = v => v !== null && typeof v === 'object' && !Array.isArray(v) && [Object.prototype, null].includes(Object.getPrototypeOf(v));
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const idOf = v => { if (typeof v !== 'string' || !ID.test(v)) throw new Error('Unknown collection or environment.'); return v; };
@@ -285,6 +285,22 @@ export function createApiMachineService({dataDir, randomUUID, emit = () => {}, p
       history.unshift({at: new Date().toISOString(), name: method, method: 'gRPC', url: safe.address + method, code: out.statusName, time: out.time, error: out.status ? safe.message || out.statusName : null}); history.splice(200);
       return safe;
     },
+    async grpcOpen({protoId, address, method, metadata, environmentId}) {
+      if (sessions.size >= 20) throw new Error('Close a connection first: at most 20 can be open.');
+      const proto = parseProto(await fs.readFile(path.join(dirs.protos, idOf(protoId) + '.proto'), 'utf8').catch(() => { throw new Error('That .proto file is no longer loaded.'); }));
+      const env = await getEnvironment(environmentId, {reveal: true});
+      const scope = createScope({environment: env?.values ?? []});
+      const target = scope.resolve(String(address ?? '')).trim().replace(/^grpc:\/\//i, 'http://').replace(/^grpcs:\/\//i, 'https://').replace(/\/$/, '');
+      if (!/^https?:\/\/[^/]+$/i.test(target)) throw new Error('Type the server as host:port with http:// (plain) or https:// (TLS).');
+      const meta = Array.isArray(metadata) ? metadata.filter(h => h?.key && !h.disabled).map(h => ({key: scope.resolve(String(h.key)), value: scope.resolve(String(h.value ?? ''))})) : [];
+      const lists = [env?.values ?? []], scrub = t => maskResult({logs: [{text: t}], errors: [], tests: []}, lists).logs[0].text;
+      const sessionId = newId();
+      const onEvent = e => emit({type: 'realtime', sessionId, ...(e.entry ? {entry: {...e.entry, data: typeof e.entry.data === 'string' ? scrub(e.entry.data) : e.entry.data}} : e)});
+      const s = openGrpcStream({address: target, proto, method: String(method ?? ''), metadata: meta, onEvent});
+      sessions.set(sessionId, {s, kind: 'grpc', url: scrub(s.url), scrub});
+      return {sessionId, kind: 'grpc', url: scrub(s.url), clientStream: s.clientStream};
+    },
+    async grpcEnd({sessionId}) { const x = sessions.get(sessionId); if (!x || x.kind !== 'grpc') throw new Error('That gRPC call is closed.'); x.s.end(); return {ended: true}; },
     async history() { return history; },
     async clearHistory() { history.length = 0; return {cleared: true}; }
   };

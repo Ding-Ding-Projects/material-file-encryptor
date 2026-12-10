@@ -367,6 +367,11 @@ const streamKind = m => m.clientStream && m.serverStream ? tr(' (two-way stream)
         G.result = await request('grpcCall', {protoId: G.protoId, address: G.address, method: G.method, request: G.request, metadata: G.metadata, ...(state.envId ? {environmentId: state.envId} : {})});
         return {detail: G.result.statusName + ' · ' + G.result.time + ' ms'};
       }), {variant: 'primary', icon: 'send', disabled: state.busy}));
+      if (chosen?.streaming) card.append(kit.button('Open the stream', '開串流', () => act(tr('opening', '開啟中'), async () => {
+        const out = await request('grpcOpen', {protoId: G.protoId, address: G.address, method: G.method, metadata: G.metadata, ...(state.envId ? {environmentId: state.envId} : {})});
+        const L = state.live; L.sessions = await request('sessions'); L.open = out.sessionId; L.log = []; L.message = chosen.clientStream ? '' : G.request;
+        return {detail: tr('Stream open. Type each message under Live connections and send it; Finish sending closes your side.', '串流已開。喺即時連線入面逐個輸入訊息再傳送；完成傳送會關閉你嗰邊。')};
+      }), {icon: 'link', variant: 'text', disabled: state.busy || !G.method, title: tr('Send messages one at a time while the call is open', '喺呼叫開住嘅時候逐個傳送訊息')}));
       if (G.result) {
         const code = plain('span', 'am-code', G.result.statusName + (G.result.message ? ' · ' + G.result.message : '')); code.dataset.ok = String(G.result.status === 0);
         card.append(code);
@@ -410,8 +415,9 @@ const streamKind = m => m.clientStream && m.serverStream ? tr(' (two-way stream)
       if (open.kind !== 'sse') {
         const send = plain('div', 'studio-row');
         send.append(kit.textField('Message', '訊息', L.message, v => { L.message = v; }, {multiline: true, rows: 2}));
-        if (open.kind !== 'websocket') send.append(kit.textField(open.kind === 'mqtt' ? 'Topic' : 'Event name', open.kind === 'mqtt' ? '主題' : '事件名稱', L.event, v => { L.event = v; }));
+        if (open.kind === 'socketio' || open.kind === 'mqtt') send.append(kit.textField(open.kind === 'mqtt' ? 'Topic' : 'Event name', open.kind === 'mqtt' ? '主題' : '事件名稱', L.event, v => { L.event = v; }));
         send.append(kit.button('Send message', '傳送訊息', () => act(tr('sending', '傳送中'), async () => { await request('message', {sessionId: open.sessionId, data: L.message, ...(L.event ? {event: L.event} : {})}); }, {quiet: true}), {icon: 'send', disabled: state.busy || open.state !== 'open'}));
+        if (open.kind === 'grpc') send.append(kit.button('Finish sending', '完成傳送', () => act(tr('finishing', '完成中'), () => request('grpcEnd', {sessionId: open.sessionId}), {quiet: true}), {icon: 'check', variant: 'text', disabled: state.busy || open.state !== 'open'}));
         if (open.kind === 'mqtt') send.append(kit.button('Subscribe', '訂閱', () => act(tr('subscribing', '訂閱中'), () => request('subscribe', {sessionId: open.sessionId, topic: L.event}), {quiet: true}), {icon: 'add', variant: 'text', disabled: state.busy || open.state !== 'open'}));
         card.append(send);
       }
