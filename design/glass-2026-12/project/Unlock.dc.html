@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unlock a drive</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+.msr{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;white-space:nowrap;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;flex:none}
+.msr.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+button,input{font:inherit;color:inherit}input{accent-color:var(--p)}
+/* Selection controls as the app draws them: a 2 px outlined box or ring that fills with primary when chosen. */
+input[type=checkbox],input[type=radio]{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-grid;place-content:center;width:18px;height:18px;margin:0;border:2px solid var(--onv);background:transparent;flex:none;cursor:pointer}
+input[type=checkbox]{border-radius:6px}input[type=radio]{border-radius:50%}
+input[type=checkbox]:checked{background:var(--p);border-color:var(--p)}
+input[type=checkbox]:checked::before{content:'';width:18px;height:18px;background:var(--onp);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z'/%3E%3C/svg%3E") center/18px no-repeat}
+input[type=radio]:checked{border-color:var(--p)}input[type=radio]:checked::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--p)}
+input:disabled{opacity:.38;cursor:default}
+.b{position:relative;overflow:hidden;cursor:pointer;transition:background-color .2s cubic-bezier(.2,0,0,1),transform .2s cubic-bezier(.2,0,0,1),box-shadow .2s,color .2s}
+.b::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}.b:hover::after{opacity:.08}.b:active::after{opacity:.12}.b:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sec);outline-offset:2px}
+.sw{width:60px;height:40px;padding:4px;border:0;background:none;cursor:pointer;flex:none}.sw .tr{display:block;position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:16px;border:2px solid var(--ol);background:var(--schh);transition:background .25s,border-color .25s}
+.sw .th{position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:all .3s cubic-bezier(.34,1.56,.64,1)}.sw:hover .th{box-shadow:0 0 0 8px color-mix(in srgb,var(--on) 8%,transparent)}.sw:active .th{width:28px;height:28px;left:0;top:0}
+.sw[aria-checked=true] .tr{background:var(--p);border-color:var(--p)}.sw[aria-checked=true] .th{left:22px;top:2px;width:24px;height:24px;background:var(--onp)}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}.seg button{flex:1;border:0;background:none;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:13px;font-weight:500;color:var(--on);transition:background .25s cubic-bezier(.2,0,0,1)}.seg button+button{border-left:1px solid var(--ol)}.seg button:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.seg button[aria-pressed=true]{background:var(--secc);color:var(--onsecc)}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;display:grid;place-items:center;color:var(--onv);flex:none}
+.ib.s{width:36px;height:36px;border-radius:18px}
+.tbtn{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 8px;border:0;border-radius:20px;background:none;font-size:13px;font-weight:500;white-space:nowrap;flex:none}
+.dtw{display:flex;align-items:center;height:36px;border-radius:18px;flex:none;transition:background-color .25s cubic-bezier(.2,0,0,1)}
+.dt{height:36px;padding:0 12px;border:0;border-radius:18px;background:none;font-size:13px;font-weight:500;white-space:nowrap;color:inherit}
+.cx{display:flex;align-items:center;gap:2px;height:28px;padding:0 10px 0 6px;margin-right:4px;border:0;border-radius:14px;background:none;color:inherit;font-size:12px;font-weight:500;white-space:nowrap}
+.kv{display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 8px;font-size:12px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.8)}}@keyframes row{from{opacity:0;transform:translateY(-6px)}}@keyframes ck{from{transform:scale(0) rotate(-45deg)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sx{from{opacity:0;transform:translateX(24px)}}@keyframes ind{from{transform:scaleX(.3);opacity:0}}@keyframes shim{from{transform:translateX(-120%)}to{transform:translateX(420%)}}@keyframes tabin{from{opacity:0;transform:translateY(-4px)}}@keyframes dot{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 25%,transparent)}}@keyframes art{to{transform:rotate(360deg)}}
+@keyframes d1{50%{transform:translate(60px,40px) rotate(18deg)}}@keyframes d2{50%{transform:translate(-50px,-30px) rotate(-12deg)}}@keyframes d3{50%{transform:translate(30px,-50px) scale(1.08)}}
+@keyframes ring{from{stroke-dashoffset:239}}@keyframes ripple{from{transform:scale(.6);opacity:.55}to{transform:scale(2.6);opacity:0}}@keyframes shut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.6) rotate(-20deg)}}@keyframes open{from{opacity:0;transform:scale(.4) rotate(25deg)}}@keyframes breathe{50%{transform:scale(1.04)}}
+.fld:focus-within{border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+.rw:hover{background:color-mix(in srgb,var(--on) 6%,transparent)}
+[data-motion=reduced] *{animation-name:fade!important;transition-duration:.1s!important}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Glass: the same layout and components as the current app; only the surfaces turn to frosted glass over a soft field of the accent. */
+[data-glass=on] [style*="background:var(--scl)"],[data-glass=on] [style*="background:var(--sc)"],[data-glass=on] [style*="background:var(--sch)"],[data-glass=on] [style*="background:var(--schh)"],[data-glass=on] [style*="background:var(--secc)"],[data-glass=on] [style*="background:var(--pc)"]{-webkit-backdrop-filter:blur(var(--frost,22px)) saturate(160%);backdrop-filter:blur(var(--frost,22px)) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px var(--edge),0 18px 40px -22px var(--shc)}
+[data-glass=on] [style*="background:var(--sc)"],[data-glass=on] [style*="background:var(--scl)"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px var(--edge),0 22px 48px -24px var(--shc)}
+</style>
+</helmet>
+<div data-motion="{{motion}}" data-glass="{{glass}}" style="{{vars}};height:100vh;min-height:900px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--bg,#111411);color:var(--on,#e1e4dc);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<header style="display:flex;align-items:center;gap:8px;height:48px;flex:none;padding:0 0 0 12px;animation:fade 400ms cubic-bezier(.2,0,0,1) both">
+<button class="b ib" aria-label="Lock the app" title="Lock the app" style="width:36px;height:36px;border-radius:12px;background:var(--pc);color:var(--onpc)"><span class="msr f" style="font-size:20px">shield_lock</span></button>
+<div role="tablist" aria-label="Drives" style="display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow:hidden">
+<button class="b" role="tab" aria-selected="true" aria-label="{{eTabAria}}" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 6px;border:0;border-radius:18px;background:var(--secc);color:var(--onsecc);font-weight:500;white-space:nowrap;flex:none">
+<span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;flex:none;background:repeating-radial-gradient(circle at 50% 50%,var(--p) 0 2px,var(--pc) 2px 4px)"></span>
+<span aria-hidden="true" style="{{eDotSt}}"></span>E: Personal vault</button>
+<button class="b" role="tab" aria-selected="false" aria-label="F: Work archive, unlocked, not mounted" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 6px;border:0;border-radius:18px;background:none;color:var(--onv);font-weight:500;white-space:nowrap;flex:none">
+<span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;flex:none;background:radial-gradient(circle at 30% 32%,var(--p) 0 3px,transparent 3.5px),radial-gradient(circle at 68% 58%,var(--sec) 0 3px,transparent 3.5px),radial-gradient(circle at 40% 76%,var(--p) 0 2px,transparent 2.5px),var(--pc)"></span>
+<span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;flex:none;box-sizing:border-box;border:2px solid var(--p)"></span>F: Work archive</button>
+<button class="b" role="tab" aria-selected="false" aria-label="G: Family photos, locked" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 6px;border:0;border-radius:18px;background:none;color:var(--onv);font-weight:500;white-space:nowrap;flex:none">
+<span aria-hidden="true" style="width:24px;height:24px;border-radius:50%;flex:none;background:repeating-linear-gradient(90deg,var(--sec) 0 2px,var(--secc) 2px 4px)"></span>
+<span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;flex:none;box-sizing:border-box;border:2px solid var(--ol)"></span>G: Family photos</button>
+<button class="b ib s" aria-label="Open or create a drive"><span class="msr">add</span></button>
+</div>
+<button class="b ib" aria-label="Privacy screen: hide names and previews" aria-pressed="false"><span class="msr">visibility</span></button>
+<div role="search" style="display:flex;align-items:center;gap:6px;height:40px;padding:0 6px 0 14px;border-radius:20px;background:var(--sch);flex:0 0 372px;box-sizing:border-box">
+<span class="msr" style="color:var(--onv)">search</span>
+<label for="gq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search pages and commands</label>
+<input id="gq" placeholder="Search pages and commands" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;height:36px">
+<button class="b ib s" aria-label="Build a search pattern for pages and commands" style="width:32px;height:32px"><span class="msr" style="font-size:18px">regular_expression</span></button>
+<kbd style="font:inherit;font-size:11px;font-weight:500;color:var(--onv);padding:3px 8px;border-radius:8px;border:1px solid var(--ov);white-space:nowrap">Ctrl+Shift+F</kbd>
+</div>
+<button class="b ib" aria-label="Help"><span class="msr">help</span></button>
+<button class="b ib" aria-label="Notifications, 2 new" style="position:relative"><span class="msr">notifications</span><span aria-hidden="true" style="position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--err);animation:pop 300ms 600ms cubic-bezier(.34,1.56,.64,1) both"></span></button>
+<div style="display:flex">
+<button class="b" aria-label="Minimize" style="width:46px;height:48px;border:0;background:none;display:grid;place-items:center"><span class="msr">minimize</span></button>
+<button class="b" aria-label="Maximize or restore" style="width:46px;height:48px;border:0;background:none;display:grid;place-items:center"><span class="msr" style="font-size:18px">crop_square</span></button>
+<button class="b" aria-label="Close" style="width:46px;height:48px;border:0;background:none;display:grid;place-items:center"><span class="msr">close</span></button>
+</div>
+</header>
+<div style="flex:1;display:flex;min-height:0">
+<nav aria-label="Main navigation" style="flex:0 0 88px;display:flex;flex-direction:column;align-items:center;gap:{{railGap}};padding:4px 0 10px;animation:up 450ms cubic-bezier(.05,.7,.1,1) both">
+<button class="b ib" aria-label="Collapse navigation panel" aria-expanded="true"><span class="msr">left_panel_close</span></button>
+<button class="b" aria-label="New" style="width:56px;height:56px;margin:4px 0 8px;border:0;border-radius:16px;background:var(--pc);color:var(--onpc);display:grid;place-items:center;box-shadow:0 3px 8px var(--shc);flex:none"><span class="msr" style="font-size:24px">add</span></button>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="8">
+<button class="b" onClick="{{n.pick}}" aria-current="{{n.cur}}" aria-label="{{n.aria}}" style="width:80px;border:0;background:none;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;color:{{n.fg}};flex:none">
+<span style="position:relative;width:56px;height:32px;display:grid;place-items:center">
+<sc-if value="{{n.on}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;inset:0;border-radius:16px;background:var(--secc);animation:ind 350ms cubic-bezier(.34,1.56,.64,1) both"></span></sc-if>
+<span class="{{n.cls}}" style="position:relative;font-size:22px;transition:font-variation-settings .3s">{{n.icon}}</span>
+<sc-if value="{{n.badge}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;top:-2px;right:6px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--p);color:var(--onp);font-size:11px;font-weight:600;line-height:16px;text-align:center;animation:pop 300ms 500ms cubic-bezier(.34,1.56,.64,1) both">{{n.badge}}</span></sc-if>
+</span>
+<span style="font-size:12px;font-weight:{{n.w}};line-height:15px;text-align:center;max-width:76px">{{n.label}}</span>
+</button>
+</sc-for>
+<span style="flex:1"></span>
+<p style="margin:0;width:80px;text-align:center;font-size:11px;line-height:15px;color:var(--onv)"><span style="display:block;font-weight:600">Version 0.2.0</span>Built 4 Dec 2026, 09:12</p>
+</nav>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:0 8px 6px 0">
+<div style="display:flex;align-items:center;gap:14px;min-height:64px;padding:0 4px 0 12px;animation:up 450ms 30ms cubic-bezier(.05,.7,.1,1) both">
+<span aria-hidden="true" style="width:48px;height:48px;border-radius:50%;flex:none;background:repeating-radial-gradient(circle at 50% 50%,var(--p) 0 3px,var(--pc) 3px 6px);box-shadow:0 0 0 3px var(--sc);animation:art 60s linear infinite"></span>
+<div style="flex:1;min-width:0"><p style="margin:0;font-size:22px;font-weight:500;line-height:28px;font-variation-settings:'wdth' 110">Personal vault</p><p style="margin:2px 0 0;color:var(--onv);font-size:13px">{{headSub}}</p></div>
+<button class="b" style="display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border:0;border-radius:20px;background:var(--secc);color:var(--onsecc);font-weight:500;white-space:nowrap"><span class="msr">tab_search</span>Search tabs</button>
+<button class="b" style="display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border:0;border-radius:20px;background:var(--secc);color:var(--onsecc);font-weight:500;white-space:nowrap"><span class="msr">dashboard_customize</span>Layouts</button>
+</div>
+<div style="flex:1;min-height:0;display:flex;gap:8px">
+<section aria-label="Workspace" style="flex:1;min-width:0;display:flex;flex-direction:column;background:var(--scl);border-radius:24px;overflow:hidden;animation:up 500ms 60ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:4px;height:52px;flex:none;padding:0 8px;border-bottom:1px solid var(--ov)">
+<div role="tablist" aria-label="Workspace tabs" style="display:flex;align-items:center;gap:2px;min-width:0">
+<sc-for list="{{wtabs}}" as="w" hint-placeholder-count="7">
+<div class="dtw" style="{{w.st}}">
+<button class="b dt" role="tab" aria-selected="{{w.sel}}" onClick="{{w.pick}}">{{w.l}}</button>
+<sc-if value="{{w.on}}" hint-placeholder-val="{{false}}"><button class="b cx" aria-label="Close {{w.l}} tab"><span class="msr" style="font-size:16px">close</span>Close</button></sc-if>
+</div>
+</sc-for>
+</div>
+<button class="b ib s" aria-label="New tab"><span class="msr">add</span></button>
+<span style="flex:1"></span>
+<button class="b" aria-label="24 more tabs" style="display:flex;align-items:center;gap:2px;height:32px;padding:0 8px 0 4px;border:0;border-radius:16px;background:none;color:var(--onv);font-size:12px;font-weight:600"><span class="msr" style="font-size:18px">expand_more</span>24</button>
+<button class="b ib s" aria-label="Pop out this group"><span class="msr" style="font-size:18px">open_in_new</span></button>
+<button class="b ib s" aria-label="Maximize this group"><span class="msr" style="font-size:18px">open_in_full</span></button>
+<button class="b ib s" aria-label="Group menu"><span class="msr">more_vert</span></button>
+</div>
+<div style="flex:1;min-height:0;overflow:auto;padding:12px 12px 12px;display:flex;flex-direction:column;gap:12px">
+<div role="toolbar" aria-label="Drive commands" style="display:flex;align-items:center;gap:8px;flex:none">
+<button class="b" aria-haspopup="menu" aria-expanded="false" style="display:flex;align-items:center;gap:6px;height:40px;padding:0 10px 0 12px;border:0;border-radius:20px;background:var(--secc);color:var(--onsecc);font-size:13px;font-weight:500"><span class="msr">add</span>New<span class="msr" style="font-size:20px">arrow_drop_down</span></button>
+<button class="b tbtn" style="color:var(--p)"><span class="msr" style="font-size:18px">settings</span>Drive settings</button>
+</div>
+<section aria-label="Unlock Personal vault" style="position:relative;flex:none;overflow:hidden;border-radius:20px;background:var(--sc);display:grid;place-items:center;padding:{{heroPad}}">
+<div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none">
+<span style="position:absolute;left:-60px;top:-90px;width:300px;height:300px;border-radius:50%;background:var(--scl);animation:d1 26s ease-in-out infinite"></span>
+<span style="position:absolute;right:-40px;top:20px;width:260px;height:180px;border-radius:90px;background:var(--sch);animation:d2 32s ease-in-out infinite"></span>
+<span style="position:absolute;left:34%;bottom:-140px;width:380px;height:220px;border-radius:70px;background:var(--scl);animation:d3 38s ease-in-out infinite"></span>
+<span style="position:absolute;right:12%;bottom:-40px;width:130px;height:130px;border-radius:42px;background:{{shapeTone}};transition:background 900ms cubic-bezier(.2,0,0,1);animation:d1 22s ease-in-out infinite reverse"></span>
+</div>
+<form aria-label="Unlock Personal vault" onSubmit="{{submit}}" style="position:relative;width:700px;max-width:100%;box-sizing:border-box;padding:24px 28px;border-radius:28px;background:var(--scl);box-shadow:0 12px 40px var(--shc);display:flex;flex-direction:column;gap:{{gap}};animation:up 600ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:18px">
+<span style="position:relative;width:80px;height:80px;flex:none;display:grid;place-items:center">
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}"><span style="position:absolute;inset:8px;border-radius:24px;background:var(--p);animation:ripple 900ms cubic-bezier(.05,.7,.1,1) both"></span></sc-if>
+<span style="position:absolute;inset:8px;border-radius:24px;transition:background-color 500ms cubic-bezier(.2,0,0,1);background:{{badgeBg}};{{badgeAnim}}"></span>
+<sc-if value="{{locked}}" hint-placeholder-val="{{true}}"><span class="msr f" style="position:relative;font-size:32px;color:var(--onpc)">lock</span></sc-if>
+<sc-if value="{{working}}" hint-placeholder-val="{{false}}"><span class="msr f" style="position:absolute;font-size:32px;color:var(--onpc);animation:shut 450ms cubic-bezier(.2,0,0,1) both">lock</span><span class="msr f" style="position:relative;font-size:32px;color:var(--onpc);animation:open 450ms 420ms cubic-bezier(.34,1.56,.64,1) both">lock_open_right</span></sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}"><span class="msr f" style="position:relative;font-size:32px;color:var(--onp);animation:pop 400ms cubic-bezier(.34,1.56,.64,1) both">lock_open_right</span></sc-if>
+<sc-if value="{{working}}" hint-placeholder-val="{{false}}"><svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="40" cy="40" r="38" fill="none" stroke="var(--p)" stroke-width="3" stroke-linecap="round" stroke-dasharray="239" style="animation:ring 900ms cubic-bezier(.2,0,0,1) both"></circle></svg></sc-if>
+</span>
+<div style="min-width:0"><h1 style="margin:0;font-size:24px;font-weight:500;line-height:30px;font-variation-settings:'wdth' 110">{{title}}</h1><p style="margin:4px 0 0;color:var(--onv);line-height:20px">{{sub}}</p></div>
+</div>
+<sc-if value="{{notDone}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;align-items:center;gap:8px">
+<fieldset style="border:0;margin:0;padding:0;display:flex;gap:8px;flex:none" disabled="{{working}}">
+<legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Unlock with</legend>
+<sc-for list="{{methods}}" as="m" hint-placeholder-count="2"><label class="b" style="{{m.st}}"><input type="radio" name="how" checked="{{m.on}}" onChange="{{m.pick}}" style="margin:0;width:18px;height:18px"><span class="msr" style="font-size:18px">{{m.i}}</span>{{m.l}}</label></sc-for>
+</fieldset>
+<sc-if value="{{usePw}}" hint-placeholder-val="{{true}}">
+<div class="fld" style="position:relative;flex:1;min-width:0;display:flex;align-items:center;height:52px;border:1px solid var(--ol);border-radius:12px;padding:0 4px 0 16px;transition:border-color .2s,box-shadow .2s">
+<label for="pw" style="position:absolute;left:12px;top:-9px;padding:0 4px;background:var(--scl);font-size:12px;color:var(--p)">Password</label>
+<input id="pw" type="{{pwType}}" value="correct horse battery" readOnly="{{working}}" style="flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px;letter-spacing:.08em">
+<button type="button" class="b ib" aria-label="Clear password"><span class="msr">close</span></button>
+<button type="button" class="b" aria-label="{{eyeLabel}}" aria-pressed="{{eyeOn}}" onClick="{{toggleEye}}" style="height:36px;padding:0 12px;border:0;border-radius:18px;background:none;color:var(--p);font-size:13px;font-weight:600">{{eyeText}}</button>
+</div>
+</sc-if>
+<sc-if value="{{useKey}}" hint-placeholder-val="{{false}}">
+<button type="button" class="b" style="flex:1;min-width:0;display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;border:1px dashed var(--ol);border-radius:12px;background:none;text-align:left;animation:fade 250ms both"><span class="msr" style="color:var(--p)">key</span><span style="flex:1">Choose a key file</span><span style="font-size:12px;color:var(--onv)">None chosen</span></button>
+</sc-if>
+</div>
+<div style="display:flex;align-items:center;gap:12px">
+<label style="display:flex;align-items:center;gap:12px;min-height:40px;cursor:pointer;flex:1"><input type="checkbox" aria-label="Automatically unlock this drive" checked="{{auto}}" onChange="{{toggleAuto}}" style="width:18px;height:18px;margin:0"><span>Unlock automatically on this PC</span></label>
+<button type="submit" class="b" style="display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px 0 20px;border:0;border-radius:24px;background:var(--p);color:var(--onp);font-size:14px;font-weight:600;white-space:nowrap"><span class="msr" style="{{btnIconSt}}">{{btnIcon}}</span>{{btnLabel}}</button>
+</div>
+<p style="margin:0;font-size:12px;color:var(--onv);display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">shield</span>Nothing readable is kept on this PC while the drive is locked.</p>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<sc-for list="{{reveal}}" as="r" hint-placeholder-count="3"><li style="{{r.st}}"><span class="msr f" style="color:var(--p)">{{r.i}}</span><span style="flex:1;min-width:0;line-height:17px"><span style="display:block;font-weight:500">{{r.t}}</span><span style="font-size:12px;color:var(--onv)">{{r.d}}</span></span></li></sc-for>
+</ul>
+<div style="display:flex;gap:8px;justify-content:flex-end;animation:up 400ms 520ms cubic-bezier(.05,.7,.1,1) both">
+<button type="button" class="b" onClick="{{relock}}" style="height:48px;padding:0 20px;border:1px solid var(--ol);border-radius:24px;background:none;font-weight:500;color:var(--p);display:flex;align-items:center;gap:8px"><span class="msr">lock</span>Lock</button>
+<button type="button" class="b" style="height:48px;padding:0 24px 0 20px;border:0;border-radius:24px;background:var(--p);color:var(--onp);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px"><span class="msr">folder_open</span>Open drive</button>
+</div>
+</sc-if>
+</form>
+</section>
+<section aria-label="Drives" style="flex:none;border-radius:20px;background:var(--sc);padding:4px 8px 8px;animation:up 500ms 140ms cubic-bezier(.05,.7,.1,1) both">
+<h2 style="margin:0;padding:12px 12px 8px;font-size:15px;font-weight:600">{{drivesTitle}}</h2>
+<div style="display:grid;grid-template-columns:minmax(180px,1.4fr) 200px 110px minmax(200px,1.6fr);align-items:center;height:32px;padding:0 12px;color:var(--onv);font-size:12px;font-weight:500;border-bottom:1px solid var(--ov)"><span>Name</span><span>State</span><span>Drive letter</span><span>Encrypted storage</span></div>
+<sc-for list="{{drives}}" as="d" hint-placeholder-count="3">
+<div class="rw" style="{{d.st}}">
+<span style="display:flex;align-items:center;gap:10px;min-width:0;font-weight:500"><span aria-hidden="true" style="{{d.art}}"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{d.n}}</span></span>
+<span style="display:flex;align-items:center;gap:6px;color:{{d.stFg}}"><span class="msr" style="font-size:18px">{{d.stI}}</span>{{d.state}}</span>
+<span>{{d.l}}</span>
+<span style="display:flex;align-items:center;gap:6px;min-width:0;color:{{d.pathFg}}"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{d.path}}</span><button class="b ib s" aria-label="Open encrypted storage folder for {{d.n}}" style="width:32px;height:32px"><span class="msr" style="font-size:18px">folder</span></button></span>
+</div>
+</sc-for>
+</section>
+</div>
+</section>
+<aside aria-label="Details group" style="flex:0 0 330px;min-width:0;display:flex;flex-direction:column;background:var(--sc);border-radius:24px;overflow:hidden;animation:sx 450ms cubic-bezier(.05,.7,.1,1) both">
+<div style="display:flex;align-items:center;gap:4px;height:52px;flex:none;padding:0 8px;border-bottom:1px solid var(--ov)">
+<div role="tablist" aria-label="Details group tabs" style="display:flex">
+<div class="dtw" style="background:var(--secc);color:var(--onsecc)"><button class="b dt" role="tab" aria-selected="true">Details</button><button class="b cx" aria-label="Close Details tab"><span class="msr" style="font-size:16px">close</span>Close</button></div>
+</div>
+<button class="b ib s" aria-label="New tab in this group"><span class="msr">add</span></button>
+<span style="flex:1"></span>
+<button class="b ib s" aria-label="Details group menu"><span class="msr">more_vert</span></button>
+</div>
+<div style="flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;gap:14px;align-items:center">
+<span aria-hidden="true" style="width:52px;height:52px;border-radius:50%;flex:none;background:repeating-radial-gradient(circle at 50% 50%,var(--p) 0 3px,var(--pc) 3px 6px)"></span>
+<div style="min-width:0"><h2 style="margin:0;font-size:16px;font-weight:500;line-height:22px">E: Personal vault</h2><p style="margin:2px 0 0;font-size:13px;display:flex;align-items:center;gap:4px;color:{{inspStateFg}}"><span class="msr" style="font-size:16px">{{inspStateI}}</span>{{inspState}}</p></div>
+</div>
+<div role="group" aria-label="Drive actions" style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+<sc-for list="{{acts}}" as="a" hint-placeholder-count="5"><button class="b" style="{{a.st}}"><span class="msr" style="font-size:18px">{{a.i}}</span>{{a.l}}</button></sc-for>
+</div>
+<p style="margin:0;font-size:12px;color:var(--onv)">{{removeNote}}</p>
+<div class="kv" style="padding:12px 14px;border-radius:16px;background:var(--sch);gap:8px"><span style="color:var(--onv)">Encrypted storage</span><span style="overflow-wrap:anywhere">C:\Encrypted\Storage</span><span style="color:var(--onv)">Encrypted cache</span><span style="overflow-wrap:anywhere">C:\Encrypted\Cache</span><span style="color:var(--onv)">Drive letter</span><span>E:</span></div>
+</div>
+</aside>
+</div>
+</div>
+</div>
+<footer role="status" aria-label="Drive status" style="display:flex;align-items:center;gap:20px;height:28px;flex:none;padding:0 20px;font-size:12px;color:var(--onv);white-space:nowrap">
+<span style="display:flex;align-items:center;gap:6px;color:{{sbFg}}"><span class="msr f" style="font-size:16px">{{sbI}}</span>{{sbState}}</span>
+<span>{{sbMount}}</span>
+<sc-if value="{{sbSync}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">cloud_done</span>Synced 2 minutes ago</span></sc-if>
+<span style="flex:1"></span>
+<span style="display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">encrypted</span>Encrypted with AES-GCM</span>
+<span style="display:flex;align-items:center;gap:6px"><span class="msr" style="font-size:16px">translate</span>Language: English</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#455c46","options":["#455c46","#3a5ba0","#8a4f2a","#6b5778"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"density":{"editor":"enum","options":["comfortable","compact"],"default":"comfortable","section":"Look"},"glass":{"editor":"boolean","default":true,"section":"Look"},"frost":{"editor":"range","default":22,"min":8,"max":40,"step":1,"unit":"px","section":"Look"},"stage":{"editor":"enum","options":["locked","unlocking","unlocked"],"default":"locked","section":"Board"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={mode:null,how:'Password',eye:false,auto:true,nav:'drives',tab:'My drive'};}
+componentDidUpdate(pp){if(pp.stage!==this.props.stage&&this.state.mode!==null){clearTimeout(this.tm);this.setState({mode:null});}}
+componentWillUnmount(){clearTimeout(this.tm);}
+th(o={}){
+const a=this.props.accent??'#455c46',d=o.dark??this.props.dark??true,mo=this.props.motion??true,c=o.compact??((this.props.density??'comfortable')==='compact');
+const m=(p,w)=>'color-mix(in oklab,'+a+' '+p+'%,'+w+')';
+const v=d?{bg:'#111411',scl:'#191d19',sc:'#1d211d',sch:'#272b27',schh:'#323631',on:'#e1e4dc',onv:'#c2c9bd',ov:'#424940',ol:'#8c9388',p:m(48,'#fff'),onp:m(42,'#000'),pc:m(72,'#000'),onpc:m(22,'#fff'),secc:m(38,'#1d211d'),onsecc:'#dce5d8',sec:m(30,'#fff'),err:'#ffb4ab',onerr:'#690005',errc:'#93000a',onerrc:'#ffdad6',shc:'rgba(0,0,0,.55)'}
+:{bg:'#f8faf2',scl:'#f2f4ec',sc:'#eceee6',sch:'#e6e9e0',schh:'#e1e3db',on:'#191d17',onv:'#42493f',ov:'#c2c9bd',ol:'#72796f',p:a,onp:'#ffffff',pc:m(24,'#fff'),onpc:m(62,'#000'),secc:m(20,'#e6e9e0'),onsecc:'#121f13',sec:m(80,'#000'),err:'#ba1a1a',onerr:'#ffffff',errc:'#ffdad6',onerrc:'#410002',shc:'rgba(25,29,23,.18)'};
+const g=this.props.glass??true;
+if(g){const t=(x,n)=>'color-mix(in srgb,'+x+' '+n+'%,transparent)';
+v.edge=d?'rgba(255,255,255,.08)':'rgba(25,29,23,.08)';
+for(const k of ['scl','sc','sch','schh'])v[k]=t(v[k],d?({scl:62,sc:66,sch:72,schh:76})[k]:({scl:66,sc:70,sch:76,schh:80})[k]);
+v.secc=t(v.secc,d?78:82);
+v.bg='radial-gradient(1100px 700px at 6% 0%,'+m(d?40:26,'transparent')+',transparent 70%),radial-gradient(900px 640px at 96% 100%,'+m(d?28:18,'transparent')+',transparent 70%),'+v.bg;}
+else v.edge='transparent';
+v.frost=(this.props.frost??22)+'px';
+return {vars:Object.keys(v).map(k=>'--'+k+':'+v[k]).join(';'),motion:mo?'on':'off',compact:c,dark:d,accent:a,glass:g?'on':'off'};
+}
+seg(opts,cur,set){return opts.map(o=>({label:o,on:o===cur,pick:()=>set(o)}));}
+renderVals(){
+const t=this.th(),c=t.compact,s=this.state,m=s.mode||this.props.stage||'locked';
+const working=m==='unlocking',done=m==='unlocked',locked=m==='locked';
+const go=()=>{clearTimeout(this.tm);this.setState({mode:'unlocking'});this.tm=setTimeout(()=>this.setState({mode:'unlocked'}),t.motion==='off'?0:1100);};
+const navs=[['home','home','Home',0],['drives','hard_drive','Drives',0],['offline','offline_pin','Available offline',done?4:0],['history','history','History',0],['bin','delete','Recycle Bin',0],['hub','cloud_sync','Docker Hub backup',0],['split','call_split','Split storage',0],['tools','handyman','Local tools',0]];
+const tabs=['My drive','Available offline','History','Recycle Bin','Settings','How it works','File details'];
+const art=['repeating-radial-gradient(circle at 50% 50%,var(--p) 0 2px,var(--pc) 2px 4px)','radial-gradient(circle at 30% 32%,var(--p) 0 2px,transparent 2.5px),radial-gradient(circle at 68% 58%,var(--sec) 0 2px,transparent 2.5px),var(--pc)','repeating-linear-gradient(90deg,var(--sec) 0 2px,var(--secc) 2px 4px)'];
+const D=[['E: Personal vault',done?'Unlocked · mounted':working?'Unlocking…':'Locked',done?'lock_open_right':'lock','E:','C:\\Encrypted\\Storage',true],['F: Work archive','Unlocked · not mounted','lock_open_right','F:','Shown when selected',false],['G: Family photos','Locked','lock','G:','Shown when selected',false]];
+const cols='display:grid;grid-template-columns:minmax(180px,1.4fr) 200px 110px minmax(200px,1.6fr);align-items:center;padding:0 4px 0 12px;border-radius:12px;transition:background-color .2s;';
+const btn='display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border:1px solid var(--ol);border-radius:20px;background:none;font-size:13px;font-weight:500;white-space:nowrap;';
+return {...t,working,done,locked,notDone:!done,gap:c?'12px':'16px',heroPad:c?'14px':'20px',railGap:c?'0px':'4px',
+nav:navs.map(([id,icon,label,badge])=>{const on=s.nav===id;return {icon,label,on,badge:badge?String(badge):'',aria:badge?label+', '+badge+' files':label,cur:on?'page':'false',cls:on?'msr f':'msr',w:on?700:500,fg:on?'var(--on)':'var(--onv)',pick:()=>this.setState({nav:id})};}),
+wtabs:tabs.map((l,k)=>{const on=s.tab===l;return {l,on,sel:on?'true':'false',pick:()=>this.setState({tab:l}),st:'animation:tabin 300ms '+(80+k*25)+'ms cubic-bezier(.05,.7,.1,1) both;'+(on?'background:var(--secc);color:var(--onsecc)':'color:var(--onv)')};}),
+eTabAria:done?'E: Personal vault, unlocked and mounted':'E: Personal vault, locked',
+eDotSt:'width:8px;height:8px;border-radius:50%;flex:none;box-sizing:border-box;transition:background-color .4s,border-color .4s;'+(done?'background:var(--p);border:2px solid var(--p);animation:dot 2.4s ease-in-out infinite':'border:2px solid var(--ol)'),
+headSub:done?'Files you can open, add to and organise':'Locked. Unlock it to see what is inside.',
+shapeTone:done?'var(--pc)':'var(--scl)',
+badgeBg:done?'var(--p)':'var(--pc)',badgeAnim:locked?'animation:breathe 3.2s ease-in-out infinite':'',
+title:done?'Personal vault is open':working?'Unlocking…':'This drive is locked',
+sub:done?'Mounted as E: in File Explorer.':working?'Checking the password and mounting E:':'Enter the drive password to see its files and mount it as E: in File Explorer.',
+methods:['Password','Key file'].map(l=>{const on=s.how===l;return {l,on,i:l==='Password'?'password':'key',pick:()=>this.setState({how:l}),st:'display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 12px;box-sizing:border-box;border-radius:22px;cursor:pointer;white-space:nowrap;transition:background-color .25s;'+(on?'background:var(--secc);color:var(--onsecc);font-weight:500;border:1px solid transparent':'border:1px solid var(--ol)')};}),
+usePw:s.how==='Password',useKey:s.how==='Key file',pwType:s.eye?'text':'password',eyeText:s.eye?'Hide':'Show',eyeOn:s.eye?'true':'false',eyeLabel:s.eye?'Hide password':'Show password',toggleEye:()=>this.setState({eye:!s.eye}),
+auto:s.auto,toggleAuto:()=>this.setState({auto:!s.auto}),
+btnIcon:working?'progress_activity':'lock_open_right',btnIconSt:working?'animation:spin 1s linear infinite':'',btnLabel:working?'Unlocking…':'Unlock and mount',
+submit:e=>{e.preventDefault();if(!working)go();},relock:()=>{clearTimeout(this.tm);this.setState({mode:'locked'});},
+reveal:[['hard_drive','Mounted as E:','2.6 GB used'],['folder','7 items ready','Open them from E:'],['cloud_done','Synced','2 minutes ago']].map(([i,tt,d],k)=>({i,t:tt,d,st:'display:flex;align-items:center;gap:12px;min-height:56px;padding:0 12px;border-radius:16px;background:var(--sch);animation:up 420ms '+(200+k*90)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+drivesTitle:'Drives · 3 · '+(done?'2':'1')+' unlocked',
+drives:D.map(([n,state,stI,l,path,sel],k)=>({n,state,stI,l,path,art:'width:20px;height:20px;border-radius:50%;flex:none;background:'+art[k],stFg:stI==='lock_open_right'?'var(--p)':'var(--onv)',pathFg:sel?'var(--on)':'var(--onv)',
+st:cols+'min-height:'+(c?40:48)+'px;animation:row 320ms '+(200+k*40)+'ms cubic-bezier(.05,.7,.1,1) both;'+(sel?'background:var(--secc);color:var(--onsecc)':'')})),
+inspState:done?'Unlocked · mounted as E:':working?'Unlocking…':'Locked',inspStateI:done?'lock_open_right':'lock',inspStateFg:done?'var(--p)':'var(--onv)',
+acts:[['image','Icon and banner…'],['folder','Open encrypted storage folder'],['folder','Open encrypted cache folder'],['folder','Open encrypted parts folder'],['delete','Remove from list']].map(([i,l],k)=>({i,l,st:btn+(i==='delete'&&done?'color:var(--on);opacity:.38;border-color:color-mix(in srgb,var(--on) 12%,transparent)':'color:'+(i==='delete'?'var(--err)':'var(--p)'))+';animation:up 360ms '+(160+k*40)+'ms cubic-bezier(.05,.7,.1,1) both'})),
+removeNote:done?'Lock the drive to remove it from the list.':'Files stay on this computer.',
+sbState:done?'Unlocked · E: mounted':'Locked',sbI:done?'lock_open_right':'lock',sbFg:done?'var(--p)':'var(--onv)',sbMount:done?'7 items · 2.6 GB used':'Not mounted',sbSync:done};
+}
+}
+</script>
+</body>
+</html>

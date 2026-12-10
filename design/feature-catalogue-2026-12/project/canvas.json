@@ -109,5 +109,6 @@
    "fill": "blue",
    "text": "Floating glass panels for packing on a GitHub-hosted runner: the device-code sign-in with the scopes it asks for and why, the account confirmation, the limits table with the public-until-deleted warning, the stage strip, and a failed stage with Retry and Clean up. Tweaks: accent, motion, dark, stage (signin, plan, running, failed, done) and overLimit. Real behaviour: src/features/virtual-disks/remote-pack and the Quick pack panel. Unverified: never run against GitHub; the runner script has not run on a real runner."
   }
- }
+ },
+ "designSystems": []
 }

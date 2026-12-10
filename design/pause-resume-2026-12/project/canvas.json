@@ -1,21 +1,83 @@
 {
  "v": 3,
- "createdOnFiles": { "v": 1, "at": "2026-12-10T05:10:00Z" },
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T05:10:00Z"
+ },
  "title": "Material File Encryptor: pause and resume transfers",
- "launch": { "view": "canvas", "page": "transfers" },
+ "launch": {
+  "view": "canvas",
+  "page": "transfers"
+ },
  "pages": [
-  { "id": "transfers", "name": "Transfer bar" },
-  { "id": "notices", "name": "Notifications" }
+  {
+   "id": "transfers",
+   "name": "Transfer bar"
+  },
+  {
+   "id": "notices",
+   "name": "Notifications"
+  }
  ],
  "boards": {
-  "TransferBar.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 840, "page": "transfers", "title": "Transfer bar: running, pausing, paused, cancelled", "expand": "fill", "is_interactive": true },
-  "Notice.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 840, "page": "notices", "title": "Transfer notification: Pause, Resume, Cancel", "expand": "fill", "is_interactive": true }
+  "TransferBar.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "transfers",
+   "title": "Transfer bar: running, pausing, paused, cancelled",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Notice.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 840,
+   "page": "notices",
+   "title": "Transfer notification: Pause, Resume, Cancel",
+   "expand": "fill",
+   "is_interactive": true
+  }
  },
- "order": ["TransferBar.dc.html", "Notice.dc.html"],
+ "order": [
+  "TransferBar.dc.html",
+  "Notice.dc.html"
+ ],
  "notes": {
-  "tTransfers": { "x": 0, "y": -300, "text": "Transfer bar", "kind": "title1", "maxW": 1680, "page": "transfers" },
-  "tNotices": { "x": 0, "y": -300, "text": "Notifications", "kind": "title1", "maxW": 1680, "page": "notices" },
-  "nTransferBar": { "x": 1360, "y": 0, "w": 320, "page": "transfers", "fill": "blue", "text": "The transfer bar at the bottom of the drive. Pause is the main button while work runs; it stops at the next safe point and keeps the rest of the list. Resume carries on from the next unfinished file, which is written again from its start. Cancel stays as a secondary button and says that finished files are kept. Try: Pause, then Resume, then Cancel. Tweaks: accent, motion, dark, stage (running, pausing, paused, cancelled) and kind (import, export, packing). Real behaviour: TransferOperationRegistry Pause and Resume in the native host. Unverified: not run on Windows in this pass; paused work is held in memory and ends when the drive locks or the app quits, except packing, which keeps its own saved queue." },
-  "nNotice": { "x": 1360, "y": 0, "w": 320, "page": "notices", "fill": "blue", "text": "The operation notification offers the same choices: Pause while running, Resume when paused, and Cancel unfinished work until it ends. Try: the buttons on the card. Tweaks: accent, motion, dark, stage. Real behaviour: operationNotification recovery actions pause-operation and resume-operation. Unverified: not run in the packaged app in this pass." }
- }
+  "tTransfers": {
+   "x": 0,
+   "y": -300,
+   "text": "Transfer bar",
+   "kind": "title1",
+   "maxW": 1680,
+   "page": "transfers"
+  },
+  "tNotices": {
+   "x": 0,
+   "y": -300,
+   "text": "Notifications",
+   "kind": "title1",
+   "maxW": 1680,
+   "page": "notices"
+  },
+  "nTransferBar": {
+   "x": 1360,
+   "y": 0,
+   "w": 320,
+   "page": "transfers",
+   "fill": "blue",
+   "text": "The transfer bar at the bottom of the drive. Pause is the main button while work runs; it stops at the next safe point and keeps the rest of the list. Resume carries on from the next unfinished file, which is written again from its start. Cancel stays as a secondary button and says that finished files are kept. Try: Pause, then Resume, then Cancel. Tweaks: accent, motion, dark, stage (running, pausing, paused, cancelled) and kind (import, export, packing). Real behaviour: TransferOperationRegistry Pause and Resume in the native host. Unverified: not run on Windows in this pass; paused work is held in memory and ends when the drive locks or the app quits, except packing, which keeps its own saved queue."
+  },
+  "nNotice": {
+   "x": 1360,
+   "y": 0,
+   "w": 320,
+   "page": "notices",
+   "fill": "blue",
+   "text": "The operation notification offers the same choices: Pause while running, Resume when paused, and Cancel unfinished work until it ends. Try: the buttons on the card. Tweaks: accent, motion, dark, stage. Real behaviour: operationNotification recovery actions pause-operation and resume-operation. Unverified: not run in the packaged app in this pass."
+  }
+ },
+ "designSystems": []
 }

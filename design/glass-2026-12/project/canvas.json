@@ -1,0 +1,90 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T10:55:55Z"
+ },
+ "title": "Material File Encryptor: glass",
+ "launch": {
+  "view": "canvas",
+  "page": "glass"
+ },
+ "pages": [
+  {
+   "id": "glass",
+   "name": "Glass app window"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "glass",
+   "title": "Glass: drive unlocked",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Unlock.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "glass",
+   "title": "Glass: locked, unlocking, unlocked",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Current.dc.html": {
+   "x": 0,
+   "y": 1320,
+   "w": 1440,
+   "h": 900,
+   "page": "glass",
+   "title": "Today, for comparison: drive unlocked",
+   "is_interactive": true,
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Unlock.dc.html",
+  "Current.dc.html"
+ ],
+ "notes": {
+  "tGlass": {
+   "x": 0,
+   "y": -300,
+   "text": "Glass app window",
+   "kind": "title1",
+   "maxW": 2960,
+   "page": "glass"
+  },
+  "nMain": {
+   "x": 0,
+   "y": 940,
+   "w": 420,
+   "page": "glass",
+   "fill": "blue",
+   "text": "The current app window, unchanged in layout, components, icons, motion and copy. Only the surfaces change: the drawer, panes, table rows, chips and menus become frosted glass over a soft field of the accent, with a hairline edge and a lifted shadow. Try: the glass Tweak to compare with today, frost for blur strength, dark, accent. Unverified: a design only, not built into the app."
+  },
+  "nUnlock": {
+   "x": 1520,
+   "y": 940,
+   "w": 420,
+   "page": "glass",
+   "fill": "blue",
+   "text": "The unlock screen with the same glass treatment. Try: unlock to see the locked, unlocking and unlocked stages. Tweaks: glass, frost, accent, motion, dark, density. Unverified: a design only."
+  },
+  "nCurrent": {
+   "x": 1520,
+   "y": 1320,
+   "w": 420,
+   "page": "glass",
+   "fill": "gray",
+   "text": "Today’s app window from the Material 3 polish canvas, untouched, so the glass version can be judged against it side by side."
+  }
+ },
+ "designSystems": []
+}
