@@ -1,0 +1,52 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T12:00:00Z"
+ },
+ "title": "Material File Encryptor: installer builder",
+ "launch": {
+  "view": "canvas",
+  "page": "installer"
+ },
+ "pages": [
+  {
+   "id": "installer",
+   "name": "Installer builder"
+  }
+ ],
+ "boards": {
+  "InstallerBuilder.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "installer",
+   "title": "Installer builder: one project, six targets",
+   "is_interactive": true,
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "InstallerBuilder.dc.html"
+ ],
+ "notes": {
+  "tInstaller": {
+   "x": 0,
+   "y": -300,
+   "text": "Installer builder",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "installer"
+  },
+  "nInstaller": {
+   "x": 0,
+   "y": 940,
+   "w": 460,
+   "page": "installer",
+   "fill": "blue",
+   "text": "The app's own installer builder, drawn from the real Virtual machines page. One installer.isproj.json project drives six targets: Inno Setup, NSIS, WiX MSI, Squirrel.Windows, 7-Zip self-extracting and zip. Build tools are pinned by version and SHA-256. Signing stays off. Try the stage Tweak: empty, ready, building, failed (NSIS missing a file) and built. Pick a target, then the Project, Payload, Build log and Install test tabs."
+  }
+ },
+ "designSystems": []
+}
