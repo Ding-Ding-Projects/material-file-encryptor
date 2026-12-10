@@ -269,6 +269,7 @@ test('the restore screen shows the steps, figures and kinds, and updates in plac
   dialog.open('open');
   await settle(() => dialog.stage === 'repository');
   dialog.draft.repository = 'pat/material-file-encryptor-storage'; dialog.draft.digest = 'sha256:' + 'a'.repeat(64);
+  dialog.stage = 'snapshot';
   const running = dialog.restore();
   const now = Date.now();
   dialog.progress = { phase: 'downloading', startedAt: now - 20_000, phaseStartedAt: now - 10_000, totalFiles: 2980, totalBytes: 129 * 1024 * 1024, completedFiles: 1490, completedBytes: 1024, receivedBytes: 60 * 1024 * 1024,
@@ -285,4 +286,26 @@ test('the restore screen shows the steps, figures and kinds, and updates in plac
   assert.equal(stop.disabled, true);
   assert.ok(textOf(dialog.dialog).includes('Cancelling the restore'));
   release(); await running;
+});
+
+test('unlock stays visible and ignores repeated requests until mounting finishes', async () => {
+  let release; let calls = 0;
+  const held = new Promise(resolve => { release = resolve; });
+  const { dialog } = fixture({ overrides: { unlock: async () => { calls++; await held; return {}; } } });
+  dialog.open('open');
+  dialog.stage = 'unlock';
+  dialog.draft = { repository: 'pat/material-file-encryptor-storage', digest: 'sha256:' + 'a'.repeat(64), driveLetter: 'M:', driveName: 'Work files', credentialMode: 'password', password: 'fixture' };
+  dialog.openState = { restored: { storageDir: 'C:/vault', cacheDir: 'C:/cache', visibility: 'public' }, done: new Set(['restore']) };
+  const first = dialog.unlock();
+  await settle(() => calls === 1);
+  assert.equal(dialog.stage, 'unlocking');
+  assert.ok(textOf(dialog.dialog).includes('Unlocking and mounting'));
+  await dialog.unlock();
+  assert.equal(calls, 1);
+  assert.equal(dialog.close(), false);
+  let prevented = false;
+  dialog.dialog.listeners.cancel({ preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  release(); await first;
+  assert.equal(dialog.stage, 'mounted');
 });

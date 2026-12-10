@@ -10,6 +10,9 @@ import {createMomentsPreference} from './features/moments/preference.js';
 import {createMomentWiring} from './features/moments/wiring.js';
 import {createAlarmGate,createProtectWatcher,damageFailures} from './features/moments/protect-alarms.js';
 import {normalizeSplitStatus} from './features/split-storage/model.js';
+import { GithubSignInPanel } from './features/split-storage/github-sign-in-panel.js';
+import { GITHUB_SIGN_IN_STYLE } from './features/split-storage/github-sign-in-style.js';
+import './features/split-storage/github-repository-browser.js';
 import {createInstallationTakeover,createTakeoverPreference} from './features/installation/takeover.js';
 import {TAKEOVER_COPY} from './features/installation/takeover-copy.js';
 import {mountCleanMessReminder,CLEAN_MESS_COPY} from './features/clean-mess-reminder/index.js';
@@ -713,6 +716,7 @@ function updateDriveLetters(preserveSelection = true) {
 
 function prepareVaultForm(mode) {
  dialogMode = mode; driveLetterEdited = false; closeDrivePicker(); $('vault-form').reset(); $('dialog-error').hidden = true;
+ $('cheap-lfs-repository').value = ''; cheapLfsVisibility = 'private'; $('cheap-lfs-browser')?.resetSelection?.();
  $('storage-input').value = mode === 'upgrade' ? '' : state?.storageDir || ''; $('cache-input').value = mode === 'upgrade' ? '' : state?.cacheDir || state?.defaults?.cacheDir || '';
  $('transport-mode').value=state?.transport?.mode || 'folder'; $('remote-repository').value=state?.transport?.remoteRepository || ''; $('private-git-fields').hidden=$('transport-mode').value!=='privateGit';
  $('password-input').type = 'password'; $('show-password').setAttribute('aria-pressed','false'); setText('show-password','Show');
@@ -811,22 +815,43 @@ function playUnlockOutcome(result, dialogFallback = false) {
  if (!played && dialogFallback) unlockMotion.play(result.ok ? 'success' : 'failure');
 }
 const CHEAP_LFS_REPOSITORY = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}$/;
-/** Shows the Cheap LFS repository field when the box is ticked, and fills in the signed-in GitHub account. */
+let cheapLfsSignInPanel = null, cheapLfsVisibility = 'private';
+function updateCheapLfsBrowser(status = cheapLfsSignInPanel?.view) {
+ const browser = $('cheap-lfs-browser'); if (!browser) return;
+ const account = status?.state === 'signed-in' ? status.account : null;
+ browser.configure({ services: api, account, language: preferences.language, translate: t,
+  selectedRepository: $('cheap-lfs-repository')?.value || '', visibility: cheapLfsVisibility, mirror: true });
+ if (account) setText('cheap-lfs-status', t('Choose a repository or create one below. Only encrypted data is uploaded, in files up to 1.5 GB each.'));
+ else setText('cheap-lfs-status', t('Sign in with the GitHub CLI here, then choose or create a repository. Only encrypted data is uploaded.'));
+}
+function ensureCheapLfsBrowser() {
+ if (cheapLfsSignInPanel) return;
+ cheapLfsSignInPanel = new GithubSignInPanel();
+ const signInStyle = document.createElement('style'); signInStyle.textContent = GITHUB_SIGN_IN_STYLE;
+ $('cheap-lfs-github-signin').replaceChildren(signInStyle, cheapLfsSignInPanel.root);
+ const browser = $('cheap-lfs-browser');
+ browser.addEventListener('github-repository-select', event => {
+  const repository = event.detail;
+  if (!repository || typeof repository.fullName !== 'string' || !['public', 'private'].includes(repository.visibility)) return;
+  $('cheap-lfs-repository').value = repository.fullName; cheapLfsVisibility = repository.visibility;
+  updateCheapLfsBrowser(cheapLfsSignInPanel.view);
+ });
+ cheapLfsSignInPanel.onChange = status => updateCheapLfsBrowser(status);
+  workspaceDisposers.push(subscribeLanguage(() => {
+   cheapLfsSignInPanel?.setLanguage(preferences.language); $('cheap-lfs-browser')?.setLanguage?.(preferences.language); updateCheapLfsBrowser();
+  }), () => { cheapLfsSignInPanel?.destroy(); $('cheap-lfs-github-signin')?.replaceChildren(); cheapLfsSignInPanel = null; });
+ cheapLfsSignInPanel.configure(api, preferences.language);
+}
+/** Shows the in-app GitHub CLI login and repository browser when Cheap LFS is selected. */
 function showCheapLfsDetail() {
  const on = $('cheap-lfs-enable').checked;
  $('cheap-lfs-detail').hidden = !on;
+ $('cheap-lfs-repository').readOnly = true;
  if (!on) return;
- // Claim a signed-in account only after the sign-in check finds one; a failed or unavailable check says not signed in.
- const notSignedIn = () => setText('cheap-lfs-status', 'Not signed in to GitHub on this computer. The drive is still created; sign in from Split storage to start the Cheap LFS backup.');
- if (!api?.githubSignInStatus) return notSignedIn();
- Promise.resolve(api.githubSignInStatus()).then(status => {
-  const account = status?.account || status?.status?.account;
-  if (account && !$('cheap-lfs-repository').value) $('cheap-lfs-repository').value = `${account}/`;
-  if (account) setText('cheap-lfs-status', 'The first backup creates a private GitHub repository if needed. Only ciphertext is uploaded, in files up to 1.5 GB each.'); else notSignedIn();
- }, notSignedIn);
+ ensureCheapLfsBrowser(); updateCheapLfsBrowser();
 }
 /** After a drive is created, adds a real-time Cheap LFS mirror for it; the drive stays usable if this step fails. */
-async function addCheapLfsMirror(repository) {
+async function addCheapLfsMirror(repository, visibility = 'private') {
  try {
   // Without a signed-in GitHub account the mirror cannot upload anything, and saving it only raises a failed-sync
   // alarm a moment later. Leave Split storage untouched and say the backup was not set up.
@@ -834,8 +859,8 @@ async function addCheapLfsMirror(repository) {
   if (!(signIn?.account || signIn?.status?.account)) return false;
   const status = await api.splitStorageStatus();
   const rows = Array.isArray(status?.locations) ? status.locations.filter(row => row.id !== 'main' && !(row.kind === 'cheaplfs' && row.repository === repository)) : [];
-  const keep = rows.map(row => ({id:row.id,role:row.role,kind:row.kind,label:row.label,weight:row.weight,capacityBytes:row.capacityBytes,enabled:row.enabled,...(row.kind==='cheaplfs'?{repository:row.repository,...(row.tag?{tag:row.tag}:{}),realtime:row.realtime!==false}:row.kind==='registry'?{repository:row.repository}:{path:row.path})}));
-  const result = await api.saveSplitStorage({enabled:Boolean(status?.enabled),copies:status?.copies||1,safetyBackup:status?.safetyBackup!==false,locations:[{id:'main',kind:'main',role:'share',label:'Main storage',weight:1,capacityBytes:0,enabled:true},...keep,{kind:'cheaplfs',role:'mirror',label:'Cheap LFS',repository,realtime:true,enabled:true,weight:1,capacityBytes:0}],rules:(status?.rules||[]).map(rule=>({match:rule.match,location:rule.location}))});
+  const keep = rows.map(row => ({id:row.id,role:row.role,kind:row.kind,label:row.label,weight:row.weight,capacityBytes:row.capacityBytes,enabled:row.enabled,...(row.kind==='cheaplfs'?{repository:row.repository,visibility:row.visibility??'private',...(row.tag?{tag:row.tag}:{}),realtime:row.realtime!==false}:row.kind==='registry'?{repository:row.repository,visibility:row.visibility??'public'}:{path:row.path})}));
+  const result = await api.saveSplitStorage({enabled:Boolean(status?.enabled),copies:status?.copies||1,safetyBackup:status?.safetyBackup!==false,locations:[{id:'main',kind:'main',role:'share',label:'Main storage',weight:1,capacityBytes:0,enabled:true},...keep,{kind:'cheaplfs',role:'mirror',label:'Cheap LFS',repository,visibility,realtime:true,enabled:true,weight:1,capacityBytes:0}],rules:(status?.rules||[]).map(rule=>({match:rule.match,location:rule.location}))});
   return result?.ok !== false;
  } catch { return false; }
 }
@@ -924,6 +949,7 @@ listen('vault-form','submit',async event => {
  options.driveName = driveName;
  if (options.transport === 'privateGit') { options.remoteRepository = $('remote-repository').value.trim(); if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}$/.test(options.remoteRepository)) return showError(t('Enter owner/repository.'),true); }
  const cheapLfsRepository = dialogMode === 'create' && $('cheap-lfs-enable').checked ? $('cheap-lfs-repository').value.trim() : '';
+ const cheapLfsSelectedVisibility = cheapLfsVisibility;
  if (cheapLfsRepository && !CHEAP_LFS_REPOSITORY.test(cheapLfsRepository)) return showError(t('Enter owner/repository.'),true);
  if (isKey) options.keyFilePath = $('key-path').value; else options.password = $('password-input').value;
  if (dialogMode !== 'unlock') { try { options.partSizeBytes = parsePartSize($('create-split-value').value,$('create-split-unit').value); } catch(error) { return showError(error,true); } }
@@ -931,7 +957,7 @@ listen('vault-form','submit',async event => {
  let backupConfigured = false;
  const result = await run('Mounting drive…', async () => {
   const mounted = await api[dialogMode](options);
-  if (cheapLfsRepository) backupConfigured = await addCheapLfsMirror(cheapLfsRepository);
+   if (cheapLfsRepository) backupConfigured = await addCheapLfsMirror(cheapLfsRepository, cheapLfsSelectedVisibility);
   return mounted;
  },dialogMode === 'upgrade' ? 'Upgraded copy created. Original vault preserved.' : dialogMode === 'create' ? 'Drive created.' : 'Drive unlocked.',true);
  const unlocking=dialogMode === 'unlock';
@@ -948,8 +974,8 @@ createWizard=mountCreateWizard({form:$('vault-form'),translate:source=>t(source)
   if(step==='details'){renderAvailability();if($('drive-letter').validationMessage)return 'Choose an available drive letter';if(normalizeDriveName($('drive-name').value)===null){$('drive-name').dataset.touched='true';renderAvailability();return DRIVE_NAME_ERROR;}try{parsePartSize($('create-split-value').value,$('create-split-unit').value);}catch(error){return plainErrorMessage(error);}return '';}
   if(step==='unlock'){const isKey=[...document.querySelectorAll('[name=credential-mode]')].find(node=>node.checked).value==='keyFile';if(isKey)return $('key-path').value.trim()?'':'Choose a key file.';if(!$('password-input').value)return 'Enter a password.';if($('password-input').value!==$('confirm-password').value)return 'The passwords do not match.';return '';}
   return '';},
- describe:()=>{const isKey=[...document.querySelectorAll('[name=credential-mode]')].find(node=>node.checked).value==='keyFile';const repo=$('cheap-lfs-repository').value.trim();
-  return [[t('Encrypted storage folder'),$('storage-input').value],[t('Encrypted cache folder'),$('cache-input').value],[t('Back up with Cheap LFS (GitHub releases)'),$('cheap-lfs-enable').checked?repo:t('Off')],[t('Drive letter'),`${normalizedDriveLetter($('drive-letter').value)}:`],[t('Drive name'),normalizeDriveName($('drive-name').value)||''],[t('Maximum encrypted part size'),`${$('create-split-value').value} ${$('create-split-unit').value==='KB'?'KiB':$('create-split-unit').value==='GB'?'GiB':'MiB'}`],[t('Unlock with'),isKey?`${t('Key file')}: ${$('key-path').value}`:t('Password')]];}});
+  describe:()=>{const isKey=[...document.querySelectorAll('[name=credential-mode]')].find(node=>node.checked).value==='keyFile';const repo=$('cheap-lfs-repository').value.trim();
+   return [[t('Encrypted storage folder'),$('storage-input').value],[t('Encrypted cache folder'),$('cache-input').value],[t('Back up with Cheap LFS (GitHub releases)'),$('cheap-lfs-enable').checked?`${repo} (${cheapLfsVisibility})`:t('Off')],[t('Drive letter'),`${normalizedDriveLetter($('drive-letter').value)}:`],[t('Drive name'),normalizeDriveName($('drive-name').value)||''],[t('Maximum encrypted part size'),`${$('create-split-value').value} ${$('create-split-unit').value==='KB'?'KiB':$('create-split-unit').value==='GB'?'GiB':'MiB'}`],[t('Unlock with'),isKey?`${t('Key file')}: ${$('key-path').value}`:t('Password')]];}});
 listen('vault-place-hub','click',() => { const unlocking = dialogMode === 'unlock'; closeVaultDialog(); void openHubDrive(unlocking ? 'open' : 'create'); });
 listen('vault-place-pc','click',() => { $('vault-place-pc').selected = true; $('vault-place-hub').selected = false; });
 listen('open-folder-button','click',event=>{if(!api?.openStorageFolder||!state?.sessionId)return;openDriveFolderMenu({anchor:$('open-folder-button'),event,language:preferences.language,sessionId:state.sessionId,open:(id,which)=>void openStorageFolder(id,which)});});
@@ -1563,7 +1589,7 @@ function setupEnhancedWorkspace() {
   mountFeature('changelog','Changelog','更新記錄',()=>import('./features/documentation/changelog.js'),async(module,root)=>module.mountChangelog(root,{translate:t,language:preferences.language,entries:await featureRequest('documentation','changelog'),onExport:exportText})),
  mountFeature('server-manager','Server preparation','伺服器準備',()=>import('./features/server-manager/index.js'),(module,root)=>module.mountServerPreparation(root,{request:(action,payload)=>featureRequest('server-manager',action,payload),subscribe:callback=>api.onFeatureEvent('server-manager',callback),subscribeLanguage,getLanguage:()=>preferences.language,confirmDestructive:(id,affected)=>superConfirm(id,affected),registerCommands:value=>foundation.registerCommands(value),guidanceHelpBase:'../../docs/features/server-manager/preparation.md',openGuidanceHelp:async descriptor=>{const catalog=await featureRequest('documentation','catalog');const row=resolveGuidanceArticle(catalog,descriptor,{language:preferences.language,restricted:effectiveLocalSettings.school.enabled});const reader=featureMounts.get('documentation');if(!row||!reader)throw Error('Guidance documentation is unavailable.');foundation.model.openTab({id:'documentation',label:'Documentation'});foundation.shell.activate('documentation');if(!reader.open(row.id,descriptor.concept))throw Error('Guidance documentation is unavailable.');}})),
   mountFeature('storage','Docker Hub storage','Docker Hub 儲存',()=>import('./features/storage-maintenance/index.js'),(module,root)=>module.mountStorageMaintenance(root,{translate:t,language:preferences.language,getVaultState:()=>state,onRestore:()=>openHubDrive('open'),onSettings:()=>{foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});foundation.shell.activate('settings');document.querySelector('.settings-category[data-category="backup"]')?.click();},onOpenDrive:id=>{if(id&&id!==state?.sessionId){const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));}foundation.model.openTab({id:'drive',label:canonicalViewLabels.drive||'My drive'});foundation.shell.activate('drive');},services:{selectSession:async id=>{await changeVaultSession('switch',id);if(state.sessionId!==id)throw new Error('The operation owner could not be selected.');return state;},storageDiagnostics:()=>api.storageDiagnostics(),startPacking:async payload=>{if(!await superConfirm('desktop.pack-storage'))return;return api.startPacking(payload);},previewUnfinishedCopies:()=>api.previewUnfinishedCopies(),repairInheritedHistory:()=>api.repairInheritedHistory(),setFileHistory:enabled=>api.setFileHistory(enabled),clearUnfinishedCopies:async({token,affected})=>{if(!await superConfirm('desktop.clear-unfinished-copies',affected))return null;return api.clearUnfinishedCopies(token);},operations:()=>api.operations(),cancelOperation:id=>api.cancelOperation(id),...Object.fromEntries(['prepareVaultImage','buildVaultImage','uploadVaultImage','discardVaultImage','cancelVaultImage','vaultImageStatus','registryStorageStatus','configureRegistryStorage','syncRegistryStorage','listRegistrySnapshots','restoreRegistrySnapshot','cancelRegistryStorage','listRegistryConflicts','resolveRegistryConflict','registryLoginStatus','recheckRegistryLogin','startRegistryLogin','cancelRegistryLogin','openRegistryLoginPage','backupAllPlan','backupAllStart','backupAllStatus','backupAllCancel','autoBackupStatus','autoBackupUpdate','autoBackupSetDrive','autoBackupNow','autoBackupPrune','autoBackupMove','autoBackupListOwn','autoBackupRemove'].filter(name=>typeof api[name]==='function').map(name=>[name,(...args)=>api[name](...args)])),...(typeof api.autoBackupNow==='function'?{autoBackupNow:(...args)=>moments.backup(()=>api.autoBackupNow(...args))}:{})}})),
-  mountFeature('split-storage','Split storage','分散存放',()=>import('./features/split-storage/index.js'),(module,root)=>module.mountSplitStorage(root,{translate:t,language:preferences.language,getVaultState:()=>state,services:{splitFinished:()=>moments.splitDone(),splitObserved:status=>protectWatcher.observe(status),splitDamage:(report,context)=>protectGate.observe(damageFailures(report,context),'verify'),confirmDestructive:(id,affected)=>superConfirm(id,affected),openExistingDrive:()=>openVaultDialog('unlock'),...Object.fromEntries(['githubSignInStatus','githubSignInStart','githubSignInCancel','githubSignInOpen','splitStorageStatus','chooseSplitFolder','saveSplitStorage','previewSplitStorage','applySplitStorage','cancelSplitStorage','disableSplitStorage','verifySplitStorage','updateMirrors','verifyMirror'].filter(name=>typeof api[name]==='function').map(name=>[name,(...args)=>api[name](...args)]))}})),
+  mountFeature('split-storage','Split storage','分散存放',()=>import('./features/split-storage/index.js'),(module,root)=>module.mountSplitStorage(root,{translate:t,language:preferences.language,getVaultState:()=>state,services:{splitFinished:()=>moments.splitDone(),splitObserved:status=>protectWatcher.observe(status),splitDamage:(report,context)=>protectGate.observe(damageFailures(report,context),'verify'),confirmDestructive:(id,affected)=>superConfirm(id,affected),openExistingDrive:()=>openVaultDialog('unlock'),...Object.fromEntries(['githubSignInStatus','githubSignInStart','githubSignInCancel','githubSignInOpen','githubRepositoryPersonal','githubRepositoryOrganizations','githubRepositoryOwner','githubRepositoryCreate','splitStorageStatus','chooseSplitFolder','saveSplitStorage','previewSplitStorage','applySplitStorage','cancelSplitStorage','disableSplitStorage','verifySplitStorage','updateMirrors','verifyMirror'].filter(name=>typeof api[name]==='function').map(name=>[name,(...args)=>api[name](...args)]))}})),
   // Shared files and File hosting are docked pages, as their boards draw them; sharing, receiving, setting up and
   // making a link still open their dialogs over the page that asked.
   ...(api?.shareList?[mountFeature('shared','Shared files','已分享檔案',()=>import('./features/share/index.js'),(module,root)=>{const page=module.mountSharePage(root,{api,translate:t,language:preferences.language,getVaultState:()=>state,clipboard:()=>navigator.clipboard,confirm:text=>confirmAction(t('Revoke'),text,t('Revoke'))});workspaceDisposers.push(subscribeLanguage(()=>page.setLanguage(preferences.language)));return page;})]:[]),

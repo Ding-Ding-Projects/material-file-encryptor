@@ -151,6 +151,8 @@ export function validateRequest(method, value = {}) {
   }
   const schemas = {
     githubSignInStatus: {}, githubSignInStart: {}, githubSignInCancel: {}, githubSignInOpen: {},
+    githubRepositoryPersonal: {}, githubRepositoryOrganizations: {}, githubRepositoryOwner: { owner: 'githublogin' },
+    githubRepositoryCreate: { owner: 'githublogin', name: 'githubreponame', visibility: 'visibility' },
     registryLoginStatus: {}, recheckRegistryLogin: {}, startRegistryLogin: {}, cancelRegistryLogin: {}, openRegistryLoginPage: {}, backupAllPlan: {}, backupAllStatus: {}, backupAllCancel: {},
     hubDriveFolders: {}, hubDriveFoldersDiscard: { driveId: 'driveid' }, hubCatalogStart: { force: 'boolean?' }, hubCatalogStatus: {}, hubCatalogCancel: {},
     hubEnsureRepository: { repository: 'repository' }, hubRestoreSnapshot: { repository: 'repository', digest: 'digest', location: 'hublocation' }, hubRestoreStatus: {}, hubRestoreCancel: {}, hubShowFolder: { driveId: 'driveid' },
@@ -184,6 +186,9 @@ export function validateRequest(method, value = {}) {
     else if (type === 'mime') valid = ['application/json','text/plain','text/markdown','text/csv','text/html'].includes(item);
     else if (type === 'text') valid = typeof item === 'string' && Buffer.byteLength(item, 'utf8') <= 8 * 1024 * 1024;
     else if (type === 'transport') valid = ['folder','privateGit'].includes(item);
+    else if (type === 'visibility') valid = ['public','private'].includes(item);
+    else if (type === 'githublogin') valid = typeof item === 'string' && /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(item);
+    else if (type === 'githubreponame') valid = typeof item === 'string' && item.length <= 100 && /^[A-Za-z0-9](?:[A-Za-z0-9_.-]{0,98}[A-Za-z0-9])?$/.test(item) && !item.toLowerCase().endsWith('.git');
     else if (type === 'repository') valid = typeof item === 'string' && /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_.-]{1,100}$/.test(item) && !item.endsWith('/.') && !item.endsWith('/..');
     else if (type === 'ids') valid = Array.isArray(item) && item.length > 0 && item.length <= 1000 && new Set(item).size === item.length && item.every(id => typeof id === 'string' && id.length > 0 && id.length <= 32767 && !id.includes('\0'));
     else if (type === 'paths') valid = Array.isArray(item) && item.length <= 1000 && item.every(file => typeof file === 'string' && file.length > 0 && file.length < 32768 && !file.includes('\0'));

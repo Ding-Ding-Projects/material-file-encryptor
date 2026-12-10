@@ -28,6 +28,15 @@ function fakeApi(overrides = {}) {
 }
 const draft = (extra = {}) => ({ repository: 'pat/material-file-encryptor-storage', driveName: 'Work files', driveLetter: 'M:', credentialMode: 'password', password: 'correct horse', confirmPassword: 'correct horse', ...extra });
 
+test('an already mounted restored folder is not unlocked again', async () => {
+  const storageDir = path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'storage');
+  const api = fakeApi({ status: async () => ({ locked: false, mounted: true, storageDir, driveLetter: 'N:' }) });
+  const result = await runOpenFlow({ api, draft: draft({ digest: 'sha256:' + 'a'.repeat(64) }) });
+  assert.equal(result.ok, true);
+  assert.equal(result.driveLetter, 'N:');
+  assert.equal(api.calls.filter(call => call[0] === 'unlock').length, 0);
+});
+
 test('creating a Docker Hub drive never asks for a folder and uses the host allocated paths', async () => {
   const api = fakeApi(); const steps = [];
   const result = await runCreateFlow({ api, draft: draft(), onStep: (step, status) => steps.push(`${step}:${status}`) });

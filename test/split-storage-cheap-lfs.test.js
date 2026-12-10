@@ -141,7 +141,7 @@ test('settings validate Cheap LFS repositories and release names, in the host an
   assert.equal(draftProblem(draft), 'problemCheapLfsRepository');
   draft.locations[1].repository = 'Owner/vault'; draft.locations[1].realtime = false;
   assert.equal(draftProblem(draft), null);
-  assert.deepEqual(buildConfig(draft).locations[1], { id: 'x', role: 'mirror', kind: 'cheaplfs', label: '', weight: 1, capacityBytes: 0, enabled: true, repository: 'Owner/vault', realtime: false });
+  assert.deepEqual(buildConfig(draft).locations[1], { id: 'x', role: 'mirror', kind: 'cheaplfs', label: '', weight: 1, capacityBytes: 0, enabled: true, repository: 'Owner/vault', visibility: 'private', realtime: false });
 });
 
 test('asset names map only encrypted storage files, never plaintext paths', () => {
@@ -240,21 +240,23 @@ test('provisioning initializes only the requested private repository and verifie
         assert.equal(options.env.GH_DEBUG, undefined);
         assert.deepEqual(args.slice(0, 3), ['api', '--hostname', 'github.com']);
         calls.push(args.slice(3));
-        if (args[3] === 'user') return { code: 0, output: 'alice\n' };
+        if (args[3] === 'user') return { code: 0, output: JSON.stringify({ login: 'alice' }) };
+        if (args[3] === `users/${repository.split('/')[0]}`) return { code: 0, output: JSON.stringify({ login: repository.split('/')[0], type: repository.startsWith('Alice/') ? 'User' : 'Organization' }) };
         if (args[3] === endpoint) return { code: 1, output: '' }; // A concurrent attempt may already have created it.
-        return { code: 0, output: JSON.stringify([repository, privateRepository, writable, 'main']) };
+        return { code: 0, output: JSON.stringify({ id: 1, full_name: repository, name: 'encrypted', owner: repository.split('/')[0], owner_type: repository.startsWith('Alice/') ? 'User' : 'Organization', private: privateRepository, default_branch: 'main', permissions: { push: writable } }) };
       },
     });
     await provision(repository);
     assert.deepEqual(calls, [
-      ['user', '--jq', '.login'],
+      ['user'],
+      [`users/${repository.split('/')[0]}`],
       [endpoint, '--method', 'POST', '--raw-field', 'name=encrypted', '--field', 'private=true', '--field', 'auto_init=true', '--silent'],
-      [`repos/${repository}`, '--jq', '[.full_name, .private, .permissions.push, .default_branch]'],
+      [`repos/${repository}`, '--jq', '{id,full_name,name,owner:.owner.login,owner_type:.owner.type,description,private,visibility,html_url,default_branch,permissions:{admin:.permissions.admin,maintain:.permissions.maintain,push:.permissions.push,triage:.permissions.triage,pull:.permissions.pull},language,updated_at,topics:(.topics // [])}'],
     ]);
     privateRepository = false;
-    await assert.rejects(provision(repository), /Could not verify a private backup repository/);
+    await assert.rejects(provision(repository), /Could not verify the private backup repository/);
     privateRepository = true;
     writable = false;
-    await assert.rejects(provision(repository), /Could not verify a private backup repository/);
+    await assert.rejects(provision(repository), /Could not verify the private backup repository/);
   }
 });

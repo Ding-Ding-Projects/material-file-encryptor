@@ -35,7 +35,7 @@ test('tokens in the environment are not passed to the tool', () => {
 test('a full sign-in shows the code, opens only the fixed page, and ends with the account', async () => {
   const { service, calls, opened } = harness();
   assert.equal((await service.start()).state, 'starting');
-  assert.deepEqual(calls[0].args, ['auth', 'login', '--hostname', 'github.com', '--git-protocol', 'https', '--web', '--skip-ssh-key', '--scopes', 'repo']);
+  assert.deepEqual(calls[0].args, ['auth', 'login', '--hostname', 'github.com', '--git-protocol', 'https', '--web', '--skip-ssh-key', '--scopes', 'repo,read:org']);
   assert.equal(calls[0].opts.shell, false); assert.equal('GH_TOKEN' in calls[0].opts.env, false);
   calls[0].say(PROMPT.slice(0, 20)); calls[0].say(PROMPT.slice(20));
   const waiting = await service.status();

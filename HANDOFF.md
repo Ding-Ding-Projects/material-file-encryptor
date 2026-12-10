@@ -1,3 +1,18 @@
+## Restore retry and GitHub repository setup, 2026-12-09
+
+Current scope: stop duplicate restore/unlock work, make the in-flight state visible if the user closes the dialog or main window, and provide an in-app GitHub repository browser for Cheap LFS with organization selection and explicit repository visibility.
+
+Source changes now present on `main` in the primary checkout:
+
+- Docker Hub restores write a private local receipt after a complete automatic restore. A retry searches for that exact repository and snapshot, checks the local vault identity, reuses the existing folder and skips the download. A manually chosen parent still creates a separate folder. If the local reuse receipt cannot be written, the completed copy is kept and exposed to the user.
+- The restore dialog blocks duplicate restore/unlock submissions, blocks Escape and its close control while work is running, shows unlock progress, and checks whether the chosen local path is already mounted before sending another mount request. Window close and Quit stay visible while restore or mount work is in flight.
+- Cheap LFS settings and the new-drive wizard now use an in-app GitHub repository browser. It lists the signed-in account and authorized organizations, has separate repository and owner search controls, and uses the existing assisted GitHub CLI device login. Repository creation chooses private or public visibility and verifies the created or existing repository's name, visibility, write access and default branch before selection.
+- New repository visibility is retained by Cheap LFS configuration; existing saved Cheap LFS entries remain private by default.
+
+Acceptance is still open. Focused source checks passed: 100 of 101 checks passed with one platform skip, and a later 45-check run covered paging, visibility and restore behavior. The real GitHub CLI returned 31 personal repositories and two organizations through the new read-only service after fixing its incompatible pagination flags. No real repository was created. A complete package build, packaged Windows interaction, restore against a real Docker Hub account, in-app GitHub CLI sign-in, repository creation/readback, current screenshots and design-board review remain pending. The previous package build was stopped after source changes superseded it, and the hosted design tools were unavailable. Existing captures show an earlier application build.
+
+Next: inspect the final source diff, run the permitted syntax and build checks, then attempt the built-app capture route. Record unavailable authentication or desktop proof without marking the related roadmap items complete. Update the GitHub issue and deployment state from their actual readbacks.
+
 ## Slow unlock on drives with many files, 2026-12-06
 
 Opening a drive with tens of thousands of small files took minutes. The cause was three lookups that scanned every file once per queued packing item or journal frame (`VaultEngine.cs` stale packing cleanup in `SyncAsync`, `VaultEngine.Journal.cs` update replay, `VaultEngine.Packing.cs` work selection). They now use a set or dictionary built once per pass. Journal replay keeps a path-by-id index that is updated on create, delete and rename and checks every hit, falling back to a scan on a miss.

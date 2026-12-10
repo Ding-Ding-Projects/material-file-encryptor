@@ -64,7 +64,12 @@ test('restoring into the automatic location never opens a folder dialog and stay
   assert.equal(JSON.parse(await fs.readFile(path.join(storageDir, 'vault.json'), 'utf8')).VaultId, vaultA);
   assert.deepEqual(await fs.readdir(path.join(base, 'work', 'validation')).catch(() => []), [], 'validation leftovers are removed');
   const second = await requests('hubRestoreSnapshot', { repository: 'pat/mfe-storage', digest: drive.latest.digest, location: 'automatic' });
-  assert.notEqual(second.result.storageDir, storageDir, 'each restore gets its own folder');
+  assert.equal(second.result.storageDir, storageDir, 'a completed restore reuses its local folder');
+  assert.equal(second.result.reused, true);
+  const restarted = createHubDriveRequests({ locations, catalog, docker: { registryPullAuthorization: async () => ({}) }, workRoot: path.join(base, 'work'), chooseParent: async () => null });
+  const afterRestart = await restarted('hubRestoreSnapshot', { repository: 'pat/mfe-storage', digest: drive.latest.digest, location: 'automatic' });
+  assert.equal(afterRestart.result.storageDir, storageDir);
+  assert.equal(afterRestart.result.reused, true);
 });
 
 test('the advanced option restores into a folder the user chose and keeps the cache automatic', async t => {
@@ -83,6 +88,7 @@ test('a cancelled folder choice restores nothing and leaves no folders', async t
   const cancelling = createHubDriveRequests({ locations, catalog, docker: { registryPullAuthorization: async () => ({}) }, workRoot: path.join(locations.root, '..', 'work'), chooseParent: async () => null });
   const status = await cancelling('hubRestoreSnapshot', { repository: 'pat/mfe-storage', digest: drive.latest.digest, location: 'choose' });
   assert.equal(status.state, 'cancelled');
+  assert.equal(cancelling.pending, false, 'cancelling the folder picker must not keep quit blocked');
   assert.deepEqual(await fs.readdir(locations.root).catch(() => []), []);
   void requests;
 });

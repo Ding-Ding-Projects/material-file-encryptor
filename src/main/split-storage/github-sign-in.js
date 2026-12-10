@@ -78,7 +78,9 @@ export function createGithubSignIn({ resolveTool, openPage, spawnProcess = spawn
     const executable = await tool();
     if (active !== operation) return snapshot();
     if (!executable) { active = null; return set({ state: 'unavailable', reason: 'tool-missing' }); }
-    void run(executable, ['auth', 'login', '--hostname', 'github.com', '--git-protocol', 'https', '--web', '--skip-ssh-key', '--scopes', 'repo'], {
+    // Organization discovery uses GET /user/orgs, which requires the read:org OAuth scope.
+    // Keep repo for repository creation and write-permission checks.
+    void run(executable, ['auth', 'login', '--hostname', 'github.com', '--git-protocol', 'https', '--web', '--skip-ssh-key', '--scopes', 'repo,read:org'], {
       timeoutMs: deadlineMs, operation,
       onText: text => {
         if (active !== operation || operation.cancelled || state.code) return;

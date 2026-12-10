@@ -128,7 +128,7 @@ export function createSplitStorageService({ contexts, nativeRequest, pickFolder,
       connected: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: placement.locationErrors?.[location.id] ?? null };
     if (location.kind === 'folder') row.path = location.path;
     if (location.kind === 'registry') { row.repository = location.repository; row.visibility = location.visibility ?? 'public'; }
-    if (location.kind === 'cheaplfs') { row.repository = location.repository; row.tag = location.tag || defaultCheapLfsTag(current.vaultId, location.id); row.maxFileBytes = CHEAP_LFS_MAX_FILE_BYTES; row.realtime = location.realtime !== false; row.syncing = mirroring.has(current.storageDir.toLowerCase()); }
+    if (location.kind === 'cheaplfs') { row.repository = location.repository; row.visibility = location.visibility ?? 'private'; row.tag = location.tag || defaultCheapLfsTag(current.vaultId, location.id); row.maxFileBytes = CHEAP_LFS_MAX_FILE_BYTES; row.realtime = location.realtime !== false; row.syncing = mirroring.has(current.storageDir.toLowerCase()); }
     if (location.kind === 'folder') row.sameDisk = await sameVolume(location.path, current.storageDir).catch(() => false);
     if (location.role === 'mirror') {
       const state = placement.mirrors?.[location.id] ?? {};
@@ -310,7 +310,7 @@ export function createSplitStorageService({ contexts, nativeRequest, pickFolder,
                 try { await client.refresh(signal); }
                 catch (error) {
                   if (error.status !== 404) throw error;
-                  await provisionCheapLfsRepository(location.repository, signal);
+                  await provisionCheapLfsRepository(location.repository, signal, { visibility: location.visibility ?? 'private' });
                 }
               }
               const result = await syncCheapLfsMirror({ client, files, readFile, signal,

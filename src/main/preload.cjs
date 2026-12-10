@@ -22,6 +22,8 @@ const api = {
   applySplitStorage: () => invoke('applySplitStorage'), cancelSplitStorage: () => invoke('cancelSplitStorage'), disableSplitStorage: () => invoke('disableSplitStorage'),
   verifySplitStorage: () => invoke('verifySplitStorage'), updateMirrors: () => invoke('updateMirrors'), verifyMirror: id => invoke('verifyMirror', { id }),
   githubSignInStatus: () => invoke('githubSignInStatus'), githubSignInStart: () => invoke('githubSignInStart'), githubSignInCancel: () => invoke('githubSignInCancel'), githubSignInOpen: () => invoke('githubSignInOpen'),
+  githubRepositoryPersonal: () => invoke('githubRepositoryPersonal'), githubRepositoryOrganizations: () => invoke('githubRepositoryOrganizations'),
+  githubRepositoryOwner: selection => invoke('githubRepositoryOwner', selection), githubRepositoryCreate: selection => invoke('githubRepositoryCreate', selection),
   shareCreate: (entryId, passphrase = null) => invoke('shareCreate', { entryId, passphrase }), shareStatus: () => invoke('shareStatus'), shareCancel: () => invoke('shareCancel'),
   shareList: () => invoke('shareList'), shareCommand: id => invoke('shareCommand', { id }), shareRevoke: id => invoke('shareRevoke', { id }), shareRevokeAll: () => invoke('shareRevokeAll'),
   shareForget: id => invoke('shareForget', { id }), shareReceive: ({ command, incomingId, passphrase = null }) => invoke('shareReceive', command !== undefined ? { command, passphrase } : { incomingId, passphrase }),

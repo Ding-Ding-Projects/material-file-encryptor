@@ -643,8 +643,8 @@
     {
       "source": "docs/features/storage/docker-hub-drive.md",
       "translation": "docs/features/storage/docker-hub-drive.zh-HK.md",
-      "sourceSha256": "1e51c7e8c2ea75a5f0c42ed5357ca46168f7e4ac8347a7c37ebb87c8b61da8a2",
-      "translationSha256": "4d30aa0eb0b39d7f0551d910a9aee2748741682c0742c990a1270fbb11427792"
+      "sourceSha256": "34b9cc195c2b6a45c8596005bbb5229e6d14306f30ac777754aaa1064fb7d1d4",
+      "translationSha256": "e8feb55d54a24cccc1a110affce197b4f7407223eb4b065172a29ce46b0daf06"
     },
     {
       "source": "docs/features/storage/file-history-activity.md",
@@ -715,8 +715,8 @@
     {
       "source": "docs/features/storage/split-storage.md",
       "translation": "docs/features/storage/split-storage.zh-HK.md",
-      "sourceSha256": "547d2e22ef52c29bcf0f72326183da7e6ad76ee7ce5d2d751e3565f0bd483cf4",
-      "translationSha256": "567169173e57eae36e7dfb5ca7378ab20f5435602e84f3d515fcff7dfd7d2e46"
+      "sourceSha256": "0610fff2545d27ff1fd1a196558229a0cc26d100f20cca903b31310a3fb9677a",
+      "translationSha256": "81844135c4877d79b6d678070dc88bfda1fa1e82af1ec9082d0f106d6138ef3b"
     },
     {
       "source": "docs/features/storage/transfer-lifecycle.md",

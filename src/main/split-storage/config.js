@@ -89,7 +89,9 @@ export function normalizeSplitConfig(input, { storageDir, cacheDir, mountedDrive
       // GitHub release assets: one encrypted file per asset, never above 1.5 GB.
       if (typeof item.repository !== 'string' || !CHEAP_LFS_REPOSITORY.test(item.repository)) throw fail('Enter the GitHub repository as owner/name.');
       if (item.tag !== undefined && item.tag !== '' && (typeof item.tag !== 'string' || !CHEAP_LFS_TAG.test(item.tag))) throw fail('Release names use letters, numbers, dots, dashes and underscores.');
+      if (item.visibility !== undefined && !['public', 'private'].includes(item.visibility)) throw fail('Choose public or private repository visibility.');
       location.repository = item.repository;
+      location.visibility = item.visibility ?? 'private';
       if (item.tag) location.tag = item.tag;
       location.maxPartBytes = CHEAP_LFS_MAX_FILE_BYTES;
       if (item.realtime !== undefined && typeof item.realtime !== 'boolean') throw fail('Invalid location.');

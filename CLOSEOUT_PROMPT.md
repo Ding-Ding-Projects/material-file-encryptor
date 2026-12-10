@@ -1,10 +1,9 @@
-# Sync speed, history defaults and drive list buttons, 2026-12-06
+# Restore and Cheap LFS continuation
 
-```text
-Repository: Ding-Ding-Projects/material-file-encryptor. Integration target: main.
-Landed on main: 365f78e5 (remove button on drive rows and navigation, Open drive folder button), e8a005b4 (open parts publish after two minutes, parsed change cache), 521dca49 (New tab dialog search field no longer wider than the dialog), a3a90630 (repeated sync skips replay, local snapshot history opt in, new drives start with file history off).
-Goal still open: sync can take very long and can pause before new parts appear. Three causes were found and changed: the ten minute open part hold, re-reading and replaying every change on each sync, and git hash-object over every encrypted part after each change. None of this has been run in a packaged build against a large real drive, and the original report of a sync with no progress at all has no single confirmed cause.
-Checks run: core tests 83/83, controller tests 11/11, new tab catalog tests 13/13. The lifecycle check "First edit repacked entire legacy file" fails before and after these changes and needs its own investigation. The Windows self test and mounted lifecycle tests were not run.
-Building tests needs SDK 8.0.425; only 8.0.428 is installed here, so global.json was changed to latestPatch for the run and restored before each commit.
-Next: build the app with build.bat, open a large drive, time a first sync and a repeat sync, and watch whether parts keep arriving. Existing drives keep their file history setting; decide whether they should be switched off too.
-```
+Repository: `Ding-Ding-Projects/material-file-encryptor`. Work is on `main`, based on `affe03e71268f2a32a1a1b21c12a029f403522b6`.
+
+The source changes add restore and unlock progress, duplicate prevention, safe close handling, and reuse of completed automatic restores. Cheap LFS gains a GitHub CLI assisted account and organization browser, independent searches, repository creation and visibility selection. The data and user workflow still require built-application verification.
+
+Focused checks: a 101-check run passed 100 with one platform skip. A later 45-check run passed, and 21 focused browser and dialog checks passed. The actual GitHub CLI service read 31 personal repositories and two organizations without creating a repository. The staged publication-language scan passed before this handoff was updated.
+
+The previous package build was stopped during finalization after further source changes. Build the current committed candidate with `build.bat /s`, then verify real restore/unlock interaction, repeated actions, close behavior, reopening a local copy and the GitHub browser using an isolated supported desktop route. Record real GitHub creation only when an authorized disposable destination is available. Review generated build files, update this handoff and the roadmap with actual evidence, and verify the default-branch remote ref after pushing. Current screenshots and the design-board review remain pending; existing captures predate these changes.

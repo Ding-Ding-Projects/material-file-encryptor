@@ -166,19 +166,36 @@ export async function runOpenFlow({ api, draft, onStep = () => {}, onProgress = 
       } finally { clearTimer(timer); }
     });
     if (until === 'restore') return { ok: true, partial: true, restored: state.restored, resume: state };
-    // A drive that is already open keeps its place: the restored one opens beside it.
-    const current = state.done.has('unlock') || state.session ? null : await Promise.resolve(api.status?.()).catch(() => null);
-    if (current && current.locked === false && !samePath(current.storageDir, state.restored.storageDir) && typeof api.addSession === 'function') { await run('session', () => api.addSession()); state.session = true; }
-    await run('unlock', () => api.unlock({ transport: 'folder', storageDir: state.restored.storageDir, cacheDir: state.restored.cacheDir, driveLetter: letter(draft.driveLetter),
-      driveName: normalizeDriveName(draft.driveName ?? state.restored.driveName), ...credentials(draft) }));
+    // A drive that is already open keeps its place. If it is this exact local copy, do not ask the native engine to mount it twice.
+    let current = state.done.has('unlock') || state.session ? null : await Promise.resolve(api.status?.()).catch(() => null);
+    let actualDriveLetter = current?.driveLetter ?? null;
+    if (current && current.locked === false && current.mounted === true && samePath(current.storageDir, state.restored.storageDir)) {
+      state.done.add('unlock'); state.session = true; onStep('unlock', 'done');
+    } else {
+      if (current && current.locked === false && !samePath(current.storageDir, state.restored.storageDir) && typeof api.addSession === 'function') {
+        await run('session', () => api.addSession()); state.session = true;
+        current = await Promise.resolve(api.status?.()).catch(() => null);
+      }
+      try {
+        await run('unlock', () => api.unlock({ transport: 'folder', storageDir: state.restored.storageDir, cacheDir: state.restored.cacheDir, driveLetter: letter(draft.driveLetter),
+          driveName: normalizeDriveName(draft.driveName ?? state.restored.driveName), ...credentials(draft) }));
+        actualDriveLetter = letter(draft.driveLetter);
+      } catch (error) {
+        // The native request may mount successfully even if its response is lost. Read the live state before offering another Unlock.
+        const mounted = await Promise.resolve(api.status?.()).catch(() => null);
+        if (!mounted || mounted.locked !== false || mounted.mounted !== true || !samePath(mounted.storageDir, state.restored.storageDir)) throw error;
+        state.done.add('unlock'); state.session = true; actualDriveLetter = mounted.driveLetter ?? null; onStep('unlock', 'done');
+      }
+    }
+    state.driveLetter = actualDriveLetter ?? letter(draft.driveLetter);
     try {
       await run('destination', () => api.configureRegistryStorage({ repository: draft.repository, visibility: state.restored.visibility === 'private' ? 'private' : 'public', schedule: { ...RESTORED_DRIVE_SCHEDULE } }));
     } catch (error) {
       // The drive is restored, unlocked and mounted; only its Docker Hub link is left. That is its own outcome, not a
       // failed unlock, so the person is never told that a correct password was wrong.
-      return { ok: true, restored: state.restored, linked: false, linkError: error, resume: state };
+      return { ok: true, restored: state.restored, driveLetter: state.driveLetter, linked: false, linkError: error, resume: state };
     }
-    return { ok: true, restored: state.restored, linked: true, resume: state };
+    return { ok: true, restored: state.restored, driveLetter: state.driveLetter, linked: true, resume: state };
   } catch (error) {
     return { ok: false, failedStep: error.step, error, cancelled: error.code === 'CANCELLED', restored: state.restored, resume: state };
   }

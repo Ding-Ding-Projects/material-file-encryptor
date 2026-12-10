@@ -22,9 +22,11 @@ If the drive itself cannot be created, the unused folders are removed and nothin
 1. Choose **Open a drive from Docker Hub**, or **Open from Docker Hub** in the unlock dialog.
 2. Pick a drive. Each drive found in your repositories is a card; one click picks it together with its latest snapshot.
 3. Review the snapshot list. The latest one is already selected, and restoring never changes Docker Hub.
-4. Choose **Restore**. The snapshot is downloaded, every part is verified, and `vault.json` is written last. It is restored into a new folder in the app's own data area. **Advanced: choose folder** uses the native folder chooser instead.
+4. Choose **Restore**. The snapshot is downloaded, every part is verified, and `vault.json` is written last. The first restore creates a folder in the app's own data area. A later attempt to open the same completed repository snapshot reuses that local drive folder, checks its vault identity, and skips the download. **Advanced: choose folder** always creates a folder inside the parent you select.
    While it runs, the screen shows the four steps (read the file list, download and verify, check the drive, write the folder), the files and bytes done out of the total, average speed, files per second, estimated download time left, time so far, the object being received, a count for each kind of object and the folder being written. The estimate counts each file as a request of its own, so it stays useful when a snapshot holds many small files. The check step reports no count.
-5. Enter the password or key file and choose **Unlock and mount**. The repository is linked to the drive with the schedule switched off. If the drive unlocks but the repository link cannot be saved, the dialog says the drive is mounted, names the link problem and offers **Try linking again**, so the password is never asked for a second time.
+5. Enter the password or key file and choose **Unlock and mount**. A visible progress state stays up while the drive opens, duplicate clicks are ignored, and Escape or the dialog close button cannot dismiss it during restore or mount. The app also checks live drive state after an interrupted response, so an already mounted copy is not mounted a second time. The repository is linked to the drive with the schedule switched off. If the drive unlocks but the repository link cannot be saved, the dialog says the drive is mounted, names the link problem and offers **Try linking again**, so the password is never asked for a second time.
+
+Closing the main window while restore or mount is in progress keeps the window open and shows a short status message. After the mounted result appears, hiding the window leaves the drive mounted in the tray; choosing **Quit** locks it. The mounted screen names the drive letter so it is clear that the drive is already available.
 
 ## The repository picker
 
@@ -43,13 +45,14 @@ The app reads the repository's tags and groups the snapshot tags (`mfe-<device i
 
 ## Where the files live
 
-The local encrypted copy sits in a per-drive folder below the application data area, in `Drives\<drive id>\storage` and `Drives\<drive id>\cache`. It is a cache plus local storage, and only ciphertext leaves the computer. **Show folder** opens it. Each folder is created fresh, never reused, never behind a link, and restricted to your account where the platform allows it. The same destination rules as every other folder apply.
+The local encrypted copy sits in a per-drive folder below the application data area, in `Drives\<drive id>\storage` and `Drives\<drive id>\cache`. It is local storage, and only ciphertext leaves the computer. **Show folder** opens it. A first restore creates a fresh folder, never follows a link and restricts access to your account where the platform allows it. Later automatic attempts reuse only a completed app-owned restore whose local vault identity still matches; a folder chosen through **Advanced** is always new. The same destination rules as every other folder apply.
 
 ## Failure modes
 
 - **Signed out or offline**: the picker says which and offers the guided sign-in.
 - **Repository the account may not create or write**: the dialog names the reason before anything else changes.
-- **Interrupted or failed restore**: everything the restore created is removed, so no half-restored drive is left behind.
+- **Interrupted or failed restore**: the incomplete folder from that attempt is removed. A completed local copy is kept and can be reused on the next attempt.
+- **The app closes during restore or mount**: the main window remains open until the operation finishes or the person cancels restore in its progress view.
 - **Wrong password at unlock**: the restored folder is kept and only the unlock is retried. Unlock also fails while another drive is still open, so the message names that as the other thing to check.
 - **Docker Hub link could not be saved after a successful unlock**: the drive stays mounted, the mounted screen shows the link warning, and **Try linking again** repeats that step alone. A background schedule that the Task Scheduler refuses is reported on the saved destination and never blocks the drive itself.
 

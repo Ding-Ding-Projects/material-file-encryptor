@@ -26,7 +26,7 @@ export function normalizeSplitStatus(raw) {
   if (!raw || typeof raw !== 'object') throw Error('invalidStatus');
   const locations = (Array.isArray(raw.locations) ? raw.locations : []).slice(0, MAX_LOCATIONS).map(row => ({
     id: text(row?.id, 64), role: row?.role === 'mirror' ? 'mirror' : 'share', kind: KINDS.includes(row?.kind) ? row.kind : 'folder', label: text(row?.label, 80),
-    path: text(row?.path, 400), repository: text(row?.repository, 220), weight: Math.max(0, num(row?.weight, 1)),
+    path: text(row?.path, 400), repository: text(row?.repository, 220), visibility: row?.visibility === 'public' ? 'public' : 'private', weight: Math.max(0, num(row?.weight, 1)),
     capacityBytes: nonNegative(row?.capacityBytes), enabled: row?.enabled !== false, connected: row?.connected !== false,
     removable: row?.removable === true, freeBytes: row?.freeBytes === null || row?.freeBytes === undefined || !Number.isFinite(Number(row.freeBytes)) ? null : nonNegative(row.freeBytes),
     storedBytes: nonNegative(row?.storedBytes), storedParts: Math.floor(nonNegative(row?.storedParts)), lastError: text(row?.lastError, 300),
@@ -99,7 +99,7 @@ export function buildConfig(draft) {
     locations: draft.locations.map(row => ({
       id: row.id, role: row.role === 'mirror' ? 'mirror' : 'share', kind: row.kind, label: String(row.label).trim().slice(0, 80), weight: row.role === 'mirror' ? 1 : Number(row.weight), capacityBytes: row.role === 'mirror' ? 0 : Math.max(0, Math.floor(num(row.capacityBytes))), enabled: row.enabled !== false,
       ...(row.kind === 'registry' ? { repository: String(row.repository).trim().toLowerCase() }
-        : row.kind === 'cheaplfs' ? { repository: String(row.repository).trim(), ...(String(row.tag ?? '').trim() ? { tag: String(row.tag).trim() } : {}), realtime: row.realtime !== false }
+        : row.kind === 'cheaplfs' ? { repository: String(row.repository).trim(), visibility: row.visibility === 'public' ? 'public' : 'private', ...(String(row.tag ?? '').trim() ? { tag: String(row.tag).trim() } : {}), realtime: row.realtime !== false }
         : { path: String(row.path).trim() })
     })),
     rules: draft.rules.map(rule => ({ match: String(rule.match).trim(), location: rule.location }))
@@ -109,7 +109,7 @@ export function buildConfig(draft) {
 /** Editable draft taken from a normalized status. The main location always exists. */
 export function draftFromStatus(status) {
   const locations = status.locations.map(row => ({ ...row }));
-  if (!locations.some(row => row.id === 'main')) locations.unshift({ id: 'main', role: 'share', kind: 'folder', label: '', path: '', repository: '', weight: 1, capacityBytes: 0, enabled: true, connected: true, removable: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: '' });
+  if (!locations.some(row => row.id === 'main')) locations.unshift({ id: 'main', role: 'share', kind: 'folder', label: '', path: '', repository: '', visibility: 'private', weight: 1, capacityBytes: 0, enabled: true, connected: true, removable: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: '' });
   return { enabled: status.enabled, copies: status.copies, safetyBackup: status.safetyBackup, locations, rules: status.rules.map(rule => ({ ...rule })) };
 }
 

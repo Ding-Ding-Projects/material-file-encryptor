@@ -4,6 +4,7 @@ import { SPLIT_COPY } from './copy.js';
 import { SPLIT_METHODS, PHASES, normalizeSplitStatus, draftFromStatus, sharePercents, copiesWarning, draftProblem, buildConfig, formatBytes, formatTime, jobPercent, newId, fill } from './model.js';
 import { mountSplitInfoIcons } from './info-icons.js';
 import { GithubSignInPanel } from './github-sign-in-panel.js';
+import './github-repository-browser.js';
 import { GITHUB_SIGN_IN_STYLE } from './github-sign-in-style.js';
 import { SPLIT_SETUP_STYLE, iconTile, cheapLfsLocation, githubVerified, planPreviewRows } from './split-setup-view.js';
 import { mapLayout, mirrorSummary, weightForPercent } from './map-model.js';
@@ -406,6 +407,8 @@ export class SplitStoragePanel extends SurfaceElement {
       if (node.dataset?.focused !== 'true' && this.shadowRoot.activeElement !== node && String(node.value) !== String(loc[field] ?? '')) node.value = String(loc[field] ?? '');
     }
     c.note.textContent = this.t('cheapLfsLimit', { tag: live?.tag || loc.tag || '-' });
+    c.browser.configure({ services: this.services, account: signedIn ? this.github.view.account : null, language: this.language,
+      translate: this.translateText, selectedRepository: loc.repository, visibility: loc.visibility ?? 'private', mirror: loc.role === 'mirror' });
     c.switchLabel.textContent = this.t('enabled'); c.switchNode.setAttribute('aria-label', this.t('enabled')); c.switchNode.selected = loc.enabled !== false;
     c.save.textContent = this.t('save'); c.save.disabled = !signedIn || this.busy || this.pending; c.reason.textContent = this.t('cheapNeedsSignIn'); c.reason.hidden = signedIn;
     if (signedIn) c.save.removeAttribute('title'); else c.save.setAttribute('title', this.t('cheapNeedsSignIn'));
@@ -426,10 +429,18 @@ export class SplitStoragePanel extends SurfaceElement {
       return node;
     };
     c.repo = bind('repository', 'text'); c.label = bind('label', 'text'); c.weight = bind('weight', 'number');
+    c.browser = element('mfe-github-repository-browser');
+    c.browser.addEventListener('github-repository-select', event => {
+      const repository = event.detail;
+      if (!repository || typeof repository.fullName !== 'string' || !['public', 'private'].includes(repository.visibility)) return;
+      loc.repository = repository.fullName; loc.visibility = repository.visibility;
+      if (c.repo) c.repo.value = repository.fullName;
+      this.touch(); this.renderCheap();
+    });
     c.switchLabel = element('label', { for: 'cheap-use-location' }); c.switchNode = element('md-switch', { id: 'cheap-use-location' });
     c.switchNode.addEventListener('change', () => { loc.enabled = c.switchNode.selected === true; const refs = this.rows.get(loc.id); if (refs?.enabled) refs.enabled.checked = loc.enabled; this.touch(); });
     c.save = withIcon(element('md-filled-button', { type: 'button', 'aria-describedby': 'cheap-save-reason' }), 'check'); c.save.addEventListener('click', () => { if (!c.save.disabled) void this.save(); });
-    this.cheapCard.replaceChildren(head, c.intro, c.repo, element('div', { class: 'sp-fields' }, [c.label, c.weight]), c.note, element('div', { class: 'sp-switch' }, [c.switchLabel, c.switchNode]), element('div', { class: 'actions' }, [c.save]), c.reason);
+    this.cheapCard.replaceChildren(head, c.intro, c.browser, c.repo, element('div', { class: 'sp-fields' }, [c.label, c.weight]), c.note, element('div', { class: 'sp-switch' }, [c.switchLabel, c.switchNode]), element('div', { class: 'actions' }, [c.save]), c.reason);
   }
   /** The map, the mirror lane and the per-location sliders, drawn from the draft (shares) and the status (what is copying). */
   renderProtect(percents) {
@@ -458,7 +469,7 @@ export class SplitStoragePanel extends SurfaceElement {
 
   addFolder() { this.draft.locations.push({ id: newId(), role: 'share', kind: 'folder', label: '', path: '', repository: '', weight: 1, capacityBytes: 0, enabled: true, connected: true, removable: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: '' }); this.afterStructure(); }
   addRegistry() { this.draft.locations.push({ id: newId(), role: 'share', kind: 'registry', label: '', path: '', repository: '', weight: 1, capacityBytes: 0, enabled: true, connected: true, removable: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: '' }); this.afterStructure(); }
-  addCheapLfs() { this.draft.locations.push({ id: newId(), role: 'share', kind: 'cheaplfs', label: '', path: '', repository: '', tag: '', realtime: true, weight: 1, capacityBytes: 0, enabled: true, connected: true, removable: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: '' }); this.afterStructure(); }
+  addCheapLfs() { this.draft.locations.push({ id: newId(), role: 'share', kind: 'cheaplfs', label: '', path: '', repository: '', visibility: 'private', tag: '', realtime: true, weight: 1, capacityBytes: 0, enabled: true, connected: true, removable: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: '' }); this.afterStructure(); }
   removeLocation(id) { this.draft.locations = this.draft.locations.filter(loc => loc.id !== id); for (const rule of this.draft.rules) if (rule.location === id) rule.location = 'spread'; this.afterStructure(); }
   addMirror(kind) { this.draft.locations.push({ id: newId(), role: 'mirror', kind, label: '', path: '', repository: '', tag: '', realtime: true, weight: 1, capacityBytes: 0, enabled: true, connected: true, removable: false, freeBytes: null, storedBytes: 0, storedParts: 0, lastError: '' }); this.afterStructure(); }
   addMirrorFolder() { this.addMirror('folder'); }

@@ -44,6 +44,7 @@ import { createDataFolderService } from './data-folders/service.js';
 import { DATA_FOLDER_METHODS, dispatchDataFolders } from './data-folders/ipc.js';
 import { createGitRunner, createSettledRecorder, recordSettledChange, PROFILE_IGNORE, SAVE_IGNORE } from './data-folders/profile-history.js';
 import { GITHUB_SIGN_IN_METHODS, createGithubSignIn, dispatchGithubSignIn, githubToolEnvironment } from './split-storage/github-sign-in.js';
+import { GITHUB_REPOSITORY_BROWSER_METHODS, createGithubRepositoryBrowser, dispatchGithubRepositoryBrowser } from './split-storage/github-repository-browser.js';
 import { createCheapLfsRepositoryProvisioner } from './split-storage/cheap-lfs-repository.js';
 import { SPLIT_STORAGE_METHODS, dispatchSplitStorage, attachPartHydration } from './split-storage/ipc.js';
 import { validateRequest, validateFeatureRequest, validateWorkflowAdmission, trustedFrame } from './validation.js';
@@ -242,6 +243,7 @@ const splitContext = row => row && { storageDir: row.state.storageDir || row.pre
 const githubToolsDirectory = () => { const applicationRoot = path.resolve(directory, '../..'); return applicationRoot.endsWith('.asar') ? path.join(path.dirname(applicationRoot), 'tools') : path.join(applicationRoot, 'out', 'tools'); };
 const resolveGithubTool = name => createForgeToolResolver(githubToolsDirectory())(name);
 const githubSignIn = createGithubSignIn({ resolveTool: resolveGithubTool, openPage: url => shell.openExternal(url) });
+const githubRepositoryBrowser = createGithubRepositoryBrowser({ resolveTool: resolveGithubTool });
 const splitStorage = createSplitStorageService({
   contexts: id => id === undefined ? [...vaultSessions.rows.values()].map(splitContext) : splitContext(vaultSessions.rows.get(id)),
   nativeRequest: (method, params, id) => vaultSessions.request(method, params, id),
@@ -250,7 +252,7 @@ const splitStorage = createSplitStorageService({
   registryDestination: registryTestDestination,
   // Cheap LFS signs in through the bundled GitHub CLI's active account; the token never reaches the renderer.
   githubCredential: async signal => { try { return await captureActiveForgeCredential(await resolveGithubTool('gh'), { signal, env: githubToolEnvironment() }); } catch { return null; } },
-  provisionCheapLfsRepository: createCheapLfsRepositoryProvisioner({ resolveTool: resolveGithubTool }) });
+  provisionCheapLfsRepository: createCheapLfsRepositoryProvisioner({ resolveTool: resolveGithubTool, browser: githubRepositoryBrowser }) });
 // Sharing one file through Docker Hub. The plaintext is read from the mounted drive, the same path Open uses,
 // and is never written to a temporary file; a received file is written only where the user chooses.
 const shareError = (code, message) => Object.assign(Error(message), { code });
@@ -589,6 +591,11 @@ async function dispatchRequest(method, params, context) {
     if (quitPending || shuttingDown || updateInstallLease) if (!['githubSignInStatus', 'githubSignInCancel'].includes(method)) throw Error('The application is preparing to close.');
     return dispatchGithubSignIn(githubSignIn, method);
   }
+  if (GITHUB_REPOSITORY_BROWSER_METHODS.has(method)) {
+    if (verificationMode || testMode) throw Error('GitHub repository browsing is not available in verification runs.');
+    if (quitPending || shuttingDown || updateInstallLease) throw Error('The application is preparing to close.');
+    return dispatchGithubRepositoryBrowser(githubRepositoryBrowser, method, params);
+  }
   if (SPLIT_STORAGE_METHODS.has(method)) {
     if (!helper) throw Error('Split storage requires the Windows helper.');
     if (quitPending || shuttingDown || updateInstallLease) if (!['splitStorageStatus', 'cancelSplitStorage'].includes(method)) throw Error('The application is preparing to close.');
@@ -893,6 +900,11 @@ function updateTray() {
   trayCard?.refresh();
 }
 async function quit(ownRequest = false) {
+  if (hubDrive.pending) {
+    showWindow();
+    await uiDialog.showMessageBox(window, { type: 'info', title: 'Restore is still running · 還原仍在進行', message: 'Keep this window open until the restore finishes. You can cancel it from the restore progress screen. · 還原完成之前請保持視窗開啟。你可以喺還原進度畫面取消。' });
+    return;
+  }
   if (vaultSessions.switching || vaultSessions.foreground > (ownRequest ? 1 : 0)) {
     showWindow();
     await uiDialog.showMessageBox(window, { type: 'info', title: 'Finish the current action', message: 'Close pending file dialogs and let the current action finish before quitting.' });
@@ -986,7 +998,12 @@ else {
       return proof;
     });
     window.on('close', createWindowCloseHandler({
-      isShuttingDown: () => shuttingDown, isTestMode: () => testMode, liveServers: () => features?.liveServers() ?? [], hideWindow: () => { window.hide(); void trayNotice.maybeShow(); }, quit: () => quit(),
+      isShuttingDown: () => shuttingDown, isTestMode: () => testMode, liveServers: () => features?.liveServers() ?? [],
+      isBusy: () => Boolean(hubDrive.pending || vaultSessions.switching || vaultSessions.foreground > 0),
+      showWindow, hideWindow: () => { window.hide(); void trayNotice.maybeShow(); }, quit: () => quit(),
+      askBusyChoice: () => uiDialog.showMessageBox(window, { type: 'info', buttons: ['Keep open · 保持開啟'], defaultId: 0, cancelId: 0,
+        title: 'A drive action is still running · 磁碟工作仍在進行',
+        message: 'The restore or mount is still working. This window will stay open so you can see its result. · 還原或者掛載仍在進行。視窗會保持開啟，等你睇到結果。' }),
       askChoice: async servers => {
         const names = servers.slice(0, 5).map(item => '• ' + item.name).join('\n') + (servers.length > 5 ? '\n• +' + (servers.length - 5) : '');
         const answer = await uiDialog.showMessageBox(window, {

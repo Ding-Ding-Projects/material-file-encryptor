@@ -15,9 +15,10 @@ export function iconTile(name, className = 'sp-tile') {
   return tile;
 }
 
-/** The first Cheap LFS location that takes a share (not a mirror) in the draft, or null. */
+/** The first Cheap LFS share in the draft, or its mirror when no share exists. */
 export function cheapLfsLocation(draft) {
-  return (draft?.locations ?? []).find(loc => loc.kind === 'cheaplfs' && loc.role !== 'mirror') ?? null;
+  const locations = draft?.locations ?? [];
+  return locations.find(loc => loc.kind === 'cheaplfs' && loc.role !== 'mirror') ?? locations.find(loc => loc.kind === 'cheaplfs') ?? null;
 }
 
 /** Whether the GitHub sign-in is verified and may write release files. Anything else keeps Save disabled. */

@@ -131,6 +131,7 @@ export class HubDriveDialog extends SurfaceElement {
     this.draft = {}; this.where = 'hub'; this.selected = null; this.account = null; this.stepStates = {}; this.outcome = null; this.progress = null; this.running = false; this.infoOpen = false;
     this.style(STYLE);
     this.dialog = element('dialog', { 'aria-labelledby': 'hub-drive-title' });
+    this.dialog.addEventListener('cancel', event => { if (this.running) event.preventDefault(); });
     this.dialog.addEventListener('close', () => { if (!this.running) this.reset(); });
     this.shadowRoot.append(this.dialog);
     this.loginPanel = new RegistryLoginPanel({ translate: key => registryLoginText(key, this.language), onSignedIn: value => this.signedIn(value) });
@@ -172,8 +173,8 @@ export class HubDriveDialog extends SurfaceElement {
     const listed = [...new Set([...(state.availableDriveLetters || state.defaults?.availableDriveLetters || [])].map(value => String(value)[0]?.toUpperCase()).filter(letter => DRIVE_LETTERS.includes(letter)))].sort();
     return listed.length ? listed : ['M'];
   }
-  reset() { this.stage = this.mode === 'open' ? 'repository' : 'choose'; this.selected = null; this.stepStates = {}; this.outcome = null; this.progress = null; this.running = false; this.infoOpen = false; this.unlockError = ''; this.linkError = ''; this.lastLinkError = ''; this.restoreError = ''; }
-  close() { this.dialog.close?.(); this.picker.destroy?.(); }
+  reset() { this.stage = this.mode === 'open' ? 'repository' : 'choose'; this.selected = null; this.stepStates = {}; this.outcome = null; this.progress = null; this.running = false; this.infoOpen = false; this.unlockError = ''; this.linkError = ''; this.lastLinkError = ''; this.restoreError = ''; this.restoredAlready = false; this.restoreReceiptUnavailable = false; }
+  close() { if (this.running) return false; this.dialog.close?.(); this.picker.destroy?.(); return true; }
   get signedInAccount() { return this.loginPanel.signedIn ? this.loginPanel.value?.account ?? null : null; }
   signedIn() { this.account = this.signedInAccount; if (['signin', 'repository'].includes(this.stage)) this.enterRepositoryStep(); }
   enterRepositoryStep() {
@@ -209,7 +210,7 @@ export class HubDriveDialog extends SurfaceElement {
     return [['choose', 'stepWhere'], ['signin', 'stepSignIn'], ['repository', 'stepRepository'], ['details', 'stepDetails'], ['creating', 'stepCreate']];
   }
   stageIndex() {
-    const order = this.steps().map(item => item[0]); const alias = { done: 'creating', failed: 'creating', mounted: 'unlock' };
+    const order = this.steps().map(item => item[0]); const alias = { done: 'creating', failed: 'creating', mounted: 'unlock', unlocking: 'unlock' };
     return Math.max(0, order.indexOf(alias[this.stage] ?? this.stage));
   }
   field(id, label, value, onInput, props = {}) { const node = element('input', { id, label, value, ...props }); node.addEventListener('input', () => onInput(node.value)); return element('div', { class: 'with-info' }, [node]); }
@@ -232,7 +233,7 @@ export class HubDriveDialog extends SurfaceElement {
   render() {
     const items = this.steps(), at = this.stageIndex();
     const title = this.t(this.mode === 'open' ? 'openTitle' : 'createTitle');
-    const close = element('md-icon-button', { 'aria-label': this.t('close') }, closeIcon()); close.addEventListener('click', () => { if (!this.running) this.close(); });
+    const close = element('md-icon-button', { 'aria-label': this.t('close'), disabled: this.running }, closeIcon()); close.addEventListener('click', () => { if (!this.running) this.close(); });
     const head = element('div', { class: 'head' }, [element('h2', { id: 'hub-drive-title', text: title }), element('span', { class: 'pill', text: this.t('stepCount', { n: at + 1, total: items.length }) }), close]);
     const list = element('ol', { class: 'steps', hidden: this.direct === true, 'aria-label': title }, items.map(([key, label], index) => element('li', { 'aria-current': index === at ? 'step' : 'false', 'data-done': String(index < at), 'aria-label': `${index + 1}. ${this.t(label)}`, text: this.t(label) })));
     const body = element('div', { class: 'body' }, this[`stage_${this.stage}`]?.() ?? []);
@@ -394,26 +395,38 @@ export class HubDriveDialog extends SurfaceElement {
     nodes.cancel.disabled = this.cancelling === true;
   }
   async restore() {
+    if (this.running || this.stage !== 'snapshot') return;
     this.stage = 'restoring'; this.running = true; this.progress = null; this.cancelling = false; this.render();
     this.restoreError = '';
     const result = await runOpenFlow({ api: this.api, draft: this.draft, until: 'restore', onProgress: value => { this.progress = value; if (this.stage === 'restoring') this.updateRestore(); } });
     this.running = false;
     if (result.cancelled) { this.stage = 'snapshot'; this.render(); return; }
     if (!result.ok) { this.stage = 'snapshot'; this.restoreError = errorKey(result.error); this.render(); return; }
-    this.openState = result.resume; this.restored = result.restored; this.draft.driveName = this.draft.driveName || result.restored.driveName || ''; this.stage = 'unlock'; this.render();
+    this.openState = result.resume; this.restored = result.restored; this.restoredAlready = result.restored?.reused === true;
+    this.restoreReceiptUnavailable = result.restored?.reusable === false;
+    this.draft.driveName = this.draft.driveName || result.restored.driveName || ''; this.stage = 'unlock'; this.render();
   }
   stage_unlock() {
-    const out = [element('p', { class: 'ok', text: this.t('restoredVerified') }), ...this.credentialFields(), element('div', { class: 'grid' }, [this.letterField()])];
+    const out = [element('p', { class: 'ok', text: this.t(this.restoredAlready ? 'restoredAlready' : 'restoredVerified') })];
+    if (this.restoreReceiptUnavailable) out.push(element('p', { class: 'note', role: 'status', text: this.t('restoreReceiptUnavailable') }));
+    out.push(...this.credentialFields(), element('div', { class: 'grid' }, [this.letterField()]));
     if (this.unlockError) out.push(element('p', { class: 'error', role: 'alert', text: this.t(this.unlockError, { reason: this.unlockReason || '' }) }));
-    out.push(this.actions([this.button(this.t('unlockAndMount'), () => void this.unlock(), { filled: true })]));
+    out.push(this.actions([...(this.restoreReceiptUnavailable ? [this.button(this.t('showFolder'), () => void this.api.hubShowFolder?.(this.restored?.driveId))] : []),
+      this.button(this.t('unlockAndMount'), () => void this.unlock(), { filled: true })]));
     return out;
   }
+  stage_unlocking() {
+    return [element('h3', { text: this.t('unlocking') }), element('md-linear-progress', { indeterminate: true, 'aria-label': this.t('unlocking') }),
+      element('p', { class: 'note', role: 'status', 'aria-live': 'polite', text: this.t('unlockingNote') })];
+  }
   async unlock() {
+    if (this.running || this.stage !== 'unlock') return;
     if (validateOpenDrive(this.draft).length) { this.unlockError = 'validationPassword'; this.render(); return; }
-    this.running = true; this.unlockError = ''; this.unlockReason = ''; this.linkError = '';
+    this.running = true; this.stage = 'unlocking'; this.unlockError = ''; this.unlockReason = ''; this.linkError = ''; this.render();
     const result = await runOpenFlow({ api: this.api, draft: this.draft, resume: this.openState });
     this.running = false;
-    if (!result.ok) { const failure = result.failedStep === 'unlock' || result.failedStep === 'session' ? unlockFailure(result.error) : { key: errorKey(result.error), reason: '' }; this.unlockError = failure.key; this.unlockReason = failure.reason; this.render(); return; }
+    if (!result.ok) { this.stage = 'unlock'; const failure = result.failedStep === 'unlock' || result.failedStep === 'session' ? unlockFailure(result.error) : { key: errorKey(result.error), reason: '' }; this.unlockError = failure.key; this.unlockReason = failure.reason; this.render(); return; }
+    if (typeof result.driveLetter === 'string' && /^[D-Z]:?$/i.test(result.driveLetter)) this.draft.driveLetter = result.driveLetter[0].toUpperCase();
     // The drive is unlocked and mounted either way; a link problem is shown on the mounted screen, never as a
     // password error on the unlock screen.
     this.linkError = result.linked === false ? 'linkedLater' : '';
@@ -424,6 +437,7 @@ export class HubDriveDialog extends SurfaceElement {
   linkMessage(error) { const key = errorKey(error); return key === 'errGeneric' ? '' : key; }
   /** Retries only the Docker Hub link, so the password is never entered again. */
   async linkAgain() {
+    if (this.running || this.stage !== 'mounted') return;
     this.running = true;
     const result = await runOpenFlow({ api: this.api, draft: this.draft, resume: this.openState });
     this.running = false;
@@ -435,7 +449,7 @@ export class HubDriveDialog extends SurfaceElement {
     const when = formatTime(this.selected?.drive?.revisions.find(item => item.digest === this.draft.digest)?.updatedAt);
     const linked = this.linkError ? [element('div', { class: 'warn', role: 'status' }, [element('b', { text: this.t('linkedLaterTitle') }),
       element('p', { text: this.t('linkedLaterNote') }), ...(this.lastLinkError ? [element('p', { text: this.t(this.lastLinkError) })] : [])])] : [];
-    return [element('div', { class: 'ok' }, [element('b', { text: this.t('mounted', { letter: `${this.draft.driveLetter}:` }) }), element('p', { text: this.t('mountedBody', { when }) })]),
+    return [element('div', { class: 'ok' }, [element('b', { text: this.t('mounted', { letter: `${this.draft.driveLetter}:` }) }), element('p', { text: this.t('mountedBody', { letter: `${this.draft.driveLetter}:`, when }) })]),
       ...linked,
       this.actions([...(this.linkError ? [this.button(this.t('linkNow'), () => void this.linkAgain())] : []), this.button(this.t('showFolder'), () => void this.api.hubShowFolder?.(this.restored?.driveId)), this.button(this.t('done'), () => this.close(), { filled: true })])];
   }
