@@ -106,6 +106,58 @@ test('retrying the repository link retains the mounted session drive letter', as
   assert.equal(api.calls.filter(call => call[0] === 'unlock').length, 0);
 });
 
+test('a failed unlock retries in its original session after another session is selected', async () => {
+  const storageDir = path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'storage');
+  let selected = 'main', attempts = 0;
+  const session = () => selected === 'main'
+    ? { sessionId: 'main', locked: false, mounted: true, storageDir: 'D:\\other', sessions: [] }
+    : { sessionId: 'new', locked: true, mounted: false, sessions: [] };
+  const api = fakeApi({ status: async () => session(), addSession: async () => { selected = 'new'; return session(); },
+    selectSession: async id => { api.calls.push(['selectSession', id]); selected = id; return session(); },
+    unlock: async () => { api.calls.push(['unlock', selected]); if (++attempts === 1) throw Error('incorrect key'); } });
+  const input = draft({ digest: 'sha256:' + 'a'.repeat(64) });
+  const first = await runOpenFlow({ api, draft: input });
+  selected = 'main';
+  const second = await runOpenFlow({ api, draft: input, resume: first.resume });
+  assert.equal(first.ok, false);
+  assert.equal(second.ok, true);
+  assert.deepEqual(api.calls.filter(call => call[0] === 'unlock'), [['unlock', 'new'], ['unlock', 'new']]);
+  assert.deepEqual(api.calls.filter(call => call[0] === 'selectSession'), [['selectSession', 'new']]);
+  assert.equal(first.restored.storageDir, storageDir);
+});
+
+test('retry stops if the original session is now occupied by another drive', async () => {
+  let selected = 'main', occupied = false;
+  const session = () => selected === 'main' || occupied
+    ? { sessionId: selected, locked: false, mounted: true, storageDir: 'D:\\other', sessions: [] }
+    : { sessionId: selected, locked: true, mounted: false, sessions: [] };
+  const api = fakeApi({ status: async () => session(), addSession: async () => { selected = 'new'; return session(); },
+    selectSession: async id => { selected = id; return session(); },
+    unlock: async () => { api.calls.push(['unlock', selected]); throw Error('incorrect key'); } });
+  const input = draft({ digest: 'sha256:' + 'a'.repeat(64) });
+  const first = await runOpenFlow({ api, draft: input });
+  selected = 'main'; occupied = true;
+  const second = await runOpenFlow({ api, draft: input, resume: first.resume });
+  assert.equal(second.ok, false);
+  assert.equal(second.error.code, 'BUSY');
+  assert.equal(api.calls.filter(call => call[0] === 'unlock').length, 1);
+});
+
+test('link retry stops if the restored drive is no longer mounted', async () => {
+  let mounted = true, links = 0;
+  const storageDir = path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'storage');
+  const api = fakeApi({ status: async () => ({ sessionId: 'main', locked: !mounted, mounted, storageDir, driveLetter: 'P:', sessions: [] }),
+    configureRegistryStorage: async () => { links++; throw Error('temporary'); } });
+  const input = draft({ digest: 'sha256:' + 'a'.repeat(64) });
+  const first = await runOpenFlow({ api, draft: input });
+  mounted = false;
+  const second = await runOpenFlow({ api, draft: input, resume: first.resume });
+  assert.equal(first.linked, false);
+  assert.equal(second.ok, false);
+  assert.equal(links, 1);
+  assert.equal(api.calls.filter(call => call[0] === 'unlock').length, 0);
+});
+
 test('creating a Docker Hub drive never asks for a folder and uses the host allocated paths', async () => {
   const api = fakeApi(); const steps = [];
   const result = await runCreateFlow({ api, draft: draft(), onStep: (step, status) => steps.push(`${step}:${status}`) });
