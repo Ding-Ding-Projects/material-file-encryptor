@@ -143,7 +143,7 @@ test('API machine page: gRPC load, sample request and call', async () => {
   const {mountApiMachine} = await import('../src/renderer/features/api-machine/index.js');
   const {root} = scene();
   const calls = [];
-  const protos = [{id: 'p1', name: 'shop.proto', services: [{name: 'shop.v1.Orders', methods: [{name: 'GetOrder', path: '/shop.v1.Orders/GetOrder', streaming: false}, {name: 'Watch', path: '/shop.v1.Orders/Watch', streaming: true}]}]}];
+  const protos = [{id: 'p1', name: 'shop.proto', services: [{name: 'shop.v1.Orders', methods: [{name: 'GetOrder', path: '/shop.v1.Orders/GetOrder', streaming: false}, {name: 'Watch', path: '/shop.v1.Orders/Watch', streaming: true, clientStream: false, serverStream: true}]}]}];
   const request = async (action, payload) => {
     calls.push({action, payload});
     if (action === 'list') return [{id: 'example-api-machine', name: 'Example', readOnly: true}];
@@ -155,7 +155,7 @@ test('API machine page: gRPC load, sample request and call', async () => {
   };
   mountApiMachine(root, {request});
   await flush(); await flush();
-  assert.match(root.textContent, /Watch \(streaming, not supported yet\)/);
+  assert.match(root.textContent, /Watch \(server stream\)/);
   const method = field(root, 'gRPC method'); method.value = '/shop.v1.Orders/GetOrder'; method.dispatchEvent({type: 'change', target: method}); await flush(); await flush();
   assert.equal(field(root, 'Request (JSON)').value, '{\n  "id": ""\n}');
   const server = field(root, 'Server (host:port)'); server.value = 'grpc://localhost:50051'; server.dispatchEvent({type: 'input', target: server});

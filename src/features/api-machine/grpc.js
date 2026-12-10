@@ -183,9 +183,13 @@ export const GRPC_STATUS = ['OK', 'CANCELLED', 'UNKNOWN', 'INVALID_ARGUMENT', 'D
 export async function grpcCall({address, proto, method, request = {}, metadata = [], timeoutMs = 30000}) {
   const m = proto.services.flatMap(s => s.methods.map(x => ({...x, service: s.name}))).find(x => x.path === method || x.service + '/' + x.name === method || x.service + '.' + x.name === method);
   if (!m) throw new Error('The method ' + method + ' is not in the loaded .proto files.');
-  if (m.clientStream || m.serverStream) throw new Error(m.name + ' is a streaming method; only unary gRPC calls are supported yet.');
   const scope = m.service.split('.').slice(0, -1).join('.');
-  const body = frame(encodeMessage(proto, m.requestType, request, scope));
+  // Client and bidirectional streaming send every element of a JSON array as its own message, in order; a single object
+  // is one message. A unary or server-streaming method takes exactly one object.
+  if (Array.isArray(request) && !m.clientStream) throw new Error(m.name + ' takes one request message, not a list.');
+  const outgoing = Array.isArray(request) ? request : [request];
+  if (outgoing.length > 1000) throw new Error('Send at most 1000 messages in one call.');
+  const body = Buffer.concat(outgoing.map((message, index) => { try { return frame(encodeMessage(proto, m.requestType, message, scope)); } catch (error) { throw new Error((outgoing.length > 1 ? 'Message ' + (index + 1) + ': ' : '') + error.message); } }));
   const started = performance.now();
   const client = http2.connect(address);
   return new Promise((resolve, reject) => {
@@ -195,19 +199,21 @@ export async function grpcCall({address, proto, method, request = {}, metadata =
     for (const h of metadata) if (h?.key && !/^(:|content-type$|te$|grpc-)/i.test(h.key)) headers[h.key.toLowerCase()] = String(h.value ?? '');
     const req = client.request(headers);
     const timer = setTimeout(() => { req.close(http2.constants.NGHTTP2_CANCEL); fail(new Error('no answer within ' + Math.round(timeoutMs / 1000) + ' seconds')); }, timeoutMs + 1000);
-    const chunks = []; let respHeaders = {}, trailers = {};
+    const chunks = [], arrivals = []; let respHeaders = {}, trailers = {}, size = 0;
     req.on('response', h => { respHeaders = h; });
     req.on('trailers', t => { trailers = t; });
-    req.on('data', c => chunks.push(c));
+    req.on('data', c => { size += c.length; if (size > 64 * 1024 * 1024) { req.close(http2.constants.NGHTTP2_CANCEL); clearTimeout(timer); fail(new Error('the response passed 64 MB')); return; } chunks.push(c); arrivals.push([size, Math.round(performance.now() - started)]); });
     req.on('error', e => { clearTimeout(timer); fail(e); });
     req.on('end', () => {
       clearTimeout(timer); client.close();
       const all = {...respHeaders, ...trailers};
       const status = Number(all['grpc-status'] ?? (respHeaders[':status'] === 200 ? 2 : 14));
-      let response = null;
-      try { const msgs = unframe(Buffer.concat(chunks)); if (msgs[0] && status === 0) response = decodeMessage(proto, m.responseType, msgs[0], scope); }
-      catch (error) { resolve({status: 13, statusName: 'INTERNAL', message: 'The response could not be read: ' + error.message, response: null, headers: respHeaders, trailers, time: Math.round(performance.now() - started)}); return; }
-      resolve({status, statusName: GRPC_STATUS[status] ?? String(status), message: all['grpc-message'] ? decodeURIComponent(String(all['grpc-message'])) : '', response, headers: Object.fromEntries(Object.entries(respHeaders).filter(([k]) => !k.startsWith(':'))), trailers, time: Math.round(performance.now() - started)});
+      // A server stream can end with an error status after some messages; those messages are still shown.
+      let responses = [];
+      try { const msgs = unframe(Buffer.concat(chunks)); let offset = 0; responses = msgs.map(msg => { offset += msg.length + 5; return {message: decodeMessage(proto, m.responseType, msg, scope), at: (arrivals.find(([end]) => end >= offset) ?? arrivals.at(-1) ?? [0, 0])[1]}; }); }
+      catch (error) { resolve({status: 13, statusName: 'INTERNAL', message: 'The response could not be read: ' + error.message, response: null, responses: [], streaming: {client: m.clientStream, server: m.serverStream}, sent: outgoing.length, headers: respHeaders, trailers, time: Math.round(performance.now() - started)}); return; }
+      const response = m.serverStream ? null : (status === 0 ? responses[0]?.message ?? null : null);
+      resolve({status, statusName: GRPC_STATUS[status] ?? String(status), message: all['grpc-message'] ? decodeURIComponent(String(all['grpc-message'])) : '', response, responses: m.serverStream ? responses : [], streaming: {client: m.clientStream, server: m.serverStream}, sent: outgoing.length, headers: Object.fromEntries(Object.entries(respHeaders).filter(([k]) => !k.startsWith(':'))), trailers, time: Math.round(performance.now() - started)});
     });
     req.end(body);
   });

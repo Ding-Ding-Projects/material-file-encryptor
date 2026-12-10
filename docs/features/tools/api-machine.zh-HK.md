@@ -112,7 +112,7 @@ node scripts/api-machine-run.mjs run collection.json -e environment.json -d data
 - **Socket.IO v4**，有命名空間，兩個方向都可以用具名事件。伺服器嘅 ping 會自動回應。
 - **MQTT 3.1.1**（`mqtt://`、`mqtts://`），有用戶名同密碼、訂閱同發佈到主題。代理拒絕連線嘅原因會顯示出嚟。
 
-地址可以用環境變數。地址入面用到嘅秘密值，或者喺訊息入面被傳返嚟，都會顯示做 `•••`。仲未支援 gRPC。
+地址可以用環境變數。地址入面用到嘅秘密值，或者喺訊息入面被傳返嚟，都會顯示做 `•••`。gRPC 呼叫喺下一節。
 
 ## gRPC
 
@@ -123,7 +123,7 @@ node scripts/api-machine-run.mjs run collection.json -e environment.json -d data
 - 訊息跟 proto3 JSON：64 位元數字係字串，bytes 係 base64，列舉用名稱。
 - 地址、請求同中繼資料都可以用環境變數，傳返嚟嘅秘密值會被遮蓋。
 
-只可以呼叫單次方法。串流方法會列出，但會講明唔支援。`google.protobuf.Timestamp` 呢類常用類型要另外載入佢哋嘅 .proto 檔，壓縮咗嘅回應亦唔會讀取。
+所有方法類型都可以呼叫。方法清單會標明伺服器串流、用戶端串流同雙向串流。用戶端或者雙向串流嘅請求係一個 JSON 清單，每一項會順序作為一個訊息送出，之後呼叫會等伺服器完成；仲未可以喺呼叫開住嘅時候逐個訊息輸入。伺服器或者雙向串流收到嘅每個訊息都會連同到達時間列出，包括錯誤狀態之前收到嘅訊息。`google.protobuf.Timestamp` 呢類常用類型要另外載入佢哋嘅 .proto 檔，壓縮咗嘅回應亦唔會讀取。
 
 ## 文件
 
@@ -165,7 +165,7 @@ node scripts/api-machine-run.mjs run collection.json -e environment.json -d data
 
 以下部分仲未建好：
 
-- gRPC 串流方法
+- 喺呼叫開住嘅時候逐個輸入 gRPC 串流訊息
 - 說明網站上嘅瀏覽器版本
 
 請求引擎、腳本、運行器、匯入、片段、模擬、即時連線、對住本機 HTTP/2 伺服器嘅 gRPC、文件、擷取代理同容器參數都有腳本測試，對住本機測試伺服器運行過，包括細型嘅 WebSocket、事件串流、Socket.IO 同 MQTT 伺服器。因為測試環境冇運行緊嘅 Docker 引擎，所以仲未真正喺容器運行過；仲未喺 Windows 上建置好嘅程式入面運行過。

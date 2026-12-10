@@ -352,12 +352,14 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     card.append(row);
     const proto = G.protos.find(x => x.id === G.protoId);
     if (proto) {
-      const methods = proto.services.flatMap(sv => sv.methods.map(m => [m.path, sv.name.split('.').pop() + ' / ' + m.name + (m.streaming ? tr(' (streaming, not supported yet)', '（串流，仲未支援）') : '')]));
+const streamKind = m => m.clientStream && m.serverStream ? tr(' (two-way stream)', '（雙向串流）') : m.clientStream ? tr(' (client stream)', '（用戶端串流）') : m.serverStream ? tr(' (server stream)', '（伺服器串流）') : '';
+      const methods = proto.services.flatMap(sv => sv.methods.map(m => [m.path, sv.name.split('.').pop() + ' / ' + m.name + streamKind(m)]));
+      const chosen = proto.services.flatMap(sv => sv.methods).find(m => m.path === G.method);
       const pickRow = plain('div', 'studio-row');
       pickRow.append(kit.select('gRPC method', 'gRPC 方法', [['', tr('Choose a method', '揀方法')], ...methods], G.method, v => act(tr('preparing', '準備中'), async () => { G.method = v; G.result = null; if (v) G.request = (await request('grpcSample', {protoId: G.protoId, method: v})).request; }, {quiet: true})));
       pickRow.append(kit.textField('Server (host:port)', '伺服器（host:port）', G.address, v => { G.address = v; }, {hint: 'grpc://localhost:50051 · grpcs://api.example.com:443'}));
       card.append(pickRow);
-      card.append(kit.textField('Request (JSON)', '請求（JSON）', G.request, v => { G.request = v; }, {multiline: true, rows: 6}));
+      card.append(kit.textField(chosen?.clientStream ? 'Request messages (JSON list)' : 'Request (JSON)', chosen?.clientStream ? '請求訊息（JSON 清單）' : '請求（JSON）', G.request, v => { G.request = v; }, {multiline: true, rows: 6, hint: chosen?.clientStream ? tr('Each item in the list is sent as one message, in order.', '清單入面每一項會順序作為一個訊息送出。') : ''}));
       card.append(kvTable(G.metadata, (re = true) => { if (re) render(); }, {label: tr('Metadata', '中繼資料')}));
       card.append(kit.button('Call', '呼叫', () => act(tr('calling', '呼叫中'), async () => {
         if (!G.method) throw new Error(tr('Choose a method first.', '先揀方法。'));
@@ -366,7 +368,13 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
       }), {variant: 'primary', icon: 'send', disabled: state.busy}));
       if (G.result) {
         const code = plain('span', 'am-code', G.result.statusName + (G.result.message ? ' · ' + G.result.message : '')); code.dataset.ok = String(G.result.status === 0);
-        card.append(code, plain('pre', 'am-body', G.result.response ? JSON.stringify(G.result.response, null, 2) : tr('(no response message)', '（冇回應訊息）')));
+        card.append(code);
+        if (G.result.streaming?.client) card.append(plain('p', 'am-meta', tr('Sent ', '已送出 ') + G.result.sent + tr(' messages.', ' 個訊息。')));
+        if (G.result.streaming?.server) {
+          const list = el('ol', {class: 'am-stream', 'aria-label': tr('Messages received', '收到嘅訊息')});
+          for (const r of G.result.responses ?? []) { const li = plain('li', ''); li.append(plain('span', 'am-meta', '+' + r.at + ' ms'), plain('pre', 'am-body', JSON.stringify(r.message, null, 2))); list.append(li); }
+          card.append(plain('p', 'am-meta', (G.result.responses?.length ?? 0) + tr(' messages received.', ' 個訊息收到。')), list);
+        } else card.append(plain('pre', 'am-body', G.result.response ? JSON.stringify(G.result.response, null, 2) : tr('(no response message)', '（冇回應訊息）')));
       }
       card.append(kit.button('Remove this .proto file', '移除呢個 .proto 檔', () => act(tr('removing', '移除中'), async () => { await request('grpcRemove', {id: G.protoId}); G.protos = await request('grpcProtos'); G.protoId = G.protos[0]?.id ?? ''; G.method = ''; G.result = null; }), {icon: 'remove', variant: 'text', disabled: state.busy}));
     } else card.append(plain('p', 'studio-lede', tr('Load the service\'s .proto file to call its unary methods. Messages are written as JSON; 64-bit numbers are strings and bytes are base64.', '載入服務嘅 .proto 檔就可以呼叫佢嘅單次方法。訊息用 JSON 寫；64 位元數字係字串，bytes 係 base64。')));

@@ -25,6 +25,8 @@ message GetOrderRequest { string id = 1; }
 service Orders {
   rpc GetOrder (GetOrderRequest) returns (Order);
   rpc Watch (GetOrderRequest) returns (stream Order) {}
+  rpc Upload (stream GetOrderRequest) returns (Order);
+  rpc Chat (stream GetOrderRequest) returns (stream Order);
 }`;
 
 const order = {id: 'ord_1', status: 'OPEN', total: {currency: 'HKD', units: '-9007199254740993', nanos: -5}, tags: ['a', 'b'], counts: {har: 2, siu: 3}, lines: [1, 300, -1], userName: 'alice', gift: true, weight: 1.5, note: Buffer.from('hi').toString('base64'), items: [{sku: 'x'}]};
@@ -32,7 +34,7 @@ const order = {id: 'ord_1', status: 'OPEN', total: {currency: 'HKD', units: '-90
 test('proto3 parsing and protobuf round trips', () => {
   const p = parseProto(PROTO);
   assert.equal(p.package, 'shop.v1');
-  assert.deepEqual(p.services[0].methods.map(m => [m.path, m.serverStream]), [['/shop.v1.Orders/GetOrder', false], ['/shop.v1.Orders/Watch', true]]);
+  assert.deepEqual(p.services[0].methods.map(m => [m.path, m.serverStream]), [['/shop.v1.Orders/GetOrder', false], ['/shop.v1.Orders/Watch', true], ['/shop.v1.Orders/Upload', false], ['/shop.v1.Orders/Chat', true]]);
   assert.deepEqual(p.imports, []);
   const bytes = encodeMessage(p, 'Order', order);
   const back = decodeMessage(p, 'Order', bytes);
@@ -45,7 +47,7 @@ test('proto3 parsing and protobuf round trips', () => {
   assert.deepEqual(unframe(Buffer.concat([frame(Buffer.from('ab')), frame(Buffer.alloc(0))])).map(b => b.toString()), ['ab', '']);
 });
 
-test('a unary call against a local HTTP/2 gRPC server, with metadata, errors and streaming refused', async () => {
+test('a unary call against a local HTTP/2 gRPC server, with metadata and errors', async () => {
   const p = parseProto(PROTO);
   const server = http2.createServer();
   server.on('stream', (stream, headers) => {
@@ -69,7 +71,6 @@ test('a unary call against a local HTTP/2 gRPC server, with metadata, errors and
     assert.equal(ok.headers['x-served-by'], 'test');
     const denied = await grpcCall({address, proto: p, method: '/shop.v1.Orders/GetOrder', request: {id: 'x'}});
     assert.deepEqual([denied.statusName, denied.message, denied.response], ['UNAUTHENTICATED', 'no token here', null]);
-    await assert.rejects(grpcCall({address, proto: p, method: 'shop.v1.Orders/Watch'}), /streaming method/);
     await assert.rejects(grpcCall({address, proto: p, method: 'shop.v1.Orders/Nope'}), /not in the loaded/);
     await assert.rejects(grpcCall({address: 'http://127.0.0.1:1', proto: p, method: 'shop.v1.Orders/GetOrder'}), /ECONNREFUSED|failed/);
   } finally { await new Promise(r => server.close(r)); }
@@ -87,7 +88,7 @@ test('the service loads .proto files, writes a sample request and calls with env
     const svc = createApiMachineService({dataDir: data, randomUUID, protect: t => 'P' + t, unprotect: t => t.slice(1)});
     await assert.rejects(svc.dispatch('grpcLoad', {text: 'syntax = "proto3"; message A {}', name: 'a.proto'}), /no service/);
     const loaded = await svc.dispatch('grpcLoad', {text: PROTO, name: 'shop.proto'});
-    assert.deepEqual(loaded.services[0].methods.map(m => m.streaming), [false, true]);
+    assert.deepEqual(loaded.services[0].methods.map(m => m.streaming), [false, true, true, true]);
     assert.equal((await svc.dispatch('grpcProtos')).length, 1);
     const sample = JSON.parse((await svc.dispatch('grpcSample', {protoId: loaded.id, method: '/shop.v1.Orders/GetOrder'})).request);
     assert.deepEqual(sample, {id: ''});
@@ -101,4 +102,46 @@ test('the service loads .proto files, writes a sample request and calls with env
     await svc.dispatch('grpcRemove', {id: loaded.id});
     assert.equal((await svc.dispatch('grpcProtos')).length, 0);
   } finally { await new Promise(r => server.close(r)); await fs.rm(data, {recursive: true, force: true}); }
+});
+
+test('server, client and bidirectional streaming calls send and receive every message', async () => {
+  const p = parseProto(PROTO);
+  const server = http2.createServer();
+  server.on('stream', (stream, headers) => {
+    const chunks = [];
+    stream.on('data', c => chunks.push(c));
+    stream.on('end', async () => {
+      const ids = unframe(Buffer.concat(chunks)).map(b => decodeMessage(p, 'GetOrderRequest', b).id);
+      stream.respond({':status': 200, 'content-type': 'application/grpc'}, {waitForTrailers: true});
+      const path = headers[':path'];
+      if (path.endsWith('/Watch')) {
+        for (const status of ['OPEN', 'CLOSED']) { stream.write(frame(encodeMessage(p, 'Order', {id: ids[0], status}))); await new Promise(r => setTimeout(r, 15)); }
+        stream.on('wantTrailers', () => stream.sendTrailers(ids[0] === 'cut' ? {'grpc-status': '4', 'grpc-message': 'took too long'} : {'grpc-status': '0'}));
+        stream.end();
+      } else if (path.endsWith('/Upload')) {
+        stream.on('wantTrailers', () => stream.sendTrailers({'grpc-status': '0'}));
+        stream.end(frame(encodeMessage(p, 'Order', {id: ids.join('+'), tags: ids})));
+      } else {
+        stream.on('wantTrailers', () => stream.sendTrailers({'grpc-status': '0'}));
+        stream.end(Buffer.concat(ids.map(id => frame(encodeMessage(p, 'Order', {id: 'echo-' + id})))));
+      }
+    });
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const address = 'http://127.0.0.1:' + server.address().port;
+  try {
+    const watch = await grpcCall({address, proto: p, method: 'shop.v1.Orders/Watch', request: {id: 'o1'}});
+    assert.equal(watch.statusName, 'OK');
+    assert.deepEqual(watch.responses.map(r => r.message.status), ['OPEN', 'CLOSED']);
+    assert.ok(watch.responses[1].at >= watch.responses[0].at);
+    assert.deepEqual(watch.streaming, {client: false, server: true});
+    const cut = await grpcCall({address, proto: p, method: 'shop.v1.Orders/Watch', request: {id: 'cut'}});
+    assert.deepEqual([cut.statusName, cut.message, cut.responses.length], ['DEADLINE_EXCEEDED', 'took too long', 2], 'messages before an error status are kept');
+    await assert.rejects(grpcCall({address, proto: p, method: 'shop.v1.Orders/Watch', request: [{id: 'a'}, {id: 'b'}]}), /one request message/);
+    const upload = await grpcCall({address, proto: p, method: 'shop.v1.Orders/Upload', request: [{id: 'a'}, {id: 'b'}, {id: 'c'}]});
+    assert.deepEqual([upload.sent, upload.response.id, upload.response.tags], [3, 'a+b+c', ['a', 'b', 'c']]);
+    const chat = await grpcCall({address, proto: p, method: 'shop.v1.Orders/Chat', request: [{id: 'x'}, {id: 'y'}]});
+    assert.deepEqual(chat.responses.map(r => r.message.id), ['echo-x', 'echo-y']);
+    await assert.rejects(grpcCall({address, proto: p, method: 'shop.v1.Orders/Upload', request: [{id: 'a'}, {nope: 1}]}), /Message 2: .*no field named nope/);
+  } finally { await new Promise(r => server.close(r)); }
 });

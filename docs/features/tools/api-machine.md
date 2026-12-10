@@ -112,7 +112,7 @@ Variables become environment reads, such as `API_TOKEN` or `process.env.API_TOKE
 - **Socket.IO v4**, with a namespace and named events in both directions. The server's pings are answered.
 - **MQTT 3.1.1** (`mqtt://`, `mqtts://`), with a user name and password, subscriptions and publishing to a topic. The broker's refusal reason is shown.
 
-Addresses can use environment variables. A secret value used in an address, or echoed back in a message, is shown as `•••`. gRPC is not supported yet.
+Addresses can use environment variables. A secret value used in an address, or echoed back in a message, is shown as `•••`. gRPC calls are in the next section.
 
 ## gRPC
 
@@ -123,7 +123,7 @@ Addresses can use environment variables. A secret value used in an address, or e
 - Messages follow proto3 JSON: 64-bit numbers are strings, bytes are base64 and enums are names.
 - Addresses, requests and metadata can use environment variables, and secret values are masked in what comes back.
 
-Only unary methods can be called. Streaming methods are listed and refused by name. Well-known types such as `google.protobuf.Timestamp` need their own .proto file loaded, and compressed responses are not read.
+Every method kind can be called. The method list marks server, client and two-way streams. For a client or two-way stream, the request is a JSON list and each item is sent as one message, in order, after which the call waits for the server to finish; messages cannot yet be typed one at a time while the call is open. For a server or two-way stream, every message received is listed with the time it arrived, including messages that came before an error status. Well-known types such as `google.protobuf.Timestamp` need their own .proto file loaded, and compressed responses are not read.
 
 ## Documentation
 
@@ -165,7 +165,7 @@ A host with neither Docker nor Node.js is reported, and nothing is installed on 
 
 These parts of the feature are not built yet:
 
-- gRPC streaming methods
+- typing gRPC stream messages one at a time while a call is open
 - the browser version on the documentation site
 
 The request engine, scripts, runner, imports, snippets, mock and live connections, gRPC against a local HTTP/2 server, documentation, the capture proxy and the container arguments are covered by scripted tests against local test servers, including small WebSocket, event stream, Socket.IO and MQTT servers. A real container run has not been done, because no Docker engine was running where the tests ran. They have not been run in the built app on Windows.

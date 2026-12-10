@@ -48,3 +48,5 @@
   .am-live-log>[data-direction=out]{color:var(--m3-primary)}
   .am-live-log>[data-direction=error]{color:var(--m3-error)}
 }
+.am-stream{display:grid;gap:8px;margin:0;padding-inline-start:20px;max-height:520px;overflow:auto}
+.am-stream li{display:grid;gap:4px}

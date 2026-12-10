@@ -267,7 +267,8 @@ export function createApiMachineService({dataDir, randomUUID, emit = () => {}, p
       const proto = parseProto(await fs.readFile(path.join(dirs.protos, idOf(protoId) + '.proto'), 'utf8'));
       const m = proto.services.flatMap(s => s.methods).find(x => x.path === method);
       if (!m) throw new Error('That method is not in the .proto file.');
-      return {request: JSON.stringify(sampleMessage(proto, m.requestType, m.path.slice(1).split('/')[0].split('.').slice(0, -1).join('.')), null, 2)};
+      const sample = sampleMessage(proto, m.requestType, m.path.slice(1).split('/')[0].split('.').slice(0, -1).join('.'));
+      return {request: JSON.stringify(m.clientStream ? [sample] : sample, null, 2)};
     },
     async grpcCall({protoId, address, method, request, metadata, environmentId, timeoutMs}) {
       const proto = parseProto(await fs.readFile(path.join(dirs.protos, idOf(protoId) + '.proto'), 'utf8').catch(() => { throw new Error('That .proto file is no longer loaded.'); }));
@@ -280,7 +281,7 @@ export function createApiMachineService({dataDir, randomUUID, emit = () => {}, p
       const out = await grpcCall({address: target.replace(/\/$/, ''), proto, method, request: body, metadata: meta, timeoutMs: Number.isInteger(timeoutMs) ? Math.min(Math.max(timeoutMs, 1000), 600000) : 30000});
       const lists = [env?.values ?? []];
       const scrub = t => maskResult({logs: [{text: t}], errors: [], tests: []}, lists).logs[0].text;
-      const safe = {...out, message: scrub(out.message), response: out.response && JSON.parse(scrub(JSON.stringify(out.response))), headers: JSON.parse(scrub(JSON.stringify(out.headers))), trailers: undefined, address: scrub(target)};
+      const safe = {...out, message: scrub(out.message), response: out.response && JSON.parse(scrub(JSON.stringify(out.response))), responses: out.responses.map(r => ({at: r.at, message: JSON.parse(scrub(JSON.stringify(r.message)))})), headers: JSON.parse(scrub(JSON.stringify(out.headers))), trailers: undefined, address: scrub(target)};
       history.unshift({at: new Date().toISOString(), name: method, method: 'gRPC', url: safe.address + method, code: out.statusName, time: out.time, error: out.status ? safe.message || out.statusName : null}); history.splice(200);
       return safe;
     },
@@ -288,7 +289,7 @@ export function createApiMachineService({dataDir, randomUUID, emit = () => {}, p
     async clearHistory() { history.length = 0; return {cleared: true}; }
   };
 
-  const viewServices = proto => proto.services.map(s => ({name: s.name, methods: s.methods.map(m => ({name: m.name, path: m.path, requestType: m.requestType, responseType: m.responseType, streaming: m.clientStream || m.serverStream}))}));
+  const viewServices = proto => proto.services.map(s => ({name: s.name, methods: s.methods.map(m => ({name: m.name, path: m.path, requestType: m.requestType, responseType: m.responseType, streaming: m.clientStream || m.serverStream, clientStream: m.clientStream, serverStream: m.serverStream}))}));
 
   async function persistEnv(env, scope, finalEnv) {
     const values = finalEnv ? finalEnv.values : [...scope.maps.environment].map(([key, value]) => ({key, value}));
