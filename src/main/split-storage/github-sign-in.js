@@ -23,14 +23,24 @@ export function githubToolEnvironment(env = process.env) {
 export function parseGithubStatus(text) {
   const account = ACCOUNT.exec(strip(text))?.[1] ?? null;
   if (!account) return { account: null, canUpload: null };
-  const line = /Token scopes:\s*(.+)/.exec(strip(text))?.[1];
-  const scopes = line ? [...line.matchAll(/'([a-z_:]+)'/g)].map(match => match[1]) : null;
-  return { account, canUpload: scopes && scopes.length ? scopes.includes('repo') : null };
+  const scopes = parseGithubScopes(text);
+  return { account, canUpload: scopes ? scopes.includes('repo') : null };
 }
 
+/** The OAuth scopes `gh auth status` lists, or null when it lists none (a fine-grained token). */
+export function parseGithubScopes(text) {
+  const line = /Token scopes:\s*(.+)/.exec(strip(text))?.[1];
+  const scopes = line ? [...line.matchAll(/'([a-z_:]+)'/g)].map(match => match[1]) : [];
+  return scopes.length ? scopes : null;
+}
+
+// `scopes` is what a new sign-in asks for. A surface that needs more scopes than an existing sign-in has passes
+// `requiredScopes`: a signed-in account missing any of them reports 'needs-scopes', and start() asks GitHub to add only
+// those with `gh auth refresh`, so another feature's scopes are kept.
 export function createGithubSignIn({ resolveTool, openPage, spawnProcess = spawn, env = process.env, now = Date.now, deadlineMs = 900000,
-  statusTimeoutMs = 15000, setTimer = setTimeout, clearTimer = clearTimeout }) {
+  statusTimeoutMs = 15000, setTimer = setTimeout, clearTimer = clearTimeout, scopes = ['repo', 'read:org'], requiredScopes = [] }) {
   let state = { state: 'idle', account: null, canUpload: null, code: null, expiresAt: null, reason: null };
+  const missingScopes = found => found?.scopes ? requiredScopes.filter(scope => !found.scopes.includes(scope)) : [];
   let active = null, closed = false;
   const snapshot = () => ({ ...state });
   const set = patch => { state = { state: 'idle', account: null, canUpload: null, code: null, expiresAt: null, reason: null, ...patch }; return snapshot(); };
@@ -54,13 +64,15 @@ export function createGithubSignIn({ resolveTool, openPage, spawnProcess = spawn
   }
   async function inspect(executable) {
     const result = await run(executable, ['auth', 'status', '--hostname', 'github.com', '--active'], { timeoutMs: statusTimeoutMs });
-    return result.code === null ? null : { ...parseGithubStatus(result.text), accepted: result.code === 0 };
+    return result.code === null ? null : { ...parseGithubStatus(result.text), scopes: parseGithubScopes(result.text), accepted: result.code === 0 };
   }
   async function tool() { try { return await resolveTool('gh'); } catch { return null; } }
   function settled(found) {
     if (!found) return set({ state: 'unavailable', reason: 'check-failed' });
     if (!found.account) return set({ state: 'signed-out' });
     if (!found.accepted) return set({ state: 'signed-out', reason: 'not-accepted' });
+    const missing = missingScopes(found);
+    if (missing.length) return set({ state: 'needs-scopes', account: found.account, canUpload: found.canUpload, missingScopes: missing });
     return set({ state: 'signed-in', account: found.account, canUpload: found.canUpload });
   }
   async function status() {
@@ -80,7 +92,13 @@ export function createGithubSignIn({ resolveTool, openPage, spawnProcess = spawn
     if (!executable) { active = null; return set({ state: 'unavailable', reason: 'tool-missing' }); }
     // Organization discovery uses GET /user/orgs, which requires the read:org OAuth scope.
     // Keep repo for repository creation and write-permission checks.
-    void run(executable, ['auth', 'login', '--hostname', 'github.com', '--git-protocol', 'https', '--web', '--skip-ssh-key', '--scopes', 'repo,read:org'], {
+    const existing = requiredScopes.length ? await inspect(executable) : null;
+    if (active !== operation) return snapshot();
+    const missing = existing?.account && existing.accepted ? missingScopes(existing) : [];
+    const args = missing.length
+      ? ['auth', 'refresh', '--hostname', 'github.com', '--scopes', missing.join(',')]
+      : ['auth', 'login', '--hostname', 'github.com', '--git-protocol', 'https', '--web', '--skip-ssh-key', '--scopes', [...new Set([...scopes, ...requiredScopes])].join(',')];
+    void run(executable, args, {
       timeoutMs: deadlineMs, operation,
       onText: text => {
         if (active !== operation || operation.cancelled || state.code) return;

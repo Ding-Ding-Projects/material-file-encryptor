@@ -43,7 +43,7 @@ export async function writeZip(entries, write, { signal } = {}) {
     if (!entry.directory) {
       for await (const chunk of createReadStream(entry.file, { highWaterMark: 4 * 1024 * 1024 })) {
         signal?.throwIfAborted();
-        crc = crc32(chunk, crc); size += chunk.length; await emit(chunk);
+        crc = crc32(chunk, crc); size += chunk.length; entry.onChunk?.(chunk); await emit(chunk);
       }
     }
     await emit(Buffer.concat([u32(0x08074b50), u32(crc), u64(size), u64(size)]));
