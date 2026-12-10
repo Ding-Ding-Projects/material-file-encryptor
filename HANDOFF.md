@@ -2130,3 +2130,6 @@ Verification covers request routing, wizard state, organization and personal des
 ## Large Explorer copies, 2026-12-03
 
 Removed whole-file record map copies during range preparation and skipped part counting in WinFsp file-information requests. Existing journal durability and hydration retry checks stay in place. Append preparation allocated 2,176 bytes per call both initially and after 24 MiB. The same test on the preceding core failed with growth from 2,808 to 14,928 bytes. The new metadata check measured 384 bytes without the part count and 7,976 bytes with it. The reopen and existing hydration checks passed.
+
+
+The root `build.bat /s` completed for source `845307c9b639b81a8273932d4d51520555c36418`; the package privacy check passed. A packaged isolated-profile check rejected seven live-provider routes while retaining loopback status. The recorded fixture processes exited and its hidden desktop closed. Dedicated isolated catalog, automatic backup, sharing and hosting transports remain unimplemented. Full desktop restore after restart and real in-app repository creation remain unverified.
