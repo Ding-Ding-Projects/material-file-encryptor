@@ -20333,6 +20333,100 @@
         "visual": "unverified",
         "reason": "Not built."
       }
+    },
+    {
+      "id": "interactive-setup",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "setup.bat",
+        "scripts/setup.mjs",
+        "file-hosting/setup.mjs"
+      ],
+      "documentation": [
+        "docs/features/release/setup-command.md",
+        "docs/features/batch-j/file-hosting-setup.md"
+      ],
+      "localization": [
+        "docs/features/release/setup-command.zh-HK.md",
+        "docs/features/batch-j/file-hosting-setup.zh-HK.md"
+      ],
+      "tests": [
+        "test/desktop-setup.test.js",
+        "test/file-hosting-setup.test.js"
+      ],
+      "evidence": [],
+      "reason": "One command, setup.bat, fetches the pinned tools, asks what to build, whether to set up file hosting and whether to start, with numbered choices, Back, a review screen, a plain-prompt mode and a non-interactive flags mode, keeps answers on a re-run, runs the real build entry points, starts the built application and prints the running path and process id. The file hosting server has its own one-command setup that generates and keeps its secrets. No run on a fresh Windows PC has been recorded; the scripted tests use stand-ins for the builds and the application.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [
+        "setup.local.json"
+      ],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "interactive-setup",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No run of the built app yet."
+      }
+    },
+    {
+      "id": "interactive-setup",
+      "surface": "site",
+      "status": "unverified",
+      "implementation": [
+        "setup.bat",
+        "scripts/setup.mjs",
+        "file-hosting/setup.mjs"
+      ],
+      "documentation": [
+        "docs/features/release/setup-command.md",
+        "docs/features/batch-j/file-hosting-setup.md"
+      ],
+      "localization": [
+        "docs/features/release/setup-command.zh-HK.md",
+        "docs/features/batch-j/file-hosting-setup.zh-HK.md"
+      ],
+      "tests": [
+        "test/desktop-setup.test.js",
+        "test/file-hosting-setup.test.js"
+      ],
+      "evidence": [],
+      "reason": "The setup command and the file hosting setup each have a documentation article in English and Cantonese. No run on a fresh Windows PC has been recorded; the scripted tests use stand-ins for the builds and the application.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [
+        "setup.local.json"
+      ],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "interactive-setup",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "Not built."
+      }
     }
   ],
   "referenceSources": {

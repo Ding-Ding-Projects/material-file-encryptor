@@ -371,7 +371,13 @@ At 360 pixels wide the navigation folds into the title bar, the file table becom
 </details>
 ## Build, package and verify
 
-**Windows 10/11 x64 is the delivery target.** Use the real root entrypoints from a checkout:
+**Windows 10/11 x64 is the delivery target.** The quickest start from a checkout is one command, which fetches the pinned tools, asks what to build, builds it and starts the application ([setup command](docs/features/release/setup-command.md)):
+
+```bat
+setup.bat
+```
+
+The same steps run through the real root entrypoints:
 
 ```bat
 build.bat /s

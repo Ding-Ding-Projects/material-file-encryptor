@@ -2462,6 +2462,24 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/release/setup-command",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/setup-command",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/release/setup-command.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/setup-command.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/release/update-coming-soon",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -8253,6 +8271,42 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/release/setup-command.md",
+      "family": "site",
+      "route": "articles/docs--features--release--setup-command.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/release/setup-command.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--release--setup-command.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/release/setup-command.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--release--setup-command.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/release/setup-command.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--release--setup-command.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/release/update-coming-soon.md",
       "family": "site",
       "route": "articles/docs--features--release--update-coming-soon.html",
@@ -12624,6 +12678,24 @@
       "route": "workspace.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/release/README.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/release/setup-command",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/setup-command",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/release/setup-command.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/release/setup-command.zh-HK",
       "template": "required-families",
       "proofs": {}
     },

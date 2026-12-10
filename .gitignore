@@ -22,3 +22,6 @@ coverage/
 
 # Local board parity captures and reports
 design/*/parity/
+
+# Answers saved by setup.bat
+setup.local.json

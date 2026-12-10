@@ -22,6 +22,7 @@
 - [API machine](tools/api-machine.md)
 - [Website builder](tools/site-builder.md)
 - [Installer builder](release/installer-builder.md)
+- [Setup command](release/setup-command.md)
 - [Reviewed minimal media component](converter/minimal-component.md)
 - [External schedule sources](schedules/external-sources.md)
 - [Local model suite](ollama/README.md)
