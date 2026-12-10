@@ -16,7 +16,7 @@ const setScript = (item, listen, text) => { item.event = (item.event ?? []).filt
  * API machine: Postman-compatible requests, collections, environments, scripts, runner, mocks, imports and snippets.
  * Every request is sent by the main process; secret values never come to this page.
  */
-export function mountApiMachine(root, {request, subscribe, confirmDestructive, getLanguage = () => 'en', subscribeLanguage} = {}) {
+export function mountApiMachine(root, {request, subscribe, confirmDestructive, getLanguage = () => 'en', subscribeLanguage, browser = false} = {}) {
   if (typeof request !== 'function') throw new Error('The API machine host is required.');
   const kit = createKit(root, {getLanguage, subscribeLanguage});
   const {tr, plain, el} = kit;
@@ -276,8 +276,8 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     row.append(running
       ? kit.button('Stop the run', '停止運行', () => act(tr('stopping', '停止中'), () => request('cancel', {jobId: state.run.jobId})), {icon: 'stop'})
       : kit.button('Run collection', '運行集合', () => act(tr('starting the run', '開始運行'), async () => { const n = state.iterations ? Number(state.iterations) : undefined; const r = await request('run', {collectionId: state.collectionId, environmentId: state.envId || undefined, ...(n ? {iterations: n} : {}), ...(state.data ? {data: state.data.text, dataName: state.data.name} : {})}); state.run = {jobId: r.jobId, total: r.total, done: 0, state: 'running'}; state.runRows = []; }), {variant: 'primary', icon: 'play', disabled: state.busy || !state.collectionId}));
-    row.append(kit.select('Container network', '容器網絡', [['bridge', tr('Container network', '容器網絡')], ['host', tr('This computer\'s network', '呢部電腦嘅網絡')], ['none', tr('No network', '冇網絡')]], state.network, v => { state.network = v; }));
-    row.append(state.container?.state === 'running'
+    if (!browser) row.append(kit.select('Container network', '容器網絡', [['bridge', tr('Container network', '容器網絡')], ['host', tr('This computer\'s network', '呢部電腦嘅網絡')], ['none', tr('No network', '冇網絡')]], state.network, v => { state.network = v; }));
+    if (!browser) row.append(state.container?.state === 'running'
       ? kit.button('Stop the container run', '停止容器運行', () => act(tr('stopping', '停止中'), () => request('cancel', {jobId: state.container.jobId})), {icon: 'stop'})
       : kit.button('Run in a disposable container', '喺用完即棄嘅容器運行', () => act(tr('starting the container', '開緊容器'), async () => { const n = state.iterations ? Number(state.iterations) : undefined; const r = await request('containerRun', {collectionId: state.collectionId, network: state.network, ...(state.envId ? {environmentId: state.envId} : {}), ...(n ? {iterations: n} : {}), ...(state.data ? {data: state.data.text, dataName: state.data.name} : {})}); state.container = {jobId: r.jobId, state: 'running'}; state.containerLines = []; }), {icon: 'play', variant: 'text', disabled: state.busy || !state.collectionId}));
     card.append(row);
@@ -291,7 +291,8 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
       const r = await request('sshRun', {host: state.ssh.host, ...(port !== 22 ? {port} : {}), mode: state.ssh.mode, collectionId: state.collectionId, ...(state.envId ? {environmentId: state.envId} : {}), ...(n ? {iterations: n} : {}), ...(state.data ? {data: state.data.text, dataName: state.data.name} : {})});
       state.container = {jobId: r.jobId, state: 'running'}; state.containerLines = [];
     }), {icon: 'play', variant: 'text', disabled: state.busy || !state.collectionId || state.container?.state === 'running'}));
-    card.append(sshRow);
+    if (!browser) card.append(sshRow);
+    else card.append(plain('p', 'am-meta', tr('Container runs, SSH host runs and the capture proxy run from the desktop app.', '容器運行、SSH 主機運行同擷取代理要喺桌面程式度用。')));
     const after = plain('div', 'studio-row');
     if (state.run && !running) after.append(kit.button('Export HAR', '匯出 HAR', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {format: 'har', jobId: state.run.jobId}); return {detail: r.saved ? tr('Exported with secret headers masked.', '已匯出，秘密標頭已遮蓋。') : ''}; }), {icon: 'export', variant: 'text'}));
     card.append(after);
@@ -441,7 +442,7 @@ const streamKind = m => m.clientStream && m.serverStream ? tr(' (two-way stream)
     else mid.append(plain('p', 'studio-lede', state.collection ? tr('Pick a request on the left, or run the whole collection below.', '喺左邊揀一個請求，或者喺下面運行成個集合。') : tr('Loading…', '載入中…')));
     grid.append(left, mid, right);
     section.append(grid);
-    if (state.collection) { const lower = plain('div', 'studio-grid am-lower'); renderRunner(lower); renderMock(lower); renderProxy(lower); section.append(lower); }
+    if (state.collection) { const lower = plain('div', 'studio-grid am-lower'); renderRunner(lower); renderMock(lower); if (!browser) renderProxy(lower); section.append(lower); }
     renderLive(section);
     renderGrpc(section);
     const status = kit.status(); status.dataset.role = 'status'; status.textContent = state.message; if (state.tone) status.dataset.tone = state.tone;

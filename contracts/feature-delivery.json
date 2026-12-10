@@ -20211,17 +20211,28 @@
     {
       "id": "api-running-machine",
       "surface": "site",
-      "status": "missing",
-      "implementation": [],
+      "status": "unverified",
+      "implementation": [
+        "src/shared/api-machine/browser-host.js",
+        "src/renderer/features/api-machine/index.js",
+        "src/main/api-machine-host.js",
+        "src/main/validation.js",
+        "src/main/feature-services.js",
+        "docs/site/workspace.js",
+        "scripts/build-site-workspace.mjs"
+      ],
       "documentation": [
         "docs/features/tools/api-machine.md"
       ],
       "localization": [
         "docs/features/tools/api-machine.zh-HK.md"
       ],
-      "tests": [],
+      "tests": [
+        "test/api-machine-browser.test.js",
+        "test/api-machine-page.test.js"
+      ],
       "evidence": [],
-      "reason": "The feature article is written, but the working API machine in the browser on the documentation site is not built yet.",
+      "reason": "The documentation workspace has an API machine tab while paired with an unlocked desktop app: the same page, with requests, scripts, runs, mocks, live connections and gRPC running in the app, events polled from a bounded buffer, imports and data files through the browser picker and exports as downloads. The capture proxy, container runs and SSH runs are left out of the page and refused from a paired page by the desktop. Scripted tests cover the browser host, the event polling, the browser allowlist and browser mode of the page; the workspace bundle builds, but the tab has not been checked on the live site with a paired app.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -20236,7 +20247,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "builtEvidenceVerdict": {
         "interaction": "unverified",

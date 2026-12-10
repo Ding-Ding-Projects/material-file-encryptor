@@ -161,11 +161,19 @@ A host with neither Docker nor Node.js is reported, and nothing is installed on 
 
 **Start a mock from this collection** listens on `127.0.0.1` and answers from the collection's saved example responses. Path parameters and `{{variables}}` match any value. The `x-mock-response-name` or `x-mock-response-code` header picks one example. Recent hits are listed under the mock.
 
+## In the browser
+
+The documentation site's workspace has an **API machine** tab with the same page while it is paired with an unlocked desktop app. Requests, scripts, runs, mocks, live connections and gRPC calls run in the desktop app; the page shows their results and receives run and live-connection updates by polling the app about once a second.
+
+- Importing, loading a .proto file and choosing a data file use the browser's file picker, up to 200 KB. Exports download through the browser.
+- The capture proxy, container runs and SSH host runs are not offered in the browser, and the desktop app refuses them from a paired page.
+- Secret values stay in the desktop app, exactly as on the desktop page.
+
 ## Not built yet
 
 These parts of the feature are not built yet:
 
 - typing gRPC stream messages one at a time while a call is open
-- the browser version on the documentation site
+- the browser page has not been checked on the live site with a paired app
 
 The request engine, scripts, runner, imports, snippets, mock and live connections, gRPC against a local HTTP/2 server, documentation, the capture proxy and the container arguments are covered by scripted tests against local test servers, including small WebSocket, event stream, Socket.IO and MQTT servers. A real container run has not been done, because no Docker engine was running where the tests ran. They have not been run in the built app on Windows.

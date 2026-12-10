@@ -163,3 +163,23 @@ test('API machine page: gRPC load, sample request and call', async () => {
   assert.deepEqual(calls.find(c => c.action === 'grpcCall').payload, {protoId: 'p1', address: 'grpc://localhost:50051', method: '/shop.v1.Orders/GetOrder', request: '{\n  "id": ""\n}', metadata: []});
   assert.match(root.textContent, /"id": "ord_1"/);
 });
+
+test('API machine page in browser mode: no capture proxy, container or SSH controls, and a note that says where they are', async () => {
+  const {mountApiMachine} = await import('../src/renderer/features/api-machine/index.js');
+  const {root} = scene();
+  const request = async action => {
+    switch (action) {
+      case 'list': return [{id: 'example-api-machine', name: 'API machine example', readOnly: true, requests: 2}];
+      case 'environments': case 'languages': case 'mocks': case 'sessions': case 'grpcProtos': return [];
+      case 'proxyStatus': return {running: false, captured: []};
+      case 'collection': return structuredClone(example);
+      default: return {};
+    }
+  };
+  const page = mountApiMachine(root, {request, browser: true});
+  await flush(); await flush();
+  assert.match(root.textContent, /Run collection/);
+  assert.doesNotMatch(root.textContent, /Start the capture proxy|Run in a disposable container|Run on the SSH host/);
+  assert.match(root.textContent, /Container runs, SSH host runs and the capture proxy run from the desktop app\./);
+  page.destroy();
+});

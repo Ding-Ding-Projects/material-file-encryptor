@@ -131,7 +131,10 @@ export function createFeatureServices({dataDirectory,applicationRoot,isPackaged=
   save:async()=>{const result=await dialog.showSaveDialog(getWindow(),{title:'Save the new virtual disk as',defaultPath:'disk.vhdx',filters:[{name:'Virtual disk',extensions:['vhdx','vhd','avhdx','vhds']}]});return result.canceled?null:result.filePath||null;}}});
  let remotePackHost=null;const remotePack=()=>remotePackHost??=registerRemotePackFeature({dataDirectory,toolsDirectory,safeStorage,openExternal,emit});
  let siteHost=null;const siteBuilder=()=>siteHost??=registerSiteBuilderFeature({dataDirectory,dialog,getWindow,openExternal,emit});
- let apiHost=null;const apiMachine=()=>apiHost??=registerApiMachineFeature({dataDirectory,safeStorage,dialog,getWindow,openPath,emit});
+ let apiHost=null;const apiEvents=[];let apiSequence=0,apiEventBytes=0;
+ // Recent API machine events for paired browser pages, which poll instead of receiving pushed events.
+ const apiEmit=(target,data)=>{const item={sequence:++apiSequence,data};const bytes=Buffer.byteLength(JSON.stringify(item));if(bytes<=262144){apiEvents.push({item,bytes});apiEventBytes+=bytes;}while(apiEvents.length>256||apiEventBytes>1048576)apiEventBytes-=apiEvents.shift().bytes;emit(target,data);};
+ const apiMachine=()=>apiHost??=registerApiMachineFeature({dataDirectory,safeStorage,dialog,getWindow,openPath,emit:apiEmit});
  let installerHost=null;const installerBuilder=()=>installerHost??=registerInstallerBuilderFeature({dataDirectory,dialog,getWindow,openPath,emit});
  let extensionsHost=null,vmHost=null;const vmService=()=>vmHost??=registerVmManagerFeature({dataDirectory,safeStorage,emit});const extensionsService=()=>extensionsHost??=registerExtensionsFeature({dataDirectory,applicationRoot,dialog,getWindow,openPath,emit});
  const grants=new Map();let converter,ollama,ollamaPromise,closed=false,exiting=false,sharedCredentialGranted=false,pendingRequests=0;
@@ -166,7 +169,7 @@ export function createFeatureServices({dataDirectory,applicationRoot,isPackaged=
   if(feature==='virtual-disks'){if(exiting)throw Error('Application is closing.');await fs.mkdir(diskResults,{recursive:true});return diskManager.dispatch(action,payload);}
   if(feature==='remote-pack'){if(exiting&&!['jobs','signInStatus','about','cancel'].includes(action))throw Error('Application is closing.');return remotePack().dispatch(action,payload);}
   if(feature==='site-builder'){if(exiting&&!['list','deployments'].includes(action))throw Error('Application is closing.');return siteBuilder().dispatch(action,payload);}
-  if(feature==='api-machine'){if(exiting&&!['list','jobs','cancel','mocks','mockStop'].includes(action))throw Error('Application is closing.');return apiMachine().dispatch(action,payload);}
+  if(feature==='api-machine'){if(action==='events'){const after=payload.after??0;if(!Number.isSafeInteger(after)||after<0)throw Error('Invalid event cursor.');const events=apiEvents.filter(({item})=>item.sequence>after).map(({item})=>item);return{events,cursor:apiSequence,gap:after>apiSequence||events.length!==apiSequence-after};}if(exiting&&!['list','jobs','cancel','mocks','mockStop'].includes(action))throw Error('Application is closing.');return apiMachine().dispatch(action,payload);}
   if(feature==='installer-builder'){if(exiting&&!['status','tools','cancel'].includes(action))throw Error('Application is closing.');return installerBuilder().dispatch(action,payload);}
   if(feature==='vm-manager'){if(exiting&&!['guests','jobs','catalog','capabilities','cancel'].includes(action))throw Error('Application is closing.');return vmService().dispatch(action,payload);}
   if(feature==='extensions'){if(exiting)throw Error('Application is closing.');return extensionsService().dispatch(action,payload);}

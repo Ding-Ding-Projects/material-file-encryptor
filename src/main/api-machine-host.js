@@ -7,7 +7,12 @@ import {createLineRunner} from './installer-builder-host.js';
 import {createApiMachineService, API_ACTIONS} from '../features/api-machine/service.js';
 
 /** Host actions on top of the service: file pickers for imports, data files and exports. */
-export const API_MACHINE_ACTIONS = Object.freeze([...API_ACTIONS, 'chooseImport', 'chooseData', 'saveExport', 'openLog', 'chooseProto']);
+export const API_MACHINE_ACTIONS = Object.freeze([...API_ACTIONS, 'chooseImport', 'chooseData', 'saveExport', 'openLog', 'chooseProto', 'events']);
+/**
+ * What a paired browser page may ask for. Desktop file dialogs, the capture proxy, container runs and SSH runs stay in
+ * the desktop app, so a page can never open a listener, start a container or reach an SSH host on this PC.
+ */
+export const API_MACHINE_BROWSER_ACTIONS = Object.freeze([...API_ACTIONS.filter(action => !['proxyStart', 'proxyStop', 'proxySave', 'containerRun', 'sshRun'].includes(action)), 'events']);
 const MAX_FILE = 20 * 1024 * 1024;
 
 const ENGINE_DIR = fileURLToPath(new URL('../features/api-machine/', import.meta.url));
