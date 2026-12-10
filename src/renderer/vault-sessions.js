@@ -7,10 +7,10 @@ export function vaultSessionChoices(state, translate = value => value) {
   return {id: session.sessionId, label: [name, letter, translate(status)].filter(Boolean).join(' · ')};
  });
 }
-export function vaultSessionAvailability(state, busy = false) {
+export function vaultSessionAvailability(state, busy = false, removalId = state?.sessionId) {
  const sessions = state?.sessions || [];
  const blocked = busy || !state || Boolean(state.operation);
- const selected = sessions.find(session => session.sessionId === state?.sessionId);
+ const selected = sessions.find(session => session.sessionId === removalId);
  return {switch: !blocked && sessions.length > 1, add: !blocked,
-  remove: !blocked && (state?.sessionId !== 'main' ? sessions.length > 1 : Boolean(selected?.storageDir)) && selected?.locked === true && !selected.mounted && !selected.recoveryRequired && !selected.operation};
+  remove: !blocked && (removalId !== 'main' ? sessions.length > 1 : Boolean(selected?.storageDir)) && selected?.locked === true && !selected.mounted && !selected.recoveryRequired && !selected.operation};
 }

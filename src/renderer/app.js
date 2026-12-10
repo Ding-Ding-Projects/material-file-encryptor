@@ -406,7 +406,7 @@ function renderVaultSessions() {
 }
 async function changeVaultSession(action,id) {
  if(busy||fileDetails?.busy)return;
- const can=vaultSessionAvailability(state,busy);
+ const can=vaultSessionAvailability(state,busy,action==='remove'?id:state?.sessionId);
  if(!can[action])return renderVaultSessions();
  // Do not switch the target of a visible confirmation or credential form.
  if(document.querySelector('mfe-dialog[open],md-dialog[open],dialog[open],[data-super-confirmation]'))return renderVaultSessions();

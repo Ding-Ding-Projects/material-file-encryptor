@@ -8,6 +8,28 @@ import {openRendererBrowser,serveRendererFixture} from '../scripts/test-renderer
 import {rendererFeatureFixtureScript} from './helpers/renderer-feature-fixture.js';
 
 const sessions=[{sessionId:'main',driveName:'First',driveLetter:'M:',locked:false,mounted:true},{sessionId:'second',driveName:'Second',driveLetter:'N:',locked:true,mounted:false}];
+test('removal availability checks the requested drive rather than the selected drive',()=>{
+ const state={sessionId:'main',sessions};
+ assert.equal(vaultSessionAvailability(state).remove,false);
+ assert.equal(vaultSessionAvailability(state,false,'second').remove,true);
+ assert.equal(vaultSessionAvailability(state,false,'main').remove,false);
+ assert.equal(vaultSessionAvailability({...state,operation:'mounting'},false,'second').remove,false);
+ assert.equal(vaultSessionAvailability(state,true,'second').remove,false);
+});
+
+test('removing another locked drive routes the requested session while the selected drive stays open',async()=>{
+ const source=await fs.readFile(new URL('../src/renderer/app.js',import.meta.url),'utf8');
+ const start=source.indexOf('async function changeVaultSession('),end=source.indexOf('async function refresh()',start);
+ assert.ok(start>=0&&end>start);
+ const calls=[],state={sessionId:'main',sessions};
+ const change=vm.runInNewContext(`${source.slice(start,end)}\nchangeVaultSession`,{
+  state,busy:false,fileDetails:null,vaultSessionAvailability,document:{querySelector:()=>null},
+  renderVaultSessions:()=>{},api:{removeSession:async id=>calls.push(id)},run:async(_label,action)=>{await action();return {ok:true};},
+ });
+ await change('remove','second');
+ await change('remove','main');
+ assert.deepEqual(calls,['second']);
+});
 test('session choices expose only display metadata and removal requires a safe locked session',()=>{
  const state={sessionId:'second',sessions};
  assert.deepEqual(vaultSessionChoices(state),[{id:'main',label:'First · M: · Mounted'},{id:'second',label:'Second · N: · Locked'}]);
