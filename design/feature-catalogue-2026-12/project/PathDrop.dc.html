@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Path boxes: drop helper</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&amp;display=swap">
+<style>
+body{margin:0}
+.app{--bg:#111413;--sc:#1D201F;--hi:#323634;--on:#E1E3E0;--onv:#BFC9C3;--ol:#89938D;width:1280px;height:840px;box-sizing:border-box;background:var(--bg);color:var(--on);font-family:'Roboto Flex',system-ui,sans-serif;display:flex;flex-direction:column}
+.app[data-theme=light]{--bg:#F6FBF6;--sc:#EAEFEA;--hi:#DEE4DF;--on:#171D1A;--onv:#404944;--ol:#707974}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.page{flex:1;padding:40px 48px;display:flex;flex-direction:column;gap:20px}
+h1{font-size:32px;font-weight:500;margin:0}p{margin:0;color:var(--onv);font-size:15px;line-height:1.5;max-width:760px}
+.files{flex:1;background:var(--sc);border-radius:24px;padding:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-content:start}
+.f{height:72px;border-radius:16px;background:var(--hi);display:flex;align-items:center;gap:12px;padding:0 16px;font-size:14px;animation:rise .4s cubic-bezier(.05,.7,.1,1) both}
+.f[data-done=true]{outline:2px solid var(--pr)}.f[data-done=true] .i{color:var(--pr)}
+.strip{background:var(--sc);border-radius:28px;padding:10px 12px 10px 20px;display:flex;align-items:center;gap:14px;min-height:64px;animation:up .45s cubic-bezier(.05,.7,.1,1) both}
+.mark{color:var(--pr)}.app[data-stage=running] .mark{animation:spin 1.6s linear infinite}
+.tt{font-weight:500;white-space:nowrap}.dt{font-size:13px;color:var(--onv);white-space:nowrap}
+.bar{flex:1;min-width:160px;height:6px;border-radius:3px;background:var(--hi);overflow:hidden;position:relative}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--pr);transition:width .6s cubic-bezier(.2,0,0,1),background .3s}
+.app[data-stage=paused] .fill{background:var(--ol)}
+.app[data-stage=running] .fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:shim 1.4s linear infinite}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:none;color:var(--on);display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .2s}
+.ib:hover{background:color-mix(in srgb,var(--on) 8%,transparent)}.ib:active{transform:scale(.92)}
+.ib.go{background:var(--pr);color:var(--op)}.app[data-stage=paused] .ib.go{animation:pulse 1.8s cubic-bezier(.2,0,0,1) infinite}
+.box{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:860px}.field{flex:1;min-width:280px;height:56px;border:1px solid var(--ol);border-radius:4px;display:flex;align-items:center;padding:0 16px;font-size:15px;color:var(--on);position:relative}.field small{position:absolute;top:-9px;left:12px;background:var(--bg);padding:0 4px;font-size:12px;color:var(--onv)}.drop{height:40px;padding:0 14px;border:1.5px dashed var(--ol);border-radius:20px;background:none;color:var(--onv);display:inline-flex;gap:6px;align-items:center;font:inherit;font-size:13px;cursor:copy;transition:all .25s cubic-bezier(.2,0,0,1)}.drop[data-s=over]{border-style:solid;border-color:var(--pr);color:var(--pr);background:color-mix(in srgb,var(--pr) 12%,transparent);transform:scale(1.06)}.drop[data-s=refused]{border-color:#F2B8B5;animation:shake .35s}.drop[data-s=filled]{border-style:solid;border-color:var(--pr);color:var(--pr)}.browse{height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--hi);color:var(--on);font:inherit;font-size:14px}.st{flex-basis:100%;font-size:12px;color:var(--onv);min-height:16px}.st[data-tone=error]{color:#F2B8B5}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--ol);background:none;color:var(--on);font:inherit;font-size:13px;cursor:pointer}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tip{font-size:12px;color:var(--onv);text-align:right}
+:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes up{from{opacity:0;transform:translateY(16px)}}@keyframes rise{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes shim{from{transform:translateX(-100%)}to{transform:translateX(100%)}}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pr) 45%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
+.app[data-motion=off] *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.app *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="app" data-motion="{{motion}}" data-theme="{{theme}}" data-stage="{{stage}}" style="{{roles}}">
+<main class="page">
+<h1>Create a drive</h1>
+<p>Every folder and file box has a drop target beside it. Pick something to drop below to see what happens.</p>
+<div class="box"><div class="field"><small>Storage folder</small>{{value}}</div>
+<button type="button" class="drop" data-s="{{stage}}" aria-label="Drop a folder here"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"></path></svg>Drop a folder here</button>
+<button type="button" class="browse">Browse</button>
+<span class="st" role="status" data-tone="{{tone}}">{{status}}</span></div>
+<div class="chips"><sc-for list="{{drops}}" as="d" hint-placeholder-count="4"><button type="button" class="chip" onClick="{{d.go}}">{{d.label}}</button></sc-for></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2B6A4E","options":["#2B6A4E","#00639B","#8B4A00","#8E4585"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":true,"section":"Look"},"stage":{"editor":"enum","options":["idle","over","refused","many","filled"],"default":"idle","section":"Stage"},"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+  look(){const a=this.props.accent??'#2B6A4E',dk=this.props.dark!==false,m=(n,w)=>'color-mix(in oklab,'+a+' '+n+'%,'+w+')';
+    return {motion:this.props.motion===false?'off':'on',theme:dk?'dark':'light',roles:'--pr:'+(dk?m(45,'#FFFFFF'):a)+';--op:'+(dk?m(30,'#000000'):'#FFFFFF')};}
+  renderVals(){
+    const s=(this.state||{}).stage??this.props.stage??'idle',v=(this.state||{}).value??'C:\\Vaults\\Work';
+    const S={idle:['',''],over:['Release to fill the path.',''],refused:['That is a file. Drop a folder instead.','error'],many:['Drop only one item.','error'],filled:['Path filled in.','']};
+    const set=(stage,value)=>()=>{this.setState({stage:'over'});setTimeout(()=>this.setState(value?{stage,value}:{stage}),500);};
+    return {...this.look(),stage:s==='many'?'refused':s,value:v,status:S[s][0],tone:S[s][1],
+      drops:[{label:'Drop the Photos folder',go:set('filled','D:\\Photos')},{label:'Drop a .txt file',go:set('refused')},{label:'Drop two folders',go:set('many')},{label:'Reset',go:()=>this.setState({stage:'idle',value:'C:\\Vaults\\Work'})}]};
+  }
+}
+</script>
+</body>
+</html>

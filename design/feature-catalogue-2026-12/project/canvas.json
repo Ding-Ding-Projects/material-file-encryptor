@@ -1,0 +1,15 @@
+{
+ "v": 3,
+ "createdOnFiles": { "v": 1, "at": "2026-12-10T10:40:00Z" },
+ "title": "Material File Encryptor: feature catalogue additions",
+ "launch": { "view": "canvas", "page": "paths" },
+ "pages": [ { "id": "paths", "name": "Path boxes" } ],
+ "boards": {
+  "PathDrop.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 840, "page": "paths", "title": "Path box drop helper: idle, drag over, refused, filled", "expand": "fill", "is_interactive": true }
+ },
+ "order": ["PathDrop.dc.html"],
+ "notes": {
+  "tPaths": { "x": 0, "y": -300, "text": "Path boxes", "kind": "title1", "maxW": 1680, "page": "paths" },
+  "nPathDrop": { "x": 1360, "y": 0, "w": 320, "page": "paths", "fill": "blue", "text": "A drop target beside the storage folder box. Try the chips: dropping one folder fills the path, a file or two items are refused with the reason and the box keeps its value. Tweaks: accent, motion, dark, stage (idle, over, refused, many, filled). Real behaviour: src/renderer/features/shell/path-drop-helper.js on the storage, cache and key file boxes. Unverified: not run in a built app; path boxes built by feature panels are not covered yet." }
+ }
+}
