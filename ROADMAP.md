@@ -2,7 +2,7 @@
 
 - [ ] Implement a dedicated isolated drive-catalog transport for verification profiles; real-provider account and catalog actions are blocked there until it exists.
 
-- [ ] Verify the actual title-bar close control both when idle and during restore or mount; source checks cover its request accounting and busy behavior.
+- [x] Verify the actual title-bar close control while idle and during a task-owned native mount. The idle window hid; the busy mount showed the keep-open prompt and completed, and the fixture was locked afterward.
 
 - [ ] Verify each Home drive card offers safe removal for locked, idle drives, preserves stored files, and blocks mounted, busy or recovery-needed drives in the built application.
 
