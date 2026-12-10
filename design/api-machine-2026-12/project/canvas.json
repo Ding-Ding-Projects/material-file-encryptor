@@ -1,0 +1,52 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T12:40:00Z"
+ },
+ "title": "Material File Encryptor: API machine",
+ "launch": {
+  "view": "canvas",
+  "page": "api"
+ },
+ "pages": [
+  {
+   "id": "api",
+   "name": "API machine"
+  }
+ ],
+ "boards": {
+  "ApiMachine.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "api",
+   "title": "API machine: collections, request, response",
+   "is_interactive": true,
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "ApiMachine.dc.html"
+ ],
+ "notes": {
+  "tApi": {
+   "x": 0,
+   "y": -300,
+   "text": "API machine",
+   "kind": "title1",
+   "maxW": 1440,
+   "page": "api"
+  },
+  "nApi": {
+   "x": 0,
+   "y": 940,
+   "w": 480,
+   "page": "api",
+   "fill": "blue",
+   "text": "The API machine, drawn from the real app window. Collections on the left (the app's own example collection is read-only with Make a copy), the request with Params, Authorization, Headers, Body, Scripts and Settings, and the response with Body, Headers, Tests and Code snippets. Variables such as {{api_token}} stay variables in snippets and exports. Try the stage Tweak: empty, ready, sent, failed and running (a collection run over a CSV data file)."
+  }
+ },
+ "designSystems": []
+}
