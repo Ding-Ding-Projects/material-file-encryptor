@@ -552,6 +552,8 @@ async function dispatchRequest(method, params, context) {
     return registryBackupAll.start(params);
   }
   if (['registryLoginStatus', 'recheckRegistryLogin', 'startRegistryLogin', 'cancelRegistryLogin', 'openRegistryLoginPage'].includes(method)) {
+    // The verification endpoint only replaces the image transport; account actions still target the real provider.
+    if (verificationMode || testMode) throw Error('Docker Hub sign-in is not available in verification runs.');
     if (method === 'registryLoginStatus') return registryLogin.status();
     if (method === 'recheckRegistryLogin') return registryLogin.recheck();
     if (method === 'cancelRegistryLogin') return registryLogin.cancel();
@@ -569,7 +571,9 @@ async function dispatchRequest(method, params, context) {
     return dispatchShare(shareService, method, params);
   }
   if (HUB_DRIVE_METHODS.has(method)) {
-    if (!helper || (verificationMode || testMode) && !registryTestDestination) throw Error('Docker Hub drives require the native vault helper.');
+    // The drive catalog and restore service use the real provider, not registryTestDestination.
+    if (verificationMode || testMode) throw Error('Docker Hub drives are not available in verification runs.');
+    if (!helper) throw Error('Docker Hub drives require the native vault helper.');
     if (!['hubCatalogStatus', 'hubCatalogCancel', 'hubRestoreStatus', 'hubRestoreCancel', 'hubShowFolder'].includes(method) && (quitPending || shuttingDown || updateInstallLease)) throw Error('The application is preparing to close.');
     return hubDrive(method, params);
   }

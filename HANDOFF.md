@@ -1,5 +1,7 @@
 ## Restore retry and GitHub repository setup, 2026-12-09
 
+The isolated verification endpoint previously permitted account and drive-catalog methods that still used the real Docker Hub provider. The current change blocks those real-provider methods in test and verification modes, including when the loopback transport is configured; normal profiles retain their existing path. A focused dispatch regression verifies both boundaries. A dedicated isolated catalog transport is not yet implemented, so verification-mode catalog and account actions are intentionally unavailable. Build and packaged verification remain pending.
+
 The directly affected Cheap LFS Cantonese article now retains the exact identifier template from the English article; its translation binding is updated. The broader documentation translation inventory has pre-existing gaps and remains unverified.
 
 Commit `01a5a4a61d1991858300557a8bfd6d2dbd7a2106` built successfully. In an isolated built-app fixture, invoking the real window-control route during a native test-drive mount showed the keep-open prompt, and the test drive completed mounting before it was locked and its fixture vault retained. A separate settled idle check verified the owned window changed from visible to hidden after the same close route. Both fixture desktops were confirmed closed after their recorded processes exited. A literal title-bar click and a full desktop restart after registry restore remain separate checks.
