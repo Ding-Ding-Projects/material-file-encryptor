@@ -20160,7 +20160,10 @@
         "src/main/api-machine-host.js",
         "src/renderer/features/api-machine/index.js",
         "src/renderer/features/api-machine/api-machine.css",
-        "scripts/api-machine-run.mjs"
+        "scripts/api-machine-run.mjs",
+        "src/features/api-machine/docs.js",
+        "src/features/api-machine/proxy.js",
+        "src/features/api-machine/container.js"
       ],
       "documentation": [
         "docs/features/tools/api-machine.md"
@@ -20176,7 +20179,7 @@
       "evidence": [
         "design/api-machine-2026-12/HANDOFF.md"
       ],
-      "reason": "HTTP requests, Postman v2.1 collections, environments with Postman precedence and protected secrets, ten authorization types, sandboxed pm scripts, a collection runner with CSV/JSON data and setNextRequest, a Newman-style CLI, Postman/cURL/OpenAPI/HAR/Insomnia import and export, 14-language snippets, a local mock, a read-only example collection that passes its own tests, and live WebSocket, Server-Sent Events, Socket.IO v4 and MQTT 3.1.1 connections. Not built yet: gRPC; container and SSH runs; generated documentation; capture proxy. Scripted tests run against local servers; the built Windows app is not verified.",
+      "reason": "HTTP requests, Postman v2.1 collections, environments with Postman precedence and protected secrets, ten authorization types, sandboxed pm scripts, a collection runner with CSV/JSON data and setNextRequest, a Newman-style CLI, Postman/cURL/OpenAPI/HAR/Insomnia import and export, 14-language snippets, a local mock, a read-only example collection that passes its own tests, and live WebSocket, Server-Sent Events, Socket.IO v4 and MQTT 3.1.1 connections. It also generates HTML and Markdown documentation, has an opt-in capture proxy that saves plain HTTP as a collection, and runs collections in a hardened disposable Docker container with a kept, masked log. Not built yet: gRPC and SSH-host runs. No real container run has been done yet. Scripted tests run against local servers; the built Windows app is not verified.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [

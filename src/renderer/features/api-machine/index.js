@@ -21,7 +21,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
   const kit = createKit(root, {getLanguage, subscribeLanguage});
   const {tr, plain, el} = kit;
   const state = {list: [], envs: [], languages: [], collection: null, collectionId: null, requestId: null, draft: null, dirty: false, envId: '', reqTab: 'params', resTab: 'body', result: null, snippetLang: 'curl', snippet: null,
-    run: null, runRows: [], data: null, iterations: '', mocks: [], live: {kind: 'websocket', url: '', extra: '', message: '', event: '', sessions: [], open: null, log: []}, query: '', busy: false, message: '', tone: '', envEdit: null, history: []};
+    run: null, runRows: [], data: null, iterations: '', mocks: [], proxy: {running: false, captured: []}, container: null, containerLines: [], network: 'bridge', live: {kind: 'websocket', url: '', extra: '', message: '', event: '', sessions: [], open: null, log: []}, query: '', busy: false, message: '', tone: '', envEdit: null, history: []};
   let alive = true, stopEvents = null;
   const section = plain('section', 'studio-suite api-machine');
   root.append(section);
@@ -36,7 +36,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
   const readOnly = () => !!state.collection?.readOnly;
 
   async function load() {
-    try { [state.list, state.envs, state.languages, state.mocks, state.live.sessions] = await Promise.all([request('list'), request('environments'), request('languages'), request('mocks'), request('sessions')]); if (!Array.isArray(state.live.sessions)) state.live.sessions = []; if (!state.collectionId && state.list[0]) await openCollection(state.list[0].id); }
+    try { [state.list, state.envs, state.languages, state.mocks, state.live.sessions, state.proxy] = await Promise.all([request('list'), request('environments'), request('languages'), request('mocks'), request('sessions'), request('proxyStatus')]); if (!state.proxy || !Array.isArray(state.proxy.captured)) state.proxy = {running: false, captured: []}; if (!Array.isArray(state.live.sessions)) state.live.sessions = []; if (!state.collectionId && state.list[0]) await openCollection(state.list[0].id); }
     catch (error) { say(errorText(error), 'error'); }
     if (alive) render();
   }
@@ -72,6 +72,9 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
       if (event.type === 'realtime' && event.state) void request('sessions').then(x => { state.live.sessions = x; render(); });
       else render();
     }
+    else if (event.type === 'proxy-capture') { state.proxy.captured.push(event.entry); if (state.proxy.captured.length > 200) state.proxy.captured.shift(); render(); }
+    else if (event.type === 'container-line' && state.container?.jobId === event.jobId) { state.containerLines.push(event.line); if (state.containerLines.length > 1000) state.containerLines.shift(); render(); }
+    else if (event.type === 'container-done' && state.container?.jobId === event.jobId) { state.container.state = event.state; say(event.error ?? (tr('Container run ', '容器運行') + {passed: tr('passed', '通過'), failed: tr('had failures', '有失敗'), cancelled: tr('was cancelled', '已取消'), error: tr('could not run', '運行唔到')}[event.state] + tr('. The log file is kept.', '。記錄檔會保留。')), event.state === 'passed' ? '' : 'warning'); render(); }
     else if (event.type === 'mock-hit') void request('mocks').then(m => { state.mocks = m; render(); });
   }
 
@@ -273,6 +276,10 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     row.append(running
       ? kit.button('Stop the run', '停止運行', () => act(tr('stopping', '停止中'), () => request('cancel', {jobId: state.run.jobId})), {icon: 'stop'})
       : kit.button('Run collection', '運行集合', () => act(tr('starting the run', '開始運行'), async () => { const n = state.iterations ? Number(state.iterations) : undefined; const r = await request('run', {collectionId: state.collectionId, environmentId: state.envId || undefined, ...(n ? {iterations: n} : {}), ...(state.data ? {data: state.data.text, dataName: state.data.name} : {})}); state.run = {jobId: r.jobId, total: r.total, done: 0, state: 'running'}; state.runRows = []; }), {variant: 'primary', icon: 'play', disabled: state.busy || !state.collectionId}));
+    row.append(kit.select('Container network', '容器網絡', [['bridge', tr('Container network', '容器網絡')], ['host', tr('This computer\'s network', '呢部電腦嘅網絡')], ['none', tr('No network', '冇網絡')]], state.network, v => { state.network = v; }));
+    row.append(state.container?.state === 'running'
+      ? kit.button('Stop the container run', '停止容器運行', () => act(tr('stopping', '停止中'), () => request('cancel', {jobId: state.container.jobId})), {icon: 'stop'})
+      : kit.button('Run in a disposable container', '喺用完即棄嘅容器運行', () => act(tr('starting the container', '開緊容器'), async () => { const n = state.iterations ? Number(state.iterations) : undefined; const r = await request('containerRun', {collectionId: state.collectionId, network: state.network, ...(state.envId ? {environmentId: state.envId} : {}), ...(n ? {iterations: n} : {}), ...(state.data ? {data: state.data.text, dataName: state.data.name} : {})}); state.container = {jobId: r.jobId, state: 'running'}; state.containerLines = []; }), {icon: 'play', variant: 'text', disabled: state.busy || !state.collectionId}));
     if (state.run && !running) row.append(kit.button('Export HAR', '匯出 HAR', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {format: 'har', jobId: state.run.jobId}); return {detail: r.saved ? tr('Exported with secret headers masked.', '已匯出，秘密標頭已遮蓋。') : ''}; }), {icon: 'export', variant: 'text'}));
     card.append(row);
     if (state.run) {
@@ -281,6 +288,30 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
       const ul = el('ul', {class: 'am-tests', 'aria-label': tr('Run results', '運行結果')});
       for (const r of state.runRows.slice(-200)) { const failed = r.tests.filter(t => !t.passed).length, ok = !r.errors.length && !failed; const li = plain('li', '', (state.run.total > 1 ? '#' + (r.iteration + 1) + ' ' : '') + [...r.folders, r.name].join(' / ') + ' · ' + (r.response ? r.response.code + ' · ' + r.response.time + ' ms' : r.errors[0] ?? '') + (r.tests.length ? ' · ' + (r.tests.length - failed) + '/' + r.tests.length + tr(' tests', ' 測試') : '')); li.dataset.ok = String(ok); ul.append(li); }
       card.append(ul);
+    }
+    if (state.container) {
+      card.append(plain('h4', '', tr('Container run', '容器運行') + ' · ' + state.container.state));
+      card.append(plain('pre', 'am-body', state.containerLines.join('\n') || tr('Starting…', '開始緊…')));
+      if (state.container.state !== 'running') card.append(kit.button('Open the log file', '開記錄檔', () => act(tr('opening', '開啟中'), () => request('openLog', {jobId: state.container.jobId}), {quiet: true}), {icon: 'open', variant: 'text'}));
+    }
+    host.append(card);
+  }
+  function renderProxy(host) {
+    const card = plain('div', 'am-card');
+    card.append(plain('h3', '', tr('Capture proxy', '擷取代理')));
+    if (!state.proxy.running) {
+      card.append(plain('p', 'studio-lede', tr('Off. When on, set an app or browser to use the proxy address; plain HTTP requests are recorded and can be saved as a collection. HTTPS passes through unread.', '已關。開咗之後，叫程式或者瀏覽器用代理地址；HTTP 請求會被記錄，可以儲存做集合。HTTPS 會直接通過，唔會被讀取。')));
+      card.append(kit.button('Start the capture proxy', '開擷取代理', () => act(tr('starting', '開緊'), async () => { const r = await request('proxyStart', {}); state.proxy = {running: true, url: r.url, captured: []}; return {detail: tr('Proxy on ', '代理喺 ') + r.url}; }), {icon: 'play', disabled: state.busy}));
+    } else {
+      card.append(plain('p', 'studio-lede', tr('Listening on ', '喺呢度聽：') + state.proxy.url));
+      const ul = el('ul', {class: 'am-tests', 'aria-label': tr('Captured requests', '已擷取嘅請求')});
+      for (const c of state.proxy.captured.slice(-50)) { const li = plain('li', '', c.method + ' ' + c.url + (c.tunnel ? tr(' (HTTPS, not read)', '（HTTPS，冇讀取）') : c.status ? ' → ' + c.status : '') + (c.error ? ' · ' + c.error : '')); li.dataset.ok = String(!c.error); ul.append(li); }
+      card.append(ul);
+      const actions = plain('div', 'studio-row');
+      actions.append(
+        kit.button('Save as a collection', '儲存做集合', () => act(tr('saving', '儲存中'), async () => { const r = await request('proxySave', {name: tr('Captured requests', '已擷取嘅請求')}); state.list = await request('list'); await openCollection(r.id); return {detail: r.requests + tr(' requests saved. Secret headers became variables.', ' 個請求已儲存。秘密標頭變咗變數。')}; }), {icon: 'save', disabled: state.busy}),
+        kit.button('Stop the capture proxy', '停止擷取代理', () => act(tr('stopping', '停止中'), async () => { await request('proxyStop'); state.proxy = {running: false, captured: []}; }), {icon: 'stop', variant: 'text', disabled: state.busy}));
+      card.append(actions);
     }
     host.append(card);
   }
@@ -347,6 +378,8 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     head.append(plain('h2', '', tr('API machine', 'API 機')));
     if (state.collectionId) head.append(
       kit.button('Export collection', '匯出集合', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'postman'}); return {detail: r.saved ? tr('Exported as a Postman v2.1 collection, with secret values left blank.', '已匯出做 Postman v2.1 集合，秘密值留空。') : ''}; }), {icon: 'export', variant: 'text', disabled: state.busy}),
+      kit.button('Export documentation', '匯出文件', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'html'}); return {detail: r.saved ? tr('Saved one HTML page documenting every request.', '儲存咗一頁 HTML，記錄晒每個請求。') : ''}; }), {icon: 'book', variant: 'text', disabled: state.busy}),
+      kit.button('Export Markdown', '匯出 Markdown', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'markdown'}); return {detail: r.saved ? tr('Exported.', '已匯出。') : ''}; }), {icon: 'export', variant: 'text', disabled: state.busy}),
       kit.button('Export OpenAPI', '匯出 OpenAPI', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'openapi'}); return {detail: r.saved ? tr('Exported.', '已匯出。') : ''}; }), {icon: 'export', variant: 'text', disabled: state.busy}));
     section.append(head, plain('p', 'studio-lede', tr('Requests, collections, environments and scripts that run like Postman. Keys and tokens stay variables everywhere they leave this page.', '用 Postman 方式運行嘅請求、集合、環境同腳本。金鑰同權杖離開呢頁時一定係變數。')));
     renderEnvironment(section);
@@ -357,7 +390,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     else mid.append(plain('p', 'studio-lede', state.collection ? tr('Pick a request on the left, or run the whole collection below.', '喺左邊揀一個請求，或者喺下面運行成個集合。') : tr('Loading…', '載入中…')));
     grid.append(left, mid, right);
     section.append(grid);
-    if (state.collection) { const lower = plain('div', 'studio-grid am-lower'); renderRunner(lower); renderMock(lower); section.append(lower); }
+    if (state.collection) { const lower = plain('div', 'studio-grid am-lower'); renderRunner(lower); renderMock(lower); renderProxy(lower); section.append(lower); }
     renderLive(section);
     const status = kit.status(); status.dataset.role = 'status'; status.textContent = state.message; if (state.tone) status.dataset.tone = state.tone;
     section.append(status);

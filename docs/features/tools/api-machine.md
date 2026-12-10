@@ -114,6 +114,27 @@ Variables become environment reads, such as `API_TOKEN` or `process.env.API_TOKE
 
 Addresses can use environment variables. A secret value used in an address, or echoed back in a message, is shown as `•••`. gRPC is not supported yet.
 
+## Documentation
+
+**Export documentation** saves one self-contained HTML page describing every request: its method, URL, query parameters, headers, authorization, body and saved examples. It works offline and follows the system's light or dark setting. **Export Markdown** writes the same content as Markdown. Variables stay as `{{names}}`, and secret variables are listed only as secret.
+
+## Capture proxy
+
+**Start the capture proxy** listens on `127.0.0.1` until you stop it. Point an app or a browser at its address.
+
+- Plain HTTP requests are forwarded and recorded. **Save as a collection** turns them into requests, and `Authorization`, `Cookie` and `X-API-Key` values become `{{captured_…}}` variables.
+- HTTPS requests pass straight through and are listed by host only, because reading them would need a certificate you have not installed.
+
+## Container runs
+
+**Run in a disposable container** runs the collection with the app's own runner inside `node:22-alpine`, using Docker. The run:
+
+- has its own network, this computer's network or no network, as you choose
+- uses a read-only file system, all capabilities dropped and a memory limit
+- mounts the collection, environment and data file read-only from a temporary folder, which is deleted afterwards
+
+The container is removed when the run ends or is stopped. The full output is kept as a log file, with secret values masked, and **Open the log file** shows it. Docker Desktop must be installed and running.
+
 ## Mock server
 
 **Start a mock from this collection** listens on `127.0.0.1` and answers from the collection's saved example responses. Path parameters and `{{variables}}` match any value. The `x-mock-response-name` or `x-mock-response-code` header picks one example. Recent hits are listed under the mock.
@@ -123,9 +144,7 @@ Addresses can use environment variables. A secret value used in an address, or e
 These parts of the feature are not built yet:
 
 - gRPC requests
-- running in a disposable container or on an SSH host
-- generated documentation
-- the capture proxy
+- running on an SSH host
 - the browser version on the documentation site
 
-The request engine, scripts, runner, imports, snippets, mock and live connections are covered by scripted tests against local test servers, including small WebSocket, event stream, Socket.IO and MQTT servers. They have not been run in the built app on Windows.
+The request engine, scripts, runner, imports, snippets, mock and live connections, documentation, the capture proxy and the container arguments are covered by scripted tests against local test servers, including small WebSocket, event stream, Socket.IO and MQTT servers. A real container run has not been done, because no Docker engine was running where the tests ran. They have not been run in the built app on Windows.

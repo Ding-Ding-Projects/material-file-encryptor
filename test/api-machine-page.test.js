@@ -106,3 +106,32 @@ test('API machine page: live connections send, receive and disconnect', async ()
   await buttons(root, 'Disconnect')[0].click(); await flush(); await flush();
   assert.equal(buttons(root, 'Send message').length, 0);
 });
+
+test('API machine page: capture proxy and a container run with its log', async () => {
+  const {mountApiMachine} = await import('../src/renderer/features/api-machine/index.js');
+  const {root} = scene();
+  const calls = []; let listener = null;
+  const request = async (action, payload) => {
+    calls.push({action, payload});
+    if (action === 'list') return [{id: 'example-api-machine', name: 'Example', readOnly: true}];
+    if (action === 'collection') return structuredClone(example);
+    if (action === 'proxyStatus') return {running: false, captured: []};
+    if (action === 'proxyStart') return {url: 'http://127.0.0.1:8899'};
+    if (action === 'containerRun') return {jobId: 'c1'};
+    return ['environments', 'languages', 'mocks', 'sessions'].includes(action) ? [] : {};
+  };
+  mountApiMachine(root, {request, subscribe: cb => { listener = cb; return () => {}; }});
+  await flush(); await flush();
+  await buttons(root, 'Start the capture proxy')[0].click(); await flush(); await flush();
+  listener({type: 'proxy-capture', entry: {method: 'GET', url: 'http://h/a', status: 200}});
+  listener({type: 'proxy-capture', entry: {method: 'CONNECT', url: 'https://s:443', tunnel: true}}); await flush();
+  assert.match(root.textContent, /GET http:\/\/h\/a → 200/);
+  assert.match(root.textContent, /https:\/\/s:443 \(HTTPS, not read\)/);
+  await buttons(root, 'Run in a disposable container')[0].click(); await flush(); await flush();
+  assert.equal(calls.find(c => c.action === 'containerRun').payload.network, 'bridge');
+  listener({type: 'container-line', jobId: 'c1', line: '→ Status'});
+  listener({type: 'container-done', jobId: 'c1', state: 'passed', code: 0}); await flush();
+  assert.match(root.textContent, /Container run passed\. The log file is kept\./);
+  await buttons(root, 'Open the log file')[0].click(); await flush();
+  assert.deepEqual(calls.find(c => c.action === 'openLog').payload, {jobId: 'c1'});
+});

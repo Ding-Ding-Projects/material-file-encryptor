@@ -196,3 +196,51 @@ test('the service keeps secrets out of the page, exports, history and HAR, and t
     await svc.close();
   } finally { await srv.close(); await fs.rm(data, {recursive: true, force: true}); }
 });
+
+test('documentation, the capture proxy and container runs', async () => {
+  const {collectionMarkdown, collectionHtml} = await import('../src/features/api-machine/docs.js');
+  const {startCaptureProxy} = await import('../src/features/api-machine/proxy.js');
+  const {containerArgs} = await import('../src/features/api-machine/container.js');
+  const c = exampleCollection();
+  const md = collectionMarkdown(c);
+  assert.match(md, /^# API machine example/);
+  assert.match(md, /## Orders\n\n### List orders\n\n`GET \{\{base_url\}\}\/orders\?status=open`/);
+  assert.match(md, /\| `api_token` \| \(secret\) \|/);
+  assert.doesNotMatch(md + collectionHtml(c), /example-token/);
+  assert.match(collectionHtml(c), /<h2><code>POST<\/code> Create order<\/h2>/);
+  // Capture proxy: plain HTTP is forwarded and recorded; secret headers become variables.
+  const srv = await server(async (req, res) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({path: req.url, body: await body(req)})); });
+  const proxy = await startCaptureProxy();
+  try {
+    const out = await new Promise((resolve, reject) => { const r = http.request(proxy.url, {method: 'POST', path: srv.url + '/items?x=1', headers: {'content-type': 'application/json', authorization: 'Bearer real-token'}}, res => { let b = ''; res.on('data', c => b += c); res.on('end', () => resolve(JSON.parse(b))); }); r.on('error', reject); r.end('{"a":1}'); });
+    assert.deepEqual(out, {path: '/items?x=1', body: '{"a":1}'});
+    const col = normalizeCollection(proxy.toCollection());
+    const req = col.item[0].request;
+    assert.equal(req.method, 'POST');
+    assert.equal(req.header.find(h => h.key === 'authorization').value, '{{captured_authorization}}');
+    assert.doesNotMatch(JSON.stringify(col), /real-token/);
+    assert.equal(req.body.raw, '{"a":1}');
+  } finally { await proxy.close(); await srv.close(); }
+  // Container run: hardened docker arguments, a kept log, no job files left.
+  const args = containerArgs({name: 'n', workDir: '/w', engineDir: '/e', scriptPath: '/s.mjs', hasEnv: true, hasData: true, dataName: 'd.csv', iterations: 2, folder: 'Orders'});
+  for (const flag of ['--rm', '--read-only', '--cap-drop', 'no-new-privileges', '/w:/job:ro']) assert.ok(args.includes(flag), flag);
+  assert.deepEqual(args.slice(-10), ['run', '/job/collection.json', '-e', '/job/environment.json', '-d', '/job/d.csv', '-n', '2', '--folder', 'Orders']);
+  const data = await fs.mkdtemp(path.join(os.tmpdir(), 'ctr-'));
+  try {
+    let seen = null;
+    const events = [];
+    const svc = createApiMachineService({dataDir: data, randomUUID, emit: e => events.push(e), protect: t => 'P' + t, unprotect: t => t.slice(1), container: {tmpDir: data, logDir: path.join(data, 'logs'), engineDir: '/e', scriptPath: '/s', prepare: async () => {},
+      runDocker: async (a, {onLine}) => { const job = a[a.indexOf('-v') + 1].split(':')[0]; seen = {args: a, files: await fs.readdir(job), env: await fs.readFile(path.join(job, 'environment.json'), 'utf8').catch(() => null)}; onLine('GET http://h/?k=container-secret'); return 0; }}});
+    const env = await svc.dispatch('saveEnvironment', {environment: {name: 'E', values: [{key: 'k', value: 'container-secret', type: 'secret'}]}});
+    const {jobId} = await svc.dispatch('containerRun', {collectionId: 'example-api-machine', environmentId: env.id, data: 'a\n1\n', dataName: '../evil.csv'});
+    await new Promise(r => setTimeout(r, 100));
+    const job = (await svc.dispatch('containerJobs')).find(j => j.id === jobId);
+    assert.equal(job.state, 'passed');
+    assert.deepEqual(seen.files.sort(), ['.._evil.csv', 'collection.json', 'environment.json']);
+    assert.match(seen.env, /container-secret/, 'the container gets the real value to run with');
+    const logText = await fs.readFile(job.logFile, 'utf8');
+    assert.doesNotMatch(logText + JSON.stringify(events) + JSON.stringify(job), /container-secret/);
+    assert.equal((await fs.readdir(data)).filter(n => n.startsWith('api-run-')).length, 0, 'job files are removed');
+    await svc.close();
+  } finally { await fs.rm(data, {recursive: true, force: true}); }
+});

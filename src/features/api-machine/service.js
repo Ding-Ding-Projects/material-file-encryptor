@@ -11,12 +11,15 @@ import {importAny, exportCollection, exportEnvironment, exportCurl, exportOpenAp
 import {snippet, folderSnippet, LANGUAGES} from './snippets.js';
 import {startMock} from './mock.js';
 import {exampleCollection, EXAMPLE_ID} from './example.js';
+import {collectionMarkdown, collectionHtml} from './docs.js';
+import {startCaptureProxy} from './proxy.js';
+import {runInContainer} from './container.js';
 import {REALTIME_KINDS, openWebSocket, openSse, openSocketIo, openMqtt} from './realtime.js';
 
-export const API_ACTIONS = Object.freeze(['list', 'collection', 'saveCollection', 'deleteCollection', 'copyExample', 'environments', 'saveEnvironment', 'deleteEnvironment', 'send', 'run', 'cancel', 'jobs', 'import', 'export', 'snippet', 'languages', 'mockStart', 'mockStop', 'mocks', 'history', 'clearHistory', 'connect', 'message', 'subscribe', 'disconnect', 'sessions', 'session']);
+export const API_ACTIONS = Object.freeze(['list', 'collection', 'saveCollection', 'deleteCollection', 'copyExample', 'environments', 'saveEnvironment', 'deleteEnvironment', 'send', 'run', 'cancel', 'jobs', 'import', 'export', 'snippet', 'languages', 'mockStart', 'mockStop', 'mocks', 'history', 'clearHistory', 'connect', 'message', 'subscribe', 'disconnect', 'sessions', 'session', 'proxyStart', 'proxyStop', 'proxyStatus', 'proxySave', 'containerRun', 'containerJobs']);
 const KEYS = {list: [], collection: ['id'], saveCollection: ['collection'], deleteCollection: ['id'], copyExample: [], environments: [], saveEnvironment: ['environment'], deleteEnvironment: ['id'],
   send: ['collectionId', 'requestId', 'request', 'environmentId'], run: ['collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName', 'delayMs', 'bail'], cancel: ['jobId'], jobs: [],
-  import: ['text', 'name'], export: ['collectionId', 'environmentId', 'format', 'requestId', 'jobId'], snippet: ['collectionId', 'requestId', 'request', 'language', 'folder'], languages: [], mockStart: ['collectionId', 'port'], mockStop: ['collectionId'], mocks: [], history: [], clearHistory: [], connect: ['kind', 'url', 'environmentId', 'protocols', 'namespace', 'subscribe', 'headers'], message: ['sessionId', 'data', 'event'], subscribe: ['sessionId', 'topic'], disconnect: ['sessionId'], sessions: [], session: ['sessionId']};
+  import: ['text', 'name'], export: ['collectionId', 'environmentId', 'format', 'requestId', 'jobId'], snippet: ['collectionId', 'requestId', 'request', 'language', 'folder'], languages: [], mockStart: ['collectionId', 'port'], mockStop: ['collectionId'], mocks: [], history: [], clearHistory: [], connect: ['kind', 'url', 'environmentId', 'protocols', 'namespace', 'subscribe', 'headers'], message: ['sessionId', 'data', 'event'], subscribe: ['sessionId', 'topic'], disconnect: ['sessionId'], sessions: [], session: ['sessionId'], proxyStart: ['port'], proxyStop: [], proxyStatus: [], proxySave: ['name'], containerRun: ['collectionId', 'environmentId', 'folder', 'iterations', 'data', 'dataName', 'network'], containerJobs: []};
 const plain = v => v !== null && typeof v === 'object' && !Array.isArray(v) && [Object.prototype, null].includes(Object.getPrototypeOf(v));
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const idOf = v => { if (typeof v !== 'string' || !ID.test(v)) throw new Error('Unknown collection or environment.'); return v; };
@@ -25,10 +28,11 @@ const idOf = v => { if (typeof v !== 'string' || !ID.test(v)) throw new Error('U
 function assignIds(items, newId) { for (const it of items ?? []) { it.id ??= newId(); if (it.item) assignIds(it.item, newId); } }
 
 /** deps: {dataDir, randomUUID, emit(event), protect(text)->string, unprotect(string)->text, send?, script?} */
-export function createApiMachineService({dataDir, randomUUID, emit = () => {}, protect, unprotect, send, script}) {
+export function createApiMachineService({dataDir, randomUUID, emit = () => {}, protect, unprotect, send, script, container = null}) {
   const root = path.join(dataDir, 'api-machine');
   const dirs = {collections: path.join(root, 'collections'), environments: path.join(root, 'environments')};
-  const jobs = new Map(), mocks = new Map(), history = [], sessions = new Map();
+  const jobs = new Map(), mocks = new Map(), history = [], sessions = new Map(), containerJobs = new Map();
+  let proxy = null;
   const newId = () => randomUUID().replace(/-/g, '').slice(0, 20);
   const writeJson = async (file, data) => { await fs.mkdir(path.dirname(file), {recursive: true}); const tmp = file + '.' + newId() + '.tmp'; await fs.writeFile(tmp, JSON.stringify(data, null, 2)); await fs.rename(tmp, file); };
   const readJson = async file => JSON.parse(await fs.readFile(file, 'utf8'));
@@ -120,7 +124,7 @@ export function createApiMachineService({dataDir, randomUUID, emit = () => {}, p
         .catch(error => { job.state = 'failed'; job.error = error.message; emit({type: 'run-done', jobId, state: 'failed', error: error.message}); });
       return {jobId, total: job.total};
     },
-    async cancel({jobId}) { const job = jobs.get(jobId); if (!job) return {cancelled: false}; job.controller.abort(); return {cancelled: true}; },
+    async cancel({jobId}) { const job = jobs.get(jobId) ?? containerJobs.get(jobId); if (!job) return {cancelled: false}; job.controller.abort(); return {cancelled: true}; },
     async jobs() { return [...jobs.values()].map(({controller, promise, ...rest}) => rest).slice(-20); },
     async import({text, name}) {
       if (typeof text !== 'string' || text.length > 20 * 1024 * 1024) throw new Error('Choose a file under 20 MB.');
@@ -137,6 +141,8 @@ export function createApiMachineService({dataDir, randomUUID, emit = () => {}, p
       if (format === 'postman') { const copy = structuredClone(c); delete copy.readOnly; return {name: c.info.name + '.postman_collection.json', text: exportCollection(copy, {secrets})}; }
       if (format === 'openapi') return {name: c.info.name + '.openapi.json', text: exportOpenApi(c)};
       if (format === 'curl') { const e = flatten(c).find(x => x.item.id === requestId); if (!e) throw new Error('Choose a request to copy as cURL.'); return {name: e.name + '.sh', text: exportCurl({...e.item.request, auth: e.item.request.auth && e.item.request.auth.type !== 'inherit' ? e.item.request.auth : e.inheritedAuth})}; }
+      if (format === 'markdown') return {name: c.info.name + '.md', text: collectionMarkdown(c)};
+      if (format === 'html') return {name: c.info.name + '.html', text: collectionHtml(c)};
       throw new Error('Unknown export format.');
     },
     async snippet({collectionId, requestId, request, language, folder}) {
@@ -185,6 +191,39 @@ export function createApiMachineService({dataDir, randomUUID, emit = () => {}, p
     async disconnect({sessionId}) { const x = sessions.get(sessionId); if (!x) return {closed: false}; x.s.close(); sessions.delete(sessionId); return {closed: true}; },
     async sessions() { return [...sessions].map(([id, x]) => ({sessionId: id, kind: x.kind, url: x.url, state: x.s.state, messages: x.s.log.length})); },
     async session({sessionId}) { const x = sessions.get(sessionId); if (!x) throw new Error('That connection is closed.'); return {sessionId, kind: x.kind, url: x.url, state: x.s.state, log: x.s.log.map(e => ({...e, data: typeof e.data === 'string' ? x.scrub(e.data) : e.data}))}; },
+    async proxyStart({port}) {
+      if (proxy) return {url: proxy.url, count: proxy.captured.length};
+      if (port !== undefined && (!Number.isInteger(port) || port < 0 || port > 65535)) throw new Error('The port must be from 0 to 65535.');
+      proxy = await startCaptureProxy({port: port ?? 0, onCapture: entry => emit({type: 'proxy-capture', entry: {method: entry.method, url: entry.url, status: entry.status, tunnel: !!entry.tunnel, error: entry.error ?? null}})});
+      return {url: proxy.url, count: 0};
+    },
+    async proxyStop() { if (!proxy) return {stopped: false}; await proxy.close(); proxy = null; return {stopped: true}; },
+    async proxyStatus() { return proxy ? {running: true, url: proxy.url, captured: proxy.captured.slice(-200).map(c => ({at: c.at, method: c.method, url: c.url, status: c.status, tunnel: !!c.tunnel, error: c.error ?? null}))} : {running: false, captured: []}; },
+    async proxySave({name}) {
+      if (!proxy) throw new Error('Start the capture proxy first.');
+      const c = proxy.toCollection(String(name || 'Captured requests').slice(0, 120));
+      if (!c.item.length) throw new Error('No plain HTTP requests were captured yet.');
+      const saved = await handlers.saveCollection({collection: c});
+      return {id: saved.id, requests: c.item.length};
+    },
+    async containerRun({collectionId, environmentId, folder, iterations, data, dataName, network}) {
+      if (!container) throw new Error('Container runs need Docker on this computer.');
+      if (network !== undefined && !['bridge', 'host', 'none'].includes(network)) throw new Error('Choose the bridge, host or no network.');
+      await container.prepare?.();
+      const collection = await getCollection(collectionId);
+      const env = await getEnvironment(environmentId, {reveal: true});
+      const lists = [collection.variable ?? [], env?.values ?? []];
+      const scrub = t => maskResult({logs: [{text: t}], errors: [], tests: []}, lists).logs[0].text;
+      const jobId = newId(), controller = new AbortController();
+      const job = {id: jobId, name: collection.info.name, state: 'running', startedAt: new Date().toISOString(), lines: []};
+      containerJobs.set(jobId, {...job, controller});
+      const copy = structuredClone(collection); delete copy.readOnly;
+      runInContainer({collection: copy, environment: env && {name: env.name, values: env.values.map(v => ({key: v.key, value: v.value, enabled: v.enabled !== false}))}, data, dataName, iterations, folder, network}, {...container, randomUUID, scrub, signal: controller.signal, onLine: safe => { const j = containerJobs.get(jobId); j.lines.push(safe); if (j.lines.length > 5000) j.lines.shift(); emit({type: 'container-line', jobId, line: safe}); }})
+        .then(r => { const j = containerJobs.get(jobId); j.state = controller.signal.aborted ? 'cancelled' : r.code === 0 ? 'passed' : r.code === 1 ? 'failed' : 'error'; j.code = r.code; j.logFile = r.logFile; emit({type: 'container-done', jobId, state: j.state, code: r.code, logFile: r.logFile}); })
+        .catch(error => { const j = containerJobs.get(jobId); j.state = 'error'; j.error = error.message; emit({type: 'container-done', jobId, state: 'error', error: error.message}); });
+      return {jobId};
+    },
+    async containerJobs() { return [...containerJobs.values()].map(({controller, ...rest}) => rest).slice(-20); },
     async history() { return history; },
     async clearHistory() { history.length = 0; return {cleared: true}; }
   };
@@ -208,7 +247,7 @@ export function createApiMachineService({dataDir, randomUUID, emit = () => {}, p
       if (!plain(p) || Object.keys(p).some(k => !KEYS[action].includes(k))) throw new Error('Unsupported API machine request.');
       return handlers[action](p);
     },
-    async close() { for (const x of sessions.values()) x.s.close(); sessions.clear(); for (const m of mocks.values()) await m.mock.close().catch(() => {}); mocks.clear(); for (const j of jobs.values()) j.controller.abort(); },
+    async close() { await proxy?.close(); proxy = null; for (const j of containerJobs.values()) j.controller.abort(); for (const x of sessions.values()) x.s.close(); sessions.clear(); for (const m of mocks.values()) await m.mock.close().catch(() => {}); mocks.clear(); for (const j of jobs.values()) j.controller.abort(); },
     waitFor: jobId => jobs.get(jobId)?.promise
   };
 }

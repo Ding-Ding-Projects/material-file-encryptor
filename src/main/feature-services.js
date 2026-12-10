@@ -129,7 +129,7 @@ export function createFeatureServices({dataDirectory,applicationRoot,isPackaged=
   sources:async kind=>{const result=await dialog.showOpenDialog(getWindow(),{title:kind==='folders'?'Choose folders to pack':'Choose files to pack',properties:kind==='folders'?['openDirectory','multiSelections']:['openFile','multiSelections']});return result.canceled?[]:result.filePaths;},
   save:async()=>{const result=await dialog.showSaveDialog(getWindow(),{title:'Save the new virtual disk as',defaultPath:'disk.vhdx',filters:[{name:'Virtual disk',extensions:['vhdx','vhd','avhdx','vhds']}]});return result.canceled?null:result.filePath||null;}}});
  let remotePackHost=null;const remotePack=()=>remotePackHost??=registerRemotePackFeature({dataDirectory,toolsDirectory,safeStorage,openExternal,emit});
- let apiHost=null;const apiMachine=()=>apiHost??=registerApiMachineFeature({dataDirectory,safeStorage,dialog,getWindow,emit});
+ let apiHost=null;const apiMachine=()=>apiHost??=registerApiMachineFeature({dataDirectory,safeStorage,dialog,getWindow,openPath,emit});
  let installerHost=null;const installerBuilder=()=>installerHost??=registerInstallerBuilderFeature({dataDirectory,dialog,getWindow,openPath,emit});
  let extensionsHost=null,vmHost=null;const vmService=()=>vmHost??=registerVmManagerFeature({dataDirectory,safeStorage,emit});const extensionsService=()=>extensionsHost??=registerExtensionsFeature({dataDirectory,applicationRoot,dialog,getWindow,openPath,emit});
  const grants=new Map();let converter,ollama,ollamaPromise,closed=false,exiting=false,sharedCredentialGranted=false,pendingRequests=0;
