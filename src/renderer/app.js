@@ -1,4 +1,5 @@
 import {openDriveFolderMenu} from './features/shell/drive-folders.js';
+import {installPathDropHelpers} from './features/shell/path-drop-helper.js';
 import {createStartupSurprise,observeStartupInteraction} from '../shared/local-ux/surprise.js';
 import {plainErrorMessage} from '../shared/ipc-error.js';
 import {isBackupBusyRefusal,BACKUP_BUSY_HOLD_MS,BACKUP_BUSY_RETRY_MS} from '../shared/backup-busy.js';
@@ -1489,6 +1490,7 @@ function setupEnhancedWorkspace() {
   formatBytes,backingUp:()=>Date.now()<backupBusyUntil,getTextScale:()=>shellPreferences.textScale/100,
   driveAppearance:id=>driveAppearances[id]||null,driveSpace:id=>driveSpaces[id]||null,appearanceVersion:()=>appearanceVersion
  }});
+ installPathDropHelpers(document.body,{doc:document,t,icon,pathForFile:file=>api?.pathForFile?.(file)||''});
  unlockCard=mountUnlockCard({doc:document,translate:t,hooks:{isBusy:()=>busy,chooseKeyFile:()=>api.chooseKeyFile(),unlock:unlockInline}});
  driveList=mountDriveList({doc:document,translate:t,getLanguage:()=>preferences.language,hooks:{isOpening:()=>unlockOpenFor!==null&&state?.sessionId===unlockOpenFor,openDrive:()=>{unlockOpenFor=null;render();},lockDrive:()=>$('lock-button')?.click(),openSummary:()=>{const files=currentFiles();const items=new Set(files.map(file=>{const parts=String(file.path??'').split(/[\/]/).filter(Boolean);return parts.length>1?'folder:'+parts[0]:'file:'+file.id;})).size;return {used:formatBytes(files.reduce((sum,file)=>sum+(Number(file.size)||0),0))||'0 B',items,lastSync:state?.sync?.lastSync||null};},removeDrive:id=>void removeDriveFromList(id),openStorage:(id,which)=>void openStorageFolder(id,which),appearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion,openAppearance:id=>void openDriveAppearance(id),selectSession:id=>{const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));},newOnThisPc:()=>openVaultDialog('create'),newCheapLfsDrive:()=>openVaultDialog('create',{cheapLfs:true}),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),openSettings:()=>{foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});foundation.shell.activate('settings');}}});driveList.update(state);
  boardWorkspace=mountBoardWorkspace({doc:document,getLanguage:()=>preferences.language});

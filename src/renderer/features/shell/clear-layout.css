@@ -458,3 +458,16 @@ dialog::backdrop{background:color-mix(in srgb,var(--md-sys-color-scrim,#000) 40%
  mfe-titlebar .drive-tab[aria-selected=true],#drive-content #file-list>tr.selected>td{forced-color-adjust:none;background:Highlight;color:HighlightText}
  .app-shell mfe-main-workspace,#workspace-dock .dv-groupview,#drive-content #inspector,#drive-content .transfers-strip,#unlock-card:not(.unlock-bar){border:1px solid CanvasText}
 }
+/* Drop helper beside every folder and file path box. */
+.path-drop-helper{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1.5px dashed var(--md-sys-color-outline);border-radius:20px;background:transparent;color:var(--md-sys-color-on-surface-variant);font:inherit;font-size:13px;cursor:copy;transition:background .2s,border-color .2s,color .2s,transform .2s cubic-bezier(.2,0,0,1)}
+.path-drop-helper .icon{width:18px;height:18px}
+.path-drop-helper:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
+.path-drop-helper[data-active=true]{border-style:solid;border-color:var(--md-sys-color-primary);background:color-mix(in srgb,var(--md-sys-color-primary) 12%,transparent);color:var(--md-sys-color-primary);transform:scale(1.04)}
+.path-drop-helper[data-refused=true]{border-color:var(--md-sys-color-error)}
+.path-drop-status{flex-basis:100%;font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.path-drop-status:empty{display:none}
+.path-drop-status[data-tone=error]{color:var(--md-sys-color-error)}
+.folder-input{flex-wrap:wrap}
+@media (max-width:599px){.path-drop-caption{display:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .path-drop-helper{transition:none;transform:none}
+@media (prefers-reduced-motion:reduce){.path-drop-helper{transition:none;transform:none}}

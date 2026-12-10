@@ -317,6 +317,12 @@
       "translationSha256": "0bfe54fa323d69f57cd94e0bc53fcd9281256ddfe951d0a9289b0d064254e2fd"
     },
     {
+      "source": "docs/features/interface/path-drop-helper.md",
+      "translation": "docs/features/interface/path-drop-helper.zh-HK.md",
+      "sourceSha256": "d7ce1e5bd69ba81abf92db75572dbddd43c0f64e7087fe88e90a4be27737e8a7",
+      "translationSha256": "519b04784bd9384d5f010b63e0d0abefba2c5544bad38e0522e6b5b07a7e6b47"
+    },
+    {
       "source": "docs/features/interface/personal-vocabulary.md",
       "translation": "docs/features/interface/personal-vocabulary.zh-HK.md",
       "sourceSha256": "f16ca2d7935045c76ce6a063758d9dbda4216536e8c16f78d973dad4a091e43d",
