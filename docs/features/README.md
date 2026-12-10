@@ -19,6 +19,8 @@
 - [Local personal vocabulary](interface/personal-vocabulary.md)
 - [Access, authenticator and support desk](access/local-access.md)
 - [Local file converter](converter/README.md)
+- [API machine](tools/api-machine.md)
+- [Installer builder](release/installer-builder.md)
 - [Reviewed minimal media component](converter/minimal-component.md)
 - [External schedule sources](schedules/external-sources.md)
 - [Local model suite](ollama/README.md)

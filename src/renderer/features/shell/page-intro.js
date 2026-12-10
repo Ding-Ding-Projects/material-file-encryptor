@@ -26,6 +26,7 @@ export const PAGE_PURPOSE=Object.freeze({
   help:[['How it works','運作方式'],['What the app does to your files, step by step.','程式點樣處理你嘅檔案，一步一步講。']],
   documentation:[['Documentation','說明文件'],['Every article, searchable and offline.','所有文章，可以搜尋，離線都睇得到。']],
   'virtual-disks':[['Virtual disks','虛擬磁碟'],['Create, attach, resize and mount VHD, VHDX and ISO files.','建立、連接、調整大小同掛載 VHD、VHDX 同 ISO 檔案。']],
+  'api-machine':[['API machine','API 機'],['Send requests, run collections and scripts, mock and import APIs like Postman.','好似 Postman 咁傳送請求、運行集合同腳本、模擬同匯入 API。']],
   'installer-builder':[['Installer builder','安裝程式建置器'],['Build every installer for an app from one project, unsigned.','由一個項目建置程式所有安裝程式，唔簽署。']],
   'vm-manager':[['Virtual machines','虛擬機器'],['Create, run and snapshot test guests, including domain controllers.','建立、運行同快照測試客體，包括網域控制站。']],
   extensions:[['Extensions','擴充功能'],['Small programs that add actions, each allowed only what it asks for.','加入動作嘅細程式，每個只可以做你批准嘅嘢。']],

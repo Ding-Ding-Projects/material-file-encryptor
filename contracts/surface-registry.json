@@ -3020,6 +3020,24 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/tools/api-machine",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/tools/api-machine",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/tools/api-machine.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/tools/api-machine.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/workflows/browser-download-handoff",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -9333,6 +9351,42 @@
       "proofs": {}
     },
     {
+      "id": "site:article:docs/features/tools/api-machine.md",
+      "family": "site",
+      "route": "articles/docs--features--tools--api-machine.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/tools/api-machine.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--tools--api-machine.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/tools/api-machine.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--tools--api-machine.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/tools/api-machine.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--tools--api-machine.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "site:article:docs/features/workflows/browser-download-handoff.md",
       "family": "site",
       "route": "articles/docs--features--workflows--browser-download-handoff.html",
@@ -9921,6 +9975,24 @@
       "id": "site:category:surface-foundation:preferences",
       "family": "site",
       "route": "categories/surface-foundation.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:category:tools",
+      "family": "site",
+      "route": "categories/tools.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:category:tools:preferences",
+      "family": "site",
+      "route": "categories/tools.html",
       "owner": "docs/site/preferences.js",
       "selector": "#preferences-dialog",
       "template": "required-families",
@@ -13056,6 +13128,24 @@
       "route": "workspace.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/surface-foundation/workflow-handoffs.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/tools/api-machine",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/tools/api-machine",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/tools/api-machine.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/tools/api-machine.zh-HK",
       "template": "required-families",
       "proofs": {}
     },

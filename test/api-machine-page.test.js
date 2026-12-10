@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createAccessDocument} from './helpers/local-access-dom.js';
+
+const flush = async () => { for (let index = 0; index < 8; index++) await new Promise(resolve => setImmediate(resolve)); };
+function scene() {
+  const doc = createAccessDocument(), create = doc.createElement.bind(doc);
+  doc.createElement = tag => {
+    const node = create(tag);
+    node.localName = tag; node.style = {}; node.classList = {add() {}}; node.hidden = false; node.disabled = false; node.checked = false; node.type = ''; node.tabIndex = 0; node.files = [];
+    node.click = async function () { if (!this.disabled) await this.dispatchEvent({type: 'click', target: this, preventDefault() {}}); };
+    return node;
+  };
+  globalThis.document = doc;
+  globalThis.getComputedStyle = () => ({getPropertyValue: () => ''});
+  const root = doc.createElement('main');
+  doc.body.append(root);
+  return {doc, root};
+}
+const buttons = (root, text) => root.querySelectorAll('md-outlined-button').concat(root.querySelectorAll('md-filled-button'), root.querySelectorAll('md-text-button')).filter(node => node.textContent.includes(text));
+const field = (root, label) => root.querySelectorAll('md-outlined-text-field').concat(root.querySelectorAll('input'), root.querySelectorAll('textarea'), root.querySelectorAll('md-outlined-select'), root.querySelectorAll('select')).find(node => node.getAttribute('aria-label') === label);
+const example = {readOnly: true, info: {name: 'API machine example', _postman_id: 'example-api-machine'}, item: [{id: 's', name: 'Status', request: {method: 'GET', url: '{{base_url}}/status'}}, {id: 'f', name: 'Orders', item: [{id: 'o', name: 'List orders', request: {method: 'GET', url: {raw: '{{base_url}}/orders?status=open', query: [{key: 'status', value: 'open'}]}}}]}]};
+
+test('API machine page: read-only example, send, tests, snippet, copy, edit and save, run and mock', async () => {
+  const {mountApiMachine} = await import('../src/renderer/features/api-machine/index.js');
+  const {root} = scene();
+  const calls = []; let listener = null; let current = example;
+  const request = async (action, payload) => {
+    calls.push({action, payload});
+    switch (action) {
+      case 'list': return [{id: 'example-api-machine', name: 'API machine example', readOnly: true, requests: 2}, ...(current !== example ? [{id: 'c1', name: 'Copy', requests: 2}] : [])];
+      case 'environments': return [{id: 'e1', name: 'Local', values: [{key: 'base_url', value: 'http://127.0.0.1:4173'}, {key: 'api_token', value: '', type: 'secret', isSet: true}]}];
+      case 'languages': return [{id: 'curl', label: 'cURL'}, {id: 'python', label: 'Python requests'}];
+      case 'mocks': return [];
+      case 'collection': return structuredClone(current);
+      case 'send': return {name: 'List orders', folders: ['Orders'], tests: [{name: 'returns open orders', passed: true}, {name: 'every order closed', passed: false, error: 'expected open to equal closed'}], logs: [{level: 'log', text: 'hi'}], errors: [], request: {method: 'GET', url: 'http://127.0.0.1:4173/orders?status=open', headers: [{key: 'Authorization', value: '•••'}], missing: []}, response: {code: 200, status: 'OK', headers: [{key: 'content-type', value: 'application/json'}], text: '{"orders":[]}', size: 13, time: 7, redirects: []}};
+      case 'snippet': return {code: 'curl --request GET', variables: [{name: 'base_url', env: 'BASE_URL'}], notes: []};
+      case 'copyExample': current = {...structuredClone(example), readOnly: false, info: {name: 'Copy', _postman_id: 'c1'}}; return {id: 'c1'};
+      case 'saveCollection': current = payload.collection; return {id: 'c1', collection: payload.collection};
+      case 'run': return {jobId: 'j1', total: 2};
+      case 'mockStart': return {url: 'http://127.0.0.1:5000'};
+      default: return {};
+    }
+  };
+  const page = mountApiMachine(root, {request, subscribe: cb => { listener = cb; return () => { listener = null; }; }});
+  await flush(); await flush();
+  assert.match(root.textContent, /read-only example/);
+  assert.equal(buttons(root, 'Make a copy').length, 1);
+  assert.equal(buttons(root, 'Delete collection').length, 0);
+  await root.querySelectorAll('button').find(n => n.className === 'am-req' && n.textContent.includes('List orders')).click(); await flush();
+  assert.equal(buttons(root, 'Save').filter(b => b.textContent === 'Save').length, 0, 'a read-only request has no Save');
+  field(root, 'Environment').value = 'e1'; field(root, 'Environment').dispatchEvent({type: 'change', target: field(root, 'Environment')}); await flush();
+  await buttons(root, 'Send')[0].click(); await flush(); await flush();
+  const sent = calls.find(c => c.action === 'send').payload;
+  assert.deepEqual([sent.collectionId, sent.requestId, sent.environmentId], ['example-api-machine', 'o', 'e1']);
+  assert.match(root.textContent, /200 OK/);
+  assert.match(root.textContent, /Tests 1\/2/);
+  assert.match(root.textContent, /every order closed · expected open to equal closed/, 'a failing test opens the Tests tab');
+  await root.querySelectorAll('button').find(n => n.getAttribute('role') === 'tab' && n.textContent === 'Code').click(); await flush(); await flush();
+  assert.match(root.textContent, /curl --request GET/);
+  assert.match(root.textContent, /Set these first: BASE_URL/);
+  await buttons(root, 'Make a copy')[0].click(); await flush(); await flush();
+  assert.equal(buttons(root, 'Make a copy').length, 0);
+  await root.querySelectorAll('button').find(n => n.className === 'am-req' && n.textContent.includes('Status')).click(); await flush();
+  const name = field(root, 'Request name'); name.value = 'Health'; name.dispatchEvent({type: 'input', target: name}); await flush();
+  await buttons(root, 'Save').find(b => b.textContent === 'Save').click(); await flush(); await flush();
+  assert.equal(calls.filter(c => c.action === 'saveCollection').at(-1).payload.collection.item[0].name, 'Health');
+  await buttons(root, 'Run collection')[0].click(); await flush(); await flush();
+  listener({type: 'run-result', jobId: 'j1', done: 1, total: 2, result: {name: 'Health', folders: [], iteration: 0, tests: [{name: 't', passed: true}], errors: [], response: {code: 200, time: 3}}});
+  listener({type: 'run-done', jobId: 'j1', state: 'finished', stats: {requests: 2, failedTests: 0}}); await flush();
+  assert.match(root.textContent, /Run finished: 2 requests, 0 failed tests\./);
+  assert.equal(buttons(root, 'Export HAR').length, 1);
+  await buttons(root, 'Start a mock from this collection')[0].click(); await flush(); await flush();
+  assert.match(root.textContent, /Mock answering on http:\/\/127\.0\.0\.1:5000/);
+  page.destroy();
+  assert.equal(listener, null);
+});

@@ -1,0 +1,325 @@
+import {createKit, errorText} from '../studio-kit.js';
+
+const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
+const REQ_TABS = [['params', 'Params', '參數'], ['auth', 'Authorization', '授權'], ['headers', 'Headers', '標頭'], ['body', 'Body', '內容'], ['scripts', 'Scripts', '腳本'], ['settings', 'Settings', '設定']];
+const RES_TABS = [['body', 'Body', '內容'], ['headers', 'Headers', '標頭'], ['tests', 'Tests', '測試'], ['code', 'Code', '程式碼'], ['console', 'Console', '主控台']];
+const AUTH = [['inherit', 'Inherit from parent', '跟上層'], ['noauth', 'No auth', '無授權'], ['bearer', 'Bearer token', 'Bearer 權杖'], ['basic', 'Basic', 'Basic'], ['apikey', 'API key', 'API 金鑰'], ['oauth2', 'OAuth 2.0 access token', 'OAuth 2.0 存取權杖'], ['oauth1', 'OAuth 1.0', 'OAuth 1.0'], ['digest', 'Digest', 'Digest'], ['awsv4', 'AWS Signature', 'AWS 簽章'], ['jwt', 'JWT bearer', 'JWT bearer']];
+const AUTH_FIELDS = {bearer: ['token'], basic: ['username', 'password'], apikey: ['key', 'value', 'in'], oauth2: ['accessToken', 'headerPrefix'], oauth1: ['consumerKey', 'consumerSecret', 'token', 'tokenSecret', 'signatureMethod'], digest: ['username', 'password'], awsv4: ['accessKey', 'secretKey', 'sessionToken', 'region', 'service'], jwt: ['algorithm', 'secret', 'payload', 'headerPrefix']};
+const BODY = [['none', 'None', '冇'], ['raw', 'Raw', '原始'], ['urlencoded', 'Form URL encoded', '表單 URL 編碼'], ['formdata', 'Form data', '表單資料'], ['graphql', 'GraphQL', 'GraphQL']];
+const RAW_LANG = [['json', 'JSON'], ['text', 'Text'], ['xml', 'XML'], ['html', 'HTML'], ['javascript', 'JavaScript']];
+const size = n => n >= 1 << 20 ? (n / (1 << 20)).toFixed(1) + ' MB' : n >= 1024 ? (n / 1024).toFixed(1) + ' KB' : n + ' B';
+const rawUrl = url => typeof url === 'string' ? url : url?.raw ?? '';
+const scriptOf = (events, listen) => (events ?? []).filter(e => e.listen === listen).map(e => [].concat(e.script?.exec ?? []).join('\n')).join('\n');
+const setScript = (item, listen, text) => { item.event = (item.event ?? []).filter(e => e.listen !== listen); if (text.trim()) item.event.push({listen, script: {type: 'text/javascript', exec: text.split('\n')}}); };
+
+/**
+ * API machine: Postman-compatible requests, collections, environments, scripts, runner, mocks, imports and snippets.
+ * Every request is sent by the main process; secret values never come to this page.
+ */
+export function mountApiMachine(root, {request, subscribe, confirmDestructive, getLanguage = () => 'en', subscribeLanguage} = {}) {
+  if (typeof request !== 'function') throw new Error('The API machine host is required.');
+  const kit = createKit(root, {getLanguage, subscribeLanguage});
+  const {tr, plain, el} = kit;
+  const state = {list: [], envs: [], languages: [], collection: null, collectionId: null, requestId: null, draft: null, dirty: false, envId: '', reqTab: 'params', resTab: 'body', result: null, snippetLang: 'curl', snippet: null,
+    run: null, runRows: [], data: null, iterations: '', mocks: [], query: '', busy: false, message: '', tone: '', envEdit: null, history: []};
+  let alive = true, stopEvents = null;
+  const section = plain('section', 'studio-suite api-machine');
+  root.append(section);
+  const say = (message, tone = '') => { state.message = message; state.tone = tone; const node = section.querySelector('[data-role="status"]'); if (node) { node.textContent = message; if (tone) node.dataset.tone = tone; else delete node.dataset.tone; } };
+  async function act(label, work, {quiet = false} = {}) {
+    if (state.busy) return;
+    state.busy = true; if (!quiet) say(tr('Working: ', '處理中：') + label); render();
+    try { const out = await work(); say(out?.detail ?? (quiet ? state.message : '')); }
+    catch (error) { say(errorText(error), 'error'); }
+    finally { state.busy = false; if (alive) render(); }
+  }
+  const readOnly = () => !!state.collection?.readOnly;
+
+  async function load() {
+    try { [state.list, state.envs, state.languages, state.mocks] = await Promise.all([request('list'), request('environments'), request('languages'), request('mocks')]); if (!state.collectionId && state.list[0]) await openCollection(state.list[0].id); }
+    catch (error) { say(errorText(error), 'error'); }
+    if (alive) render();
+  }
+  async function openCollection(id) { state.collection = await request('collection', {id}); state.collectionId = id; state.requestId = null; state.draft = null; state.result = null; state.snippet = null; state.dirty = false; }
+  function walk(items, folders, out) { for (const it of items ?? []) { if (it.item) { out.push({folder: true, name: it.name, depth: folders.length, folders}); walk(it.item, [...folders, it.name], out); } else out.push({item: it, depth: folders.length, folders}); } return out; }
+  function findItem(items, id) { for (const it of items ?? []) { if (it.id === id) return it; const f = it.item && findItem(it.item, id); if (f) return f; } return null; }
+  function pick(id) { const it = findItem(state.collection.item, id); state.requestId = id; state.draft = structuredClone(it); state.draft.request.url = typeof it.request.url === 'string' ? {raw: it.request.url} : it.request.url; state.result = null; state.snippet = null; state.dirty = false; }
+
+  async function save() {
+    if (readOnly()) throw new Error(tr('The example collection is read-only. Use Make a copy to change it.', '示範集合唯讀，用「複製一份」先可以改。'));
+    const c = structuredClone(state.collection);
+    const target = findItem(c.item, state.requestId);
+    Object.assign(target, structuredClone(state.draft));
+    const saved = await request('saveCollection', {collection: c});
+    state.collection = saved.collection; state.collectionId = saved.id; state.dirty = false;
+    state.list = await request('list');
+    return {detail: tr('Saved.', '已儲存。')};
+  }
+  async function send() {
+    const out = await request('send', {collectionId: state.collectionId, requestId: state.requestId, request: state.draft.request, environmentId: state.envId || undefined});
+    state.result = out; state.resTab = out.tests.length && out.tests.some(t => !t.passed) ? 'tests' : 'body';
+    if (!readOnly()) { state.collection = await request('collection', {id: state.collectionId}); }
+    state.envs = await request('environments');
+    return {detail: out.response ? out.response.code + ' ' + out.response.status + ' · ' + out.response.time + ' ms' : out.errors[0] ?? ''};
+  }
+
+  function onEvent(event) {
+    if (!alive || !event) return;
+    if (event.type === 'run-result' && state.run?.jobId === event.jobId) { state.runRows.push(event.result); state.run.done = event.done; render(); }
+    else if (event.type === 'run-done' && state.run?.jobId === event.jobId) { state.run.state = event.state; state.run.stats = event.stats; say(event.error ?? (tr('Run ', '運行') + (event.state === 'cancelled' ? tr('cancelled', '已取消') : tr('finished', '完成')) + ': ' + event.stats.requests + tr(' requests, ', ' 個請求，') + event.stats.failedTests + tr(' failed tests.', ' 個測試失敗。')), event.stats?.failedTests || event.error ? 'warning' : ''); void request('environments').then(e => { state.envs = e; render(); }); render(); }
+    else if (event.type === 'mock-hit') void request('mocks').then(m => { state.mocks = m; render(); });
+  }
+
+  // ---- left column ----
+  function renderCollections(host) {
+    const nav = el('nav', {class: 'am-nav', 'aria-label': tr('Collections', '集合')});
+    const pickRow = plain('div', 'studio-row');
+    pickRow.append(kit.select('Collection', '集合', state.list.map(c => [c.id, c.name + (c.readOnly ? tr(' (read-only example)', '（唯讀示範）') : '')]), state.collectionId ?? '', id => act(tr('opening', '開啟中'), () => openCollection(id), {quiet: true})));
+    nav.append(pickRow);
+    const tools = plain('div', 'studio-row');
+    tools.append(
+      kit.button('New collection', '新集合', () => act(tr('creating', '建立中'), async () => { const s = await request('saveCollection', {collection: {info: {name: tr('New collection', '新集合'), schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'}, item: [{name: tr('New request', '新請求'), request: {method: 'GET', url: 'https://'}}]}}); state.list = await request('list'); await openCollection(s.id); pick(state.collection.item[0].id); }), {icon: 'add', disabled: state.busy}),
+      kit.button('Import', '匯入', () => act(tr('importing', '匯入中'), async () => { const r = await request('chooseImport'); if (r.chosen === false) return; state.list = await request('list'); state.envs = await request('environments'); if (r.kind === 'collection') await openCollection(r.id); return {detail: (r.kind === 'collection' ? tr('Imported ', '已匯入 ') + r.name + ' · ' + r.requests + tr(' requests', ' 個請求') : tr('Imported the environment.', '已匯入環境。')) + (r.dropped.length ? tr(' Not carried over: ', ' 冇帶過嚟：') + r.dropped.join('; ') : '')}; }), {icon: 'upload', disabled: state.busy}));
+    if (readOnly()) tools.append(kit.button('Make a copy', '複製一份', () => act(tr('copying', '複製中'), async () => { const s = await request('copyExample'); state.list = await request('list'); await openCollection(s.id); return {detail: tr('Copied. This copy is yours to change.', '已複製。呢份可以隨便改。')}; }), {variant: 'primary', icon: 'copy', disabled: state.busy}));
+    else if (state.collectionId) tools.append(kit.button('Delete collection', '刪除集合', () => act(tr('deleting', '刪除中'), async () => {
+      if (typeof confirmDestructive === 'function' && await confirmDestructive('desktop.api-collection-delete', '“' + state.collection.info.name + tr('” and all its requests are deleted from this computer.', '」同入面所有請求會由呢部電腦刪除。')) !== true) return {detail: tr('Kept the collection.', '保留咗集合。')};
+      await request('deleteCollection', {id: state.collectionId}); state.list = await request('list'); await openCollection(state.list[0].id);
+    }), {icon: 'delete', variant: 'text', disabled: state.busy}));
+    nav.append(tools);
+    const search = kit.textField('Search requests (regular expressions allowed)', '搜尋請求（可以用正規表達式）', state.query, v => { state.query = v; renderTree(list); });
+    nav.append(search);
+    const list = el('ul', {class: 'am-tree', role: 'tree', 'aria-label': tr('Requests', '請求')});
+    renderTree(list);
+    nav.append(list);
+    if (state.collection && !readOnly()) nav.append(kit.button('Add request', '加請求', () => act(tr('adding', '加入中'), async () => { const c = structuredClone(state.collection); c.item.push({name: tr('New request', '新請求'), request: {method: 'GET', url: '{{base_url}}/'}}); const s = await request('saveCollection', {collection: c}); state.collection = s.collection; pick(s.collection.item.at(-1).id); }), {icon: 'add', variant: 'text', disabled: state.busy}));
+    host.append(nav);
+  }
+  function renderTree(list) {
+    list.replaceChildren();
+    if (!state.collection) return;
+    let re = null; try { re = state.query ? new RegExp(state.query, 'i') : null; } catch { re = null; }
+    for (const row of walk(state.collection.item, [], [])) {
+      if (row.folder) { if (!state.query) { const li = el('li', {role: 'treeitem', 'aria-expanded': 'true', class: 'am-folder'}, [row.name]); li.style.paddingInlineStart = (8 + row.depth * 14) + 'px'; list.append(li); } continue; }
+      const text = row.item.request.method + ' ' + row.item.name + ' ' + rawUrl(row.item.request.url);
+      if (state.query && !(re ? re.test(text) : text.toLowerCase().includes(state.query.toLowerCase()))) continue;
+      const li = el('li', {role: 'treeitem', 'aria-selected': String(state.requestId === row.item.id)});
+      const b = el('button', {class: 'am-req', 'aria-current': state.requestId === row.item.id ? 'page' : 'false'}, []);
+      b.style.paddingInlineStart = (8 + row.depth * 14) + 'px';
+      const m = plain('span', 'am-method', row.item.request.method); m.dataset.method = row.item.request.method;
+      b.append(m, plain('span', '', row.item.name));
+      b.addEventListener('click', () => { if (state.dirty && !readOnly()) say(tr('Unsaved changes in the previous request were left unsaved.', '上一個請求有未儲存嘅更改。'), 'warning'); pick(row.item.id); render(); });
+      li.append(b); list.append(li);
+    }
+  }
+
+  // ---- request editor ----
+  const touch = () => { state.dirty = true; const save = section.querySelectorAll('[data-role="save"]')[0]; if (save && !state.busy) save.disabled = false; };
+  function kvTable(rows, onChange, {label, fileRows = false}) {
+    const box = el('div', {class: 'am-kv', role: 'table', 'aria-label': label});
+    rows.forEach((row, i) => {
+      const line = el('div', {class: 'am-kv-row', role: 'row'});
+      line.append(kit.toggle('Use', '用', !row.disabled, v => { row.disabled = !v; onChange(); }));
+      line.append(kit.textField('Key', '鍵', row.key, v => { row.key = v; onChange(false); }));
+      if (fileRows) line.append(kit.select('Type', '類型', [['text', tr('Text', '文字')], ['file', tr('File path', '檔案路徑')]], row.type ?? 'text', v => { row.type = v; onChange(); }));
+      line.append(kit.textField(row.type === 'file' ? 'File path' : 'Value', row.type === 'file' ? '檔案路徑' : '值', row.type === 'file' ? [].concat(row.src ?? '')[0] ?? '' : row.value ?? '', v => { if (row.type === 'file') row.src = v; else row.value = v; onChange(false); }));
+      line.append(kit.button('Remove', '移除', () => { rows.splice(i, 1); onChange(); }, {icon: 'remove', variant: 'text'}));
+      box.append(line);
+    });
+    box.append(kit.button('Add a row', '加一行', () => { rows.push({key: '', value: ''}); onChange(); }, {icon: 'add', variant: 'text'}));
+    return box;
+  }
+  function syncQueryToUrl() {
+    const url = state.draft.request.url;
+    const base = (url.raw ?? '').split('?')[0];
+    const q = (url.query ?? []).filter(p => !p.disabled && p.key).map(p => p.key + (p.value == null ? '' : '=' + p.value)).join('&');
+    url.raw = base + (q ? '?' + q : '');
+  }
+  function syncUrlToQuery(raw) {
+    const url = state.draft.request.url; url.raw = raw;
+    const qi = raw.indexOf('?');
+    const disabled = (url.query ?? []).filter(p => p.disabled);
+    url.query = [...(qi < 0 ? [] : raw.slice(qi + 1).split('&').filter(Boolean).map(p => { const e = p.indexOf('='); return e < 0 ? {key: p, value: null} : {key: p.slice(0, e), value: p.slice(e + 1)}; })), ...disabled];
+    delete url.host; delete url.path; delete url.protocol;
+  }
+  function renderRequest(host) {
+    const d = state.draft, r = d.request;
+    const box = el('section', {class: 'am-request', 'aria-label': tr('Request', '請求')});
+    const name = kit.textField('Request name', '請求名稱', d.name, v => { d.name = v; touch(); });
+    const line = plain('div', 'am-urlbar');
+    line.append(kit.select('Method', '方法', [...new Set([...METHODS, r.method])].map(m => [m, m]), r.method, v => { r.method = v; touch(); render(); }));
+    const url = kit.textField('URL', '網址', rawUrl(r.url), v => { syncUrlToQuery(v); touch(); });
+    url.classList?.add?.('am-url');
+    url.addEventListener('keydown', event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); void act(tr('sending', '傳送中'), send); } });
+    line.append(url, kit.button('Send', '傳送', () => act(tr('sending', '傳送中'), send), {variant: 'primary', icon: 'send', disabled: state.busy, title: 'Ctrl+Enter'}));
+    if (!readOnly()) { const saveButton = kit.button('Save', '儲存', () => act(tr('saving', '儲存中'), save), {icon: 'save', disabled: state.busy || !state.dirty}); saveButton.dataset.role = 'save'; line.append(saveButton); }
+    box.append(name, line);
+    const tabs = el('div', {class: 'am-tabs', role: 'tablist', 'aria-label': tr('Request parts', '請求部分')});
+    for (const [id, en, yue] of REQ_TABS) { const t = el('button', {role: 'tab', 'aria-selected': String(state.reqTab === id), tabindex: state.reqTab === id ? '0' : '-1'}, [tr(en, yue)]); t.addEventListener('click', () => { state.reqTab = id; render(); }); tabs.append(t); }
+    box.append(tabs);
+    const panel = el('div', {class: 'am-panel', role: 'tabpanel'});
+    if (state.reqTab === 'params') { r.url.query ??= []; panel.append(kvTable(r.url.query, (re = true) => { syncQueryToUrl(); touch(); if (re) render(); }, {label: tr('Query parameters', '查詢參數')})); if ((r.url.variable ?? []).length) { panel.append(plain('h4', '', tr('Path variables', '路徑變數'))); panel.append(kvTable(r.url.variable, (re = true) => { touch(); if (re) render(); }, {label: tr('Path variables', '路徑變數')})); } }
+    if (state.reqTab === 'headers') { r.header ??= []; panel.append(kvTable(r.header, (re = true) => { touch(); if (re) render(); }, {label: tr('Headers', '標頭')})); }
+    if (state.reqTab === 'auth') {
+      const type = r.auth?.type ?? 'inherit';
+      panel.append(kit.select('Type', '類型', AUTH.map(([id, en, yue]) => [id, tr(en, yue)]), type, v => { r.auth = v === 'inherit' ? undefined : {type: v, [v]: (AUTH_FIELDS[v] ?? []).map(key => ({key, value: ''}))}; touch(); render(); }));
+      const fields = AUTH_FIELDS[type] ?? [];
+      const list = r.auth?.[type] ?? [];
+      for (const key of fields) {
+        const row = list.find(x => x.key === key) ?? (list.push({key, value: ''}), list.at(-1));
+        if (key === 'in') panel.append(kit.select('Add to', '加到', [['header', tr('Header', '標頭')], ['query', tr('Query', '查詢')]], row.value || 'header', v => { row.value = v; touch(); }));
+        else panel.append(kit.textField(key, key, row.value ?? '', v => { row.value = v; touch(); }, {hint: tr('Use {{variable}} for keys and tokens so they stay out of the collection.', '金鑰同權杖用 {{變數}}，咁佢哋就唔會存喺集合入面。')}));
+      }
+      if (type === 'inherit') panel.append(plain('p', 'studio-lede', tr('Uses the authorization of the folder or collection above it.', '用上層資料夾或者集合嘅授權。')));
+    }
+    if (state.reqTab === 'body') {
+      const mode = r.body?.mode ?? 'none';
+      panel.append(kit.select('Body type', '內容類型', BODY.map(([id, en, yue]) => [id, tr(en, yue)]), mode, v => { r.body = v === 'none' ? undefined : {mode: v, ...(v === 'raw' ? {raw: '', options: {raw: {language: 'json'}}} : v === 'graphql' ? {graphql: {query: '', variables: ''}} : {[v]: []})}; touch(); render(); }));
+      if (mode === 'raw') { panel.append(kit.select('Language', '語言', RAW_LANG, r.body.options?.raw?.language ?? 'text', v => { r.body.options = {raw: {language: v}}; touch(); }), kit.textField('Body', '內容', r.body.raw ?? '', v => { r.body.raw = v; touch(); }, {multiline: true, rows: 10})); }
+      if (mode === 'urlencoded' || mode === 'formdata') { r.body[mode] ??= []; panel.append(kvTable(r.body[mode], (re = true) => { touch(); if (re) render(); }, {label: tr('Form fields', '表單欄位'), fileRows: mode === 'formdata'})); }
+      if (mode === 'graphql') panel.append(kit.textField('Query', '查詢', r.body.graphql.query ?? '', v => { r.body.graphql.query = v; touch(); }, {multiline: true, rows: 8}), kit.textField('Variables (JSON)', '變數（JSON）', r.body.graphql.variables ?? '', v => { r.body.graphql.variables = v; touch(); }, {multiline: true, rows: 4}));
+    }
+    if (state.reqTab === 'scripts') {
+      panel.append(kit.textField('Pre-request script', '請求前腳本', scriptOf(d.event, 'prerequest'), v => { setScript(d, 'prerequest', v); touch(); }, {multiline: true, rows: 6}));
+      panel.append(kit.textField('Post-response script (tests)', '回應後腳本（測試）', scriptOf(d.event, 'test'), v => { setScript(d, 'test', v); touch(); }, {multiline: true, rows: 8}));
+      panel.append(plain('p', 'studio-lede', tr('Scripts use the Postman pm API (pm.test, pm.expect, pm.environment, pm.response…). They run in a sandbox with no files, network or app access, and stop after 5 seconds.', '腳本用 Postman 嘅 pm API（pm.test、pm.expect、pm.environment、pm.response…）。佢哋喺沙盒運行，冇檔案、網絡或者程式存取，5 秒後會停。')));
+    }
+    if (state.reqTab === 'settings') {
+      d.protocolProfileBehavior ??= {};
+      panel.append(kit.toggle('Follow redirects', '跟住轉址', d.protocolProfileBehavior.followRedirects !== false, v => { d.protocolProfileBehavior.followRedirects = v; touch(); }));
+      panel.append(kit.textField('Most redirects', '最多轉址次數', String(d.protocolProfileBehavior.maxRedirects ?? 10), v => { const n = Number(v); if (Number.isInteger(n) && n >= 0 && n <= 50) { d.protocolProfileBehavior.maxRedirects = n; touch(); } }, {type: 'number'}));
+    }
+    box.append(panel);
+    host.append(box);
+  }
+
+  // ---- response ----
+  function renderResponse(host) {
+    const box = el('section', {class: 'am-response', 'aria-label': tr('Response', '回應')});
+    const res = state.result;
+    const head = plain('div', 'studio-row');
+    head.append(plain('h3', '', tr('Response', '回應')));
+    if (res?.response) { const code = plain('span', 'am-code', res.response.code + ' ' + res.response.status); code.dataset.ok = String(res.response.code < 400); head.append(code, plain('span', 'am-meta', res.response.time + ' ms · ' + size(res.response.size) + (res.response.redirects.length ? ' · ' + res.response.redirects.length + tr(' redirects', ' 次轉址') : ''))); }
+    box.append(head);
+    if (!res) { box.append(plain('p', 'studio-lede', tr('Send the request to see the response. Ctrl+Enter in the URL sends it too.', '傳送請求就會見到回應。喺網址按 Ctrl+Enter 都得。'))); }
+    for (const e of res?.errors ?? []) { const a = plain('div', 'am-alert', e); a.setAttribute('role', 'alert'); box.append(a); }
+    if (res?.request?.missing?.length) box.append(plain('p', 'am-warn', tr('Not set in any scope: ', '冇喺任何範圍設定：') + res.request.missing.map(n => '{{' + n + '}}').join(', ')));
+    const tabs = el('div', {class: 'am-tabs', role: 'tablist', 'aria-label': tr('Response parts', '回應部分')});
+    for (const [id, en, yue] of RES_TABS) { const label = id === 'tests' && res?.tests.length ? tr(en, yue) + ' ' + res.tests.filter(t => t.passed).length + '/' + res.tests.length : tr(en, yue); const t = el('button', {role: 'tab', 'aria-selected': String(state.resTab === id), tabindex: state.resTab === id ? '0' : '-1'}, [label]); t.addEventListener('click', () => { state.resTab = id; render(); if (id === 'code' && !state.snippet) void loadSnippet(); }); tabs.append(t); }
+    box.append(tabs);
+    const panel = el('div', {class: 'am-panel', role: 'tabpanel'});
+    if (state.resTab === 'body' && res?.response) {
+      let text = res.response.text ?? '';
+      try { if (/json/i.test(res.response.headers.find(h => /^content-type$/i.test(h.key))?.value ?? '')) text = JSON.stringify(JSON.parse(text), null, 2); } catch { /* shown as sent */ }
+      const pre = plain('pre', 'am-body', res.response.binary ? tr('Binary content, ', '二進位內容，') + size(res.response.size) + '.' : text || tr('(empty body)', '（空內容）'));
+      pre.tabIndex = 0; panel.append(pre);
+      if (res.response.truncated) panel.append(plain('p', 'am-warn', tr('Only the first 50 MB were kept.', '只保留頭 50 MB。')));
+      panel.append(kit.button('Copy body', '複製內容', async () => { try { await navigator.clipboard.writeText(text); say(tr('Copied.', '已複製。')); } catch { say(tr('The clipboard is not available.', '剪貼簿用唔到。'), 'error'); } }, {icon: 'copy', variant: 'text'}));
+    }
+    if (state.resTab === 'headers' && res?.response) { const dl = el('dl', {class: 'am-facts'}); for (const h of res.response.headers) dl.append(el('dt', {}, [h.key]), el('dd', {}, [h.value])); panel.append(dl); }
+    if (state.resTab === 'tests') { const ul = el('ul', {class: 'am-tests', 'aria-label': tr('Test results', '測試結果')}); for (const t of res?.tests ?? []) { const li = plain('li', '', t.name + (t.passed ? '' : ' · ' + (t.error ?? ''))); li.dataset.ok = String(t.passed); ul.append(li); } if (!res?.tests.length) panel.append(plain('p', 'studio-lede', tr('No tests ran. Add pm.test(…) in the post-response script.', '冇測試運行。喺回應後腳本加 pm.test(…)。'))); panel.append(ul); }
+    if (state.resTab === 'console') { const pre = plain('pre', 'am-body', (res?.logs ?? []).map(l => '[' + l.level + '] ' + l.text).join('\n') || tr('Nothing was logged.', '冇記錄。')); panel.append(pre); }
+    if (state.resTab === 'code') {
+      panel.append(kit.select('Language', '語言', state.languages.map(l => [l.id, l.label]), state.snippetLang, v => { state.snippetLang = v; void loadSnippet(); }));
+      panel.append(plain('pre', 'am-body', state.snippet?.code ?? tr('Making the snippet…', '整緊程式碼…')));
+      if (state.snippet?.variables.length) panel.append(plain('p', 'studio-lede', tr('Set these first: ', '先設定：') + state.snippet.variables.map(v => v.env).join(', ') + tr('. Keys stay names, so the snippet is safe to share.', '。金鑰只係名，所以可以放心分享。')));
+      for (const n of state.snippet?.notes ?? []) panel.append(plain('p', 'am-warn', n));
+      panel.append(kit.button('Copy code', '複製程式碼', async () => { try { await navigator.clipboard.writeText(state.snippet?.code ?? ''); say(tr('Copied.', '已複製。')); } catch { say(tr('The clipboard is not available.', '剪貼簿用唔到。'), 'error'); } }, {icon: 'copy', variant: 'text'}));
+    }
+    box.append(panel);
+    host.append(box);
+  }
+  async function loadSnippet() { try { state.snippet = await request('snippet', {collectionId: state.collectionId, requestId: state.requestId, request: state.draft.request, language: state.snippetLang}); } catch (error) { state.snippet = {code: errorText(error), variables: [], notes: []}; } if (alive) render(); }
+
+  // ---- environments, runner, mock ----
+  function renderEnvironment(host) {
+    const row = plain('div', 'studio-row am-envbar');
+    row.append(kit.select('Environment', '環境', [['', tr('No environment', '冇環境')], ...state.envs.map(e => [e.id, e.name])], state.envId, v => { state.envId = v; render(); }));
+    row.append(kit.button(state.envId ? 'Edit environment' : 'New environment', state.envId ? '編輯環境' : '新環境', () => { const e = state.envs.find(x => x.id === state.envId); state.envEdit = e ? structuredClone(e) : {name: tr('Local', '本機'), values: [{key: 'base_url', value: 'http://localhost:3000'}]}; render(); }, {icon: 'edit', variant: 'text', disabled: state.busy}));
+    host.append(row);
+    if (state.envEdit) {
+      const e = state.envEdit, card = plain('div', 'am-card');
+      card.append(plain('h3', '', tr('Environment', '環境')), kit.textField('Name', '名稱', e.name, v => { e.name = v; }));
+      e.values.forEach((v, i) => {
+        const line = plain('div', 'am-kv-row');
+        line.append(kit.toggle('Use', '用', v.enabled !== false, x => { v.enabled = x; }), kit.textField('Variable', '變數', v.key, x => { v.key = x; }));
+        line.append(kit.textField(v.type === 'secret' ? (v.isSet ? 'Secret (set; type to replace)' : 'Secret value') : 'Value', v.type === 'secret' ? (v.isSet ? '秘密（已設定；輸入就會取代）' : '秘密值') : '值', v.type === 'secret' ? '' : v.value ?? '', x => { v.value = x; }, {type: v.type === 'secret' ? 'password' : 'text'}));
+        line.append(kit.toggle('Secret', '秘密', v.type === 'secret', x => { v.type = x ? 'secret' : 'default'; if (x) v.value = ''; render(); }), kit.button('Remove', '移除', () => { e.values.splice(i, 1); render(); }, {icon: 'remove', variant: 'text'}));
+        card.append(line);
+      });
+      const actions = plain('div', 'studio-row');
+      actions.append(
+        kit.button('Add a variable', '加變數', () => { e.values.push({key: '', value: ''}); render(); }, {icon: 'add', variant: 'text'}),
+        kit.button('Save environment', '儲存環境', () => act(tr('saving', '儲存中'), async () => { const s = await request('saveEnvironment', {environment: e}); state.envs = await request('environments'); state.envId = s.id; state.envEdit = null; return {detail: tr('Saved. Secret values are kept in Windows protected storage and never shown again.', '已儲存。秘密值存喺 Windows 受保護儲存，唔會再顯示。')}; }), {variant: 'primary', icon: 'save', disabled: state.busy}),
+        kit.button('Export environment', '匯出環境', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {environmentId: e.id, format: 'environment'}); return {detail: r.saved ? tr('Exported without secret values.', '已匯出，唔包秘密值。') : ''}; }), {icon: 'export', variant: 'text', disabled: state.busy || !e.id}),
+        kit.button('Close', '關閉', () => { state.envEdit = null; render(); }, {icon: 'close', variant: 'text'}));
+      if (e.id) actions.append(kit.button('Delete environment', '刪除環境', () => act(tr('deleting', '刪除中'), async () => { if (typeof confirmDestructive === 'function' && await confirmDestructive('desktop.api-environment-delete', '“' + e.name + tr('” and its saved values, secrets included, are deleted.', '」同佢儲存嘅值（包括秘密）會被刪除。')) !== true) return; await request('deleteEnvironment', {id: e.id}); state.envs = await request('environments'); state.envId = ''; state.envEdit = null; }), {icon: 'delete', variant: 'text', disabled: state.busy}));
+      card.append(actions);
+      host.append(card);
+    }
+  }
+  function renderRunner(host) {
+    const card = plain('div', 'am-card am-runner');
+    card.append(plain('h3', '', tr('Collection runner', '集合運行器')));
+    const row = plain('div', 'studio-row');
+    row.append(kit.textField('Iterations', '次數', state.iterations, v => { state.iterations = v; }, {type: 'number', hint: tr('Blank: one per data row, or one.', '留空：每行資料一次，或者一次。')}));
+    row.append(kit.button(state.data ? 'Data: ' + state.data.name : 'Choose a data file', state.data ? '資料：' + state.data.name : '揀資料檔', () => act(tr('choosing', '揀緊'), async () => { const r = await request('chooseData'); if (r.chosen) state.data = r; }), {icon: 'table', variant: 'text', disabled: state.busy}));
+    if (state.data) row.append(kit.button('Clear data', '清除資料', () => { state.data = null; render(); }, {icon: 'close', variant: 'text'}));
+    const running = state.run?.state === 'running';
+    row.append(running
+      ? kit.button('Stop the run', '停止運行', () => act(tr('stopping', '停止中'), () => request('cancel', {jobId: state.run.jobId})), {icon: 'stop'})
+      : kit.button('Run collection', '運行集合', () => act(tr('starting the run', '開始運行'), async () => { const n = state.iterations ? Number(state.iterations) : undefined; const r = await request('run', {collectionId: state.collectionId, environmentId: state.envId || undefined, ...(n ? {iterations: n} : {}), ...(state.data ? {data: state.data.text, dataName: state.data.name} : {})}); state.run = {jobId: r.jobId, total: r.total, done: 0, state: 'running'}; state.runRows = []; }), {variant: 'primary', icon: 'play', disabled: state.busy || !state.collectionId}));
+    if (state.run && !running) row.append(kit.button('Export HAR', '匯出 HAR', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {format: 'har', jobId: state.run.jobId}); return {detail: r.saved ? tr('Exported with secret headers masked.', '已匯出，秘密標頭已遮蓋。') : ''}; }), {icon: 'export', variant: 'text'}));
+    card.append(row);
+    if (state.run) {
+      const prog = el('progress', {max: String(state.run.total || 1), value: String(state.run.done ?? 0), 'aria-label': tr('Run progress', '運行進度')});
+      card.append(prog, plain('p', 'am-meta', (state.run.done ?? 0) + ' / ' + state.run.total + (state.run.stats ? ' · ' + state.run.stats.failedTests + tr(' failed tests', ' 個測試失敗') : '')));
+      const ul = el('ul', {class: 'am-tests', 'aria-label': tr('Run results', '運行結果')});
+      for (const r of state.runRows.slice(-200)) { const failed = r.tests.filter(t => !t.passed).length, ok = !r.errors.length && !failed; const li = plain('li', '', (state.run.total > 1 ? '#' + (r.iteration + 1) + ' ' : '') + [...r.folders, r.name].join(' / ') + ' · ' + (r.response ? r.response.code + ' · ' + r.response.time + ' ms' : r.errors[0] ?? '') + (r.tests.length ? ' · ' + (r.tests.length - failed) + '/' + r.tests.length + tr(' tests', ' 測試') : '')); li.dataset.ok = String(ok); ul.append(li); }
+      card.append(ul);
+    }
+    host.append(card);
+  }
+  function renderMock(host) {
+    const card = plain('div', 'am-card');
+    card.append(plain('h3', '', tr('Mock server', '模擬伺服器')));
+    const mock = state.mocks.find(m => m.collectionId === state.collectionId);
+    if (mock) {
+      card.append(plain('p', 'studio-lede', tr('Answering on ', '喺呢度回應：') + mock.url + tr(' from saved examples. Set base_url to this address to use it.', '，用儲存咗嘅範例。將 base_url 設做呢個地址就用到。')));
+      const ul = el('ul', {class: 'am-tests', 'aria-label': tr('Mock routes', '模擬路由')}); for (const r of mock.routes) ul.append(plain('li', '', r.method + ' ' + r.path + ' · ' + r.examples.join(', '))); card.append(ul);
+      if (mock.hits.length) { const hits = el('ul', {class: 'am-tests', 'aria-label': tr('Recent mock requests', '最近模擬請求')}); for (const h of mock.hits.slice(0, 10)) { const li = plain('li', '', h.method + ' ' + h.url + ' → ' + h.code + (h.matched ? ' (' + h.matched + ')' : '')); li.dataset.ok = String(h.code < 400); hits.append(li); } card.append(hits); }
+      card.append(kit.button('Stop the mock', '停止模擬', () => act(tr('stopping', '停止中'), async () => { await request('mockStop', {collectionId: state.collectionId}); state.mocks = await request('mocks'); }), {icon: 'stop', disabled: state.busy}));
+    } else card.append(kit.button('Start a mock from this collection', '由呢個集合開模擬', () => act(tr('starting the mock', '開緊模擬'), async () => { const m = await request('mockStart', {collectionId: state.collectionId}); state.mocks = await request('mocks'); return {detail: tr('Mock answering on ', '模擬喺呢度回應：') + m.url}; }), {icon: 'play', disabled: state.busy || !state.collectionId}));
+    host.append(card);
+  }
+
+  function render() {
+    if (!alive) return;
+    const focusId = document.activeElement && section.contains?.(document.activeElement) ? document.activeElement.getAttribute?.('aria-label') : null;
+    section.replaceChildren();
+    section.setAttribute('aria-label', tr('API machine', 'API 機'));
+    const head = plain('div', 'studio-row');
+    head.append(plain('h2', '', tr('API machine', 'API 機')));
+    if (state.collectionId) head.append(
+      kit.button('Export collection', '匯出集合', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'postman'}); return {detail: r.saved ? tr('Exported as a Postman v2.1 collection, with secret values left blank.', '已匯出做 Postman v2.1 集合，秘密值留空。') : ''}; }), {icon: 'export', variant: 'text', disabled: state.busy}),
+      kit.button('Export OpenAPI', '匯出 OpenAPI', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'openapi'}); return {detail: r.saved ? tr('Exported.', '已匯出。') : ''}; }), {icon: 'export', variant: 'text', disabled: state.busy}));
+    section.append(head, plain('p', 'studio-lede', tr('Requests, collections, environments and scripts that run like Postman. Keys and tokens stay variables everywhere they leave this page.', '用 Postman 方式運行嘅請求、集合、環境同腳本。金鑰同權杖離開呢頁時一定係變數。')));
+    renderEnvironment(section);
+    const grid = plain('div', 'studio-grid am-grid');
+    const left = plain('div', 'studio-col am-left'), mid = plain('div', 'studio-col'), right = plain('div', 'studio-col');
+    renderCollections(left);
+    if (state.draft) { renderRequest(mid); renderResponse(right); }
+    else mid.append(plain('p', 'studio-lede', state.collection ? tr('Pick a request on the left, or run the whole collection below.', '喺左邊揀一個請求，或者喺下面運行成個集合。') : tr('Loading…', '載入中…')));
+    grid.append(left, mid, right);
+    section.append(grid);
+    if (state.collection) { const lower = plain('div', 'studio-grid am-lower'); renderRunner(lower); renderMock(lower); section.append(lower); }
+    const status = kit.status(); status.dataset.role = 'status'; status.textContent = state.message; if (state.tone) status.dataset.tone = state.tone;
+    section.append(status);
+    if (focusId) [...section.querySelectorAll('[aria-label]')].find(n => n.getAttribute?.('aria-label') === focusId)?.focus?.();
+  }
+
+  if (typeof subscribe === 'function') { const off = subscribe(onEvent); if (typeof off === 'function') stopEvents = off; }
+  kit.onLanguage(() => render());
+  render();
+  void load();
+  return {refresh: load, destroy() { alive = false; stopEvents?.(); kit.destroy(); section.remove(); }};
+}

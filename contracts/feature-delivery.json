@@ -20138,6 +20138,103 @@
         "visual": "unverified",
         "reason": "No run of the Windows tools from the page yet."
       }
+    },
+    {
+      "id": "api-running-machine",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/features/api-machine/model.js",
+        "src/features/api-machine/variables.js",
+        "src/features/api-machine/prepare.js",
+        "src/features/api-machine/send.js",
+        "src/features/api-machine/pm-runtime.js",
+        "src/features/api-machine/sandbox.js",
+        "src/features/api-machine/runner.js",
+        "src/features/api-machine/convert.js",
+        "src/features/api-machine/snippets.js",
+        "src/features/api-machine/mock.js",
+        "src/features/api-machine/example.js",
+        "src/features/api-machine/service.js",
+        "src/main/api-machine-host.js",
+        "src/renderer/features/api-machine/index.js",
+        "src/renderer/features/api-machine/api-machine.css",
+        "scripts/api-machine-run.mjs"
+      ],
+      "documentation": [
+        "docs/features/tools/api-machine.md"
+      ],
+      "localization": [
+        "docs/features/tools/api-machine.zh-HK.md"
+      ],
+      "tests": [
+        "test/api-machine.test.js",
+        "test/api-machine-page.test.js"
+      ],
+      "evidence": [
+        "design/api-machine-2026-12/HANDOFF.md"
+      ],
+      "reason": "HTTP requests, Postman v2.1 collections, environments with Postman precedence and protected secrets, ten authorization types, sandboxed pm scripts, a collection runner with CSV/JSON data and setNextRequest, a Newman-style CLI, Postman/cURL/OpenAPI/HAR/Insomnia import and export, 14-language snippets, a local mock and a read-only example collection that passes its own tests. Not built yet: WebSocket, Socket.IO, SSE, gRPC and MQTT; container and SSH runs; generated documentation; capture proxy. Scripted tests run against local servers; the built Windows app is not verified.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [
+        "api-machine/collections",
+        "api-machine/environments"
+      ],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "api-running-machine",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No run of the built app yet."
+      }
+    },
+    {
+      "id": "api-running-machine",
+      "surface": "site",
+      "status": "missing",
+      "implementation": [],
+      "documentation": [
+        "docs/features/tools/api-machine.md"
+      ],
+      "localization": [
+        "docs/features/tools/api-machine.zh-HK.md"
+      ],
+      "tests": [],
+      "evidence": [],
+      "reason": "The feature article is written, but the working API machine in the browser on the documentation site is not built yet.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "api-running-machine",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "missing",
+      "evidenceVerdict": "current-runtime-unverified",
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "Not built."
+      }
     }
   ],
   "referenceSources": {

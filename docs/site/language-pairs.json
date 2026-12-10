@@ -7,8 +7,8 @@
     {
       "source": "docs/features/README.md",
       "translation": "docs/features/README.zh-HK.md",
-      "sourceSha256": "f63615ae77da71e7fbfce22fce4b45e061b911d7c98d4814070ed006a32ff4b1",
-      "translationSha256": "0f96d57ad2bd710cf774dbb984459a052239c82567f228136cf2f6c4d12ac140"
+      "sourceSha256": "fcf3e504102ba78cd70a75f780311a43a06216d3c243304e9adc4bfd02b0c761",
+      "translationSha256": "521442cabff021f4fba1645edaa4183b042a074d4fb6c3bc0c03f2fcb62b4c7d"
     },
     {
       "source": "docs/features/access-local.md",
@@ -831,6 +831,12 @@
       "translation": "docs/features/release/installer-builder.zh-HK.md",
       "sourceSha256": "95bd67ee6ae2e4a5f749784c1385ff1c9dbe59097a810b2949f1a4b811d30692",
       "translationSha256": "35d0abb19a485b327b9607ef9b8a3f27738491adb8e464e59cefe51294f6eb55"
+    },
+    {
+      "source": "docs/features/tools/api-machine.md",
+      "translation": "docs/features/tools/api-machine.zh-HK.md",
+      "sourceSha256": "1553a176b13d73ae34fa3094bc9bcc1fb1115fbef7a64b9b1cda95dedf597179",
+      "translationSha256": "dd2d3e1cd0de71cffbe46b284197c71c4b9342cea4f0632f489817ac1619becb"
     }
   ]
 }

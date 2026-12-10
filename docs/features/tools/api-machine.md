@@ -1,0 +1,120 @@
+# API machine
+
+The API machine sends HTTP requests and runs collections the way Postman and Newman do, with the same files. Open it from Local tools or the Tools menu.
+
+## Collections and requests
+
+- Collections are stored as Postman Collection v2.1, so an export opens in Postman unchanged.
+- Each request has a method, a URL, query parameters and path variables (`/orders/:id`), headers, a body, authorization, scripts and settings. Body types are raw (JSON, text, XML, HTML, JavaScript), form URL encoded, form data with files, and GraphQL.
+- **API machine example** is a read-only collection that comes with the app. Start its mock server and every request and test in it passes. **Make a copy** gives you an editable copy.
+- The request list has a search box that accepts regular expressions.
+
+## Variables and environments
+
+Variables are written `{{name}}`. When the same name exists in more than one scope, the narrowest scope wins, as in Postman:
+
+1. local (set by a script)
+2. iteration data
+3. environment
+4. collection
+5. global
+
+Dynamic values such as `{{$guid}}`, `{{$timestamp}}` and `{{$randomInt}}` are supported. A variable that is not set anywhere stays visible as `{{name}}`, and the response panel lists it.
+
+An environment variable can be marked **Secret**. Secret values are stored with Windows protected storage and never come back to the page. They are blanked in every export, and masked as `•••` in headers, URLs, logs, test messages, the request history and HAR files, including when an API echoes them back.
+
+## Authorization
+
+The supported types are:
+
+- Basic
+- Bearer token
+- API key, in a header or the query
+- OAuth 2.0 access token
+- OAuth 1.0a, HMAC-SHA1 or HMAC-SHA256
+- AWS Signature Version 4
+- Digest, MD5 or SHA-256, which answers the server's challenge once
+- JWT bearer, HS256, HS384 or HS512
+
+A request can also inherit authorization from its folder or collection. Hawk, NTLM, Akamai EdgeGrid and ASAP are not supported yet. A request that uses one of them says so instead of being sent unsigned.
+
+## Scripts
+
+Pre-request and post-response scripts use Postman's `pm` API, including:
+
+- `pm.test`
+- `pm.expect`, with `to.equal`, `deep.equal`, `be.above`, `include`, `have.property`, `have.lengthOf` and more
+- `pm.response.to.have.status` and `pm.response.json()`
+- `pm.environment`, `pm.collectionVariables`, `pm.globals`, `pm.variables` and `pm.iterationData`
+- `pm.request.headers`
+- `pm.execution.setNextRequest`
+- the older `tests[...]` and `postman.setEnvironmentVariable`
+
+Each script runs in its own worker thread, in a fresh JavaScript context where the `pm` objects are built inside the context itself. Scripts cannot reach `require`, `process`, files, the network or the app. Building code from strings (for example `Function(...)`) is switched off. A script that runs longer than 5 seconds is stopped.
+
+`pm.sendRequest` and `pm.require` are not available, and asynchronous tests are reported as not supported.
+
+## Collection runner
+
+**Run collection** runs every request in order. For each request it runs the collection, folder and request scripts, and variables set by one request are available to the next.
+
+A CSV file (with a header row and quoted fields) or a JSON array of objects gives one iteration per row, unless a number of iterations is set. `pm.execution.setNextRequest(name)` jumps to a request, and `setNextRequest(null)` ends the iteration. Results stream in as each request finishes. A finished run can be exported as HAR.
+
+The same engine runs from the command line, like Newman:
+
+```
+node scripts/api-machine-run.mjs run collection.json -e environment.json -d data.csv -n 2 --reporter-json-export report.json
+```
+
+It prints each request and test, then a summary. It exits with 1 when a request or test failed and 2 for a usage problem. Secret values are masked in the JSON report.
+
+## Import and export
+
+**Import** reads:
+
+- Postman collections (v2.0 and v2.1) and environments
+- a cURL command
+- OpenAPI 3 or Swagger 2 in JSON (YAML needs converting first)
+- HAR 1.2
+- Insomnia v4 exports
+
+Every import lists what it could not carry over, such as a curl `--proxy` option, a mutual TLS scheme, an XML request body or Insomnia plugins.
+
+Collections export as Postman v2.1 or OpenAPI 3.0, environments as Postman environments, and one request as a cURL command.
+
+## Code snippets
+
+The **Code** tab writes the request in 14 forms:
+
+- cURL
+- HTTPie
+- JavaScript fetch
+- Node.js axios
+- Python requests
+- Go
+- C#
+- Java
+- Kotlin OkHttp
+- PowerShell
+- PHP
+- Ruby
+- Rust
+- Swift
+
+Variables become environment reads, such as `API_TOKEN` or `process.env.API_TOKEN`, so a snippet never contains a key. A whole folder can be written out as one script.
+
+## Mock server
+
+**Start a mock from this collection** listens on `127.0.0.1` and answers from the collection's saved example responses. Path parameters and `{{variables}}` match any value. The `x-mock-response-name` or `x-mock-response-code` header picks one example. Recent hits are listed under the mock.
+
+## Not built yet
+
+These parts of the feature are not built yet:
+
+- WebSocket, Socket.IO, Server-Sent Events, gRPC and MQTT requests
+- running in a disposable container or on an SSH host
+- generated documentation
+- the capture proxy
+- the browser version on the documentation site
+
+The request engine, scripts, runner, imports, snippets and mock are covered by scripted tests against local test servers. They have not been run in the built app on Windows.

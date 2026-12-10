@@ -1,0 +1,120 @@
+# API 機
+
+API 機好似 Postman 同 Newman 咁傳送 HTTP 請求同運行集合，用嘅檔案都一樣。可以喺本機工具或者工具選單打開。
+
+## 集合同請求
+
+- 集合用 Postman Collection v2.1 格式儲存，所以匯出之後喺 Postman 可以直接開。
+- 每個請求有方法、網址、查詢參數同路徑變數（`/orders/:id`）、標頭、內容、授權、腳本同設定。內容類型有原始（JSON、文字、XML、HTML、JavaScript）、表單 URL 編碼、連檔案嘅表單資料，同 GraphQL。
+- **API machine example** 係程式附帶嘅唯讀集合。開咗佢嘅模擬伺服器之後，入面每個請求同測試都會通過。**複製一份** 就有一份可以改嘅副本。
+- 請求列表有搜尋框，可以用正規表達式。
+
+## 變數同環境
+
+變數寫做 `{{name}}`。同一個名喺多過一個範圍出現時，好似 Postman 咁由最窄嘅範圍話事：
+
+1. 本地（腳本設定）
+2. 迭代資料
+3. 環境
+4. 集合
+5. 全域
+
+支援 `{{$guid}}`、`{{$timestamp}}`、`{{$randomInt}}` 等動態值。冇喺任何範圍設定嘅變數會保持顯示做 `{{name}}`，回應面板亦會列出佢。
+
+環境變數可以標做 **秘密**。秘密值用 Windows 受保護儲存，唔會再傳返去頁面。每次匯出都會留空；喺標頭、網址、記錄、測試訊息、請求歷史同 HAR 檔案入面會遮蓋做 `•••`，就算 API 將佢原樣傳返嚟都一樣。
+
+## 授權
+
+支援嘅類型有：
+
+- Basic
+- Bearer 權杖
+- API 金鑰，放喺標頭或者查詢
+- OAuth 2.0 存取權杖
+- OAuth 1.0a，HMAC-SHA1 或 HMAC-SHA256
+- AWS 簽章第 4 版
+- Digest，MD5 或 SHA-256，會回應伺服器嘅挑戰一次
+- JWT bearer，HS256、HS384 或 HS512
+
+請求亦可以跟上層資料夾或者集合嘅授權。Hawk、NTLM、Akamai EdgeGrid 同 ASAP 仲未支援；用咗呢啲類型嘅請求會講明，唔會唔簽署就傳出去。
+
+## 腳本
+
+請求前同回應後腳本用 Postman 嘅 `pm` API，包括：
+
+- `pm.test`
+- `pm.expect`，有 `to.equal`、`deep.equal`、`be.above`、`include`、`have.property`、`have.lengthOf` 等等
+- `pm.response.to.have.status` 同 `pm.response.json()`
+- `pm.environment`、`pm.collectionVariables`、`pm.globals`、`pm.variables` 同 `pm.iterationData`
+- `pm.request.headers`
+- `pm.execution.setNextRequest`
+- 舊式嘅 `tests[...]` 同 `postman.setEnvironmentVariable`
+
+每個腳本喺自己嘅工作執行緒運行，喺一個全新嘅 JavaScript 環境入面，`pm` 物件喺嗰個環境入面建立。腳本接觸唔到 `require`、`process`、檔案、網絡或者程式。由字串建立程式碼（例如 `Function(...)`）已經關閉。運行超過 5 秒嘅腳本會被停止。
+
+`pm.sendRequest` 同 `pm.require` 唔提供，非同步測試會報告做唔支援。
+
+## 集合運行器
+
+**運行集合** 會按次序運行每個請求。每個請求都會先後運行集合、資料夾同請求嘅腳本，上一個請求設定嘅變數下一個請求用得到。
+
+CSV（有標題行同引號欄位）或者 JSON 物件陣列，冇設定次數嘅話每行就係一次迭代。`pm.execution.setNextRequest(name)` 會跳去另一個請求，`setNextRequest(null)` 會結束今次迭代。每個請求完成就會即時顯示結果。運行完可以匯出 HAR。
+
+同一個引擎可以好似 Newman 咁喺命令列運行：
+
+```
+node scripts/api-machine-run.mjs run collection.json -e environment.json -d data.csv -n 2 --reporter-json-export report.json
+```
+
+佢會列出每個請求同測試，最後印出總結。有請求或者測試失敗就以 1 結束，用法有問題就以 2 結束。JSON 報告入面嘅秘密值會遮蓋。
+
+## 匯入同匯出
+
+**匯入** 讀得：
+
+- Postman 集合（v2.0 同 v2.1）同環境
+- cURL 指令
+- JSON 格式嘅 OpenAPI 3 或 Swagger 2（YAML 要先轉換）
+- HAR 1.2
+- Insomnia v4 匯出
+
+每次匯入都會列出帶唔到過嚟嘅嘢，例如 curl 嘅 `--proxy` 選項、雙向 TLS 方案、XML 請求內容或者 Insomnia 外掛。
+
+集合可以匯出做 Postman v2.1 或 OpenAPI 3.0，環境匯出做 Postman 環境，單一請求可以匯出做 cURL 指令。
+
+## 程式碼片段
+
+**程式碼** 分頁可以將請求寫成 14 種形式：
+
+- cURL
+- HTTPie
+- JavaScript fetch
+- Node.js axios
+- Python requests
+- Go
+- C#
+- Java
+- Kotlin OkHttp
+- PowerShell
+- PHP
+- Ruby
+- Rust
+- Swift
+
+變數會變成讀取環境變數，例如 `API_TOKEN` 或 `process.env.API_TOKEN`，所以片段入面一定冇金鑰。成個資料夾都可以寫成一個腳本。
+
+## 模擬伺服器
+
+**由呢個集合開模擬** 會喺 `127.0.0.1` 聽，用集合儲存咗嘅範例回應回答。路徑參數同 `{{變數}}` 配合任何值。`x-mock-response-name` 或者 `x-mock-response-code` 標頭可以揀用邊個範例。最近嘅請求會列喺模擬下面。
+
+## 仲未建好
+
+以下部分仲未建好：
+
+- WebSocket、Socket.IO、Server-Sent Events、gRPC 同 MQTT 請求
+- 喺用完即棄嘅容器或者 SSH 主機運行
+- 自動產生文件
+- 擷取代理
+- 說明網站上嘅瀏覽器版本
+
+請求引擎、腳本、運行器、匯入、片段同模擬都有腳本測試，對住本機測試伺服器運行過；仲未喺 Windows 上建置好嘅程式入面運行過。
