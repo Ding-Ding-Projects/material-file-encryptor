@@ -77,3 +77,11 @@ test('an explicit main action wins, and a lost mark is cleared (red when removed
   assert.equal(first.getAttribute('data-important-button'), '');
   assert.ok(VIEW_SELECTOR.includes('dialog[open]'));
 });
+
+test('the drawer lists every page under its Area and opens expanded by default', () => {
+  const nav = read('src/renderer/features/shell/navigation.js');
+  assert.match(nav, /const AREAS=\[\['Tools','工具',\[/);
+  for (const id of ['converter', 'base64-tools', 'quicktype', 'live-charts', 'screen-recording', 'drawing', 'installer-builder', 'site-builder', 'api-machine', 'server-manager', 'extensions', 'virtual-disks', 'vm-manager', 'ollama', 'confusion', 'status', 'file-hosting', 'browser-pairing', 'details', 'onboarding', 'workflow', 'dimsum']) assert.ok(nav.includes(`'${id}'`), id);
+  assert.match(nav, /let expanded=true;try\{expanded=store\?\.getItem\('mfe\.navigation\.expanded'\)!=='false';\}/);
+  assert.match(nav, /groupLabel\('Keep safe'|\['Keep safe','保護'/);
+});

@@ -7,7 +7,9 @@ function glyphIcon(name,{filled=false,className='glyph'}={}){return symbol(ICON_
 const PRIMARY=[['drive','Drive','磁碟','drive'],['offline','Offline','離線','offline'],['history','History','歷史','history'],['recycle','Recycle Bin','資源回收筒','recycle'],['storage','Docker Hub storage','Docker Hub 儲存','storage'],['tools','Local tools','本機工具','tools']];
 // Local tools is a destination of its own; these destinations keep its tree entry highlighted while they are open.
 const TOOL_MEMBERS=new Set(['converter','workflow','ollama','server-manager','quicktype','virtual-disks','vm-manager','installer-builder','api-machine','site-builder','extensions','status','details','base64-tools','live-charts','split-storage','screen-recording','drawing','dimsum','browser-pairing']);
-const GROUPS={settings:['settings','personalization','access','updates'],help:['help','documentation','changelog']};
+const GROUPS={settings:['settings','personalization','access','updates'],help:['help','onboarding','workflow','documentation','changelog','dimsum']};
+// The Areas after Drive and Keep safe: every tool, builder and machine page has a row of its own in the drawer.
+const AREAS=[['Tools','工具',['tools','converter','base64-tools','quicktype','live-charts','screen-recording','drawing']],['Build','建置',['installer-builder','site-builder','api-machine','server-manager','extensions']],['Machines','機器',['virtual-disks','vm-manager','ollama']],['🐤','🐤',['confusion','status']]];
 export function navigationDestinations(labels){const rows=[...PRIMARY,['settings','Settings','設定','settings'],['help','Help','說明','help']];if(labels.has('connection'))rows.unshift(['connection','Connection','連線','connection']);return rows.filter(([id])=>GROUPS[id]?GROUPS[id].some(key=>labels.has(key)):labels.has(id));}
 // Tree labels for the destinations a person reads in the left tree.
 const TREE_LABELS={drive:['Drives','磁碟'],offline:['Available offline','可離線使用'],storage:['Docker Hub backup','Docker Hub 備份'],shared:['Shared files','已分享檔案']};
@@ -68,16 +70,15 @@ export class NavigationRail extends SurfaceElement {
     if(has('connection'))top.append(this.row('connection',this.t('Connection','連線')));
     top.append(this.row('home',this.t('Home','首頁')));
     if(has('drive')){const heading=this.row('drive',this.t(...TREE_LABELS.drive));const add=element('md-icon-button',{class:'add','aria-label':this.t('Add a drive','新增磁碟'),title:this.t('Add a drive','新增磁碟'),onclick:()=>this.onAddDrive?.()},[glyphIcon('add')]);add.dataset.action='add-drive';drives.append(element('div',{class:'heading'},[heading,add]),element('slot',{name:'drives'}));}
-    for(const id of['offline','history','recycle'])if(has(id))places.append(this.row(id,id==='offline'?this.t(...TREE_LABELS.offline):localized(text(...PRIMARY.find(row=>row[0]===id).slice(1,3)),this.language),{count:id==='offline'?0:null}));
+    // Every page lives in one of the Areas, in this order, so nothing hides behind the tab strip overflow. The first
+    // pages of an Area keep their rail rows; the rest are child rows that the expanded drawer lists.
+    const areaRow=(group,id,depth)=>{if(!this.labels?.has(id)&&!has(id))return;const label=id==='offline'?this.t(...TREE_LABELS.offline):TREE_LABELS[id]?this.t(...TREE_LABELS[id]):localized(this.labels.get(id)||text(...(PRIMARY.find(row=>row[0]===id)||[id,id,id]).slice(1,3)),this.language);group.append(this.row(id,label,{depth,glyph:depth?'child':id,count:id==='offline'?0:null}));};
+    for(const [group,en,yue,rail,more]of [[places,'Drive','磁碟',['offline','history','recycle'],['details']],[protect,'Keep safe','保護',['storage','split-storage','shared'],['file-hosting','browser-pairing']]]){for(const id of rail)areaRow(group,id,0);for(const id of more)areaRow(group,id,1);if(group.childElementCount)group.prepend(groupLabel(en,yue));}
     this.offlineBadge=this.nodes.get('offline')?.querySelector('.count')||null;
-    if(places.childElementCount)places.prepend(groupLabel('This drive','呢個磁碟'));
-    if(has('storage'))protect.append(this.row('storage',this.t(...TREE_LABELS.storage)));
-    if(this.labels?.has('split-storage'))protect.append(this.row('split-storage',this.t('Split storage','分散存放'),{glyph:'split'}));
-    if(this.labels?.has('shared'))protect.append(this.row('shared',this.t(...TREE_LABELS.shared)));
-    if(protect.childElementCount)protect.prepend(groupLabel('Protect','保護'));
-    if(has('tools'))pages.append(this.row('tools',this.t('Local tools','本機工具')));
-    for(const group of['settings','help'])if(has(group)){pages.append(this.row(group,group==='settings'?this.t('Settings','設定'):this.t('Help','說明')));for(const child of GROUPS[group].slice(1))if(this.hasChild(child))pages.append(this.row(child,localized(this.labels.get(child)||text(...CHILD_LABELS[child]),this.language),{depth:1,glyph:'child'}));}
-    const fab=element("md-text-button",{class:"fab","aria-label":this.t("Add a drive","新增磁碟"),title:this.t("Add a drive","新增磁碟"),onclick:event=>{if(this.onNewDrive)this.onNewDrive(event.currentTarget,event);else this.onAddDrive?.();}},[element("span",{class:"content"},[glyphIcon("add"),element("span",{class:"label",text:this.t("New drive","新增磁碟")})])]);fab.dataset.action="fab-add-drive";this.expandButton=element('md-icon-button',{class:'expand',onclick:()=>this.onToggleExpanded?.()},[symbol('panelLeft',{className:'glyph'})]);this.expandButton.dataset.action='toggle-navigation-rail';this.setExpanded(Boolean(this.expanded));const parts=[this.expandButton,fab,top];if(drives.childElementCount)parts.push(element('div',{class:'sep'}),drives);if(places.childElementCount)parts.push(places);if(protect.childElementCount)parts.push(protect);parts.push(element('div',{class:'sep'}),pages);
+    const areas=element('div',{class:'group areas'});
+    for(const [en,yue,ids]of AREAS){const group=element('div',{class:'group'});for(const id of ids)areaRow(group,id,id==='tools'?0:1);if(group.childElementCount){group.prepend(groupLabel(en,yue));areas.append(group);}}
+    for(const group of['settings','help'])if(has(group)){pages.append(groupLabel(...(group==='settings'?['You','你']:['Learn','學習'])),this.row(group,group==='settings'?this.t('Settings','設定'):this.t('Help','說明')));for(const child of GROUPS[group].slice(1))if(this.hasChild(child))pages.append(this.row(child,localized(this.labels.get(child)||text(...CHILD_LABELS[child]),this.language),{depth:1,glyph:'child'}));}
+    const fab=element("md-text-button",{class:"fab","aria-label":this.t("Add a drive","新增磁碟"),title:this.t("Add a drive","新增磁碟"),onclick:event=>{if(this.onNewDrive)this.onNewDrive(event.currentTarget,event);else this.onAddDrive?.();}},[element("span",{class:"content"},[glyphIcon("add"),element("span",{class:"label",text:this.t("New drive","新增磁碟")})])]);fab.dataset.action="fab-add-drive";this.expandButton=element('md-icon-button',{class:'expand',onclick:()=>this.onToggleExpanded?.()},[symbol('panelLeft',{className:'glyph'})]);this.expandButton.dataset.action='toggle-navigation-rail';this.setExpanded(Boolean(this.expanded));const parts=[this.expandButton,fab,top];if(drives.childElementCount)parts.push(element('div',{class:'sep'}),drives);if(places.childElementCount)parts.push(places);if(protect.childElementCount)parts.push(protect);if(areas.childElementCount)parts.push(areas);parts.push(element('div',{class:'sep'}),pages);
     this.shadowRoot.append(...parts);
     this.setActive(this.active||'drive');this.setOfflineCount(this.offlineCount||0);
   }
@@ -166,7 +167,8 @@ export function mountNavigationFrame({host,shell,build,toolbar,notifications,lab
  const close=element('md-icon-button',{class:'navigation-drawer-close',type:'button'},[glyphIcon('close',{className:'icon'})]);close.addEventListener('click',dismiss);
  // Above 839 px the navigation is an 88 px rail unless the person expanded it into the full drawer; the choice is kept.
  const store=(()=>{try{return doc.defaultView?.localStorage||null;}catch{return null;}})();
- let expanded=false;try{expanded=store?.getItem('mfe.navigation.expanded')==='true';}catch{expanded=false;}
+ // The full drawer with every Area is the default; a person who collapses it to the rail keeps that choice.
+ let expanded=true;try{expanded=store?.getItem('mfe.navigation.expanded')!=='false';}catch{expanded=true;}
  function applyExpanded(){if(root?.dataset){if(expanded)root.dataset.navExpanded='true';else delete root.dataset.navExpanded;}rail.setExpanded?.(expanded);}
  function toggleExpanded(){expanded=!expanded;try{store?.setItem('mfe.navigation.expanded',String(expanded));}catch{/* the choice still applies to this session */}applyExpanded();}
  const configure=()=>{
