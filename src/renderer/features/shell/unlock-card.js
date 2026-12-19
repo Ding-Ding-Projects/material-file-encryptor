@@ -44,6 +44,8 @@ export function mountUnlockCard({doc = document, translate, hooks}) {
     // A busy flag is checked again on submit; disabling on it here left the button stale after a lock finished.
     const disabled = working || !state;
     for (const id of ['unlock-submit', 'unlock-choose-key']) $(id).disabled = disabled;
+    // The greyed-out explainer reads these reasons when someone points at a greyed-out button.
+    for (const id of ['unlock-submit', 'unlock-choose-key']) { const reason = working ? t('An unlock is already running. Wait for it to finish.') : !state ? t('The drive status is still loading. It is ready in a moment.') : ''; if (reason) $(id).dataset.disabledReason = reason; else delete $(id).dataset.disabledReason; }
     // While unlocking, the credentials stay readable but cannot change, and the way to unlock cannot be switched.
     for (const id of ['unlock-password', 'unlock-key-path']) $(id).readOnly = working;
     for (const radio of form.querySelectorAll('[name=unlock-mode]')) radio.disabled = working;

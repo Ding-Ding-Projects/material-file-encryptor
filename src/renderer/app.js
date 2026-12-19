@@ -1,5 +1,7 @@
 import {openDriveFolderMenu} from './features/shell/drive-folders.js';
 import {installPathDropHelpers} from './features/shell/path-drop-helper.js';
+import {installImportantButtons} from './features/shell/important-button.js';
+import {createReasonRegistry,installDisabledExplainer} from './features/shell/disabled-explainer.js';
 import {createStartupSurprise,observeStartupInteraction} from '../shared/local-ux/surprise.js';
 import {plainErrorMessage} from '../shared/ipc-error.js';
 import {isBackupBusyRefusal,BACKUP_BUSY_HOLD_MS,BACKUP_BUSY_RETRY_MS} from '../shared/backup-busy.js';
@@ -335,6 +337,7 @@ function showTransientError(error) {
 }
 function showError(error, inDialog = false) {
  const message = plainErrorMessage(error);
+ if(typeof featureMounts!=='undefined')featureMounts.get('confusion')?.report?.({id:`error:${message}`,title:message});
  // Never a red banner, a funny suffix or an error notification for a backup that is simply busy.
  if (isBackupBusyRefusal(message)) {
   noteBackupBusy();
@@ -1375,7 +1378,7 @@ function operationRow(operation){
  return row;
 }
 function renderOperations() {
- const host=$('active-operations');if(!host)return;const operations=state?.operations||[];const rows=Array.isArray(operations)?operations:Object.values(operations);featureMounts.get('live-charts')?.reportOperations(rows);feedToolboxCharts();const signature=JSON.stringify([rows,preferences.language]);
+ const host=$('active-operations');if(!host)return;const operations=state?.operations||[];const rows=Array.isArray(operations)?operations:Object.values(operations);featureMounts.get('live-charts')?.reportOperations(rows);featureMounts.get('confusion')?.refresh?.();feedToolboxCharts();const signature=JSON.stringify([rows,preferences.language]);
  if(host.dataset.signature===signature)return;host.dataset.signature=signature;host.replaceChildren();
  for(const operation of rows){const id=operation.operationId||operation.id,known=operationNotifications.has(id);const notification=operationNotification(operation,{known});if(notification&&foundation){if(known)foundation.updateNotification(operationNotifications.get(id),notification);else operationNotifications.set(id,foundation.notify(notification));}
  if(['queued','running','cancelling','pausing','paused'].includes(operation.state||operation.status))host.append(operationRow(operation));}for(const id of operationNotifications.keys())if(!rows.some(row=>(row.operationId||row.id)===id))operationNotifications.delete(id);
@@ -1493,6 +1496,12 @@ function setupEnhancedWorkspace() {
   driveAppearance:id=>driveAppearances[id]||null,driveSpace:id=>driveSpaces[id]||null,appearanceVersion:()=>appearanceVersion
  }});
  installPathDropHelpers(document.body,{doc:document,t,icon,pathForFile:file=>api?.pathForFile?.(file)||''});
+ installImportantButtons(document.body);
+ const disabledReasons=createReasonRegistry();
+ disabledReasons.add('#unlock-submit',()=>{if(state&&!state.storageDir)return[{text:t('The encrypted storage folder is not chosen yet.'),steps:[{text:t('Choose where the encrypted storage lives'),action:{label:t('Choose folder'),run:()=>document.getElementById('unlock-choose-storage')?.click()}}]}];return[];});
+ disabledReasons.add('.drive-remove-button,.drive-row-remove',el=>el.dataset.disabledReason?[{text:el.dataset.disabledReason,steps:[{text:t('Choose where the encrypted storage lives'),action:{label:t('Choose folder'),run:()=>document.getElementById('unlock-choose-storage')?.click()}}]}]:[]);
+ disabledReasons.add('#dialog-submit',()=>{const error=document.getElementById('dialog-error');return error&&!error.hidden&&error.textContent?[{text:error.textContent,steps:[]}]:[];});
+ window.__disabledExplainer=installDisabledExplainer({doc:document,registry:disabledReasons,translate:text=>t(text)});
  unlockCard=mountUnlockCard({doc:document,translate:t,hooks:{isBusy:()=>busy,chooseKeyFile:()=>api.chooseKeyFile(),unlock:unlockInline}});
  driveList=mountDriveList({doc:document,translate:t,getLanguage:()=>preferences.language,hooks:{isOpening:()=>unlockOpenFor!==null&&state?.sessionId===unlockOpenFor,openDrive:()=>{unlockOpenFor=null;render();},lockDrive:()=>$('lock-button')?.click(),openSummary:()=>{const files=currentFiles();const items=new Set(files.map(file=>{const parts=String(file.path??'').split(/[\/]/).filter(Boolean);return parts.length>1?'folder:'+parts[0]:'file:'+file.id;})).size;return {used:formatBytes(files.reduce((sum,file)=>sum+(Number(file.size)||0),0))||'0 B',items,lastSync:state?.sync?.lastSync||null};},removeDrive:id=>void removeDriveFromList(id),openStorage:(id,which)=>void openStorageFolder(id,which),appearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion,openAppearance:id=>void openDriveAppearance(id),selectSession:id=>{const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));},newOnThisPc:()=>openVaultDialog('create'),newCheapLfsDrive:()=>openVaultDialog('create',{cheapLfs:true}),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),openSettings:()=>{foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});foundation.shell.activate('settings');}}});driveList.update(state);
  boardWorkspace=mountBoardWorkspace({doc:document,getLanguage:()=>preferences.language});
@@ -1612,6 +1621,7 @@ function setupEnhancedWorkspace() {
   mountFeature('live-charts','Live charts','即時圖表',()=>import('./features/live-charts/index.js'),(module,root)=>{const view=module.mountLiveCharts(root,{getLanguage:()=>preferences.language});workspaceDisposers.push(subscribeLanguage(()=>view.refreshLanguage()));return view;}),
   mountFeature('screen-recording','Screen recording','螢幕錄影',()=>import('./features/screen-recording/index.js'),(module,root)=>{const view=module.mountScreenRecording(root,{api,getLanguage:()=>preferences.language,notify:featureNotify});workspaceDisposers.push(subscribeLanguage(()=>view.refreshLanguage()));return view;}),
   mountFeature('drawing','Sketch board','繪圖板',()=>import('./features/drawing/index.js'),(module,root)=>{const view=module.mountDrawing(root,{api,getLanguage:()=>preferences.language,getDriveLetter:()=>state&&!state.locked&&state.mounted?state.driveLetter||null:null,notify:featureNotify});workspaceDisposers.push(subscribeLanguage(()=>view.refreshLanguage()));return view;}),
+  mountFeature('confusion','🐤','🐤',()=>import('./features/confusion/index.js'),(module,root)=>module.mountConfusion(root,{getOperations:()=>state?.operations||[],onCancel:id=>api?.cancelOperation?.(id)?.catch?.(showError),onOpenHistory:()=>{foundation.model.openTab({id:'history',label:'History'});foundation.shell.activate('history');},language:()=>preferences.language,subscribe:render=>subscribeLanguage(render)})),
   mountFeature('status','Status','狀態',()=>import('./features/status/index.js'),(module,root)=>module.mountStatus(root,{translate:t,getStatus:()=>featureRequest('status','status')})),
   mountFeature('dimsum','Dim sum','點心',()=>import('./features/dimsum/index.js'),(module,root)=>module.mountDimsum(root,{translate:t,getLanguage:()=>preferences.language,storage:localStorage,request:(action,payload)=>featureRequest('dimsum',action,payload)})),
   mountFeature('tools','Local tools','本機工具',()=>import('./features/local-tools/index.js'),(module,root)=>{const view=module.mountLocalTools(root,{isRegistered:id=>featureRoots.has(id),open:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.shell.activate(id);},openInTab:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.model.addToStrip([id]);foundation.shell.activate(id);foundation.shell.renderTabs();},getLanguage:()=>preferences.language,subscribeLanguage});return view;})

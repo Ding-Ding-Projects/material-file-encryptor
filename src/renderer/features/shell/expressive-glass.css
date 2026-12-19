@@ -1,0 +1,83 @@
+/* Expressive glass, built from the full glass redesign design canvas. It sits over every earlier layer and only paints: deep night field with three
+   soft colour glows, frosted panels with a top highlight, pill tabs with a lit selected pill, gradient filled
+   buttons that morph from pill to rounded square, and filled text fields with an accent underline. Glass surfaces
+   off, Low stimulation, reduced transparency, high contrast and forced colours keep the earlier solid panels. */
+@media not ((prefers-reduced-transparency:reduce) or (forced-colors:active) or (prefers-contrast:more)){
+:root[data-glass=on]:not([data-low-stimulation=true]):not([data-contrast=high]){
+  --xg-ink:#F3F5FF;--xg-ink-2:#C9D0E6;--xg-ink-3:#AEB8D9;
+  --xg-a1:#9DB8FF;--xg-a2:#B48CFF;--xg-a3:#4FE3E0;
+  --xg-field:#05070F;
+  --xg-glass:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 45%,rgba(255,255,255,.07));
+  --xg-edge:rgba(255,255,255,.16);
+  --xg-lift:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.25),0 24px 60px -20px rgba(0,0,0,.6);
+  --xg-deep:rgba(6,9,20,.42);
+  --xg-fill:linear-gradient(135deg,var(--xg-a1),#7A8CFF 50%,var(--xg-a2));
+  --xg-orbs:radial-gradient(700px 700px at -4% -12%,rgba(53,87,255,.55),transparent 70%),radial-gradient(640px 640px at 104% 30%,rgba(141,61,255,.45),transparent 70%),radial-gradient(560px 560px at 48% 120%,rgba(15,181,192,.35),transparent 70%);
+}
+:root[data-glass=on][data-theme=light]:not([data-low-stimulation=true]):not([data-contrast=high]){
+  --xg-ink:#151A33;--xg-ink-2:#323A5C;--xg-ink-3:#4B5478;
+  --xg-a1:#3D5BEB;--xg-a2:#7A3EE8;--xg-a3:#0B8C8A;
+  --xg-field:#EEF1FB;
+  --xg-glass:linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,255,255,.55) 45%,rgba(255,255,255,.7));
+  --xg-edge:rgba(40,52,120,.14);
+  --xg-lift:inset 0 1px 0 rgba(255,255,255,.9),0 24px 60px -24px rgba(40,52,140,.35);
+  --xg-deep:rgba(255,255,255,.55);
+  --xg-fill:linear-gradient(135deg,#5B7BFF,#6A5CF0 50%,#9A5CF5);
+  --xg-orbs:radial-gradient(700px 700px at -4% -12%,rgba(91,123,255,.35),transparent 70%),radial-gradient(640px 640px at 104% 30%,rgba(154,92,245,.28),transparent 70%),radial-gradient(560px 560px at 48% 120%,rgba(30,190,190,.22),transparent 70%);
+}
+/* Dark is the dramatic default look: the field, ink and Material tokens follow it. */
+:root[data-glass=on]:not([data-theme=light]):not([data-low-stimulation=true]):not([data-contrast=high]){
+  color-scheme:dark;
+  --md-sys-color-primary:var(--xg-a1);--md-sys-color-on-primary:#0A0E1E;
+  --md-sys-color-secondary-container:rgba(157,184,255,.24);--md-sys-color-on-secondary-container:var(--xg-ink);
+  --md-sys-color-on-surface:var(--xg-ink);--md-sys-color-on-surface-variant:var(--xg-ink-3);
+  --md-sys-color-outline-variant:rgba(255,255,255,.14);--md-sys-color-outline:rgba(255,255,255,.28);
+}
+:root[data-glass=on]:not([data-low-stimulation=true]):not([data-contrast=high]) body{background:var(--xg-orbs),var(--xg-field);background-attachment:fixed;color:var(--xg-ink)}
+/* With the default accent, the glass look uses its own blue to violet accent; a chosen accent always wins. */
+:root[data-glass=on]:not([data-local-accent]):not([data-low-stimulation=true]):not([data-contrast=high]){--board-accent:#7A8CFF}
+/* Inner surfaces become glass too, so panels layer instead of stacking solid slabs. */
+:root[data-glass=on]:not([data-theme=light]):not([data-low-stimulation=true]):not([data-contrast=high]){
+  --board-bg:transparent;--board-scl:rgba(255,255,255,.04);--board-sc:rgba(255,255,255,.06);--board-sch:rgba(255,255,255,.09);--board-schh:rgba(255,255,255,.12);
+  --board-on:var(--xg-ink);--board-onv:var(--xg-ink-2);--board-ov:rgba(255,255,255,.14);--board-ol:rgba(255,255,255,.3);
+  --board-secc:rgba(157,184,255,.22);--board-onsecc:var(--xg-ink)}
+/* Frosted panels with a specular top edge. */
+:root[data-glass=on]:not([data-low-stimulation=true]):not([data-contrast=high]) :is(.titlebar,.app-shell>.sidebar,#workspace-dock .dv-groupview,#drive-content #inspector,#unlock-card:not(.unlock-bar),.status-bar,dialog[open]){
+  background:var(--xg-glass);border:1px solid var(--xg-edge);box-shadow:var(--xg-lift);
+  -webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%)}
+/* Pill tabs with a lit selected pill. */
+:root[data-glass=on]:not([data-low-stimulation=true]):not([data-contrast=high]) #workspace-dock .dv-tabs-and-actions-container{background:transparent;border:0}
+:root[data-glass=on]:not([data-low-stimulation=true]):not([data-contrast=high]) #workspace-dock .dv-tab{border-radius:999px;color:var(--xg-ink-3)}
+:root[data-glass=on]:not([data-low-stimulation=true]):not([data-contrast=high]) #workspace-dock .dv-tab.dv-active-tab{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(220,228,255,.85));color:#0A0E1E;font-weight:600;box-shadow:0 6px 18px -6px rgba(157,184,255,.8)}
+/* Gradient filled buttons that morph from pill to rounded square. */
+:root[data-glass=on]:not([data-low-stimulation=true]):not([data-contrast=high]) md-filled-button{
+  --md-filled-button-container-color:transparent;--md-filled-button-label-text-color:#090C1A;--md-filled-button-icon-color:#090C1A;
+  --md-filled-button-hover-label-text-color:#090C1A;--md-filled-button-focus-label-text-color:#090C1A;--md-filled-button-pressed-label-text-color:#090C1A;
+  --md-filled-button-container-shape:999px;border-radius:999px;background:var(--xg-fill);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(40,20,120,.35);transition:border-radius .25s,transform .2s}
+:root[data-glass=on]:not([data-low-stimulation=true]):not([data-contrast=high]) md-filled-button:hover{border-radius:18px;--md-filled-button-container-shape:18px;transform:translateY(-1px)}
+:root[data-glass=on]:not([data-low-stimulation=true]):not([data-contrast=high]) md-filled-tonal-button{--md-filled-tonal-button-container-color:rgba(157,184,255,.16);--md-filled-tonal-button-label-text-color:var(--xg-ink);--md-filled-tonal-button-container-shape:999px}
+:root[data-glass=on]:not([data-low-stimulation=true]):not([data-contrast=high]) md-outlined-button{--md-outlined-button-outline-color:rgba(255,255,255,.2);--md-outlined-button-label-text-color:var(--xg-ink);--md-outlined-button-container-shape:999px}
+/* Filled fields with an accent underline. */
+:root[data-glass=on]:not([data-low-stimulation=true]):not([data-contrast=high]) md-outlined-text-field{--md-outlined-text-field-container-shape:16px;--md-outlined-text-field-outline-color:rgba(255,255,255,.18);--md-outlined-text-field-focus-outline-color:var(--xg-a1);--md-outlined-text-field-input-text-color:var(--xg-ink);--md-outlined-text-field-label-text-color:var(--xg-ink-3)}
+}
+/* The important button shine: one main action per view, marked by important-button.js. */
+:root:not([data-motion=off]):not([data-motion=reduced]):not([data-low-stimulation=true]) [data-important-button]{position:relative;overflow:hidden;animation:xg-glow 2.6s ease-in-out infinite}
+:root:not([data-motion=off]):not([data-motion=reduced]):not([data-low-stimulation=true]) [data-important-button]::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:38%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.5),rgba(255,255,255,0));transform:skewX(-20deg);animation:xg-sheen 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes xg-glow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 0 rgba(157,184,255,.35)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 28px 6px rgba(157,184,255,.55)}}
+@keyframes xg-sheen{0%{left:-40%}55%,100%{left:120%}}
+@media (prefers-reduced-motion:reduce){[data-important-button],[data-important-button]::after{animation:none!important}}
+/* Greyed-out explainer card: a glass card anchored to the greyed-out control. */
+.disabled-explainer{position:fixed;z-index:2147483000;inline-size:min(440px,calc(100vw - 16px));box-sizing:border-box;display:grid;gap:10px;padding:18px;border-radius:26px;color:var(--xg-ink,var(--md-sys-color-on-surface));background:linear-gradient(160deg,rgba(40,48,90,.94),rgba(24,20,56,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 30px 80px -10px rgba(0,0,0,.7),0 0 0 1px rgba(157,184,255,.35);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);font-size:14px;color:#F3F5FF}
+:root[data-theme=light] .disabled-explainer{background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(238,241,251,.97));color:#151A33;box-shadow:0 24px 60px -18px rgba(40,52,140,.4),0 0 0 1px rgba(61,91,235,.3)}
+.disabled-explainer[hidden]{display:none}
+.disabled-explainer-head{display:grid;gap:2px}.disabled-explainer-head strong{font-size:16px}.disabled-explainer-head span,.disabled-explainer-foot{font-size:12px;opacity:.8;margin:0}
+.disabled-explainer-reasons{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.disabled-explainer-reasons p{margin:0 0 4px;font-weight:600}
+.disabled-explainer-step{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(6,9,20,.35)}
+:root[data-theme=light] .disabled-explainer-step{background:rgba(61,91,235,.08)}
+.disabled-explainer-step>span:nth-child(2){flex:1}
+.disabled-explainer-step[data-done=true]>span:nth-child(2){text-decoration:line-through;opacity:.7}
+.disabled-explainer-mark{inline-size:24px;block-size:24px;flex:none;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(220,228,255,.4);font-size:13px;font-weight:700}
+.disabled-explainer-step[data-done=true] .disabled-explainer-mark{background:linear-gradient(135deg,#4FE3E0,#9DB8FF);color:#0A0E1E;box-shadow:none}
+@media (forced-colors:active){.disabled-explainer{border:1px solid CanvasText;background:Canvas;color:CanvasText}}

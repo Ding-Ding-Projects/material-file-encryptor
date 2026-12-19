@@ -120,7 +120,7 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
         // Removing never deletes files, so it is always offered; an unlocked drive is locked first.
         const removable = (session.sessionId !== 'main' || Boolean(session.storageDir || state?.storageDir));
         const remove = node('md-icon-button', {class: 'drive-row-remove', type: 'button', 'aria-label': `${t('Remove from list')}: ${letter} ${name}`, title: t(removable ? 'Remove from list' : 'Lock the drive to remove it from the list.')}, [icon('delete')]);
-        remove.disabled = !removable;
+        remove.disabled = !removable; if (!removable) remove.dataset.disabledReason = t('This is the main drive and its storage folder is not chosen yet. Choose a storage folder first, then it can be removed from the list.');
         remove.addEventListener('click', event => { event.stopPropagation(); if (!remove.disabled) hooks.removeDrive(session.sessionId); });
         row.lastElementChild.append(remove);
       }
@@ -193,7 +193,7 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
       // Offered for any drive that is locked and idle; the first drive only once it has folders to forget.
       // Removing never deletes files, so it is always offered; an unlocked drive is locked first.
         const removable = (session.sessionId !== 'main' || Boolean(session.storageDir || state?.storageDir));
-      const remove = node('md-outlined-button', {text: t('Remove from list'), class: 'drive-appearance-button drive-remove-button'}); withIcon(remove, 'delete'); remove.disabled = !removable;
+      const remove = node('md-outlined-button', {text: t('Remove from list'), class: 'drive-appearance-button drive-remove-button'}); withIcon(remove, 'delete'); remove.disabled = !removable; if (!removable) remove.dataset.disabledReason = t('This is the main drive and its storage folder is not chosen yet. Choose a storage folder first, then it can be removed from the list.');
       remove.addEventListener('click', () => { if (!remove.disabled) hooks.removeDrive(session.sessionId); });
       actions.append(remove);
       details.append(node('p', {class: 'muted', text: t(removable ? 'Files stay on this computer.' : 'Lock the drive to remove it from the list.')}));
