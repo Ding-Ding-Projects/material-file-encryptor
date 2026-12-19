@@ -316,6 +316,9 @@ input[type=range]:focus-visible{outline:3px solid var(--primary);outline-offset:
 :root:not([data-low-stimulation=true]):not([data-contrast=high]) .button:not(.button-tonal):not(.button-outline):hover{border-radius:18px;transform:translateY(-1px)}
 :root:not([data-low-stimulation=true]):not([data-contrast=high]) :is(.button-tonal,.button-outline,.icon-button){border-radius:999px}
 :root:not([data-low-stimulation=true]):not([data-contrast=high]) #navigation a:not(.button){border-radius:999px;padding-inline:14px}
+:root:not([data-low-stimulation=true]):not([data-contrast=high]) .task-card{background:var(--glass-panel);border:1px solid var(--glass-edge);box-shadow:var(--glass-lift);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);transition:border-radius .25s,transform .2s}
+:root:not([data-low-stimulation=true]):not([data-contrast=high]) .task-card:hover{border-radius:20px;transform:translateY(-2px)}
+:root:not([data-low-stimulation=true]):not([data-contrast=high]) .task-card .task-number{background:linear-gradient(135deg,var(--glass-a1),var(--glass-a2));-webkit-background-clip:text;background-clip:text;color:transparent;opacity:1}
 }
 /* The main download button breathes and shines; it stops under reduced motion, motion off and Low stimulation. */
 :root:not([data-motion=off]):not([data-motion=reduced]):not([data-low-stimulation=true]) [data-important-button]{position:relative;overflow:hidden;animation:site-glow 2.6s ease-in-out infinite}
