@@ -651,6 +651,6 @@ export function mountVirtualDisks(root, {request, remoteRequest = null, subscrib
   kit.onLanguage(() => render());
   render();
   void loadCapabilities();
-  if (remoteRequest) { stopRemote = typeof subscribeRemote === 'function' ? subscribeRemote(event => { if (event?.type === 'remote-pack' && event.job) { const index = state.remote.jobs.findIndex(job => job.id === event.job.id); if (index >= 0) state.remote.jobs[index] = event.job; else state.remote.jobs.unshift(event.job); renderPack(); } }) : null; void remoteRefresh(); }
+  if (remoteRequest) { stopRemote = typeof subscribeRemote === 'function' ? subscribeRemote(event => { if (event?.type === 'remote-pack' && event.job) { if (event.job.state === 'failed' && event.job.actionsDisabled) section.ownerDocument?.defaultView?.dispatchEvent(new CustomEvent('mfe:actions-disabled', {detail: {info: event.job.actionsDisabled, jobId: event.job.id}})); const index = state.remote.jobs.findIndex(job => job.id === event.job.id); if (index >= 0) state.remote.jobs[index] = event.job; else state.remote.jobs.unshift(event.job); renderPack(); } }) : null; void remoteRefresh(); }
   return {refresh: () => refreshList(false), setLanguage: render, destroy() { alive = false; packPoll(false); clearInterval(signTimer); stopRemote?.(); search?.destroy(); kit.destroy(); section.remove(); }};
 }

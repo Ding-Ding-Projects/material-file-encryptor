@@ -81,3 +81,31 @@
 .disabled-explainer-mark{inline-size:24px;block-size:24px;flex:none;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(220,228,255,.4);font-size:13px;font-weight:700}
 .disabled-explainer-step[data-done=true] .disabled-explainer-mark{background:linear-gradient(135deg,#4FE3E0,#9DB8FF);color:#0A0E1E;box-shadow:none}
 @media (forced-colors:active){.disabled-explainer{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
+/* GitHub Actions disabled drumroll. */
+.drumroll-layer{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;gap:40px;flex-wrap:wrap;padding:32px;background:radial-gradient(circle at 50% 42%,rgba(255,220,140,.22),rgba(5,7,15,.94) 45%),rgba(5,7,15,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#F3F5FF}
+.drumroll-card md-outlined-button{--md-outlined-button-label-text-color:#DCE5FF!important;--md-outlined-button-outline-color:rgba(255,255,255,.35)!important;--md-outlined-button-hover-label-text-color:#fff!important;--md-outlined-button-focus-label-text-color:#fff!important}
+.drumroll-close{--md-icon-button-icon-color:#DCE5FF;color:#DCE5FF;font-size:22px}
+.drumroll-stage{display:flex;flex-direction:column;align-items:center;gap:16px}
+.drumroll-drum{inline-size:220px}
+.drumroll-words{font:600 14px/1 sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#FFD59A}
+.drumroll-layer[data-phase=roll] .drumroll-card{display:none}
+.drumroll-layer[data-phase=roll] .drumroll-drum{animation:drumroll-shake .25s linear infinite}
+.drumroll-layer[data-phase=roll] .drumroll-stick.left{transform-origin:40px 10px;animation:drumroll-hit .25s ease-in-out infinite;animation-duration:.25s}
+.drumroll-layer[data-phase=roll] .drumroll-stick.right{transform-origin:180px 10px;animation:drumroll-hit .25s ease-in-out infinite reverse}
+.drumroll-layer[data-phase=roll] .drumroll-words{animation:drumroll-pulse .25s ease-in-out infinite}
+.drumroll-layer[data-phase=reveal]{animation:drumroll-flash .35s ease-out}
+@keyframes drumroll-hit{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+@keyframes drumroll-shake{0%,100%{transform:translate(0)}25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+@keyframes drumroll-pulse{50%{opacity:.55}}
+@keyframes drumroll-flash{0%{background-color:rgba(255,255,255,.55)}100%{background-color:transparent}}
+.drumroll-card{position:relative;inline-size:min(600px,100%);box-sizing:border-box;display:grid;gap:14px;padding:30px;border-radius:40px;background:radial-gradient(120% 140% at 0% 0%,rgba(122,162,255,.28),rgba(255,255,255,.05) 55%),linear-gradient(160deg,rgba(40,48,90,.95),rgba(24,20,56,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 40px 100px -30px rgba(40,70,200,.6);animation:drumroll-spring .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drumroll-spring{from{transform:scale(.85);opacity:0}}
+.drumroll-chip{justify-self:start;padding:6px 12px;border-radius:12px;background:rgba(255,110,110,.18);color:#FFC4C4;font-weight:600;font-size:13px}
+.drumroll-lead{color:#C9D0E6}.drumroll-name{margin:0;font-size:34px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.drumroll-quote{margin:0;padding:14px 16px;border-radius:18px;background:rgba(6,9,20,.5);white-space:pre-wrap;font:13px/1.6 ui-monospace,Consolas,monospace}
+.drumroll-doing{margin:0;font-size:13px;color:#AEB8D9}
+.drumroll-actions{display:flex;gap:10px;flex-wrap:wrap}
+.drumroll-close{position:absolute;top:20px;right:20px}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .drumroll-layer *,:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .drumroll-layer{animation:none!important}
+@media (prefers-reduced-motion:reduce){.drumroll-layer,.drumroll-layer *{animation:none!important}}
+@media (forced-colors:active){.drumroll-card{border:1px solid CanvasText}}

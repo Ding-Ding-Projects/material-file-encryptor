@@ -68,7 +68,7 @@ export function createRemotePackService({ dataDirectory, github, signIn, passwor
   function view(job) {
     // What the window sees: never the password, never the job's working paths.
     return { id: job.id, state: job.state, stage: job.stage, done: [...job.done], progress: job.progress ?? null, steps: job.steps ?? [], runUrl: job.runUrl ?? null,
-      repository: job.repository ?? null, target: job.target, error: job.error ?? null, errorStage: job.errorStage ?? null, needsManualDelete: job.needsManualDelete ?? null,
+      repository: job.repository ?? null, target: job.target, error: job.error ?? null, errorStage: job.errorStage ?? null, needsManualDelete: job.needsManualDelete ?? null, actionsDisabled: job.actionsDisabled ?? null,
       files: job.fileCount ?? null, vhdxBytes: job.vhdxBytes, placed: job.placed ?? null, createdAt: job.createdAt, finishedAt: job.finishedAt ?? null };
   }
   async function save(job) {
@@ -246,7 +246,7 @@ export function createRemotePackService({ dataDirectory, github, signIn, passwor
     try {
       for (const stage of STAGES) {
         if (job.done.includes(stage)) continue;
-        job.stage = stage; job.progress = null; job.state = 'running'; job.error = null; job.errorStage = null; await save(job);
+        job.stage = stage; job.progress = null; job.state = 'running'; job.error = null; job.errorStage = null; job.actionsDisabled = null; await save(job);
         await STEP[stage](job, controller.signal);
         job.done.push(stage); await save(job);
       }
@@ -256,6 +256,8 @@ export function createRemotePackService({ dataDirectory, github, signIn, passwor
     } catch (error) {
       if (controller.signal.aborted) return;
       job.state = 'failed'; job.errorStage = job.stage; job.error = String(error?.message ?? error).slice(0, 400);
+      // GitHub says Actions is off: name the account only when GitHub established it, from the repository owner.
+      job.actionsDisabled = error?.actionsDisabled ? { ...error.actionsDisabled, account: error.actionsDisabled.scope === 'repository' ? (job.repository ?? null) : (job.repository ? String(job.repository).split('/')[0] : null), doing: { repository: job.repository ?? null, stage: job.stage ?? null, at: new Date().toISOString() } } : null;
       await save(job).catch(() => {});
     } finally { running.delete(job.id); }
   }

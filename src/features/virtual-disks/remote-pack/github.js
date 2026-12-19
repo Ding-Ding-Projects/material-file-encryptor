@@ -14,11 +14,13 @@ export function neutralRepositoryName(bytes = randomBytes(6)) {
 }
 export const NEUTRAL_DESCRIPTION = 'Temporary build workspace. Deleted automatically when the job finishes.';
 
+import { parseActionsDisabled } from '../../../shared/actions-disabled.js';
+
 export function createGithubClient({ run }) {
   // run(args, {input, timeoutMs}) -> {code, stdout, stderr}
   const gh = async (args, options = {}) => {
     const result = await run(args, options);
-    if (result.code !== 0) { const error = new Error(`GitHub refused: gh ${args[0]} ${args[1] ?? ''}`.trim()); error.exitCode = result.code; error.notFound = /HTTP 404|Not Found|could not resolve/i.test(result.stderr || ''); throw error; }
+    if (result.code !== 0) { const error = new Error(`GitHub refused: gh ${args[0]} ${args[1] ?? ''}`.trim()); error.exitCode = result.code; error.notFound = /HTTP 404|Not Found|could not resolve/i.test(result.stderr || ''); error.actionsDisabled = parseActionsDisabled(result.stderr); throw error; }
     return result.stdout.trim();
   };
   const json = async (args, options) => JSON.parse(await gh(args, options) || 'null');
