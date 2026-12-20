@@ -88,6 +88,7 @@ import {SHELL_COPY} from './features/shell/copy.js';
 import {decorateToolPages} from './features/toolbox/board-tools.js';
 import {SHARE_UI_COPY} from './features/share/copy.js';
 import {registerContextActions, openContextMenu} from '../shared/surface/overlay.js';
+import {createActionQueue, QUEUE_COPY} from './features/shell/action-queue.js';
 import {loadShellPreferences,saveShellPreferences,applyShellPreferences,normalizeShellPreferences} from './features/shell/shell-preferences.js';
 const rendererTiming=createRendererTiming(),timingLifetime=new AbortController();
 rendererTiming.finish(rendererTiming.begin('renderer-entry'),'settled');
@@ -137,7 +138,7 @@ updateDialog = (baseUpdate => function (...args) {
 })(updateDialog);
 let vocabularyUploadVersion = 0;
 const fileSelection = createFileSelection();
-let state = null, selected = null, view = 'drive', busy = false, dialogMode = 'create', snackbarTimer;
+let state = null, selected = null, view = 'drive', busy = false, dialogMode = 'create', snackbarTimer, currentJobLabel = '', actionQueue = null, queueRestored = false;
 // After an unlock from the drive's own card, the card stays as an "is open" summary until Open drive or Lock is chosen.
 let unlockOpenFor = null;
 let vaultConfirmationLifetime=new AbortController();
@@ -424,10 +425,11 @@ async function changeVaultSession(action,id) {
 async function refresh() { acceptVaultState(await api.status());statusReady=true;if(!statusTimingRecorded){statusTimingRecorded=true;rendererTiming.finish(rendererTiming.begin('status-rendered'),'settled');}if(state.locked&&view==='drive')void observeViewReady('drive');attemptStartup(); }
 async function run(label, task, success, inDialog = false) {
  if (busy) return;
- busy = true; $('main-error').hidden = true; $('dialog-error').hidden = true; operation(label); renderAvailability();
+ busy = true; currentJobLabel = label; $('main-error').hidden = true; $('dialog-error').hidden = true; operation(label); renderAvailability();
+ let failed = false;
  try { const result = await task(); await refresh(); if (success) toast(success); return { ok: true, result }; }
- catch (error) { showError(error, inDialog); try { await refresh(); } catch { /* Keep the last authentic state on transport failure. */ } return { ok:false }; }
- finally { busy = false; operation(state?.operation || (state?.sync?.running ? 'Syncing encrypted files…' : '')); renderAvailability(); }
+ catch (error) { failed = true; showError(error, inDialog); try { await refresh(); } catch { /* Keep the last authentic state on transport failure. */ } return { ok:false }; }
+ finally { busy = false; currentJobLabel = ''; if (failed) actionQueue?.blockerFailed(); operation(state?.operation || (state?.sync?.running ? 'Syncing encrypted files…' : '')); renderAvailability(); if (!failed) setTimeout(() => void actionQueue?.drain(), 0); }
 }
 function mountState() {
  if (!state || state.driver?.checking) return 'Checking drive…';
@@ -454,6 +456,7 @@ function renderAvailability() {
  $('offline-button').disabled = !can.keepOffline;
  $('release-button').disabled = !can.releaseOffline;
  $('delete-button').disabled = !can.delete;
+ applyQueueModes({lock:true,mount:Boolean(unlocked)&&state?.driver?.available!==false,sync:Boolean(unlocked),explorer:Boolean(mounted)});
  $('copy-path-button').disabled = !file;$('share-button').disabled = busy || !mounted || selectedFiles().length !== 1 || !api?.shareCreate;$('backup-now-button').disabled = busy || !unlocked;$('new-button').disabled = busy || !api || !state;
  const startupSetting=$('startup-setting'), autoUnlockSetting=$('auto-unlock-setting'), forgetCredential=$('forget-credential');
  if(startupSetting)startupSetting.disabled=busy||!state;
@@ -480,6 +483,7 @@ function renderAvailability() {
 }
 function currentFiles(){return pagedFiles??state?.files??[];}
 function render() {
+ if(!queueRestored&&state&&api&&actionQueue){queueRestored=true;renderActionQueue();setTimeout(()=>void actionQueue.drain(),0);}
  if (!state) return;
  if(state.locked) {historySelection?.clear();historyBulk.clear();filePageRequest++;pagedFiles=null;filePageRevision=null;selected=null;fileSelection.clear();fileDetails?.selectEntry(null);for(const kind of ['history','recycle']) {archiveRequests[kind]++;archiveRenders[kind]++;archiveRows[kind]=[];boardPanels?.updateArchive(kind,[]);$(kind+'-list').replaceChildren();setArchiveMessage(kind,'Unlock a drive to view its history and recycle bin.');}recycledSelection.clear();}
  const status = mountState(); setText('vault-badge',state.mounted&&!state.locked&&status==='Mounted'?'Unlocked':status); $('vault-badge').dataset.state = state.mounted ? 'mounted' : 'locked';
@@ -918,6 +922,32 @@ listen('vault-session','change',event=>changeVaultSession('switch',event.target.
 listen('add-vault-session','click',()=>changeVaultSession('add'));
 listen('remove-vault-session','click',()=>changeVaultSession('remove',state?.sessionId));
 listen('dismiss-error','click',() => { $('main-error').hidden = true; });
+// Queue instead of wait: these drive actions are never greyed out only because another job runs. Pressed while a job
+// runs, each one joins the queue, names the job it waits for and starts by itself when that job ends.
+const QUEUEABLE={lock:['lock-button','Lock drive'],mount:['mount-button','Mount drive'],sync:['sync-button','Sync encrypted files'],explorer:['explorer-button','Open in File Explorer']};
+function queueText(key,values={}){let out=t(QUEUE_COPY[key][0]);for(const [name,value]of Object.entries(values))out=out.replaceAll(`{${name}}`,String(value));return out;}
+function applyQueueModes(allowed){
+ for(const [kind,[id]]of Object.entries(QUEUEABLE)){const control=$(id);if(!control)continue;
+  if(busy&&allowed[kind]&&actionQueue){control.disabled=false;control.dataset.queueMode='true';control.dataset.queueText=queueText('queue');control.dataset.queued=String(actionQueue.has(kind));control.title=queueText('queueHint',{job:t(currentJobLabel||'Working…')});}
+  else if(control.dataset.queueMode){delete control.dataset.queueMode;delete control.dataset.queueText;delete control.dataset.queued;control.removeAttribute('title');}}
+}
+function renderActionQueue(list=actionQueue?.list()||[]){
+ let strip=$('action-queue');
+ if(!strip){strip=document.createElement('section');strip.id='action-queue';strip.className='action-queue';strip.setAttribute('aria-live','polite');document.body.append(strip);}
+ strip.hidden=!list.length;strip.setAttribute('aria-label',queueText('title'));
+ const button=(tag,label,onClick)=>{const node=document.createElement(tag);node.type='button';node.textContent=label;node.addEventListener('click',onClick);return node;};
+ strip.replaceChildren(...list.filter(item=>item.state!=='running').map(item=>{const row=document.createElement('div');row.className='action-queue-item';row.dataset.state=item.state;
+  const name=document.createElement('strong');name.textContent=t(item.label);const line=document.createElement('span');line.className='action-queue-line';
+  line.textContent=item.state==='paused'?queueText('paused',{job:t(item.blocker||'Working…')}):queueText('runsAfter',{job:t(item.blocker||'Working…'),place:item.place});
+  const actions=document.createElement('span');actions.className='action-queue-actions';
+  if(item.state==='paused')actions.append(button('md-filled-tonal-button',queueText('tryAgain'),()=>actionQueue.tryAgain(item.id)),button('md-outlined-button',queueText('runNow'),()=>void actionQueue.runNow(item.id)));
+  actions.append(button('md-text-button',queueText('cancel'),()=>actionQueue.cancel(item.id)),button('md-text-button',queueText('openQueue'),()=>{foundation?.model.openTab({id:'confusion',label:'🐤'});foundation?.shell.activate('confusion');}));
+  row.append(name,line,actions);return row;}));
+ featureMounts.get('confusion')?.refresh?.();
+}
+actionQueue=createActionQueue({runners:{lock:lockDriveQueued,mount:()=>mountDrive(),sync:()=>syncDrive(),explorer:()=>openExplorerNow()},isBusy:()=>busy,onChange:list=>{renderActionQueue(list);if(state)renderAvailability();}});
+function lockDriveQueued(){return lockDrive();}
+for(const [kind,[id,label]]of Object.entries(QUEUEABLE)){const control=$(id);control?.addEventListener('click',event=>{if(!busy||control.dataset.queueMode!=='true')return;event.stopImmediatePropagation();event.preventDefault();try{actionQueue.enqueue(kind,label,currentJobLabel);}catch(error){showError(error);}},{capture:true});}
 listen('create-button','click',() => openVaultDialog('create')); listen('unlock-button','click',() => openVaultDialog('unlock'));
 listen('dialog-close','click',closeVaultDialog); listen('dialog-cancel','click',closeVaultDialog);
 $('vault-dialog').addEventListener('cancel',event => { if (busy) event.preventDefault(); });
@@ -989,14 +1019,16 @@ createWizard=mountCreateWizard({form:$('vault-form'),translate:source=>t(source)
 listen('vault-place-hub','click',() => { const unlocking = dialogMode === 'unlock'; closeVaultDialog(); void openHubDrive(unlocking ? 'open' : 'create'); });
 listen('vault-place-pc','click',() => { $('vault-place-pc').selected = true; $('vault-place-hub').selected = false; });
 listen('open-folder-button','click',event=>{if(!api?.openStorageFolder||!state?.sessionId)return;openDriveFolderMenu({anchor:$('open-folder-button'),event,language:preferences.language,sessionId:state.sessionId,open:(id,which)=>void openStorageFolder(id,which)});});
-listen('lock-button','click',async () => { const result=await run('Locking drive…',() => api.lock(),'Drive locked.'); if(result?.ok)moments.lock(); });
+async function lockDrive(){ const result=await run('Locking drive…',() => api.lock(),'Drive locked.'); if(result?.ok)moments.lock(); return result; }
+listen('lock-button','click',lockDrive);
 listen('share-button','click',() => void openShare('share'));
 window.addEventListener('mfe:open-shared-files',() => void openShare('list'));
 window.addEventListener('mfe:open-file-hosting',event => void openFileHosting(event.detail?.mode || 'manage', event.detail || {}));
 window.addEventListener('mfe:open-view',event => { const id=event.detail?.id; const label=typeof id==='string'?canonicalViewLabels[id]||featureRoots.get(id)?.getAttribute('aria-label'):null; if(!foundation||!label)return; foundation.model.openTab({id,label}); foundation.shell.activate(id); });
 window.addEventListener('mfe:open-split-storage',() => { if(!foundation)return; foundation.model.openTab({id:'split-storage',label:canonicalViewLabels['split-storage']}); foundation.shell.activate('split-storage'); });
 window.addEventListener('mfe:open-cloud-backup',() => { if(!foundation)return; const title=canonicalViewLabels.storage||'Docker Hub storage'; foundation.model.openTab({id:'storage',label:title}); foundation.shell.activate('storage'); requestAnimationFrame(()=>featureMounts.get('storage')?.focusBackup?.(false)); });
-listen('mount-button','click',() => run('Mounting drive…',() => api.mount({driveLetter:state.driveLetter || state.defaults?.driveLetter,...(normalizeDriveName(state.driveName) ? {driveName:normalizeDriveName(state.driveName)} : {})}),'Drive unlocked.'));
+function mountDrive(){ return run('Mounting drive…',() => api.mount({driveLetter:state.driveLetter || state.defaults?.driveLetter,...(normalizeDriveName(state.driveName) ? {driveName:normalizeDriveName(state.driveName)} : {})}),'Drive unlocked.'); }
+listen('mount-button','click',mountDrive);
 listen('project-website-link','click',() => api.openExternal('https://ding-ding-projects.github.io/material-file-encryptor/'));
 listen('winfsp-link','click',() => api.openExternal('https://winfsp.dev/'));
 // The bundled WinFsp installs in place: the main process runs the hash-checked MSI and returns its exit code.
@@ -1012,7 +1044,8 @@ listen('install-driver','click',() => run('Working…',async () => {
  else{driverInstall=null;getInstallTakeover().failure({title:'Installation failed',what:'WinFsp driver',command:'installDriver',reason:result.reason,output:[String(result.reason||'')],durationMs:sinceMs(startedAt),recovery:[{label:t('Retry'),run:()=>$('install-driver').click(),dismiss:true}]});}
  render();
 }));
-listen('explorer-button','click',() => run('Working…',() => api.openExplorer()));
+function openExplorerNow(){ return run('Opening File Explorer…',() => api.openExplorer()); }
+listen('explorer-button','click',openExplorerNow);
 listen('import-button','click',importFiles); listen('empty-import-button','click',importFiles); listen('open-button','click',openSelected);
 listen('file-search','input',() => { renderFiles(); renderAvailability(); });
 listen('export-button','click',async () => {
@@ -1076,7 +1109,8 @@ $('file-list').addEventListener('keydown',event => {
   $('file-list').querySelector(`tr[data-file-id="${CSS.escape(next)}"] .file-selection`)?.focus();
  }
 });
-listen('sync-button','click',() => run('Syncing encrypted files…',() => api.sync(),'Encrypted parts updated.'));
+function syncDrive(){ return run('Syncing encrypted files…',() => api.sync(),'Encrypted parts updated.'); }
+listen('sync-button','click',syncDrive);
 listen('split-form','submit',async event => { event.preventDefault(); let bytes; try { bytes = parsePartSize($('split-value').value,$('split-unit').value); } catch(error) { return showError(error); } await run('Applying part size…',() => api.setPartSize(bytes),'Part size saved for new and edited files.'); });
 listen('resplit-button','click',async () => { if (await superConfirm('desktop.resplit-files')) await run('Re-splitting encrypted files…',() => api.resplit(),'Encrypted parts updated.'); });
 listen('startup-setting','change',event => run('Saving preference…',() => api.setStartup(event.target.checked),'Saved.'));
@@ -1627,7 +1661,7 @@ function setupEnhancedWorkspace() {
   mountFeature('screen-recording','Screen recording','螢幕錄影',()=>import('./features/screen-recording/index.js'),(module,root)=>{const view=module.mountScreenRecording(root,{api,getLanguage:()=>preferences.language,notify:featureNotify});workspaceDisposers.push(subscribeLanguage(()=>view.refreshLanguage()));return view;}),
   mountFeature('drawing','Sketch board','繪圖板',()=>import('./features/drawing/index.js'),(module,root)=>{const view=module.mountDrawing(root,{api,getLanguage:()=>preferences.language,getDriveLetter:()=>state&&!state.locked&&state.mounted?state.driveLetter||null:null,notify:featureNotify});workspaceDisposers.push(subscribeLanguage(()=>view.refreshLanguage()));return view;}),
   ...(api?[mountFeature('problem-log','Private problem log','私人問題記錄',()=>import('./features/problem-log/index.js'),(module,root)=>module.mountProblemLog(root,{request:(action,payload)=>featureRequest('problem-log',action,payload),subscribe:callback=>api?.onFeatureEvent?.('problem-log',callback),language:()=>preferences.language}))]:[]),
-  mountFeature('confusion','🐤','🐤',()=>import('./features/confusion/index.js'),(module,root)=>module.mountConfusion(root,{getOperations:()=>state?.operations||[],onCancel:id=>api?.cancelOperation?.(id)?.catch?.(showError),onOpenHistory:()=>{foundation.model.openTab({id:'history',label:'History'});foundation.shell.activate('history');},language:()=>preferences.language,subscribe:render=>subscribeLanguage(render)})),
+  mountFeature('confusion','🐤','🐤',()=>import('./features/confusion/index.js'),(module,root)=>module.mountConfusion(root,{getOperations:()=>[...(state?.operations||[]),...(actionQueue?.list()||[]).filter(item=>item.state!=='running').map(item=>({id:item.id,label:`${t(item.label)} · ${item.state==='paused'?queueText('paused',{job:t(item.blocker||'Working…')}):queueText('runsAfter',{job:t(item.blocker||'Working…'),place:item.place})}`,state:'queued'}))],onCancel:id=>api?.cancelOperation?.(id)?.catch?.(showError),onOpenHistory:()=>{foundation.model.openTab({id:'history',label:'History'});foundation.shell.activate('history');},language:()=>preferences.language,subscribe:render=>subscribeLanguage(render)})),
   mountFeature('status','Status','狀態',()=>import('./features/status/index.js'),(module,root)=>module.mountStatus(root,{translate:t,getStatus:()=>featureRequest('status','status')})),
   mountFeature('dimsum','Dim sum','點心',()=>import('./features/dimsum/index.js'),(module,root)=>module.mountDimsum(root,{translate:t,getLanguage:()=>preferences.language,storage:localStorage,request:(action,payload)=>featureRequest('dimsum',action,payload)})),
   mountFeature('tools','Local tools','本機工具',()=>import('./features/local-tools/index.js'),(module,root)=>{const view=module.mountLocalTools(root,{isRegistered:id=>featureRoots.has(id),open:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.shell.activate(id);},openInTab:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.model.addToStrip([id]);foundation.shell.activate(id);foundation.shell.renderTabs();},getLanguage:()=>preferences.language,subscribeLanguage});return view;})

@@ -111,3 +111,18 @@
 @media (forced-colors:active){.drumroll-card{border:1px solid CanvasText}}
 /* The version stamp under an open rail: one frosted card that uses the rail's width instead of a narrow 80px column. */
 :root[data-nav-expanded=true]:not([data-max839]) .sidebar mfe-build-provenance{width:auto;margin:8px 12px 4px;padding:10px 14px;border-top:0;border-radius:16px;text-align:start;font-size:12px;line-height:16px;background:color-mix(in srgb,var(--md-sys-color-surface-container-high,#2a2d3a) 55%,transparent);border:1px solid color-mix(in srgb,var(--md-sys-color-outline-variant,#888) 45%,transparent)}
+/* Queue instead of wait: a control that would wait for another job shows a Queue badge, and queued actions sit in a
+   frosted strip under the running job with their place, Cancel and a way to the queue view. */
+[data-queue-mode=true]{position:relative}
+[data-queue-mode=true]::after{content:attr(data-queue-text);position:absolute;top:-8px;right:-6px;padding:1px 8px;border-radius:999px;font:600 11px/16px var(--md-sys-typescale-label-small-font,system-ui);background:var(--md-sys-color-tertiary-container,#ffd8e4);color:var(--md-sys-color-on-tertiary-container,#31111d);box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}
+[data-queue-mode=true][data-queued=true]::after{background:var(--md-sys-color-primary,#7A8CFF);color:var(--md-sys-color-on-primary,#fff)}
+.action-queue{animation:queue-rise .35s cubic-bezier(.2,0,0,1);position:fixed;z-index:40;right:24px;bottom:44px;inline-size:min(620px,calc(100vw - 48px));display:grid;gap:8px;padding:10px;box-shadow:0 24px 60px -20px rgba(0,0,0,.6);border-radius:24px;background:color-mix(in srgb,var(--md-sys-color-surface-container-high,#2a2d3a) 70%,transparent);border:1px solid color-mix(in srgb,var(--md-sys-color-outline-variant,#888) 45%,transparent);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%)}
+.action-queue[hidden]{display:none}
+.action-queue-item{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-radius:18px;background:color-mix(in srgb,var(--md-sys-color-surface-container,#22242f) 80%,transparent)}
+.action-queue-item[data-state=paused]{background:color-mix(in srgb,var(--md-sys-color-error,#ffb4ab) 16%,var(--md-sys-color-surface-container,#22242f))}
+.action-queue-line{color:var(--md-sys-color-on-surface-variant);font-size:.875rem;font-variant-numeric:tabular-nums}
+.action-queue-actions{display:flex;flex-wrap:wrap;gap:4px;margin-inline-start:auto}
+@media (forced-colors:active){[data-queue-mode=true]::after,.action-queue{border:1px solid CanvasText}}
+@keyframes queue-rise{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.action-queue{animation:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .action-queue{animation:none}
