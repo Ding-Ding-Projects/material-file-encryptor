@@ -20865,16 +20865,27 @@
     {
       "id": "private-problem-log",
       "surface": "desktop",
-      "status": "missing",
-      "implementation": [],
+      "status": "unverified",
+      "implementation": [
+        "src/features/problem-log/model.js",
+        "src/features/problem-log/service.js",
+        "src/main/problem-log-host.js",
+        "src/renderer/features/problem-log/index.js"
+      ],
       "documentation": [],
-      "localization": [],
-      "tests": [],
+      "localization": [
+        "src/renderer/features/problem-log/copy.js"
+      ],
+      "tests": [
+        "test/problem-log.test.js"
+      ],
       "evidence": [],
-      "reason": "There is no private problem log yet.",
+      "reason": "A private problem log page signs in with the bundled GitHub tool, creates or verifies a private repository, keeps a bounded local queue of safe category and code records, sends at most once an hour after account, identity, visibility and access checks, and reads each batch back. Proof on a real account and a built window is not recorded.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
-      "persistence": [],
+      "persistence": [
+        "src/features/problem-log/service.js"
+      ],
       "applicability": {
         "kind": "product",
         "applies": true,
@@ -20886,12 +20897,12 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
         "verdict": "references-present",
-        "checkedPaths": 0,
+        "checkedPaths": 7,
         "missingPaths": [],
         "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
       },

@@ -33,6 +33,7 @@ import {createVirtualDiskService,createPowerShellRunner} from '../features/virtu
 import {registerExtensionsFeature,EXTENSION_FEATURE} from './extensions-host/index.js';
 import {registerVmManagerFeature,VM_MANAGER_FEATURE} from './vm-manager-host.js';
 import {registerRemotePackFeature} from './remote-pack-host.js';
+import {registerProblemLogFeature} from './problem-log-host.js';
 import {registerInstallerBuilderFeature} from './installer-builder-host.js';
 import {registerApiMachineFeature} from './api-machine-host.js';
 import {registerSiteBuilderFeature} from './site-builder-host.js';
@@ -133,6 +134,7 @@ export function createFeatureServices({dataDirectory,applicationRoot,isPackaged=
   sources:async kind=>{const result=await dialog.showOpenDialog(getWindow(),{title:kind==='folders'?'Choose folders to pack':'Choose files to pack',properties:kind==='folders'?['openDirectory','multiSelections']:['openFile','multiSelections']});return result.canceled?[]:result.filePaths;},
   save:async()=>{const result=await dialog.showSaveDialog(getWindow(),{title:'Save the new virtual disk as',defaultPath:'disk.vhdx',filters:[{name:'Virtual disk',extensions:['vhdx','vhd','avhdx','vhds']}]});return result.canceled?null:result.filePath||null;}}});
  let remotePackHost=null;const remotePack=()=>remotePackHost??=registerRemotePackFeature({dataDirectory,toolsDirectory,safeStorage,openExternal,emit});
+ let problemLogHost=null;const problemLog=()=>problemLogHost??=registerProblemLogFeature({dataDirectory,toolsDirectory,openExternal,emit,applicationRoot});
  let siteHost=null;const siteBuilder=()=>siteHost??=registerSiteBuilderFeature({dataDirectory,dialog,getWindow,openExternal,emit});
  let apiHost=null;const apiEvents=[];let apiSequence=0,apiEventBytes=0;
  // Recent API machine events for paired browser pages, which poll instead of receiving pushed events.
@@ -170,6 +172,7 @@ export function createFeatureServices({dataDirectory,applicationRoot,isPackaged=
   if(feature==='dimsum'){if(exiting)throw Error('The application is closing.');return dimsumCatalogue[action](payload);}
   if(feature==='quicktype'){if(exiting)throw Error('Application is closing.');return typeGenerator.dispatch(action,payload);}
   if(feature==='virtual-disks'){if(exiting)throw Error('Application is closing.');await fs.mkdir(diskResults,{recursive:true});return diskManager.dispatch(action,payload);}
+  if(feature==='problem-log'){if(exiting&&!['status','record'].includes(action))throw Error('Application is closing.');return problemLog().dispatch(action,payload);}
   if(feature==='remote-pack'){if(exiting&&!['jobs','signInStatus','about','cancel'].includes(action))throw Error('Application is closing.');return remotePack().dispatch(action,payload);}
   if(feature==='site-builder'){if(exiting&&!['list','deployments'].includes(action))throw Error('Application is closing.');return siteBuilder().dispatch(action,payload);}
   if(feature==='api-machine'){if(action==='events'){const after=payload.after??0;if(!Number.isSafeInteger(after)||after<0)throw Error('Invalid event cursor.');const events=apiEvents.filter(({item})=>item.sequence>after).map(({item})=>item);return{events,cursor:apiSequence,gap:after>apiSequence||events.length!==apiSequence-after};}if(exiting&&!['list','jobs','cancel','mocks','mockStop'].includes(action))throw Error('Application is closing.');return apiMachine().dispatch(action,payload);}

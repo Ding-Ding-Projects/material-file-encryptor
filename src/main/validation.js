@@ -5,6 +5,7 @@ import {INSTALLER_BUILDER_ACTIONS} from './installer-builder-host.js';
 import {API_MACHINE_ACTIONS, API_MACHINE_BROWSER_ACTIONS} from './api-machine-host.js';
 import {SITE_BUILDER_ACTIONS} from './site-builder-host.js';
 import {REMOTE_PACK_ACTIONS} from './remote-pack-host.js';
+import {PROBLEM_LOG_ACTIONS} from './problem-log-host.js';
 import { REGISTRY_CONFLICT_METHODS, validateRegistryConflictRequest } from './registry-conflict-requests.js';
 import {ACCESS_HOST_ACTIONS,validateAccessHostRequest} from './access-host.js';
 import {normalizeDriveName} from '../shared/drive-name.js';
@@ -86,6 +87,7 @@ export function validateFeatureRequest(feature, action, payload, { browser = fal
     ...(!browser?{toolbox:TOOLBOX_ACTIONS}:{}),
     ...(!browser?{quicktype:['languages','generate'],'virtual-disks':['capabilities','list','inspect','pickDisk','pickNewDisk','create','attach','detach','mountIso','resize','compact','convert','script','pickSources','chain','inspectFull','createDifferencing','merge','setCreate','setList','setTake','setApply','setDelete','setAttach','setOptimize','devDriveCheck','devDriveStatus','devDriveCreate','quickPackDropped','quickPackPlan','quickPackStart','quickPackControl','quickPackStatus'],'remote-pack':[...REMOTE_PACK_ACTIONS]}:{}),
     ...(!browser?{'browser-pairing':['issue','clear']}:{}),
+    ...(!browser?{'problem-log':[...PROBLEM_LOG_ACTIONS]}:{}),
     ...(!browser?{extensions:[...EXTENSION_ACTIONS]}:{}),
     ...(!browser?{'vm-manager':[...VM_ACTIONS]}:{}),
     ...(!browser?{'installer-builder':[...INSTALLER_BUILDER_ACTIONS]}:{}),
