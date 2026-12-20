@@ -119,5 +119,12 @@ export const REQUIRED_FEATURE_IDS = Object.freeze([
   'drawesome-drawing',
   'animation-editor',
   'paired-hosted-forms',
-  'three-delivery-forms'
+  'three-delivery-forms',
+  'important-button-shine',
+  'confusion-tab',
+  'disabled-control-explainer',
+  'private-problem-log',
+  'hing-teet-hui-builder',
+  'queue-instead-of-wait',
+  'der-machine-disabled-drumroll'
 ]);

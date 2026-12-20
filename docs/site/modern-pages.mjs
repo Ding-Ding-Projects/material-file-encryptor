@@ -111,8 +111,15 @@ export function buildSearchIndex(articles, limitBytes = 1_200_000) {
 }
 
 // Honest feature status: only a delivery-record status of implemented reads as delivered.
-const STATUS = {implemented: ['Implemented', '已實現'], unverified: ['Present in source, not verified', '已寫入原始碼，未驗證'], 'not-applicable': ['Not applicable', '不適用']};
+const STATUS = {implemented: ['Implemented', '已實現'], unverified: ['Present in source, not verified', '已寫入原始碼，未驗證'], 'not-applicable': ['Not applicable', '不適用'], missing: ['Not built yet', '未做好']};
 const FEATURE_COPY = {
+ 'important-button-shine': ['A glowing main button', 'The main action on each page has a soft glow and a light sweep, so you always know where to start.'],
+ 'confusion-tab': ['What is happening now', 'One tab shows every running job with its steps and times, what is waiting, recent problems in plain words and quick help.'],
+ 'disabled-control-explainer': ['Why a button is greyed out', 'Point at a greyed-out button to see every reason it is off and the steps that turn it on.'],
+ 'private-problem-log': ['Private problem log', 'Problems can be collected into your own private repository, with a preview before anything is sent.'],
+ 'hing-teet-hui-builder': ['Website builder', 'Build a website from elements and your own data, then run it in a container with a health check and rollback.'],
+ 'queue-instead-of-wait': ['Queue instead of wait', 'When another job is running, queue the next one instead of waiting for a greyed-out button.'],
+ 'der-machine-disabled-drumroll': ['Clear notice when Actions is off', 'If GitHub Actions is turned off for an account, a full-window notice says which account and links to the setting.'],
  language: ['English, Cantonese and bilingual', 'See the app in English, Cantonese or both side by side.'],
  'funny-emoji': ['Playful wording and emoji', 'Choose how playful messages are, from plain to cheeky, and switch emoji on or off.'],
  'personal-vocabulary': ['Personal wording file', 'Load your own wording from a local file. It never leaves your computer.'],

@@ -20503,6 +20503,774 @@
         "visual": "unverified",
         "reason": "No run of the built app yet."
       }
+    },
+    {
+      "id": "important-button-shine",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/renderer/features/shell/important-button.js",
+        "src/renderer/features/shell/expressive-glass.css"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [
+        "test/expressive-glass.test.js"
+      ],
+      "evidence": [],
+      "reason": "The main button of each view carries the glow and sweeping sheen, and stops under motion off, reduced motion and low stimulation. Built-window proof for every view is not recorded.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "important-button-shine",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 3,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "important-button-shine",
+      "surface": "site",
+      "status": "unverified",
+      "implementation": [
+        "docs/site/site.css",
+        "docs/site/index.html"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The website hero download button carries the glow and sheen. Every site view is not yet reviewed.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "important-button-shine",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 2,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "important-button-shine",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns the highlighted main button to the desktop application and the documentation website, not the extension.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns the highlighted main button to the desktop application and the documentation website, not the extension.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "important-button-shine",
+          "declaredScope": "Desktop application and documentation website only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "confusion-tab",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/renderer/features/confusion/index.js",
+        "src/renderer/features/confusion/model.js"
+      ],
+      "documentation": [],
+      "localization": [
+        "src/renderer/features/confusion/copy.js"
+      ],
+      "tests": [
+        "test/confusion-tab.test.js"
+      ],
+      "evidence": [],
+      "reason": "A tab named only by the emoji shows running jobs with their steps and times, the waiting queue, recent problems in plain words and quick help. Built-window proof is not recorded.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "confusion-tab",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 4,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "confusion-tab",
+      "surface": "site",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns the what-is-happening tab to applications, and this website runs no jobs.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns the what-is-happening tab to applications, and this website runs no jobs.",
+        "source": "Canonical feature catalogue scope independently assessed for site.",
+        "scopeReference": {
+          "entry": "confusion-tab",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "confusion-tab",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns the what-is-happening tab to the desktop application, not the extension.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns the what-is-happening tab to the desktop application, not the extension.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "confusion-tab",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "disabled-control-explainer",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/renderer/features/shell/disabled-explainer.js"
+      ],
+      "documentation": [],
+      "localization": [
+        "src/renderer/features/shell/copy.js"
+      ],
+      "tests": [
+        "test/disabled-explainer.test.js"
+      ],
+      "evidence": [],
+      "reason": "Greyed-out controls open a card on hover, focus or touch hold naming why they are off and how to turn them on. Reasons are registered for the main drive controls only so far.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "disabled-control-explainer",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 3,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "disabled-control-explainer",
+      "surface": "site",
+      "status": "missing",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The documentation website has no greyed-out control explainer yet.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "disabled-control-explainer",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "missing",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 0,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "disabled-control-explainer",
+      "surface": "extension",
+      "status": "missing",
+      "implementation": [
+        "browser-extension/popup.js",
+        "browser-extension/options.js"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The extension has no greyed-out control explainer yet.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "disabled-control-explainer",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "missing",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 2,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      },
+      "completion": {
+        "owner": "browser-extension/popup.js",
+        "gaps": [
+          "behavior",
+          "wiring",
+          "proof"
+        ],
+        "action": "Explain every greyed-out popup and options control on hover, focus or touch hold, with each reason and the steps that turn it on.",
+        "targets": [
+          {
+            "state": "missing",
+            "surface": null,
+            "selector": null,
+            "outcome": "Explain every greyed-out popup and options control on hover, focus or touch hold, with each reason and the steps that turn it on.",
+            "nextProof": "Add the explainer card to the popup and options pages, then exercise hover, focus and a finished step on the built extension and retain interaction and visual receipts."
+          }
+        ],
+        "persistence": "Nothing is stored; the card reads the live state of each control."
+      }
+    },
+    {
+      "id": "private-problem-log",
+      "surface": "desktop",
+      "status": "missing",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "There is no private problem log yet.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "private-problem-log",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "missing",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 0,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "private-problem-log",
+      "surface": "site",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns the private problem log to applications only.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns the private problem log to applications only.",
+        "source": "Canonical feature catalogue scope independently assessed for site.",
+        "scopeReference": {
+          "entry": "private-problem-log",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "private-problem-log",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns the private problem log to the desktop application, not the extension.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns the private problem log to the desktop application, not the extension.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "private-problem-log",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "hing-teet-hui-builder",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/renderer/features/site-builder/index.js",
+        "src/features/site-builder/service.js",
+        "src/shared/site-builder/generate.js"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [
+        "test/site-builder.test.js",
+        "test/feature-mount-timing-views.test.js"
+      ],
+      "evidence": [],
+      "reason": "The website builder page builds pages from elements and data, generates a container image definition and deploys with a health check and rollback. Built-window proof is not recorded.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "hing-teet-hui-builder",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 5,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "hing-teet-hui-builder",
+      "surface": "site",
+      "status": "unverified",
+      "implementation": [
+        "docs/features/tools/site-builder.md"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The documentation website has the builder article but no working builder in the browser.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "hing-teet-hui-builder",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 1,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "hing-teet-hui-builder",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns the website builder to the desktop application and the documentation website, not the extension.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns the website builder to the desktop application and the documentation website, not the extension.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "hing-teet-hui-builder",
+          "declaredScope": "Desktop application and documentation website only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "queue-instead-of-wait",
+      "surface": "desktop",
+      "status": "missing",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "Busy actions are still refused while another job runs instead of offering a queue.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "queue-instead-of-wait",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "missing",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 0,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "queue-instead-of-wait",
+      "surface": "site",
+      "status": "missing",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The documentation website does not run jobs that would need a queue.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "queue-instead-of-wait",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "missing",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 0,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "queue-instead-of-wait",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns queueing to the desktop application and the documentation website, not the extension.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns queueing to the desktop application and the documentation website, not the extension.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "queue-instead-of-wait",
+          "declaredScope": "Desktop application and documentation website only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "der-machine-disabled-drumroll",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/renderer/features/shell/drumroll.js",
+        "src/shared/actions-disabled.js"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [
+        "test/actions-disabled-drumroll.test.js"
+      ],
+      "evidence": [],
+      "reason": "When GitHub reports Actions disabled, a full-window drumroll reveals the account, what was being done and a link to the setting, with retry. Built-window proof is not recorded.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "der-machine-disabled-drumroll",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 3,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "der-machine-disabled-drumroll",
+      "surface": "site",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The documentation website does not call GitHub Actions.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The documentation website does not call GitHub Actions.",
+        "source": "Canonical feature catalogue scope independently assessed for site.",
+        "scopeReference": {
+          "entry": "der-machine-disabled-drumroll",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "der-machine-disabled-drumroll",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The extension does not call GitHub Actions.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The extension does not call GitHub Actions.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "der-machine-disabled-drumroll",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
     }
   ],
   "referenceSources": {
