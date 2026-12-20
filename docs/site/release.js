@@ -67,6 +67,21 @@ export function loadReleaseRecord(document) {
   return currentRelease;
 }
 
+/** The version and its publish time on the front of the home page, from the same release record as the download band. */
+export function renderHeroRelease(document, record, timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone) {
+  const line = document.querySelector('#hero-release');
+  if (!line) return false;
+  const tag = typeof record?.tag === 'string' ? record.tag.trim() : '';
+  const when = Date.parse(record?.publishedAt);
+  if (!tag || !Number.isFinite(when)) { line.hidden = true; return false; }
+  const stamp = new Intl.DateTimeFormat('en-CA', {year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone, timeZoneName: 'short'}).format(new Date(when));
+  line.replaceChildren();
+  const version = document.createElement('strong'); version.textContent = `Version ${tag.replace(/^v/, '')}`;
+  const updated = document.createElement('span'); updated.textContent = `Updated ${stamp}`;
+  line.append(version, updated); line.hidden = false;
+  return true;
+}
+
 export function renderReleaseDownload(document, record) {
   const verified = verifiedDownload(record);
   const published = verified || publishedDownload(record);
