@@ -109,3 +109,5 @@
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .drumroll-layer *,:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .drumroll-layer{animation:none!important}
 @media (prefers-reduced-motion:reduce){.drumroll-layer,.drumroll-layer *{animation:none!important}}
 @media (forced-colors:active){.drumroll-card{border:1px solid CanvasText}}
+/* The version stamp under an open rail: one frosted card that uses the rail's width instead of a narrow 80px column. */
+:root[data-nav-expanded=true]:not([data-max839]) .sidebar mfe-build-provenance{width:auto;margin:8px 12px 4px;padding:10px 14px;border-top:0;border-radius:16px;text-align:start;font-size:12px;line-height:16px;background:color-mix(in srgb,var(--md-sys-color-surface-container-high,#2a2d3a) 55%,transparent);border:1px solid color-mix(in srgb,var(--md-sys-color-outline-variant,#888) 45%,transparent)}
