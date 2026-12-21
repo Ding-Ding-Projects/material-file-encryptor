@@ -518,3 +518,8 @@ Open **Docker Hub storage** from the main navigation to reach sign-in and backup
 The dim sum code (the dim sum surprise, its switch and the dim sum release code
 names) can never be turned off and may not be modified, removed or bypassed
 without written permission. See `ADDITIONAL-TERMS.md`.
+
+## Feature conditions
+
+Each feature the software ships is protected by its own condition in `ADDITIONAL-TERMS.md`. No one may modify,
+remove, disable or bypass a protected feature without written permission.
