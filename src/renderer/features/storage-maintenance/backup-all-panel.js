@@ -59,6 +59,7 @@ export class BackupAllPanel extends SurfaceElement {
       const node = element(key === 'start' ? 'md-filled-button' : 'md-outlined-button', { type: 'button' });
       node.addEventListener('click', () => { if (!node.disabled) void this[key](); }); this.buttons[key] = node;
     }
+    { const node = element('md-text-button', { type: 'button' }); node.hidden = true; node.addEventListener('click', () => this.cancelQueued()); this.buttons.queued = node; }
     this.shadowRoot.append(element('section', { 'aria-labelledby': 'backup-all-title' }, [this.heading, this.intro, this.account, this.driveHeading, this.list, this.emptyText,
       this.warning, this.asIs, this.schedule, this.progress, this.statusText, this.errorText, element('div', { class: 'actions' }, Object.values(this.buttons))]));
     this.render();
@@ -151,10 +152,33 @@ export class BackupAllPanel extends SurfaceElement {
       if (this.disposed) return;
       const wasRunning = this.status?.phase === 'running'; this.status = status;
       if (status.phase === 'running') this.schedulePoll();
-      else if (wasRunning) { this.render(); await this.load(); return; }
+      else if (wasRunning) { this.queueBusyDrives(status); this.render(); await this.load(); return; }
     } catch { if (!this.disposed) { this.error = 'backupStatusUnavailable'; this.schedulePoll(); } }
     if (!this.disposed) this.render();
   }
+  /**
+   * Queue instead of wait: drives that could not back up because another backup or sync was running are queued. They
+   * back up by themselves once the app has no running drive job, and Cancel queued drops them.
+   */
+  queueBusyDrives(status) {
+    const ids = status?.drives?.filter(row => row.errorCode === 'BUSY').map(row => row.sessionId) || [];
+    if (!ids.length) return;
+    this.queued = { ids }; this.scheduleQueued();
+  }
+  appBusy() { return globalThis.document?.documentElement?.dataset?.appBusy === 'true'; }
+  scheduleQueued() {
+    clearTimeout(this.queuedTimer); this.queuedTimer = null;
+    if (this.disposed || !this.queued) return;
+    this.queuedTimer = setTimeout(() => { this.queuedTimer = null; void this.runQueued(); }, this.queuedMs ?? 10000);
+  }
+  async runQueued() {
+    if (this.disposed || !this.queued) return;
+    if (this.appBusy() || this.pending || this.status?.phase === 'running') { this.scheduleQueued(); return; }
+    const { ids } = this.queued; this.queued = null;
+    this.selected = new Set(ids); this.render();
+    await this.begin();
+  }
+  cancelQueued() { this.queued = null; clearTimeout(this.queuedTimer); this.queuedTimer = null; this.render(); }
   /** Called by the drive workspace command bar. Brings this panel into view and, when asked, starts at once. */
   focusStart(auto = false) {
     if (this.disposed) return;
@@ -231,8 +255,10 @@ export class BackupAllPanel extends SurfaceElement {
     this.buttons.start.textContent = running ? this.t('backupBusy') : failedRun ? this.t('backupRetry') : this.hasRun && !this.error && this.status?.phase === 'finished' ? this.t('backupAgain') : this.t('backupStartCount', { count });
     this.buttons.start.disabled = !available || running || Boolean(this.pending) || this.loading || !count;
     this.buttons.cancel.textContent = this.t('backupCancel'); this.buttons.cancel.hidden = !running; this.buttons.cancel.disabled = this.pending === 'cancel';
+    if (this.buttons.queued) { this.buttons.queued.hidden = !this.queued; this.buttons.queued.textContent = this.t('backupCancelQueued'); }
+    if (this.queued) this.statusText.textContent = this.t('backupQueued', { count: this.queued.ids.length });
     this.buttons.refresh.textContent = this.t('backupRefresh'); this.buttons.refresh.disabled = !available || running || Boolean(this.pending) || this.loading;
   }
-  destroy() { this.disposed = true; clearTimeout(this.timer); this.timer = null; this.stopLogin?.(); this.rows.clear(); this.remove(); }
+  destroy() { this.disposed = true; clearTimeout(this.queuedTimer); clearTimeout(this.timer); this.timer = null; this.stopLogin?.(); this.rows.clear(); this.remove(); }
 }
 register('mfe-backup-all-panel', BackupAllPanel);

@@ -8,28 +8,31 @@ const LIMIT = 20;
 export function createActionQueue({storage = globalThis.localStorage, runners = {}, isBusy = () => false, now = Date.now, onChange = () => {}} = {}) {
   let items = [], seq = 0, draining = false;
   const known = kind => typeof runners[kind] === 'function';
-  const save = () => { try { storage?.setItem?.(KEY, JSON.stringify(items.map(({id, kind, label, blocker, state, at}) => ({id, kind, label, blocker, state, at})))); } catch { /* storage full or unavailable */ } };
+  const save = () => { try { storage?.setItem?.(KEY, JSON.stringify(items.map(({id, kind, label, blocker, state, at, payload}) => ({id, kind, label, blocker, state, at, ...(payload === undefined ? {} : {payload})})))); } catch { /* storage full or unavailable */ } };
   const changed = () => { save(); try { onChange(api.list()); } catch { /* a listener problem never stops the queue */ } };
   try {
     const saved = JSON.parse(storage?.getItem?.(KEY) || '[]');
     if (Array.isArray(saved)) items = saved.filter(item => item && known(item.kind) && typeof item.label === 'string').slice(0, LIMIT)
-      .map(item => ({id: String(item.id), kind: item.kind, label: item.label, blocker: String(item.blocker || ''), state: item.state === 'paused' ? 'paused' : 'waiting', at: Number(item.at) || now()}));
+      .map(item => ({id: String(item.id), kind: item.kind, label: item.label, blocker: String(item.blocker || ''), state: item.state === 'paused' ? 'paused' : 'waiting', at: Number(item.at) || now(), ...(item.payload === undefined ? {} : {payload: item.payload})}));
     seq = items.length;
   } catch { items = []; }
 
   async function runItem(item) {
     item.state = 'running'; changed();
-    try { await runners[item.kind](); } catch { /* the action reports its own problem */ }
+    try { await runners[item.kind](item.payload); } catch { /* the action reports its own problem */ }
     items = items.filter(entry => entry !== item); changed();
   }
   const api = {
-    /** Queues an action. The same kind is never queued twice; the existing entry is returned instead. */
-    enqueue(kind, label, blocker) {
+    /**
+     * Queues an action. An action without a payload is never queued twice; the existing entry is returned instead. A
+     * payload holds what was chosen at queue time, such as the files to import, so nothing is asked again later.
+     */
+    enqueue(kind, label, blocker, payload) {
       if (!known(kind)) throw new Error('This action cannot be queued.');
-      const existing = items.find(item => item.kind === kind && item.state !== 'running');
+      const existing = payload === undefined && items.find(item => item.kind === kind && item.state !== 'running' && item.payload === undefined);
       if (existing) return existing;
       if (items.length >= LIMIT) throw new Error('The queue is full. Cancel something first.');
-      const item = {id: `q${now()}-${++seq}`, kind, label: String(label || kind), blocker: String(blocker || ''), state: 'waiting', at: now()};
+      const item = {id: `q${now()}-${++seq}`, kind, label: String(label || kind), blocker: String(blocker || ''), state: 'waiting', at: now(), ...(payload === undefined ? {} : {payload})};
       items.push(item); changed();
       return item;
     },

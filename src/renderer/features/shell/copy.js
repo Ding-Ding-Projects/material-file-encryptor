@@ -195,6 +195,7 @@ export const SHELL_COPY = Object.freeze({
   'Open in File Explorer': '喺檔案總管開啟',
   'Opening File Explorer…': '開緊檔案總管…',
   'Queue install': '排隊安裝',
+  'Import files': '匯入檔案',
   'Cancel queued install': '取消排隊安裝',
   'Installs after the running job ends.': '運行緊嘅工作完成後就安裝。',
   'The drive status is still loading. It is ready in a moment.': '磁碟狀態仲載入緊，一陣就得。',

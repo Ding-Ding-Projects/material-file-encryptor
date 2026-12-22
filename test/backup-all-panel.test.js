@@ -128,3 +128,34 @@ test('every backup string has English and Cantonese, and every sign-in reason ha
   for (const reason of ['docker-not-installed', 'docker-not-running', 'config-missing', 'credential-store-missing', 'credential-store-unavailable', 'device-flow-unavailable', 'device-login-expired', 'stored-sign-in-unverified', 'identity-token-unsupported', 'provider-unavailable', 'invalid-cli-output'])
     assert.equal(REGISTRY_COPY['loginReason-' + reason]?.length, 2, reason);
 });
+
+test('drives that hit a busy backup or sync are queued and back up by themselves once nothing else runs', async () => {
+  globalThis.document.documentElement = { dataset: { appBusy: 'true' } };
+  const busy = { ...run([['main', 'done', { digest: DIGEST }], ['s2', 'failed']]), phase: 'finished' };
+  busy.drives[1].error = { code: 'BUSY' };
+  const { panel, calls } = await fixture({ statusQueue: [run([['main', 'syncing'], ['s2', 'queued']]), busy] });
+  panel.queuedMs = 1;
+  await panel.start(); await settle(() => panel.status.phase === 'finished' && panel.queued);
+  assert.deepEqual(panel.queued?.ids, ['s2']);
+  assert.match(panel.statusText.textContent, /Queued: 1 drives back up by themselves/);
+  assert.equal(panel.buttons.queued.hidden, false); assert.equal(panel.buttons.queued.textContent, 'Cancel queued backup');
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(calls.filter(call => call[0] === 'start').length, 1, 'nothing starts while another job runs');
+  globalThis.document.documentElement.dataset.appBusy = 'false';
+  await settle(() => calls.filter(call => call[0] === 'start').length === 2);
+  assert.deepEqual(calls.filter(call => call[0] === 'start')[1][1].sessionIds, ['s2']);
+  assert.equal(panel.queued, null);
+  delete globalThis.document.documentElement;
+});
+
+test('Cancel queued backup drops the queued drives', async () => {
+  const busy = { ...run([['s2', 'failed']]), phase: 'finished' }; busy.drives[0].error = { code: 'BUSY' };
+  const { panel, calls } = await fixture({ statusQueue: [busy] });
+  panel.queuedMs = 1; globalThis.document.documentElement = { dataset: { appBusy: 'true' } };
+  await panel.start(); await settle(() => panel.queued);
+  panel.cancelQueued(); globalThis.document.documentElement.dataset.appBusy = 'false';
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(panel.queued, null); assert.equal(panel.buttons.queued.hidden, true);
+  assert.equal(calls.filter(call => call[0] === 'start').length, 1);
+  delete globalThis.document.documentElement;
+});

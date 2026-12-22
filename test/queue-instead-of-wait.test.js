@@ -48,3 +48,33 @@ test('drive actions and the update install offer Queue instead of greying out wh
   const updates = fs.readFileSync('src/renderer/features/updates/index.js', 'utf8');
   assert.match(updates, /queueable=work&&/); assert.match(updates, /'Queue install'/); assert.match(updates, /void this\.act\('install'\)/);
 });
+
+test('a queued import keeps the files chosen at queue time, also after a reload', async () => {
+  const storage = memory(); const imported = [];
+  createActionQueue({ storage, isBusy: () => true, runners: { import: async () => {} } }).enqueue('import', 'Import files', 'Syncing encrypted files…', { paths: ['a.txt', 'b.txt'] });
+  const queue = createActionQueue({ storage, isBusy: () => true, runners: { import: async payload => imported.push(payload.paths) } });
+  queue.enqueue('import', 'Import files', 'Syncing encrypted files…', { paths: ['c.txt'] });
+  assert.equal(queue.list().length, 2, 'two imports with their own files both wait');
+  const reloaded = createActionQueue({ storage, isBusy: () => false, runners: { import: async payload => imported.push(payload.paths) } });
+  await reloaded.drain();
+  assert.deepEqual(imported, [['a.txt', 'b.txt'], ['c.txt']]);
+});
+
+test('import queues with its files chosen first, and Back up now is not greyed out by a running drive job', () => {
+  const app = fs.readFileSync('src/renderer/app.js', 'utf8');
+  assert.match(app, /import:\['import-button','Import files'\],importEmpty:\['empty-import-button','Import files'\]/);
+  assert.match(app, /QUEUE_PREPARE=\{import:async\(\)=>\{const paths=await api\.chooseFiles\(\)/);
+  assert.match(app, /\$\('backup-now-button'\)\.disabled = !unlocked;/);
+  assert.doesNotMatch(app, /\$\('backup-now-button'\)\.disabled = busy/);
+  assert.match(app, /dataset\.appBusy = String\(Boolean\(busy \|\| state\?\.sync\?\.running\)\)/);
+});
+
+test('drives that hit a busy backup are queued and back up by themselves when nothing else runs', async () => {
+
+  const source = fs.readFileSync('src/renderer/features/storage-maintenance/backup-all-panel.js', 'utf8');
+  assert.match(source, /queueBusyDrives\(status\)/);
+  assert.match(source, /row\.errorCode === 'BUSY'/);
+  assert.match(source, /if \(this\.appBusy\(\) \|\| this\.pending \|\| this\.status\?\.phase === 'running'\) \{ this\.scheduleQueued\(\); return; \}/);
+  const copy = fs.readFileSync('src/renderer/features/storage-maintenance/backup-all-copy.js', 'utf8');
+  assert.match(copy, /backupQueued:/); assert.match(copy, /backupCancelQueued:/);
+});

@@ -21085,19 +21085,22 @@
       "surface": "desktop",
       "status": "unverified",
       "implementation": [
-        "src/renderer/features/shell/action-queue.js",
         "src/renderer/app.js",
+        "src/renderer/features/shell/action-queue.js",
+        "src/renderer/features/storage-maintenance/backup-all-panel.js",
         "src/renderer/features/updates/index.js"
       ],
       "documentation": [],
       "localization": [
-        "src/renderer/features/shell/copy.js"
+        "src/renderer/features/shell/copy.js",
+        "src/renderer/features/storage-maintenance/backup-all-copy.js"
       ],
       "tests": [
+        "test/backup-all-panel.test.js",
         "test/queue-instead-of-wait.test.js"
       ],
       "evidence": [],
-      "reason": "Lock, Mount, Sync and Open in File Explorer offer Queue while another drive job runs, name the job, keep their place across a reload and start by themselves after it; a failed job pauses them with Try again, Run now and Cancel. Restart to install queues behind running work. Other busy controls are not swept yet and built-window proof is not recorded.",
+      "reason": "Lock, Mount, Sync, Open in File Explorer and Import offer Queue while another drive job runs; Import asks for its files when queued. Queued actions name the job, keep their place across a reload and start by themselves after it; a failed job pauses them with Try again, Run now and Cancel. Drives that hit a busy backup are queued and back up by themselves, Back up now stays usable during a drive job, and Restart to install queues behind running work. Other busy controls are not swept yet and built-window proof is not recorded.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [
@@ -21119,7 +21122,7 @@
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
         "verdict": "references-present",
-        "checkedPaths": 6,
+        "checkedPaths": 9,
         "missingPaths": [],
         "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
       },

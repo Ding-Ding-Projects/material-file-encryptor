@@ -456,8 +456,9 @@ function renderAvailability() {
  $('offline-button').disabled = !can.keepOffline;
  $('release-button').disabled = !can.releaseOffline;
  $('delete-button').disabled = !can.delete;
- applyQueueModes({lock:true,mount:Boolean(unlocked)&&state?.driver?.available!==false,sync:Boolean(unlocked),explorer:Boolean(mounted)});
- $('copy-path-button').disabled = !file;$('share-button').disabled = busy || !mounted || selectedFiles().length !== 1 || !api?.shareCreate;$('backup-now-button').disabled = busy || !unlocked;$('new-button').disabled = busy || !api || !state;
+ applyQueueModes({lock:true,mount:Boolean(unlocked)&&state?.driver?.available!==false,sync:Boolean(unlocked),explorer:Boolean(mounted),import:Boolean(unlocked)});
+ document.documentElement.dataset.appBusy = String(Boolean(busy || state?.sync?.running));
+ $('copy-path-button').disabled = !file;$('share-button').disabled = busy || !mounted || selectedFiles().length !== 1 || !api?.shareCreate;$('backup-now-button').disabled = !unlocked; /* Back up now only opens the backup page, so a running drive job never greys it out; that page queues busy drives. */$('new-button').disabled = busy || !api || !state;
  const startupSetting=$('startup-setting'), autoUnlockSetting=$('auto-unlock-setting'), forgetCredential=$('forget-credential');
  if(startupSetting)startupSetting.disabled=busy||!state;
  if(autoUnlockSetting)autoUnlockSetting.disabled=busy||!unlocked||Boolean(state?.sessionId&&state.sessionId!=='main');
@@ -913,7 +914,8 @@ async function confirmAction(title, description, action) {
 }
 /** Two-key confirmation for a registered destructive action; resolves true only after both keys and the full slider. */
 const superConfirm=(id,affected,anchor)=>confirmDestructiveAction(document.body,id,{affected,translate:t,getLanguage:()=>preferences.language,anchor,signal:vaultConfirmationLifetime.signal});
-async function importFiles() { const paths = await api.chooseFiles(); if (paths?.length) await run('Importing files…',() => api.startImport?api.startImport(paths):api.importFiles(paths),api.startImport?'Import queued.':'Files imported.'); }
+async function importFiles() { const paths = await api.chooseFiles(); if (paths?.length) await importPaths(paths); }
+function importPaths(paths) { return run('Importing files…',() => api.startImport?api.startImport(paths):api.importFiles(paths),api.startImport?'Import queued.':'Files imported.'); }
 async function openSelected() { if (selected && state.mounted) await run('Working…',() => api.open(selected)); }
 function listen(id, event, callback) { $(id).addEventListener(event,async (...args) => { try { await callback(...args); } catch (error) { showError(error,$('vault-dialog').open); } }); }
 for (const nav of document.querySelectorAll('[data-view]')) nav.addEventListener('click',() => changeView(nav.dataset.view));
@@ -924,10 +926,13 @@ listen('remove-vault-session','click',()=>changeVaultSession('remove',state?.ses
 listen('dismiss-error','click',() => { $('main-error').hidden = true; });
 // Queue instead of wait: these drive actions are never greyed out only because another job runs. Pressed while a job
 // runs, each one joins the queue, names the job it waits for and starts by itself when that job ends.
-const QUEUEABLE={lock:['lock-button','Lock drive'],mount:['mount-button','Mount drive'],sync:['sync-button','Sync encrypted files'],explorer:['explorer-button','Open in File Explorer']};
+const QUEUEABLE={lock:['lock-button','Lock drive'],mount:['mount-button','Mount drive'],sync:['sync-button','Sync encrypted files'],explorer:['explorer-button','Open in File Explorer'],import:['import-button','Import files'],importEmpty:['empty-import-button','Import files']};
+// Import asks for its files when it is queued, so it never opens a file picker later by itself.
+const QUEUE_KIND={importEmpty:'import'};
+const QUEUE_PREPARE={import:async()=>{const paths=await api.chooseFiles();return paths?.length?{paths:[...paths]}:null;}};
 function queueText(key,values={}){let out=t(QUEUE_COPY[key][0]);for(const [name,value]of Object.entries(values))out=out.replaceAll(`{${name}}`,String(value));return out;}
 function applyQueueModes(allowed){
- for(const [kind,[id]]of Object.entries(QUEUEABLE)){const control=$(id);if(!control)continue;
+ for(const [key,[id]]of Object.entries(QUEUEABLE)){const kind=QUEUE_KIND[key]||key,control=$(id);if(!control)continue;
   if(busy&&allowed[kind]&&actionQueue){control.disabled=false;control.dataset.queueMode='true';control.dataset.queueText=queueText('queue');control.dataset.queued=String(actionQueue.has(kind));control.title=queueText('queueHint',{job:t(currentJobLabel||'Working…')});}
   else if(control.dataset.queueMode){delete control.dataset.queueMode;delete control.dataset.queueText;delete control.dataset.queued;control.removeAttribute('title');}}
 }
@@ -945,9 +950,9 @@ function renderActionQueue(list=actionQueue?.list()||[]){
   row.append(name,line,actions);return row;}));
  featureMounts.get('confusion')?.refresh?.();
 }
-actionQueue=createActionQueue({runners:{lock:lockDriveQueued,mount:()=>mountDrive(),sync:()=>syncDrive(),explorer:()=>openExplorerNow()},isBusy:()=>busy,onChange:list=>{renderActionQueue(list);if(state)renderAvailability();}});
+actionQueue=createActionQueue({runners:{lock:lockDriveQueued,mount:()=>mountDrive(),sync:()=>syncDrive(),explorer:()=>openExplorerNow(),import:payload=>Array.isArray(payload?.paths)&&payload.paths.length?importPaths(payload.paths):undefined},isBusy:()=>busy,onChange:list=>{renderActionQueue(list);if(state)renderAvailability();}});
 function lockDriveQueued(){return lockDrive();}
-for(const [kind,[id,label]]of Object.entries(QUEUEABLE)){const control=$(id);control?.addEventListener('click',event=>{if(!busy||control.dataset.queueMode!=='true')return;event.stopImmediatePropagation();event.preventDefault();try{actionQueue.enqueue(kind,label,currentJobLabel);}catch(error){showError(error);}},{capture:true});}
+for(const [key,[id,label]]of Object.entries(QUEUEABLE)){const kind=QUEUE_KIND[key]||key,control=$(id);control?.addEventListener('click',async event=>{if(!busy||control.dataset.queueMode!=='true')return;event.stopImmediatePropagation();event.preventDefault();const blocker=currentJobLabel;try{const prepare=QUEUE_PREPARE[kind];if(prepare){const payload=await prepare();if(!payload)return;actionQueue.enqueue(kind,label,blocker,payload);}else actionQueue.enqueue(kind,label,blocker);}catch(error){showError(error);}},{capture:true});}
 listen('create-button','click',() => openVaultDialog('create')); listen('unlock-button','click',() => openVaultDialog('unlock'));
 listen('dialog-close','click',closeVaultDialog); listen('dialog-cancel','click',closeVaultDialog);
 $('vault-dialog').addEventListener('cancel',event => { if (busy) event.preventDefault(); });
