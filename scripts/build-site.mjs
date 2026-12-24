@@ -10,6 +10,7 @@ import { addSocialMetadata, SITE_URL } from '../docs/site/social-metadata.mjs';
 import { buildExtraPages, injectTaskHero, sitemapXml } from '../docs/site/extra-pages.mjs';
 import { currentRelease, publishedDownload } from '../docs/site/release.js';
 import { injectHomeFaq } from '../docs/site/faq-page.mjs';
+import { injectMotionPreferences } from '../docs/site/modern-pages.mjs';
 
 // Publish only reviewed browser assets. Source snapshots and raw receipts stay outside output.
 const staticAssets=['index.html','site.css','site.js','preferences.js','personal-vocabulary.js','local-adapter.js','locales.js','release.js','explainer.js','favicon.svg','motion-boot.js'];
@@ -52,7 +53,8 @@ export async function stageSite(root=process.cwd(),destination=path.join(root,'o
  try {
  for(const file of staticAssets)await fs.copyFile(path.join(root,'docs/site',file),path.join(temporary,file));
  for(const directory of staticDirectories)await copyDirectory(path.join(root,'docs/site',directory),path.join(temporary,directory));
- const home=await fs.readFile(path.join(root,'docs/site/index.html'),'utf8');
+ // The animation editor is generated into the Website preferences dialog, so every page template carries it.
+ const home=injectMotionPreferences(await fs.readFile(path.join(root,'docs/site/index.html'),'utf8'));
  const articles=await buildDocumentation(root,temporary,home);
  const images=await buildGallery(root,temporary,home);
  const extra=await buildExtraPages(root,temporary,home,articles);
@@ -64,7 +66,7 @@ export async function stageSite(root=process.cwd(),destination=path.join(root,'o
  const record=await readReleaseRecord(process.env.RELEASE_RECORD_PATH);
  const homePath=path.join(temporary,'index.html');
  // The home FAQ list is rendered again from src/shared/faq.js, the source the app and README share.
- await fs.writeFile(homePath,injectHomeFaq(injectTaskHero(applyReleaseRecord(await fs.readFile(homePath,'utf8'),record),extra.tasks)));
+ await fs.writeFile(homePath,injectHomeFaq(injectTaskHero(applyReleaseRecord(injectMotionPreferences(await fs.readFile(homePath,'utf8')),record),extra.tasks)));
  const pages=await htmlPages(temporary),indexable=[];
  for(const page of pages){
   const file=path.join(temporary,page);

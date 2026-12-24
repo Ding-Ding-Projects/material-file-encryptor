@@ -12,6 +12,10 @@
   else if (mode === 'full' && !reduce) root.classList.add('motion-on');
   var vars = saved && saved.vars;
   if (vars && typeof vars === 'object') for (var key in vars) if (/^--m-[a-z-]+$/.test(key) && /^[-a-z0-9.(),% ]+$/.test(String(vars[key]))) root.style.setProperty(key, String(vars[key]));
+  // Kinds the visitor turned off in the animation editor stay off from the first frame, loops included.
+  var kinds = saved && saved.kinds, off = [];
+  if (kinds && typeof kinds === 'object') for (var kind in kinds) if (/^[a-z]+$/.test(kind) && kinds[kind] && kinds[kind].on === false) off.push(kind);
+  if (off.length) root.dataset.motionOff = off.join(' ');
   var sound = null;
   try { sound = JSON.parse(localStorage.getItem('mfe.site.reading.v1') || 'null'); } catch (error) { sound = null; }
   if (sound && sound.width === 'wide') root.dataset.readingWidth = 'wide';

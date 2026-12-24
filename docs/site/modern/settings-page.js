@@ -1,5 +1,5 @@
 // Settings page behaviour: motion editor, sound, reading and wording, with search, per-group reset and reset all.
-import {getMotion, setMotion, selectProfile, setKind, resetMotion, onMotionChange, previewKind, KINDS, PROFILE_NAMES} from './motion.js';
+import {getMotion, setMotion, selectProfile, setKind, resetMotion, onMotionChange, previewKind, KINDS, PROFILE_NAMES, MAX_DURATION} from './motion.js';
 import {getSound, setSound, resetSound, playCue} from './sound.js';
 import {loadReading, setReading, resetReading} from './reading.js';
 import {mountRowSearch} from './search.js';
@@ -29,10 +29,10 @@ function mountMotionControls() {
  for (const row of document.querySelectorAll('.motion-kind')) {
   const kind = row.dataset.kind;
   row.querySelector('[data-kind-on]').addEventListener('change', event => setKind(kind, {on: event.target.checked}));
-  row.querySelector('[data-kind-dur]').addEventListener('change', event => setKind(kind, {dur: Math.min(3000, Math.max(0, Number(event.target.value) || 0))}));
+  row.querySelector('[data-kind-dur]').addEventListener('change', event => setKind(kind, {dur: Math.min(MAX_DURATION, Math.max(0, Number(event.target.value) || 0))}));
   row.querySelector('[data-kind-dist]').addEventListener('change', event => setKind(kind, {dist: Math.min(80, Math.max(0, Number(event.target.value) || 0))}));
   row.querySelector('[data-kind-ease]').addEventListener('change', event => setKind(kind, {ease: event.target.value}));
-  const target = document.createElement('span'); target.className = 'motion-preview'; target.hidden = true; target.textContent = pick('Preview', '預覽'); row.querySelector('[data-kind-preview]').after(target);
+  const target = document.createElement('span'); target.className = 'motion-preview'; target.dataset.mpSample = kind; target.hidden = true; target.textContent = pick('Preview', '預覽'); row.querySelector('[data-kind-preview]').after(target);
   row.querySelector('[data-kind-preview]').addEventListener('click', () => { if (!previewKind(kind, target)) toast(pick('Motion is off or reduced, so there is nothing to preview.', '動畫已關閉或減少，冇嘢預覽。')); });
  }
  onMotionChange(syncMotion);

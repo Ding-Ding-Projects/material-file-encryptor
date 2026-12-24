@@ -7,10 +7,11 @@ import {mountSearchPanels} from './search.js';
 import {mountWordingDrop} from './wording-drop.js';
 import {mountDiagrams} from './diagrams.js';
 import {mountSettingsPage} from './settings-page.js';
+import {mountMotionPreferences} from './motion-preferences.js';
 import {mountFeaturesPage} from './features-page.js';
 import {mountFaqPage} from './faq-page.js';
 
-const parts = [mountLanguage, mountMotion, mountSound, mountReading, mountDiagrams, mountSearchPanels, mountSettingsPage, mountFeaturesPage, mountFaqPage, mountWordingDrop];
+const parts = [mountLanguage, mountMotion, mountSound, mountReading, mountDiagrams, mountSearchPanels, mountSettingsPage, mountMotionPreferences, mountFeaturesPage, mountFaqPage, mountWordingDrop];
 function start() {
  for (const part of parts) { try { Promise.resolve(part()).catch(() => {}); } catch { /* keep going */ } }
  // Re-apply language after generated controls (search, settings) appear.

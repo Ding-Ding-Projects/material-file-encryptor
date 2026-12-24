@@ -19436,15 +19436,30 @@
       "id": "animation-editor",
       "surface": "site",
       "status": "unverified",
-      "implementation": [],
-      "documentation": [],
-      "localization": [],
-      "tests": [],
+      "implementation": [
+        "docs/site/modern/motion-preferences.js",
+        "docs/site/modern/motion.js",
+        "docs/site/modern-pages.mjs",
+        "docs/site/motion-boot.js",
+        "docs/site/css/motion.css"
+      ],
+      "documentation": [
+        "docs/features/interface/website-animations.md"
+      ],
+      "localization": [
+        "docs/features/interface/website-animations.zh-HK.md",
+        "docs/site/locales.js"
+      ],
+      "tests": [
+        "test/site-motion-preferences.test.js"
+      ],
       "evidence": [],
-      "reason": "The documentation website has no animation profile editor.",
+      "reason": "Website preferences has an animation and transition editor: a profile, an overall speed and, for each of the twelve animated element kinds the site has (page transitions, menus, dialogs, buttons, the important button glow and sheen, cards and more), an on switch, a speed and a style with live preview and reset, saved locally and stopped by reduced motion. Tests use a stand-in document; no browser run of the dialog is recorded.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
-      "persistence": [],
+      "persistence": [
+        "docs/site/modern/motion.js"
+      ],
       "applicability": {
         "kind": "product",
         "applies": true,
@@ -19456,7 +19471,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",

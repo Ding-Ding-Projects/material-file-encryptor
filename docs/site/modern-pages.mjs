@@ -168,8 +168,8 @@ export function featuresPage(rowsData) {
 export function settingsPage() {
  const row = (id, label, yue, control, note = '') => `<div class="setting-row" data-setting-text="${esc((label + ' ' + note).toLowerCase())}"><div><label for="${id}" class="setting-name">${bi(label, yue)}</label>${note ? `<small>${esc(note)}</small>` : ''}</div><div>${control}</div></div>`;
  const group = (id, title, yue, body, reset = true) => `<section class="settings-group" id="group-${id}" data-group-text="${esc(title.toLowerCase())}"><header><h2>${bi(title, yue)}</h2>${reset ? `<button class="btn" type="button" data-reset-group="${id}">${bi('Reset this group', '重設呢組')}</button>` : ''}</header>${body}</section>`;
- const kindNames = [['page', 'Page entry', '頁面進場'], ['stagger', 'Staggered lists', '逐項進場'], ['reveal', 'Scroll reveal', '捲動顯現'], ['card', 'Card hover', '卡片懸停'], ['popup', 'Menus and dialogs', '選單同對話框'], ['toast', 'Notifications', '通知'], ['draw', 'Drawn lines and checks', '描線同剔號'], ['transition', 'Page transitions', '頁面轉場']];
- const kinds = kindNames.map(([id, en, yue]) => `<div class="motion-kind" data-kind="${id}"><div><strong>${bi(en, yue)}</strong><br><label><input type="checkbox" data-kind-on> ${bi('On', '開')}</label> <button class="btn" type="button" data-kind-preview>${bi('Preview', '預覽')}</button></div><label>${bi('Duration (ms)', '時長（毫秒）')}<input class="text-field" type="number" min="0" max="3000" step="20" data-kind-dur></label><label>${bi('Easing', '緩動')}<select class="text-field" data-kind-ease><option value="standard">Standard</option><option value="emphasized">Emphasized</option><option value="spring">Spring</option><option value="linear">Linear</option></select></label><label>${bi('Distance', '距離')}<input class="text-field" type="number" min="0" max="80" step="2" data-kind-dist></label></div>`).join('');
+ const kindNames = [['page', 'Page entry', '頁面進場'], ['stagger', 'Staggered lists', '逐項進場'], ['reveal', 'Scroll reveal', '捲動顯現'], ['card', 'Card hover', '卡片懸停'], ['menu', 'Menus', '選單'], ['popup', 'Dialogs', '對話框'], ['button', 'Buttons', '按鈕'], ['glow', 'Important button glow', '重要按鈕光暈'], ['sheen', 'Important button sheen', '重要按鈕閃光'], ['toast', 'Notifications', '通知'], ['draw', 'Drawn lines and checks', '描線同剔號'], ['transition', 'Page transitions', '頁面轉場']];
+ const kinds = kindNames.map(([id, en, yue]) => `<div class="motion-kind" data-kind="${id}"><div><strong>${bi(en, yue)}</strong><br><label><input type="checkbox" data-kind-on> ${bi('On', '開')}</label> <button class="btn" type="button" data-kind-preview>${bi('Preview', '預覽')}</button></div><label>${bi('Duration (ms)', '時長（毫秒）')}<input class="text-field" type="number" min="0" max="6000" step="20" data-kind-dur></label><label>${bi('Easing', '緩動')}<select class="text-field" data-kind-ease><option value="standard">Standard</option><option value="emphasized">Emphasized</option><option value="spring">Spring</option><option value="gentle">Gentle</option><option value="linear">Linear</option></select></label><label>${bi('Distance', '距離')}<input class="text-field" type="number" min="0" max="80" step="2" data-kind-dist></label></div>`).join('');
  const profile = ['calm', 'standard', 'expressive', 'playful'].map(name => `<button class="chip" type="button" data-profile="${name}" aria-pressed="false">${name[0].toUpperCase() + name.slice(1)}</button>`).join('');
  const motion = row('motion-mode', 'Motion', '動畫', '<select id="motion-mode" class="text-field"><option value="full">Full</option><option value="reduced">Reduced</option><option value="off">Off</option></select>', 'Reduced and Off remove travel, scale and stagger. A system reduced-motion request always wins.') + row('motion-speed', 'Speed multiplier', '速度倍數', '<input id="motion-speed" class="text-field" type="range" min="0.25" max="2" step="0.05"><output id="motion-speed-out"></output>') + `<div class="setting-row"><div><span class="setting-name">${bi('Profile', '設定檔')}</span><small>Calm, Standard, Expressive or Playful.</small></div><div class="motion-profile-row" role="group" aria-label="Motion profile">${profile}</div></div><details><summary class="btn">${bi('Edit each animation', '逐項編輯動畫')}</summary><div class="motion-kinds">${kinds}</div></details>`;
  const sound = row('sound-on', 'Sound effects', '音效', '<input id="sound-on" type="checkbox" role="switch" style="width:48px;height:48px">', 'Short local cues for copying, dropping files and changing settings. Nothing is downloaded.') + row('sound-volume', 'Volume', '音量', '<input id="sound-volume" class="text-field" type="range" min="0" max="1" step="0.05">') + `<div class="setting-row"><div><span class="setting-name">${bi('Hear the cues', '試聽')}</span></div><div><button class="btn" type="button" data-cue-test="success">${bi('Success', '成功')}</button> <button class="btn" type="button" data-cue-test="invalid">${bi('Invalid', '無效')}</button></div></div>`;
@@ -192,4 +192,49 @@ export const CRAWLER_POLICY_FILE = 'robot' + 's.txt';
 export const crawlerPolicyTxt = siteUrl => `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`;
 export function sitemapXml(siteUrl, pages) {
  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(page => `<url><loc>${esc(page === 'index.html' ? siteUrl : siteUrl + page.split('/').map(encodeURIComponent).join('/'))}</loc></url>`).join('\n')}\n</urlset>\n`;
+}
+
+/** Every animated element kind of this website, in the order the Website preferences editor lists them. */
+export const MOTION_PREFERENCE_KINDS = Object.freeze([
+ ['transition', 'Page transitions', 'Moving from one page of this website to the next.'],
+ ['page', 'Page entry', 'The headline and opening section as a page loads.'],
+ ['stagger', 'Lists and cards appearing', 'Cards and list items arriving one after another.'],
+ ['reveal', 'Scroll reveals', 'Sections fading in as you scroll to them.'],
+ ['card', 'Card hover', 'Cards and diagram blocks lifting under the pointer.'],
+ ['menu', 'Menus', 'The navigation and Explore menus opening.'],
+ ['popup', 'Dialogs', 'This preferences dialog opening.'],
+ ['button', 'Buttons', 'Buttons and chips responding to hover and press.'],
+ ['glow', 'Important button glow', 'The soft glow around the main download button.'],
+ ['sheen', 'Important button sheen', 'The light that sweeps across the main download button.'],
+ ['toast', 'Notifications', 'Short messages sliding in at the edge of the page.'],
+ ['draw', 'Drawn lines and checks', 'Illustration strokes and check marks drawing in.']
+]);
+const MOTION_STYLES = [['standard', 'Standard'], ['emphasized', 'Emphasized'], ['spring', 'Spring'], ['gentle', 'Gentle'], ['linear', 'Linear']];
+const DOWN_ARROW = '<svg viewBox="0 -960 960 960" aria-hidden="true" focusable="false" data-symbol="down"><path d="M469-358q-5-2-10-7L261-563q-9-9-8.5-21.5T262-606q9-9 21.5-9t21.5 9l175 176 176-176q9-9 21-8.5t21 9.5q9 9 9 21.5t-9 21.5L501-365q-5 5-10 7t-11 2q-6 0-11-2Z" fill="currentColor"/></svg>';
+const selectField = (id, attributes, options) => `<span class="select-field"><select id="${id}"${attributes}>${options.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join('')}</select>${DOWN_ARROW}</span>`;
+
+/** The animation and transition editor of Website preferences. script binds it in modern/motion-preferences.js. */
+export function motionPreferencesMarkup() {
+ const kinds = MOTION_PREFERENCE_KINDS.map(([id, name, note]) => `<li class="motion-pref-kind" data-mp-row="${id}"><div class="motion-pref-head"><strong>${esc(name)}</strong><span class="small">${esc(note)}</span></div>`
+  + `<label class="toggle-label" for="mp-${id}-on"><input type="checkbox" role="switch" id="mp-${id}-on" data-mp-kind="${id}" data-mp-field="on">Animate ${esc(name.toLowerCase())}</label>`
+  + `<label for="mp-${id}-rate">${esc(name)} speed <output data-mp-out="${id}-rate">1×</output></label><input type="range" id="mp-${id}-rate" min="0.25" max="3" step="0.25" value="1" data-mp-kind="${id}" data-mp-field="rate">`
+  + `<label for="mp-${id}-ease">${esc(name)} style</label>${selectField(`mp-${id}-ease`, ` data-mp-kind="${id}" data-mp-field="ease"`, MOTION_STYLES)}`
+  + `<div class="motion-pref-actions"><button type="button" class="button button-tonal button-small" data-mp-preview="${id}">Preview</button><button type="button" class="button button-outline button-small" data-mp-reset="${id}">Reset</button><span class="motion-pref-stage" aria-hidden="true"><span class="motion-pref-sample" data-mp-sample="${id}">Aa</span></span></div></li>`).join('');
+ return `<hr><section class="motion-preferences" id="motion-preferences" aria-labelledby="motion-preferences-title"><h3 id="motion-preferences-title">Animations and transitions</h3>`
+  + `<p class="small">Choose how each kind of animation on this website moves: its speed, its style, or off. Choices are saved in this browser and show at once.</p>`
+  + `<p class="small motion-pref-reduced" data-mp-reduced role="status" hidden></p>`
+  + `<label for="mp-mode">Website animations</label>${selectField('mp-mode', ' data-mp-global="mode"', [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']])}`
+  + `<label for="mp-profile">Animation profile</label>${selectField('mp-profile', ' data-mp-global="profile"', [['calm', 'Calm'], ['standard', 'Standard'], ['expressive', 'Expressive'], ['playful', 'Playful']])}`
+  + `<label for="mp-speed">Overall animation speed <output data-mp-out="speed">1×</output></label><input type="range" id="mp-speed" min="0.25" max="2" step="0.05" value="1" data-mp-global="speed">`
+  + `<ul class="motion-pref-kinds" aria-label="Animated element kinds">${kinds}</ul>`
+  + `<div class="vocabulary-actions"><button type="button" class="button button-outline button-small" id="mp-reset-all">Reset all animations</button></div>`
+  + `<p class="small" data-mp-status role="status" aria-live="polite"></p></section>`;
+}
+/** Adds the animation editor to the Website preferences dialog of a page template. A template without the dialog is returned unchanged. */
+export function injectMotionPreferences(html) {
+ if (html.includes('id="motion-preferences"')) return html;
+ const end = html.search(/<\/div><\/div><\/dialog>/);
+ const start = html.indexOf('<dialog id="preferences-dialog"');
+ if (start < 0 || end < start) return html;
+ return html.slice(0, end) + '</div>' + motionPreferencesMarkup() + html.slice(end + '</div>'.length);
 }

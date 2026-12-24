@@ -58,7 +58,8 @@ md-outlined-select,md-slider,md-outlined-text-field{max-width:100%}
 .diagram-controls md-slider{min-width:220px}
 
 /* State transitions and their reduced-motion override, as the Material and motion audit requires. */
-.btn,.btn.primary,.copy-button,.task-card{transition:background-color var(--m-card-dur) var(--m-card-ease),border-color var(--m-card-dur) var(--m-card-ease),box-shadow var(--m-card-dur) var(--m-card-ease)}
+.task-card{transition:background-color var(--m-card-dur) var(--m-card-ease),border-color var(--m-card-dur) var(--m-card-ease),box-shadow var(--m-card-dur) var(--m-card-ease)}
+.btn,.btn.primary,.copy-button{transition:background-color var(--m-button-dur,var(--m-card-dur)) var(--m-button-ease,var(--m-card-ease)),border-color var(--m-button-dur,var(--m-card-dur)) var(--m-button-ease,var(--m-card-ease)),box-shadow var(--m-button-dur,var(--m-card-dur)) var(--m-button-ease,var(--m-card-ease))}
 @media (prefers-reduced-motion:reduce){.btn,.btn.primary,.copy-button,.task-card{transition:none}}
 /* Material 3 Expressive finish: the code copy control is a round tonal icon button (not a boxed square), fields use
    the Material field radius, and small highlights keep the rounded family. */
@@ -72,3 +73,15 @@ md-outlined-select,md-slider,md-outlined-text-field{max-width:100%}
 .motion-preview{border-radius:999px}
 @media (prefers-reduced-motion:reduce){.copy-button,.text-field{transition:none}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true],[data-motion-mode=reduced],[data-motion-mode=off]) :is(.copy-button,.text-field){transition:none}
+/* Website preferences: animation and transition editor. One frosted card per animated element kind. */
+.motion-preferences{display:grid;gap:8px}
+.motion-pref-kinds{list-style:none;margin:8px 0;padding:0;display:grid;gap:12px}
+.motion-pref-kind{display:grid;gap:8px;padding:14px 16px;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--surface-container,var(--surface)) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.motion-pref-kind[data-off=true]{opacity:.72}
+.motion-pref-head{display:grid;gap:2px}
+.motion-pref-head strong{font-size:15px}
+.motion-pref-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.motion-pref-stage{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-width:96px;min-height:44px;border-radius:16px;background:var(--surface-low,transparent);overflow:hidden}
+.motion-pref-reduced{padding:10px 14px;border-radius:14px;background:var(--surface-container,transparent);border:1px solid var(--line)}
+:root[data-look=plain] .motion-pref-kind{background:Canvas!important;border-color:GrayText!important;border-radius:6px}
+:root[data-look=plain] .motion-pref-sample{background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonBorder}

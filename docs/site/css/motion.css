@@ -32,9 +32,22 @@ html.motion-on .check-draw{transform-origin:center;animation:check-pop var(--m-p
 /* Hover lift. */
 html.motion-on .lift{transition:transform var(--m-card-dur) var(--m-card-ease),box-shadow var(--m-card-dur) var(--m-card-ease)}
 html.motion-on .lift:hover,html.motion-on .lift:focus-visible{transform:translateY(calc(var(--m-card-dist) * -1));box-shadow:0 12px 28px color-mix(in srgb,var(--md-sys-color-shadow) 12%,transparent)}
-/* Popups and dialogs grow from their trigger. */
-html.motion-on .popup.is-open,html.motion-on dialog#preferences-dialog[open]{animation:pop var(--m-popup-dur) var(--m-popup-ease) both;transform-origin:var(--origin-x,50%) var(--origin-y,10%)}
+/* Menus and dialogs grow from their trigger. Each kind has its own timing, so either can be slowed or turned off alone. */
+html.motion-on .popup.is-open{animation:menu-pop var(--m-menu-dur) var(--m-menu-ease) both;transform-origin:var(--origin-x,50%) var(--origin-y,10%)}
+html.motion-on dialog#preferences-dialog[open]{animation:pop var(--m-popup-dur) var(--m-popup-ease) both;transform-origin:var(--origin-x,50%) var(--origin-y,10%)}
 @keyframes pop{from{opacity:0;transform:scale(var(--m-popup-scale))}to{opacity:1;transform:none}}
+@keyframes menu-pop{from{opacity:0;transform:scale(var(--m-menu-scale))}to{opacity:1;transform:none}}
+/* Buttons settle into a slight press, except in the Plain look. A turned-off kind resolves to zero time and no scale. */
+html.motion-on:not([data-look=plain]) :is(.btn,.button,.chip,md-filled-button,md-filled-tonal-button,md-outlined-button,md-text-button){transition-property:background-color,border-color,box-shadow,transform;transition-duration:var(--m-button-dur);transition-timing-function:var(--m-button-ease)}
+html.motion-on:not([data-look=plain]) :is(.btn,.button,.chip,md-filled-button,md-filled-tonal-button,md-outlined-button,md-text-button):active{transform:scale(var(--m-button-press))}
+/* Kinds the visitor turned off are removed outright, including loops that a zero duration alone would not stop. */
+html[data-motion-off~="menu"] :is(.popup.is-open,#navigation.is-open),html[data-motion-off~="popup"] dialog#preferences-dialog[open]{animation:none!important}
+html[data-motion-off~="button"] :is(.btn,.button,.chip,md-filled-button,md-filled-tonal-button,md-outlined-button,md-text-button){transition:none!important;transform:none!important}
+html[data-motion-off~="glow"] [data-important-button]{animation:none!important}
+html[data-motion-off~="sheen"] [data-important-button]::after{animation:none!important;display:none}
+/* Website preferences: the animation editor's preview samples. */
+.motion-pref-sample{display:inline-flex;align-items:center;justify-content:center;min-width:72px;min-height:32px;padding:4px 14px;border-radius:999px;background:var(--primary-container,var(--surface-container));color:var(--on-primary-container,inherit);font-size:13px;font-weight:600}
+[data-mp-sample="sheen"]{background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:50% 100%;background-repeat:no-repeat;background-position:-160% 0}
 /* Toasts pulse once. */
 html.motion-on .site-toast{animation:toast-in var(--m-toast-dur) var(--m-toast-ease) both}
 html.motion-on .site-toast .toast-dot{animation:pulse 900ms var(--m-toast-ease) 1}
