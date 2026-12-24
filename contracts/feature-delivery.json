@@ -4923,18 +4923,16 @@
       "surface": "desktop",
       "status": "unverified",
       "implementation": [
-        ".github/workflows/windows.yml",
-        "scripts/bootstrap.ps1"
+        "scripts/select-runner.mjs",
+        ".github/workflows/windows.yml"
       ],
-      "documentation": [
-        "docs/features/desktop/README.md"
-      ],
+      "documentation": [],
       "localization": [],
       "tests": [
-        "scripts/test-preview-workflow.ps1"
+        "test/runner-selection.test.js"
       ],
       "evidence": [],
-      "reason": "The reviewed workflow uses a fixed runner label. Dynamic live runner selection and capacity proof are not implemented by that label.",
+      "reason": "A select-runner job picks the runner before each Windows build. Capacity proof on every runner is not recorded.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "sourceReview": {
@@ -4956,12 +4954,12 @@
           "declaredScope": "Repository obligation supporting the product"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
         "verdict": "references-present",
-        "checkedPaths": 4,
+        "checkedPaths": 3,
         "missingPaths": [],
         "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
       },
@@ -18585,7 +18583,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
@@ -18797,12 +18795,19 @@
       "id": "base64-tools",
       "surface": "desktop",
       "status": "unverified",
-      "implementation": [],
-      "documentation": [],
+      "implementation": [
+        "src/renderer/features/base64-tools/index.js"
+      ],
+      "documentation": [
+        "docs/features/batch-j/base64-tools.md",
+        "docs/features/batch-j/base64-tools.zh-HK.md"
+      ],
       "localization": [],
-      "tests": [],
+      "tests": [
+        "test/toolbox-base64.test.js"
+      ],
       "evidence": [],
-      "reason": "There is no dedicated Base64 toolkit view. Base64 appears only incidentally inside the converter.",
+      "reason": "A Base64 tools page encodes and decodes text and files. Built-window proof is not recorded.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -18817,12 +18822,12 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
         "verdict": "references-present",
-        "checkedPaths": 0,
+        "checkedPaths": 4,
         "missingPaths": [],
         "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
       },
@@ -18902,12 +18907,19 @@
       "id": "quicktype-studio",
       "surface": "desktop",
       "status": "unverified",
-      "implementation": [],
-      "documentation": [],
+      "implementation": [
+        "src/renderer/features/quicktype/index.js"
+      ],
+      "documentation": [
+        "docs/features/batch-j/quicktype-studio.md",
+        "docs/features/batch-j/quicktype-studio.zh-HK.md"
+      ],
       "localization": [],
-      "tests": [],
+      "tests": [
+        "test/quicktype-studio.test.js"
+      ],
       "evidence": [],
-      "reason": "There is no type generator or JSON editor in the desktop application.",
+      "reason": "A type generator page with a JSON editor makes types from samples. Built-window proof is not recorded.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -18922,12 +18934,12 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
         "verdict": "references-present",
-        "checkedPaths": 0,
+        "checkedPaths": 4,
         "missingPaths": [],
         "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
       },
@@ -19007,12 +19019,21 @@
       "id": "virtual-disk-manager",
       "surface": "desktop",
       "status": "unverified",
-      "implementation": [],
-      "documentation": [],
+      "implementation": [
+        "src/renderer/features/virtual-disks/index.js",
+        "src/renderer/features/virtual-disks/virtual-disks.css"
+      ],
+      "documentation": [
+        "docs/features/batch-j/virtual-disks.md",
+        "docs/features/batch-j/virtual-disks.zh-HK.md"
+      ],
       "localization": [],
-      "tests": [],
+      "tests": [
+        "test/virtual-disks.test.js",
+        "test/virtual-disks-quick-pack-ui.test.js"
+      ],
       "evidence": [],
-      "reason": "There is no virtual disk manager. Applicability for an encryption product is confirmed by the catalogue scope but not yet scheduled.",
+      "reason": "A virtual disks page makes, attaches and packs disk images. A real Windows attach is not recorded.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -19027,12 +19048,12 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
         "verdict": "references-present",
-        "checkedPaths": 0,
+        "checkedPaths": 6,
         "missingPaths": [],
         "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
       },
@@ -19113,13 +19134,16 @@
       "surface": "desktop",
       "status": "unverified",
       "implementation": [
-        "src/renderer/features/server-manager/index.js"
+        "src/features/server-manager/world-generation"
       ],
       "documentation": [],
       "localization": [],
-      "tests": [],
+      "tests": [
+        "test/world-generator.test.js",
+        "test/world-area-model.test.js"
+      ],
       "evidence": [],
-      "reason": "There are no world generation controls in the server preparation view.",
+      "reason": "World generation controls prepare worlds for a server. A real generated world is not recorded.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -19134,12 +19158,12 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
         "verdict": "references-present",
-        "checkedPaths": 1,
+        "checkedPaths": 3,
         "missingPaths": [],
         "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
       },
@@ -19207,12 +19231,19 @@
       "id": "drawesome-drawing",
       "surface": "desktop",
       "status": "unverified",
-      "implementation": [],
-      "documentation": [],
+      "implementation": [
+        "src/renderer/features/drawing/index.js"
+      ],
+      "documentation": [
+        "docs/features/batch-j/drawing-board.md",
+        "docs/features/batch-j/drawing-board.zh-HK.md"
+      ],
       "localization": [],
-      "tests": [],
+      "tests": [
+        "test/toolbox-chart-drawing.test.js"
+      ],
       "evidence": [],
-      "reason": "There is no drawing or annotation surface.",
+      "reason": "A drawing board page draws and annotates. Built-window proof is not recorded.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -19227,12 +19258,12 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
         "verdict": "references-present",
-        "checkedPaths": 0,
+        "checkedPaths": 4,
         "missingPaths": [],
         "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
       },
