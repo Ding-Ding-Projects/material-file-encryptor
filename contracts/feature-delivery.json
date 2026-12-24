@@ -20909,16 +20909,29 @@
     {
       "id": "disabled-control-explainer",
       "surface": "extension",
-      "status": "missing",
+      "status": "unverified",
       "implementation": [
-        "browser-extension/popup.js",
-        "browser-extension/options.js"
+        "browser-extension/disabled-reasons.js",
+        "src/renderer/features/shell/disabled-explainer.js",
+        "browser-extension/options.js",
+        "browser-extension/feature-cards.js",
+        "browser-extension/feature-text.js",
+        "browser-extension/feature-cards.css",
+        "scripts/browser-extension-features-entry.js",
+        "scripts/build-browser-extension.mjs"
       ],
-      "documentation": [],
-      "localization": [],
-      "tests": [],
+      "documentation": [
+        "docs/features/workflows/browser-extension-workspace.md"
+      ],
+      "localization": [
+        "src/renderer/features/shell/copy.js",
+        "docs/features/workflows/browser-extension-workspace.zh-HK.md"
+      ],
+      "tests": [
+        "test/browser-extension-feature-cards.test.js"
+      ],
       "evidence": [],
-      "reason": "The extension has no greyed-out control explainer yet.",
+      "reason": "The desktop explainer card runs on the popup and workspace with extension reasons read live from the page: pairing and busy state, the controls each reason depends on and their status lines. It opens on hover, Tab focus (greyed-out controls get a temporary Tab stop) and a half-second touch hold, ticks steps off and closes when the control turns on. A test checks that every control the pages disable has a provider; dynamic converter, server and publishing controls get broader reasons. Scripted tests with a stand-in document only.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -20933,7 +20946,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
@@ -20950,18 +20963,23 @@
       "completion": {
         "owner": "browser-extension/popup.js",
         "gaps": [
-          "behavior",
-          "wiring",
           "proof"
         ],
         "action": "Explain every greyed-out popup and options control on hover, focus or touch hold, with each reason and the steps that turn it on.",
         "targets": [
           {
-            "state": "missing",
-            "surface": null,
-            "selector": null,
+            "state": "present",
+            "surface": "extension:popup",
+            "selector": "#disabled-explainer",
             "outcome": "Explain every greyed-out popup and options control on hover, focus or touch hold, with each reason and the steps that turn it on.",
-            "nextProof": "Add the explainer card to the popup and options pages, then exercise hover, focus and a finished step on the built extension and retain interaction and visual receipts."
+            "nextProof": "Hover, Tab to and press-hold the greyed-out Disconnect button in an installed popup and retain interaction and visual receipts."
+          },
+          {
+            "state": "present",
+            "surface": "extension:options",
+            "selector": "#disabled-explainer",
+            "outcome": "Explain every greyed-out popup and options control on hover, focus or touch hold, with each reason and the steps that turn it on.",
+            "nextProof": "Open the explainer on a greyed-out lock and sound control in an installed workspace, finish a step and retain receipts."
           }
         ],
         "persistence": "Nothing is stored; the card reads the live state of each control."
@@ -21361,15 +21379,29 @@
     {
       "id": "clean-mess-reminder",
       "surface": "extension",
-      "status": "missing",
+      "status": "unverified",
       "implementation": [
-        "browser-extension/options.js"
+        "browser-extension/clean-mess.js",
+        "src/renderer/features/clean-mess-reminder/reminder.js",
+        "src/renderer/features/clean-mess-reminder/copy.js",
+        "browser-extension/feature-cards.js",
+        "browser-extension/feature-text.js",
+        "browser-extension/feature-cards.css",
+        "scripts/browser-extension-features-entry.js",
+        "scripts/build-browser-extension.mjs"
       ],
-      "documentation": [],
-      "localization": [],
-      "tests": [],
+      "documentation": [
+        "docs/features/workflows/browser-extension-workspace.md"
+      ],
+      "localization": [
+        "src/renderer/features/clean-mess-reminder/copy.js",
+        "docs/features/workflows/browser-extension-workspace.zh-HK.md"
+      ],
+      "tests": [
+        "test/browser-extension-feature-cards.test.js"
+      ],
       "evidence": [],
-      "reason": "The browser extension has no the three-hourly tidy-up reminder yet.",
+      "reason": "The popup and workspace run the desktop reminder module through the local bundle: at most one reminder every 3 hours in one local record shared by every extension page, a non-blocking status card with the desktop wording, Quiet hours and Low stimulation skip it, and Personalization holds the switch, gap and reset. Covered by scripted tests with a stand-in document only; it appears only while an extension page is open, and no installed extension or screenshot was checked.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -21384,7 +21416,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
@@ -21401,21 +21433,26 @@
       "completion": {
         "owner": "browser-extension/options.js",
         "gaps": [
-          "behavior",
-          "wiring",
           "proof"
         ],
         "action": "Add the three-hourly tidy-up reminder to the extension popup and options pages.",
         "targets": [
           {
-            "state": "missing",
-            "surface": null,
-            "selector": null,
+            "state": "present",
+            "surface": "extension:options:personalization",
+            "selector": "#clean-mess-settings",
             "outcome": "Add the three-hourly tidy-up reminder to the extension popup and options pages.",
-            "nextProof": "Build the three-hourly tidy-up reminder in the extension, exercise it on the built extension and retain interaction and visual receipts."
+            "nextProof": "Open Personalization in an installed extension, change the gap and turn the reminder off and on, and retain interaction and visual receipts."
+          },
+          {
+            "state": "present",
+            "surface": "extension:popup",
+            "selector": ".clean-mess-toast",
+            "outcome": "Add the three-hourly tidy-up reminder to the extension popup and options pages.",
+            "nextProof": "Seed a due reminder in an installed extension, open the popup and a workspace tab together, and retain receipts that it showed once."
           }
         ],
-        "persistence": "Uses the extension's existing local preference record."
+        "persistence": "One local record (mfe.clean-mess-reminder.v1) in the extension origin, shared by the popup and every workspace tab."
       }
     },
     {
@@ -21465,15 +21502,31 @@
     {
       "id": "update-coming-soon",
       "surface": "extension",
-      "status": "missing",
+      "status": "unverified",
       "implementation": [
-        "browser-extension/options.js"
+        "browser-extension/coming-soon.js",
+        "src/shared/update/build-stages.js",
+        "src/renderer/features/update-coming-soon/model.js",
+        "src/renderer/features/update-coming-soon/copy.js",
+        "src/main/update-progress.js",
+        "browser-extension/feature-cards.js",
+        "browser-extension/feature-text.js",
+        "browser-extension/feature-cards.css",
+        "scripts/browser-extension-features-entry.js",
+        "scripts/build-browser-extension.mjs"
       ],
-      "documentation": [],
-      "localization": [],
-      "tests": [],
+      "documentation": [
+        "docs/features/workflows/browser-extension-workspace.md"
+      ],
+      "localization": [
+        "src/renderer/features/update-coming-soon/copy.js",
+        "docs/features/workflows/browser-extension-workspace.zh-HK.md"
+      ],
+      "tests": [
+        "test/browser-extension-feature-cards.test.js"
+      ],
       "evidence": [],
-      "reason": "The browser extension has no the update coming soon progress view yet.",
+      "reason": "Status reads the public build record on api.github.com, the host the release check already uses, when the person chooses Check build progress or turns on 3-minute checking, and shows build number, stages with state, start time, running time, the labelled estimate and commit subjects with the desktop model and stage rules. Job logs and the live console are not read because their hosts are outside the page policy, and the card says so. Scripted tests with a stubbed record only; no real build was watched.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -21488,7 +21541,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
@@ -21505,21 +21558,26 @@
       "completion": {
         "owner": "browser-extension/options.js",
         "gaps": [
-          "behavior",
-          "wiring",
           "proof"
         ],
         "action": "Add the update coming soon progress view to the extension popup and options pages.",
         "targets": [
           {
-            "state": "missing",
-            "surface": null,
-            "selector": null,
+            "state": "present",
+            "surface": "extension:options:status",
+            "selector": "#coming-soon",
             "outcome": "Add the update coming soon progress view to the extension popup and options pages.",
-            "nextProof": "Build the update coming soon progress view in the extension, exercise it on the built extension and retain interaction and visual receipts."
+            "nextProof": "Check build progress in an installed extension while a real release build runs and retain interaction and visual receipts."
+          },
+          {
+            "state": "present",
+            "surface": "extension:popup",
+            "selector": "#popup-coming-soon",
+            "outcome": "Add the update coming soon progress view to the extension popup and options pages.",
+            "nextProof": "With automatic checking on, open the popup during a real build and retain a visual receipt."
           }
         ],
-        "persistence": "Uses the extension's existing local preference record."
+        "persistence": "The last read record and the opt-in switch are kept in the extension origin (mfe-extension-coming-v1, mfe-extension-coming-auto-v1)."
       }
     },
     {
@@ -21680,15 +21738,30 @@
     {
       "id": "settings-quick-add",
       "surface": "extension",
-      "status": "missing",
+      "status": "unverified",
       "implementation": [
-        "browser-extension/options.js"
+        "browser-extension/quick-add.js",
+        "browser-extension/clean-mess.js",
+        "browser-extension/sound-settings.js",
+        "src/renderer/features/settings-quick-add/copy.js",
+        "browser-extension/feature-cards.js",
+        "browser-extension/feature-text.js",
+        "browser-extension/feature-cards.css",
+        "scripts/browser-extension-features-entry.js",
+        "scripts/build-browser-extension.mjs"
       ],
-      "documentation": [],
-      "localization": [],
-      "tests": [],
+      "documentation": [
+        "docs/features/workflows/browser-extension-workspace.md"
+      ],
+      "localization": [
+        "src/renderer/features/settings-quick-add/copy.js",
+        "docs/features/workflows/browser-extension-workspace.zh-HK.md"
+      ],
+      "tests": [
+        "test/browser-extension-feature-cards.test.js"
+      ],
       "evidence": [],
-      "reason": "The browser extension has no quick entries beside its settings pointers yet.",
+      "reason": "A hand-written pointer list covers every extension message that points at a setting: the reminder turned-off message carries its switch and Save, the sound test results for sounds off or volume 0 carry their switch or volume field, and each writes the same stored value as its settings row; messages with nothing to type are exempt with a reason. A guard test checks the list against the source. Scripted tests only; no installed extension was checked.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -21703,7 +21776,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
@@ -21720,21 +21793,26 @@
       "completion": {
         "owner": "browser-extension/options.js",
         "gaps": [
-          "behavior",
-          "wiring",
           "proof"
         ],
         "action": "Add quick entries beside its settings pointers to the extension popup and options pages.",
         "targets": [
           {
-            "state": "missing",
-            "surface": null,
-            "selector": null,
+            "state": "present",
+            "surface": "extension:options:personalization",
+            "selector": "#sound-quick-add",
             "outcome": "Add quick entries beside its settings pointers to the extension popup and options pages.",
-            "nextProof": "Build quick entries beside its settings pointers in the extension, exercise it on the built extension and retain interaction and visual receipts."
+            "nextProof": "Set the volume to 0 in an installed extension, play the test sound, save a volume from the quick entry and retain receipts."
+          },
+          {
+            "state": "present",
+            "surface": "extension:popup",
+            "selector": ".clean-mess-toast .quick-add",
+            "outcome": "Add quick entries beside its settings pointers to the extension popup and options pages.",
+            "nextProof": "Turn the reminder off from the popup card of an installed extension, turn it back on from the quick entry and retain receipts."
           }
         ],
-        "persistence": "Uses the extension's existing local preference record."
+        "persistence": "Writes only existing records: the clean-up reminder record and the extension sound settings."
       }
     },
     {

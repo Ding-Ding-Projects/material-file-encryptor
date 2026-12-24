@@ -805,8 +805,8 @@
     {
       "source": "docs/features/workflows/browser-extension-workspace.md",
       "translation": "docs/features/workflows/browser-extension-workspace.zh-HK.md",
-      "sourceSha256": "ce97b5e473b3afdc149288d8c1cfecc0ff8771a048a656eb4f65ec77f260aaa5",
-      "translationSha256": "b112942793192b6c5404746bbb1ec0b2a9475888d2703040e6292552feb5ccc2"
+      "sourceSha256": "80940343dd6b9b722c7c9b6a203535537cb0b07d1b92868ef4d77e34b2f2e5cd",
+      "translationSha256": "5e44eeec703ad48d0b3ae5e86f65be51a97a1a57cd1000b54213ace6a57e9cae"
     },
     {
       "source": "docs/features/workflows/browser-native-host.md",

@@ -127,3 +127,19 @@ Status Hub enrollment is a button that does nothing until it is chosen and the b
 ## Bundled copy measurement
 
 The isolated shared message-style entry reduced the staged language bundle from 431,433 bytes to 999 bytes. The retained staging receipts bind both outputs by SHA-256. The staged helper matched the source helper for all 25 independent English/Cantonese level combinations; existing shared-language tests also passed. This measures bundled bytes, not browser startup or rendering speed. The shared frozen style table is reexported unchanged from the desktop translator.
+
+## Clean-up reminder
+
+The popup and the workspace show the desktop's "Did you clean the mess yet?" reminder, with the same wording and the same timing rule: at most one reminder every 3 hours, kept in one local record that every extension page shares, so restarts and extra windows never add reminders. It is a small status card in the corner that never takes focus or blocks the page. **Cleaned**, **Remind me in 3 hours** and **Turn off** close it. A reminder that falls in the Quiet hours of Personalization, Sound effects, or while Low stimulation is on, is skipped rather than saved up. Personalization has the switch, the gap (3, 6, 12 or 24 hours) and a reset. The reminder can only appear while an extension page is open; the extension asks for no notification permission.
+
+## Update coming soon
+
+Status has **Check build progress**. It reads the repository's public build record on api.github.com, the same host the release check already reads, with no cookies or personal settings. While a newer desktop build is being made and is not yet published, it shows the build number, every stage with its state, the start time, how long it has run, one labelled estimate based on earlier builds and the commit subjects the build will contain. An opt-in switch keeps checking every 3 minutes while an extension page is open, and the popup then shows a compact card while a build is running. Job logs and the live console are not shown: GitHub serves them from log storage hosts that the extension is not allowed to contact, and the card says so and links to the build on GitHub.
+
+## Quick entries beside settings messages
+
+A message that tells the person to set something in the extension's settings carries the matching input and **Save** right under it. Turning the reminder off offers its switch in the same card, and a sound test that reports sounds off or the volume at 0 offers that switch or a volume field. Each entry writes the same stored value as its settings row. Messages with nothing to type, such as the pairing hint, are listed with the reason they have no entry.
+
+## Greyed-out controls explain themselves
+
+Pointing at a greyed-out popup or workspace control, reaching it with Tab, or holding a finger on it for half a second opens a glass card. It lists every reason the control is off at that moment and the steps that turn it on, with a button where a step can be done directly. Steps tick off as soon as the page shows them done, and the card closes when the control turns on. Escape closes it.
