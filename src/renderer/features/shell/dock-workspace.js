@@ -69,8 +69,11 @@ const node = (tag, className, props = {}) => { const item = document.createEleme
  * workspace.
  *   viewFor(id)   the existing element of a page, or null while its feature has not mounted yet
  *   activate(id)  opens a page through the shell, as every other route does
+ *   details       false for a surface without a drive Details pane (the documentation website workspace)
+ *   firstGroup    false for a surface without the desktop's Keep safe group of storage pages
+ *   fallback      the page that opens when the last tab closes
  */
-export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, viewFor, storage, activate, openMenu, person, createDock = createMaterialDockview, log = console}) {
+export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, viewFor, storage, activate, openMenu, person, details = true, firstGroup = true, fallback = 'drive', createDock = createMaterialDockview, log = console}) {
   const doc = host.ownerDocument, win = doc.defaultView, root = doc.documentElement;
   if (!win.CSS?.supports?.('position-anchor: --a')) throw new Error('This browser cannot place pages over dock panels.');
   const t = (en, yue) => localized(text(en, yue), getLanguage());
@@ -245,7 +248,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
   }
   const detailsWidth = () => root.hasAttribute('data-max1100') ? 272 : 334;
   function addDetails() {
-    if (compact || detailsClosed || api.getPanel(DETAILS_PANEL)) return;
+    if (!details || compact || detailsClosed || api.getPanel(DETAILS_PANEL)) return;
     api.addPanel({id: DETAILS_PANEL, component: VIEW_COMPONENT, title: nameOf(DETAILS_PANEL), inactive: true, position: {direction: 'right'}, initialWidth: detailsWidth(), minimumWidth: 220});
   }
 
@@ -255,7 +258,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
    */
   function seed() {
     const state = model.getState(), freshStart = offeredRecord === null && !seeded && !state.stripTabIds.length;
-    if (freshStart && !state.groups.some(group => group.id === FIRST_GROUP_ID)) model.createGroup({id: FIRST_GROUP_ID, label: t('Keep safe', '保持安全'), collapsed: true, color: GROUP_COLOR});
+    if (firstGroup && freshStart && !state.groups.some(group => group.id === FIRST_GROUP_ID)) model.createGroup({id: FIRST_GROUP_ID, label: t('Keep safe', '保持安全'), collapsed: true, color: GROUP_COLOR});
     const plan = planStripOffers({pageOrder: state.tabs.map(tab => tab.id), strip: state.stripTabIds, offered: offeredRecord, closed: [...state.closedTabIds, ...state.closedTabs.map(tab => tab.id)], migrating: offeredRecord === null && !freshStart});
     if (plan.add.length) {
       model.addToStrip(plan.add);
@@ -480,7 +483,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     if (state.tabs.find(tab => tab.id === id)?.pinned) { say(t(`${nameIn(id, 'en')} is pinned. Unpin it first.`, `「${nameIn(id, 'yue')}」固定咗，要先取消固定。`)); return false; }
     if (state.activeTabId === id) {
       const panel = api.getPanel(id), near = panel ? panel.group.panels.filter(item => item.id !== DETAILS_PANEL) : [], at = near.indexOf(panel);
-      const next = near[at + 1]?.id ?? near[at - 1]?.id ?? panelIds().find(item => item !== id) ?? (id === 'drive' ? 'home' : 'drive');
+      const next = near[at + 1]?.id ?? near[at - 1]?.id ?? panelIds().find(item => item !== id) ?? (id === fallback ? 'home' : fallback);
       if (next === id || activate(next) === false) return false;
     }
     if (!model.closeTab(id)) { model.removeFromStrip(id); }
@@ -1013,7 +1016,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     shows: id => visibleIds.has(id),
     /** Which list the shared drive page shows: the active one, or the one whose panel shows it. */
     fileView: view => view === 'drive' || view === 'offline' ? view : visibleIds.has('offline') && !visibleIds.has('drive') ? 'offline' : view,
-    commands: () => DOCK_COMMANDS.map(([id, en, yue, shortcut]) => ({id: 'dock:' + id, label: text(en, yue), description: text('Workspace layout', '工作區版面'), ...(shortcut ? {shortcut} : {}), run: () => run(id)})),
+    commands: () => DOCK_COMMANDS.filter(([id]) => details || id !== 'details').map(([id, en, yue, shortcut]) => ({id: 'dock:' + id, label: text(en, yue), description: text('Workspace layout', '工作區版面'), ...(shortcut ? {shortcut} : {}), run: () => run(id)})),
     setLanguage() { sync(); },
     openEveryTab, missingPages, restoreLayout, resetLayout, undo, saveNamed, layout: currentLayout, saveNow, destroy
   };

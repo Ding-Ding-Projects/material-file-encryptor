@@ -1,0 +1,52 @@
+/* Website assistance: the greyed-out control explainer, Queue instead of wait and inline settings entries. The same
+   rules are bundled into the public stylesheet and the workspace stylesheet by scripts/build-site-workspace.mjs. */
+
+/* Greyed-out control explainer: the desktop's glass card, using the site's colour tokens. */
+.disabled-explainer{position:fixed;z-index:2147483000;inline-size:min(440px,calc(100vw - 16px));box-sizing:border-box;display:grid;gap:10px;padding:18px;border-radius:26px;font-size:14px;line-height:1.45;color:#F3F5FF;background:linear-gradient(160deg,rgba(40,48,90,.94),rgba(24,20,56,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 30px 80px -10px rgba(0,0,0,.7),0 0 0 1px rgba(157,184,255,.35);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);animation:site-explainer-rise .22s var(--md-sys-motion-easing-standard,cubic-bezier(.2,0,0,1))}
+:root[data-theme=light] .disabled-explainer{background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(238,241,251,.97));color:#151A33;box-shadow:0 24px 60px -18px rgba(40,52,140,.4),0 0 0 1px rgba(61,91,235,.3)}
+.disabled-explainer[hidden]{display:none}
+.disabled-explainer-head{display:grid;gap:2px}
+.disabled-explainer-head strong{font-size:16px}
+.disabled-explainer-head span,.disabled-explainer-foot{font-size:12px;opacity:.8;margin:0}
+.disabled-explainer-reasons{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.disabled-explainer-reasons p{margin:0 0 4px;font-weight:600}
+.disabled-explainer-step{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(6,9,20,.35)}
+:root[data-theme=light] .disabled-explainer-step{background:rgba(61,91,235,.08)}
+.disabled-explainer-step>span:nth-child(2){flex:1}
+.disabled-explainer-step[data-done=true]>span:nth-child(2){text-decoration:line-through;opacity:.7}
+.disabled-explainer-mark{inline-size:24px;block-size:24px;flex:none;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(220,228,255,.4);font-size:13px;font-weight:700;transition:background .2s var(--md-sys-motion-easing-standard,cubic-bezier(.2,0,0,1))}
+.disabled-explainer-step[data-done=true] .disabled-explainer-mark{background:linear-gradient(135deg,#4FE3E0,#9DB8FF);color:#0A0E1E;box-shadow:none}
+@keyframes site-explainer-rise{from{opacity:0;transform:translateY(6px) scale(.98)}}
+
+/* Queue instead of wait: a Queue badge on the control, and a frosted strip of waiting actions in the tool. */
+[data-queue-mode=true]{position:relative}
+[data-queue-mode=true]::after{content:attr(data-queue-text);position:absolute;top:-8px;right:-6px;padding:1px 8px;border-radius:999px;font:600 11px/16px var(--md-sys-typescale-label-small-font,system-ui);background:var(--md-sys-color-tertiary-container,#ffd8e4);color:var(--md-sys-color-on-tertiary-container,#31111d);box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}
+.site-action-queue{display:grid;gap:8px;margin:0 0 12px;padding:10px;border-radius:24px;background:color-mix(in srgb,var(--md-sys-color-surface-container-high,#2a2d3a) 70%,transparent);border:1px solid color-mix(in srgb,var(--md-sys-color-outline-variant,#888) 45%,transparent);box-shadow:0 18px 50px -24px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);animation:site-explainer-rise .3s var(--md-sys-motion-easing-standard,cubic-bezier(.2,0,0,1))}
+.site-action-queue[hidden]{display:none}
+.site-action-queue-title{padding:2px 8px;font-size:13px;letter-spacing:.02em}
+.site-action-queue-item{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-radius:18px;background:color-mix(in srgb,var(--md-sys-color-surface-container,#22242f) 80%,transparent)}
+.site-action-queue-item[data-state=paused]{background:color-mix(in srgb,var(--md-sys-color-error,#ffb4ab) 16%,var(--md-sys-color-surface-container,#22242f))}
+.site-action-queue-name{font-weight:600}
+.site-action-queue-line{color:var(--md-sys-color-on-surface-variant,currentColor);font-size:.875rem;font-variant-numeric:tabular-nums}
+.site-action-queue-actions{display:flex;flex-wrap:wrap;gap:4px;margin-inline-start:auto}
+
+/* Inline settings entries placed where the page points at Website preferences. */
+.site-quick-add-row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px}
+.site-quick-add-row .quick-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-radius:20px;background:color-mix(in srgb,var(--md-sys-color-surface-container,#22242f) 75%,transparent);border:1px solid color-mix(in srgb,var(--md-sys-color-outline-variant,#888) 40%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.site-quick-add-row .quick-add>label{font-weight:600}
+.site-quick-add-row .quick-add-status{flex:1 0 100%;margin:0;font-size:12px;color:var(--md-sys-color-on-surface-variant,currentColor)}
+.site-quick-add-row .quick-add-status:empty{display:none}
+
+/* The workspace dock's own overflow button restyles a dockview part, so it carries its own state transition. */
+#workspace-dock .dv-tabs-overflow-dropdown-default{transition:background-color .2s var(--md-sys-motion-easing-standard,cubic-bezier(.2,0,0,1)),border-radius .2s var(--md-sys-motion-easing-standard,cubic-bezier(.2,0,0,1))}
+
+/* Plain look: system colours, no glass, no shadow, no animation. Every part stays. */
+[data-look=plain] .disabled-explainer,[data-look=plain] .site-action-queue,[data-look=plain] .site-quick-add-row .quick-add{background:Canvas;color:CanvasText;box-shadow:none;border:1px solid CanvasText;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none}
+[data-look=plain] .disabled-explainer-step,[data-look=plain] .site-action-queue-item{background:transparent;border:1px solid GrayText}
+[data-look=plain] .disabled-explainer-step[data-done=true] .disabled-explainer-mark{background:Highlight;color:HighlightText}
+[data-look=plain] [data-queue-mode=true]::after{background:Highlight;color:HighlightText;box-shadow:none}
+
+/* Reduced motion and forced colours. */
+@media (prefers-reduced-motion:reduce){.disabled-explainer,.site-action-queue{animation:none}.disabled-explainer-mark,#workspace-dock .dv-tabs-overflow-dropdown-default{transition:none}}
+:root:is([data-motion=off],[data-motion=reduced]) :is(.disabled-explainer,.site-action-queue){animation:none}
+@media (forced-colors:active){.disabled-explainer,.site-action-queue,[data-queue-mode=true]::after{border:1px solid CanvasText}}

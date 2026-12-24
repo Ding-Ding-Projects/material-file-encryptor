@@ -15,7 +15,7 @@ const camelToWords = k => k.replace(/[A-Z]/g, c => ' ' + c.toLowerCase()).replac
  * Website builder: projects with live previews, a page editor with palette, canvas, layers and inspector, pages,
  * theme tokens, data sources, versions with side-by-side compare, and deployment with rollback.
  */
-export function mountSiteBuilder(root, {request, subscribe, confirmDestructive, getLanguage = () => 'en', subscribeLanguage} = {}) {
+export function mountSiteBuilder(root, {request, subscribe, confirmDestructive, getLanguage = () => 'en', subscribeLanguage, queue} = {}) {
   if (typeof request !== 'function') throw new Error('The website builder host is required.');
   const kit = createKit(root, {getLanguage, subscribeLanguage});
   const {tr, plain, el} = kit;
@@ -25,12 +25,30 @@ export function mountSiteBuilder(root, {request, subscribe, confirmDestructive, 
   const section = plain('section', 'studio-suite site-builder');
   root.append(section);
   const say = (message, tone = '') => { state.message = message; state.tone = tone; const n = section.querySelectorAll('[data-role="status"]')[0]; if (n) { n.textContent = message; if (tone) n.dataset.tone = tone; else delete n.dataset.tone; } };
-  async function act(label, work, {quiet = false} = {}) {
-    if (state.busy) return;
-    state.busy = true; if (!quiet) say(tr('Working: ', '處理中：') + label);
+  // Queue instead of wait. With a queue (the website workspace passes one), an action pressed while another job of this
+  // tool runs joins the queue instead of being greyed out or ignored, names that job and starts by itself after it.
+  const queued = typeof queue?.enqueue === 'function';
+  /** Options for an edit that must not change the work while a job uses it: it stays off until the job ends. */
+  const busyOnly = () => ({disabled: state.busy, why: tr('Wait for the current job to finish. This turns on by itself.', '等目前嘅工作完成，呢個會自動開啟。')});
+  /** Options for a control that is off only while a job runs (and for its other real reason, `other`, with `why`). */
+  const busyGate = (other = false, why) => ({disabled: (state.busy && !queued) || Boolean(other), queueable: state.busy && queued && !other, why: other ? why : undefined});
+  const kitButton = kit.button;
+  kit.button = (en, yue, onClick, options = {}) => {
+    const node = kitButton(en, yue, onClick, options);
+    if (options.why && node.disabled) node.dataset.disabledReason = options.why;
+    if (options.queueable) { node.dataset.queueMode = 'true'; node.dataset.queueText = queue.queueLabel(); node.title = queue.hint(); }
+    return node;
+  };
+  async function act(label, work, options = {}) {
+    const {quiet = false} = options;
+    if (state.busy) {
+      if (queued) { const entry = queue.enqueue({label: label || tr('Refresh', '重新整理'), run: () => act(label, work, options)}); say(tr('Queued: ', '已排隊：') + entry.label + ' · ' + queue.text('runsAfter', {job: entry.blocker, place: queue.queue.place(entry.id)})); }
+      return;
+    }
+    state.busy = true; queue?.started?.(label); let failed = false; if (!quiet) say(tr('Working: ', '處理中：') + label);
     try { const out = await work(); say(out?.detail ?? (quiet ? state.message : '')); }
-    catch (error) { say(errorText(error), 'error'); }
-    finally { state.busy = false; if (alive) render(); }
+    catch (error) { failed = true; say(errorText(error), 'error'); }
+    finally { state.busy = false; if (alive) render(); queue?.ended?.(failed); }
   }
   const page = () => state.project?.pages.find(p => p.id === state.pageId) ?? state.project?.pages[0];
   const selectedEl = () => state.selected && page() ? findElement(page().root, state.selected)?.el ?? null : null;
@@ -81,12 +99,12 @@ export function mountSiteBuilder(root, {request, subscribe, confirmDestructive, 
   function renderProjects() {
     const head = plain('div', 'studio-row');
     head.append(plain('h2', '', tr('Website builder', '網站建置器')),
-      kit.button('Blank website', '空白網站', () => act(tr('creating', '建立中'), async () => { const r = await request('create', {name: tr('My website', '我嘅網站')}); await openProject(r.id); }), {variant: 'primary', icon: 'add', disabled: state.busy}),
-      kit.button('Open a project file', '開項目檔', () => act(tr('opening', '開啟中'), async () => { const r = await request('chooseProjectFile'); if (r.chosen === false) return; await openProject(r.id); return {detail: tr('Opened. Everything in the file was kept.', '已開啟，檔案入面嘅嘢全部保留。')}; }), {icon: 'upload', disabled: state.busy}));
+      kit.button('Blank website', '空白網站', () => act(tr('creating', '建立中'), async () => { const r = await request('create', {name: tr('My website', '我嘅網站')}); await openProject(r.id); }), {variant: 'primary', icon: 'add', ...busyGate()}),
+      kit.button('Open a project file', '開項目檔', () => act(tr('opening', '開啟中'), async () => { const r = await request('chooseProjectFile'); if (r.chosen === false) return; await openProject(r.id); return {detail: tr('Opened. Everything in the file was kept.', '已開啟，檔案入面嘅嘢全部保留。')}; }), {icon: 'upload', ...busyGate()}));
     section.append(head, plain('p', 'studio-lede', tr('Build websites from elements, sections and your own data, then deploy them with a version history and one-step rollback.', '用元素、區塊同你自己嘅資料建網站，再部署，有版本記錄同一步還原。')));
     if (state.starters.length) {
       const starters = plain('div', 'sb-starters');
-      for (const s of state.starters) { const b = kit.button(s.name, s.name, () => act(tr('creating', '建立中'), async () => { const r = await request('create', {name: s.name, starter: s.id}); await openProject(r.id); }), {icon: 'add', disabled: state.busy}); b.title = s.description; starters.append(b); }
+      for (const s of state.starters) { const b = kit.button(s.name, s.name, () => act(tr('creating', '建立中'), async () => { const r = await request('create', {name: s.name, starter: s.id}); await openProject(r.id); }), {icon: 'add', ...busyGate()}); b.title = s.description; starters.append(b); }
       section.append(plain('h3', '', tr('Start from a starter', '由範本開始')), starters);
     }
     const grid = el('ul', {class: 'sb-projects', 'aria-label': tr('Websites', '網站')});
@@ -95,8 +113,8 @@ export function mountSiteBuilder(root, {request, subscribe, confirmDestructive, 
       if (!p.broken && p.project) li.append(previewBox(p.project, p.project.pages[0].id, tr('Preview of ', '預覽：') + p.name, {small: true}));
       li.append(plain('h3', '', p.name), plain('p', 'sb-meta', p.broken ? tr('This project could not be read.', '讀唔到呢個項目。') : p.pages + tr(' pages · version ', ' 頁 · 版本 ') + p.version + (p.live?.length ? tr(' · live at ', ' · 上線：') + p.live.join(', ') : '')));
       const row = plain('div', 'studio-row');
-      if (!p.broken) row.append(kit.button('Open', '開啟', () => act(tr('opening', '開啟中'), () => openProject(p.id), {quiet: true}), {variant: 'primary', icon: 'open', disabled: state.busy}));
-      row.append(kit.button('Delete', '刪除', () => act(tr('deleting', '刪除中'), async () => { if (typeof confirmDestructive === 'function' && await confirmDestructive('desktop.site-delete', '“' + p.name + tr('”, its versions and its local deployments are deleted from this computer.', '」、佢嘅版本同本機部署會由呢部電腦刪除。')) !== true) return; await request('remove', {id: p.id}); await loadProjects(); }), {icon: 'delete', variant: 'text', disabled: state.busy}));
+      if (!p.broken) row.append(kit.button('Open', '開啟', () => act(tr('opening', '開啟中'), () => openProject(p.id), {quiet: true}), {variant: 'primary', icon: 'open', ...busyGate()}));
+      row.append(kit.button('Delete', '刪除', () => act(tr('deleting', '刪除中'), async () => { if (typeof confirmDestructive === 'function' && await confirmDestructive('desktop.site-delete', '“' + p.name + tr('”, its versions and its local deployments are deleted from this computer.', '」、佢嘅版本同本機部署會由呢部電腦刪除。')) !== true) return; await request('remove', {id: p.id}); await loadProjects(); }), {icon: 'delete', variant: 'text', ...busyGate()}));
       li.append(row); grid.append(li);
     }
     if (!state.projects.length) grid.append(plain('li', 'studio-lede', tr('No websites yet. Start with a blank website or a starter.', '未有網站。由空白網站或者範本開始。')));
@@ -145,12 +163,12 @@ export function mountSiteBuilder(root, {request, subscribe, confirmDestructive, 
   function renderPalette(host) {
     const box = el('div', {class: 'sb-palette', role: 'group', 'aria-label': tr('Elements', '元素')});
     for (const [type, def] of Object.entries(ELEMENTS)) {
-      const b = kit.button(def.label, def.label, () => insert(createElement(type)), {icon: ICON[type], variant: 'text', disabled: state.busy});
+      const b = kit.button(def.label, def.label, () => insert(createElement(type)), {icon: ICON[type], variant: 'text', ...busyOnly()});
       b.draggable = true; b.addEventListener('dragstart', e => e.dataTransfer?.setData('text/plain', type));
       box.append(b);
     }
     const sections = el('div', {class: 'sb-palette', role: 'group', 'aria-label': tr('Ready sections', '現成區塊')});
-    for (const [k, s] of Object.entries(SECTIONS)) { const b = kit.button(s.name, s.name, () => insert(s.build()), {icon: 'add', variant: 'text', disabled: state.busy}); b.draggable = true; b.addEventListener('dragstart', e => e.dataTransfer?.setData('text/plain', 'section:' + k)); sections.append(b); }
+    for (const [k, s] of Object.entries(SECTIONS)) { const b = kit.button(s.name, s.name, () => insert(s.build()), {icon: 'add', variant: 'text', ...busyOnly()}); b.draggable = true; b.addEventListener('dragstart', e => e.dataTransfer?.setData('text/plain', 'section:' + k)); sections.append(b); }
     host.append(plain('h3', '', tr('Elements', '元素')), box, plain('h3', '', tr('Ready sections', '現成區塊')), sections);
   }
   /** Adds into the selected container, or after the selected element, or at the end of the page. */
@@ -270,7 +288,7 @@ export function mountSiteBuilder(root, {request, subscribe, confirmDestructive, 
         box.append(row);
       }
       box.append(kit.button('Add a page', '加頁面', () => change(p => { const n = structuredClone(p); let i = n.pages.length; while (n.pages.some(x => x.route === '/page-' + i)) i++; const root = createElement('container', {name: 'Page'}); n.pages.push({id: 'page-' + root.id.slice(-8), name: 'Page ' + i, route: '/page-' + i, title: 'Page ' + i, root}); state.pageId = n.pages.at(-1).id; return normalizeProject(n); }), {icon: 'add', variant: 'text'}),
-        kit.button('Import an HTML page', '匯入 HTML 頁面', () => act(tr('importing', '匯入中'), async () => { if (state.dirty) await save(tr('Saved before importing', '匯入前儲存')); const r = await request('chooseHtml', {id: state.id, route: '/imported-' + (P.pages.length)}); if (r.chosen === false) return; state.project = r.project; state.versions = await request('versions', {id: state.id}); state.pageId = r.project.pages.find(x => x.route === r.route).id; state.undo = []; return {detail: tr('Imported as ', '已匯入做 ') + r.route + (r.dropped.length ? tr('. Not carried over: ', '。冇帶過嚟：') + r.dropped.join('; ') : '.')}; }), {icon: 'upload', variant: 'text', disabled: state.busy}));
+        kit.button('Import an HTML page', '匯入 HTML 頁面', () => act(tr('importing', '匯入中'), async () => { if (state.dirty) await save(tr('Saved before importing', '匯入前儲存')); const r = await request('chooseHtml', {id: state.id, route: '/imported-' + (P.pages.length)}); if (r.chosen === false) return; state.project = r.project; state.versions = await request('versions', {id: state.id}); state.pageId = r.project.pages.find(x => x.route === r.route).id; state.undo = []; return {detail: tr('Imported as ', '已匯入做 ') + r.route + (r.dropped.length ? tr('. Not carried over: ', '。冇帶過嚟：') + r.dropped.join('; ') : '.')}; }), {icon: 'upload', variant: 'text', ...busyGate()}));
     }
     if (state.panel === 'theme') {
       for (const [group, en, yue] of [['colors', 'Colour', '顏色'], ['fonts', 'Font', '字型'], ['space', 'Spacing', '間距']]) {
@@ -294,8 +312,8 @@ export function mountSiteBuilder(root, {request, subscribe, confirmDestructive, 
       for (const v of [...state.versions].reverse()) {
         const li = plain('li', '', tr('Version ', '版本 ') + v.version + ' · ' + new Date(v.at).toLocaleString() + ' · ' + v.message);
         const row = plain('div', 'studio-row');
-        row.append(kit.button('Compare with current', '同最新比較', () => act(tr('comparing', '比較中'), async () => { state.compare = await request('compare', {id: state.id, a: v.version, b: state.versions.at(-1).version, route: page().route}); }), {icon: 'split', variant: 'text', disabled: state.busy}),
-          kit.button('Restore', '還原', () => act(tr('restoring', '還原中'), async () => { if (state.dirty && typeof confirmDestructive === 'function' && await confirmDestructive('desktop.site-restore', tr('Unsaved changes are replaced by version ', '未儲存嘅改動會被版本 ') + v.version + tr('. Every saved version stays in the history.', ' 取代。所有已儲存版本都會保留。')) !== true) return; const r = await request('restore', {id: state.id, version: v.version}); state.project = r.project; state.versions = await request('versions', {id: state.id}); state.dirty = false; state.undo = []; state.selected = null; if (!state.project.pages.some(x => x.id === state.pageId)) state.pageId = state.project.pages[0].id; return {detail: tr('Restored as version ', '已還原做版本 ') + r.version + '.'}; }), {icon: 'undo', variant: 'text', disabled: state.busy}));
+        row.append(kit.button('Compare with current', '同最新比較', () => act(tr('comparing', '比較中'), async () => { state.compare = await request('compare', {id: state.id, a: v.version, b: state.versions.at(-1).version, route: page().route}); }), {icon: 'split', variant: 'text', ...busyGate()}),
+          kit.button('Restore', '還原', () => act(tr('restoring', '還原中'), async () => { if (state.dirty && typeof confirmDestructive === 'function' && await confirmDestructive('desktop.site-restore', tr('Unsaved changes are replaced by version ', '未儲存嘅改動會被版本 ') + v.version + tr('. Every saved version stays in the history.', ' 取代。所有已儲存版本都會保留。')) !== true) return; const r = await request('restore', {id: state.id, version: v.version}); state.project = r.project; state.versions = await request('versions', {id: state.id}); state.dirty = false; state.undo = []; state.selected = null; if (!state.project.pages.some(x => x.id === state.pageId)) state.pageId = state.project.pages[0].id; return {detail: tr('Restored as version ', '已還原做版本 ') + r.version + '.'}; }), {icon: 'undo', variant: 'text', ...busyGate()}));
         li.append(row); list.append(li);
       }
       box.append(list);
@@ -311,14 +329,14 @@ export function mountSiteBuilder(root, {request, subscribe, confirmDestructive, 
       for (const t of state.targets) {
         const row = plain('div', 'sb-target'); row.dataset.available = String(t.available);
         row.append(plain('strong', '', t.name), plain('span', 'sb-meta', t.detail));
-        if (t.available) row.append(kit.button('Deploy', '部署', () => act(tr('deploying', '部署中'), async () => { state.deployLog = []; const r = await request('deploy', {id: state.id, target: t.id}); state.deployments = await request('deployments', {id: state.id}); return {detail: r.detail ?? (tr('Version ', '版本 ') + r.version + tr(' is live and answering at ', ' 已上線，喺呢度回應：') + r.url)}; }), {variant: 'primary', icon: t.id === 'download' ? 'download' : 'startup', disabled: state.busy}));
+        if (t.available) row.append(kit.button('Deploy', '部署', () => act(tr('deploying', '部署中'), async () => { state.deployLog = []; const r = await request('deploy', {id: state.id, target: t.id}); state.deployments = await request('deployments', {id: state.id}); return {detail: r.detail ?? (tr('Version ', '版本 ') + r.version + tr(' is live and answering at ', ' 已上線，喺呢度回應：') + r.url)}; }), {variant: 'primary', icon: t.id === 'download' ? 'download' : 'startup', ...busyGate()}));
         const deps = state.deployments?.[t.id] ?? [];
         if (deps.length) {
           const ul = el('ul', {class: 'sb-deploys', 'aria-label': t.name + tr(' deployments', ' 部署')});
           for (const d of [...deps].reverse().slice(0, 10)) { const li = plain('li', '', '#' + d.n + ' · ' + tr('version ', '版本 ') + d.version + ' · ' + d.state + ' · ' + new Date(d.at).toLocaleString()); li.dataset.state = d.state; if (d.state === 'live' && d.url) li.append(kit.button('Open the live site', '開上線網站', () => act(tr('opening', '開啟中'), () => request('openLive', {url: d.url}), {quiet: true}), {icon: 'open', variant: 'text'})); ul.append(li); }
           row.append(ul);
-          if (t.rollback !== false) row.append(kit.button('Roll back to the previous deployment', '還原到上一個部署', () => act(tr('rolling back', '還原中'), async () => { const r = await request('rollback', {id: state.id, target: t.id}); state.deployments = await request('deployments', {id: state.id}); return {detail: tr('Deployment ', '部署 ') + r.n + tr(' is live again.', ' 已重新上線。')}; }), {icon: 'undo', variant: 'text', disabled: state.busy}));
-          if (t.id === 'local' && deps.some(d => d.state === 'live')) row.append(kit.button('Stop the local website', '停止本機網站', () => act(tr('stopping', '停止中'), async () => { await request('stopLocal', {id: state.id}); state.deployments = await request('deployments', {id: state.id}); }), {icon: 'stop', variant: 'text', disabled: state.busy}));
+          if (t.rollback !== false) row.append(kit.button('Roll back to the previous deployment', '還原到上一個部署', () => act(tr('rolling back', '還原中'), async () => { const r = await request('rollback', {id: state.id, target: t.id}); state.deployments = await request('deployments', {id: state.id}); return {detail: tr('Deployment ', '部署 ') + r.n + tr(' is live again.', ' 已重新上線。')}; }), {icon: 'undo', variant: 'text', ...busyGate()}));
+          if (t.id === 'local' && deps.some(d => d.state === 'live')) row.append(kit.button('Stop the local website', '停止本機網站', () => act(tr('stopping', '停止中'), async () => { await request('stopLocal', {id: state.id}); state.deployments = await request('deployments', {id: state.id}); }), {icon: 'stop', variant: 'text', ...busyGate()}));
         }
         box.append(row);
       }
@@ -330,17 +348,17 @@ export function mountSiteBuilder(root, {request, subscribe, confirmDestructive, 
   function renderEditor() {
     const P = state.project;
     const bar = plain('div', 'studio-row sb-toolbar');
-    bar.append(kit.button('All websites', '所有網站', () => act(tr('opening', '開啟中'), async () => { if (state.dirty) await save(tr('Saved when leaving the editor', '離開編輯器時儲存')); state.view = 'projects'; await loadProjects(); }), {icon: 'back', variant: 'text', disabled: state.busy}));
+    bar.append(kit.button('All websites', '所有網站', () => act(tr('opening', '開啟中'), async () => { if (state.dirty) await save(tr('Saved when leaving the editor', '離開編輯器時儲存')); state.view = 'projects'; await loadProjects(); }), {icon: 'back', variant: 'text', ...busyGate()}));
     bar.append(kit.textField('Website name', '網站名稱', P.name, v => change(p => ({...p, name: v.slice(0, 80) || p.name}), {rerenderInspector: false})));
     bar.append(kit.select('Page', '頁面', P.pages.map(p => [p.id, p.name + ' (' + p.route + ')']), page().id, v => { state.pageId = v; state.selected = null; render(); }));
     const widths = el('div', {class: 'sb-tabs', role: 'radiogroup', 'aria-label': tr('Preview width', '預覽闊度')});
     for (const [id, en, yue] of LAYERS.slice(0, 3)) { const b = withIcon(el('button', {role: 'radio', 'aria-checked': String(state.width === id)}, [tr(en, yue)]), {base: 'computer', tablet: 'layouts', phone: 'layouts', hover: 'visibility', focus: 'visibility', active: 'check'}[id]); b.addEventListener('click', () => { state.width = id; if (BREAKPOINTS.includes(state.layer) || state.layer === 'base') state.layer = id; render(); }); widths.append(b); }
     bar.append(widths,
-      kit.button('Undo', '復原', undo, {icon: 'undo', variant: 'text', disabled: !state.undo.length, title: 'Ctrl+Z'}),
-      kit.button('Redo', '重做', redo, {icon: 'refresh', variant: 'text', disabled: !state.redo.length, title: 'Ctrl+Y'}),
-      kit.button('Save version', '儲存版本', () => act(tr('saving', '儲存中'), () => save()), {variant: 'primary', icon: 'save', disabled: state.busy, title: 'Ctrl+S'}),
-      kit.button('Save project file', '儲存項目檔', () => act(tr('saving', '儲存中'), async () => { if (state.dirty) await save(); const r = await request('saveProjectFile', {id: state.id}); return {detail: r.saved ? tr('Saved. Open it in this app or on the website builder in the browser.', '已儲存。可以喺呢個程式或者瀏覽器入面嘅網站建置器開。') : ''}; }), {icon: 'export', variant: 'text', disabled: state.busy}),
-      kit.button('Export generated website', '匯出產生嘅網站', () => act(tr('exporting', '匯出中'), async () => { if (state.dirty) await save(); const r = await request('saveGenerated', {id: state.id}); return {detail: r.saved ? r.files + tr(' files written to ', ' 個檔案寫入咗 ') + r.folder + tr(', with a Dockerfile and compose.yaml.', '，包括 Dockerfile 同 compose.yaml。') : ''}; }), {icon: 'folder', variant: 'text', disabled: state.busy}));
+      kit.button('Undo', '復原', undo, {icon: 'undo', variant: 'text', disabled: !state.undo.length, why: tr('Nothing to undo yet. Make a change first.', '仲未有嘢可以復原，請先改一啲嘢。'), title: 'Ctrl+Z'}),
+      kit.button('Redo', '重做', redo, {icon: 'refresh', variant: 'text', disabled: !state.redo.length, why: tr('Nothing to redo. Undo a change first.', '冇嘢可以重做，請先復原一個改動。'), title: 'Ctrl+Y'}),
+      kit.button('Save version', '儲存版本', () => act(tr('saving', '儲存中'), () => save()), {variant: 'primary', icon: 'save', ...busyGate(), title: 'Ctrl+S'}),
+      kit.button('Save project file', '儲存項目檔', () => act(tr('saving', '儲存中'), async () => { if (state.dirty) await save(); const r = await request('saveProjectFile', {id: state.id}); return {detail: r.saved ? tr('Saved. Open it in this app or on the website builder in the browser.', '已儲存。可以喺呢個程式或者瀏覽器入面嘅網站建置器開。') : ''}; }), {icon: 'export', variant: 'text', ...busyGate()}),
+      kit.button('Export generated website', '匯出產生嘅網站', () => act(tr('exporting', '匯出中'), async () => { if (state.dirty) await save(); const r = await request('saveGenerated', {id: state.id}); return {detail: r.saved ? r.files + tr(' files written to ', ' 個檔案寫入咗 ') + r.folder + tr(', with a Dockerfile and compose.yaml.', '，包括 Dockerfile 同 compose.yaml。') : ''}; }), {icon: 'folder', variant: 'text', ...busyGate()}));
     toolbarState = plain('span', 'sb-meta'); renderToolbarState(); bar.append(toolbarState);
     section.append(bar);
     const grid = plain('div', 'sb-grid');

@@ -16,7 +16,7 @@ const setScript = (item, listen, text) => { item.event = (item.event ?? []).filt
  * API machine: Postman-compatible requests, collections, environments, scripts, runner, mocks, imports and snippets.
  * Every request is sent by the main process; secret values never come to this page.
  */
-export function mountApiMachine(root, {request, subscribe, confirmDestructive, getLanguage = () => 'en', subscribeLanguage, browser = false} = {}) {
+export function mountApiMachine(root, {request, subscribe, confirmDestructive, getLanguage = () => 'en', subscribeLanguage, browser = false, queue} = {}) {
   if (typeof request !== 'function') throw new Error('The API machine host is required.');
   const kit = createKit(root, {getLanguage, subscribeLanguage});
   const {tr, plain, el} = kit;
@@ -26,12 +26,30 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
   const section = plain('section', 'studio-suite api-machine');
   root.append(section);
   const say = (message, tone = '') => { state.message = message; state.tone = tone; const node = section.querySelector('[data-role="status"]'); if (node) { node.textContent = message; if (tone) node.dataset.tone = tone; else delete node.dataset.tone; } };
-  async function act(label, work, {quiet = false} = {}) {
-    if (state.busy) return;
-    state.busy = true; if (!quiet) say(tr('Working: ', '處理中：') + label); render();
+  // Queue instead of wait. With a queue (the website workspace passes one), an action pressed while another job of this
+  // tool runs joins the queue instead of being greyed out or ignored, names that job and starts by itself after it.
+  const queued = typeof queue?.enqueue === 'function';
+  /** Options for an edit that must not change the work while a job uses it: it stays off until the job ends. */
+  const busyOnly = () => ({disabled: state.busy, why: tr('Wait for the current job to finish. This turns on by itself.', '等目前嘅工作完成，呢個會自動開啟。')});
+  /** Options for a control that is off only while a job runs (and for its other real reason, `other`, with `why`). */
+  const busyGate = (other = false, why) => ({disabled: (state.busy && !queued) || Boolean(other), queueable: state.busy && queued && !other, why: other ? why : undefined});
+  const kitButton = kit.button;
+  kit.button = (en, yue, onClick, options = {}) => {
+    const node = kitButton(en, yue, onClick, options);
+    if (options.why && node.disabled) node.dataset.disabledReason = options.why;
+    if (options.queueable) { node.dataset.queueMode = 'true'; node.dataset.queueText = queue.queueLabel(); node.title = queue.hint(); }
+    return node;
+  };
+  async function act(label, work, options = {}) {
+    const {quiet = false} = options;
+    if (state.busy) {
+      if (queued) { const entry = queue.enqueue({label: label || tr('Refresh', '重新整理'), run: () => act(label, work, options)}); say(tr('Queued: ', '已排隊：') + entry.label + ' · ' + queue.text('runsAfter', {job: entry.blocker, place: queue.queue.place(entry.id)})); }
+      return;
+    }
+    state.busy = true; queue?.started?.(label); let failed = false; if (!quiet) say(tr('Working: ', '處理中：') + label); render();
     try { const out = await work(); say(out?.detail ?? (quiet ? state.message : '')); }
-    catch (error) { say(errorText(error), 'error'); }
-    finally { state.busy = false; if (alive) render(); }
+    catch (error) { failed = true; say(errorText(error), 'error'); }
+    finally { state.busy = false; if (alive) render(); queue?.ended?.(failed); }
   }
   const readOnly = () => !!state.collection?.readOnly;
 
@@ -86,20 +104,20 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     nav.append(pickRow);
     const tools = plain('div', 'studio-row');
     tools.append(
-      kit.button('New collection', '新集合', () => act(tr('creating', '建立中'), async () => { const s = await request('saveCollection', {collection: {info: {name: tr('New collection', '新集合'), schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'}, item: [{name: tr('New request', '新請求'), request: {method: 'GET', url: 'https://'}}]}}); state.list = await request('list'); await openCollection(s.id); pick(state.collection.item[0].id); }), {icon: 'add', disabled: state.busy}),
-      kit.button('Import', '匯入', () => act(tr('importing', '匯入中'), async () => { const r = await request('chooseImport'); if (r.chosen === false) return; state.list = await request('list'); state.envs = await request('environments'); if (r.kind === 'collection') await openCollection(r.id); return {detail: (r.kind === 'collection' ? tr('Imported ', '已匯入 ') + r.name + ' · ' + r.requests + tr(' requests', ' 個請求') : tr('Imported the environment.', '已匯入環境。')) + (r.dropped.length ? tr(' Not carried over: ', ' 冇帶過嚟：') + r.dropped.join('; ') : '')}; }), {icon: 'upload', disabled: state.busy}));
-    if (readOnly()) tools.append(kit.button('Make a copy', '複製一份', () => act(tr('copying', '複製中'), async () => { const s = await request('copyExample'); state.list = await request('list'); await openCollection(s.id); return {detail: tr('Copied. This copy is yours to change.', '已複製。呢份可以隨便改。')}; }), {variant: 'primary', icon: 'copy', disabled: state.busy}));
+      kit.button('New collection', '新集合', () => act(tr('creating', '建立中'), async () => { const s = await request('saveCollection', {collection: {info: {name: tr('New collection', '新集合'), schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'}, item: [{name: tr('New request', '新請求'), request: {method: 'GET', url: 'https://'}}]}}); state.list = await request('list'); await openCollection(s.id); pick(state.collection.item[0].id); }), {icon: 'add', ...busyGate()}),
+      kit.button('Import', '匯入', () => act(tr('importing', '匯入中'), async () => { const r = await request('chooseImport'); if (r.chosen === false) return; state.list = await request('list'); state.envs = await request('environments'); if (r.kind === 'collection') await openCollection(r.id); return {detail: (r.kind === 'collection' ? tr('Imported ', '已匯入 ') + r.name + ' · ' + r.requests + tr(' requests', ' 個請求') : tr('Imported the environment.', '已匯入環境。')) + (r.dropped.length ? tr(' Not carried over: ', ' 冇帶過嚟：') + r.dropped.join('; ') : '')}; }), {icon: 'upload', ...busyGate()}));
+    if (readOnly()) tools.append(kit.button('Make a copy', '複製一份', () => act(tr('copying', '複製中'), async () => { const s = await request('copyExample'); state.list = await request('list'); await openCollection(s.id); return {detail: tr('Copied. This copy is yours to change.', '已複製。呢份可以隨便改。')}; }), {variant: 'primary', icon: 'copy', ...busyGate()}));
     else if (state.collectionId) tools.append(kit.button('Delete collection', '刪除集合', () => act(tr('deleting', '刪除中'), async () => {
       if (typeof confirmDestructive === 'function' && await confirmDestructive('desktop.api-collection-delete', '“' + state.collection.info.name + tr('” and all its requests are deleted from this computer.', '」同入面所有請求會由呢部電腦刪除。')) !== true) return {detail: tr('Kept the collection.', '保留咗集合。')};
       await request('deleteCollection', {id: state.collectionId}); state.list = await request('list'); await openCollection(state.list[0].id);
-    }), {icon: 'delete', variant: 'text', disabled: state.busy}));
+    }), {icon: 'delete', variant: 'text', ...busyGate()}));
     nav.append(tools);
     const search = kit.textField('Search requests (regular expressions allowed)', '搜尋請求（可以用正規表達式）', state.query, v => { state.query = v; renderTree(list); });
     nav.append(search);
     const list = el('ul', {class: 'am-tree', role: 'tree', 'aria-label': tr('Requests', '請求')});
     renderTree(list);
     nav.append(list);
-    if (state.collection && !readOnly()) nav.append(kit.button('Add request', '加請求', () => act(tr('adding', '加入中'), async () => { const c = structuredClone(state.collection); c.item.push({name: tr('New request', '新請求'), request: {method: 'GET', url: '{{base_url}}/'}}); const s = await request('saveCollection', {collection: c}); state.collection = s.collection; pick(s.collection.item.at(-1).id); }), {icon: 'add', variant: 'text', disabled: state.busy}));
+    if (state.collection && !readOnly()) nav.append(kit.button('Add request', '加請求', () => act(tr('adding', '加入中'), async () => { const c = structuredClone(state.collection); c.item.push({name: tr('New request', '新請求'), request: {method: 'GET', url: '{{base_url}}/'}}); const s = await request('saveCollection', {collection: c}); state.collection = s.collection; pick(s.collection.item.at(-1).id); }), {icon: 'add', variant: 'text', ...busyGate()}));
     host.append(nav);
   }
   function renderTree(list) {
@@ -158,8 +176,8 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     const url = kit.textField('URL', '網址', rawUrl(r.url), v => { syncUrlToQuery(v); touch(); });
     url.classList?.add?.('am-url');
     url.addEventListener('keydown', event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); void act(tr('sending', '傳送中'), send); } });
-    line.append(url, kit.button('Send', '傳送', () => act(tr('sending', '傳送中'), send), {variant: 'primary', icon: 'send', disabled: state.busy, title: 'Ctrl+Enter'}));
-    if (!readOnly()) { const saveButton = kit.button('Save', '儲存', () => act(tr('saving', '儲存中'), save), {icon: 'save', disabled: state.busy || !state.dirty}); saveButton.dataset.role = 'save'; line.append(saveButton); }
+    line.append(url, kit.button('Send', '傳送', () => act(tr('sending', '傳送中'), send), {variant: 'primary', icon: 'send', ...busyGate(), title: 'Ctrl+Enter'}));
+    if (!readOnly()) { const saveButton = kit.button('Save', '儲存', () => act(tr('saving', '儲存中'), save), {icon: 'save', ...busyGate(!state.dirty, tr('There are no unsaved changes to save.', '冇未儲存嘅改動。'))}); saveButton.dataset.role = 'save'; line.append(saveButton); }
     box.append(name, line);
     const tabs = el('div', {class: 'am-tabs', role: 'tablist', 'aria-label': tr('Request parts', '請求部分')});
     for (const [id, en, yue] of REQ_TABS) { const t = el('button', {role: 'tab', 'aria-selected': String(state.reqTab === id), tabindex: state.reqTab === id ? '0' : '-1'}, [tr(en, yue)]); t.addEventListener('click', () => { state.reqTab = id; render(); }); tabs.append(t); }
@@ -242,7 +260,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
   function renderEnvironment(host) {
     const row = plain('div', 'studio-row am-envbar');
     row.append(kit.select('Environment', '環境', [['', tr('No environment', '冇環境')], ...state.envs.map(e => [e.id, e.name])], state.envId, v => { state.envId = v; render(); }));
-    row.append(kit.button(state.envId ? 'Edit environment' : 'New environment', state.envId ? '編輯環境' : '新環境', () => { const e = state.envs.find(x => x.id === state.envId); state.envEdit = e ? structuredClone(e) : {name: tr('Local', '本機'), values: [{key: 'base_url', value: 'http://localhost:3000'}]}; render(); }, {icon: 'edit', variant: 'text', disabled: state.busy}));
+    row.append(kit.button(state.envId ? 'Edit environment' : 'New environment', state.envId ? '編輯環境' : '新環境', () => { const e = state.envs.find(x => x.id === state.envId); state.envEdit = e ? structuredClone(e) : {name: tr('Local', '本機'), values: [{key: 'base_url', value: 'http://localhost:3000'}]}; render(); }, {icon: 'edit', variant: 'text', ...busyOnly()}));
     host.append(row);
     if (state.envEdit) {
       const e = state.envEdit, card = plain('div', 'am-card');
@@ -257,10 +275,10 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
       const actions = plain('div', 'studio-row');
       actions.append(
         kit.button('Add a variable', '加變數', () => { e.values.push({key: '', value: ''}); render(); }, {icon: 'add', variant: 'text'}),
-        kit.button('Save environment', '儲存環境', () => act(tr('saving', '儲存中'), async () => { const s = await request('saveEnvironment', {environment: e}); state.envs = await request('environments'); state.envId = s.id; state.envEdit = null; return {detail: tr('Saved. Secret values are kept in Windows protected storage and never shown again.', '已儲存。秘密值存喺 Windows 受保護儲存，唔會再顯示。')}; }), {variant: 'primary', icon: 'save', disabled: state.busy}),
-        kit.button('Export environment', '匯出環境', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {environmentId: e.id, format: 'environment'}); return {detail: r.saved ? tr('Exported without secret values.', '已匯出，唔包秘密值。') : ''}; }), {icon: 'export', variant: 'text', disabled: state.busy || !e.id}),
+        kit.button('Save environment', '儲存環境', () => act(tr('saving', '儲存中'), async () => { const s = await request('saveEnvironment', {environment: e}); state.envs = await request('environments'); state.envId = s.id; state.envEdit = null; return {detail: tr('Saved. Secret values are kept in Windows protected storage and never shown again.', '已儲存。秘密值存喺 Windows 受保護儲存，唔會再顯示。')}; }), {variant: 'primary', icon: 'save', ...busyGate()}),
+        kit.button('Export environment', '匯出環境', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {environmentId: e.id, format: 'environment'}); return {detail: r.saved ? tr('Exported without secret values.', '已匯出，唔包秘密值。') : ''}; }), {icon: 'export', variant: 'text', ...busyGate(!e.id, tr('Save this environment first.', '請先儲存呢個環境。'))}),
         kit.button('Close', '關閉', () => { state.envEdit = null; render(); }, {icon: 'close', variant: 'text'}));
-      if (e.id) actions.append(kit.button('Delete environment', '刪除環境', () => act(tr('deleting', '刪除中'), async () => { if (typeof confirmDestructive === 'function' && await confirmDestructive('desktop.api-environment-delete', '“' + e.name + tr('” and its saved values, secrets included, are deleted.', '」同佢儲存嘅值（包括秘密）會被刪除。')) !== true) return; await request('deleteEnvironment', {id: e.id}); state.envs = await request('environments'); state.envId = ''; state.envEdit = null; }), {icon: 'delete', variant: 'text', disabled: state.busy}));
+      if (e.id) actions.append(kit.button('Delete environment', '刪除環境', () => act(tr('deleting', '刪除中'), async () => { if (typeof confirmDestructive === 'function' && await confirmDestructive('desktop.api-environment-delete', '“' + e.name + tr('” and its saved values, secrets included, are deleted.', '」同佢儲存嘅值（包括秘密）會被刪除。')) !== true) return; await request('deleteEnvironment', {id: e.id}); state.envs = await request('environments'); state.envId = ''; state.envEdit = null; }), {icon: 'delete', variant: 'text', ...busyGate()}));
       card.append(actions);
       host.append(card);
     }
@@ -270,16 +288,16 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     card.append(plain('h3', '', tr('Collection runner', '集合運行器')));
     const row = plain('div', 'studio-row');
     row.append(kit.textField('Iterations', '次數', state.iterations, v => { state.iterations = v; }, {type: 'number', hint: tr('Blank: one per data row, or one.', '留空：每行資料一次，或者一次。')}));
-    row.append(kit.button(state.data ? 'Data: ' + state.data.name : 'Choose a data file', state.data ? '資料：' + state.data.name : '揀資料檔', () => act(tr('choosing', '揀緊'), async () => { const r = await request('chooseData'); if (r.chosen) state.data = r; }), {icon: 'table', variant: 'text', disabled: state.busy}));
+    row.append(kit.button(state.data ? 'Data: ' + state.data.name : 'Choose a data file', state.data ? '資料：' + state.data.name : '揀資料檔', () => act(tr('choosing', '揀緊'), async () => { const r = await request('chooseData'); if (r.chosen) state.data = r; }), {icon: 'table', variant: 'text', ...busyGate()}));
     if (state.data) row.append(kit.button('Clear data', '清除資料', () => { state.data = null; render(); }, {icon: 'close', variant: 'text'}));
     const running = state.run?.state === 'running';
     row.append(running
       ? kit.button('Stop the run', '停止運行', () => act(tr('stopping', '停止中'), () => request('cancel', {jobId: state.run.jobId})), {icon: 'stop'})
-      : kit.button('Run collection', '運行集合', () => act(tr('starting the run', '開始運行'), async () => { const n = state.iterations ? Number(state.iterations) : undefined; const r = await request('run', {collectionId: state.collectionId, environmentId: state.envId || undefined, ...(n ? {iterations: n} : {}), ...(state.data ? {data: state.data.text, dataName: state.data.name} : {})}); state.run = {jobId: r.jobId, total: r.total, done: 0, state: 'running'}; state.runRows = []; }), {variant: 'primary', icon: 'play', disabled: state.busy || !state.collectionId}));
+      : kit.button('Run collection', '運行集合', () => act(tr('starting the run', '開始運行'), async () => { const n = state.iterations ? Number(state.iterations) : undefined; const r = await request('run', {collectionId: state.collectionId, environmentId: state.envId || undefined, ...(n ? {iterations: n} : {}), ...(state.data ? {data: state.data.text, dataName: state.data.name} : {})}); state.run = {jobId: r.jobId, total: r.total, done: 0, state: 'running'}; state.runRows = []; }), {variant: 'primary', icon: 'play', ...busyGate(!state.collectionId, tr('Open or create a collection first.', '請先開啟或者建立集合。'))}));
     if (!browser) row.append(kit.select('Container network', '容器網絡', [['bridge', tr('Container network', '容器網絡')], ['host', tr('This computer\'s network', '呢部電腦嘅網絡')], ['none', tr('No network', '冇網絡')]], state.network, v => { state.network = v; }));
     if (!browser) row.append(state.container?.state === 'running'
       ? kit.button('Stop the container run', '停止容器運行', () => act(tr('stopping', '停止中'), () => request('cancel', {jobId: state.container.jobId})), {icon: 'stop'})
-      : kit.button('Run in a disposable container', '喺用完即棄嘅容器運行', () => act(tr('starting the container', '開緊容器'), async () => { const n = state.iterations ? Number(state.iterations) : undefined; const r = await request('containerRun', {collectionId: state.collectionId, network: state.network, ...(state.envId ? {environmentId: state.envId} : {}), ...(n ? {iterations: n} : {}), ...(state.data ? {data: state.data.text, dataName: state.data.name} : {})}); state.container = {jobId: r.jobId, state: 'running'}; state.containerLines = []; }), {icon: 'play', variant: 'text', disabled: state.busy || !state.collectionId}));
+      : kit.button('Run in a disposable container', '喺用完即棄嘅容器運行', () => act(tr('starting the container', '開緊容器'), async () => { const n = state.iterations ? Number(state.iterations) : undefined; const r = await request('containerRun', {collectionId: state.collectionId, network: state.network, ...(state.envId ? {environmentId: state.envId} : {}), ...(n ? {iterations: n} : {}), ...(state.data ? {data: state.data.text, dataName: state.data.name} : {})}); state.container = {jobId: r.jobId, state: 'running'}; state.containerLines = []; }), {icon: 'play', variant: 'text', ...busyGate(!state.collectionId, tr('Open or create a collection first.', '請先開啟或者建立集合。'))}));
     card.append(row);
     const sshRow = plain('div', 'studio-row');
     sshRow.append(kit.textField('SSH host (user@name)', 'SSH 主機（user@name）', state.ssh.host, v => { state.ssh.host = v.trim(); }, {hint: tr('Key or agent sign-in only.', '只用金鑰或者代理登入。')}));
@@ -290,7 +308,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
       const n = state.iterations ? Number(state.iterations) : undefined, port = Number(state.ssh.port) || 22;
       const r = await request('sshRun', {host: state.ssh.host, ...(port !== 22 ? {port} : {}), mode: state.ssh.mode, collectionId: state.collectionId, ...(state.envId ? {environmentId: state.envId} : {}), ...(n ? {iterations: n} : {}), ...(state.data ? {data: state.data.text, dataName: state.data.name} : {})});
       state.container = {jobId: r.jobId, state: 'running'}; state.containerLines = [];
-    }), {icon: 'play', variant: 'text', disabled: state.busy || !state.collectionId || state.container?.state === 'running'}));
+    }), {icon: 'play', variant: 'text', ...busyGate(!state.collectionId || state.container?.state === 'running', !state.collectionId ? tr('Open or create a collection first.', '請先開啟或者建立集合。') : tr('A disposable container run is already going. Stop it or wait for it to end.', '用完即棄容器已經運行緊。請停止或者等佢完成。'))}));
     if (!browser) card.append(sshRow);
     else card.append(plain('p', 'am-meta', tr('Container runs, SSH host runs and the capture proxy run from the desktop app.', '容器運行、SSH 主機運行同擷取代理要喺桌面程式度用。')));
     const after = plain('div', 'studio-row');
@@ -315,7 +333,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     card.append(plain('h3', '', tr('Capture proxy', '擷取代理')));
     if (!state.proxy.running) {
       card.append(plain('p', 'studio-lede', tr('Off. When on, set an app or browser to use the proxy address; plain HTTP requests are recorded and can be saved as a collection. HTTPS passes through unread.', '已關。開咗之後，叫程式或者瀏覽器用代理地址；HTTP 請求會被記錄，可以儲存做集合。HTTPS 會直接通過，唔會被讀取。')));
-      card.append(kit.button('Start the capture proxy', '開擷取代理', () => act(tr('starting', '開緊'), async () => { const r = await request('proxyStart', {}); state.proxy = {running: true, url: r.url, captured: []}; return {detail: tr('Proxy on ', '代理喺 ') + r.url}; }), {icon: 'play', disabled: state.busy}));
+      card.append(kit.button('Start the capture proxy', '開擷取代理', () => act(tr('starting', '開緊'), async () => { const r = await request('proxyStart', {}); state.proxy = {running: true, url: r.url, captured: []}; return {detail: tr('Proxy on ', '代理喺 ') + r.url}; }), {icon: 'play', ...busyGate()}));
     } else {
       card.append(plain('p', 'studio-lede', tr('Listening on ', '喺呢度聽：') + state.proxy.url));
       const ul = el('ul', {class: 'am-tests', 'aria-label': tr('Captured requests', '已擷取嘅請求')});
@@ -323,8 +341,8 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
       card.append(ul);
       const actions = plain('div', 'studio-row');
       actions.append(
-        kit.button('Save as a collection', '儲存做集合', () => act(tr('saving', '儲存中'), async () => { const r = await request('proxySave', {name: tr('Captured requests', '已擷取嘅請求')}); state.list = await request('list'); await openCollection(r.id); return {detail: r.requests + tr(' requests saved. Secret headers became variables.', ' 個請求已儲存。秘密標頭變咗變數。')}; }), {icon: 'save', disabled: state.busy}),
-        kit.button('Stop the capture proxy', '停止擷取代理', () => act(tr('stopping', '停止中'), async () => { await request('proxyStop'); state.proxy = {running: false, captured: []}; }), {icon: 'stop', variant: 'text', disabled: state.busy}));
+        kit.button('Save as a collection', '儲存做集合', () => act(tr('saving', '儲存中'), async () => { const r = await request('proxySave', {name: tr('Captured requests', '已擷取嘅請求')}); state.list = await request('list'); await openCollection(r.id); return {detail: r.requests + tr(' requests saved. Secret headers became variables.', ' 個請求已儲存。秘密標頭變咗變數。')}; }), {icon: 'save', ...busyGate()}),
+        kit.button('Stop the capture proxy', '停止擷取代理', () => act(tr('stopping', '停止中'), async () => { await request('proxyStop'); state.proxy = {running: false, captured: []}; }), {icon: 'stop', variant: 'text', ...busyGate()}));
       card.append(actions);
     }
     host.append(card);
@@ -337,8 +355,8 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
       card.append(plain('p', 'studio-lede', tr('Answering on ', '喺呢度回應：') + mock.url + tr(' from saved examples. Set base_url to this address to use it.', '，用儲存咗嘅範例。將 base_url 設做呢個地址就用到。')));
       const ul = el('ul', {class: 'am-tests', 'aria-label': tr('Mock routes', '模擬路由')}); for (const r of mock.routes) ul.append(plain('li', '', r.method + ' ' + r.path + ' · ' + r.examples.join(', '))); card.append(ul);
       if (mock.hits.length) { const hits = el('ul', {class: 'am-tests', 'aria-label': tr('Recent mock requests', '最近模擬請求')}); for (const h of mock.hits.slice(0, 10)) { const li = plain('li', '', h.method + ' ' + h.url + ' → ' + h.code + (h.matched ? ' (' + h.matched + ')' : '')); li.dataset.ok = String(h.code < 400); hits.append(li); } card.append(hits); }
-      card.append(kit.button('Stop the mock', '停止模擬', () => act(tr('stopping', '停止中'), async () => { await request('mockStop', {collectionId: state.collectionId}); state.mocks = await request('mocks'); }), {icon: 'stop', disabled: state.busy}));
-    } else card.append(kit.button('Start a mock from this collection', '由呢個集合開模擬', () => act(tr('starting the mock', '開緊模擬'), async () => { const m = await request('mockStart', {collectionId: state.collectionId}); state.mocks = await request('mocks'); return {detail: tr('Mock answering on ', '模擬喺呢度回應：') + m.url}; }), {icon: 'play', disabled: state.busy || !state.collectionId}));
+      card.append(kit.button('Stop the mock', '停止模擬', () => act(tr('stopping', '停止中'), async () => { await request('mockStop', {collectionId: state.collectionId}); state.mocks = await request('mocks'); }), {icon: 'stop', ...busyGate()}));
+    } else card.append(kit.button('Start a mock from this collection', '由呢個集合開模擬', () => act(tr('starting the mock', '開緊模擬'), async () => { const m = await request('mockStart', {collectionId: state.collectionId}); state.mocks = await request('mocks'); return {detail: tr('Mock answering on ', '模擬喺呢度回應：') + m.url}; }), {icon: 'play', ...busyGate(!state.collectionId, tr('Open or create a collection first.', '請先開啟或者建立集合。'))}));
     host.append(card);
   }
 
@@ -348,7 +366,7 @@ export function mountApiMachine(root, {request, subscribe, confirmDestructive, g
     const G = state.grpc, card = plain('div', 'am-card am-grpc');
     card.append(plain('h3', '', tr('gRPC', 'gRPC')));
     const row = plain('div', 'studio-row');
-    row.append(kit.button('Load a .proto file', '載入 .proto 檔', () => act(tr('loading', '載入中'), async () => { const r = await request('chooseProto'); if (r.chosen === false) return; G.protos = await request('grpcProtos'); G.protoId = r.id; G.method = ''; return {detail: r.missingImports?.length ? tr('Loaded. Imports not loaded: ', '已載入。未載入嘅 import：') + r.missingImports.join(', ') : tr('Loaded.', '已載入。')}; }), {icon: 'upload', variant: 'text', disabled: state.busy}));
+    row.append(kit.button('Load a .proto file', '載入 .proto 檔', () => act(tr('loading', '載入中'), async () => { const r = await request('chooseProto'); if (r.chosen === false) return; G.protos = await request('grpcProtos'); G.protoId = r.id; G.method = ''; return {detail: r.missingImports?.length ? tr('Loaded. Imports not loaded: ', '已載入。未載入嘅 import：') + r.missingImports.join(', ') : tr('Loaded.', '已載入。')}; }), {icon: 'upload', variant: 'text', ...busyGate()}));
     if (G.protos.length) row.append(kit.select('Proto file', 'Proto 檔', G.protos.map(x => [x.id, x.name]), G.protoId, v => { G.protoId = v; G.method = ''; render(); }));
     card.append(row);
     const proto = G.protos.find(x => x.id === G.protoId);
@@ -366,12 +384,12 @@ const streamKind = m => m.clientStream && m.serverStream ? tr(' (two-way stream)
         if (!G.method) throw new Error(tr('Choose a method first.', '先揀方法。'));
         G.result = await request('grpcCall', {protoId: G.protoId, address: G.address, method: G.method, request: G.request, metadata: G.metadata, ...(state.envId ? {environmentId: state.envId} : {})});
         return {detail: G.result.statusName + ' · ' + G.result.time + ' ms'};
-      }), {variant: 'primary', icon: 'send', disabled: state.busy}));
+      }), {variant: 'primary', icon: 'send', ...busyGate()}));
       if (chosen?.streaming) card.append(kit.button('Open the stream', '開串流', () => act(tr('opening', '開啟中'), async () => {
         const out = await request('grpcOpen', {protoId: G.protoId, address: G.address, method: G.method, metadata: G.metadata, ...(state.envId ? {environmentId: state.envId} : {})});
         const L = state.live; L.sessions = await request('sessions'); L.open = out.sessionId; L.log = []; L.message = chosen.clientStream ? '' : G.request;
         return {detail: tr('Stream open. Type each message under Live connections and send it; Finish sending closes your side.', '串流已開。喺即時連線入面逐個輸入訊息再傳送；完成傳送會關閉你嗰邊。')};
-      }), {icon: 'link', variant: 'text', disabled: state.busy || !G.method, title: tr('Send messages one at a time while the call is open', '喺呼叫開住嘅時候逐個傳送訊息')}));
+      }), {icon: 'link', variant: 'text', ...busyGate(!G.method, tr('Choose a method from a loaded .proto file first.', '請先喺已載入嘅 .proto 檔揀方法。')), title: tr('Send messages one at a time while the call is open', '喺呼叫開住嘅時候逐個傳送訊息')}));
       if (G.result) {
         const code = plain('span', 'am-code', G.result.statusName + (G.result.message ? ' · ' + G.result.message : '')); code.dataset.ok = String(G.result.status === 0);
         card.append(code);
@@ -382,7 +400,7 @@ const streamKind = m => m.clientStream && m.serverStream ? tr(' (two-way stream)
           card.append(plain('p', 'am-meta', (G.result.responses?.length ?? 0) + tr(' messages received.', ' 個訊息收到。')), list);
         } else card.append(plain('pre', 'am-body', G.result.response ? JSON.stringify(G.result.response, null, 2) : tr('(no response message)', '（冇回應訊息）')));
       }
-      card.append(kit.button('Remove this .proto file', '移除呢個 .proto 檔', () => act(tr('removing', '移除中'), async () => { await request('grpcRemove', {id: G.protoId}); G.protos = await request('grpcProtos'); G.protoId = G.protos[0]?.id ?? ''; G.method = ''; G.result = null; }), {icon: 'remove', variant: 'text', disabled: state.busy}));
+      card.append(kit.button('Remove this .proto file', '移除呢個 .proto 檔', () => act(tr('removing', '移除中'), async () => { await request('grpcRemove', {id: G.protoId}); G.protos = await request('grpcProtos'); G.protoId = G.protos[0]?.id ?? ''; G.method = ''; G.result = null; }), {icon: 'remove', variant: 'text', ...busyGate()}));
     } else card.append(plain('p', 'studio-lede', tr('Load the service\'s .proto file to call its unary methods. Messages are written as JSON; 64-bit numbers are strings and bytes are base64.', '載入服務嘅 .proto 檔就可以呼叫佢嘅單次方法。訊息用 JSON 寫；64 位元數字係字串，bytes 係 base64。')));
     host.append(card);
   }
@@ -400,7 +418,7 @@ const streamKind = m => m.clientStream && m.serverStream ? tr(' (two-way stream)
       const out = await request('connect', {kind: L.kind, url: L.url, ...(state.envId ? {environmentId: state.envId} : {}), ...(L.kind === 'websocket' ? {protocols: list} : L.kind === 'socketio' ? {namespace: L.extra || '/'} : L.kind === 'mqtt' ? {subscribe: list} : {})});
       L.open = out.sessionId; L.log = []; L.sessions = await request('sessions');
       return {detail: tr('Connecting to ', '連線去 ') + out.url};
-    }), {variant: 'primary', icon: 'link', disabled: state.busy}));
+    }), {variant: 'primary', icon: 'link', ...busyGate()}));
     card.append(row);
     if (L.sessions.length) {
       const tabs = el('div', {class: 'am-tabs', role: 'tablist', 'aria-label': tr('Open connections', '開住嘅連線')});
@@ -416,12 +434,12 @@ const streamKind = m => m.clientStream && m.serverStream ? tr(' (two-way stream)
         const send = plain('div', 'studio-row');
         send.append(kit.textField('Message', '訊息', L.message, v => { L.message = v; }, {multiline: true, rows: 2}));
         if (open.kind === 'socketio' || open.kind === 'mqtt') send.append(kit.textField(open.kind === 'mqtt' ? 'Topic' : 'Event name', open.kind === 'mqtt' ? '主題' : '事件名稱', L.event, v => { L.event = v; }));
-        send.append(kit.button('Send message', '傳送訊息', () => act(tr('sending', '傳送中'), async () => { await request('message', {sessionId: open.sessionId, data: L.message, ...(L.event ? {event: L.event} : {})}); }, {quiet: true}), {icon: 'send', disabled: state.busy || open.state !== 'open'}));
-        if (open.kind === 'grpc') send.append(kit.button('Finish sending', '完成傳送', () => act(tr('finishing', '完成中'), () => request('grpcEnd', {sessionId: open.sessionId}), {quiet: true}), {icon: 'check', variant: 'text', disabled: state.busy || open.state !== 'open'}));
-        if (open.kind === 'mqtt') send.append(kit.button('Subscribe', '訂閱', () => act(tr('subscribing', '訂閱中'), () => request('subscribe', {sessionId: open.sessionId, topic: L.event}), {quiet: true}), {icon: 'add', variant: 'text', disabled: state.busy || open.state !== 'open'}));
+        send.append(kit.button('Send message', '傳送訊息', () => act(tr('sending', '傳送中'), async () => { await request('message', {sessionId: open.sessionId, data: L.message, ...(L.event ? {event: L.event} : {})}); }, {quiet: true}), {icon: 'send', ...busyGate(open.state !== 'open', tr('This connection is not open.', '呢個連線未開。'))}));
+        if (open.kind === 'grpc') send.append(kit.button('Finish sending', '完成傳送', () => act(tr('finishing', '完成中'), () => request('grpcEnd', {sessionId: open.sessionId}), {quiet: true}), {icon: 'check', variant: 'text', ...busyGate(open.state !== 'open', tr('This connection is not open.', '呢個連線未開。'))}));
+        if (open.kind === 'mqtt') send.append(kit.button('Subscribe', '訂閱', () => act(tr('subscribing', '訂閱中'), () => request('subscribe', {sessionId: open.sessionId, topic: L.event}), {quiet: true}), {icon: 'add', variant: 'text', ...busyGate(open.state !== 'open', tr('This connection is not open.', '呢個連線未開。'))}));
         card.append(send);
       }
-      card.append(kit.button('Disconnect', '中斷連線', () => act(tr('disconnecting', '中斷中'), async () => { await request('disconnect', {sessionId: open.sessionId}); L.sessions = await request('sessions'); L.open = L.sessions[0]?.sessionId ?? null; L.log = L.open ? (await request('session', {sessionId: L.open})).log : []; }), {icon: 'close', variant: 'text', disabled: state.busy}));
+      card.append(kit.button('Disconnect', '中斷連線', () => act(tr('disconnecting', '中斷中'), async () => { await request('disconnect', {sessionId: open.sessionId}); L.sessions = await request('sessions'); L.open = L.sessions[0]?.sessionId ?? null; L.log = L.open ? (await request('session', {sessionId: L.open})).log : []; }), {icon: 'close', variant: 'text', ...busyGate()}));
     }
     card.append(plain('p', 'studio-lede', tr('WebSocket connections cannot carry custom headers from here; put a token in the address or a subprotocol. gRPC is below.', 'WebSocket 連線喺度唔可以加自訂標頭；權杖要放喺地址或者子協定。gRPC 喺下面。')));
     host.append(card);
@@ -435,10 +453,10 @@ const streamKind = m => m.clientStream && m.serverStream ? tr(' (two-way stream)
     const head = plain('div', 'studio-row');
     head.append(plain('h2', '', tr('API machine', 'API 機')));
     if (state.collectionId) head.append(
-      kit.button('Export collection', '匯出集合', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'postman'}); return {detail: r.saved ? tr('Exported as a Postman v2.1 collection, with secret values left blank.', '已匯出做 Postman v2.1 集合，秘密值留空。') : ''}; }), {icon: 'export', variant: 'text', disabled: state.busy}),
-      kit.button('Export documentation', '匯出文件', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'html'}); return {detail: r.saved ? tr('Saved one HTML page documenting every request.', '儲存咗一頁 HTML，記錄晒每個請求。') : ''}; }), {icon: 'book', variant: 'text', disabled: state.busy}),
-      kit.button('Export Markdown', '匯出 Markdown', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'markdown'}); return {detail: r.saved ? tr('Exported.', '已匯出。') : ''}; }), {icon: 'export', variant: 'text', disabled: state.busy}),
-      kit.button('Export OpenAPI', '匯出 OpenAPI', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'openapi'}); return {detail: r.saved ? tr('Exported.', '已匯出。') : ''}; }), {icon: 'export', variant: 'text', disabled: state.busy}));
+      kit.button('Export collection', '匯出集合', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'postman'}); return {detail: r.saved ? tr('Exported as a Postman v2.1 collection, with secret values left blank.', '已匯出做 Postman v2.1 集合，秘密值留空。') : ''}; }), {icon: 'export', variant: 'text', ...busyGate()}),
+      kit.button('Export documentation', '匯出文件', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'html'}); return {detail: r.saved ? tr('Saved one HTML page documenting every request.', '儲存咗一頁 HTML，記錄晒每個請求。') : ''}; }), {icon: 'book', variant: 'text', ...busyGate()}),
+      kit.button('Export Markdown', '匯出 Markdown', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'markdown'}); return {detail: r.saved ? tr('Exported.', '已匯出。') : ''}; }), {icon: 'export', variant: 'text', ...busyGate()}),
+      kit.button('Export OpenAPI', '匯出 OpenAPI', () => act(tr('exporting', '匯出中'), async () => { const r = await request('saveExport', {collectionId: state.collectionId, format: 'openapi'}); return {detail: r.saved ? tr('Exported.', '已匯出。') : ''}; }), {icon: 'export', variant: 'text', ...busyGate()}));
     section.append(head, plain('p', 'studio-lede', tr('Requests, collections, environments and scripts that run like Postman. Keys and tokens stay variables everywhere they leave this page.', '用 Postman 方式運行嘅請求、集合、環境同腳本。金鑰同權杖離開呢頁時一定係變數。')));
     renderEnvironment(section);
     const grid = plain('div', 'studio-grid am-grid');
