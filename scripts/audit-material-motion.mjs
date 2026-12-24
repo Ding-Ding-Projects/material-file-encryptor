@@ -41,7 +41,7 @@ const SOURCE_DIRS = ['browser-extension', 'src/renderer', 'src/main', 'docs/site
 const walk = dir => {
   const out = [];
   for (const name of readdirSync(dir)) {
-    if (name === 'vendor' || name === 'node_modules' || name === 'icons') continue;
+    if (name === 'vendor' || name === 'node_modules' || name === 'icons' || name === 'design-boards') continue; // design-boards holds static design pictures, not app controls
     const full = join(dir, name);
     if (statSync(full).isDirectory()) out.push(...walk(full)); else out.push(full);
   }
@@ -257,7 +257,9 @@ export const auditGeneratedSite = dir => {
   const staged = walk(resolve(dir)).filter(f => f.endsWith('.html')).map(makePage);
   for (const page of staged) {
     const upgraded = page.scripts.some(s => /[\\/]site\.js$/.test(s)) && runtimeUpgradeIntact();
-    if (!upgraded) for (const m of page.text.matchAll(NATIVE)) if (!/type=["']hidden["']/.test(m[0])) add('native-control', page.html, m[0].slice(0, 120));
+    // Design boards under design/ are static pictures of the app drawn in HTML, not controls anyone operates.
+    const designBoard = /[\\/]design[\\/][a-z0-9-]+\.html$/.test(page.html);
+    if (!upgraded && !designBoard) for (const m of page.text.matchAll(NATIVE)) if (!/type=["']hidden["']/.test(m[0])) add('native-control', page.html, m[0].slice(0, 120));
     auditPage(page);
   }
   const result = findings.splice(start).map(f => ({ ...f }));

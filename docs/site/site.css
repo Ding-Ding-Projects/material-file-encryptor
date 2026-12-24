@@ -380,3 +380,12 @@ input[type=range]:focus-visible{outline:3px solid var(--primary);outline-offset:
 :root[data-look=plain] a{color:LinkText}
 :root[data-look=plain] :is(input,select,textarea){accent-color:Highlight}
 :root[data-look=plain] :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}
+/* Design gallery: each board sits in a frosted frame that scrolls sideways on narrow screens. */
+.design-board-nav{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:16px 0}
+.design-board-nav a,.design-board-nav span{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--glass-edge,currentColor)}
+.design-board-nav span{border-style:dashed}
+.design-frame-wrap{overflow-x:auto;border-radius:28px;border:1px solid var(--glass-edge,currentColor);background:#05070F;-webkit-overflow-scrolling:touch}
+.design-frame{display:block;border:0;max-width:none}
+.design-grid{margin-top:24px}
+.design-grid .design-card p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+:root[data-look=plain] .design-board-nav a,:root[data-look=plain] .design-board-nav span,:root[data-look=plain] .design-frame-wrap{border-radius:2px}

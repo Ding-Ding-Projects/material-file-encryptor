@@ -6,6 +6,7 @@ import {featureRows, featuresPage, settingsPage, diagramsPage, taskHero, tasksWi
 import {REQUIRED_FEATURE_IDS} from '../../src/features/documentation/required-features.mjs';
 import {SITE_URL} from './social-metadata.mjs';
 import {faqPage, FAQ_PAGE_FILE} from './faq-page.mjs';
+import {buildDesignGallery} from './design-gallery.mjs';
 
 export async function buildExtraPages(root, output, home, articles) {
  const manifest = JSON.parse(await fs.readFile(path.join(root, 'contracts/feature-delivery.json'), 'utf8'));
@@ -13,6 +14,7 @@ export async function buildExtraPages(root, output, home, articles) {
  await fs.writeFile(path.join(output, 'features.html'), pageShell(home, 'Features', featuresPage(rows), {bodyClass: 'page-hub'}));
  await fs.writeFile(path.join(output, 'settings.html'), pageShell(home, 'Settings', settingsPage(), {bodyClass: 'page-hub', searchPanelOnPage: false}));
  await fs.writeFile(path.join(output, FAQ_PAGE_FILE), pageShell(home, 'Frequently asked questions', faqPage(), {bodyClass: 'page-hub'}));
+ await buildDesignGallery(root, output, home);
  await fs.writeFile(path.join(output, 'diagrams.html'), pageShell(home, 'Interactive examples', diagramsPage(), {bodyClass: 'page-hub'}));
  await fs.writeFile(path.join(output, CRAWLER_POLICY_FILE), crawlerPolicyTxt(SITE_URL));
  return {features: rows.length, tasks: tasksWithArticles(articles)};
