@@ -150,7 +150,26 @@
         "private-problem-log",
         "container-site-builder",
         "queue-instead-of-wait",
-        "actions-disabled-notice"
+        "actions-disabled-notice",
+        "clean-mess-reminder",
+        "update-coming-soon",
+        "plain-mode",
+        "settings-quick-add",
+        "data-folder-choice",
+        "path-drop-helper",
+        "first-account-owner",
+        "frequently-asked-questions",
+        "dockview-workspace",
+        "rich-text-editor",
+        "remote-quick-pack",
+        "test-vm-manager",
+        "installer-builder",
+        "minecraft-whitelist-approval",
+        "api-running-machine",
+        "interactive-setup",
+        "install-on-path",
+        "local-installer-release",
+        "docs-pdf-edition"
       ]
     }
   },

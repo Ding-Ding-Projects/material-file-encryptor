@@ -124,7 +124,7 @@ export function validateSurfaceRegistry(registry, expectedSurfaces) {
 }
 
 // Independent scope rules: missing implementation never grants an exemption.
-const REPOSITORY_IDS = new Set('design-folder build-entrypoints fresh-build-run-command dependency-fetcher self-signing release-workflow release-timing release-line-counts release-dim-sum-photo ci-bootstrap runner-selection encrypted-public-builder tabbed-readme human-time-estimate sanitized-instruction-copy agents-md-vocabulary-block vocabulary-hash-lock roadmap-checklist feature-docs postman-collections handoff-record closeout-prompt discussion-records project-board operational-skill'.split(' '));
+const REPOSITORY_IDS = new Set('design-folder build-entrypoints fresh-build-run-command dependency-fetcher self-signing release-workflow release-timing release-line-counts release-dim-sum-photo ci-bootstrap runner-selection encrypted-public-builder tabbed-readme human-time-estimate sanitized-instruction-copy agents-md-vocabulary-block vocabulary-hash-lock roadmap-checklist feature-docs postman-collections handoff-record closeout-prompt discussion-records project-board operational-skill local-installer-release'.split(' '));
 const CANONICAL_ONLY = new Set(['readme-prompt-banner', 'uh-single-file-editions', 'project-profile']);
 const GAME_ONLY = new Set(['roblox-model-catalogue', 'roblox-visual-realism']);
 const HUB_SERVER_ONLY = new Set(['discord-status-bridge', 'panic-webhooks', 'tidbyt-displays']);

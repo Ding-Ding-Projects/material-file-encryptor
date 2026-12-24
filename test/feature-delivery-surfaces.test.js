@@ -42,8 +42,8 @@ test('publication catalogue omission of an actual feature article fails before r
   catalog.articles = catalog.articles.filter(file => file !== omitted);
   assert.throws(() => validatePublicationSurfaceCatalogue(catalog, bundled.documents), /Publication catalogue omits or invents concrete feature article routes/);
 });
-test('concrete inventory retains 128 families and independent unverified defaults', async () => {
-  assert.equal(REQUIRED_FEATURE_IDS.length, 128);
+test('concrete inventory retains 147 families and independent unverified defaults', async () => {
+  assert.equal(REQUIRED_FEATURE_IDS.length, 147);
   assert.deepEqual(validateSurfaceRegistry(registry, expected), []);
   const rows = expandSurfaceFeatureDelivery(registry);
   assert.equal(rows.length, expected.length * REQUIRED_FEATURE_IDS.length);

@@ -19719,7 +19719,7 @@
       }
     },
     {
-      "id": "deen-chee-chae-manager",
+      "id": "test-vm-manager",
       "surface": "desktop",
       "status": "unverified",
       "implementation": [
@@ -19753,7 +19753,7 @@
         "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
         "source": "Declared canonical catalogue applicability, reviewed for this product.",
         "scopeReference": {
-          "entry": "deen-chee-chae-manager",
+          "entry": "test-vm-manager",
           "declaredScope": "User-facing product surface"
         }
       },
@@ -20256,7 +20256,7 @@
       }
     },
     {
-      "id": "website-builder",
+      "id": "container-site-builder",
       "surface": "desktop",
       "status": "unverified",
       "implementation": [
@@ -20297,7 +20297,7 @@
         "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
         "source": "Declared canonical catalogue applicability, reviewed for this product.",
         "scopeReference": {
-          "entry": "website-builder",
+          "entry": "container-site-builder",
           "declaredScope": "User-facing product surface"
         }
       },
@@ -20310,7 +20310,7 @@
       }
     },
     {
-      "id": "website-builder",
+      "id": "container-site-builder",
       "surface": "site",
       "status": "unverified",
       "implementation": [
@@ -20345,7 +20345,7 @@
         "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
         "source": "Declared canonical catalogue applicability, reviewed for this product.",
         "scopeReference": {
-          "entry": "website-builder",
+          "entry": "container-site-builder",
           "declaredScope": "User-facing product surface"
         }
       },
@@ -20968,93 +20968,6 @@
     },
     {
       "id": "container-site-builder",
-      "surface": "desktop",
-      "status": "unverified",
-      "implementation": [
-        "src/renderer/features/site-builder/index.js",
-        "src/features/site-builder/service.js",
-        "src/shared/site-builder/generate.js"
-      ],
-      "documentation": [],
-      "localization": [],
-      "tests": [
-        "test/site-builder.test.js",
-        "test/feature-mount-timing-views.test.js"
-      ],
-      "evidence": [],
-      "reason": "The website builder page builds pages from elements and data, generates a container image definition and deploys with a health check and rollback. Built-window proof is not recorded.",
-      "builtInteraction": "unverified",
-      "visualEvidence": "unverified",
-      "persistence": [],
-      "applicability": {
-        "kind": "product",
-        "applies": true,
-        "directSurface": true,
-        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
-        "source": "Declared canonical catalogue applicability, reviewed for this product.",
-        "scopeReference": {
-          "entry": "container-site-builder",
-          "declaredScope": "User-facing product surface"
-        }
-      },
-      "behaviorVerdict": "partial",
-      "evidenceVerdict": "current-runtime-unverified",
-      "sourceVerification": {
-        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
-        "verdict": "references-present",
-        "checkedPaths": 5,
-        "missingPaths": [],
-        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
-      },
-      "builtEvidenceVerdict": {
-        "interaction": "unverified",
-        "visual": "unverified",
-        "reason": "No complete current-source surface acceptance receipt."
-      }
-    },
-    {
-      "id": "container-site-builder",
-      "surface": "site",
-      "status": "unverified",
-      "implementation": [
-        "docs/features/tools/site-builder.md"
-      ],
-      "documentation": [],
-      "localization": [],
-      "tests": [],
-      "evidence": [],
-      "reason": "The documentation website has the builder article but no working builder in the browser.",
-      "builtInteraction": "unverified",
-      "visualEvidence": "unverified",
-      "persistence": [],
-      "applicability": {
-        "kind": "product",
-        "applies": true,
-        "directSurface": true,
-        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
-        "source": "Declared canonical catalogue applicability, reviewed for this product.",
-        "scopeReference": {
-          "entry": "container-site-builder",
-          "declaredScope": "User-facing product surface"
-        }
-      },
-      "behaviorVerdict": "partial",
-      "evidenceVerdict": "current-runtime-unverified",
-      "sourceVerification": {
-        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
-        "verdict": "references-present",
-        "checkedPaths": 1,
-        "missingPaths": [],
-        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
-      },
-      "builtEvidenceVerdict": {
-        "interaction": "unverified",
-        "visual": "unverified",
-        "reason": "No complete current-source surface acceptance receipt."
-      }
-    },
-    {
-      "id": "container-site-builder",
       "surface": "extension",
       "status": "not-applicable",
       "implementation": [],
@@ -21291,6 +21204,1447 @@
         "scopeReference": {
           "entry": "actions-disabled-notice",
           "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "clean-mess-reminder",
+      "surface": "site",
+      "status": "unverified",
+      "implementation": [
+        "docs/site/features/clean-mess.js"
+      ],
+      "documentation": [
+        "docs/features/interface/clean-mess-reminder.md",
+        "docs/features/interface/clean-mess-reminder.zh-HK.md"
+      ],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The website shows the reminder through its own feature script. Every site view is not reviewed.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "clean-mess-reminder",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 3,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "clean-mess-reminder",
+      "surface": "extension",
+      "status": "missing",
+      "implementation": [
+        "browser-extension/options.js"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The browser extension has no the three-hourly tidy-up reminder yet.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "Missing extension capability does not justify an exemption.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "clean-mess-reminder",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "missing",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 1,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      },
+      "completion": {
+        "owner": "browser-extension/options.js",
+        "gaps": [
+          "behavior",
+          "wiring",
+          "proof"
+        ],
+        "action": "Add the three-hourly tidy-up reminder to the extension popup and options pages.",
+        "targets": [
+          {
+            "state": "missing",
+            "surface": null,
+            "selector": null,
+            "outcome": "Add the three-hourly tidy-up reminder to the extension popup and options pages.",
+            "nextProof": "Build the three-hourly tidy-up reminder in the extension, exercise it on the built extension and retain interaction and visual receipts."
+          }
+        ],
+        "persistence": "Uses the extension's existing local preference record."
+      }
+    },
+    {
+      "id": "update-coming-soon",
+      "surface": "site",
+      "status": "unverified",
+      "implementation": [
+        "docs/site/features/update-coming-soon.js"
+      ],
+      "documentation": [
+        "docs/features/release/update-coming-soon.md",
+        "docs/features/release/update-coming-soon.zh-HK.md"
+      ],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The website shows the coming build through its feature script. Every site view is not reviewed.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "update-coming-soon",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 3,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "update-coming-soon",
+      "surface": "extension",
+      "status": "missing",
+      "implementation": [
+        "browser-extension/options.js"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The browser extension has no the update coming soon progress view yet.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "Missing extension capability does not justify an exemption.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "update-coming-soon",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "missing",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 1,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      },
+      "completion": {
+        "owner": "browser-extension/options.js",
+        "gaps": [
+          "behavior",
+          "wiring",
+          "proof"
+        ],
+        "action": "Add the update coming soon progress view to the extension popup and options pages.",
+        "targets": [
+          {
+            "state": "missing",
+            "surface": null,
+            "selector": null,
+            "outcome": "Add the update coming soon progress view to the extension popup and options pages.",
+            "nextProof": "Build the update coming soon progress view in the extension, exercise it on the built extension and retain interaction and visual receipts."
+          }
+        ],
+        "persistence": "Uses the extension's existing local preference record."
+      }
+    },
+    {
+      "id": "plain-mode",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/renderer/features/shell/plain-mode.js",
+        "src/renderer/features/shell/plain-mode.css"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [
+        "test/plain-mode.test.js"
+      ],
+      "evidence": [],
+      "reason": "One switch in Settings, Personalization, the setup guide, the command palette, quick settings and schedules turns on a generic system look with every feature kept. Only a few pages were checked by eye.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "plain-mode",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 3,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "plain-mode",
+      "surface": "site",
+      "status": "unverified",
+      "implementation": [
+        "docs/site/site-foundation.js",
+        "docs/site/motion-boot.js",
+        "docs/site/site.css"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [
+        "test/plain-mode.test.js"
+      ],
+      "evidence": [],
+      "reason": "A Plain look switch in website preferences and the site palette applies before the first paint. The browser workspace page has no plain styles yet.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "plain-mode",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 4,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "plain-mode",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns the plain look to applications and the website.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns the plain look to applications and the website.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "plain-mode",
+          "declaredScope": "Desktop application and documentation website only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "settings-quick-add",
+      "surface": "site",
+      "status": "missing",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The website has no settings pointers with quick entries yet.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "settings-quick-add",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "missing",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 0,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "settings-quick-add",
+      "surface": "extension",
+      "status": "missing",
+      "implementation": [
+        "browser-extension/options.js"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The browser extension has no quick entries beside its settings pointers yet.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "Missing extension capability does not justify an exemption.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "settings-quick-add",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "missing",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 1,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      },
+      "completion": {
+        "owner": "browser-extension/options.js",
+        "gaps": [
+          "behavior",
+          "wiring",
+          "proof"
+        ],
+        "action": "Add quick entries beside its settings pointers to the extension popup and options pages.",
+        "targets": [
+          {
+            "state": "missing",
+            "surface": null,
+            "selector": null,
+            "outcome": "Add quick entries beside its settings pointers to the extension popup and options pages.",
+            "nextProof": "Build quick entries beside its settings pointers in the extension, exercise it on the built extension and retain interaction and visual receipts."
+          }
+        ],
+        "persistence": "Uses the extension's existing local preference record."
+      }
+    },
+    {
+      "id": "data-folder-choice",
+      "surface": "site",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The website stores no profile or save folder.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The website stores no profile or save folder.",
+        "source": "Canonical feature catalogue scope independently assessed for site.",
+        "scopeReference": {
+          "entry": "data-folder-choice",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "data-folder-choice",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The extension stores no profile or save folder.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The extension stores no profile or save folder.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "data-folder-choice",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "path-drop-helper",
+      "surface": "site",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The website has no folder or file path boxes.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The website has no folder or file path boxes.",
+        "source": "Canonical feature catalogue scope independently assessed for site.",
+        "scopeReference": {
+          "entry": "path-drop-helper",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "path-drop-helper",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The extension has no folder or file path boxes.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The extension has no folder or file path boxes.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "path-drop-helper",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "first-account-owner",
+      "surface": "site",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "This product registers no accounts, so there is no first account to become the owner.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "This product registers no accounts, so there is no first account to become the owner.",
+        "source": "Canonical feature catalogue scope independently assessed for site.",
+        "scopeReference": {
+          "entry": "first-account-owner",
+          "declaredScope": "Products with account registration only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "first-account-owner",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "This product registers no accounts, so there is no first account to become the owner.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "This product registers no accounts, so there is no first account to become the owner.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "first-account-owner",
+          "declaredScope": "Products with account registration only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "frequently-asked-questions",
+      "surface": "desktop",
+      "status": "unverified",
+      "implementation": [
+        "src/shared/faq.js",
+        "src/renderer/features/faq/index.js"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [
+        "test/faq.test.js"
+      ],
+      "evidence": [],
+      "reason": "An FAQ page under Help with regex search, topic chips and buttons to the related page, from one source shared with the website and README. Cantonese was not checked in the real window.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "frequently-asked-questions",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 3,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "frequently-asked-questions",
+      "surface": "site",
+      "status": "unverified",
+      "implementation": [
+        "docs/site/faq-page.mjs",
+        "src/shared/faq.js"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [
+        "test/faq.test.js"
+      ],
+      "evidence": [],
+      "reason": "A dedicated FAQ page and the home list render from the same source as the app and README.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "frequently-asked-questions",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 3,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "frequently-asked-questions",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns frequently asked questions to applications and the website.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns frequently asked questions to applications and the website.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "frequently-asked-questions",
+          "declaredScope": "Desktop application and documentation website only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "dockview-workspace",
+      "surface": "site",
+      "status": "missing",
+      "implementation": [
+        "docs/site/workspace.js"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The browser workspace page builds its own tab strip rather than dockview.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "dockview-workspace",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "missing",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 1,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "dockview-workspace",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns dockview workspaces to applications and the website.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns dockview workspaces to applications and the website.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "dockview-workspace",
+          "declaredScope": "Desktop application and documentation website only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "rich-text-editor",
+      "surface": "site",
+      "status": "unverified",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [
+        "test/rich-text-editor-guard.test.js"
+      ],
+      "evidence": [],
+      "reason": "No website box formats text; the guard fails if a hand-rolled editor or another library appears.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "rich-text-editor",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "present",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 1,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "rich-text-editor",
+      "surface": "extension",
+      "status": "unverified",
+      "implementation": [
+        "browser-extension/options.js"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [
+        "test/rich-text-editor-guard.test.js"
+      ],
+      "evidence": [],
+      "reason": "No extension box edits formatted text; the guard fails if a hand-rolled editor or another library appears.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "Missing extension capability does not justify an exemption.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "rich-text-editor",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "present",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 2,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      },
+      "completion": {
+        "owner": "browser-extension/options.js",
+        "gaps": [
+          "proof"
+        ],
+        "action": "Keep every formatted-text box on a self-hosted TinyMCE build, with none hand-rolled.",
+        "targets": [
+          {
+            "state": "present",
+            "surface": "extension:options",
+            "selector": "",
+            "outcome": "Keep every formatted-text box on a self-hosted TinyMCE build, with none hand-rolled.",
+            "nextProof": "Exercise every text box on the built extension and confirm none edits formatted text without TinyMCE; retain receipts."
+          }
+        ],
+        "persistence": "No preference, record or file is stored for this extension target."
+      }
+    },
+    {
+      "id": "remote-quick-pack",
+      "surface": "site",
+      "status": "unverified",
+      "implementation": [],
+      "documentation": [
+        "docs/features/batch-j/remote-quick-pack.md",
+        "docs/features/batch-j/remote-quick-pack.zh-HK.md"
+      ],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The website explains it in its feature article; the working tool runs in the desktop app.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "remote-quick-pack",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 2,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "remote-quick-pack",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns this to the desktop application and the website.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns this to the desktop application and the website.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "remote-quick-pack",
+          "declaredScope": "Desktop application and documentation website only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "installer-builder",
+      "surface": "site",
+      "status": "unverified",
+      "implementation": [],
+      "documentation": [
+        "docs/features/release/installer-builder.md",
+        "docs/features/release/installer-builder.zh-HK.md"
+      ],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The website explains it in its feature article; the working tool runs in the desktop app.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "installer-builder",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 2,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "installer-builder",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns this to the desktop application and the website.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns this to the desktop application and the website.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "installer-builder",
+          "declaredScope": "Desktop application and documentation website only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "test-vm-manager",
+      "surface": "site",
+      "status": "unverified",
+      "implementation": [],
+      "documentation": [
+        "docs/features/batch-j/vm-manager.md",
+        "docs/features/batch-j/vm-manager.zh-HK.md"
+      ],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The website explains it in its feature article; the manager runs in the desktop app.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "test-vm-manager",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "partial",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 2,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "test-vm-manager",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns this to the desktop application and the website.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns this to the desktop application and the website.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "test-vm-manager",
+          "declaredScope": "Desktop application and documentation website only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "api-running-machine",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns the API runner to the desktop application and the website.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns the API runner to the desktop application and the website.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "api-running-machine",
+          "declaredScope": "Desktop application and documentation website only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "interactive-setup",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The catalogue assigns the setup command to the repository and the website.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The catalogue assigns the setup command to the repository and the website.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "interactive-setup",
+          "declaredScope": "Desktop application and documentation website only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "minecraft-whitelist-approval",
+      "surface": "site",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The website runs no game server.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The website runs no game server.",
+        "source": "Canonical feature catalogue scope independently assessed for site.",
+        "scopeReference": {
+          "entry": "minecraft-whitelist-approval",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "minecraft-whitelist-approval",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The extension runs no game server.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The extension runs no game server.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "minecraft-whitelist-approval",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "install-on-path",
+      "surface": "site",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The website installs nothing.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The website installs nothing.",
+        "source": "Canonical feature catalogue scope independently assessed for site.",
+        "scopeReference": {
+          "entry": "install-on-path",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "install-on-path",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The extension installs nothing on PATH.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The extension installs nothing on PATH.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "install-on-path",
+          "declaredScope": "Desktop application only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "local-installer-release",
+      "surface": "site",
+      "status": "unverified",
+      "implementation": [
+        "build-installer.bat",
+        "scripts/publish-local-release.mjs"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [
+        "test/publish-local-release.test.js"
+      ],
+      "evidence": [],
+      "reason": "Running build-installer.bat locally publishes a release through gh with the same checks. A real local publication is not recorded.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "repository",
+        "applies": true,
+        "directSurface": false,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "local-installer-release",
+          "declaredScope": "Repository obligation supporting the product"
+        }
+      },
+      "behaviorVerdict": "present",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 3,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "local-installer-release",
+      "surface": "extension",
+      "status": "unverified",
+      "implementation": [
+        "build-installer.bat",
+        "scripts/publish-local-release.mjs"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [
+        "test/publish-local-release.test.js"
+      ],
+      "evidence": [],
+      "reason": "Running build-installer.bat locally publishes a release through gh with the same checks. A real local publication is not recorded.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "repository",
+        "applies": true,
+        "directSurface": false,
+        "reason": "Missing extension capability does not justify an exemption.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "local-installer-release",
+          "declaredScope": "Repository obligation supporting the product"
+        }
+      },
+      "behaviorVerdict": "present",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 3,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      },
+      "completion": {
+        "owner": "build-installer.bat",
+        "gaps": [
+          "proof"
+        ],
+        "action": "Run build-installer.bat locally and read back the published release with every asset.",
+        "targets": [
+          {
+            "state": "missing",
+            "surface": null,
+            "selector": null,
+            "outcome": "Run build-installer.bat locally and read back the published release with every asset.",
+            "nextProof": "Run the local release entrypoint at the declared source and retain the read-back release record."
+          }
+        ],
+        "persistence": "No preference, record or file is stored for this extension target."
+      }
+    },
+    {
+      "id": "docs-pdf-edition",
+      "surface": "desktop",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The phone PDF is a website deliverable.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The phone PDF is a website deliverable.",
+        "source": "Canonical feature catalogue scope independently assessed for desktop.",
+        "scopeReference": {
+          "entry": "docs-pdf-edition",
+          "declaredScope": "Documentation website only"
+        }
+      },
+      "behaviorVerdict": "not-applicable",
+      "evidenceVerdict": "current-runtime-unverified"
+    },
+    {
+      "id": "docs-pdf-edition",
+      "surface": "site",
+      "status": "unverified",
+      "implementation": [
+        "scripts/build-documentation-pdf.mjs",
+        "scripts/documentation-pdf-plan.mjs"
+      ],
+      "documentation": [],
+      "localization": [],
+      "tests": [
+        "test/documentation-pdf-plan.test.js"
+      ],
+      "evidence": [],
+      "reason": "A phone-size PDF of every article and wiki page with a linked contents list is built in each release and linked from the documentation library.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "product",
+        "applies": true,
+        "directSurface": true,
+        "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
+        "source": "Declared canonical catalogue applicability, reviewed for this product.",
+        "scopeReference": {
+          "entry": "docs-pdf-edition",
+          "declaredScope": "User-facing product surface"
+        }
+      },
+      "behaviorVerdict": "present",
+      "evidenceVerdict": "current-runtime-unverified",
+      "sourceVerification": {
+        "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
+        "verdict": "references-present",
+        "checkedPaths": 3,
+        "missingPaths": [],
+        "scope": "Current revision path existence verified. Behavior verdict is bounded source review; test paths do not assert execution."
+      },
+      "builtEvidenceVerdict": {
+        "interaction": "unverified",
+        "visual": "unverified",
+        "reason": "No complete current-source surface acceptance receipt."
+      }
+    },
+    {
+      "id": "docs-pdf-edition",
+      "surface": "extension",
+      "status": "not-applicable",
+      "implementation": [],
+      "documentation": [],
+      "localization": [],
+      "tests": [],
+      "evidence": [],
+      "reason": "The phone PDF is a website deliverable.",
+      "builtInteraction": "unverified",
+      "visualEvidence": "unverified",
+      "persistence": [],
+      "applicability": {
+        "kind": "not-applicable",
+        "applies": false,
+        "directSurface": false,
+        "reason": "The phone PDF is a website deliverable.",
+        "source": "Canonical feature catalogue scope independently assessed for extension.",
+        "scopeReference": {
+          "entry": "docs-pdf-edition",
+          "declaredScope": "Documentation website only"
         }
       },
       "behaviorVerdict": "not-applicable",
