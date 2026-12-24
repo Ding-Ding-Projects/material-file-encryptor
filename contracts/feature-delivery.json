@@ -10918,18 +10918,20 @@
       "surface": "site",
       "status": "unverified",
       "implementation": [
-        ".github/workflows/windows.yml",
-        "scripts/bootstrap.ps1"
+        "scripts/select-runner.mjs",
+        ".github/workflows/windows.yml"
       ],
       "documentation": [
-        "docs/features/desktop/README.md"
+        "docs/features/desktop/package-integrity.md"
       ],
-      "localization": [],
+      "localization": [
+        "docs/features/desktop/package-integrity.zh-HK.md"
+      ],
       "tests": [
-        "scripts/test-preview-workflow.ps1"
+        "test/runner-selection.test.js"
       ],
       "evidence": [],
-      "reason": "The reviewed workflow uses a fixed runner label. Dynamic live runner selection and capacity proof are not implemented by that label.",
+      "reason": "A select-runner job in the Windows workflow runs scripts/select-runner.mjs to choose an idle, online, correctly labelled self-hosted runner and otherwise falls back to the pinned hosted image. Fixture tests cover the decision; a real self-hosted pick and capacity proof are not recorded.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "sourceReview": {
@@ -10951,7 +10953,7 @@
           "declaredScope": "Repository obligation supporting the product"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
@@ -17352,14 +17354,21 @@
       "surface": "extension",
       "status": "unverified",
       "implementation": [
+        "scripts/select-runner.mjs",
         ".github/workflows/windows.yml"
       ],
-      "documentation": [],
-      "localization": [],
-      "tests": [],
+      "documentation": [
+        "docs/features/desktop/package-integrity.md"
+      ],
+      "localization": [
+        "docs/features/desktop/package-integrity.zh-HK.md"
+      ],
+      "tests": [
+        "test/runner-selection.test.js"
+      ],
       "evidence": [],
       "persistence": [],
-      "reason": "Existing repository source supports this obligation. Extension-specific completeness and execution remain unverified; these files are not installed-extension proof.",
+      "reason": "The repository chooses the Windows build runner at run time through the select-runner job and scripts/select-runner.mjs, falling back to the pinned hosted image. Fixture tests cover the decision; a real self-hosted pick is not recorded.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "applicability": {
@@ -23116,7 +23125,10 @@
     "docs/features/browser/README.md": "ca21f77013ee11420c46765ac8c01f184fb8fceb",
     "src/renderer/features/personalization/motion-editor.js": "ca21f77013ee11420c46765ac8c01f184fb8fceb",
     "src/renderer/features/personalization/motion-runtime.js": "ca21f77013ee11420c46765ac8c01f184fb8fceb",
-    "docs/features/interface/animation-transition.md": "ca21f77013ee11420c46765ac8c01f184fb8fceb"
+    "docs/features/interface/animation-transition.md": "ca21f77013ee11420c46765ac8c01f184fb8fceb",
+    "scripts/select-runner.mjs": "0bb051900e42cd56012529c2df2ef103fdcc4c06",
+    "test/runner-selection.test.js": "0bb051900e42cd56012529c2df2ef103fdcc4c06",
+    "docs/features/desktop/package-integrity.zh-HK.md": "0bb051900e42cd56012529c2df2ef103fdcc4c06"
   },
   "assessmentContext": {
     "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
