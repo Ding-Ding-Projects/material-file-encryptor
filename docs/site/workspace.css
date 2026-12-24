@@ -30,3 +30,42 @@ details[open]>:not(summary){animation:workspace-surface-in var(--md-sys-motion-d
 .docs-nav>md-text-button{--md-text-button-container-height:44px;min-height:44px}
 @media(prefers-reduced-motion:reduce){.workspace-view{animation:none}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .workspace-view{animation:none}
+
+/* Browser tools (Base64 toolkit, type generator, live charts): tonal Material 3 cards inside the work view, pill rows
+   that wrap on narrow screens, and a dashed drop zone that fills with the primary container while a file is over it. */
+.site-tool{display:grid;gap:16px;min-width:0;color:var(--md-sys-color-on-surface)}
+.site-tool h2{margin:0;font-size:1.6rem;letter-spacing:-.01em}.site-tool h3{margin:8px 0 0;font-size:1.05rem}
+.site-feature-note{margin:0;color:var(--md-sys-color-on-surface-variant);max-width:72ch}
+.site-tool-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
+.site-tool-row>*{min-width:0}
+.site-tool-options{padding:12px 16px;border-radius:24px;background:var(--md-sys-color-surface)}
+.site-tool-options md-outlined-select{min-width:200px}
+.site-tool-options md-outlined-text-field{width:180px}
+.site-feature-switch{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 6px;cursor:pointer}
+.site-tool-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.site-base64-text{width:100%;--md-outlined-text-field-input-text-font:ui-monospace,Consolas,monospace}
+.site-tool-status{min-height:1.5em;margin:0;padding:8px 14px;border-radius:16px;background:var(--md-sys-color-surface)}
+.site-tool-status:empty{padding:0;background:none}
+.site-tool-status[data-error]{color:var(--md-sys-color-error);background:color-mix(in srgb,var(--md-sys-color-error) 10%,var(--md-sys-color-surface))}
+.site-base64-drop{display:grid;place-items:center;min-height:112px;padding:20px;border:2px dashed var(--md-sys-color-outline);border-radius:28px;text-align:center;color:var(--md-sys-color-on-surface-variant);transition:background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),border-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard)}
+.site-base64-drop:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
+.site-base64-drop[data-over]{border-color:var(--md-sys-color-primary);background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+.site-base64-drop p{margin:0;max-width:60ch}
+.site-base64-progress{width:100%}
+.site-base64-preview:empty{display:none}.site-base64-preview{display:grid;gap:8px}
+.site-base64-image{max-width:min(100%,480px);border-radius:16px}
+.site-base64-pre{margin:0;padding:12px 16px;border-radius:16px;max-height:280px;overflow:auto;background:var(--md-sys-color-surface);font:12px/1.5 ui-monospace,Consolas,monospace}
+.site-base64-history{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.site-base64-history li{display:flex;gap:12px;flex-wrap:wrap;padding:8px 14px;border-radius:16px;background:var(--md-sys-color-surface)}
+.site-base64-history time{color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums}
+.site-live-chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.site-live-chart-card{min-width:0;padding:16px;border-radius:24px;background:var(--md-sys-color-surface)}
+#workspace-quicktype-studio .quicktype-studio{min-width:0}
+@media(max-width:839px){.site-tool-columns{grid-template-columns:minmax(0,1fr)}.site-tool-options{padding:8px}}
+@media(prefers-reduced-motion:reduce){.site-base64-drop{transition:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .site-base64-drop{transition:none}
+/* Plain look: square, flat and bordered, with every control kept. */
+:root[data-look=plain] :is(.site-tool-options,.site-tool-status,.site-live-chart-card,.site-base64-pre,.site-base64-history li){border-radius:4px;background:transparent;border:1px solid var(--md-sys-color-outline-variant)}
+:root[data-look=plain] .site-base64-drop{border-radius:4px;border-style:solid;border-width:1px}
+.site-feature-switch,.live-chart-table summary{border-radius:16px;transition:background-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard),color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard)}
+.site-feature-switch:hover,.live-chart-table summary:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}
