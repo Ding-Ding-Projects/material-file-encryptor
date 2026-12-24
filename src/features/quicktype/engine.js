@@ -78,7 +78,7 @@ function checkSources(sources) {
   let total = 0;
   for (const text of sources) {
     if (typeof text !== 'string' || !text.trim()) throw new Error('Every source must be non-empty text.');
-    total += Buffer.byteLength(text);
+    total += new TextEncoder().encode(text).length;
   }
   if (total > MAX_SOURCE_BYTES) throw new Error('The sources exceed the ' + MAX_SOURCE_BYTES + ' byte limit.');
 }

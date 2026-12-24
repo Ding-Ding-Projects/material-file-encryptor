@@ -24,8 +24,10 @@ export async function stageWorkspace(root=process.cwd(),destination=path.join(ro
   const target=path.join(cache,relative);await fs.mkdir(path.dirname(target),{recursive:true});await fs.writeFile(target,bytes);
  }
  await clone('src/renderer');await clone('src/shared');
+ // The browser type generator runs the application's own engine in a worker; its source and the website tool modules are bundled too.
+ await clone('src/features/quicktype');await clone('docs/site/features');
  for(const file of ['workspace.js','site-foundation.js','visitor-personalization.js','visitor-access.js','visitor-records.js','locales.js','local-adapter.js','personal-vocabulary.js'])await clone(path.join('docs/site',file));
- const required=['src/renderer/features/api-machine/index.js','src/shared/api-machine/browser-host.js','src/renderer/features/site-builder/index.js','src/shared/site-builder/browser-service.js','src/renderer/features/ollama/index.js','src/renderer/features/converter/index.js','src/renderer/features/personalization/index.js','src/renderer/features/access/index.js','src/renderer/features/documentation/index.js'];
+ const required=['src/renderer/features/api-machine/index.js','src/shared/api-machine/browser-host.js','src/renderer/features/site-builder/index.js','src/shared/site-builder/browser-service.js','src/renderer/features/ollama/index.js','src/renderer/features/converter/index.js','src/renderer/features/personalization/index.js','src/renderer/features/access/index.js','src/renderer/features/documentation/index.js','docs/site/features/base64.js','docs/site/features/quicktype.js','docs/site/features/quicktype-worker.js','docs/site/features/live-charts.js','src/features/quicktype/engine.js'];
  for(const file of required)await fs.access(path.join(cache,file));
  const workers=new Map();
  for(const file of sources.filter(file=>file.path.endsWith('.js'))){
@@ -41,7 +43,7 @@ export async function stageWorkspace(root=process.cwd(),destination=path.join(ro
  }
  await fs.mkdir(path.join(cache,'dist','workspace-workers'),{recursive:true});
  const build=(entry,output)=>{
-  const args=['exec','--yes','--package=esbuild@0.25.11','--','esbuild',entry,'--bundle','--format=esm','--target=es2022','--legal-comments=inline',`--outfile=dist/${output}`];
+  const args=['exec','--yes','--package=esbuild@0.25.11','--','esbuild',entry,'--bundle','--format=esm','--target=es2022','--legal-comments=inline','--alias:node:fs=./src/shared/browser-empty-module.js',`--outfile=dist/${output}`];
   const result=spawnSync(process.platform==='win32'?'npm.cmd':'npm',args,{cwd:cache,stdio:'inherit',shell:process.platform==='win32'});
   if(result.status!==0)throw Error(`Workspace bundle failed with exit code ${result.status??'unavailable'}.`);
  };
@@ -49,7 +51,7 @@ export async function stageWorkspace(root=process.cwd(),destination=path.join(ro
  build('docs/site/site-foundation.js','site-foundation.js');
  for(const [entry,output]of workers)build(entry,output);
  let css=await fs.readFile(path.join(root,'docs/site/workspace.css'),'utf8');
- for(const relative of ['src/renderer/features/access/access.css','src/renderer/features/personalization/personalization.css','src/renderer/features/personalization/appearance.css','src/renderer/features/ollama/ollama.css','src/renderer/features/studio-kit.css','src/renderer/features/site-builder/site-builder.css','src/renderer/features/api-machine/api-machine.css']){
+ for(const relative of ['src/renderer/features/access/access.css','src/renderer/features/personalization/personalization.css','src/renderer/features/personalization/appearance.css','src/renderer/features/ollama/ollama.css','src/renderer/features/studio-kit.css','src/renderer/features/site-builder/site-builder.css','src/renderer/features/api-machine/api-machine.css','src/renderer/features/toolbox/toolbox.css']){
   try{css+='\n'+await fs.readFile(path.join(root,relative),'utf8');}catch(error){if(error.code!=='ENOENT')throw error;}
  }
  await fs.writeFile(path.join(cache,'dist/workspace.css'),css);
