@@ -12,7 +12,8 @@ const BOARD_DIR = 'docs/site/design-boards';
 const FIELDS = ['board', 'title', 'page', 'width', 'height', 'note'];
 
 /** Reads one board fragment: its header comment and the markup after it. */
-export function parseBoard(text) {
+export function parseBoard(source) {
+  const text = String(source).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   const match = /^<!--([\s\S]*?)-->\n/.exec(text);
   if (!match) throw new Error('Design board is missing its header.');
   const meta = {};

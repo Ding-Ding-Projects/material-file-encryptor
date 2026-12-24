@@ -36,3 +36,11 @@ test('a board without a header is refused', () => {
 test('the Explore menu links the design gallery', async () => {
   assert.match(await fs.readFile('docs/site/index.html', 'utf8'), /<a href="design\.html">Design gallery<\/a>/);
 });
+
+test('board headers parse after a Windows line-ending checkout', async () => {
+  const {parseBoard} = await import('../docs/site/design-gallery.mjs');
+  const board = parseBoard('\uFEFF<!--\r\nboard: sample\r\ntitle: Sample\r\nwidth: 800\r\nheight: 600\r\n-->\r\n<div>Hi</div>\r\n');
+  assert.equal(board.id, 'sample');
+  assert.equal(board.width, 800);
+  assert.match(board.markup, /<div>Hi<\/div>/);
+});
