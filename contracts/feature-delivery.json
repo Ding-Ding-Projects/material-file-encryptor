@@ -23152,7 +23152,18 @@
     "docs/features/interface/animation-transition.md": "ca21f77013ee11420c46765ac8c01f184fb8fceb",
     "scripts/select-runner.mjs": "0bb051900e42cd56012529c2df2ef103fdcc4c06",
     "test/runner-selection.test.js": "0bb051900e42cd56012529c2df2ef103fdcc4c06",
-    "docs/features/desktop/package-integrity.zh-HK.md": "0bb051900e42cd56012529c2df2ef103fdcc4c06"
+    "docs/features/desktop/package-integrity.zh-HK.md": "0bb051900e42cd56012529c2df2ef103fdcc4c06",
+    "docs/features/batch-j/virtual-disks.md": "0860ab2f69c05d326d7d49c21ab48dfef8711165",
+    "docs/features/batch-j/virtual-disks.zh-HK.md": "0860ab2f69c05d326d7d49c21ab48dfef8711165",
+    "test/virtual-disks-article.test.js": "0860ab2f69c05d326d7d49c21ab48dfef8711165",
+    "docs/site/modern/motion-preferences.js": "0860ab2f69c05d326d7d49c21ab48dfef8711165",
+    "docs/site/modern/motion.js": "0860ab2f69c05d326d7d49c21ab48dfef8711165",
+    "docs/site/modern-pages.mjs": "0860ab2f69c05d326d7d49c21ab48dfef8711165",
+    "docs/site/motion-boot.js": "0860ab2f69c05d326d7d49c21ab48dfef8711165",
+    "docs/site/css/motion.css": "0860ab2f69c05d326d7d49c21ab48dfef8711165",
+    "docs/features/interface/website-animations.md": "0860ab2f69c05d326d7d49c21ab48dfef8711165",
+    "docs/features/interface/website-animations.zh-HK.md": "0860ab2f69c05d326d7d49c21ab48dfef8711165",
+    "test/site-motion-preferences.test.js": "0860ab2f69c05d326d7d49c21ab48dfef8711165"
   },
   "assessmentContext": {
     "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
