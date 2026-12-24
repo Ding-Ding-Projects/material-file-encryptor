@@ -27,10 +27,12 @@ function matchOne(n, sel) {
   return n.tag === sel;
 }
 
-test('the expressive glass layer loads after every other stylesheet', () => {
+test('the expressive glass layer loads after every other look stylesheet, with only Plain mode after it', () => {
   const html = read('src/renderer/index.html');
   const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map(m => m[1]);
-  assert.equal(links.at(-1), 'features/shell/expressive-glass.css');
+  // Plain mode replaces the whole look when switched on, so it is the one sheet allowed after the glass layer.
+  assert.equal(links.at(-1), 'features/shell/plain-mode.css');
+  assert.equal(links.at(-2), 'features/shell/expressive-glass.css');
 });
 
 test('expressive glass yields to every accessibility and comfort setting', () => {

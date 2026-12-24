@@ -20,9 +20,10 @@ export const STEPS = Object.freeze([
 const IDS = STEPS.map(step => step.id);
 export const LANGUAGES = Object.freeze(['en', 'yue', 'bilingual']);
 export const THEMES = Object.freeze(['system', 'light', 'dark']);
+export const LOOKS = Object.freeze(['modern', 'plain']);
 const STATUSES = Object.freeze(['new', 'in-progress', 'finished', 'dismissed']);
 const KEYS = ['version', 'status', 'step', 'done', 'skipped', 'choices', 'updatedAt'];
-const CHOICE_KEYS = ['language', 'theme', 'driveName'];
+const CHOICE_KEYS = ['language', 'theme', 'look', 'driveName'];
 
 const freshProgress = () => ({version: ONBOARDING_VERSION, status: 'new', step: 'welcome', done: [], skipped: [], choices: {}, updatedAt: 0});
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -38,6 +39,7 @@ export function validateProgress(value) {
   if (!isObject(choices) || Object.keys(choices).some(key => !CHOICE_KEYS.includes(key))) return null;
   if (Object.hasOwn(choices, 'language') && !LANGUAGES.includes(choices.language)) return null;
   if (Object.hasOwn(choices, 'theme') && !THEMES.includes(choices.theme)) return null;
+  if (Object.hasOwn(choices, 'look') && !LOOKS.includes(choices.look)) return null;
   if (Object.hasOwn(choices, 'driveName') && (typeof choices.driveName !== 'string' || normalizeDriveName(choices.driveName) === null)) return null;
   return {version: ONBOARDING_VERSION, status: value.status, step: value.step, done: [...value.done], skipped: [...value.skipped], choices: {...choices}, updatedAt: value.updatedAt};
 }
@@ -62,7 +64,7 @@ const result = (ok, key, detail = null) => ({ok, key, detail});
 
 /**
  * One guide session. `services` supplies the real actions:
- *   getSnapshot()                      -> {language, theme, driver, drive, canInstallDriver}
+ *   getSnapshot()                      -> {language, theme, look, driver, drive, canInstallDriver}
  *   setPreference(key, value)          -> applies and saves one preference through the existing path
  *   refreshStatus()                    -> reads the drive status again
  *   serverRuntime()                    -> {available, reason?} for local server supervision
@@ -196,6 +198,15 @@ export function createOnboardingSession({storage = null, services, now = Date.no
         services.setPreference('theme', value);
         change(state => { state.choices.theme = value; });
         return record('look', result(true, 'Appearance applied.', value));
+      });
+    },
+    /** Modern keeps the animated glass look; Plain uses the system's own colours and fonts. Every feature stays. */
+    async chooseLook(value) {
+      if (!LOOKS.includes(value)) return result(false, 'Choose Modern or Plain.');
+      return guard('look', async () => {
+        services.setPreference('look', value);
+        change(state => { state.choices.look = value; });
+        return record('look', result(true, value === 'plain' ? 'Plain mode applied.' : 'Modern look applied.', value));
       });
     },
 

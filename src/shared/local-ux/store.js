@@ -1,6 +1,6 @@
 import {validateScheduleRules} from './schedules.js';
 export const SETTINGS_KEY = 'material-file-encryptor.local-ux.v1';
-export const DEFAULTS = Object.freeze({version:1,language:'en',funnyEnglish:5,funnyCantonese:5,emoji:false,theme:'system',density:'comfortable',seed:'#52643f',fontFamily:"'MFE Roboto Flex'",fontScale:1,fontWeight:400,motion:'system',displayName:'Material File Encryptor',school:{enabled:false,name:'School mode'},narrator:{enabled:false,language:'en',englishVoice:'',cantoneseVoice:'',rate:1,pitch:1},attention:{focus:false,lowStimulation:false,timeAwareness:false,oneThing:false,momentum:false,nextAction:'',snoozedUntil:0},schedules:[]});
+export const DEFAULTS = Object.freeze({version:1,language:'en',funnyEnglish:5,funnyCantonese:5,emoji:false,theme:'system',density:'comfortable',seed:'#52643f',fontFamily:"'MFE Roboto Flex'",fontScale:1,fontWeight:400,motion:'system',look:'modern',displayName:'Material File Encryptor',school:{enabled:false,name:'School mode'},narrator:{enabled:false,language:'en',englishVoice:'',cantoneseVoice:'',rate:1,pitch:1},attention:{focus:false,lowStimulation:false,timeAwareness:false,oneThing:false,momentum:false,nextAction:'',snoozedUntil:0},schedules:[]});
 const clone = value => structuredClone(value);
 const forbidden = new Set(['__proto__','constructor','prototype']);
 export function safeRecord(value, depth=0) {
@@ -12,7 +12,7 @@ export function validateSettings(source) {
  safeRecord(source);
  if(!source || source.version!==1) throw new Error('Unsupported settings version.');
  const result=clone(DEFAULTS);
- const enums={language:['en','yue','bilingual'],theme:['system','light','dark'],density:['compact','comfortable','spacious'],motion:['system','full','reduced']};
+ const enums={language:['en','yue','bilingual'],theme:['system','light','dark'],density:['compact','comfortable','spacious'],motion:['system','full','reduced'],look:['modern','plain']};
  for(const [key,values] of Object.entries(enums)) if(values.includes(source[key])) result[key]=source[key];
  for(const [key,min,max] of [['funnyEnglish',1,5],['funnyCantonese',1,5],['fontScale',.75,2],['fontWeight',100,900]]) if(Number.isFinite(source[key])&&source[key]>=min&&source[key]<=max) result[key]=source[key];
  if(typeof source.emoji==='boolean') result.emoji=source.emoji;

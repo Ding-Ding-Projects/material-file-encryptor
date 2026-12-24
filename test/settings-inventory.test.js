@@ -34,7 +34,8 @@ const SETTINGS_VIEW = [
   ['md-filled-tonal-button', 'split-apply', 'Apply'],
   ['md-outlined-select', 'density-setting', 'Row density'],
   ['md-slider', 'text-scale-setting', 'Text size'],
-  ['md-switch', 'high-contrast-setting', 'High contrast']
+  ['md-switch', 'high-contrast-setting', 'High contrast'],
+  ['md-switch', 'look-setting', 'Plain mode']
 ];
 
 // Stored defaults that are deliberately not one editable field in the index, each with the reason.

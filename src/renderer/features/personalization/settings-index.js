@@ -33,6 +33,7 @@ export const PERSONALIZATION_SETTINGS = Object.freeze([
   ['appearance', 'Font scale'],
   ['appearance', 'Font weight'],
   ['appearance', 'Motion'],
+  ['appearance', 'Look'],
   ['appearance', 'Display name'],
   ['attention', 'Focus'],
   ['attention', 'Low stimulation'],

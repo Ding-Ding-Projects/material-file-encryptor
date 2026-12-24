@@ -22,7 +22,7 @@ An icon never reads the live value of its control, never copies private text suc
 
 The inventories below cover the static markup of each page and the controls that the page code creates at start-up. A coverage check reads each page as text and fails when a capable control has neither an explanation nor a stated reason.
 
-- Desktop app (`src/renderer/index.html`): 102 explanations (1 for groups of related controls), 9 stated exemptions.
+- Desktop app (`src/renderer/index.html`): 103 explanations (1 for groups of related controls), 9 stated exemptions.
 - Split storage page (`src/renderer/features/split-storage/panel.js`): 2 explanations (0 for groups of related controls), 0 stated exemptions.
 - Docker Hub drive dialog (`src/renderer/features/docker-hub-drive/dialog.js`): 4 explanations (0 for groups of related controls), 0 stated exemptions.
 - Share via Docker Hub dialog (`src/renderer/features/share/dialog.js`): 7 explanations (0 for groups of related controls), 0 stated exemptions.
@@ -707,6 +707,16 @@ Source checks mount every icon on a document fixture and open it from the keyboa
 - Effects: Only the surfaces change; layout, text and controls stay the same. Reduced transparency, high contrast and Low stimulation always use solid panels.
 - Default: Off
 - Example: Example for "Glass surfaces": only the surfaces change; layout, text and controls stay the same. Reduced transparency, high contrast and Low stimulation always use solid panels.
+
+### desktop-look-setting
+
+**Plain mode** — `#look-setting`
+
+- Kind: toggle
+- Purpose: Replace the modern glass look with a plain one that uses your system's own colours and fonts, with no glass, blur, shadows or animation.
+- Effects: Only the look changes, at once, and the choice is remembered. Every feature, control and page stays where it is.
+- Default: Off
+- Example: Example for "Plain mode": only the look changes, at once, and the choice is remembered. Every feature, control and page stays where it is.
 
 ### desktop-soundeffects-setting
 

@@ -134,6 +134,8 @@ export function mountOnboarding(host, {session, translate = value => value, subs
       panel.append(paragraph('Pick a language and a colour theme. Both apply straight away, and you can change them later in Settings.'));
       panel.append(selectField('language', 'Language', [['en', 'English'], ['yue', 'Cantonese'], ['bilingual', 'English and Cantonese']], session.progress.choices.language || snapshot.language || 'en', guarded(value => session.chooseLanguage(value))));
       panel.append(selectField('theme', 'Appearance', [['system', 'Device setting'], ['light', 'Light'], ['dark', 'Dark']], session.progress.choices.theme || snapshot.theme || 'system', guarded(value => session.chooseTheme(value))));
+      panel.append(selectField('look', 'Look', [['modern', 'Modern'], ['plain', 'Plain mode']], session.progress.choices.look || snapshot.look || 'modern', guarded(value => session.chooseLook(value))));
+      panel.append(paragraph('Plain mode uses your system\'s own colours and fonts, with no glass, shadows or animation. Every feature stays.'));
       panel.append(resultLine('look'));
     },
     requirements(panel) {

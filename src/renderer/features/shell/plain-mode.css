@@ -1,0 +1,199 @@
+/*
+ * Plain mode: a generic look for people who prefer stock controls, and to save memory.
+ *
+ * The default look stays the modern, animated Material 3 glass look. Turning Plain mode on sets
+ * `data-look="plain"` on the document root (and forces `data-glass="off"`); this sheet then replaces the look with
+ * the operating system's own colours and fonts and removes glass, blur, gradients, shine, shadows and animation.
+ * Nothing here hides a control or a destination: only the look changes.
+ *
+ * This sheet is linked last so it wins over every earlier sheet. Material components render inside shadow roots and
+ * read custom properties, so the token overrides below are what restyle them; the element rules cover light DOM.
+ * Accent and font tokens are also written inline on the root by Personalization, so the overrides are !important.
+ */
+
+:root[data-look=plain],
+:root[data-look=plain] * {
+  /* Material system colour roles mapped to CSS system colours. */
+  --md-sys-color-background: Canvas !important;
+  --md-sys-color-on-background: CanvasText !important;
+  --md-sys-color-surface: Canvas !important;
+  --md-sys-color-surface-dim: Canvas !important;
+  --md-sys-color-surface-bright: Canvas !important;
+  --md-sys-color-surface-variant: color-mix(in srgb, CanvasText 6%, Canvas) !important;
+  --md-sys-color-surface-container-lowest: Canvas !important;
+  --md-sys-color-surface-container-low: Canvas !important;
+  --md-sys-color-surface-container: Canvas !important;
+  --md-sys-color-surface-container-high: color-mix(in srgb, CanvasText 6%, Canvas) !important;
+  --md-sys-color-surface-container-highest: color-mix(in srgb, CanvasText 10%, Canvas) !important;
+  --md-sys-color-on-surface: CanvasText !important;
+  --md-sys-color-on-surface-variant: CanvasText !important;
+  --md-sys-color-inverse-surface: CanvasText !important;
+  --md-sys-color-inverse-on-surface: Canvas !important;
+  --md-sys-color-inverse-primary: HighlightText !important;
+  --md-sys-color-primary: Highlight !important;
+  --md-sys-color-on-primary: HighlightText !important;
+  --md-sys-color-primary-container: ButtonFace !important;
+  --md-sys-color-on-primary-container: ButtonText !important;
+  --md-sys-color-secondary: Highlight !important;
+  --md-sys-color-on-secondary: HighlightText !important;
+  --md-sys-color-secondary-container: ButtonFace !important;
+  --md-sys-color-on-secondary-container: ButtonText !important;
+  --md-sys-color-tertiary: Highlight !important;
+  --md-sys-color-on-tertiary: HighlightText !important;
+  --md-sys-color-tertiary-container: ButtonFace !important;
+  --md-sys-color-on-tertiary-container: ButtonText !important;
+  --md-sys-color-outline: GrayText !important;
+  --md-sys-color-outline-variant: GrayText !important;
+  --md-sys-color-shadow: transparent !important;
+  --md-sys-color-scrim: rgb(0 0 0 / .4) !important;
+  /* The app's own Material roles. */
+  --m3-surface: Canvas !important;
+  --m3-surface-lowest: Canvas !important;
+  --m3-surface-low: Canvas !important;
+  --m3-surface-container: Canvas !important;
+  --m3-surface-high: color-mix(in srgb, CanvasText 6%, Canvas) !important;
+  --m3-surface-container-high: color-mix(in srgb, CanvasText 6%, Canvas) !important;
+  --m3-surface-highest: color-mix(in srgb, CanvasText 10%, Canvas) !important;
+  --m3-surface-container-highest: color-mix(in srgb, CanvasText 10%, Canvas) !important;
+  --m3-on-surface: CanvasText !important;
+  --m3-on-surface-variant: CanvasText !important;
+  --m3-primary: Highlight !important;
+  --m3-on-primary: HighlightText !important;
+  --m3-primary-container: ButtonFace !important;
+  --m3-on-primary-container: ButtonText !important;
+  --m3-secondary: Highlight !important;
+  --m3-secondary-container: ButtonFace !important;
+  --m3-on-secondary-container: ButtonText !important;
+  --m3-tertiary: Highlight !important;
+  --m3-tertiary-container: ButtonFace !important;
+  --m3-on-tertiary-container: ButtonText !important;
+  --m3-outline: GrayText !important;
+  --m3-outline-variant: GrayText !important;
+  --m3-inverse-surface: CanvasText !important;
+  --m3-inverse-on-surface: Canvas !important;
+  --m3-accent: Highlight !important;
+  --m3-control: ButtonFace !important;
+  --m3-shadow: transparent !important;
+  /* The board system's short role names. */
+  --board-bg: Canvas !important;
+  --board-sc: Canvas !important;
+  --board-scl: Canvas !important;
+  --board-sch: color-mix(in srgb, CanvasText 6%, Canvas) !important;
+  --board-schh: color-mix(in srgb, CanvasText 10%, Canvas) !important;
+  --board-shc: color-mix(in srgb, CanvasText 10%, Canvas) !important;
+  --board-on: CanvasText !important;
+  --board-onv: CanvasText !important;
+  --board-p: Highlight !important;
+  --board-onp: HighlightText !important;
+  --board-pc: ButtonFace !important;
+  --board-onpc: ButtonText !important;
+  --board-sec: Highlight !important;
+  --board-secc: ButtonFace !important;
+  --board-onsecc: ButtonText !important;
+  --board-ol: GrayText !important;
+  --board-ov: GrayText !important;
+  --board-accent: Highlight !important;
+  --board-focus-ring: Highlight !important;
+  /* Small, square-ish corners everywhere. */
+  --md-sys-shape-corner-none: 0px !important;
+  --md-sys-shape-corner-extra-small: 2px !important;
+  --md-sys-shape-corner-small: 3px !important;
+  --md-sys-shape-corner-medium: 3px !important;
+  --md-sys-shape-corner-large: 4px !important;
+  --md-sys-shape-corner-extra-large: 4px !important;
+  --md-sys-shape-corner-full: 4px !important;
+  --shape-corner-extra-small: 2px !important;
+  --shape-corner-small: 3px !important;
+  --shape-corner-medium: 3px !important;
+  --shape-corner-large: 4px !important;
+  --shape-corner-extra-large: 4px !important;
+  --shape-corner-full: 4px !important;
+  --m3-shape-xs: 2px !important;
+  --m3-shape-sm: 3px !important;
+  --m3-shape-md: 3px !important;
+  --m3-shape-lg: 4px !important;
+  --m3-shape-xl: 4px !important;
+  --m3-shape-full: 4px !important;
+  --board-shape-card: 4px !important;
+  --board-shape-chip: 3px !important;
+  --board-shape-control: 3px !important;
+  --board-shape-switch: 4px !important;
+  /* The operating system's own fonts. */
+  --md-ref-typeface-brand: system-ui, sans-serif !important;
+  --md-ref-typeface-plain: system-ui, sans-serif !important;
+  --local-ux-font: system-ui, sans-serif !important;
+  /* No motion in Material components: ripples, focus rings and state changes are instant. */
+  --md-ripple-pressed-opacity: 0 !important;
+  --md-focus-ring-duration: 0s !important;
+  --md-focus-ring-color: Highlight !important;
+  --motion-control-duration: 0ms !important;
+  --appearance-rainbow: Highlight !important;
+}
+:root[data-look=plain] {
+  color-scheme: light dark;
+  background: Canvas !important;
+  color: CanvasText !important;
+  font-family: system-ui, sans-serif !important;
+}
+:root[data-look=plain][data-theme=light] { color-scheme: light; }
+:root[data-look=plain][data-theme=dark] { color-scheme: dark; }
+
+/* No glass, blur, gradients, shine, shadows or animation anywhere, including decorative pseudo-elements. */
+:root[data-look=plain] *,
+:root[data-look=plain] *::before,
+:root[data-look=plain] *::after {
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  scroll-behavior: auto !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+/* Gradients and textures go, but pictures that carry information (logos, swatches, previews, the hue strip) stay. */
+:root[data-look=plain] *:not([style*="background"]):not([data-swatch]):not(.local-ux-swatch):not(.hue-spectrum):not([data-color-preview]):not(img):not(canvas):not(video),
+:root[data-look=plain] *::before,
+:root[data-look=plain] *::after {
+  background-image: none !important;
+  background-clip: border-box !important;
+}
+:root[data-look=plain] body,
+:root[data-look=plain] :is(input, textarea, select, button) {
+  font-family: system-ui, sans-serif !important;
+}
+:root[data-look=plain] body {
+  background: Canvas !important;
+  color: CanvasText !important;
+}
+/* The important-button shine is decoration only; the button itself keeps working. */
+:root[data-look=plain] [data-important-button]::before,
+:root[data-look=plain] [data-important-button]::after {
+  content: none !important;
+}
+/* Plain native controls follow the operating system. */
+:root[data-look=plain] :is(input, textarea, select) {
+  accent-color: Highlight;
+}
+:root[data-look=plain] :is(button, input, textarea, select):not([hidden]) {
+  border-radius: 3px;
+}
+/* Focus stays clearly visible. */
+:root[data-look=plain] :focus-visible {
+  outline: 2px solid Highlight !important;
+  outline-offset: 2px !important;
+}
+:root[data-look=plain] ::selection {
+  background: Highlight;
+  color: HighlightText;
+}
+/* Box shadows are gone, so controls that drew their outline with an inset shadow get a plain one. An outline does
+   not change the layout, so nothing moves or is clipped. */
+:root[data-look=plain] :is(.hub-btn, .hub-chip, [class*="outlined"], .button-outline, [class*="chip"]:is(button, [role=button], [role=option], [role=checkbox], [role=radio]), input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=hidden]), select, textarea) {
+  outline: 1px solid GrayText;
+  outline-offset: -1px;
+}
+/* Small corners on the usual rounded shapes. Round pictures such as avatars and swatches keep their shape. */
+:root[data-look=plain] :is(button, [role=button], [role=tab], [role=menuitem], [role=option], input, select, textarea, dialog, [class*="card"], [class*="chip"], [class*="pill"], [class*="btn"], [class*="button"], [class*="panel"], [class*="sheet"], [class*="banner"], [class*="tile"], [class*="toast"], [class*="menu"], [class*="popover"], [class*="tab"], [class*="item"]):not([class*="avatar"]):not([class*="swatch"]):not([class*="art"]):not([type=radio]):not([type=range]) {
+  border-radius: 3px !important;
+}

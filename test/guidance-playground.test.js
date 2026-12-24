@@ -96,8 +96,8 @@ test('radio samples have unique invocation ownership and reset without changing 
  await a.querySelectorAll('md-text-button').find(node=>node.textContent==='Reset example').click();assert.equal(radios[0].checked,true);assert.equal(radios[1].checked,false);first.destroy();second.destroy();assert.equal(radios[1].listeners.get('change').length,0);
 });
 
-test('all 88 static settings descriptors have distinct authored fixtures and omission remains red',()=>{
- const rows=SETTINGS_GUIDANCE_INVENTORY.map(row=>settingsGuidance(row.label));assert.equal(rows.length,88);assertPracticeCoverage(rows.map(row=>row.id),rows);assert.equal(new Set(rows.map(row=>row.practice.id)).size,88);
+test('all 89 static settings descriptors have distinct authored fixtures and omission remains red',()=>{
+ const rows=SETTINGS_GUIDANCE_INVENTORY.map(row=>settingsGuidance(row.label));assert.equal(rows.length,89);assertPracticeCoverage(rows.map(row=>row.id),rows);assert.equal(new Set(rows.map(row=>row.practice.id)).size,89);
  const omitted=rows.map(row=>row.label==='Unlock history'?{...row,practice:null}:row);assert.throws(()=>assertPracticeCoverage(rows.map(row=>row.id),omitted),/Missing authored/);
 });
 test('synthetic dates validate the calendar without rollover and own independent drafts',()=>{

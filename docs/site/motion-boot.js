@@ -15,5 +15,10 @@
   var sound = null;
   try { sound = JSON.parse(localStorage.getItem('mfe.site.reading.v1') || 'null'); } catch (error) { sound = null; }
   if (sound && sound.width === 'wide') root.dataset.readingWidth = 'wide';
+  // Plain look: the visitor's saved choice applies before first paint, so the modern glass look never flashes.
+  // It reads the same visitor setting that the Plain look switch in Website preferences writes.
+  var visitor = null;
+  try { visitor = JSON.parse(localStorage.getItem('material-file-encryptor.visitor.material-file-encryptor.local-ux.v1') || 'null'); } catch (error) { visitor = null; }
+  if (visitor && visitor.look === 'plain') root.dataset.look = 'plain';
  } catch (error) { /* Storage can be unavailable; the page then uses its defaults. */ }
 })();

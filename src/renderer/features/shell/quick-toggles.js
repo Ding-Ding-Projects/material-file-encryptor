@@ -22,9 +22,10 @@ export const MOTION_CHOICES=Object.freeze([
 /**
  * The workspace quick settings, in the order the menu board lists them, followed by the workspace commands.
  *   motion    {get, set} the same Motion preference the Personalization Motion control and the accessibility tools write
+ *   plain     {get, set} plain mode on or off, through the same local personalization store as Settings
  *   commands  {newDrive, openEveryTab, openSettings} the workspace actions under the settings
  */
-export function workspaceQuickToggles({doc=document,helpMode,motion,commands={}}={}){
+export function workspaceQuickToggles({doc=document,helpMode,motion,plain,commands={}}={}){
  const items=[
   {id:'quick-theme',section:0,icon:'contrast',label:{en:'Theme',yue:'主題'},control:{type:'choice',options:[{value:'system',label:{en:'System',yue:'系統'}},{value:'light',label:{en:'Light',yue:'淺色'}},{value:'dark',label:{en:'Dark',yue:'深色'}}],...settingDriver(doc,'theme-setting','select')}},
   {id:'quick-density',section:0,icon:'density',label:{en:'Row density',yue:'列密度'},info:{en:'Compact fits more rows on screen; Comfortable gives each row more room.',yue:'緊密可以喺畫面放多啲列；寬鬆會俾每列多啲空間。'},control:{type:'choice',options:[{value:'compact',label:{en:'Compact',yue:'緊密'}},{value:'comfortable',label:{en:'Comfortable',yue:'寬鬆'}}],...settingDriver(doc,'density-setting','select')}},
@@ -37,6 +38,7 @@ export function workspaceQuickToggles({doc=document,helpMode,motion,commands={}}
   {id:'quick-volume',section:0,icon:'volume',label:{en:'Sound volume',yue:'音量'},control:{type:'slider',min:0,max:100,step:5,format:value=>`${value}%`,...settingDriver(doc,'soundVolume-setting','slider')}}
  );
  if(motion&&typeof motion.get==='function'&&typeof motion.set==='function')items.push({id:'quick-motion',section:0,icon:'motion',label:{en:'Motion',yue:'動態'},info:{en:'System follows the Windows animation setting. Reduced keeps only short fades.',yue:'「系統」跟 Windows 嘅動畫設定；「減少」只保留短嘅淡入淡出。'},control:{type:'choice',wide:true,options:MOTION_CHOICES,get:()=>motion.get(),set:value=>motion.set(value)}});
+ if(plain&&typeof plain.get==='function'&&typeof plain.set==='function')items.push({id:'quick-plain-mode',section:0,icon:'contrast',label:{en:'Plain mode',yue:'樸素模式'},info:{en:'Uses your system\'s own colours and fonts, with no glass, shadows or animation. Every feature stays.',yue:'用系統自己嘅顏色同字型，冇玻璃、陰影或者動畫。所有功能都會保留。'},control:{type:'switch',get:()=>Boolean(plain.get()),set:value=>plain.set(Boolean(value))}});
  if(typeof commands.newDrive==='function')items.push({id:'quick-new-drive',section:1,icon:'add',label:{en:'New drive…',yue:'新磁碟…'},run:()=>commands.newDrive()});
  if(typeof commands.openEveryTab==='function')items.push({id:'quick-open-every-tab',section:1,icon:'newtab',label:{en:'Open every tab',yue:'開啟所有分頁'},run:()=>commands.openEveryTab()});
  if(typeof commands.openSettings==='function')items.push({id:'quick-settings',section:1,icon:'settings',label:{en:'Settings',yue:'設定'},run:()=>commands.openSettings()});

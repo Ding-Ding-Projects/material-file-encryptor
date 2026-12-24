@@ -1,7 +1,7 @@
 import {safeRecord,DEFAULTS,validateSettings,effectiveSettings} from './store.js';
 export const SCHEDULE_VERSION=2;
 export const SCHEDULE_LIMITS=Object.freeze({rules:100,bytes:262144,externalBytes:32768});
-export const SCHEDULE_FIELDS=Object.freeze(['language','theme','density','seed','fontFamily','fontScale','fontWeight','motion','displayName','emoji','funnyEnglish','funnyCantonese','narrator','attention','appearance','logo']);
+export const SCHEDULE_FIELDS=Object.freeze(['language','theme','density','seed','fontFamily','fontScale','fontWeight','motion','look','displayName','emoji','funnyEnglish','funnyCantonese','narrator','attention','appearance','logo']);
 const TIME=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);

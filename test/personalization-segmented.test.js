@@ -83,10 +83,10 @@ test('a change made through the select is reflected, and a disabled select canno
   assert.deepEqual(changes, ['spacious']);
 });
 
-test('Personalization shows Density and Motion as segmented groups over their selects, and cards open with an icon head', () => {
+test('Personalization shows Look, Density and Motion as segmented groups over their selects, and cards open with an icon head', () => {
   const source = fs.readFileSync(new URL('../src/renderer/features/personalization/index.js', import.meta.url), 'utf8');
   const heads = fs.readFileSync(new URL('../src/renderer/features/personalization/section-heads.js', import.meta.url), 'utf8');
-  assert.match(heads, /SEGMENTED_FIELDS = new Set\(\['Density', 'Motion'\]\)/);
+  assert.match(heads, /SEGMENTED_FIELDS = new Set\(\['Look', 'Density', 'Motion'\]\)/);
   assert.match(source, /SEGMENTED_FIELDS\.has\(label\)/);
   assert.match(source, /mountSegmentedChoice\(doc,\{control/);
   assert.match(source, /class:'local-ux-card-head'/);

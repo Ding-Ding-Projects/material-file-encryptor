@@ -46,8 +46,19 @@ Object.assign(COPY,{
   "false.": "假。",
   "normal, hover, focus, active, selected, disabled, dragged, invalid, loading, success, warning, error": "一般、滑鼠停留、焦點、啟用中、已選取、已停用、拖曳中、無效、載入中、成功、警告、錯誤"
 });
+Object.assign(COPY,{
+  "Look": "外觀風格",
+  "Modern": "現代",
+  "Plain": "樸素",
+  "look changed": "外觀風格已更改",
+  "Plain mode": "樸素模式",
+  "Plain mode on": "樸素模式已開啟",
+  "Plain mode off": "樸素模式已關閉",
+  "Turn plain mode on or off": "開關樸素模式",
+  "Modern is the animated glass look. Plain uses your system's own colours and fonts, with no glass, shadows or animation. Every feature stays.": "現代係有動畫嘅玻璃外觀；樸素就用系統自己嘅顏色同字型，冇玻璃、陰影或者動畫。所有功能都會保留。"
+});
 export {MESSAGE_STYLES} from './message-styles.js';
-export const SETTING_LABELS = Object.freeze({language:'Language',theme:'Theme',density:'Density',seed:'Accent color',fontFamily:'Font family',fontScale:'Font scale',fontWeight:'Font weight',motion:'Motion',displayName:'Display name',emoji:'Show emojis in dialogs and message boxes',funnyEnglish:'English playfulness',funnyCantonese:'Cantonese playfulness'});
+export const SETTING_LABELS = Object.freeze({language:'Language',theme:'Theme',density:'Density',seed:'Accent color',fontFamily:'Font family',fontScale:'Font scale',fontWeight:'Font weight',motion:'Motion',look:'Look',displayName:'Display name',emoji:'Show emojis in dialogs and message boxes',funnyEnglish:'English playfulness',funnyCantonese:'Cantonese playfulness'});
 export function createTranslator(getSettings,{vocabulary,dictionary={}}={}) {
  const words={...COPY,...dictionary};
  const translate=(source,options={})=>{

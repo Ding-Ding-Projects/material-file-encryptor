@@ -289,6 +289,8 @@ export const cantonese = Object.freeze({
 'A little personality':'加少少個性',
 'Adjust success and search messages. Product facts and security guidance stay the same.':'調整成功同搜尋訊息嘅語氣。產品事實同保安指引唔會改變。',
 'Use emoji in messages':'喺訊息使用表情符號',
+'Plain look':'樸素外觀',
+'Uses your system\'s own colours and fonts, with no glass, shadows or animation. Every section stays.':'用系統自己嘅顏色同字型，冇玻璃、陰影或者動畫。所有部分都會保留。',
 'Success message playfulness':'成功訊息趣味程度',
 'Search message playfulness':'搜尋訊息趣味程度',
 'Language, appearance, and message preferences are saved in this browser.':'語言、外觀同訊息偏好會儲存喺呢個瀏覽器。',

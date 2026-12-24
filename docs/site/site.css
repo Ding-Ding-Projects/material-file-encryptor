@@ -344,3 +344,39 @@ input[type=range]:focus-visible{outline:3px solid var(--primary);outline-offset:
 .hero-release{display:flex;flex-wrap:wrap;gap:6px 16px;margin:16px 0 0;font-size:.9rem}.hero-release[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.hero-route{transition:none!important}}
 :root:is([data-motion=off],[data-motion=reduced]) .hero-route{transition:none!important}
+/* Plain look: one switch in Website preferences sets data-look="plain" on the root. It replaces the modern glass
+   look with the system's own colours and fonts and removes glass, blur, gradients, shine, shadows and animation.
+   Every section, link and control stays visible and working; only the look changes. Later sheets also style the
+   page, so these rules are !important. */
+:root[data-look=plain]{color-scheme:light dark;
+ --surface:Canvas!important;--surface-low:Canvas!important;--surface-container:ButtonFace!important;--on-surface:CanvasText!important;--muted:GrayText!important;
+ --primary:LinkText!important;--on-primary:HighlightText!important;--primary-container:ButtonFace!important;--on-primary-container:ButtonText!important;
+ --outline:GrayText!important;--line:GrayText!important;--error:#b3261e!important;
+ --paper:Canvas!important;--paper-deep:ButtonFace!important;--ink-soft:CanvasText!important;--rule:GrayText!important;--accent-warm:LinkText!important;
+ --glass-panel:Canvas!important;--glass-fill:ButtonFace!important;--glass-field:none!important;--glass-lift:none!important;--glass-edge:GrayText!important;
+ --md-sys-color-surface:Canvas!important;--md-sys-color-surface-container:ButtonFace!important;--md-sys-color-surface-container-low:Canvas!important;--md-sys-color-surface-container-high:ButtonFace!important;
+ --md-sys-color-primary:LinkText!important;--md-sys-color-on-primary:Canvas!important;--md-sys-color-primary-container:ButtonFace!important;--md-sys-color-on-primary-container:ButtonText!important;
+ --md-sys-color-on-surface:CanvasText!important;--md-sys-color-on-surface-variant:CanvasText!important;--md-sys-color-outline:GrayText!important;--md-sys-color-outline-variant:GrayText!important;
+ --md-sys-color-shadow:transparent!important;--md-ripple-pressed-opacity:0!important;--md-focus-ring-duration:0s!important;
+ --shape-corner-small:3px!important;--shape-corner-medium:3px!important;--shape-corner-large:4px!important;--shape-corner-extra-large:4px!important;--shape-corner-full:4px!important;
+ --radius-s:3px!important;--radius-m:4px!important;--radius-l:4px!important;
+ --md-sys-shape-corner-extra-small:2px!important;--md-sys-shape-corner-small:3px!important;--md-sys-shape-corner-medium:3px!important;--md-sys-shape-corner-large:4px!important;--md-sys-shape-corner-extra-large:4px!important;--md-sys-shape-corner-full:4px!important;
+ --font-display:system-ui,sans-serif!important;--font-text:system-ui,sans-serif!important;--mfe-font:system-ui,sans-serif!important;--local-ux-font:system-ui,sans-serif!important;
+ --md-ref-typeface-brand:system-ui,sans-serif!important;--md-ref-typeface-plain:system-ui,sans-serif!important;
+ --m-speed:0!important;
+ font-family:system-ui,sans-serif!important;background:Canvas!important;color:CanvasText!important}
+:root[data-look=plain][data-theme=light]{color-scheme:light}
+:root[data-look=plain][data-theme=dark]{color-scheme:dark}
+:root[data-look=plain] body{background:Canvas!important;color:CanvasText!important;font-family:system-ui,sans-serif!important}
+:root[data-look=plain] *,:root[data-look=plain] *::before,:root[data-look=plain] *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;scroll-behavior:auto!important;-webkit-text-fill-color:currentColor!important}
+:root[data-look=plain] :not(img,canvas,video,svg,[style*=background]),:root[data-look=plain] ::before,:root[data-look=plain] ::after{background-image:none!important;background-clip:border-box!important}
+:root[data-look=plain] :is(h1,h2,h3,h4,p,li,span,a,label,button,input,select,textarea,summary,code,pre){font-family:system-ui,sans-serif!important}
+:root[data-look=plain] :is(code,pre){font-family:ui-monospace,monospace!important}
+:root[data-look=plain] [data-reveal]{opacity:1!important;transform:none!important}
+:root[data-look=plain] :is(.site-header,.surface-band,.guide,.search-wrap,.route-step,.development-note,.flow-node,.task-card,.principles span,.hero-release,.site-search,.page-tools-panel,dialog,mfe-dialog[open]){background:Canvas!important;color:CanvasText!important;border:1px solid GrayText!important;border-radius:4px!important}
+:root[data-look=plain] .site-header{margin-top:0!important;max-width:none!important}
+:root[data-look=plain] :is(.button,button,select,input:not([type=checkbox]):not([type=radio]):not([type=range])){background:ButtonFace!important;color:ButtonText!important;border:1px solid GrayText!important;border-radius:3px!important}
+:root[data-look=plain] :is(.task-card .task-number,h1 span){color:LinkText!important}
+:root[data-look=plain] a{color:LinkText}
+:root[data-look=plain] :is(input,select,textarea){accent-color:Highlight}
+:root[data-look=plain] :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}
