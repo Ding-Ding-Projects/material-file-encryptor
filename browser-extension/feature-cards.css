@@ -1,0 +1,75 @@
+/* The clean-up reminder, "Update coming soon", quick entries and the greyed-out control explainer. Frosted glass over
+   the extension's own Material colour roles, with a complete reduced-motion path and a forced-colours fallback. */
+:root{--feature-glass-fill:color-mix(in srgb,var(--md-sys-color-surface-container-high,#e8ecdf) 78%,transparent);--feature-glass-edge:color-mix(in srgb,var(--md-sys-color-primary,#476333) 26%,transparent);--feature-ease:var(--md-sys-motion-easing-emphasized-decelerate,cubic-bezier(.05,.7,.1,1))}
+.feature-glass{background:var(--feature-glass-fill);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent),0 0 0 1px var(--feature-glass-edge),0 18px 48px -18px color-mix(in srgb,var(--md-sys-color-on-surface,#1a1d17) 45%,transparent)}
+.feature-icon{inline-size:18px;block-size:18px;fill:currentColor}
+.sr-only{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.feature-section{display:grid;gap:12px;margin-block:16px;padding:18px 20px;border-radius:28px;color:var(--md-sys-color-on-surface)}
+.feature-section h3{margin:0;font-size:1rem;font-weight:600}
+.feature-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-block-size:40px}
+.feature-row-copy{display:grid;gap:2px;flex:1 1 220px;min-inline-size:0}.feature-row-label{font-weight:500}
+.feature-row-description,.feature-note{font-size:.875rem;color:var(--md-sys-color-on-surface-variant,var(--md-sys-color-on-surface));margin:0}
+.feature-segments{display:flex;flex-wrap:wrap;gap:6px}
+
+/* Clean-up reminder: a small status card in the corner that never takes focus. */
+.clean-mess-toast{position:fixed;inset-block-end:16px;inset-inline-end:16px;z-index:60;box-sizing:border-box;display:flex;gap:14px;align-items:flex-start;max-inline-size:min(420px,calc(100vw - 32px));padding:16px 16px 20px;overflow:hidden;border-radius:28px;color:var(--md-sys-color-on-surface);animation:feature-rise 420ms var(--feature-ease) both}
+.clean-mess-toast h2{margin:0 0 4px;font-size:1.0625rem;line-height:1.3}.clean-mess-toast p{margin:0 0 8px;line-height:1.45}
+.clean-mess-text{display:grid;min-inline-size:0}
+.clean-mess-mark{flex:none;display:grid;place-items:center;inline-size:48px;block-size:48px;border-radius:16px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);transition:border-radius 400ms cubic-bezier(.34,1.56,.64,1)}
+.clean-mess-toast:hover .clean-mess-mark{border-radius:999px}
+.clean-mess-art{inline-size:28px;block-size:28px;fill:currentColor}
+.clean-mess-actions{display:flex;flex-wrap:wrap;gap:4px;margin-inline-start:-12px}
+.clean-mess-countdown{position:absolute;inset-inline:0;inset-block-end:0;block-size:4px;background:color-mix(in srgb,var(--md-sys-color-primary) 16%,transparent)}
+.clean-mess-countdown-fill{display:block;block-size:100%;background:var(--md-sys-color-primary);transform-origin:left;animation:feature-countdown linear both}
+@keyframes feature-countdown{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes feature-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+body:has(.launcher) .clean-mess-toast{inset-inline:8px;inset-block-end:8px;max-inline-size:none}
+
+/* Quick entry: the matching input and Save right under the message that asked for it. */
+.quick-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-block:8px;padding:10px 14px;border-radius:20px;background:color-mix(in srgb,var(--md-sys-color-primary) 9%,transparent);box-shadow:inset 0 0 0 1px var(--feature-glass-edge)}
+.quick-add label{font-weight:500;flex:1 1 160px}.quick-add md-outlined-text-field{inline-size:120px}
+.quick-add-status{flex-basis:100%;margin:0;font-size:.875rem}.quick-add-status:empty{display:none}
+
+/* Update coming soon: the desktop block's layout, narrowed for the popup. */
+.coming{display:grid;gap:12px;min-inline-size:0}.coming>*{min-inline-size:0}
+.coming .hero{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:12px 20px;align-items:center;padding:18px 20px;border-radius:24px;background:var(--md-sys-color-primary-container,var(--md-sys-color-secondary-container));color:var(--md-sys-color-on-primary-container,var(--md-sys-color-on-secondary-container))}
+.coming .hero-text{display:grid;gap:6px}.coming h3{margin:0;font-size:1rem;font-weight:600}.coming .hero h3{font-size:clamp(1.25rem,3vw,1.75rem);line-height:1.15;font-weight:500}
+.coming p,.coming ul,.coming ol,.coming dl{margin:0}
+.coming .art{position:relative;inline-size:100%;max-inline-size:120px;aspect-ratio:1;justify-self:center}
+.coming .art>span{position:absolute;display:block;animation:feature-pop 420ms var(--feature-ease) both;animation-delay:calc(var(--n,0)*50ms)}
+.coming .art .blob{border-radius:38% 62% 55% 45%/52% 42% 58% 48%;background:color-mix(in srgb,var(--md-sys-color-primary) 35%,transparent)}
+.coming .art .one{--n:0;inset:2% 34% 38% 2%}.coming .art .two{--n:1;inset:8% 4% 52% 52%;border-radius:58% 42% 40% 60%/45% 58% 42% 55%}
+.coming .art .brick{border-radius:22%;background:color-mix(in srgb,currentColor 18%,transparent)}.coming .art .a{--n:2;inset:46% 36% 30% 26%}.coming .art .b{--n:3;inset:62% 54% 12% 12%}.coming .art .c{--n:4;inset:62% 12% 12% 56%}
+.coming dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+.coming .tile{display:grid;gap:2px;padding:12px 16px;border-radius:16px;background:var(--md-sys-color-surface-container);transition:border-radius 400ms cubic-bezier(.34,1.56,.64,1)}.coming .tile:hover{border-radius:28px}
+.coming dt{font-size:.8125rem;color:var(--md-sys-color-on-surface-variant,var(--md-sys-color-on-surface))}.coming dd{margin:0;font-size:1.125rem;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.coming .card{display:grid;gap:10px;padding:16px 18px;border-radius:24px;background:var(--md-sys-color-surface-container)}
+.coming ol{display:grid;gap:6px;padding:0;list-style:none}
+.coming li.stage{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-block-size:36px}
+.coming .stage-mark{display:grid;place-items:center;inline-size:30px;block-size:30px;border-radius:12px;background:var(--md-sys-color-surface-container-highest,var(--md-sys-color-surface-container))}
+.coming li.stage[data-state=done] .stage-mark{background:var(--md-sys-color-secondary-container)}
+.coming li.stage[data-state=running] .stage-mark{border-radius:999px;background:var(--md-sys-color-primary);box-shadow:inset 0 0 0 8px var(--md-sys-color-primary-container,var(--md-sys-color-secondary-container));animation:feature-pulse 1.6s ease-in-out infinite alternate}
+.coming li.stage[data-state=failed]{color:var(--md-sys-color-error)}.coming li.stage[data-state=failed] .stage-mark{background:var(--md-sys-color-error-container,color-mix(in srgb,var(--md-sys-color-error) 20%,transparent))}
+.coming .stage-symbol{inline-size:18px;block-size:18px;fill:currentColor}.coming .stage-state{font-weight:500;color:var(--md-sys-color-on-surface-variant,var(--md-sys-color-on-surface))}
+.coming ul{padding-inline-start:20px}.coming .note{font-size:.875rem;color:var(--md-sys-color-on-surface-variant,var(--md-sys-color-on-surface))}
+.coming-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.coming-compact .hero{grid-template-columns:minmax(0,64px) minmax(0,1fr);padding:14px 16px}.coming-compact .art{max-inline-size:64px}
+#popup-coming-soon{padding:14px}
+@keyframes feature-pop{from{opacity:0;transform:scale(.3)}}
+@keyframes feature-pulse{from{transform:scale(.92)}to{transform:scale(1.06)}}
+
+/* Greyed-out control explainer: a glass card beside the control, with steps that tick off. */
+.disabled-explainer{position:fixed;z-index:2147483000;inline-size:min(400px,calc(100vw - 16px));box-sizing:border-box;display:grid;gap:10px;padding:16px 18px;border-radius:26px;color:var(--md-sys-color-on-surface);animation:feature-rise 260ms var(--feature-ease) both}
+.disabled-explainer[hidden]{display:none}
+.disabled-explainer-head{display:grid;gap:2px}.disabled-explainer-head strong{font-size:1rem}.disabled-explainer-head span,.disabled-explainer-foot{font-size:.75rem;opacity:.8;margin:0}
+.disabled-explainer-reasons{display:grid;gap:8px;margin:0;padding:0;list-style:none}.disabled-explainer-reasons p{margin:0 0 4px;font-weight:600}
+.disabled-explainer-step{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:color-mix(in srgb,var(--md-sys-color-primary) 9%,transparent)}
+.disabled-explainer-step>span:nth-child(2){flex:1}
+.disabled-explainer-step[data-done=true]>span:nth-child(2){text-decoration:line-through;opacity:.7}
+.disabled-explainer-mark{inline-size:22px;block-size:22px;flex:none;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--md-sys-color-outline);font-size:13px;font-weight:700;transition:background-color 200ms ease,box-shadow 200ms ease}
+.disabled-explainer-step[data-done=true] .disabled-explainer-mark{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);box-shadow:none}
+[data-explainer-stop]:focus-visible{outline:2px solid var(--md-sys-color-primary);outline-offset:2px;border-radius:20px}
+
+@media (prefers-reduced-motion:reduce){.clean-mess-toast,.disabled-explainer,.coming *,.clean-mess-countdown-fill{animation:none!important;transition:none!important}}
+:root[data-reduced-stimulus=true] :is(.clean-mess-toast,.disabled-explainer,.coming *,.clean-mess-countdown-fill,.clean-mess-mark){animation:none!important;transition:none!important}
+@media (forced-colors:active){.feature-glass,.clean-mess-toast,.disabled-explainer,.coming .hero,.coming .tile,.coming .card,.quick-add{border:1px solid CanvasText;background:Canvas;color:CanvasText;backdrop-filter:none}.clean-mess-countdown-fill{background:CanvasText}}

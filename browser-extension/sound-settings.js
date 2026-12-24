@@ -65,5 +65,7 @@ export function installSoundSettings({ doc, storage, service, language = () => '
   on('sound-quiet-end', 'change', () => change({ quietEnd: Math.round(Number($('sound-quiet-end').value)) }));
   on('sound-test', 'click', () => { message = service.play('success'); render(); });
   render();
-  return { render, current: () => state.value };
+  // The one writer shared with the quick entries, so a value saved there and the controls here never drift apart.
+  const update = patch => { try { change(patch, null); return message === 'write-failed' ? { ok: false, reason: 'save-failed' } : { ok: true }; } catch { return { ok: false, reason: 'invalid-value' }; } };
+  return { render, update, current: () => state.value };
 }
