@@ -616,6 +616,24 @@
       "proofs": {}
     },
     {
+      "id": "desktop:document:docs/features/batch-j/live-charts",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/live-charts",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "desktop:document:docs/features/batch-j/live-charts.zh-HK",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/live-charts.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:document:docs/features/batch-j/minecraft-whitelist",
       "family": "desktop",
       "route": "src/renderer/index.html",
@@ -4556,6 +4574,42 @@
       "id": "site:article:docs/features/batch-j/file-hosting-setup.zh-HK.md:preferences",
       "family": "site",
       "route": "articles/docs--features--batch-j--file-hosting-setup.zh-HK.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/live-charts.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--live-charts.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/live-charts.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--live-charts.html",
+      "owner": "docs/site/preferences.js",
+      "selector": "#preferences-dialog",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/live-charts.zh-HK.md",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--live-charts.zh-HK.html",
+      "owner": "docs/site/publication.mjs",
+      "selector": "",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:article:docs/features/batch-j/live-charts.zh-HK.md:preferences",
+      "family": "site",
+      "route": "articles/docs--features--batch-j--live-charts.zh-HK.html",
       "owner": "docs/site/preferences.js",
       "selector": "#preferences-dialog",
       "template": "required-families",
@@ -10841,6 +10895,24 @@
       "route": "workspace.html",
       "owner": "src/renderer/features/documentation/index.js",
       "selector": "document:docs/features/batch-j/file-hosting-setup.zh-HK",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/live-charts",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/live-charts",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
+      "id": "site:workspace:document:docs/features/batch-j/live-charts.zh-HK",
+      "family": "site",
+      "route": "workspace.html",
+      "owner": "src/renderer/features/documentation/index.js",
+      "selector": "document:docs/features/batch-j/live-charts.zh-HK",
       "template": "required-families",
       "proofs": {}
     },

@@ -16,7 +16,7 @@ The type generator turns example JSON, or one JSON Schema document, into typed c
 
 Built: JSON and JSON Schema sources, every bundled language with its options, inference switches, lenient JSON, copy and export.
 
-In progress: TypeScript and GraphQL as sources, a form-based JSON editor, an inferred-types inspector, and a truthful empty start instead of the sample document the page opens with today. The website does not yet have its own copy of the tool.
+In progress: TypeScript and GraphQL as sources, a form-based JSON editor, an inferred-types inspector, and a truthful empty start instead of the sample document the page opens with today. The documentation website's workspace (`workspace.html`) has the same page under the Type generator tab. It runs the application's own bundled generator in a browser worker, so every language, option and inference switch is available and nothing leaves the browser. Schema references are never fetched.
 
 ## Verification
 

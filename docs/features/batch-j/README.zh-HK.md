@@ -23,6 +23,7 @@
 
 - [型別產生器](quicktype-studio.zh-HK.md)
 - [Base64 工具](base64-tools.zh-HK.md)
+- [說明文件工作區嘅即時圖表](live-charts.zh-HK.md)
 - [畫板](drawing-board.zh-HK.md)
 - [虛擬磁碟管理](virtual-disks.zh-HK.md)
 - [虛擬機管理（進行中）](vm-manager.zh-HK.md)

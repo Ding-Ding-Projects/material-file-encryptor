@@ -23,6 +23,7 @@ Articles for features added or documented on 2026-12-04. Articles marked in prog
 
 - [Type generator](quicktype-studio.md)
 - [Base64 toolkit](base64-tools.md)
+- [Live charts in the documentation workspace](live-charts.md)
 - [Sketch board](drawing-board.md)
 - [Virtual disk manager](virtual-disks.md)
 - [Virtual machine manager (in progress)](vm-manager.md)

@@ -18602,12 +18602,25 @@
       "id": "live-charts",
       "surface": "site",
       "status": "unverified",
-      "implementation": [],
-      "documentation": [],
-      "localization": [],
-      "tests": [],
+      "implementation": [
+        "docs/site/features/live-charts.js",
+        "src/shared/surface/live-chart.js",
+        "docs/site/workspace.js",
+        "docs/site/workspace.css"
+      ],
+      "documentation": [
+        "docs/features/batch-j/live-charts.md"
+      ],
+      "localization": [
+        "docs/features/batch-j/live-charts.zh-HK.md",
+        "docs/site/features/live-charts.js"
+      ],
+      "tests": [
+        "test/workspace-browser-tools.test.js",
+        "test/toolbox-chart-drawing.test.js"
+      ],
       "evidence": [],
-      "reason": "No live chart exists on the documentation website.",
+      "reason": "The documentation workspace has a Live charts tab that draws frame rate, main-thread delay and browser storage use from real measurements on the shared live-chart surface, sampling only while the tab is open and visible. The sampler is unit tested; the built page and a recording are not verified.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -18622,7 +18635,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
@@ -18841,12 +18854,25 @@
       "id": "base64-tools",
       "surface": "site",
       "status": "unverified",
-      "implementation": [],
-      "documentation": [],
-      "localization": [],
-      "tests": [],
+      "implementation": [
+        "docs/site/features/base64.js",
+        "docs/site/features/base64-model.js",
+        "docs/site/workspace.js",
+        "src/shared/toolbox/base64-codec.js"
+      ],
+      "documentation": [
+        "docs/features/batch-j/base64-tools.md"
+      ],
+      "localization": [
+        "docs/features/batch-j/base64-tools.zh-HK.md",
+        "docs/site/features/base64.js"
+      ],
+      "tests": [
+        "test/workspace-browser-tools.test.js",
+        "test/toolbox-base64.test.js"
+      ],
       "evidence": [],
-      "reason": "There is no Base64 toolkit article or interactive example on the documentation website.",
+      "reason": "The documentation workspace has a Base64 toolkit tab that runs in the browser with the shared codec: standard, URL-safe and MIME variants, padding, line length, strict decoding with offsets, text encodings, data: URLs and streamed files with a SHA-256 round trip. Only source wiring is tested; the built page has not been driven in a real browser.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -18861,7 +18887,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
@@ -18953,12 +18979,27 @@
       "id": "quicktype-studio",
       "surface": "site",
       "status": "unverified",
-      "implementation": [],
-      "documentation": [],
-      "localization": [],
-      "tests": [],
+      "implementation": [
+        "docs/site/features/quicktype.js",
+        "docs/site/features/quicktype-worker.js",
+        "src/renderer/features/quicktype/index.js",
+        "src/features/quicktype/engine.js",
+        "scripts/build-site-workspace.mjs",
+        "docs/site/workspace.js"
+      ],
+      "documentation": [
+        "docs/features/batch-j/quicktype-studio.md"
+      ],
+      "localization": [
+        "docs/features/batch-j/quicktype-studio.zh-HK.md",
+        "src/renderer/features/quicktype/index.js"
+      ],
+      "tests": [
+        "test/workspace-browser-tools.test.js",
+        "test/quicktype-studio.test.js"
+      ],
       "evidence": [],
-      "reason": "There is no type generator article on the documentation website.",
+      "reason": "The documentation workspace has a Type generator tab that mounts the desktop page and runs the bundled quicktype-core engine in a browser worker, so every language and option is available offline. The built worker was exercised in a browser-like sandbox only; the page has not been driven in a real browser.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -18973,7 +19014,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",

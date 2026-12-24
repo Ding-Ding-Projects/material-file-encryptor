@@ -16,7 +16,7 @@ The Base64 toolkit encodes and decodes text and files. It is meant for the every
 
 Built: everything above.
 
-In progress: pause and resume for large files, a SHA-256 round-trip check that proves the decoded file matches the original, and a sandboxed preview of decoded images and text. The website does not yet have its own copy of the tool.
+In progress: pause and resume for large files, a SHA-256 round-trip check that proves the decoded file matches the original, and a sandboxed preview of decoded images and text. The documentation website's workspace (`workspace.html`) has its own copy under the Base64 toolkit tab. It runs entirely in the browser: the same variants, padding, line length, strict decoding with offsets, text encodings and `data:` URLs, plus files streamed in pieces with pause, cancel, a SHA-256 round trip and a conversion-speed chart. The browser saves results through its own download, so no file is replaced.
 
 ## Verification
 
