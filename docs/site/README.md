@@ -16,7 +16,9 @@ The Windows application build also stages the website through `build.bat /s`. In
 
 The Windows release publisher generates `MaterialFileEncryptor-Documentation.pdf` from the same reviewed article and wiki catalog used for the website. It includes the English and Cantonese articles, a tappable table of contents, in-document links to available sections, and web links for references outside the book. The release manifest records the size and SHA-256 of the PDF, and the publisher verifies the uploaded bytes before promotion.
 
-To regenerate locally after installing the project's Node.js dependencies, run `node scripts/build-documentation-pdf.mjs` on Windows with Microsoft Edge available. The output is `out/documentation/MaterialFileEncryptor-Documentation.pdf`. The build verifies the catalog, phone page dimensions and internal destinations before writing the PDF. `pdfinfo -dests` provides an independent destination inventory.
+The documentation library page links to the PDF attached to the latest normal release. The PDF supplements the hosted website and never replaces it.
+
+To regenerate locally after installing the project's Node.js dependencies, run `node scripts/build-documentation-pdf.mjs`. On Windows it prints with Microsoft Edge, as the release build does; on other systems it prints with the project's own Electron (under `xvfb-run -a` without a display). Set `DOCUMENTATION_PDF_BROWSER=electron` or `chromium` to choose explicitly. Table of contents order and link rules live in `scripts/documentation-pdf-plan.mjs` and are covered by `test/documentation-pdf-plan.test.js`. The output is `out/documentation/MaterialFileEncryptor-Documentation.pdf`. The build verifies the catalog, phone page dimensions and internal destinations before writing the PDF. `pdfinfo -dests` provides an independent destination inventory.
 
 Run the content and behavior checks with `node --test test/site*.test.js` from the repository root. Check 320px layouts, keyboard navigation, light/dark/system appearance, the mobile menu, documentation search, guide links, FAQ, and the preferences dialog in a real browser before publishing.
 

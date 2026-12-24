@@ -26,6 +26,14 @@ export const currentRelease = Object.freeze({
 
 
 const base = 'https://github.com/Ding-Ding-Projects/material-file-encryptor';
+
+// The phone-size PDF edition of this website is attached to every normal release beside the installer.
+export const DOCUMENTATION_PDF_NAME = 'MaterialFileEncryptor-Documentation.pdf';
+export const documentationPdfUrl = `${base}/releases/latest/download/${DOCUMENTATION_PDF_NAME}`;
+/** The PDF edition attached to one release, using the same download address pattern as the installer. */
+export function releaseDocumentationPdfUrl(tag) {
+  return /^v[0-9A-Za-z._-]{1,80}$/.test(tag || '') ? `${base}/releases/download/${tag}/${DOCUMENTATION_PDF_NAME}` : documentationPdfUrl;
+}
 function releaseShape(record) {
   if (record?.schemaVersion !== 1 || record.draft !== false || record.prerelease !== false
     || !/^v[0-9A-Za-z._-]{1,80}$/.test(record.tag || '') || !/^[a-f0-9]{40}$/.test(record.sourceCommit || '')
