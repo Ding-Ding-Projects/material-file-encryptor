@@ -19117,12 +19117,21 @@
       "id": "virtual-disk-manager",
       "surface": "site",
       "status": "unverified",
-      "implementation": [],
-      "documentation": [],
-      "localization": [],
-      "tests": [],
+      "implementation": [
+        "docs/site/content-catalog.json",
+        "scripts/build-site.mjs"
+      ],
+      "documentation": [
+        "docs/features/batch-j/virtual-disks.md"
+      ],
+      "localization": [
+        "docs/features/batch-j/virtual-disks.zh-HK.md"
+      ],
+      "tests": [
+        "test/virtual-disks-article.test.js"
+      ],
       "evidence": [],
-      "reason": "There is no virtual disk manager article on the documentation website.",
+      "reason": "The website publishes the virtual disk manager article in English and Cantonese, covering creating, attaching, detaching, growing, shrinking, compacting and converting disks and the Windows requirement as the desktop page offers them. The working tool runs only in the desktop app on Windows.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -19137,7 +19146,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
