@@ -132,3 +132,25 @@ body.page-hub .publication-search,body.page-hub mfe-search[data-site-search="con
 .task-hero h2.hero-question{max-width:none;font-size:clamp(2.3rem,6vw,4.6rem)}
 .task-hero .hero-search{max-width:none}
 .reading-body>article{margin:0}
+/* Frequently asked questions: expandable glass cards on faq.html, generated from src/shared/faq.js. */
+.faq-cards{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.faq-card[hidden]{display:none}
+.faq-card details{border:1px solid color-mix(in srgb,var(--rule) 70%,transparent);border-radius:var(--radius-l);background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 1px 2px color-mix(in srgb,var(--on-surface) 8%,transparent);transition:border-radius .4s cubic-bezier(.34,1.56,.64,1),background-color .2s ease,box-shadow .3s ease}
+.faq-card details[open]{border-radius:var(--radius-m);background:color-mix(in srgb,var(--primary-container) 34%,var(--paper));box-shadow:0 8px 24px color-mix(in srgb,var(--on-surface) 12%,transparent)}
+.faq-card summary{display:flex;align-items:center;gap:14px;min-height:var(--touch);padding:14px 20px;cursor:pointer;list-style:none;font-weight:600;font-size:1.02rem;line-height:1.45;border-radius:inherit}
+.faq-card summary::-webkit-details-marker{display:none}
+.faq-card summary:hover{background:color-mix(in srgb,var(--on-surface) 5%,transparent)}
+.faq-card summary:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.faq-topic{flex:none;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:600;background:var(--primary-container);color:var(--on-primary-container)}
+.faq-question{flex:1;min-width:0}
+.faq-chevron{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--paper-deep);color:var(--primary);font-size:1.4rem;font-weight:300;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.faq-card details[open] .faq-chevron{transform:rotate(45deg);background:var(--primary);color:var(--on-primary,#fff)}
+.faq-answer{padding:0 20px 18px;display:grid;gap:12px}
+.faq-answer p{margin:0;color:var(--on-surface);line-height:1.6}
+.faq-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.faq-all{margin-top:var(--space-4,20px)}
+.faq-empty{padding:var(--space-5);border-radius:var(--radius-l);background:var(--paper);text-align:center}
+@media(prefers-reduced-motion:reduce){.faq-card details,.faq-chevron{transition:none}}
+/* Home "Before you begin" list: the generated question text keeps the summary's own type; only the + mark is accented. */
+.faq-list summary>[data-en]{color:inherit;font-size:inherit;font-weight:inherit}
+.faq-list .faq-guide{white-space:nowrap}

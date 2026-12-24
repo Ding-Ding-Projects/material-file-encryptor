@@ -14,7 +14,7 @@
 
 ![Home in the packaged app: the drive card with its space ring, the navigation tree and the tab strip](docs/images/captures/packaged-20261202/home-dark-en-1280.png)
 
-**Contents:** [Choose a workflow](#choose-a-workflow) · [Architecture](#architecture) · [What happens to a file](#what-happens-to-a-file) · [Current captures](#current-captures) · [Build, package and verify](#build-package-and-verify) · [Security](#security-and-recovery-boundaries) · [Size and human-time estimate](#project-size-and-human-time-estimate) · [Documentation and contributing](#documentation-and-contributing). Long reference sections are collapsed: choose a summary line to open it.
+**Contents:** [Choose a workflow](#choose-a-workflow) · [Architecture](#architecture) · [What happens to a file](#what-happens-to-a-file) · [Current captures](#current-captures) · [Build, package and verify](#build-package-and-verify) · [Security](#security-and-recovery-boundaries) · [Size and human-time estimate](#project-size-and-human-time-estimate) · [Frequently asked questions](#frequently-asked-questions) · [Documentation and contributing](#documentation-and-contributing). Long reference sections are collapsed: choose a summary line to open it.
 
 ## Material 3 redesign
 
@@ -447,6 +447,174 @@ The verification diagram is a path, not a claim that every step passed. Releases
 **Left out, exactly as the line count leaves them out:** images, JSON data and catalogues, and other non-code files (578 files); Markdown prose (counted separately, not estimated) (311 files); design reference prototypes (285 files); vendored, bundled or build-output trees (20 files); lockfiles (1 files). Markdown prose (22,622 non-blank lines in 311 files) is not estimated.
 
 Reproduce it with `node scripts/human-time-estimate.mjs` (prints the same table from `git ls-files`) and refresh this block with `node scripts/human-time-estimate.mjs --write`. The block may lag the tree by up to 10 percent before `--check` and the test fail.
+
+## Frequently asked questions
+
+The same questions appear in the app (Help, FAQ) and on the [website FAQ page](https://ding-ding-projects.github.io/material-file-encryptor/faq.html).
+
+### Getting started
+
+<details>
+<summary>Do I need a cloud account?</summary>
+
+No. The storage folder can be local. OneDrive and Google Drive are examples of services that can synchronize the encrypted folder; the design does not depend on either provider. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Is the website the encryption app?</summary>
+
+No. The website is the project’s public documentation. The application is a separate Windows desktop program. The website cannot open, unlock, or encrypt a drive. In the app: **How it works** · [Read the guide](docs/features/README.md)
+
+</details>
+
+<details>
+<summary>Does it cost anything?</summary>
+
+No. Material File Encryptor is free. There are no purchases, subscriptions or paid features, and nothing in it asks for payment details. In the app: **How it works**
+
+</details>
+
+### Unlocking and keys
+
+<details>
+<summary>How do I unlock a drive?</summary>
+
+Choose the drive and enter its password or choose its key file. The drive is then mounted as an ordinary Explorer drive. Lock unmounts it and clears the key; if a program keeps a file open, Lock refuses and Force lock is the way out. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Password or key file: which should I use?</summary>
+
+Either one protects the drive’s random master key, through PBKDF2-HMAC-SHA-256 with 600,000 iterations and AES-256-GCM. A password is something you type; a key file is a file of 32 bytes to 1 MiB whose exact contents are the credential. A drive uses one of the two. Keep a safe copy of it outside the drive’s storage and cache folders. In the app: **My drive** · [Read the guide](docs/features/storage/native-vault.md)
+
+</details>
+
+<details>
+<summary>What if I lose my password or key file?</summary>
+
+There is no recovery service and no back door: without the password or key file, the drive’s contents cannot be decrypted. Automatic unlock, if you turned it on, is tied to your Windows account on this computer and does not replace the password or key file. Keep a recovery copy somewhere safe, outside the storage and cache folders. In the app: **Settings** · [Read the guide](docs/features/storage/native-vault.md)
+
+</details>
+
+<details>
+<summary>What does automatic unlock do, and is it safe?</summary>
+
+It is optional, under Settings, Startup and unlocking. It saves the drive key protected by Windows DPAPI for your Windows account, so that account can open the drive without the password; the password and key-file path are not saved. It protects the saved key at rest, not an already signed-in Windows session. Starting with Windows is a separate setting. Turning automatic unlock off deletes the saved key; do that before uninstalling, because uninstalling keeps it. In the app: **Settings** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+### Folders, sync and offline
+
+<details>
+<summary>Does encrypted mean uploaded?</summary>
+
+No. Encryption describes the stored file contents. Your sync service manages cloud upload and reports its own progress, errors, and conflicts. In the app: **My drive** · [Read the guide](docs/features/storage/transfer-lifecycle.md)
+
+</details>
+
+<details>
+<summary>Why are there two folders, storage and cache?</summary>
+
+The storage folder holds only encrypted objects and is the one a sync service may copy. The cache folder holds this computer’s encrypted copies and the encrypted journal. They must be separate and must not overlap, and symbolic links or junctions there are refused. Neither ever holds decrypted files. In the app: **My drive** · [Read the guide](docs/features/storage/native-vault.md)
+
+</details>
+
+<details>
+<summary>Can I keep the storage folder in a cloud sync folder?</summary>
+
+Yes. Choose a folder your sync service watches, for example OneDrive or Google Drive, as the storage folder, and keep the cache folder outside it. Each computer publishes its own encrypted changes instead of overwriting one file, and edits made on two computers at once keep both versions, with one marked as a conflict copy. In the app: **My drive** · [Read the guide](docs/features/storage/native-vault.md)
+
+</details>
+
+<details>
+<summary>What can someone see in the storage folder while the drive is locked?</summary>
+
+File and folder names, contents, file lengths, timestamps and history are encrypted. The drive’s configuration file stays readable: its identifier, credential type, key-derivation settings and wrapped key. The sizes of the encrypted objects, how many there are and when they change are not hidden. In the app: **How it works** · [Read the guide](docs/features/storage/native-vault.md)
+
+</details>
+
+<details>
+<summary>Can I use my files offline?</summary>
+
+Yes, for content that is on this computer. Content downloads on demand; Keep offline pins chosen files so their encrypted bytes stay in the local cache, and you read them through the unlocked drive. Changes made while the storage folder is unreachable stay queued until it is back. Pinning cannot bring back bytes that were never downloaded. In the app: **Available offline** · [Read the guide](docs/features/storage/transfer-lifecycle.md)
+
+</details>
+
+<details>
+<summary>What is the part size, and should I change it?</summary>
+
+Files are stored as encrypted parts. New drives use an 80 MiB cap per part (83,886,080 bytes); the largest allowed is 90,000,000 bytes, including encryption framing. A changed cap applies to new and edited files. Existing files keep theirs until you pack or resplit them, and their history stays protected. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/physical-packing.md)
+
+</details>
+
+<details>
+<summary>Is a file I copy out of the drive still encrypted?</summary>
+
+No. Programs read plaintext through the unlocked drive, so copying a file somewhere outside it creates an ordinary unencrypted copy. Windows and other programs may also keep temporary data of their own. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+### History and recovery
+
+<details>
+<summary>How do I get back an older version of a file?</summary>
+
+A version is kept after a file has been unchanged for 30 seconds, or when you choose Save version now, and versions are kept forever by default. Open History, pick a version and restore it: it becomes the current content as a new version, and the replaced content is kept too. In the app: **History** · [Read the guide](docs/features/storage/history-and-recycle-bin.md)
+
+</details>
+
+<details>
+<summary>Does emptying the Recycle Bin delete files for good?</summary>
+
+No. Deleted files and folders go to the app’s Recycle Bin, where you can search and restore them; restoring into an occupied place keeps both copies. Emptying the bin removes its entries, but their versions stay recoverable through History. It does not promise permanent erasure or reclaimed space. In the app: **Recycle Bin** · [Read the guide](docs/features/storage/history-and-recycle-bin.md)
+
+</details>
+
+<details>
+<summary>What happens if my computer restarts or loses power while a drive is unlocked?</summary>
+
+A write is acknowledged only after its encrypted data and journal entry are on disk. On a clean Windows shutdown the app locks the drive first. After a crash or power loss, the next unlock replays the journal, so acknowledged writes are kept; a write that was not yet acknowledged may be missing, but a half-written one is never shown. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>What can other people see in a Docker Hub backup?</summary>
+
+Backups go to a public repository. Only encrypted data is uploaded, but anyone can see that the repository exists, how many drives and snapshots it holds, their sizes, backup times and drive labels. File names and contents are never visible. Nothing is uploaded automatically until you turn on automatic backup. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/automatic-backup.md)
+
+</details>
+
+### Installing and updates
+
+<details>
+<summary>What do I need to install?</summary>
+
+Windows 10 or 11 on x64, and the WinFsp driver, which mounts the drive in Explorer. If the driver is missing, the app says so and leaves the drive unmounted. The setup guide checks for it without changing anything. In the app: **Setup guide** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Where do I download a release?</summary>
+
+From the project’s GitHub releases page, where each release names its exact source revision. The installer is an unsigned Squirrel.Windows preview. Keep independent backups of files you use for evaluation. In the app: **Updates** · [Read the guide](docs/features/release/preview-delivery.md)
+
+</details>
+
+<details>
+<summary>How do updates work?</summary>
+
+In the installed app, check from Settings, Updates or the command palette. An update is downloaded and checked against the published hashes, then a banner offers Restart to install update or Later. Nothing restarts unless you choose it, and the update waits while work is running. A copy that was not installed with Setup cannot update itself. In the app: **Updates** · [Read the guide](docs/features/release/native-update-controller.md)
+
+</details>
+
+<details>
+<summary>Why does Windows warn about an unknown publisher?</summary>
+
+The installer and its updates are not code-signed, so Windows may show an unknown-publisher warning. The update check proves a package matches the published release hashes, not who made it. Download only from the project’s releases page. In the app: **Updates** · [Read the guide](docs/features/release/preview-delivery.md)
+
+</details>
 
 ## Documentation and contributing
 

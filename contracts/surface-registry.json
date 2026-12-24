@@ -3477,6 +3477,15 @@
       "proofs": {}
     },
     {
+      "id": "desktop:view-faq",
+      "family": "desktop",
+      "route": "src/renderer/index.html",
+      "owner": "src/renderer/app.js",
+      "selector": "#view-faq",
+      "template": "required-families",
+      "proofs": {}
+    },
+    {
       "id": "desktop:view-help",
       "family": "desktop",
       "route": "src/renderer/index.html",

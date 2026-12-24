@@ -60,7 +60,8 @@ export async function setAuthenticatedLocalSession(authenticated,access) {
  if(access.authenticated&&!schoolEnabled)renderCopy();
 }
 let vocabularyState = { kind: 'default' };
-const dynamic = '#search-status,#no-results,#vocabulary-status,#success-preview,#search-preview,output';
+// Generated paired text (data-en and data-yue, such as the FAQ list) is translated by modern/i18n.js instead.
+const dynamic = '#search-status,#no-results,#vocabulary-status,#success-preview,#search-preview,output,[data-en][data-yue]';
 const textRecords = [];
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
   acceptNode(node) {

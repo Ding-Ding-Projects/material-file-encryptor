@@ -7,13 +7,13 @@ function glyphIcon(name,{filled=false,className='glyph'}={}){return symbol(ICON_
 const PRIMARY=[['drive','Drive','磁碟','drive'],['offline','Offline','離線','offline'],['history','History','歷史','history'],['recycle','Recycle Bin','資源回收筒','recycle'],['storage','Docker Hub storage','Docker Hub 儲存','storage'],['tools','Local tools','本機工具','tools']];
 // Local tools is a destination of its own; these destinations keep its tree entry highlighted while they are open.
 const TOOL_MEMBERS=new Set(['converter','workflow','ollama','server-manager','quicktype','virtual-disks','vm-manager','installer-builder','api-machine','site-builder','extensions','status','details','base64-tools','live-charts','split-storage','screen-recording','drawing','dimsum','browser-pairing']);
-const GROUPS={settings:['settings','personalization','access','updates','problem-log'],help:['help','onboarding','workflow','documentation','changelog','dimsum']};
+const GROUPS={settings:['settings','personalization','access','updates','problem-log'],help:['help','onboarding','faq','workflow','documentation','changelog','dimsum']};
 // The Areas after Drive and Keep safe: every tool, builder and machine page has a row of its own in the drawer.
 const AREAS=[['Tools','工具',['tools','converter','base64-tools','quicktype','live-charts','screen-recording','drawing']],['Build','建置',['installer-builder','site-builder','api-machine','server-manager','extensions']],['Machines','機器',['virtual-disks','vm-manager','ollama']],['🐤','🐤',['confusion','status']]];
 export function navigationDestinations(labels){const rows=[...PRIMARY,['settings','Settings','設定','settings'],['help','Help','說明','help']];if(labels.has('connection'))rows.unshift(['connection','Connection','連線','connection']);return rows.filter(([id])=>GROUPS[id]?GROUPS[id].some(key=>labels.has(key)):labels.has(id));}
 // Tree labels for the destinations a person reads in the left tree.
 const TREE_LABELS={drive:['Drives','磁碟'],offline:['Available offline','可離線使用'],storage:['Docker Hub backup','Docker Hub 備份'],shared:['Shared files','已分享檔案']};
-const CHILD_LABELS={personalization:['Personalization','個人化'],access:['Local access','本機存取'],updates:['Updates','更新'],documentation:['Documentation','說明文件'],changelog:['What is new','新功能']};
+const CHILD_LABELS={personalization:['Personalization','個人化'],access:['Local access','本機存取'],updates:['Updates','更新'],documentation:['Documentation','說明文件'],changelog:['What is new','新功能'],faq:['FAQ','常見問題']};
 
 // The collapsed navigation rail (Material 3 Expressive): 88 px wide, each destination an icon over its label, the
 // current one marked by a 56 x 32 filled pill that springs open. Above 839 px it is the default; the expand button
