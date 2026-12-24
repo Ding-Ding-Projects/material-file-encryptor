@@ -7,9 +7,9 @@ const excluded = declaredScope => Object.freeze({ kind: 'not-applicable', applie
 // Applications only: the desktop application and the browser extension, never the documentation website.
 const APPLICATIONS_ONLY = new Set(['action-sound-effects']);
 // The desktop application alone. The website and the extension host no editor, server manager or desktop bridge.
-const DESKTOP_ONLY = new Set(['extension-support', 'minecraft-world-generator', 'drawesome-drawing', 'confusion-tab', 'private-problem-log', 'der-machine-disabled-drumroll']);
+const DESKTOP_ONLY = new Set(['extension-support', 'minecraft-world-generator', 'drawesome-drawing', 'confusion-tab', 'private-problem-log', 'actions-disabled-notice']);
 // The desktop application and its documentation article, never the browser extension.
-const DESKTOP_AND_SITE_ONLY = new Set(['base64-tools', 'quicktype-studio', 'virtual-disk-manager', 'animation-editor', 'important-button-shine', 'hing-teet-hui-builder', 'queue-instead-of-wait']);
+const DESKTOP_AND_SITE_ONLY = new Set(['base64-tools', 'quicktype-studio', 'virtual-disk-manager', 'animation-editor', 'important-button-shine', 'container-site-builder', 'queue-instead-of-wait']);
 // Delivery forms that need a product able to run inside a Linux container. This product is a Windows drive built on
 // WinFsp with a native .NET engine and a desktop shell, so none of them can apply to any surface.
 const CONTAINER_FORM_ONLY = new Set(['paired-hosted-forms', 'three-delivery-forms']);

@@ -20967,7 +20967,7 @@
       "evidenceVerdict": "current-runtime-unverified"
     },
     {
-      "id": "hing-teet-hui-builder",
+      "id": "container-site-builder",
       "surface": "desktop",
       "status": "unverified",
       "implementation": [
@@ -20993,7 +20993,7 @@
         "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
         "source": "Declared canonical catalogue applicability, reviewed for this product.",
         "scopeReference": {
-          "entry": "hing-teet-hui-builder",
+          "entry": "container-site-builder",
           "declaredScope": "User-facing product surface"
         }
       },
@@ -21013,7 +21013,7 @@
       }
     },
     {
-      "id": "hing-teet-hui-builder",
+      "id": "container-site-builder",
       "surface": "site",
       "status": "unverified",
       "implementation": [
@@ -21034,7 +21034,7 @@
         "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
         "source": "Declared canonical catalogue applicability, reviewed for this product.",
         "scopeReference": {
-          "entry": "hing-teet-hui-builder",
+          "entry": "container-site-builder",
           "declaredScope": "User-facing product surface"
         }
       },
@@ -21054,7 +21054,7 @@
       }
     },
     {
-      "id": "hing-teet-hui-builder",
+      "id": "container-site-builder",
       "surface": "extension",
       "status": "not-applicable",
       "implementation": [],
@@ -21073,7 +21073,7 @@
         "reason": "The catalogue assigns the website builder to the desktop application and the documentation website, not the extension.",
         "source": "Canonical feature catalogue scope independently assessed for extension.",
         "scopeReference": {
-          "entry": "hing-teet-hui-builder",
+          "entry": "container-site-builder",
           "declaredScope": "Desktop application and documentation website only"
         }
       },
@@ -21199,7 +21199,7 @@
       "evidenceVerdict": "current-runtime-unverified"
     },
     {
-      "id": "der-machine-disabled-drumroll",
+      "id": "actions-disabled-notice",
       "surface": "desktop",
       "status": "unverified",
       "implementation": [
@@ -21223,7 +21223,7 @@
         "reason": "The canonical scope includes user-facing product surfaces; incomplete implementation is not an exemption.",
         "source": "Declared canonical catalogue applicability, reviewed for this product.",
         "scopeReference": {
-          "entry": "der-machine-disabled-drumroll",
+          "entry": "actions-disabled-notice",
           "declaredScope": "User-facing product surface"
         }
       },
@@ -21243,7 +21243,7 @@
       }
     },
     {
-      "id": "der-machine-disabled-drumroll",
+      "id": "actions-disabled-notice",
       "surface": "site",
       "status": "not-applicable",
       "implementation": [],
@@ -21262,7 +21262,7 @@
         "reason": "The documentation website does not call GitHub Actions.",
         "source": "Canonical feature catalogue scope independently assessed for site.",
         "scopeReference": {
-          "entry": "der-machine-disabled-drumroll",
+          "entry": "actions-disabled-notice",
           "declaredScope": "Desktop application only"
         }
       },
@@ -21270,7 +21270,7 @@
       "evidenceVerdict": "current-runtime-unverified"
     },
     {
-      "id": "der-machine-disabled-drumroll",
+      "id": "actions-disabled-notice",
       "surface": "extension",
       "status": "not-applicable",
       "implementation": [],
@@ -21289,7 +21289,7 @@
         "reason": "The extension does not call GitHub Actions.",
         "source": "Canonical feature catalogue scope independently assessed for extension.",
         "scopeReference": {
-          "entry": "der-machine-disabled-drumroll",
+          "entry": "actions-disabled-notice",
           "declaredScope": "Desktop application only"
         }
       },

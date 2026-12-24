@@ -124,7 +124,7 @@ export const REQUIRED_FEATURE_IDS = Object.freeze([
   'confusion-tab',
   'disabled-control-explainer',
   'private-problem-log',
-  'hing-teet-hui-builder',
+  'container-site-builder',
   'queue-instead-of-wait',
-  'der-machine-disabled-drumroll'
+  'actions-disabled-notice'
 ]);
