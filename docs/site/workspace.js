@@ -101,7 +101,8 @@ function report(error){foundation?.notify({title:'Operation unavailable',message
 function exportText({name,mime,text,content}){const url=URL.createObjectURL(new Blob([text??content??''],{type:mime||'text/plain'}));element('a',undefined,{href:url,download:name}).click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function view(id,title){const section=element('section',undefined,{id:`workspace-${id}`,className:'workspace-view view',hidden:true});section.setAttribute('aria-label',title);root.append(section);roots.set(id,section);canonicalTitles.set(id,title);return section;}
 // With the dock, panels decide which pages show (several at once in splits); without it one page shows at a time.
-function activate(id){modules.get('live-charts')?.setActive(id==='live-charts'||foundation?.dock?.shows?.('live-charts')===true);if(foundation?.dock)return;for(const[key,node]of roots)node.hidden=key!==id;}
+// Live charts keep sampling while their panel is on screen in a split, not only while they are the active tab.
+function activate(id){if(id!=='live-charts'&&foundation?.dock?.shows?.('live-charts'))modules.get('live-charts')?.setActive(true);else modules.get('live-charts')?.setActive(id==='live-charts');if(foundation?.dock)return;for(const[key,node]of roots)node.hidden=key!==id;}
 /** The same vendored dockview build and dock workspace the desktop uses, with the website's own pages and layout key. */
 export function websiteDock(options,roots){return mountDockWorkspace({...options,person:'website-workspace',details:false,firstGroup:false,fallback:'documentation',viewFor:id=>roots.get(id)||options.viewFor(id)});}
 function openView(id){foundation.model.openTab({id,label:canonicalTitles.get(id)||id});foundation.shell.activate(id);}
