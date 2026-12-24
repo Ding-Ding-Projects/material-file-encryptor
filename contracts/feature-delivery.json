@@ -20870,13 +20870,25 @@
     {
       "id": "disabled-control-explainer",
       "surface": "site",
-      "status": "missing",
-      "implementation": [],
+      "status": "unverified",
+      "implementation": [
+        "docs/site/site-assist.js",
+        "docs/site/site-assist.css",
+        "docs/site/site-foundation.js",
+        "docs/site/workspace.js",
+        "src/renderer/features/shell/disabled-explainer.js",
+        "src/renderer/features/site-builder/index.js",
+        "src/renderer/features/api-machine/index.js"
+      ],
       "documentation": [],
-      "localization": [],
-      "tests": [],
+      "localization": [
+        "docs/site/site-assist.js"
+      ],
+      "tests": [
+        "test/site-assist.test.js"
+      ],
       "evidence": [],
-      "reason": "The documentation website has no greyed-out control explainer yet.",
+      "reason": "The public pages and the browser workspace install the desktop explainer card through one shared helper, with a touch hold added, and providers for the release download, two-key confirmations, desktop pairing, status refresh, converter and website builder and API machine controls; other greyed-out tool controls fall back to their own recorded reason, description, busy region or title. Not yet driven in a browser, and a control inside a modal dialog may show the card behind the dialog.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -20891,7 +20903,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
@@ -21171,13 +21183,24 @@
     {
       "id": "queue-instead-of-wait",
       "surface": "site",
-      "status": "missing",
-      "implementation": [],
+      "status": "unverified",
+      "implementation": [
+        "docs/site/site-assist.js",
+        "docs/site/site-assist.css",
+        "docs/site/workspace.js",
+        "src/renderer/features/shell/action-queue.js",
+        "src/renderer/features/site-builder/index.js",
+        "src/renderer/features/api-machine/index.js"
+      ],
       "documentation": [],
-      "localization": [],
-      "tests": [],
+      "localization": [
+        "src/renderer/features/shell/action-queue.js"
+      ],
+      "tests": [
+        "test/site-assist.test.js"
+      ],
       "evidence": [],
-      "reason": "The documentation website does not run jobs that would need a queue.",
+      "reason": "In the workspace, website builder and API machine actions pressed while another of their jobs runs are queued with createActionQueue, show a Queue badge naming the running job, list in a strip and start by themselves after it, pausing if it fails; queued choices last only while the page stays open. The converter already queues conversions itself, Ollama runtime actions stay off while a runtime action runs because they must re-check the runtime, and the public pages have no job-blocked action; not yet driven in a browser.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -21192,7 +21215,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
@@ -21699,13 +21722,25 @@
     {
       "id": "settings-quick-add",
       "surface": "site",
-      "status": "missing",
-      "implementation": [],
-      "documentation": [],
-      "localization": [],
-      "tests": [],
+      "status": "unverified",
+      "implementation": [
+        "docs/site/site-assist.js",
+        "docs/site/site-assist.css",
+        "docs/site/site-foundation.js",
+        "src/renderer/features/settings-quick-add/quick-add.js"
+      ],
+      "documentation": [
+        "docs/features/interface/settings-quick-add.md"
+      ],
+      "localization": [
+        "docs/site/site-assist.js",
+        "docs/features/interface/settings-quick-add.zh-HK.md"
+      ],
+      "tests": [
+        "test/site-assist.test.js"
+      ],
       "evidence": [],
-      "reason": "The website has no settings pointers with quick entries yet.",
+      "reason": "The Settings page row that points at Website preferences carries Language, Appearance and emoji quick entries with Save, built by the desktop createQuickAdd and writing the same visitor settings store as the preferences rows; every other pointer is listed as exempt with its reason. The entries have not been driven in a browser.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -21720,7 +21755,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",
@@ -22095,15 +22130,24 @@
     {
       "id": "dockview-workspace",
       "surface": "site",
-      "status": "missing",
+      "status": "unverified",
       "implementation": [
-        "docs/site/workspace.js"
+        "docs/site/workspace.js",
+        "scripts/build-site-workspace.mjs",
+        "src/renderer/features/shell/dock-workspace.js",
+        "src/renderer/vendor/dockview/dockview-core.mjs",
+        "src/renderer/vendor/dockview/dockview.css",
+        "src/renderer/features/shell/dock-workspace.css"
       ],
       "documentation": [],
-      "localization": [],
-      "tests": [],
+      "localization": [
+        "src/renderer/features/shell/dock-workspace.js"
+      ],
+      "tests": [
+        "test/site-assist.test.js"
+      ],
       "evidence": [],
-      "reason": "The browser workspace page builds its own tab strip rather than dockview.",
+      "reason": "The browser workspace passes the desktop mountDockWorkspace to the shared surface foundation, so its ten pages get the same vendored dockview tabs, splits, floating groups and saved layouts under their own layout key, without the desktop Details pane or storage group; the build now bundles the .mjs build and its stylesheets. Browsers without CSS anchor positioning keep the earlier tab strip, and the docked workspace has not been driven in a browser.",
       "builtInteraction": "unverified",
       "visualEvidence": "unverified",
       "persistence": [],
@@ -22118,7 +22162,7 @@
           "declaredScope": "User-facing product surface"
         }
       },
-      "behaviorVerdict": "missing",
+      "behaviorVerdict": "partial",
       "evidenceVerdict": "current-runtime-unverified",
       "sourceVerification": {
         "baseline": "0f5d2b9f0990f213ee78b3fcc1867f289e24843c",

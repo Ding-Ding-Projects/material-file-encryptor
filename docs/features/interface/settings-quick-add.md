@@ -36,3 +36,7 @@ The picker card has not been driven in a built application. No pointer currently
 ## Verification
 
 `test/settings-quick-add.test.js` checks the hand-written list and each key against its Settings row, scans the renderer source for any English "go to Settings" message that is not in the list, compares the written patch with the Personalization row, and covers validation, secret masking, throwing writers, sizing and the card lifecycle. These are source tests, not built-interface evidence.
+
+## On the documentation website
+
+`docs/site/site-assist.js` keeps the website's own hand-written list, `SITE_SETTING_POINTERS`. The Settings page row "Language, theme and playfulness" points at Website preferences, so it carries quick entries for Language, Appearance and Use emoji in messages, each with Save. They write through the same visitor settings store as the Website preferences rows and their command palette entries, and they validate before saving. The playfulness sliders, the workspace note about settings of the installed application, the private wording note and the Personal wording row are exempt with their reasons in the list. `test/site-assist.test.js` checks the list and the writers; the entries have not been driven in a browser yet.
