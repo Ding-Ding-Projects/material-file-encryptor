@@ -386,6 +386,8 @@ build-installer.bat /s
 
 The first builds the product. The second produces the genuine **unsigned Squirrel.Windows** installer. Unknown-publisher warnings are expected. [Bootstrap](scripts/bootstrap.ps1) uses [pinned dependency metadata](dependencies.json), obtains missing supported tools and reuses verified caches. Explorer mounting requires the genuine WinFsp driver and user-supplied elevation where applicable. A required license, unavailable credential or restart remains a separate boundary.
 
+**Command on PATH:** installing puts the `mfe` command on the per-user PATH without an extra step or an administrator prompt. The installer writes one launcher, `mfe.cmd`, into the fixed folder `%LOCALAPPDATA%\MaterialFileEncryptor\bin` and appends that folder to the user `Path` value only when it is not already listed, keeping every other entry and the stored value type unchanged. Updates rewrite the launcher and never add a second entry; uninstalling removes only that entry and the launcher. A portable copy does not change PATH. Open a new terminal after installing to use it ([command on PATH](docs/features/desktop/install-on-path.md)).
+
 Local checks are separate from production:
 
 ```powershell
