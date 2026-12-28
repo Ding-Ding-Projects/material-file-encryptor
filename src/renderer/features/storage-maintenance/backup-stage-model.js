@@ -44,6 +44,8 @@ export function backupStage(status, now = Date.now(), { readFailed = false } = {
     const first = paused[0], view = progressView(first.progress, now);
     return { kind: 'paused', sessionId: first.sessionId, name: nameOf(first), count: paused.length, repository: text(first.repository), cancelable: true,
       step: view?.step ?? null, unit: view?.unit ?? null, done: view?.done ?? null, total: view?.total ?? null, percent: view?.percent ?? null,
+      rate: view?.rate ?? null, remainingMs: view?.remainingMs ?? null, elapsedMs: view?.elapsedMs ?? null, totalElapsedMs: view?.totalElapsedMs ?? null,
+      snapshotFiles: view?.snapshotFiles ?? null, snapshotBytes: view?.snapshotBytes ?? null,
       bytesDone: view?.bytesDone ?? null, bytesTotal: view?.bytesTotal ?? null };
   }
   const active = drives.filter(drive => drive.enabled && drive.phase !== 'unavailable');

@@ -1,3 +1,11 @@
+## Resume without repacking and show the whole backup, 2026-12-28
+
+- [x] Hold person-paused uploads at a safe boundary and resume the original publish operation instead of restaging or repacking. Restart resumes still reuse verified registry objects.
+- [x] Skip packing when native diagnostics already report 80 MiB with an empty queue, and count storage-resident plus cache-only parts in full snapshot progress.
+- [x] Show full snapshot totals, average speed, elapsed time and an hour/minute/second ETA beside the incremental upload count.
+- [x] Prove pending cache-only files publish to storage on reopen and read back intact, plus mixed snapshot progress and no second pack on Resume. Focused checks pass.
+- [ ] Rebuild and verify the packaged backup stage and resume behavior; verify the real 62 GB drive after the user supplies its password through the normal unlock flow.
+
 ## Open large drives without recovery state and stop refresh redraw, 2026-12-28
 
 - [x] Omit the duplicate journal baseline when it matches current entries, reconstruct it on load, and raise the metadata bound to 1 GiB so large pending commits can save and unlock. Core checks pass 90/90.

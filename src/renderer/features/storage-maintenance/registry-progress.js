@@ -23,6 +23,17 @@ export function formatDuration(ms) {
   const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = String(total % 60).padStart(2, '0');
   return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
+/** The same duration with explicit hour, minute and second units, for the large backup stage. */
+export function formatDurationLong(ms, locale = 'en') {
+  const total = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  const yue = /^yue|zh/i.test(locale);
+  const parts = [];
+  if (h) parts.push(yue ? `${h} 小時` : `${h} hr`);
+  if (m || h) parts.push(yue ? `${m} 分鐘` : `${m} min`);
+  parts.push(yue ? `${s} 秒` : `${s} sec`);
+  return parts.join(' ');
+}
 /** A local date and time for a stored epoch in milliseconds; null when the value is not a time. */
 export function formatTimestamp(value, locale = 'en') {
   const ms = typeof value === 'string' ? Date.parse(value) : value;
@@ -59,5 +70,7 @@ export function progressView(progress, nowMs = Date.now()) {
   const remainingMs = rate !== null && bytesTotal !== null && bytesTotal > bytesDone ? Math.round((bytesTotal - bytesDone) / rate * 1000) : null;
   const percent = fraction === null ? null : Math.max(0, Math.min(100, Math.floor(fraction * 100)));
   return { step, phase, unit, done, total, bytesDone, bytesTotal, fraction, percent, rate, remainingMs, elapsedMs, totalElapsedMs, slow,
+    snapshotFiles: count(progress.snapshotFiles) && progress.snapshotFiles > 0 ? progress.snapshotFiles : null,
+    snapshotBytes: count(progress.snapshotBytes) && progress.snapshotBytes > 0 ? progress.snapshotBytes : null,
     pendingCommits: count(progress.pendingCommits) ? progress.pendingCommits : null };
 }

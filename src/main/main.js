@@ -781,7 +781,7 @@ async function lockAllVaults() {
 async function hasActiveWork() {
   if (restartPreparation.started) return false;
   const active=await vaultSessions.operations();
-  return Boolean(operation || registryLogin.pending || registryBackupAll.pending || shareService.pending || hostingService.pending || registrySync.pending || splitStorage.pending || vaultImages.pending || browserHandoff?.pending || await features?.pending() || active.some(item=>['queued','running','cancelling','pausing'].includes(item.state)));
+  return Boolean(operation || registryLogin.pending || registryBackupAll.pending || shareService.pending || hostingService.pending || (registrySync.pending && !registrySync.personPaused) || splitStorage.pending || vaultImages.pending || browserHandoff?.pending || await features?.pending() || active.some(item=>['queued','running','cancelling','pausing'].includes(item.state)));
 }
 const updateProgress=createUpdateProgress();
 // Update coming soon: read-only progress of a build that is not published yet. It only reads the public build record
@@ -959,7 +959,7 @@ async function quit(ownRequest = false) {
   if (autoBackup.pendingChanges().length) { try { await flushAutoBackup(); } catch { /* closing continues; the backup runs at the next start */ } }
   try {
     let active=await vaultSessions.operations();
-    if (operation || registrySync.pending || await features.pending() || active.some(item=>['queued','running','cancelling','pausing'].includes(item.state))) {
+    if (operation || (registrySync.pending && !registrySync.personPaused) || await features.pending() || active.some(item=>['queued','running','cancelling','pausing'].includes(item.state))) {
       const transfers=(operation?1:0)+active.filter(item=>['queued','running','cancelling','pausing'].includes(item.state)).length;
       showWindow();
       const prompt=shutdownPrompt(describePending(await features.pendingDetail(),transfers));
@@ -1026,7 +1026,7 @@ else {
     ipcMain.handle('vault:verification-quit', async event => {
       if (!verificationMode || !verificationStartup || !trustedFrame(event, window, rendererURL)) throw new Error('Verification quit is unavailable.');
       const active=await vaultSessions.operations();
-      if (operation || registrySync.pending || await features.pending() || active.some(item=>['queued','running','cancelling','pausing'].includes(item.state))) throw new Error('Wait for the current work to finish.');
+      if (operation || (registrySync.pending && !registrySync.personPaused) || await features.pending() || active.some(item=>['queued','running','cancelling','pausing'].includes(item.state))) throw new Error('Wait for the current work to finish.');
       if (helper) await perform('unmounting', lockAllVaults);
       const proof = verificationStartup.restore();
       if (!vaultSessions.safelyLocked) throw new Error('All vaults must confirm that they are locked.');

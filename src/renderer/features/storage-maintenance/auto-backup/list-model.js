@@ -86,7 +86,8 @@ export function runningStrip(status, now = Date.now()) {
     sessionId: drive.sessionId, name: drive.name || drive.sessionId,
     step: view?.step ?? null, phase: view?.phase ?? null, unit: view?.unit ?? null,
     done: view?.done ?? null, total: view?.total ?? null,
-    percent, rate: view?.rate ?? null, remainingMs: view?.remainingMs ?? null,
+    percent, rate: view?.rate ?? null, remainingMs: view?.remainingMs ?? null, elapsedMs: view?.elapsedMs ?? null, totalElapsedMs: view?.totalElapsedMs ?? null,
+    snapshotFiles: view?.snapshotFiles ?? null, snapshotBytes: view?.snapshotBytes ?? null,
     bytesDone: view?.bytesDone ?? null, bytesTotal: view?.bytesTotal ?? null
   };
 }

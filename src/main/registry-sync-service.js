@@ -153,23 +153,25 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
     await load(); const current = context(id, false), row = rows[current.key];
     // A person-paused backup stays the visible state until it is resumed or cancelled, even if a listing or restore ran meanwhile.
     const runningHere = Boolean(active) && active.key === current.key;
-    const paused = Boolean(row?.paused) && !runningHere && !row?.interrupted;
+    const paused = runningHere ? active.pauseRequested === true : Boolean(row?.paused) && !row?.interrupted;
+    const pausedAt = runningHere && active.pauseRequested ? row.paused?.at : row?.paused && !row?.interrupted ? row.paused.at : null;
     return structuredClone({ activeOperation: active ? { sessionId: active.id, state: rows[active.key]?.state || 'incomplete' } : null, sessionId: id, source: current.storageDir, configured: Boolean(row), configuration: row ? { repository: row.repository, visibility: row.visibility, schedule: row.schedule } : null,
-      state: paused ? 'paused' : row?.state || 'unconfigured', progress: runningHere ? row?.progress || null : row?.paused?.progress || row?.progress || null, paused: row?.paused && !row?.interrupted ? { at: row.paused.at } : null, nextDue: row?.nextDue || null, lastResult: row?.lastResult || null, restoreRecovery: row?.restoreRecovery || null, lastError: paused ? null : row?.lastError || null,
+      state: paused ? 'paused' : row?.state || 'unconfigured', progress: runningHere ? row?.progress || null : row?.paused?.progress || row?.progress || null, paused: pausedAt ? { at: pausedAt } : null, nextDue: row?.nextDue || null, lastResult: row?.lastResult || null, restoreRecovery: row?.restoreRecovery || null, lastError: paused ? null : row?.lastError || null,
       lastPrune: row?.lastPrune || null, tagCount: Number.isSafeInteger(row?.tagCount) ? row.tagCount : null, snapshotCount: Number.isSafeInteger(row?.snapshotCount) ? row.snapshotCount : null, deviceId: row?.deviceId || null });
   }
   async function exclusive(id, action, requireSource = true, kind = 'other') {
     await load(); const current = context(id, requireSource), row = rows[current.key]; if (!row) throw Error('Save a registry destination first.');
     if (active || configuring) throw Error('Wait for the current registry operation.');
-    const controller = new AbortController(); active = { id, kind, controller, key: current.key, leases: new Set(), late: new Set(), settled: false, failure: null, yielded: false, pauseRequested: false };
+    const controller = new AbortController(); active = { id, kind, controller, key: current.key, leases: new Set(), late: new Set(), settled: false, failure: null, yielded: false, pauseRequested: false, pausePromise: null, resumePause: null, completion: null, timer: null, arm: null };
     const operation = active;
-    const timer = setTimeout(() => controller.abort(), 3600000); timer.unref();
+    operation.arm = () => { clearTimeout(operation.timer); operation.timer = setTimeout(() => controller.abort(), 3600000); operation.timer.unref(); };
+    operation.arm();
     const cancelNative = () => { void nativeRequest('cancelSnapshot', {}, id).catch(() => {}); };
     controller.signal.addEventListener('abort', cancelNative, { once: true });
     row.lastError = null; row.interrupted = true; row.progress = null; row.operationStartedAt = now();
     // A new synchronization explicitly resumes; listing snapshots or restoring never discards a pause.
     if (kind === 'sync') { delete row.resumeAt; delete row.paused; }
-    try { await save(); return await action(current, row, controller.signal); }
+    try { await save(); const completion = action(current, row, controller.signal); operation.completion = completion; return await completion; }
     catch (error) {
       if (operation.pauseRequested) { row.state = 'paused'; row.paused = { at: now(), progress: row.progress ? structuredClone(row.progress) : null }; row.lastError = null; throw Error(PAUSED_BY_USER); }
       // Using the drive pauses a backup at a safe point instead of being refused; it resumes on its own.
@@ -188,7 +190,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
       row.lastError = cancelled ? null : ERROR + reason + where; throw Error(ERROR + reason + where);
     }
     finally {
-      clearTimeout(timer); controller.signal.removeEventListener('abort', cancelNative);
+      clearTimeout(operation.timer); controller.signal.removeEventListener('abort', cancelNative);
       // A lease that the drive grants after Cancel is released as soon as it arrives. Wait a little for it.
       await settleLate(operation, lateLeaseWaitMs);
       row.interrupted = operation.leases.size > 0 || operation.late.size > 0; row.progress = null;
@@ -198,6 +200,15 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
       else active = null;
       await save();
     }
+  }
+  /** A person pause waits at a safe boundary with the prepared plan and native snapshot still owned, so Resume continues them. */
+  async function holdForPause(operation) {
+    if (!operation.pauseRequested) return;
+    const row = rows[operation.key];
+    row.state = 'paused';
+    row.paused ??= { at: now(), progress: row.progress ? structuredClone(row.progress) : null };
+    await save();
+    await operation.pausePromise;
   }
   async function settleLate(operation, ms) {
     if (!operation.late.size) return;
@@ -233,6 +244,12 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
     let summary = null;
     try { summary = await abortable(nativeRequest('statusSummary', {}, id), signal); } catch (error) { if (signal.aborted) throw error; }
     if (summary?.locked === true) return { packed: false, reason: 'locked' };
+    // Resume and scheduled syncs must not start another whole-drive packing operation when the native side already
+    // reports the target size with an empty queue. New writes still arrive here with pending work and are packed.
+    let diagnostics = null;
+    try { diagnostics = await abortable(nativeRequest('storageDiagnostics', {}, id), signal); } catch (error) { if (signal.aborted) throw error; }
+    if (diagnostics?.targetPartSizeBytes === cap && diagnostics?.pendingPackingFiles === 0 && diagnostics?.packingRunning !== true)
+      return { packed: true, partSizeBytes: cap, reason: 'already-packed' };
     step(row, 'packing', { unit: 'bytes', partSizeBytes: cap });
     let started;
     try { started = await abortable(nativeRequest('startPacking', { partSizeBytes: cap, automatic: true }, id), signal); }
@@ -440,6 +457,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
     },
     sync(id) {
       return exclusive(id, async (current, row, signal) => {
+        const operation = active;
         const client = storage(row); step(row, 'discovering', { totalFiles: null }); let downloaded = 0;
         const ownVaultId = JSON.parse(await fs.readFile(path.join(current.storageDir, 'vault.json'), 'utf8')).VaultId;
         // Other drives may share this repository; only this drive's snapshots take part in its synchronization.
@@ -490,8 +508,10 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
           row.replayDeferred = native?.locked === true;
         } else row.replayDeferred = false;
         const replayDeferred = row.replayDeferred === true;
+        await holdForPause(operation);
         // Pack first, so the snapshot holds parts of the drive's chosen size rather than one per write.
         if (!replayDeferred) await packBeforeSnapshot(id, row, signal);
+        await holdForPause(operation);
         let lease, plan;
         try {
           try {
@@ -518,7 +538,8 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
             row.state = 'verified'; return row.lastResult = { ...unchanged, prune: summary(row.lastPrune) };
           }
           let uploadedFiles = plan.upload.length, uploadedBytes = plan.uploadBytes;
-          step(row, 'uploading', { phase: 'preparing-upload', totalFiles: uploadedFiles, totalBytes: uploadedBytes });
+          step(row, 'uploading', { phase: 'preparing-upload', totalFiles: uploadedFiles, totalBytes: uploadedBytes, snapshotFiles: plan.manifest.files.length, snapshotBytes: plan.totalBytes });
+          await holdForPause(operation);
           const result = await client.publish({ vaultId: plan.manifest.vaultId, deviceId: row.deviceId, driveName: current.driveName,
             parents: [...new Set(revisions.map(item => item.digest))], files: plan.manifest.files,
             known: new Set(plan.manifest.files.filter(file => plan.reused.has(file.path)).map(file => `sha256:${file.sha256}`)),
@@ -532,7 +553,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
                 row.progress.totalBytes = uploadedBytes;
               }
             },
-            readFile: name => plan.read(name, signal) }, signal);
+            readFile: async name => { await holdForPause(operation); return plan.read(name, signal); } }, signal);
           const published = { ...result, fingerprint, downloaded, replayDeferred, published: true, uploadedFiles, uploadedBytes, verifiedAt: new Date(now()).toISOString() };
           // The verified snapshot is recorded before pruning, so an interrupted prune never loses it.
           row.lastResult = published; row.snapshotCount++; if (Number.isSafeInteger(row.tagCount)) row.tagCount++;
@@ -548,6 +569,8 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
       const operation = active;
       if (!operation || !['sync', 'prune'].includes(operation.kind)) return { yielded: false };
       operation.yielded = true; operation.controller.abort();
+      // A person-paused operation may be waiting at its safe boundary. Wake it so this abort still releases the drive.
+      operation.resumePause?.(); operation.pausePromise = null; operation.resumePause = null;
       const end = Date.now() + yieldWaitMs;
       while (active === operation && Date.now() < end) await sleep(50);
       if (active === operation) throw Error('The backup is still releasing the drive. Retry in a moment.');
@@ -636,13 +659,29 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
       await load();
       if (active && active.id !== id) throw Error('This operation belongs to another vault.');
       if (!active || active.kind !== 'sync' || active.settled) return { pausing: false };
-      active.pauseRequested = true; active.controller.abort();
+      const operation = active;
+      operation.pauseRequested = true;
+      operation.pausePromise ??= new Promise(resolve => { operation.resumePause = resolve; });
+      clearTimeout(operation.timer); operation.timer = null;
+      const row = rows[operation.key];
+      row.state = 'paused'; row.paused = { at: now(), progress: row.progress ? structuredClone(row.progress) : null }; row.lastError = null;
+      await save();
       return { pausing: true };
     },
     async resume(id) {
       await load();
       if (active && active.id !== id) throw Error('This operation belongs to another vault.');
-      if (active) throw Error('Wait for the current registry operation.');
+      if (active) {
+        const operation = active;
+        if (operation.kind !== 'sync' || !operation.pauseRequested || operation.settled) throw Error('Wait for the current registry operation.');
+        delete rows[operation.key].paused;
+        operation.pauseRequested = false;
+        operation.resumePause?.(); operation.pausePromise = null; operation.resumePause = null;
+        operation.arm?.();
+        await save();
+        const result = operation.completion ? await operation.completion : undefined;
+        return { resumed: true, result };
+      }
       const current = context(id, true), row = rows[current.key];
       if (!row?.paused) return { resumed: false, status: await status(id) };
       const result = await service.sync(id);
@@ -656,6 +695,8 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         return { cancelling: false };
       }
       active.pauseRequested = false;
+      active.resumePause?.(); active.pausePromise = null; active.resumePause = null;
+      delete rows[active.key].paused;
       active.controller.abort();
       if (active?.settled) {
         const operation = active;
@@ -699,6 +740,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
       } finally { ticking = false; }
     },
     get activeSessionId() { return active?.id ?? null; },
+    get personPaused() { return active?.pauseRequested === true; },
     get pending() { return Boolean(active) || configuring || ticking; },
     close() { if (active || configuring || ticking) throw Error('Registry synchronization or native snapshot release is still pending.'); },
   };

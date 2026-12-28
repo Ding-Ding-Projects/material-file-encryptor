@@ -191,9 +191,10 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
         let saved = null; try { saved = await sync.status(item.sessionId); } catch { saved = null; }
         const entry = drive(item.sessionId);
         const enabled = current.drives[item.sessionId]?.enabled !== false;
-        // A backup started by hand or from the storage tools shows too, whatever the drive's automatic switch says.
-        const syncing = running === item.sessionId || (saved?.activeOperation?.sessionId === item.sessionId && Boolean(saved.progress));
         const pausedByUser = Boolean(saved?.paused);
+        // A backup started by hand or from the storage tools shows too, whatever the drive's automatic switch says.
+        // A person-paused operation may remain alive at its safe boundary, so the pause wins over that live operation.
+        const syncing = !pausedByUser && (running === item.sessionId || (saved?.activeOperation?.sessionId === item.sessionId && Boolean(saved.progress)));
         // A paused run resumed through the storage tools settles here instead of leaving the row stuck as paused.
         if (!syncing && !pausedByUser && entry.phase === 'paused') {
           const verifiedAt = Date.parse(saved?.lastResult?.verifiedAt ?? '');

@@ -235,6 +235,18 @@ internal static class OpenPartTests
             using var replayed=(VaultEngine)constructor.Invoke(new object[]{fixture.Options(),config,master});
             var matches=(bool)typeof(VaultEngine).GetMethod("BaselineMatchesCurrentEntries",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.Invoke(replayed,null)!;
             Assert(matches&&replayed.Enumerate("").Count==count,"Reopen did not reconstruct the omitted baseline");
+            replayed.Dispose();
+            var sourceBefore=Directory.GetFiles(Path.Combine(fixture.Root,"source","parts")).Length;
+            using(var pending=fixture.Open())
+            {
+                for(int index=0;index<20;index++){var pendingName="pending-cache-"+index;pending.CreateFile(pendingName);pending.WriteRange(pendingName,0,Data(128,index));}
+            }
+            using(var published=fixture.Open())
+            {
+                Assert(published.Status.PendingCommits==0&&published.Status.LastError==null,"Reopen did not publish pending cache changes");
+                Assert(Directory.GetFiles(Path.Combine(fixture.Root,"source","parts")).Length==sourceBefore+20,"Reopen did not move every pending cache part into storage");
+                for(int index=0;index<20;index++)Assert(Read(published,"pending-cache-"+index).SequenceEqual(Data(128,index)),"Pending cache content changed on reopen");
+            }
         }
         finally { System.Security.Cryptography.CryptographicOperations.ZeroMemory(master); }
     }

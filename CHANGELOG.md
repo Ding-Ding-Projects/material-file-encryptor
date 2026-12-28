@@ -1,3 +1,9 @@
+# Resume backups without repacking and show the whole snapshot, 2026-12-28
+
+- Fixed: **Pause backup** now holds at a safe upload boundary and **Resume backup** continues the original publish operation instead of staging, packing and publishing the same work again. Restart resumes still reuse verified registry objects, and packing is skipped when native diagnostics already report an 80 MiB target with an empty queue.
+- Fixed: snapshot progress now includes every referenced part, including cache-only parts and parts already in storage. Reopening a drive publishes pending cache-only files into storage; a new regression proves 20 pending files reach storage and read back intact.
+- New: the backup stage distinguishes incremental upload bytes from the full snapshot and shows average speed, elapsed time and an estimated time left with hour, minute and second units.
+
 # Open large drives without the recovery state and stop backup refresh flicker, 2026-12-28
 
 - Fixed: unlocking a large drive could write a multi-hundred-megabyte pending commit and then fail while saving the journal because the old 512 MiB metadata bound was too small. The journal now omits the duplicate baseline when it matches the current namespace, reconstructs it on load, and allows up to 1 GiB of metadata. This addresses the failed unlock on the 62 GB drive whose cache journal was already 396 MB.

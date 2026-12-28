@@ -6,7 +6,7 @@ import { STAGE_COPY } from '../src/renderer/features/storage-maintenance/backup-
 const NOW = Date.parse('2026-12-01T12:00:00Z');
 const drive = (patch = {}) => ({ sessionId: 's', name: 'Work', enabled: true, phase: 'idle', dirty: false, lastBackup: null, repository: 'me/backups', visibility: 'public', progress: null, lastError: '', ...patch });
 const status = (drives, patch = {}) => ({ settings: { enabled: true, idleDelaySeconds: 60 }, signedIn: true, online: true, noticeRequired: false, drives, ...patch });
-const uploading = { step: 'uploading', unit: 'parts', completedFiles: 38, totalFiles: 60, completedBytes: 38, totalBytes: 60, stepStartedAt: NOW - 10000 };
+const uploading = { step: 'uploading', unit: 'parts', completedFiles: 38, totalFiles: 60, completedBytes: 38, totalBytes: 60, snapshotFiles: 140, snapshotBytes: 140, stepStartedAt: NOW - 10000 };
 
 test('the stage follows sign-in, the notice, the switch, a running drive, a failing drive, connection and the latest backup', () => {
   assert.equal(backupStage(null).kind, 'loading');
@@ -90,6 +90,9 @@ test('the running view shows the real figures, an estimate only when one exists,
   assert.equal(title.textContent, 'Sending parts');
   assert.match(find(stage, n => n.className === 'stage-text')[0].textContent, /Work to me\/backups\. You can keep working\./);
   assert.match(num.textContent, /38 of 60 parts, 63%/);
+  assert.match(num.textContent, /Full snapshot: 140 B, 140 files/);
+  assert.match(num.textContent, /Average 4 B\/s/);
+  assert.match(num.textContent, /Elapsed 10s/);
   assert.equal(fill.styleValues.width, '63%');
   const scene = find(stage, n => n.className === 'stage-scene')[0];
   stage.update(backupStage(status([drive({ phase: 'backing-up', progress: { ...uploading, completedFiles: 45, completedBytes: 45 } })]), NOW), ctx());

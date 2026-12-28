@@ -143,8 +143,11 @@ export function createBackupStage(doc) {
       if (stage.done !== null && stage.total !== null) pieces.push(T('numCount', { done: stage.done, total: stage.total, unit: unit(stage.unit) }));
       if (percent !== null) pieces.push(T('numPercent', { percent }));
       if (stage.bytesDone !== null && stage.bytesTotal !== null && context.bytesText) pieces.push(`${context.bytesText(stage.bytesDone)} / ${context.bytesText(stage.bytesTotal)}`);
+      if (Number.isFinite(stage.snapshotBytes) && Number.isFinite(stage.snapshotFiles) && (stage.snapshotBytes !== stage.bytesTotal || stage.snapshotFiles !== stage.total) && context.bytesText) pieces.push(T('numSnapshot', { bytes: context.bytesText(stage.snapshotBytes), files: stage.snapshotFiles }));
+      if (Number.isFinite(stage.rate) && context.bytesText) pieces.push(T('numSpeed', { speed: `${context.bytesText(Math.round(stage.rate))}/s` }));
+      if (Number.isFinite(stage.elapsedMs) && context.formatDuration) pieces.push(T('numElapsed', { time: context.formatDuration(stage.elapsedMs) }));
       let line = pieces.join(', ');
-      if (stage.remainingMs !== null && context.formatDuration) line += (line ? '. ' : '') + T('numLeft', { time: context.formatDuration(stage.remainingMs) });
+      if (stage.remainingMs !== null && (context.formatDurationLong || context.formatDuration)) line += (line ? '. ' : '') + T('numLeft', { time: (context.formatDurationLong || context.formatDuration)(stage.remainingMs) });
       parts.num.textContent = line;
       return;
     }
@@ -159,6 +162,9 @@ export function createBackupStage(doc) {
       if (stage.done !== null && stage.total !== null) pieces.push(T('numCount', { done: stage.done, total: stage.total, unit: unit(stage.unit) }));
       if (percent !== null) pieces.push(T('numPercent', { percent }));
       if (stage.bytesDone !== null && stage.bytesTotal !== null && context.bytesText) pieces.push(`${context.bytesText(stage.bytesDone)} / ${context.bytesText(stage.bytesTotal)}`);
+      if (Number.isFinite(stage.snapshotBytes) && Number.isFinite(stage.snapshotFiles) && (stage.snapshotBytes !== stage.bytesTotal || stage.snapshotFiles !== stage.total) && context.bytesText) pieces.push(T('numSnapshot', { bytes: context.bytesText(stage.snapshotBytes), files: stage.snapshotFiles }));
+      if (Number.isFinite(stage.rate) && context.bytesText) pieces.push(T('numSpeed', { speed: `${context.bytesText(Math.round(stage.rate))}/s` }));
+      if (Number.isFinite(stage.elapsedMs) && context.formatDuration) pieces.push(T('numElapsed', { time: context.formatDuration(stage.elapsedMs) }));
       parts.num.textContent = pieces.join(', ');
       return;
     }

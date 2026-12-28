@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRegistrySyncService } from '../src/main/registry-sync-service.js';
 import { DEFAULT_REGISTRY_SCHEDULE } from '../src/main/registry-schedule.js';
-import { progressView, formatBytes, formatDuration, formatTimestamp, SLOW_AFTER_MS } from '../src/renderer/features/storage-maintenance/registry-progress.js';
+import { progressView, formatBytes, formatDuration, formatDurationLong, formatTimestamp, SLOW_AFTER_MS } from '../src/renderer/features/storage-maintenance/registry-progress.js';
 
 function record(size = 32, fill = 0x54) { const b = Buffer.alloc(size + 36, fill); b.write('MFE1'); b.writeInt32LE(size, 4); return b; }
 async function fixture(t, extra = {}) {
@@ -216,6 +216,8 @@ test('the progress view gives a fraction, elapsed time and a slow note after the
 test('sizes, durations and stored times are formatted for people', () => {
   assert.equal(formatBytes(1871), '1.8 KB'); assert.equal(formatBytes(7.0 * 1024 ** 3), '7.0 GB'); assert.equal(formatBytes(512), '512 B');
   assert.equal(formatDuration(65000), '1:05'); assert.equal(formatDuration(3723000), '1:02:03'); assert.equal(formatDuration(-5), '0:00');
+  assert.equal(formatDurationLong(1735000), '28 min 55 sec'); assert.equal(formatDurationLong(3723000), '1 hr 2 min 3 sec');
+  assert.equal(formatDurationLong(45000), '45 sec'); assert.equal(formatDurationLong(3723000, 'zh-HK'), '1 小時 2 分鐘 3 秒');
   const epoch = 1794964530876;
   const text = formatTimestamp(epoch, 'en');
   assert.ok(text && !text.includes(String(epoch)) && /2026/.test(text), text);

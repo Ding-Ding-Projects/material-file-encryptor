@@ -20,7 +20,9 @@ Nothing is uploaded automatically before step 3. To keep one drive on this PC on
 
 One drive backs up at a time. Using the drive always comes first: a running backup pauses at a safe point and resumes on its own. After a failure the app retries after 1, 5 and 15 minutes, then every hour.
 
-**Pause and resume an upload:** while a backup is uploading, choose **Pause backup** in the backup panel or the drive's expanded row (also in its right-click menu). Parts already confirmed by Docker Hub stay there, and the pause survives a restart. Automatic schedules and close-time backups skip a paused drive until you choose **Resume backup**, which continues from the remaining parts. **Cancel** clears the pause instead of resuming it.
+**Pause and resume an upload:** while a backup is uploading, choose **Pause backup** in the backup panel or the drive's expanded row (also in its right-click menu). Parts already confirmed by Docker Hub stay there, and the pause survives a restart. In the same running app, **Resume backup** continues the original prepared snapshot and publish operation without staging or packing it again. After a restart it starts a fresh synchronization that reuses verified parts already on the registry. Automatic schedules and close-time backups skip a paused drive until you resume it. **Cancel** aborts the operation and clears the pause instead of resuming it.
+
+The progress panel shows the files and bytes in the current upload, its average speed, elapsed time and an estimated time left with hour, minute and second units. When the upload is smaller than the whole snapshot, it also shows the full snapshot's file count and bytes so the incremental transfer is not mistaken for a partial backup. Native staging counts every referenced part, including parts already in storage and cache-only parts. Before packing, the app checks native diagnostics and skips the operation when the target is already 80 MiB with an empty packing queue.
 
 **Back up while the app is closed** needs a Windows scheduled task and is off. It is shown in Settings but cannot be turned on yet.
 

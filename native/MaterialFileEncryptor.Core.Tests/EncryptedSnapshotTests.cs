@@ -44,7 +44,9 @@ internal static class EncryptedSnapshotTests
             }
             // Parts already in storage are listed in place instead of copied; only cache-only parts are staged.
             engine.FlushAsync().GetAwaiter().GetResult();
-            using(var sparse=engine.StageEncryptedSnapshotAsync(null,true).GetAwaiter().GetResult())
+            engine.CreateFile("cache-only");engine.WriteRange("cache-only",0,new byte[]{10,11,12});engine.FlushLocalOnly();
+            var sparseReports=new List<(int Done,int Total,long Bytes,long BytesTotal)>();
+            using(var sparse=engine.StageEncryptedSnapshotAsync((done,total,bytes,bytesTotal)=>sparseReports.Add((done,total,bytes,bytesTotal)),true).GetAwaiter().GetResult())
             {
                 if(sparse.SourceRoot is null||sparse.SourceParts.Count==0)throw new Exception("Storage-resident parts were not listed");
                 foreach(var relative in sparse.SourceParts)
@@ -52,6 +54,11 @@ internal static class EncryptedSnapshotTests
                     if(!File.Exists(Path.Combine(sparse.SourceRoot,relative)))throw new Exception("A listed part is not in storage");
                     if(File.Exists(Path.Combine(sparse.StorageRoot,relative)))throw new Exception("A storage-resident part was copied anyway");
                 }
+                int stagedParts=Directory.Exists(Path.Combine(sparse.StorageRoot,"parts"))?Directory.GetFiles(Path.Combine(sparse.StorageRoot,"parts")).Length:0;
+                if(stagedParts==0)throw new Exception("The mixed snapshot has no cache-only part to prepare");
+                var first=sparseReports[0];var last=sparseReports[^1];
+                if(first.Total!=sparse.SourceParts.Count+stagedParts||first.Bytes>=first.BytesTotal)throw new Exception("Snapshot progress ignored source-resident parts in its whole-drive total");
+                if(last.Done!=last.Total||last.Bytes!=last.BytesTotal)throw new Exception("Snapshot progress did not finish at the whole-drive total");
             }
             using var cancelled=new CancellationTokenSource();cancelled.Cancel();
             try{engine.StageEncryptedSnapshotAsync(cancelled.Token).GetAwaiter().GetResult();throw new Exception("Cancelled snapshot succeeded");}catch(OperationCanceledException){}

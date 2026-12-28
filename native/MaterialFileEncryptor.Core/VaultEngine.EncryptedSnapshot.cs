@@ -51,6 +51,7 @@ public sealed partial class VaultEngine
         try
         {
             long bytesTotal=0,bytesDone=0;int partsDone=0;
+            var allParts=parts;
             var inSource=new List<string>();
             if(leaveSourceParts)
             {
@@ -58,13 +59,20 @@ public sealed partial class VaultEngine
                 foreach(var part in parts){cancellationToken.ThrowIfCancellationRequested();if(File.Exists(ObjectPath(source,"parts",part)))inSource.Add(part);}
                 var resident=inSource.ToHashSet(StringComparer.Ordinal);parts=parts.Where(part=>!resident.Contains(part)).ToArray();
             }
-            foreach (var part in parts)
+            // The visible total is the complete snapshot, not only the cache-only suffix copied below. Source-resident
+            // parts already count as prepared, so a 140 GB snapshot never looks like a 64 GB partial backup.
+            foreach (var part in allParts)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var local=new FileInfo(ObjectPath(cache,"parts",part));var remote=new FileInfo(ObjectPath(source,"parts",part));
                 bytesTotal+=local.Exists?local.Length:remote.Exists?remote.Length:0;
             }
-            progress?.Invoke(0,parts.Length,0,bytesTotal);
+            if(leaveSourceParts)
+            {
+                partsDone=inSource.Count;
+                bytesDone=inSource.Sum(part=>new FileInfo(ObjectPath(source,"parts",part)).Length);
+            }
+            progress?.Invoke(partsDone,allParts.Length,bytesDone,bytesTotal);
             EncryptedSnapshotTestPoint?.Invoke();
             // All source hydration and large ciphertext copies run outside gate.
             Directory.CreateDirectory(root);
@@ -111,7 +119,7 @@ public sealed partial class VaultEngine
                 CopyAtomic(input, target, cancellationToken);
                 VerifyPart(target, part, cancellationToken:cancellationToken);
                 long copied=new FileInfo(target).Length;bytesDone+=copied;if(bytesDone>bytesTotal)bytesTotal=bytesDone;
-                progress?.Invoke(++partsDone,parts.Length,bytesDone,bytesTotal);
+                progress?.Invoke(++partsDone,allParts.Length,bytesDone,bytesTotal);
             }
             cancellationToken.ThrowIfCancellationRequested();
             return new EncryptedSnapshot(root, leaveSourceParts ? source : null, inSource.Select(part => "parts/" + part + ".mfe").ToArray());

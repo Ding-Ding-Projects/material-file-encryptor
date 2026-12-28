@@ -655,8 +655,8 @@
     {
       "source": "docs/features/storage/automatic-backup.md",
       "translation": "docs/features/storage/automatic-backup.zh-HK.md",
-      "sourceSha256": "717dbd52bd1a0c49c5f6077546ef5bf8592336b12240e5b003f40ce59f2317c2",
-      "translationSha256": "12c4c5edfdb27d07d5dc63f6681a2909686f7778a3edc8cb1b2c303a9685c52c"
+      "sourceSha256": "c6a6f0b4d35c7975cd6e9f9ebcfe141e5d4c0009b1df4c454dad3c15ee386a2f",
+      "translationSha256": "c8b2973c984fc8bcabd9dfb2ebbb4d7e3e32bf49f6993d2161d47c9d4d04fc2e"
     },
     {
       "source": "docs/features/storage/docker-hub-drive.md",
@@ -715,8 +715,8 @@
     {
       "source": "docs/features/storage/registry-sync.md",
       "translation": "docs/features/storage/registry-sync.zh-HK.md",
-      "sourceSha256": "0e778aa03dbdd74a3d67e19d5bc498f508f472387dc66f33052324c35d19454d",
-      "translationSha256": "84af29ec02d3edd0e0a663c8e89ffc0aea5d254edcb8a501eaac625af349d5b9"
+      "sourceSha256": "70cf387aead7d492dd3f5a2973cdc6e1446656d5f30912a2e8592173df4c0a87",
+      "translationSha256": "f64e0217207723611011f87534ab522f859e2ff1714e9000c63d521820dd5ea0"
     },
     {
       "source": "docs/features/storage/share-via-docker-hub.md",
@@ -739,8 +739,8 @@
     {
       "source": "docs/features/storage/transfer-lifecycle.md",
       "translation": "docs/features/storage/transfer-lifecycle.zh-HK.md",
-      "sourceSha256": "d562ae5e6a11d1fe677d59e2e3c5b64129014e29cfb6a220896ef2e15dead675",
-      "translationSha256": "d03c5a00176fc314e3527f177566eea0cb84837765674dbaf5182ed5e9a534e1"
+      "sourceSha256": "2dcc2257321f9fad1516d2ad57907e27f73782deae0b3558c98562e84519fbed",
+      "translationSha256": "9ef1615c064026f5cba1060f1c0e4eaa47534451dc29fee3bdb3a2b58cfe58e1"
     },
     {
       "source": "docs/features/surface-foundation/README.md",

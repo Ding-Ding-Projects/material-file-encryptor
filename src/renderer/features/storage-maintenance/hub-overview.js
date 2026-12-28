@@ -4,7 +4,7 @@ import {icon} from '../../icons.js';
 import {AUTO_BACKUP_COPY} from './auto-backup/copy.js';
 import {groupDrives, driveState, relativeTime, summary, shortId} from './auto-backup/model.js';
 import {FILTERS, SORTS, PART_SIZE_MIB, bucketOf, sizeOf, filterCounts, visibleDrives, listSummary, avatarLetter} from './auto-backup/list-model.js';
-import {formatBytes, formatDuration} from './registry-progress.js';
+import {formatBytes, formatDuration, formatDurationLong} from './registry-progress.js';
 import {backupStage} from './backup-stage-model.js';
 import {createBackupStage} from './backup-stage.js';
 
@@ -257,7 +257,7 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
   function renderStrip() {
     const can = name => typeof services[name] === 'function';
     stage.update(backupStage(status, now(), {readFailed: failed}), {
-      language: getLanguage(), when: iso => when(iso), bytesText, formatDuration,
+      language: getLanguage(), when: iso => when(iso), bytesText, formatDuration, formatDurationLong: ms => formatDurationLong(ms, getLanguage() === 'yue' ? 'zh-HK' : 'en'),
       actions: {
         cancel: can('cancelRegistryStorage') ? () => void act(() => services.cancelRegistryStorage(), null) : null,
         pause: can('autoBackupPause') ? sessionId => void act(() => services.autoBackupPause(sessionId)) : null,
