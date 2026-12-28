@@ -1,3 +1,10 @@
+# Opaque menus and Docker Hub drive dialog, 2026-12-27
+
+- Fixed: context menus now size each row to the fitted menu width and use an opaque themed surface, so a narrow New drive menu stays inside the window without horizontal scrollbars.
+- Fixed: the Docker Hub drive dialog now draws its own opaque themed surface and backdrop instead of inheriting a transparent glass dialog surface, so Settings controls and the sidebar no longer show through it.
+- Fixed: at narrow widths the Docker Hub dialog header stays on one row, the four-step list wraps into a compact grid, and the content scrolls inside the dialog without horizontal overflow.
+- Checked: focused menu and dialog suites passed 89 checks plus 6 placement checks. The rebuilt package was verified on a hidden desktop at 360 by 480 and 1180 by 850 with zero runtime errors; captures and hashes are in `out/evidence/task-cheap-jor-ui-final/receipt.json`.
+
 # Unlock large restored drives without replaying everything, 2026-12-27
 
 - Fixed: opening a drive after a large snapshot restore could spend minutes per history commit. Verifying an incoming commit walked every 64 KiB record and repeated the same part availability filesystem checks; each distinct encrypted part is now checked once per sync.

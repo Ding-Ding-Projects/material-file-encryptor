@@ -73,14 +73,15 @@ export class ContextMenu extends SurfaceElement {
     const ownedMenu=this.menu;this.menu.addEventListener('closed',()=>{if(this.hidden||this.menu!==ownedMenu||this.menu.open)return;this.close('dismiss');});
   }
   open({items=[],anchor,event,target,language='en',align='start',header,label,searchLabel,width,scope,onClose,onError}={}) {
-    this.close('replace',{restoreFocus:false});this.language=language;this.scope=scope;this.searchLabel=searchLabel||null;this.render();if(this.menu.style?.setProperty)this.menu.style.setProperty('--menu-width',Number(width)>0?Number(width)+'px':'auto');this.items=items.slice();this.header=header||null;this.target=target||anchor||event?.composedPath?.().find(node=>node instanceof Element);this.anchor=anchor||this.target;this.returnFocus=this.ownerDocument.activeElement;this.onClose=onClose;this.onError=onError;this.hidden=false;this.setAttribute('popover','manual');this.showPopover?.();const epoch=++this.epoch;
+    this.close('replace',{restoreFocus:false});this.language=language;this.scope=scope;this.searchLabel=searchLabel||null;this.render();this.items=items.slice();this.header=header||null;this.target=target||anchor||event?.composedPath?.().find(node=>node instanceof Element);this.anchor=anchor||this.target;this.returnFocus=this.ownerDocument.activeElement;this.onClose=onClose;this.onError=onError;this.hidden=false;this.setAttribute('popover','manual');this.showPopover?.();const epoch=++this.epoch;
     if(label)this.menu.setAttribute('aria-label',localized(label,language));
     const rect=this.anchor?.getBoundingClientRect?.();const pointer=event&&event.type==='contextmenu'&&(event.clientX||event.clientY);
     const anchorRect=pointer?{left:event.clientX,right:event.clientX,top:event.clientY,bottom:event.clientY}:rect?{left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom}:{left:12,right:12,top:12,bottom:12};
-    const placement=placeMenu(anchorRect,{width:innerWidth,height:innerHeight},{align:pointer?'start':align,gap:pointer?0:undefined});this.placement=placement;
+    const preferredWidth=Number(width)>0?Number(width):380;
+    const placement=placeMenu(anchorRect,{width:innerWidth,height:innerHeight},{align:pointer?'start':align,gap:pointer?0:undefined,menuWidth:preferredWidth});this.placement=placement;
     // Whole pixels: a menu placed on a fractional position draws every edge and glyph blurred across two pixels.
     this.point.style.left=Math.round(placement.x)+'px';this.point.style.top=Math.round(placement.y)+'px';
-    if(this.menu.style){this.menu.style.maxHeight=placement.maxHeight+'px';this.menu.style.maxWidth=placement.maxWidth+'px';this.menu.style.setProperty('--menu-origin',`${placement.flip?'bottom':'top'} ${placement.alignEnd?'right':'left'}`);}
+    if(this.menu.style){this.menu.style.setProperty('--menu-width',placement.maxWidth+'px');this.menu.style.maxHeight=placement.maxHeight+'px';this.menu.style.maxWidth=placement.maxWidth+'px';this.menu.style.setProperty('--menu-origin',`${placement.flip?'bottom':'top'} ${placement.alignEnd?'right':'left'}`);}
     this.menu.anchorCorner='start-start';this.menu.menuCorner=menuCorner(placement);this.menu.anchorElement=this.point;
     this.controller=new AbortController();const options={capture:true,signal:this.controller.signal};
     this.ownerDocument.addEventListener('pointerdown',e=>{if(!e.composedPath().includes(this))this.close('outside');},options);

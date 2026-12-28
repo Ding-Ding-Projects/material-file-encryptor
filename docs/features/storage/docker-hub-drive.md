@@ -29,6 +29,8 @@ If the drive itself cannot be created, the unused folders are removed and nothin
 
 Closing the main window while restore or mount is in progress keeps the window open and shows a short status message. When no drive action or managed server is running, closing the main window hides it in the tray. After the mounted result appears, hiding the window leaves the drive mounted in the tray; choosing **Quit** locks it. The mounted screen names the drive letter so it is clear that the drive is already available.
 
+The dialog draws its own opaque themed surface and backdrop scrim, so a glass theme cannot let Settings controls or the sidebar show through it. At narrow widths the four-step list wraps into a compact grid without a horizontal scrollbar, and the header stays within the dialog.
+
 ## The repository picker
 
 - **Search** with the shared search control, which has its own regex builder beside it. Repository names, drive names and drive ids are searched.

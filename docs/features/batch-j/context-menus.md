@@ -13,7 +13,7 @@ Right-click (or press the Menu key or Shift+F10) on an element to open a menu of
 
 ## Searchable menus and dropdowns
 
-Long menus and every dropdown open as the same searchable menu: type to filter, or use the regular expression builder for an anchored pattern. Arrow keys move, Enter chooses and Escape closes.
+Long menus and every dropdown open as the same searchable menu: type to filter, or use the regular expression builder for an anchored pattern. Arrow keys move, Enter chooses and Escape closes. Menus use an opaque themed surface, size rows from the fitted menu width, and stay inside narrow windows without horizontal scrollbars.
 
 ## Motion
 

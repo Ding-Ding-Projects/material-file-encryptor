@@ -7,8 +7,8 @@ const c = (board, md) => `var(--board-${board},var(--md-sys-color-${md}))`;
 
 export const BOARD_MENU_STYLE =
   // Surface: 16px corners, 8px padding, rows 2px apart, width from the opener (332 or 380 px on the boards).
-  `md-menu{--md-menu-container-color:${c('sc', 'surface-container')};--md-menu-container-shape:16px;--md-menu-top-space:8px;--md-menu-bottom-space:8px;max-width:min(440px,calc(100vw - 24px))}`
-  + `md-menu>*{box-sizing:border-box;width:calc(var(--menu-width) - 16px);margin-inline:8px}md-menu>*+*{margin-top:2px}`
+  `md-menu{--md-menu-container-color:color-mix(in srgb,Canvas 88%,CanvasText);--md-menu-container-shape:16px;--md-menu-top-space:8px;--md-menu-bottom-space:8px;max-width:min(440px,calc(100vw - 24px));border-radius:16px}`
+  + `md-menu>*{box-sizing:border-box;min-width:0;width:auto;margin-inline:8px}md-menu>*+*{margin-top:2px}`
   + `md-menu{--md-menu-item-one-line-container-height:44px;--md-menu-item-two-line-container-height:56px;--md-menu-item-top-space:0;--md-menu-item-bottom-space:0;`
   + `--md-menu-item-leading-space:12px;--md-menu-item-trailing-space:4px;--md-menu-item-label-text-size:14px;--md-menu-item-label-text-weight:400;--md-menu-item-label-text-line-height:20px;`
   + `--md-menu-item-label-text-font:var(--mfe-font,inherit);--md-menu-item-label-text-color:${c('on', 'on-surface')};--md-menu-item-leading-icon-color:${c('onv', 'on-surface-variant')};`
@@ -23,7 +23,7 @@ export const BOARD_MENU_STYLE =
   + `.header-title{font-size:15px;line-height:18px;font-weight:600;color:${c('on', 'on-surface')}}.header-sub{font-size:12px;line-height:16px;color:${c('onv', 'on-surface-variant')}}`
   // Search pill: 44px tall, fully rounded, on the high container colour.
   // Vertical margins collapse here (the menu is a block list), so each gap is the board's margin plus its 2px row gap.
-  + `mfe-search{position:static;padding:0;margin:2px 10px 6px;width:calc(var(--menu-width) - 20px);background:none}`
+  + `mfe-search{position:static;padding:0;margin:2px 10px 6px;width:auto;background:none}`
   // A menu without a header starts with the pill: the board puts it flush under the 8px top padding.
   + `md-menu>mfe-search:first-child{margin-top:0}`
   + `.item-icon{width:20px;height:20px;color:${c('onv', 'on-surface-variant')}}`

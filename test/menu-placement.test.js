@@ -70,6 +70,16 @@ test('the context menu applies the placement, scrolls the list and pins the sear
   assert.match(shell, /onContext\?\.\(\{anchor,event,target:this,language:this\.language,items:\[/);
 });
 
+test('the context menu sizes rows from the placed width and uses an opaque glass-safe surface', async () => {
+  const context = await fs.readFile(new URL('../src/shared/surface/context-menu.js', import.meta.url), 'utf8');
+  assert.match(context, /placement\.maxWidth\+'px'/);
+  assert.doesNotMatch(context, /'--menu-width',Number\(width\)>0\?Number\(width\)\+'px':'auto'/);
+  const board = await fs.readFile(new URL('../src/shared/surface/menu-board-style.js', import.meta.url), 'utf8');
+  assert.match(board, /--md-menu-container-color:color-mix\(in srgb,Canvas 88%,CanvasText\)/);
+  assert.match(board, /md-menu>\*\{box-sizing:border-box;min-width:0;width:auto;margin-inline:8px\}/);
+  assert.doesNotMatch(board, /calc\(var\(--menu-width\) - (?:16|20)px\)/);
+});
+
 test('every destination has its own English and Cantonese description, never the generic fallback', async () => {
   const app = await fs.readFile(new URL('../src/renderer/app.js', import.meta.url), 'utf8');
   const featureIds = [...app.matchAll(/mountFeature\('([a-z-]+)'/g)].map(match => match[1]);

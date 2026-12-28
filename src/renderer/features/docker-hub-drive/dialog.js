@@ -20,7 +20,10 @@ const PHASE_KEYS = Object.freeze({ reading: 'phaseReading', downloading: 'phaseD
 const KIND_KEYS = Object.freeze({ parts: 'kindParts', commits: 'kindCommits', activity: 'kindActivity', description: 'kindDescription' });
 
 const STYLE = `
-dialog,mfe-dialog{--md-dialog-container-shape:var(--shape-corner-extra-large,28px);--md-dialog-container-color:var(--m3-surface-high,var(--md-sys-color-surface-container-high))}
+dialog{box-sizing:border-box;width:auto;max-width:min(1040px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:24px 28px 20px;border:1px solid color-mix(in srgb,CanvasText 18%,transparent);border-radius:28px;background:color-mix(in srgb,Canvas 92%,CanvasText);color:var(--md-sys-color-on-surface,CanvasText);box-shadow:0 24px 70px rgba(0,0,0,.42);overflow:hidden}
+dialog:not([open]){display:none}
+dialog[open]{display:block}
+dialog::backdrop{background:rgba(0,0,0,.48)}
 .frame{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;animation:frame-in var(--motion-medium,400ms) var(--motion-emphasized-decelerate) both;min-width:min(900px,92vw);max-width:96vw;min-height:520px}
 .frame.direct{grid-template-columns:minmax(0,1fr);min-width:min(640px,92vw);min-height:0}
 .steps{margin:0;padding:12px 8px;list-style:none;display:flex;flex-direction:column;gap:4px;background:var(--md-sys-color-surface-container-low);border-radius:var(--shape-corner-large,16px)}
@@ -72,7 +75,7 @@ md-list-item.snap{min-height:48px}
 details{border:0;border-radius:var(--shape-corner-large,16px);padding:10px 16px;background:var(--md-sys-color-surface-container);transition:border-radius var(--motion-medium,400ms) var(--motion-spring)}
 details[open]{border-radius:var(--shape-corner-extra-large,28px)}
 summary{cursor:pointer;font-weight:500;min-height:40px;display:flex;align-items:center;transition:color var(--motion-control-duration,180ms) var(--motion-emphasized)}summary:hover{color:var(--md-sys-color-primary)}
-@media(max-width:700px){.frame{grid-template-columns:minmax(0,1fr);min-width:0}.steps{flex-direction:row;overflow:auto}}
+@media(max-width:700px){dialog{padding:16px 14px 12px;border-radius:20px;max-width:calc(100vw - 16px)}.frame{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px;min-width:0;min-height:0;max-height:calc(100dvh - 120px)}.body{max-height:none;min-height:0}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));overflow:visible}.steps li{min-width:0}}
 
 .rail{display:grid;gap:12px;align-content:start;min-width:0}
 .steps{counter-reset:step;padding:0;background:transparent;gap:6px}
@@ -83,7 +86,8 @@ summary{cursor:pointer;font-weight:500;min-height:40px;display:flex;align-items:
 .steps li[aria-current=step]::before{background:var(--m3-primary);color:var(--m3-on-primary);border-radius:var(--shape-corner-medium,12px)}
 .steps li[data-done=true]::before{content:"";background:var(--m3-tertiary);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m421-389-98-98q-9-9-22-9t-23 10q-9 9-9 22t9 22l122 123q9 9 21 9t21-9l239-239q10-10 10-23t-10-23q-10-9-23.5-8.5T635-603L421-389Zm59 309q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z'/%3E%3C/svg%3E") center/28px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m421-389-98-98q-9-9-22-9t-23 10q-9 9-9 22t9 22l122 123q9 9 21 9t21-9l239-239q10-10 10-23t-10-23q-10-9-23.5-8.5T635-603L421-389Zm59 309q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z'/%3E%3C/svg%3E") center/28px no-repeat}
 .head{flex-wrap:wrap}
-.head h2{flex:1 1 200px;min-width:0;font-size:28px;font-weight:500;line-height:36px;letter-spacing:0;font-variation-settings:'wdth' 110}
+.head h2{flex:1 1 160px;min-width:0;font-size:28px;font-weight:500;line-height:36px;letter-spacing:0;font-variation-settings:'wdth' 110}
+@media(max-width:700px){.head{flex-wrap:nowrap;gap:8px}.head h2{flex:1 1 0;font-size:20px;line-height:26px}.head .pill{min-height:26px;padding:0 8px;font-size:11px}.head md-icon-button{width:40px;height:40px;--md-icon-button-state-layer-width:40px;--md-icon-button-state-layer-height:40px;font-size:24px}}
 .body{grid-template-columns:minmax(0,1fr)}
 .steps{scrollbar-width:thin}
 .body md-outlined-button,.body md-filled-button{max-width:100%;height:auto;min-height:40px;white-space:normal;text-wrap:wrap;--md-outlined-button-container-height:auto;--md-filled-button-container-height:auto}
@@ -133,7 +137,7 @@ export class HubDriveDialog extends SurfaceElement {
     this.draft = {}; this.where = 'hub'; this.selected = null; this.account = null; this.stepStates = {}; this.outcome = null; this.progress = null; this.running = false; this.infoOpen = false;
     this.paused = false; this.pausing = false;
     this.style(STYLE);
-    this.dialog = element('dialog', { 'aria-labelledby': 'hub-drive-title' });
+    this.dialog = document.createElement('dialog'); this.dialog.setAttribute('aria-labelledby', 'hub-drive-title');
     this.dialog.addEventListener('cancel', event => { if (this.running) event.preventDefault(); });
     this.dialog.addEventListener('close', () => { if (!this.running) this.reset(); });
     this.shadowRoot.append(this.dialog);

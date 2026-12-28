@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 
 class Node {
@@ -62,6 +63,17 @@ const buttons = dialog => all(dialog.dialog, node => /button|list-item/.test(nod
 const byText = (dialog, text) => buttons(dialog).find(node => textOf(node).trim().startsWith(text) || node.textContent === text);
 const byId = (dialog, id) => all(dialog.dialog, node => node.attributes?.id === id)[0];
 const type = (node, value) => { node.value = value; node.listeners.input(); };
+
+test('the hub drive dialog uses a native shadow dialog with an opaque themed surface and backdrop', async () => {
+  const { dialog } = fixture();
+  assert.equal(dialog.dialog.localName, 'dialog');
+  const source = await fs.readFile(new URL('../src/renderer/features/docker-hub-drive/dialog.js', import.meta.url), 'utf8');
+  assert.match(source, /background:color-mix\(in srgb,Canvas 92%,CanvasText\)/);
+  assert.match(source, /dialog::backdrop\{background:rgba\(0,0,0,\.48\)\}/);
+  assert.match(source, /\.steps\{display:grid;grid-template-columns:repeat\(auto-fit,minmax\(118px,1fr\)\);overflow:visible\}/);
+  assert.doesNotMatch(source, /\.steps\{flex-direction:row;overflow:auto\}/);
+  assert.match(source, /@media\(max-width:700px\)\{\.head\{flex-wrap:nowrap;gap:8px\}\.head h2\{flex:1 1 0;font-size:20px;line-height:26px\}/);
+});
 
 test('the first choice offers this computer or Docker Hub and Docker Hub asks for no folder', async () => {
   const { dialog, calls } = fixture();
