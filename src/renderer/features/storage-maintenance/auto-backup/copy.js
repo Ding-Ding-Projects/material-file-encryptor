@@ -38,4 +38,5 @@ export const AUTO_BACKUP_COPY = Object.freeze({
   'Discovering': '搵緊資料', 'Waiting for the drive': '等緊磁碟', 'Downloading': '下載緊', 'Applying': '套用緊', 'Packing': '整理緊', 'Preparing': '準備緊', 'Uploading': '上載緊', 'Verifying': '驗證緊', 'Restoring': '還原緊',
   'Backup is nearly at the tag limit in {count} repositories.': '有 {count} 個 repository 嘅標籤差唔多用晒。',
   'Removed {count} old snapshots.': '清走咗 {count} 個舊快照。', 'This drive now backs up to its own repository.': '呢個磁碟而家備份去自己嘅 repository。',
+  'Pause backup': '暫停備份', 'Resume backup': '繼續備份', 'Backup paused. Uploaded parts are kept. Resume when you are ready.': '備份已暫停。已上載嘅分段會保留，準備好就繼續。',
 });

@@ -25,7 +25,7 @@ async function fixture(t, registry, extra = {}) {
   options.nativeRequest = async (method, params, id) => {
     const value = await inner(method, params, id);
     if (method === 'startPacking' && !value?.operationId) return { operationId: 'pack-fixture' };
-    if (method === 'operations' && !Array.isArray(value)) return [];
+    if (method === 'operations' && !Array.isArray(value)) return [{ operationId: 'pack-fixture', state: 'completed' }];
     return value;
   };
   const service = createRegistrySyncService(options);

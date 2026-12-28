@@ -343,7 +343,7 @@ function handleIncomingShare(argv) {
   if (window && !window.isDestroyed()) { showWindow(); window.webContents.send('feature:event', 'share', incomingId ? { type: 'receive', incomingId } : { type: 'receive-invalid' }); }
   return true;
 }
-const REGISTRY_METHODS = new Set(['registryStorageStatus', 'configureRegistryStorage', 'syncRegistryStorage', 'listRegistrySnapshots', 'restoreRegistrySnapshot', 'cancelRegistryStorage']);
+const REGISTRY_METHODS = new Set(['registryStorageStatus', 'configureRegistryStorage', 'syncRegistryStorage', 'pauseRegistryStorage', 'resumeRegistryStorage', 'listRegistrySnapshots', 'restoreRegistrySnapshot', 'cancelRegistryStorage']);
 const conflictRequest = createRegistryConflictRequests({
   nativeRequest: (method, params, id) => vaultSessions.request(method, params, id),
   confirm: options => uiDialog.showMessageBox(window, options),
@@ -587,10 +587,12 @@ async function dispatchRequest(method, params, context) {
     if (!helper || (verificationMode || testMode) && !registryTestDestination) throw Error('Registry synchronization requires the native vault helper.');
     const id = vaultSessions.selectedId;
     if (method === 'registryStorageStatus') return registrySync.status(id);
+    if (method === 'pauseRegistryStorage') return autoBackup.pause(id);
     if (method === 'cancelRegistryStorage') return registrySync.cancel(id);
     if (quitPending || shuttingDown || updateInstallLease) throw Error('The application is preparing to close.');
     if (method === 'configureRegistryStorage') return registrySync.configure(id, params);
     if (method === 'syncRegistryStorage') return registrySync.sync(id);
+    if (method === 'resumeRegistryStorage') return autoBackup.resume(id);
     if (method === 'listRegistrySnapshots') return registrySync.list(id);
     if (method === 'restoreRegistrySnapshot') return registrySync.restore(id, params.digest);
   }

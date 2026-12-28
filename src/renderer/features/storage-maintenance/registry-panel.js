@@ -36,7 +36,7 @@ export class RegistryStoragePanel extends SurfaceElement {
     };
     const button = key => {
       const node = element(key === 'sync' ? 'md-filled-button' : 'md-outlined-button');
-      node.addEventListener('click', () => { if (!node.disabled) void this[key](); }); this.buttons[key] = node; return node;
+      node.addEventListener('click', () => { if (!node.disabled) void (key === 'pause' ? this.pauseOrResume() : this[key]()); }); this.buttons[key] = node; return node;
     };
     this.saveDestination = element('md-outlined-button');
     this.saveDestination.addEventListener('click', () => { if (!this.saveDestination.disabled) void this.save(); });
@@ -72,7 +72,7 @@ export class RegistryStoragePanel extends SurfaceElement {
         element('div', { class: 'fields' }, [field('missed', 'text', ['run-once', 'skip']), field('retryMinutes', 'number')]), field('background', 'checkbox'), copy('backgroundNote'),
         element('div', { class: 'actions' }, [button('save')])]),
       oneoff: group('oneoff', [this.backupPanel, copy('operation', 'h3'), this.statusText, this.error, this.ownerText, this.ownerButton, this.progress, this.progressText, this.slowText, this.recoveryText, this.deferredText, metrics,
-        element('div', { class: 'actions' }, ['sync', 'refresh', 'cancel'].map(button)), copy('revisions', 'h3'), copy('restoreNote'), this.revisionMessage, this.revision, this.revisionDetails,
+        element('div', { class: 'actions' }, ['sync', 'pause', 'refresh', 'cancel'].map(button)), copy('revisions', 'h3'), copy('restoreNote'), this.revisionMessage, this.revision, this.revisionDetails,
         element('div', { class: 'actions' }, ['list', 'restore'].map(button)), this.restoreResult])
     };
     this.shadowRoot.append(element('section', { 'aria-labelledby': 'registry-title' }, [copy('title', 'h2', { id: 'registry-title' }), ...Object.values(this.groups)]));
@@ -178,14 +178,21 @@ export class RegistryStoragePanel extends SurfaceElement {
     const current = this.synchronize(); if (!current || this.buttons.sync.disabled) return;
     await this.perform('syncing', async (row, id, source) => {
       let result;
-      try { result = await this.services.syncRegistryStorage(); }
+      const resume = Boolean(row.status?.paused) && typeof this.services.resumeRegistryStorage === 'function';
+      try {
+        const outcome = resume ? await this.services.resumeRegistryStorage() : await this.services.syncRegistryStorage();
+        result = resume && outcome && typeof outcome === 'object' && 'result' in outcome ? outcome.result : outcome;
+      }
       catch (error) {
-        // A backup that paused because the drive was used is not a failure; it resumes by itself.
-        const paused = /Backup paused while you used the drive/.test(String(error?.message || ''));
+        // A backup that paused because the drive was used or at the person's request is not a failure.
+        const text = String(error?.message || '');
+        const paused = /Backup paused while you used the drive/.test(text);
+        const pausedByUser = /Backup paused\. Resume it when you are ready\./.test(text);
         if (!this.isCurrent(row)) return;
         await this.readStatus(row, id, source).catch(() => {});
-        // Cancel is an answer, not a failure: say what happened instead of showing an error.
+        // Pause and Cancel are answers, not failures: say what happened instead of showing an error.
         if (paused) { row.message = 'paused'; return; }
+        if (pausedByUser) { row.message = 'pausedByUser'; return; }
         if (row.status?.state === 'cancelled') { row.message = 'syncCancelled'; return; }
         throw error;
       }
@@ -215,6 +222,13 @@ export class RegistryStoragePanel extends SurfaceElement {
       row.message = result?.cancelled === true ? 'cancelled' : restored ? 'restored' : 'unverified';
       await this.readStatus(row, id, source);
     });
+  }
+  async pauseOrResume() {
+    const current = this.synchronize(); if (!current || this.buttons.pause.disabled || this.disposed) return;
+    const pausedByUser = current.status?.state === 'paused' && Boolean(current.status?.paused);
+    if (pausedByUser) { await this.sync(); return; }
+    try { await this.services.pauseRegistryStorage(); }
+    catch { if (this.isCurrent(current)) { current.error = 'error'; this.render(); } }
   }
   async cancel() {
     const current = this.synchronize(); if (!current || this.buttons.cancel.disabled) return;
@@ -254,8 +268,13 @@ export class RegistryStoragePanel extends SurfaceElement {
     this.daysLegend.textContent = this.t('days');
     this.days.forEach((node, day) => { node.checked = draft.days.includes(day); node.disabled = !editable; node.setAttribute('aria-label', this.t(`day${day}`)); this.dayLabels[day].textContent = this.t(`day${day}`); });
     this.calendar.hidden = draft.mode !== 'calendar'; this.interval.hidden = draft.mode !== 'interval';
-    const actions = { save: editable, sync: editable && status?.configured && this.canSyncSource(), refresh: available && !pending, cancel: available && active && !otherOwner && !current?.cancelling, list: editable && status?.configured, restore: editable && status?.configured && current?.snapshots?.some(row => row.digest === current.selected) };
+    const pausedByUser = status?.state === 'paused' && Boolean(status?.paused);
+    const runningSync = current?.pending === 'syncing' || (status?.activeOperation?.sessionId === this.vaultState?.sessionId && status?.state !== 'restoring');
+    const pausable = available && runningSync && !pausedByUser && !current?.cancelling && typeof this.services.pauseRegistryStorage === 'function';
+    const resumable = available && pausedByUser && !current?.pending && typeof (this.services.resumeRegistryStorage || this.services.syncRegistryStorage) === 'function';
+    const actions = { save: editable, sync: editable && status?.configured && this.canSyncSource(), pause: pausable || resumable, refresh: available && !pending, cancel: available && active && !otherOwner && !current?.cancelling, list: editable && status?.configured, restore: editable && status?.configured && current?.snapshots?.some(row => row.digest === current.selected) };
     for (const [key, node] of Object.entries(this.buttons)) { node.textContent = this.t(key); node.disabled = !actions[key]; }
+    this.buttons.pause.textContent = this.t(resumable ? 'resume' : 'pause'); this.buttons.pause.hidden = !actions.pause;
     this.saveDestination.textContent = this.t('save'); this.saveDestination.disabled = !actions.save;
     this.buttons.cancel.hidden = !active; this.progress.hidden = !active; this.progress.setAttribute('aria-label', this.t('operation'));
     const view=active?progressView(status?.progress):null;
@@ -268,7 +287,7 @@ export class RegistryStoragePanel extends SurfaceElement {
     this.recoveryText.textContent=this.recoveryText.hidden?'':`${this.t(recovery.complete===true?'recoveryComplete':'recoveryIncomplete')}\n${recovery.destination}`;
     this.deferredText.hidden=status?.lastResult?.replayDeferred!==true;this.deferredText.textContent=this.t('replayDeferred');
     // A running operation is described by its step below, so a status refresh never hides it behind "Reading saved status".
-    const message = !available ? 'unavailable' : current?.cancelling ? 'cancelling' : status?.state === 'native-release-unverified' ? 'releaseUnverified' : status?.state === 'paused' && !current?.pending ? 'paused' : busy && status.state !== 'restoring' ? 'syncing' : current?.pending || current?.message || (!status ? 'unverified' : !status.configured ? 'unconfigured' : status.state === 'incomplete' ? 'unverified' : busy ? 'syncing' : 'idle');
+    const message = !available ? 'unavailable' : current?.cancelling ? 'cancelling' : status?.state === 'native-release-unverified' ? 'releaseUnverified' : status?.state === 'paused' && !current?.pending ? (status.paused ? 'pausedByUser' : 'paused') : busy && status.state !== 'restoring' ? 'syncing' : current?.pending || current?.message || (!status ? 'unverified' : !status.configured ? 'unconfigured' : status.state === 'incomplete' ? 'unverified' : busy ? 'syncing' : 'idle');
     this.statusText.textContent = this.t(message);
     this.error.textContent = current?.error ? this.t(current.error) : status?.lastError ? this.t(/registration is incomplete/i.test(status.lastError) ? 'backgroundIncomplete' : 'error') : ''; this.error.hidden = !this.error.textContent;
     this.restoredLocation.textContent = current?.restoredDestination || ''; this.restoreResult.hidden = !current?.restoredDestination;

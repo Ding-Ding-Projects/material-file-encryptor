@@ -7,6 +7,7 @@ export const SHARED_REPOSITORY = 'material-file-encryptor-storage';
 const SIGN_IN_CACHE_MS = 5 * 60000;
 const NAMESPACE = /^[a-z0-9][a-z0-9_-]{1,38}$/;
 const PAUSED = /paused while you used the drive/i;
+const PAUSED_BY_USER = /Backup paused\. Resume it when you are ready\./;
 
 /**
  * Automatic backup. It decides WHEN a drive backs up and leaves HOW to the registry sync service, which already
@@ -61,6 +62,7 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
       Object.assign(entry, { dirty: false, dueAt: null, failures: 0, retryAt: null, phase: 'idle', lastError: null });
     } catch (error) {
       const message = String(error?.message || 'The backup did not finish.').slice(0, 300);
+      if (PAUSED_BY_USER.test(message)) { entry.phase = 'paused'; entry.dueAt = null; entry.lastError = null; return; }
       // Using the drive pauses a backup; the sync service resumes it, and the change stays pending meanwhile.
       if (PAUSED.test(message)) { entry.phase = 'paused'; entry.dueAt = now() + current.settings.idleDelaySeconds * 1000; return; }
       entry.failures++;
@@ -108,6 +110,7 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
         for (const item of drives()) {
           if (!eligible(item) || current.drives[item.sessionId]?.enabled === false) continue;
           let saved = null; try { saved = await sync.status(item.sessionId); } catch { continue; }
+          if (saved?.paused) continue;
           // A drive backing up to a private repository keeps working only through its own schedule.
           if (saved?.configured && saved.configuration.visibility === 'private') continue;
           if (!due(drive(item.sessionId), saved, current)) continue;
@@ -129,6 +132,7 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
         if (now() >= deadline || running || sync.pending) break;
         const item = drives().find(value => value.sessionId === id);
         if (!eligible(item) || current.drives[id]?.enabled === false) continue;
+        try { if ((await sync.status(id))?.paused) continue; } catch { /* status is advisory; backUp reports real failures */ }
         started++; await backUp(item, current, name);
       }
       return { started };
@@ -144,6 +148,26 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
       await backUp(item, current, name);
       const entry = drive(sessionId); if (entry.lastError) throw Error(entry.lastError);
       return service.status();
+    },
+    /** Pauses a running upload at its next safe boundary; already uploaded parts stay on the registry. */
+    pause(sessionId) { return sync.pause(sessionId); },
+    /** Resumes a paused backup and continues from the parts already uploaded. */
+    async resume(sessionId) {
+      const entry = drive(sessionId);
+      const saved = await sync.status(sessionId);
+      if (!saved?.paused) return sync.resume(sessionId);
+      if (entry.phase === 'paused') { entry.phase = entry.dirty ? 'waiting-idle' : 'idle'; entry.dueAt = null; entry.retryAt = null; changed(); }
+      try {
+        const outcome = await sync.resume(sessionId);
+        Object.assign(entry, { dirty: false, dueAt: null, failures: 0, retryAt: null, phase: 'idle', lastError: null }); changed();
+        return outcome;
+      } catch (error) {
+        let after = null; try { after = await sync.status(sessionId); } catch { /* The failure below is already recorded. */ }
+        if (after?.paused) { entry.phase = 'paused'; entry.lastError = null; }
+        else if (after?.state === 'cancelled') { entry.phase = 'idle'; entry.lastError = null; entry.retryAt = null; }
+        else { entry.phase = 'needs-attention'; entry.lastError = String(error?.message || error).slice(0, 300); entry.retryAt = now() + RETRY_MINUTES[0] * 60000; entry.failures++; }
+        changed(); throw error;
+      }
     },
     /** Points a drive at its own repository. Its next backup goes there; earlier snapshots stay where they were. */
     async moveToOwnRepository(sessionId) {
@@ -169,9 +193,16 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
         const enabled = current.drives[item.sessionId]?.enabled !== false;
         // A backup started by hand or from the storage tools shows too, whatever the drive's automatic switch says.
         const syncing = running === item.sessionId || (saved?.activeOperation?.sessionId === item.sessionId && Boolean(saved.progress));
-        const phase = !eligible(item) ? 'unavailable' : syncing ? 'backing-up' : !enabled ? 'off' : entry.phase;
-        const queuedBehind = running && running !== item.sessionId && eligible(item) && enabled && ['idle', undefined].includes(entry.phase) && (entry.dirty || !saved?.lastResult) ? (runningName || 'another drive') : null;
-        list.push({ sessionId: item.sessionId, name: item.name || '', enabled, phase, queuedBehind, dirty: entry.dirty, dueAt: entry.dueAt, retryAt: entry.retryAt, failures: entry.failures,
+        const pausedByUser = Boolean(saved?.paused);
+        // A paused run resumed through the storage tools settles here instead of leaving the row stuck as paused.
+        if (!syncing && !pausedByUser && entry.phase === 'paused') {
+          const verifiedAt = Date.parse(saved?.lastResult?.verifiedAt ?? '');
+          if (Number.isFinite(verifiedAt) && verifiedAt >= (entry.lastAttempt ?? 0)) Object.assign(entry, { dirty: false, dueAt: null, failures: 0, retryAt: null, phase: 'idle', lastError: null });
+          else if (saved?.state !== 'paused') entry.phase = 'idle';
+        }
+        const phase = !eligible(item) ? 'unavailable' : syncing ? 'backing-up' : pausedByUser ? 'paused' : !enabled ? 'off' : entry.phase;
+        const queuedBehind = running && running !== item.sessionId && eligible(item) && enabled && !pausedByUser && ['idle', undefined].includes(entry.phase) && (entry.dirty || !saved?.lastResult) ? (runningName || 'another drive') : null;
+        list.push({ sessionId: item.sessionId, name: item.name || '', enabled, phase, pausedByUser, queuedBehind, dirty: entry.dirty, dueAt: entry.dueAt, retryAt: entry.retryAt, failures: entry.failures,
           lastError: entry.lastError ?? saved?.lastError ?? null, lastBackup: saved?.lastResult?.verifiedAt ?? null,
           repository: saved?.configuration?.repository ?? null, visibility: saved?.configuration?.visibility ?? null, deviceId: saved?.deviceId ?? null,
           progress: saved?.progress ?? null, syncState: saved?.state ?? null,

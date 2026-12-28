@@ -1,4 +1,4 @@
-export const REGISTRY_METHODS = ['registryStorageStatus', 'configureRegistryStorage', 'syncRegistryStorage', 'listRegistrySnapshots', 'restoreRegistrySnapshot', 'cancelRegistryStorage'];
+export const REGISTRY_METHODS = ['registryStorageStatus', 'configureRegistryStorage', 'syncRegistryStorage', 'pauseRegistryStorage', 'resumeRegistryStorage', 'listRegistrySnapshots', 'restoreRegistrySnapshot', 'cancelRegistryStorage'];
 export const DEFAULT_SCHEDULE = Object.freeze({ enabled: false, mode: 'interval', intervalMinutes: 60, days: [0, 1, 2, 3, 4, 5, 6], times: ['02:00'], timeZone: 'UTC', missed: 'run-once', retryMinutes: 15, background: false });
 export const DIGEST = /^sha256:[a-f0-9]{64}$/;
 const REPOSITORY = /^(?:docker\.io\/)?[a-z0-9][a-z0-9_-]{1,38}\/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*$/;

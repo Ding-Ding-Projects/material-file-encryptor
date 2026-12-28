@@ -20,6 +20,8 @@ test('each drive row names one honest state', () => {
   assert.equal(driveState(drive({ phase: 'unavailable' })).key, 'No encrypted storage');
   assert.equal(driveState(drive({ enabled: false, lastBackup: 'x' })).key, 'Backup off');
   assert.deepEqual(driveState(drive({ phase: 'backing-up', progress: { completedBytes: 40, totalBytes: 100 } })), { key: 'Backing up…', tone: 'busy', percent: 40 });
+  assert.equal(driveState(drive({ phase: 'paused', pausedByUser: true })).key, 'Paused');
+  assert.equal(driveState(drive({ phase: 'paused' })).key, 'Paused while you use the drive');
   assert.equal(driveState(drive({ phase: 'waiting-connection' })).key, 'Waiting for connection');
   assert.equal(driveState(drive({ phase: 'needs-attention' })).tone, 'error');
   assert.equal(driveState(drive({ dirty: true, lastBackup: '2026-11-17T09:00:00Z' })).key, 'Changes waiting');
@@ -34,6 +36,7 @@ test('the summary line follows sign-in, the notice, connection, failures and the
   assert.equal(summary(status([], { noticeRequired: true })).key, 'Read the notice below to turn on automatic backup');
   assert.equal(summary(status([], { settings: { enabled: false } })).key, 'Automatic backup is off');
   assert.equal(summary(status([drive({ phase: 'backing-up', progress: { completedFiles: 1, totalFiles: 4 } })])).percent, 25);
+  assert.equal(summary(status([drive({ phase: 'paused', pausedByUser: true, lastBackup: '2026-11-17T09:58:00Z' })])).key, 'Paused');
   assert.equal(summary(status([drive()], { online: false })).key, 'Waiting for connection');
   assert.equal(summary(status([drive({ phase: 'needs-attention' })])).key, 'Needs attention');
   const done = summary(status([drive({ lastBackup: '2026-11-17T09:58:00Z' }), drive({ lastBackup: '2026-11-17T08:00:00Z' })]), NOW);

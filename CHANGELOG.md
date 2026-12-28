@@ -1,3 +1,9 @@
+# Pause and resume Docker Hub backup uploads, 2026-12-28
+
+- New: Docker Hub backups can be paused and resumed. While an upload runs, choose **Pause backup** in the backup status panel, the expanded drive row or its right-click menu. Parts Docker Hub already confirmed stay there, the pause survives a restart, and automatic schedules and close-time backups skip the paused drive until **Resume backup** continues with the remaining parts. **Cancel** clears the pause record.
+- Added `pauseRegistryStorage`, `resumeRegistryStorage`, `autoBackupPause` and `autoBackupResume` requests, persisted pause state in `registry-sync.json`, a paused stage with Resume and Cancel actions, and drive states that distinguish a person pause from a pause while the drive is in use.
+- Checked: focused registry synchronization, prune, panel, stage, automatic-backup controller, validation and verification-dispatch checks pass. The rebuilt package was driven on a hidden desktop at 1196 by 858 with a synthetic upload fixture: Pause backup retained 38 of 60 parts in the paused stage and row, Resume returned to the running stage, runtime errors were zero, and three inspected captures plus artifact hashes are in `out/evidence/task-pause-upload-ui/receipt.json`. A live Docker Hub upload pause/resume and production restart while paused remain unverified.
+
 # Faster imports and visible repository switching, 2026-12-27
 
 - Fixed: native import staging forced a durable flush of the encrypted part and progress journal after every 64 KiB block, making large imports crawl. Writes are now buffered and durably flushed every 16 MiB, while atomic installation and unpublished crash recovery are unchanged. A 512 MiB native import dropped from 15.9 s to 1.75 s, and the managed import test dropped from 29.1 s to about 2.6 s.

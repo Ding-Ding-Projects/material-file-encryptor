@@ -31,6 +31,13 @@ function scene(doc, kind, label) {
     add('path', { class: 'scene-island to', d: lobe(504, 178, 56, 7) });
     const a = add('g', { class: 'scene-glyph', transform: 'translate(96 178)' }); add('path', { d: DRIVE }, a);
     const b = add('g', { class: 'scene-glyph', transform: 'translate(504 178)' }); add('path', { d: CLOUD_UP }, b);
+  } else if (kind === 'paused') {
+    add('path', { class: 'scene-ground', d: 'M60 214h480' });
+    add('path', { class: 'scene-island from', d: lobe(150, 170, 52, 8) });
+    add('path', { class: 'scene-island to', d: lobe(430, 176, 40, 7) });
+    const a = add('g', { class: 'scene-glyph', transform: 'translate(150 170)' }); add('path', { d: DRIVE }, a);
+    const b = add('g', { class: 'scene-glyph', transform: 'translate(430 176)' }); add('path', { d: CLOUD_UP }, b);
+    add('path', { class: 'scene-pause', d: 'M286 82v72M314 82v72' });
   } else if (kind === 'done') {
     rayPaths().forEach((d, index) => { const ray = add('path', { class: 'scene-ray', d }); setStyle(ray, 'animation-delay', `${index * 40}ms`); });
     add('path', { class: 'scene-island seal', d: lobe(300, 130, 78, 12, 0.07) });
@@ -79,7 +86,7 @@ export function createBackupStage(doc) {
     const title = node('h2', 'stage-title'), body = node('p', 'stage-text');
     parts.title = title; parts.body = body;
     const children = [title, body];
-    if (stage.kind === 'running') {
+    if (stage.kind === 'running' || stage.kind === 'paused') {
       const track = node('div', 'stage-bar'); track.setAttribute('role', 'progressbar'); track.setAttribute('aria-valuemin', '0'); track.setAttribute('aria-valuemax', '100');
       const fill = node('span', 'stage-fill');
       const wave = svgNode(doc, 'svg', { class: 'stage-wave', viewBox: `0 0 ${WAVE_WIDTH} 14`, 'aria-hidden': 'true' });
@@ -99,7 +106,14 @@ export function createBackupStage(doc) {
   function actionsFor(stage) {
     const a = context.actions || {};
     const out = [];
-    if (stage.kind === 'running' && stage.cancelable && typeof a.cancel === 'function') out.push(button('outlined', 'close', T('actionCancel'), () => a.cancel()));
+    if (stage.kind === 'running') {
+      if (typeof a.pause === 'function') out.push(button('filled', 'pause', T('actionPause'), () => a.pause(stage.sessionId)));
+      if (stage.cancelable && typeof a.cancel === 'function') out.push(button('outlined', 'close', T('actionCancel'), () => a.cancel(stage.sessionId)));
+    }
+    if (stage.kind === 'paused') {
+      if (typeof a.resume === 'function') out.push(button('filled', 'play', T('actionResume'), () => a.resume(stage.sessionId)));
+      if (typeof a.cancel === 'function') out.push(button('outlined', 'close', T('actionCancel'), () => a.cancel(stage.sessionId)));
+    }
     if (stage.kind === 'failed') {
       if (typeof a.retry === 'function') out.push(button('filled', 'cloud_upload', T('actionRetry'), () => a.retry(stage.sessionId)));
       if (typeof a.details === 'function') out.push(button('outlined', 'search', T('actionDetails'), () => a.details(stage.sessionId)));
@@ -134,6 +148,20 @@ export function createBackupStage(doc) {
       parts.num.textContent = line;
       return;
     }
+    if (stage.kind === 'paused') {
+      parts.title.textContent = T('pausedTitle');
+      parts.body.textContent = stage.repository ? T('pausedText', { name: stage.name, repository: stage.repository }) : T('pausedTextNoRepository', { name: stage.name });
+      const percent = stage.percent;
+      parts.track.setAttribute('aria-label', T('progressLabel', { name: stage.name }));
+      if (percent === null) { parts.track.removeAttribute('aria-valuenow'); parts.track.dataset.indeterminate = 'true'; setStyle(parts.fill, 'width', '100%'); }
+      else { parts.track.setAttribute('aria-valuenow', String(percent)); delete parts.track.dataset.indeterminate; setStyle(parts.fill, 'width', `${percent}%`); }
+      const pieces = [];
+      if (stage.done !== null && stage.total !== null) pieces.push(T('numCount', { done: stage.done, total: stage.total, unit: unit(stage.unit) }));
+      if (percent !== null) pieces.push(T('numPercent', { percent }));
+      if (stage.bytesDone !== null && stage.bytesTotal !== null && context.bytesText) pieces.push(`${context.bytesText(stage.bytesDone)} / ${context.bytesText(stage.bytesTotal)}`);
+      parts.num.textContent = pieces.join(', ');
+      return;
+    }
     if (stage.kind === 'failed') {
       parts.title.textContent = stage.count > 1 ? T('failedTitleMany', { count: stage.count }) : T('failedTitle');
       parts.body.textContent = stage.error ? T('failedText', { name: stage.name, error: stage.error }) : T('failedTextNoReason', { name: stage.name });
@@ -154,7 +182,7 @@ export function createBackupStage(doc) {
       const actionKey = Object.keys(ctx.actions || {}).filter(name => typeof ctx.actions[name] === 'function').sort().join(',') + (stage.cancelable ? ':c' : '') + (stage.sessionId || '');
       if (key !== built) { built = key; build(stage); parts.actionKey = ''; }
       root.dataset.stage = stage.kind; root.dataset.reason = stage.reason || '';
-      parts.scene.setAttribute('aria-label', T('sceneLabel' + ({ running: 'Running', done: 'Done', failed: 'Failed' }[stage.kind] || 'Empty')));
+      parts.scene.setAttribute('aria-label', T('sceneLabel' + ({ running: 'Running', paused: 'Paused', done: 'Done', failed: 'Failed' }[stage.kind] || 'Empty')));
       if (parts.actionKey !== actionKey) { parts.actionKey = actionKey; parts.actions.replaceChildren(...actionsFor(stage)); }
       patch(stage);
       root.setAttribute('aria-label', parts.title.textContent);

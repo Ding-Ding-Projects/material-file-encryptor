@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
-import { createRegistrySyncService, PAUSED } from '../src/main/registry-sync-service.js';
+import { createRegistrySyncService, PAUSED, PAUSED_BY_USER } from '../src/main/registry-sync-service.js';
 import { DEFAULT_REGISTRY_SCHEDULE } from '../src/main/registry-schedule.js';
 
 function record(size = 32, fill = 0x54) { const b = Buffer.alloc(size + 36, fill); b.write('MFE1'); b.writeInt32LE(size, 4); return b; }
@@ -19,13 +19,13 @@ async function fixture(t, extra = {}) {
   const options = { root: path.join(root, 'work'), now: () => clock, contexts: id => id === undefined ? [['main', {}]] : ({ storageDir: source, transport: 'folder' }),
     nativeRequest: async method => method === 'beginSnapshot' ? { leaseId: 'lease', storageDir: source, storageOnly: true } : method === 'releaseSnapshot' ? { released: true } : {},
     chooseRestore: async () => root, testDestination: { endpoint: 'http://127.0.0.1:15221', testOnly: true }, progressPollMs: 20, ...extra };
-  // A backup packs the drive first. These fakes do not model packing, so they report a finished pack and an empty
-  // operation list; without this the backup stops at packing and never reaches the upload these tests wait for.
+  // A backup packs the drive first. These fakes do not model packing, so they report a finished pack;
+  // without this the backup stops at packing and never reaches the upload these tests wait for.
   const inner = options.nativeRequest;
   options.nativeRequest = async (method, params, id) => {
     const value = await inner(method, params, id);
     if (method === 'startPacking' && !value?.operationId) return { operationId: 'pack-fixture' };
-    if (method === 'operations' && !Array.isArray(value)) return [];
+    if (method === 'operations' && !Array.isArray(value)) return [{ operationId: 'pack-fixture', state: 'completed', phase: 'publication' }];
     return value;
   };
   const service = createRegistrySyncService(options);
@@ -88,6 +88,57 @@ test('a backup that cannot release the drive in time says so instead of pretendi
   await new Promise(resolve => setTimeout(resolve, 50));
   await assert.rejects(f.service.yieldForDrive(), /still releasing the drive/);
   await running;
+});
+
+test('a person can pause an upload, keep the verified parts and resume it later', async t => {
+  let uploads = 0, started;
+  const firstStarted = new Promise(resolve => { started = resolve; });
+  const f = await fixture(t, {
+    storageFactory: () => ({ list: async () => [], publish: async ({ files, readFile }, signal) => {
+      uploads++;
+      if (uploads === 1) {
+        started();
+        await new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+      }
+      for (const file of files) await readFile(file.path);
+      return { digest: 'sha256:' + 'e'.repeat(64), tag: 'mfe-' + 'a'.repeat(32) + '-' + 'b'.repeat(32), verified: true, createdAt: new Date(f.options.now()).toISOString() };
+    } }) });
+  const schedule = { enabled: true, mode: 'interval', intervalMinutes: 5, days: [0, 1, 2, 3, 4, 5, 6], times: ['02:00'], timeZone: 'UTC', missed: 'run-once', retryMinutes: 15, background: false };
+  await f.service.configure('main', { repository: 'test/vault', visibility: 'private', schedule });
+  const running = f.service.sync('main').then(() => null, error => error);
+  await Promise.race([firstStarted, running.then(error => { throw error ?? Error('The backup finished before its upload started.'); })]);
+  assert.deepEqual(await f.service.pause('main'), { pausing: true });
+  const error = await running;
+  assert.equal(error.message, PAUSED_BY_USER);
+  const paused = await f.service.status('main');
+  assert.equal(paused.state, 'paused'); assert.equal(paused.paused.at > 0, true); assert.equal(paused.progress?.step, 'uploading'); assert.equal(paused.lastError, null);
+  // Neither the schedule nor a restart resumes a person's pause; only Resume does.
+  f.advance(10 * 60000); await f.service.tick(); assert.equal(uploads, 1);
+  const restarted = createRegistrySyncService(f.options);
+  const afterRestart = await restarted.status('main');
+  assert.equal(afterRestart.state, 'paused'); assert.equal(afterRestart.progress?.step, 'uploading');
+  f.advance(10 * 60000); await restarted.tick(); assert.equal(uploads, 1);
+  const outcome = await restarted.resume('main');
+  assert.equal(outcome.resumed, true); assert.equal(outcome.result?.verified, true); assert.equal(uploads, 2);
+  const done = await restarted.status('main');
+  assert.equal(done.state, 'verified'); assert.equal(done.paused, null);
+});
+
+test('cancelling a paused backup clears the pause instead of leaving it stuck', async t => {
+  let uploads = 0, started;
+  const firstStarted = new Promise(resolve => { started = resolve; });
+  const f = await fixture(t, {
+    storageFactory: () => ({ list: async () => [], publish: async (_args, signal) => {
+      uploads++; started();
+      await new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+    } }) });
+  const running = f.service.sync('main').then(() => null, error => error);
+  await firstStarted; await f.service.pause('main'); await running;
+  assert.equal((await f.service.status('main')).state, 'paused');
+  assert.deepEqual(await f.service.cancel('main'), { cancelling: false, state: 'cancelled' });
+  const status = await f.service.status('main');
+  assert.equal(status.state, 'cancelled'); assert.equal(status.paused, null);
+  f.advance(10 * 60000); await f.service.tick(); assert.equal(uploads, 1);
 });
 
 test('the main process lets the drive be locked, unlocked or mounted during a backup instead of refusing', () => {

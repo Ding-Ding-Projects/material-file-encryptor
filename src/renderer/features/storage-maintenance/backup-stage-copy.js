@@ -46,5 +46,11 @@ export const STAGE_COPY = Object.freeze({
   sceneLabelRunning: ['Parts travel from the drive to Docker Hub', '分段由磁碟行去 Docker Hub'],
   sceneLabelDone: ['A finished seal with a tick', '一個打咗剔嘅完成印章'],
   sceneLabelFailed: ['The road to Docker Hub is broken', '去 Docker Hub 條路斷咗'],
-  progressLabel: ['Backup of {name}', '{name} 嘅備份進度']
+  progressLabel: ['Backup of {name}', '{name} 嘅備份進度'],
+  pausedTitle: ['Backup paused', '備份已暫停'],
+  pausedText: ['{name} to {repository}. Uploaded parts are kept. Resume when you are ready.', '{name} 去 {repository}。已上載嘅分段會保留，準備好就繼續。'],
+  pausedTextNoRepository: ['{name}. Uploaded parts are kept. Resume when you are ready.', '{name}。已上載嘅分段會保留，準備好就繼續。'],
+  actionPause: ['Pause backup', '暫停備份'],
+  actionResume: ['Resume backup', '繼續備份'],
+  sceneLabelPaused: ['A paused road between the drive and the cloud', '磁碟同雲端之間停低咗嘅路']
 });

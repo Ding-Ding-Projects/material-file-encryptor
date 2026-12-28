@@ -20,6 +20,8 @@ Nothing is uploaded automatically before step 3. To keep one drive on this PC on
 
 One drive backs up at a time. Using the drive always comes first: a running backup pauses at a safe point and resumes on its own. After a failure the app retries after 1, 5 and 15 minutes, then every hour.
 
+**Pause and resume an upload:** while a backup is uploading, choose **Pause backup** in the backup panel or the drive's expanded row (also in its right-click menu). Parts already confirmed by Docker Hub stay there, and the pause survives a restart. Automatic schedules and close-time backups skip a paused drive until you choose **Resume backup**, which continues from the remaining parts. **Cancel** clears the pause instead of resuming it.
+
 **Back up while the app is closed** needs a Windows scheduled task and is off. It is shown in Settings but cannot be turned on yet.
 
 ## Where backups go

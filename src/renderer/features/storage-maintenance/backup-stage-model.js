@@ -4,7 +4,7 @@
 import { bucketOf, runningStrip } from './auto-backup/list-model.js';
 import { progressView } from './registry-progress.js';
 
-export const STAGE_KINDS = Object.freeze(['loading', 'empty', 'running', 'failed', 'waiting', 'done']);
+export const STAGE_KINDS = Object.freeze(['loading', 'empty', 'running', 'paused', 'failed', 'waiting', 'done']);
 export const WAVE_WIDTH = 1000;
 
 /** A repeating wave one thousand units wide, for the progress line. Pure so it can be tested. */
@@ -38,6 +38,13 @@ export function backupStage(status, now = Date.now(), { readFailed = false } = {
   if (run) {
     const drive = drives.find(item => item.sessionId === run.sessionId);
     return { kind: 'running', ...run, repository: text(drive?.repository), cancelable: true };
+  }
+  const paused = drives.filter(drive => drive.phase === 'paused' && drive.pausedByUser);
+  if (paused.length) {
+    const first = paused[0], view = progressView(first.progress, now);
+    return { kind: 'paused', sessionId: first.sessionId, name: nameOf(first), count: paused.length, repository: text(first.repository), cancelable: true,
+      step: view?.step ?? null, unit: view?.unit ?? null, done: view?.done ?? null, total: view?.total ?? null, percent: view?.percent ?? null,
+      bytesDone: view?.bytesDone ?? null, bytesTotal: view?.bytesTotal ?? null };
   }
   const active = drives.filter(drive => drive.enabled && drive.phase !== 'unavailable');
   const failing = active.filter(drive => drive.phase === 'needs-attention');

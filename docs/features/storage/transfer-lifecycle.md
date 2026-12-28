@@ -18,6 +18,8 @@ New vaults use format 3. Independently authenticated content blocks are at most 
 
 Managed imports create ciphertext and an encrypted staging journal without adding an incomplete file to the live namespace. The final install occurs under the engine lock. A conflicting destination is not overwritten. Cancellation before install removes staging metadata; completed files in a batch remain. A cancellation racing after installation cannot turn a completed result into a cancelled result. Immutable ciphertext left by a discarded stage contains no plaintext and is not made visible as a file.
 
+Docker Hub backup uploads are pauseable. Pausing aborts the active transfer at a safe point, records the pause and its progress in `registry-sync.json`, and keeps already confirmed encrypted layers on the registry. Resuming runs a new synchronization that lists existing snapshots, skips objects already local or present on the registry, and uploads only the remaining missing parts; a multi-chunk blob that was not confirmed is uploaded again. Person-paused backups stay paused across restarts, automatic schedules and close-time flushing until explicitly resumed, while cancelling a paused backup clears its pause record. Already uploaded layers remain immutable on Docker Hub either way.
+
 Filesystem callbacks persist local encrypted state. Storage publication runs from synchronization outside the filesystem callback lock. Status reuses file and historical counters while their revisions are unchanged.
 
 ## Verification and limits

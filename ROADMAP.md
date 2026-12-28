@@ -1,4 +1,12 @@
+## Pause and resume Docker Hub backup uploads, 2026-12-28
+
+- [x] Add Pause backup and Resume backup controls to the backup status panel, expanded drive rows and row menu, plus persisted pause state that automatic schedules and close-time backups skip until resumed. Focused registry, controller, stage, panel and validation tests pass.
+- [x] Verify Pause backup and Resume backup in the rebuilt packaged app with a synthetic upload fixture: running stage, pause call, paused stage with retained 38 of 60 parts, Resume call, expanded row control and zero runtime errors. Captures and receipt are in `out/evidence/task-pause-upload-ui/`.
+- [ ] Exercise a live Docker Hub upload pause and resume across a production restart.
+
 ## Faster imports and visible repository switching, 2026-12-27
+
+- [x] Verify the new **Change repository…** row action, destination save and repository readback in the packaged build with a synthetic fixture; receipt is in `out/evidence/task-import-repository-ui/receipt.json`.
 
 - [x] Batch durable part and import-journal flushes every 16 MiB instead of every 64 KiB, keeping atomic commit and unpublished crash recovery. Core checks pass 90/90 and full lifecycle checks pass; 512 MiB native import dropped from 15.9 s to 1.75 s and managed import from 29.1 s to 2.6 s.
 - [x] Label native import operations as Importing in the transfer strip instead of Uploading.

@@ -51,6 +51,8 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
     const usable = drive.phase !== 'unavailable';
     return {
       backup: {label: 'Back up now', disabled: !usable || !status?.signedIn || typeof services.autoBackupNow !== 'function', run: run('autoBackupNow', drive.sessionId)},
+      pause: {label: 'Pause backup', disabled: !usable || drive.phase !== 'backing-up' || typeof services.autoBackupPause !== 'function', run: run('autoBackupPause', drive.sessionId)},
+      resume: {label: 'Resume backup', disabled: !usable || drive.phase !== 'paused' || !drive.pausedByUser || typeof services.autoBackupResume !== 'function', run: run('autoBackupResume', drive.sessionId)},
       restore: {label: 'Restore…', disabled: false, run: () => onRestore()},
       prune: {label: 'Prune old snapshots now', disabled: !drive.lastBackup || typeof services.autoBackupPrune !== 'function', run: run('autoBackupPrune', drive.sessionId)},
       change: {label: 'Change repository…', disabled: !usable || typeof onChangeRepository !== 'function', run: () => onChangeRepository(drive.sessionId)},
@@ -60,11 +62,12 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
       remove: {label: 'Remove this drive’s backups…', disabled: !drive.repository || typeof services.autoBackupListOwn !== 'function', run: () => void askRemove(drive)}
     };
   }
-  const MENU_ICONS = {backup: 'cloud_upload', restore: 'download', prune: 'delete', change: 'settings', move: 'folder', switch: 'sync', open: 'open', remove: 'delete'};
-  const MENU_SECTIONS = {backup: 0, restore: 0, prune: 1, change: 1, move: 1, switch: 1, open: 2, remove: 3};
+  const MENU_ICONS = {backup: 'cloud_upload', pause: 'pause', resume: 'play', restore: 'download', prune: 'delete', change: 'settings', move: 'folder', switch: 'sync', open: 'open', remove: 'delete'};
+  const MENU_SECTIONS = {backup: 0, pause: 0, resume: 0, restore: 0, prune: 1, change: 1, move: 1, switch: 1, open: 2, remove: 3};
   function rowMenu(anchor, event, drive) {
     const actions = driveActions(drive);
-    openContextMenu({anchor, event, target: anchor, language: getLanguage(), items: ['backup', 'restore', 'prune', 'change', 'move', 'switch', 'open', 'remove'].map(id => ({id: `hub:${id === 'switch' ? 'switch' : id}`, label: text(actions[id].label, AUTO_BACKUP_COPY[actions[id].label]), icon: MENU_ICONS[id], section: MENU_SECTIONS[id], danger: id === 'remove', disabled: actions[id].disabled, run: actions[id].run}))});
+    const ids = ['backup', ...(drive.phase === 'backing-up' ? ['pause'] : drive.phase === 'paused' && drive.pausedByUser ? ['resume'] : []), 'restore', 'prune', 'change', 'move', 'switch', 'open', 'remove'];
+    openContextMenu({anchor, event, target: anchor, language: getLanguage(), items: ids.map(id => ({id: `hub:${id === 'switch' ? 'switch' : id}`, label: text(actions[id].label, AUTO_BACKUP_COPY[actions[id].label]), icon: MENU_ICONS[id], section: MENU_SECTIONS[id], danger: id === 'remove', disabled: actions[id].disabled, run: actions[id].run}))});
   }
   function driveRow(drive) {
     const bucket = bucketOf(drive), state = driveState(drive), open = expanded.has(drive.sessionId), name = drive.name || drive.sessionId;
@@ -90,7 +93,7 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
       const tags = Number.isSafeInteger(drive.tagCount) ? L('{used} of {limit} tags used', {used: drive.tagCount, limit: '1,000'}) : L('Not reported');
       row.append(el('div', {class: 'drive-detail'}, [
         el('div', {class: 'facts'}, [fact('Repository', drive.repository || L('Not backed up')), ...(drive.repository && drive.visibility ? [fact('Status', L(drive.visibility === 'private' ? 'Private' : 'Public'))] : []), fact('Part size', `${PART_SIZE_MIB} MiB`), fact('Tags used', tags)]),
-        el('div', {class: 'actions'}, [act1('backup', 'cloud_upload', 'tonal'), act1('restore', 'export', 'outlined'), act1('change', 'settings', 'outlined'), act1('prune', 'delete', 'outlined'), toggle])]));
+        el('div', {class: 'actions'}, [...(drive.phase === 'backing-up' ? [act1('pause', 'pause', 'filled')] : drive.phase === 'paused' && drive.pausedByUser ? [act1('resume', 'play', 'filled')] : []), act1('backup', 'cloud_upload', 'tonal'), act1('restore', 'export', 'outlined'), act1('change', 'settings', 'outlined'), act1('prune', 'delete', 'outlined'), toggle])]));
     }
     return row;
   }
@@ -196,6 +199,8 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
       language: getLanguage(), when: iso => when(iso), bytesText, formatDuration,
       actions: {
         cancel: can('cancelRegistryStorage') ? () => void act(() => services.cancelRegistryStorage(), null) : null,
+        pause: can('autoBackupPause') ? sessionId => void act(() => services.autoBackupPause(sessionId)) : null,
+        resume: can('autoBackupResume') ? sessionId => void act(() => services.autoBackupResume(sessionId)) : null,
         retry: can('autoBackupNow') && status?.signedIn ? sessionId => void act(() => services.autoBackupNow(sessionId)) : null,
         details: sessionId => { expanded.add(sessionId); renderList(); },
         settings: () => onSettings(), backupAll: () => void backUpAll(), restore: () => onRestore()

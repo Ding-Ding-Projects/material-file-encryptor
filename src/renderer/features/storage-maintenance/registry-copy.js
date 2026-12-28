@@ -51,6 +51,8 @@ export const REGISTRY_COPY = {
   elapsed:['Step time {time}','此步驟已用 {time}'], totalElapsed:['total {time}','合共 {time}'],
   slowStep:['This step is taking longer than usual. It is still working, and Cancel stops it safely.','這個步驟比平常需時更長，仍在進行中；按取消可以安全停止。'],
   paused:['Backup paused while you used the drive; it will resume.','你使用磁碟期間，備份已暫停，稍後會自動繼續。'],
+  pausedByUser:['Backup paused. Uploaded parts are kept. Resume when you are ready.','備份已暫停。已上載的部分會保留，準備好就可以繼續。'],
+  pause:['Pause backup','暫停備份'], resume:['Resume backup','繼續備份'],
   syncCancelled:['Synchronization was cancelled. Nothing incomplete was published; run it again when you are ready.','同步已取消，沒有發佈未完成的內容；準備好後可以再次執行。'],
   releaseUnverified:['The drive has not yet confirmed that its snapshot was released. Press Cancel to release it before starting again.','磁碟尚未確認已釋放快照。請先按取消釋放，再重新開始。'],
   recoveryComplete:['Restored copy is ready at this location. Unlock it separately.','還原副本已在以下位置準備好，請另外解鎖。'],

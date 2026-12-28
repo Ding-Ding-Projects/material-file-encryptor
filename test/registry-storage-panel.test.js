@@ -30,6 +30,8 @@ async function fixture(overrides = {}) {
     registryStorageStatus: async () => ({ sessionId: selected.sessionId, source: selected.storageDir, configured: configs.has(selected.sessionId), configuration: configs.get(selected.sessionId), state: 'idle', nextDue: null }),
     configureRegistryStorage: async value => { calls.push(['save', selected.sessionId, value]); configs.set(selected.sessionId, value); },
     syncRegistryStorage: async () => { calls.push(['sync', selected.sessionId]); return { verified: true, digest }; },
+    pauseRegistryStorage: async () => { calls.push(['pause', selected.sessionId]); return { pausing: true }; },
+    resumeRegistryStorage: async () => { calls.push(['resume', selected.sessionId]); return { resumed: true, result: { verified: true, digest } }; },
     listRegistrySnapshots: async () => { calls.push(['list', selected.sessionId]); return [snapshot()]; },
     restoreRegistrySnapshot: async value => { calls.push(['restore', selected.sessionId, value]); return { restored: true, requiresUnlock: true, destination: 'C:\\Restored vault' }; },
     cancelRegistryStorage: async () => { calls.push(['cancel', selected.sessionId]); return { cancelling: true }; },
@@ -204,6 +206,24 @@ test('a cancelled or paused synchronization is described plainly instead of as a
   const paused = await fixture({ registryStorageStatus: async () => ({ ...status(), state: 'paused' }), syncRegistryStorage: async () => { throw Error("Error invoking remote method 'vault:request': Error: Backup paused while you used the drive; it will resume."); } });
   await paused.panel.sync();
   assert.match(paused.panel.statusText.textContent, /Backup paused while you used the drive/);
+  let uploading = true, userCalls = [];
+  const userPaused = await fixture({
+    registryStorageStatus: async () => ({ ...status(), state: uploading ? 'uploading' : 'paused', paused: uploading ? null : { at: 1000 }, activeOperation: uploading ? { sessionId: 'main', state: 'uploading' } : null }),
+    pauseRegistryStorage: async () => { userCalls.push('pause'); uploading = false; return { pausing: true }; },
+    resumeRegistryStorage: async () => { userCalls.push('resume'); uploading = true; return { resumed: true, result: { verified: true, digest } }; },
+  });
+  await userPaused.panel.refresh();
+  assert.equal(userPaused.panel.buttons.pause.hidden, false); assert.equal(userPaused.panel.buttons.pause.disabled, false);
+  assert.equal(userPaused.panel.buttons.pause.textContent, 'Pause backup');
+  await userPaused.panel.pauseOrResume();
+  await userPaused.panel.refresh();
+  assert.equal(userPaused.panel.buttons.pause.textContent, 'Resume backup'); assert.equal(userPaused.panel.buttons.pause.disabled, false);
+  assert.match(userPaused.panel.statusText.textContent, /Backup paused\. Uploaded parts are kept/);
+  await userPaused.panel.pauseOrResume();
+  await tick();
+  assert.deepEqual(userCalls, ['pause', 'resume']);
+  await userPaused.panel.sync();
+  assert.deepEqual(userCalls, ['pause', 'resume']);
   state = 'uploading'; await panel.refresh();
   assert.match(panel.progressText.textContent, /Uploading encrypted objects · 50% · 5 of 10 files · 512 B of 1\.0 KB · \d+ B\/s · about 1:0\d left · Step time 1:0\d, total 2:0\d/);
   assert.equal(panel.progress.indeterminate, false); assert.equal(panel.progress.value, 0.5);

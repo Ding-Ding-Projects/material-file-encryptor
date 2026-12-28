@@ -16,7 +16,7 @@ test('the stage follows sign-in, the notice, the switch, a running drive, a fail
   assert.deepEqual(backupStage(status([drive()])), { kind: 'empty', reason: 'nothing' });
   assert.equal(backupStage(status([drive({ lastBackup: '2026-12-01T11:00:00Z' })], { online: false })).kind, 'waiting');
   assert.equal(backupStage(status([drive({ phase: 'waiting-connection' })])).kind, 'waiting');
-  for (const kind of ['loading', 'empty', 'waiting', 'running', 'failed', 'done']) assert.ok(STAGE_KINDS.includes(kind));
+  for (const kind of ['loading', 'empty', 'waiting', 'running', 'paused', 'failed', 'done']) assert.ok(STAGE_KINDS.includes(kind));
 });
 
 test('a running drive shows its real name, repository, step and counts, and nothing it does not know', () => {
@@ -99,6 +99,26 @@ test('the running view shows the real figures, an estimate only when one exists,
   const bar = find(stage, n => n.className === 'stage-bar')[0];
   assert.equal(bar.attributes['aria-valuenow'], '75');
   stage.update(backupStage(status([drive({ phase: 'backing up', progress: null })]), NOW), ctx());
+});
+
+test('a paused backup keeps its real progress and offers Resume and Cancel', () => {
+  const paused = backupStage(status([drive({ phase: 'paused', pausedByUser: true, progress: uploading })]), NOW);
+  assert.equal(paused.kind, 'paused');
+  assert.deepEqual([paused.name, paused.repository, paused.step, paused.done, paused.total, paused.percent], ['Work', 'me/backups', 'uploading', 38, 60, 63]);
+  const stage = createBackupStage(doc); let resumed = null, cancelled = 0;
+  stage.update(paused, ctx({ actions: { resume: id => { resumed = id; }, cancel: () => { cancelled++; } } }));
+  assert.equal(find(stage, n => n.className === 'stage-title')[0].textContent, 'Backup paused');
+  assert.match(find(stage, n => n.className === 'stage-text')[0].textContent, /Uploaded parts are kept\. Resume when you are ready\./);
+  assert.deepEqual(find(stage, n => n.localName === 'button').map(n => n.children[1].textContent), ['Resume backup', 'Cancel']);
+  find(stage, n => n.localName === 'button')[0].listeners.click();
+  assert.deepEqual([resumed, cancelled], ['s', 0]);
+  const running = createBackupStage(doc); let pausedId = null;
+  running.update(backupStage(status([drive({ phase: 'backing-up', progress: uploading })]), NOW), ctx({ actions: { pause: id => { pausedId = id; } } }));
+  assert.deepEqual(find(running, n => n.localName === 'button').map(n => n.children[1].textContent), ['Pause backup']);
+  find(running, n => n.localName === 'button')[0].listeners.click();
+  assert.equal(pausedId, 's');
+  stage.update(backupStage(status([drive({ phase: 'paused', pausedByUser: true })]), NOW), ctx({ actions: {} }));
+  assert.deepEqual(find(stage, n => n.localName === 'button'), [], 'no action the page cannot do is offered');
 });
 
 test('an unknown percent shows an indeterminate bar and no number', () => {

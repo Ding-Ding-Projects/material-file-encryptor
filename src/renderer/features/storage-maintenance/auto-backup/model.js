@@ -32,7 +32,7 @@ export function driveState(drive) {
   if (drive.phase === 'unavailable') return { key: 'No encrypted storage', tone: 'muted' };
   if (drive.phase === 'backing-up') return { key: 'Backing up…', tone: 'busy', percent: progressPercent(drive.progress) };
   if (!drive.enabled) return { key: 'Backup off', tone: 'muted' };
-  if (drive.phase === 'paused') return { key: 'Paused while you use the drive', tone: 'busy' };
+  if (drive.phase === 'paused') return drive.pausedByUser ? { key: 'Paused', tone: 'busy' } : { key: 'Paused while you use the drive', tone: 'busy' };
   if (drive.phase === 'waiting-connection') return { key: 'Waiting for connection', tone: 'warn' };
   if (drive.phase === 'needs-attention') return { key: 'Needs attention', tone: 'error' };
   if (drive.queuedBehind) return { key: 'Waiting for {name} to finish', values: { name: drive.queuedBehind }, tone: 'busy' };
@@ -64,6 +64,7 @@ export function summary(status, now = Date.now(), { readFailed = false } = {}) {
   const active = status.drives.filter(drive => drive.enabled && drive.phase !== 'unavailable');
   const running = active.find(drive => drive.phase === 'backing-up');
   if (running) return { key: 'Backing up… {percent}%', percent: progressPercent(running.progress), tone: 'busy' };
+  if (active.some(drive => drive.phase === 'paused' && drive.pausedByUser)) return { key: 'Paused', tone: 'busy' };
   if (!status.online || active.some(drive => drive.phase === 'waiting-connection')) return { key: 'Waiting for connection', tone: 'warn' };
   if (active.some(drive => drive.phase === 'needs-attention')) return { key: 'Needs attention', tone: 'error' };
   const latest = active.map(drive => Date.parse(drive.lastBackup ?? '')).filter(Number.isFinite).sort((a, b) => b - a)[0];
@@ -109,6 +110,6 @@ export function detailsPaneState(status, sessionId, now = Date.now()) {
   if (!line) return null;
   const drive = status.drives.find(item => item.sessionId === sessionId);
   if (line.key === 'Automatic backup off' && status.settings?.enabled && !status.noticeRequired && !drive.enabled) return { key: 'Automatic backup is off for this drive', tone: 'muted' };
-  if (line.key === 'Paused') return { key: 'Paused while you use the drive', tone: 'busy' };
+  if (line.key === 'Paused') return drive.pausedByUser ? { key: 'Paused', tone: 'busy' } : { key: 'Paused while you use the drive', tone: 'busy' };
   return line;
 }

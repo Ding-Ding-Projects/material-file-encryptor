@@ -10,18 +10,20 @@ async function harness(t, { signedIn = true, failures = 0, acknowledged = true, 
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'auto-backup-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   let clock = Date.parse('2026-11-17T10:00:00Z'), online = true, failLeft = failures;
-  const rows = {}, calls = { sync: [], ensure: [], configure: [] }, hooks = {};
+  const rows = {}, calls = { sync: [], ensure: [], configure: [] }, hooks = {}, paused = new Set();
   const sync = {
     pending: false,
-    async status(id) { const row = rows[id]; return { configured: Boolean(row), configuration: row ? { repository: row.repository, visibility: row.visibility, schedule: row.schedule } : null, lastResult: row?.lastResult ?? null, state: 'idle', snapshotCount: row?.count ?? null, tagCount: null, lastPrune: null, deviceId: null }; },
+    async status(id) { const row = rows[id]; const isPaused = paused.has(id); return { configured: Boolean(row), configuration: row ? { repository: row.repository, visibility: row.visibility, schedule: row.schedule } : null, lastResult: row?.lastResult ?? null, state: isPaused ? 'paused' : 'idle', paused: isPaused ? { at: clock } : null, progress: isPaused ? { step: 'uploading' } : null, snapshotCount: row?.count ?? null, tagCount: null, lastPrune: null, deviceId: null }; },
     async configure(id, value) { calls.configure.push([id, value.repository, value.schedule.enabled]); rows[id] = { ...rows[id], ...value }; },
     async sync(id) { calls.sync.push(id); hooks.duringSync?.(); if (failLeft > 0) { failLeft--; throw Error('Registry synchronization is incomplete.'); } rows[id].lastResult = { verifiedAt: new Date(clock).toISOString() }; rows[id].count = (rows[id].count ?? 0) + 1; return { verified: true }; },
+    async pause(id) { if (!paused.has(id)) { paused.add(id); return { pausing: true }; } return { pausing: false }; },
+    async resume(id) { if (!paused.has(id)) return { resumed: false }; paused.delete(id); return { resumed: true, result: await sync.sync(id) }; },
   };
   const docker = { inspectRegistrySignIn: async () => signedIn ? { state: 'signed-in', account: 'Someone' } : { state: 'missing' }, ensurePublicRepository: async repository => { calls.ensure.push(repository); } };
   const settings = createAutoBackupSettings({ file: path.join(dir, 'auto-backup.json') });
   if (acknowledged) await settings.update({ noticeAcknowledged: true });
   const auto = createAutoBackup({ sync, docker, drives: () => drives, settings, online: () => online, now: () => clock });
-  return { auto, calls, rows, settings, hooks, advance: ms => { clock += ms; }, setOnline: value => { online = value; }, dir };
+  return { auto, sync, calls, rows, paused, settings, hooks, advance: ms => { clock += ms; }, setOnline: value => { online = value; }, dir };
 }
 
 test('settings default to automatic backup on, 1 minute idle, hourly check, back up on lock, and closed-app backup off', async t => {
@@ -129,13 +131,36 @@ test('closing backs up drives with pending changes, and nothing else', async t =
   assert.equal((await h.auto.flush(Date.parse('2026-11-17T11:00:00Z'))).started, 0, 'back up on lock off also skips the close');
 });
 
+test('a person-paused drive stays paused through schedule, close and status until resumed', async t => {
+  const h = await harness(t);
+  await h.auto.tick(); await h.auto.tick(); h.calls.sync.length = 0;
+  assert.deepEqual(await h.auto.pause('a'), { pausing: true });
+  assert.deepEqual(await h.auto.pause('b'), { pausing: true });
+  const pausedStatus = await h.auto.status();
+  const pausedDrive = pausedStatus.drives.find(drive => drive.sessionId === 'a');
+  assert.equal(pausedDrive.phase, 'paused'); assert.equal(pausedDrive.pausedByUser, true); assert.equal(pausedDrive.progress?.step, 'uploading');
+  h.advance(2 * 3600000); await h.auto.tick();
+  assert.deepEqual(h.calls.sync, [], 'the schedule does not resume a person-paused drive');
+  await h.auto.noteChange('a');
+  assert.equal((await h.auto.flush(Date.parse('2026-11-17T13:00:00Z'))).started, 0, 'closing does not resume it');
+  assert.deepEqual(h.calls.sync, []);
+  const resumed = await h.auto.resume('a');
+  assert.equal(resumed.resumed, true); assert.deepEqual(h.calls.sync, ['a']);
+  const after = (await h.auto.status()).drives.find(drive => drive.sessionId === 'a');
+  assert.equal(after.phase, 'idle'); assert.equal(after.pausedByUser, false); assert.equal(after.dirty, false);
+});
+
 test('renderer requests for automatic backup carry only settings and a session id', async () => {
   const { validateRequest } = await import('../src/main/validation.js');
   assert.deepEqual(validateRequest('autoBackupStatus', {}), {});
   assert.deepEqual(validateRequest('autoBackupUpdate', { idleDelaySeconds: 120 }), { idleDelaySeconds: 120 });
   assert.deepEqual(validateRequest('autoBackupSetDrive', { sessionId: 'abc-1', enabled: false }), { sessionId: 'abc-1', enabled: false });
   assert.deepEqual(validateRequest('autoBackupPrune', { sessionId: 'abc-1' }), { sessionId: 'abc-1' });
+  assert.deepEqual(validateRequest('autoBackupPause', { sessionId: 'abc-1' }), { sessionId: 'abc-1' });
+  assert.deepEqual(validateRequest('autoBackupResume', { sessionId: 'abc-1' }), { sessionId: 'abc-1' });
+  assert.deepEqual(validateRequest('pauseRegistryStorage', {}), {});
+  assert.deepEqual(validateRequest('resumeRegistryStorage', {}), {});
   for (const [method, value] of [['autoBackupStatus', { x: 1 }], ['autoBackupUpdate', { repository: 'a/b' }], ['autoBackupSetDrive', { sessionId: '../x', enabled: true }],
-    ['autoBackupNow', { sessionId: 'a', repository: 'x/y' }], ['autoBackupMove', {}], ['autoBackupUpdate', { retention: { keepLatest: 1000, keepDaily: 0, keepWeekly: 0 } }]])
+    ['autoBackupNow', { sessionId: 'a', repository: 'x/y' }], ['autoBackupPause', {}], ['autoBackupResume', { sessionId: 'a', x: 1 }], ['autoBackupMove', {}], ['autoBackupUpdate', { retention: { keepLatest: 1000, keepDaily: 0, keepWeekly: 0 } }]])
     assert.throws(() => validateRequest(method, value), undefined, method);
 });
