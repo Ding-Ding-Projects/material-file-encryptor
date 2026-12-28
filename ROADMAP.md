@@ -1,3 +1,10 @@
+## Faster imports and visible repository switching, 2026-12-27
+
+- [x] Batch durable part and import-journal flushes every 16 MiB instead of every 64 KiB, keeping atomic commit and unpublished crash recovery. Core checks pass 90/90 and full lifecycle checks pass; 512 MiB native import dropped from 15.9 s to 1.75 s and managed import from 29.1 s to 2.6 s.
+- [x] Label native import operations as Importing in the transfer strip instead of Uploading.
+- [x] Add visible **Change repository…** on expanded backup rows and a destination-card save button so a drive can be pointed at an exact repository, including its original one.
+- [ ] Verify the new controls in the packaged build and confirm the original repository and imported file become visible after updating the installed app.
+
 ## Opaque menus and Docker Hub drive dialog, 2026-12-27
 
 - [x] Use an opaque themed menu surface and fitted row widths so narrow menus stay inside the viewport without horizontal scrollbars. Focused source checks pass.

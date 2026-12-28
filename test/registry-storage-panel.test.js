@@ -114,7 +114,7 @@ test('session and source switches fence pending responses and do not invoke foll
 test('wrong status identity and missing services fail closed; destruction ignores late results', async () => {
   const bad = await fixture({ registryStorageStatus: async () => ({ sessionId: 'other', source: 'C:\\main', configured: true, configuration: configuration(), state: 'idle' }) });
   assert.equal(bad.panel.buttons.sync.disabled, true); assert.match(bad.panel.error.textContent, /does not match/);
-  const missing = await fixture({ cancelRegistryStorage: null }); assert.equal(missing.panel.buttons.save.disabled, true);
+  const missing = await fixture({ cancelRegistryStorage: null }); assert.equal(missing.panel.buttons.save.disabled, true); assert.equal(missing.panel.saveDestination.disabled, true);
   let finish; const { panel } = await fixture({ listRegistrySnapshots: () => new Promise(resolve => { finish = resolve; }) });
   const listing = panel.list(); panel.destroy(); finish([snapshot()]); await listing; assert.equal(panel.sessions.size, 0); assert.equal(panel.removed, true);
 });
@@ -123,7 +123,7 @@ test('all labels translate and important state has accessible text without inter
   for (const [key, pair] of Object.entries(REGISTRY_COPY)) { assert.ok(pair[0], key); assert.ok(pair[1], key); }
   const { panel } = await fixture({ listRegistrySnapshots: async () => [{ ...snapshot(), tag: '<script>bad</script>' }] });
   panel.setLanguage('zh-HK'); assert.equal(panel.copyNodes.title.textContent, REGISTRY_COPY.title[1]); assert.equal(panel.fields.repository.attributes['aria-label'], REGISTRY_COPY.repository[1]);
-  panel.setLanguage('bilingual'); assert.match(panel.buttons.save.textContent, /Save destination and schedule · 儲存/);
+  panel.setLanguage('bilingual'); assert.match(panel.buttons.save.textContent, /Save destination and schedule · 儲存/); assert.match(panel.saveDestination.textContent, /Save destination and schedule · 儲存/);
   assert.equal(panel.statusText.attributes.role, 'status'); assert.equal(panel.error.attributes.role, 'alert');
   await panel.list(); assert.equal(panel.revision.children[1].children[0].textContent, `<script>bad</script> · ${digest}`);
 });

@@ -22,7 +22,7 @@ const BUCKET_LABELS = {ok: 'Up to date', running: 'Running', queued: 'Queued', a
  * state, last backup, snapshot count, the repository's tag count and the last prune. The full storage, sign-in, snapshot
  * and conflict panels stay below.
  */
-export function mountHubOverview(host, {services = {}, getLanguage = () => 'en', onBackupAll = () => {}, onRestore = () => {}, onShowDetails = () => {}, onOpenDrive = () => {}, onSettings = () => {}, now = () => Date.now()} = {}) {
+export function mountHubOverview(host, {services = {}, getLanguage = () => 'en', onBackupAll = () => {}, onRestore = () => {}, onChangeRepository = null, onShowDetails = () => {}, onOpenDrive = () => {}, onSettings = () => {}, now = () => Date.now()} = {}) {
   const doc = host.ownerDocument;
   const L = (key, values = {}) => Object.entries(values).reduce((value, [name, item]) => value.replaceAll(`{${name}}`, String(item)), localized(text(key, AUTO_BACKUP_COPY[key] ?? key), getLanguage()));
   const el = (tag, props = {}, children = []) => { const node = doc.createElement(tag); for (const [key, value] of Object.entries(props)) { if (key === 'text') node.textContent = value; else if (key === 'class') node.className = value; else if (key === 'checked' || key === 'selected' || key === 'disabled' || key === 'value') node[key] = value; else node.setAttribute(key, value); } node.append(...children); return node; };
@@ -53,17 +53,18 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
       backup: {label: 'Back up now', disabled: !usable || !status?.signedIn || typeof services.autoBackupNow !== 'function', run: run('autoBackupNow', drive.sessionId)},
       restore: {label: 'Restore…', disabled: false, run: () => onRestore()},
       prune: {label: 'Prune old snapshots now', disabled: !drive.lastBackup || typeof services.autoBackupPrune !== 'function', run: run('autoBackupPrune', drive.sessionId)},
+      change: {label: 'Change repository…', disabled: !usable || typeof onChangeRepository !== 'function', run: () => onChangeRepository(drive.sessionId)},
       move: {label: 'Move to its own repository', disabled: !usable || !drive.repository || !status?.signedIn, run: run('autoBackupMove', drive.sessionId)},
       switch: {label: drive.enabled ? 'Stop backing up' : 'Start backing up', disabled: !usable, run: run('autoBackupSetDrive', drive.sessionId, !drive.enabled)},
       open: {label: 'Open this drive', disabled: false, run: () => onOpenDrive(drive.sessionId)},
       remove: {label: 'Remove this drive’s backups…', disabled: !drive.repository || typeof services.autoBackupListOwn !== 'function', run: () => void askRemove(drive)}
     };
   }
-  const MENU_ICONS = {backup: 'cloud_upload', restore: 'download', prune: 'delete', move: 'folder', switch: 'sync', open: 'open', remove: 'delete'};
-  const MENU_SECTIONS = {backup: 0, restore: 0, prune: 1, move: 1, switch: 1, open: 2, remove: 3};
+  const MENU_ICONS = {backup: 'cloud_upload', restore: 'download', prune: 'delete', change: 'settings', move: 'folder', switch: 'sync', open: 'open', remove: 'delete'};
+  const MENU_SECTIONS = {backup: 0, restore: 0, prune: 1, change: 1, move: 1, switch: 1, open: 2, remove: 3};
   function rowMenu(anchor, event, drive) {
     const actions = driveActions(drive);
-    openContextMenu({anchor, event, target: anchor, language: getLanguage(), items: ['backup', 'restore', 'prune', 'move', 'switch', 'open', 'remove'].map(id => ({id: `hub:${id === 'switch' ? 'switch' : id}`, label: text(actions[id].label, AUTO_BACKUP_COPY[actions[id].label]), icon: MENU_ICONS[id], section: MENU_SECTIONS[id], danger: id === 'remove', disabled: actions[id].disabled, run: actions[id].run}))});
+    openContextMenu({anchor, event, target: anchor, language: getLanguage(), items: ['backup', 'restore', 'prune', 'change', 'move', 'switch', 'open', 'remove'].map(id => ({id: `hub:${id === 'switch' ? 'switch' : id}`, label: text(actions[id].label, AUTO_BACKUP_COPY[actions[id].label]), icon: MENU_ICONS[id], section: MENU_SECTIONS[id], danger: id === 'remove', disabled: actions[id].disabled, run: actions[id].run}))});
   }
   function driveRow(drive) {
     const bucket = bucketOf(drive), state = driveState(drive), open = expanded.has(drive.sessionId), name = drive.name || drive.sessionId;
@@ -89,7 +90,7 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
       const tags = Number.isSafeInteger(drive.tagCount) ? L('{used} of {limit} tags used', {used: drive.tagCount, limit: '1,000'}) : L('Not reported');
       row.append(el('div', {class: 'drive-detail'}, [
         el('div', {class: 'facts'}, [fact('Repository', drive.repository || L('Not backed up')), ...(drive.repository && drive.visibility ? [fact('Status', L(drive.visibility === 'private' ? 'Private' : 'Public'))] : []), fact('Part size', `${PART_SIZE_MIB} MiB`), fact('Tags used', tags)]),
-        el('div', {class: 'actions'}, [act1('backup', 'cloud_upload', 'tonal'), act1('restore', 'export', 'outlined'), act1('prune', 'delete', 'outlined'), toggle])]));
+        el('div', {class: 'actions'}, [act1('backup', 'cloud_upload', 'tonal'), act1('restore', 'export', 'outlined'), act1('change', 'settings', 'outlined'), act1('prune', 'delete', 'outlined'), toggle])]));
     }
     return row;
   }

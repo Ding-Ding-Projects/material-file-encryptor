@@ -27,10 +27,11 @@ public sealed partial class VaultEngine
     {
         private readonly VaultEngine engine;
         private readonly bool retained;
+        private readonly bool buffered;
         private FileStream? stream;
         private string id="";
         private string? temporary,final;
-        internal PartWriter(VaultEngine engine,long? cap=null,bool retained=false) { this.engine=engine;Cap=cap??engine.partSize;this.retained=retained; }
+        internal PartWriter(VaultEngine engine,long? cap=null,bool retained=false,bool buffered=false) { this.engine=engine;Cap=cap??engine.partSize;this.retained=retained;this.buffered=buffered; }
         internal long Cap { get; }
         internal string? PendingPath => temporary;
         internal DateTime OpenedUtc { get; private set; }
@@ -42,7 +43,7 @@ public sealed partial class VaultEngine
             if(stream==null || stream.Position+plain.Length+VaultCrypto.Overhead>Cap)
             {
                 Finish();id=Guid.NewGuid().ToString("N");engine.createdParts.TryAdd(id,0);final=engine.ObjectPath(engine.cache,"parts",id);var created=final+(retained?OpenPartSuffix:".tmp");
-                StorageOperationException.Run(StorageOperationStage.PartCreate,()=>stream=new FileStream(created,FileMode.CreateNew,FileAccess.Write,FileShare.Read|FileShare.Delete,65536,FileOptions.WriteThrough));
+                StorageOperationException.Run(StorageOperationStage.PartCreate,()=>stream=new FileStream(created,FileMode.CreateNew,FileAccess.Write,FileShare.Read|FileShare.Delete,buffered?1024*1024:65536,buffered?FileOptions.SequentialScan:FileOptions.WriteThrough));
                 temporary=created;
                 OpenedUtc=LastWriteUtc=DateTime.UtcNow;
             }

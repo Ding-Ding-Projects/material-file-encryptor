@@ -26,3 +26,12 @@ test('bilingual transfer rows fill the file count in both languages', () => {
   const label = operationLabel({kind: 'import', state: 'completed', completedFiles: 2, totalFiles: 5}, text => text === '{done} of {total} files' ? '{done} of {total} files · {total} 個檔案中嘅 {done} 個' : text);
   assert.match(label, /2 of 5 files · 5 個檔案中嘅 2 個/);
 });
+
+test('native file imports are labelled Importing, not Uploading', () => {
+  const app = fs.readFileSync(new URL('../src/renderer/app.js', import.meta.url), 'utf8');
+  assert.match(app, /const OPERATION_TITLES=\{import:'Importing'/);
+  const shell = fs.readFileSync(new URL('../src/renderer/features/shell/copy.js', import.meta.url), 'utf8');
+  assert.match(shell, /'Importing': '匯入緊'/);
+  const confusion = fs.readFileSync(new URL('../src/renderer/features/confusion/model.js', import.meta.url), 'utf8');
+  assert.match(confusion, /import: 'Importing'/);
+});

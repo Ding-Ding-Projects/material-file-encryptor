@@ -7,7 +7,7 @@ export const AUTO_BACKUP_COPY = Object.freeze({
   'Waiting for connection': '等緊網絡連線', 'Needs attention': '需要處理', 'Waiting for {name} to finish': '等緊 {name} 備份完', 'Changes waiting': '有改動等緊備份', 'Waiting for the first backup': '等緊第一次備份',
   'Public': '公開', 'Private': '私人', '{count} drives': '{count} 個磁碟', '1 drive': '1 個磁碟', '{count} of 1,000 tags': '1,000 個標籤用咗 {count} 個',
   'Move drives to their own repositories': '將磁碟搬去各自嘅 repository',
-  'Back up now': '立即備份', 'Prune old snapshots now': '而家清走舊快照', 'Move to its own repository': '搬去自己嘅 repository', 'Stop backing up': '停止備份',
+  'Back up now': '立即備份', 'Prune old snapshots now': '而家清走舊快照', 'Change repository…': '更改 repository…', 'Move to its own repository': '搬去自己嘅 repository', 'Stop backing up': '停止備份',
   'Start backing up': '開始備份', 'Open this drive': '開啟呢個磁碟', 'Drive actions': '磁碟操作', 'Back up this drive': '備份呢個磁碟',
   'Backed up {done} drives.': '備份咗 {done} 個磁碟。', 'Backed up {done} drives; {failed} need attention.': '備份咗 {done} 個磁碟；{failed} 個需要處理。',
   'Automatic backup off': '自動備份已關閉', 'Automatic backup is off for this drive': '呢個磁碟嘅自動備份已關閉', 'Paused': '暫停咗', 'Sign in to back up': '登入 Docker Hub 先可以備份',

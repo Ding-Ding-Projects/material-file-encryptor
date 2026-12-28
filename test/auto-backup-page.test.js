@@ -59,6 +59,17 @@ test('every string the backup page and the Backup settings show has Cantonese wo
   for (const value of [...Object.values(AUTO_BACKUP_COPY), ...Object.values(SETTINGS_LAYOUT_COPY)]) assert.ok(!value.includes(String.fromCharCode(0x2014)));
 });
 
+test('a drive row offers a visible change-repository action and destination save', async () => {
+  const page = await fs.readFile(new URL('../src/renderer/features/storage-maintenance/hub-overview.js', import.meta.url), 'utf8');
+  const index = await fs.readFile(new URL('../src/renderer/features/storage-maintenance/index.js', import.meta.url), 'utf8');
+  const panel = await fs.readFile(new URL('../src/renderer/features/storage-maintenance/registry-panel.js', import.meta.url), 'utf8');
+  assert.match(page, /change: \{label: 'Change repository…'/);
+  assert.match(page, /act1\('change', 'settings', 'outlined'\)/);
+  assert.match(index, /onChangeRepository:\(\)=>\{panel\.showTab\('signin'\)/);
+  assert.match(panel, /this\.saveDestination = element\('md-outlined-button'\)/);
+  assert.match(panel, /this\.saveDestination\.disabled = !actions\.save/);
+});
+
 test('a running backup is shown for a drive whose automatic backup is switched off', async () => {
   const { bucketOf, runningStrip } = await import('../src/renderer/features/storage-maintenance/auto-backup/list-model.js');
   const { driveState } = await import('../src/renderer/features/storage-maintenance/auto-backup/model.js');

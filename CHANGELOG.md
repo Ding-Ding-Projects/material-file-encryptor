@@ -1,3 +1,10 @@
+# Faster imports and visible repository switching, 2026-12-27
+
+- Fixed: native import staging forced a durable flush of the encrypted part and progress journal after every 64 KiB block, making large imports crawl. Writes are now buffered and durably flushed every 16 MiB, while atomic installation and unpublished crash recovery are unchanged. A 512 MiB native import dropped from 15.9 s to 1.75 s, and the managed import test dropped from 29.1 s to about 2.6 s.
+- Fixed: the transfer bar called native import jobs Uploading. It now says Importing, matching the fact that the original file stays read-only and the new encrypted copy appears in the drive only after the file finishes committing.
+- New: expanded Docker Hub backup rows now show **Change repository…**, and the destination card has its own **Save destination and schedule** button. A drive can be pointed back to an exact repository such as its original one; changing the layout setting alone only affects new drives.
+- Checked: native core checks passed 90/90; full lifecycle checks passed, including journal tamper/truncation, crash recovery, large native import and large managed import; focused renderer checks passed 39 plus 61 registry checks with two live-registry skips.
+
 # Opaque menus and Docker Hub drive dialog, 2026-12-27
 
 - Fixed: context menus now size each row to the fitted menu width and use an opaque themed surface, so a narrow New drive menu stays inside the window without horizontal scrollbars.

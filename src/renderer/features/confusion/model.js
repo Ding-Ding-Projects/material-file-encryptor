@@ -1,7 +1,7 @@
 // Pure model for the chick tab: sorts operations into Now and Waiting, keeps the time each step was first seen, and
 // keeps the latest problems. No DOM, so it can be tested on its own.
 const RUNNING = new Set(['running', 'cancelling', 'pausing', 'paused']);
-const KINDS = {import: 'Uploading', export: 'Exporting', copy: 'Copying', move: 'Moving', delete: 'Deleting', restore: 'Restoring', sync: 'Synchronizing', pack: 'Packing', packing: 'Packing', split: 'Splitting'};
+const KINDS = {import: 'Importing', export: 'Exporting', copy: 'Copying', move: 'Moving', delete: 'Deleting', restore: 'Restoring', sync: 'Synchronizing', pack: 'Packing', packing: 'Packing', split: 'Splitting'};
 
 export function createConfusionTracker({now = () => Date.now(), limit = 20} = {}) {
   const seen = new Map();

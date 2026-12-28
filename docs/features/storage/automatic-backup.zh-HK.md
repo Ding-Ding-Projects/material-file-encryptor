@@ -24,7 +24,9 @@
 
 ## 備份去邊度
 
-新磁碟會去一個共用 repository：`<account>/material-file-encryptor-storage`，未有就會開一個公開嘅。幾個磁碟共用都安全：每個快照都寫明係邊個磁碟嘅 vault id，標籤係 `mfe-<device id>-<random>`，加密分層按內容定址。**設定 > 備份 > Repository 安排** 可以改成每個磁碟一個 repository，磁碟嗰行選單嘅 **搬去自己嘅 repository** 就只搬嗰一個磁碟。舊 repository 入面已有嘅快照會留喺度。
+新磁碟會去一個共用 repository：`<account>/material-file-encryptor-storage`，未有就會開一個公開嘅。幾個磁碟共用都安全：每個快照都寫明係邊個磁碟嘅 vault id，標籤係 `mfe-<device id>-<random>`，加密分層按內容定址。**設定 > 備份 > Repository 安排** 只影響新磁碟，唔會搬走已經有目的地嘅磁碟。磁碟嗰行右鍵選單嘅 **搬去自己嘅 repository** 會將嗰個磁碟指去自己衍生嘅 repository（`<account>/mfe-<drive>`）。舊 repository 入面已有嘅快照會留喺度。
+
+想將一個磁碟指去指定 repository，例如佢原本嗰個，可以展開磁碟嗰行再揀 **更改 repository…**，喺 **選擇備份目的地** 嘅 **Docker Hub repository（namespace/repository）** 欄輸入 `namespace/repository`，再撳 **儲存目的地同排程**（欄位旁邊亦有 **儲存目的地**）。單單改目的地唔會上載任何嘢；要即刻備份就撳 **立即備份**，或者保持自動備份開啟。
 
 已經備份去你自己揀嘅 repository 嘅磁碟會繼續用返佢。用私人 repository 嘅磁碟唔會自動備份，佢自己嘅排程照用。
 

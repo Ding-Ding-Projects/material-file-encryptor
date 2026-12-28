@@ -14,8 +14,10 @@ public sealed partial class VaultEngine
         private readonly EncryptedImportJournal progressJournal;
         private readonly byte[] pendingBlock;
         private readonly IDisposable bufferReservation;
+        private const long DurabilityBatchBytes=16L*1024*1024;
         private int pendingLength;
         private long nextBlock;
+        private long unflushedBytes;
         private bool finished;
         internal static void DisposeWriterAndBuffer(Action disposeWriter,byte[] buffer,IDisposable reservation)
         {
@@ -27,7 +29,7 @@ public sealed partial class VaultEngine
             this.engine=engine;this.path=path;
             entry=new Entry { ChunkSize=engine.ChunkBytes(engine.partSize),PartSize=engine.partSize,Attributes=32 };
             journal=Path.Combine(engine.cache,"import-"+entry.Id+".mfe");
-            writer=new PartWriter(engine,entry.PartSize);bufferReservation=TransferBufferBudget.Reserve(entry.ChunkSize+65536L);
+            writer=new PartWriter(engine,entry.PartSize,buffered:true);bufferReservation=TransferBufferBudget.Reserve(entry.ChunkSize+65536L);
             try{pendingBlock=new byte[entry.ChunkSize];progressJournal=new EncryptedImportJournal(journal,engine.key,engine.Domain("import-progress",entry.Id));}catch{bufferReservation.Dispose();throw;}
         }
         public void Write(long offset,ReadOnlySpan<byte> data,CancellationToken cancellationToken=default)
@@ -50,8 +52,12 @@ public sealed partial class VaultEngine
                         CryptographicOperations.ZeroMemory(pendingBlock);pendingLength=0;
                     }
                 }
-                writer.FlushDurable();
                 progressJournal.Append(entry.Length,offset,data.Length,pendingBlock.AsSpan(0,pendingLength));
+                unflushedBytes+=data.Length;
+                if(unflushedBytes>=DurabilityBatchBytes)
+                {
+                    writer.FlushDurable();progressJournal.FlushDurable();unflushedBytes=0;
+                }
             }
         }
         public void Commit(CancellationToken cancellationToken=default)

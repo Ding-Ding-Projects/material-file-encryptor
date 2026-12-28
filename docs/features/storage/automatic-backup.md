@@ -24,7 +24,9 @@ One drive backs up at a time. Using the drive always comes first: a running back
 
 ## Where backups go
 
-New drives go to one shared repository, `<account>/material-file-encryptor-storage`, created as public if it does not exist. Several drives share it safely: each snapshot names its drive's vault id, tags are `mfe-<device id>-<random>`, and encrypted layers are content addressed. **Settings > Backup > Repository layout** can switch new drives to one repository per drive, and **Move to its own repository** in a row menu moves one drive. Snapshots already in the old repository stay there.
+New drives go to one shared repository, `<account>/material-file-encryptor-storage`, created as public if it does not exist. Several drives share it safely: each snapshot names its drive's vault id, tags are `mfe-<device id>-<random>`, and encrypted layers are content addressed. **Settings > Backup > Repository layout** applies to new drives only; it does not move a drive that already has a destination. **Move to its own repository** in a drive row's right-click menu points that drive at its own derived repository (`<account>/mfe-<drive>`). Snapshots already in the old repository stay there.
+
+To point a drive at a specific repository, such as its original one, expand the drive row and choose **Change repository…**. Enter `namespace/repository` in **Docker Hub repository (namespace/repository)** under **Choose a backup destination**, then choose **Save destination and schedule** (also available as **Save destination** beside the field). Changing the destination does not upload anything by itself; use **Back up now** or leave automatic backup enabled.
 
 A drive that already backs up to a repository you chose keeps it. A drive set up with a private repository is not backed up automatically; its own schedule still works.
 

@@ -97,6 +97,7 @@ export const SHELL_COPY = Object.freeze({
   'Synchronized': '已同步',
   'Synced {ago}': '{ago}同步咗',
   'Uploading': '上載緊',
+  'Importing': '匯入緊',
   'Exporting': '匯出緊',
   'Copying': '複製緊',
   'Moving': '搬緊',

@@ -1425,7 +1425,7 @@ async function mountFeature(id,label,labelYue,loader,mount) {
  await load();
 }
 function feedToolboxCharts(){const charts=featureMounts.get('live-charts');if(!charts)return;if(!state||state.locked)return;const files=currentFiles();if(Array.isArray(files)&&files.every(file=>Number.isFinite(file.size)))charts.reportUsedBytes(files.reduce((sum,file)=>sum+file.size,0));}
-const OPERATION_TITLES={import:'Uploading',export:'Exporting',copy:'Copying',move:'Moving',delete:'Deleting',restore:'Restoring',sync:'Synchronizing',pack:'Packing',packing:'Packing',split:'Splitting'};
+const OPERATION_TITLES={import:'Importing',export:'Exporting',copy:'Copying',move:'Moving',delete:'Deleting',restore:'Restoring',sync:'Synchronizing',pack:'Packing',packing:'Packing',split:'Splitting'};
 /** One running operation as the operations strip shows it: a turning sync mark, what is happening, how far it is, a
  * progress bar and its Cancel button. Finished and failed operations are reported as notifications instead. */
 function operationRow(operation){

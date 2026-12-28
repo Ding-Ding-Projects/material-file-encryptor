@@ -38,6 +38,8 @@ export class RegistryStoragePanel extends SurfaceElement {
       const node = element(key === 'sync' ? 'md-filled-button' : 'md-outlined-button');
       node.addEventListener('click', () => { if (!node.disabled) void this[key](); }); this.buttons[key] = node; return node;
     };
+    this.saveDestination = element('md-outlined-button');
+    this.saveDestination.addEventListener('click', () => { if (!this.saveDestination.disabled) void this.save(); });
     this.daysLegend = element('legend'); this.dayLabels = []; this.days = [];
     for (let day = 0; day < 7; day++) {
       const input = element('input', { type: 'checkbox' }), label = element('span'); this.days.push(input); this.dayLabels.push(label);
@@ -65,7 +67,7 @@ export class RegistryStoragePanel extends SurfaceElement {
     for (const key of ['digest', 'vaultId', 'deviceId', 'parents', 'fileCount']) { const label = element('dt'), value = element('dd'); this.rows[key] = { label, value }; this.revisionDetails.append(label, value); }
     const group = (name, children) => element('div', { class: 'tab-group', 'data-tab': name }, children);
     this.groups = {
-      signin: group('signin', [this.loginPanel.root, element('div', { class: 'registry-destination' }, [copy('destination', 'h3'), field('repository'), field('visibility', 'text', ['public', 'private']), this.visibilityNote, copy('destinationNote'), copy('destinationVerificationNote'), copy('snapshotNote'), copy('sourceRequired')])]),
+      signin: group('signin', [this.loginPanel.root, element('div', { class: 'registry-destination' }, [copy('destination', 'h3'), field('repository'), field('visibility', 'text', ['public', 'private']), this.visibilityNote, copy('destinationNote'), copy('destinationVerificationNote'), copy('snapshotNote'), copy('sourceRequired'), element('div', { class: 'actions' }, [this.saveDestination])])]),
       schedule: group('schedule', [copy('schedule', 'h3'), field('enabled', 'checkbox'), field('mode', 'text', ['interval', 'calendar']), this.interval, this.calendar,
         element('div', { class: 'fields' }, [field('missed', 'text', ['run-once', 'skip']), field('retryMinutes', 'number')]), field('background', 'checkbox'), copy('backgroundNote'),
         element('div', { class: 'actions' }, [button('save')])]),
@@ -254,6 +256,7 @@ export class RegistryStoragePanel extends SurfaceElement {
     this.calendar.hidden = draft.mode !== 'calendar'; this.interval.hidden = draft.mode !== 'interval';
     const actions = { save: editable, sync: editable && status?.configured && this.canSyncSource(), refresh: available && !pending, cancel: available && active && !otherOwner && !current?.cancelling, list: editable && status?.configured, restore: editable && status?.configured && current?.snapshots?.some(row => row.digest === current.selected) };
     for (const [key, node] of Object.entries(this.buttons)) { node.textContent = this.t(key); node.disabled = !actions[key]; }
+    this.saveDestination.textContent = this.t('save'); this.saveDestination.disabled = !actions.save;
     this.buttons.cancel.hidden = !active; this.progress.hidden = !active; this.progress.setAttribute('aria-label', this.t('operation'));
     const view=active?progressView(status?.progress):null;
     this.progressText.hidden=!view;this.progressText.textContent=view?this.progressLine(view):'';

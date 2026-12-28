@@ -16,7 +16,7 @@ internal sealed class EncryptedImportJournal : IDisposable
     internal EncryptedImportJournal(string path,byte[] key,string domain)
     {
         this.key=key;this.domain=domain;
-        stream=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.Read|FileShare.Delete,1,FileOptions.WriteThrough);
+        stream=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.Read|FileShare.Delete,65536,FileOptions.SequentialScan);
     }
     private static byte[] Mac(byte[] key,string domain,ReadOnlySpan<byte> header)
     {
@@ -39,10 +39,10 @@ internal sealed class EncryptedImportJournal : IDisposable
                 stream.Write(header);stream.Write(encrypted);
                 using var digest=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);digest.AppendData(header);digest.AppendData(encrypted);previous=digest.GetHashAndReset();sequence=next;
             }
-            stream.Flush(true);
         }
         finally{CryptographicOperations.ZeroMemory(payload);}
     }
+    internal void FlushDurable()=>stream.Flush(true);
     internal static long Validate(string path,byte[] key,string domain)
     {
         using var budget=TransferBufferBudget.Reserve(3L*65536);
