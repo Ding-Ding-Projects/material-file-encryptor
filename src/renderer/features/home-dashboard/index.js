@@ -121,7 +121,7 @@ export function mountHomeDashboard(root, {hooks}) {
     const sessions = state?.sessions?.length ? state.sessions : state ? [{sessionId: state.sessionId, driveName: state.driveName, driveLetter: state.driveLetter, storageDir: state.storageDir, locked: state.locked, mounted: state.mounted, operation: state.operation, recoveryRequired: state.recoveryRequired}] : [];
     const unlocked = sessions.filter(session => !session.locked).length;
     const toolbar = el('div', {class: 'v2-toolbar', role: 'toolbar', 'aria-label': L('Home commands')}, [
-      withIcon(el('md-filled-button', {id: 'home-new-menu', type: 'button', 'aria-haspopup': 'menu', onclick: event => newMenu(event.currentTarget, event)}, [el('span', {text: L('New')}), el('span', {class: 'caret', 'aria-hidden': 'true'}, [icon('arrow_down', {doc})])]), 'add'),
+      withIcon(el('md-filled-button', {id: 'home-new-menu', type: 'button', 'aria-haspopup': 'menu', onclick: event => newMenu(event.currentTarget, event)}, [el('span', {text: L('New')}), el('span', {class: 'caret', 'aria-hidden': 'true'}, [icon('expand', {doc})])]), 'add'),
       withIcon(el('button', {id: 'home-backup-all', class: 'button', 'data-header-action': '', type: 'button', onclick: () => hooks.backupAll()}, [el('span', {text: L('Back up drives')})]), 'cloud_upload'),
       withIcon(el('md-text-button', {id: 'home-open-history', type: 'button', onclick: () => hooks.openView('history')}, [el('span', {text: L('Open history')})]), 'history')
     ]);

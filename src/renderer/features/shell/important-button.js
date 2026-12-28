@@ -1,5 +1,5 @@
 // Important button shine: exactly one main action per view carries data-important-button, which
-// expressive-glass.css turns into the breathing glow and the sweeping sheen. A view is an open dialog, the
+// google-material.css turns into the breathing glow and the sweeping sheen. A view is an open dialog, the
 // unlock card, or the visible content panel. A button marked data-main-action wins; otherwise the first enabled
 // filled button in the view is the main action. Disabled, danger and hidden buttons never carry it.
 export const VIEW_SELECTOR='dialog[open],#unlock-card,mfe-content-panel.view:not([hidden])';

@@ -136,7 +136,9 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
       const label = doc.createElement('span'); label.className = 'tree-drive-name';
       if (letter) { const strong = doc.createElement('strong'); strong.textContent = letter; label.append(strong, ' '); }
       label.append(name);
-      const badge = doc.createElement('span'); badge.className = 'tree-drive-state'; badge.textContent = session.locked ? '🔒' : session.mounted ? '●' : '○'; badge.setAttribute('aria-hidden', 'true');
+      const badge = doc.createElement('span'); badge.className = 'tree-drive-state'; if (session.locked) badge.append(icon('lock')); badge.setAttribute('aria-hidden', 'true');
+      // The state in words sits under the name, so it never depends on colour or a small mark alone.
+      const words = doc.createElement('span'); words.className = 'tree-drive-status'; words.setAttribute('aria-hidden', 'true'); words.textContent = status; label.append(words);
       // A drive's own icon replaces the generic one, and its banner sits behind the row.
       const art = hooks.driveAppearance?.(session.sessionId);
       const mark = driveAvatar(doc, session, {appearance: art});

@@ -1,0 +1,199 @@
+/* Google's Material Design 3 with a little glass: the default look, built from the design canvas of 2026-12-28. It loads
+   last (only Plain mode comes after it).
+   Colour comes from Material roles: one green seed (#146c2e) makes the light and the dark scheme below, and a chosen
+   accent replaces only the primary and secondary roles. Every resting surface is solid: the window is surface-container,
+   the workspace is one large surface card, and cards, panes and lists are the surface container roles.
+   Glass is a surface role made slightly see-through over a soft blur, and only on what floats for a while: menus, tips,
+   dialogs, the greyed-out explainer, the action queue and the bar over the files. Reduced transparency, high contrast, forced colours,
+   Low stimulation and Glass off give the same solid role. */
+:root{--board-accent:#146c2e;--board-err:#ba1a1a;--board-onerr:#ffffff;--board-errc:#ffdad6;--board-onerrc:#93000a;--board-bg:#f7fbf2;--board-on:#181d18;--board-onv:#424940;--board-scl:#f1f5ec;--board-sc:#ebefe7;--board-sch:#e5e9e1;--board-schh:#e0e4db;--board-ol:#727970;--board-ov:#c1c9be;--board-p:#146c2e;--board-onp:#ffffff;--board-pc:#b8f1b9;--board-onpc:#1e5128;--board-sec:#516350;--board-secc:#d4e8d0;--board-onsecc:#3a4b3a;--m3-tertiary:#39656c;--m3-on-tertiary:#ffffff;--m3-tertiary-container:#bdeaf3;--m3-on-tertiary-container:#1f4d54;--m3-surface-lowest:#ffffff;--m3-inverse-surface:#2d322c;--m3-inverse-on-surface:#eef2e9;--md-sys-color-inverse-primary:#9dd49e;--md-sys-color-tertiary:#39656c;--md-sys-color-on-tertiary:#ffffff;--m3-scrim:rgba(0,0,0,.32);
+  --gm-window:var(--md-sys-color-surface-container);--gm-page:var(--md-sys-color-surface);--gm-card:var(--md-sys-color-surface-container-low);--gm-corner:28px;
+  --lg-pane:var(--gm-page);--lg-card:var(--gm-card);
+  --gm-lift-1:0 1px 2px rgb(0 0 0/.22),0 1px 3px 1px rgb(0 0 0/.1);--gm-lift-3:0 1px 3px rgb(0 0 0/.26),0 4px 8px 3px rgb(0 0 0/.13);
+  --glass-blur:none;--glass-surface:var(--md-sys-color-surface-container);--glass-surface-high:var(--md-sys-color-surface-container-high)}
+:root[data-theme=dark]{--board-err:#ffb4ab;--board-onerr:#690005;--board-errc:#93000a;--board-onerrc:#ffdad6;--board-bg:#101510;--board-on:#e0e4db;--board-onv:#c1c9be;--board-scl:#181d18;--board-sc:#1c211c;--board-sch:#272b26;--board-schh:#313630;--board-ol:#8c9389;--board-ov:#424940;--board-p:#9dd49e;--board-onp:#013913;--board-pc:#1e5128;--board-onpc:#b8f1b9;--board-sec:#b8ccb5;--board-secc:#3a4b3a;--board-onsecc:#d4e8d0;--m3-tertiary:#a1ced6;--m3-on-tertiary:#00363d;--m3-tertiary-container:#1f4d54;--m3-on-tertiary-container:#bdeaf3;--m3-surface-lowest:#0b0f0b;--m3-inverse-surface:#e0e4db;--m3-inverse-on-surface:#2d322c;--md-sys-color-inverse-primary:#37693d;--md-sys-color-tertiary:#a1ced6;--md-sys-color-on-tertiary:#00363d;--m3-scrim:rgba(0,0,0,.32);--v2-warn:#e9b25c}
+/* A chosen accent keeps these neutrals and brings its own primary and secondary roles. */
+:root[data-local-accent]{--board-accent:var(--local-ux-accent-light-primary);--board-p:var(--local-ux-accent-light-primary);--board-onp:var(--local-ux-accent-light-on-primary);--board-pc:var(--local-ux-accent-light-primary-container);--board-onpc:var(--local-ux-accent-light-on-primary-container);--board-sec:color-mix(in oklab,var(--board-accent) 70%,#444);--board-secc:color-mix(in oklab,var(--board-pc) 62%,var(--board-schh));--board-onsecc:var(--board-onpc)}
+:root[data-local-accent][data-theme=dark]{--board-accent:var(--local-ux-accent-dark-primary);--board-p:var(--local-ux-accent-dark-primary);--board-onp:var(--local-ux-accent-dark-on-primary);--board-pc:var(--local-ux-accent-dark-primary-container);--board-onpc:var(--local-ux-accent-dark-on-primary-container);--board-sec:color-mix(in oklab,var(--board-accent) 70%,#ccc);--board-secc:color-mix(in oklab,var(--board-pc) 62%,var(--board-schh));--board-onsecc:var(--board-onpc)}
+@media not ((prefers-reduced-transparency:reduce) or (forced-colors:active) or (prefers-contrast:more)){
+:root[data-glass=on]:not([data-low-stimulation=true]):not([data-contrast=high]){--glass-blur:blur(20px) saturate(140%);--glass-surface:color-mix(in srgb,var(--md-sys-color-surface-container) var(--glass-solid,82%),transparent);--glass-surface-high:color-mix(in srgb,var(--md-sys-color-surface-container-high) var(--glass-solid,82%),transparent)}
+}
+
+/* ---------- window: app bar, rail and one surface card ---------- */
+:root,:root[data-theme=dark]{--lg-pane:var(--gm-page);--lg-card:var(--gm-card)}
+html,body,body>.app-shell{background:var(--gm-window)}
+:root:not([data-max839]) mfe-titlebar.titlebar{flex-basis:64px;height:64px;padding-inline:20px 0;gap:12px}
+mfe-titlebar.titlebar{background:var(--gm-window);border:0;box-shadow:none}
+:root:not([data-max839]) mfe-titlebar .window-brand{width:auto;height:40px;display:inline-flex;align-items:center;gap:12px}
+:root:not([data-max839]) mfe-titlebar .window-brand>.brand-name{position:static;width:auto;height:auto;clip:auto;overflow:visible;display:inline;font-size:18px;line-height:24px;font-weight:500;letter-spacing:0;color:var(--md-sys-color-on-surface);white-space:nowrap}
+:root[data-max1100] mfe-titlebar .window-brand>.brand-name{display:none!important}
+mfe-titlebar .window-brand>[data-icon]{width:32px;height:32px;border-radius:12px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+:root:not([data-max839]) mfe-titlebar .titlebar-tools{order:2;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:4px;margin:0}
+:root:not([data-max839]) mfe-titlebar mfe-workspace-shell{flex:0 0 auto}
+:root:not([data-max839])[data-drive-tabs] mfe-titlebar mfe-workspace-shell{flex:0 1 auto}
+:root:not([data-max839]) mfe-titlebar .titlebar-tools>mfe-top-bar{flex:1 1 0;min-width:0;margin-inline-start:24px}
+:root:not([data-max839]) mfe-titlebar mfe-top-bar{--top-search-flex:1 1 0;--top-search-max:560px;--top-search-margin:auto;--top-search-width:auto;--top-search-height:44px;gap:4px}
+:root:not([data-max839]) mfe-titlebar .titlebar-tools>.accessibility-button{order:2}
+:root:not([data-max839]) mfe-titlebar .window-controls{order:5}
+:root:not([data-max839]) mfe-titlebar .window-controls md-icon-button{height:64px}
+:root:not([data-max839]) mfe-titlebar .drive-switcher{order:3;display:inline-flex;flex:none;max-width:240px;margin:0 8px;--md-text-button-container-height:40px;--md-text-button-container-shape:20px;--md-text-button-container-color:transparent;--md-text-button-leading-space:16px;--md-text-button-trailing-space:12px;--md-text-button-label-text-color:var(--md-sys-color-on-surface);--md-text-button-hover-label-text-color:var(--md-sys-color-on-surface);--md-text-button-focus-label-text-color:var(--md-sys-color-on-surface);--md-text-button-label-text-weight:500;background:var(--md-sys-color-surface-container-highest);border-radius:20px}
+:root:not([data-max839]):not([data-drive-tabs]) mfe-titlebar .drive-tabs-host{display:none}
+:root:not([data-max839])[data-drive-tabs] mfe-titlebar .drive-switcher{display:none}
+:root[data-drive-tabs]:not([data-max839]) mfe-titlebar .window-brand>.brand-name{display:none}
+body>.app-shell{padding:0 12px 0 0;gap:0}
+:root:not([data-max839])[data-drives-pane] body>.app-shell{grid-template-columns:88px 264px minmax(0,1fr)}
+.app-shell mfe-main-workspace[data-docked],.app-shell mfe-main-workspace{background:var(--gm-page);border-radius:var(--gm-corner);overflow:hidden}
+:root[data-max839] .app-shell mfe-main-workspace{border-radius:20px}
+.drives-pane{box-sizing:border-box;min-height:0;display:flex;flex-direction:column;margin-inline-end:12px;background:var(--gm-page);border-radius:var(--gm-corner);overflow:hidden}
+.drives-pane[hidden]{display:none}
+.drives-pane-head{flex:none;display:flex;align-items:center;gap:8px;padding:16px 8px 4px 20px}
+.drives-pane-head h2{flex:1;margin:0;font-size:calc(16px*var(--mfe-text-scale,1));line-height:24px;font-weight:500}
+.drives-pane-body{flex:1 1 0;min-height:0;overflow:hidden auto;padding:0 8px 16px;scrollbar-width:thin}
+.drives-pane .pane-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.drives-pane .folder-pane{padding:0;margin:0;background:none;border:0}
+.drives-pane .tree-drives{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 0}
+.drives-pane .tree-drive{min-height:56px;padding:6px 12px;border-radius:28px;gap:12px;font-size:14px;background-image:none}
+.drives-pane .tree-drive .tree-drive-name{font-weight:500;color:inherit}
+.drives-pane .tree-drive .tree-drive-name strong{font-weight:500}
+.drives-pane .tree-drive .drive-avatar{width:36px;height:36px;border-radius:50%;flex:none}
+.drives-pane .tree-drive[aria-current=true]{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+.tree-drive-status{display:block;font-size:calc(12px*var(--mfe-text-scale,1));line-height:16px;font-weight:400;color:var(--md-sys-color-on-surface-variant)}
+.tree-drive[data-state=recovery] .tree-drive-status{color:var(--md-sys-color-error)}
+.tree-drive-state:empty{display:none}.tree-drive-state .icon{width:18px;height:18px}
+.drives-pane .tree-drive.has-banner::before{display:none}
+.drives-pane .folder-tree{grid-column:1/-1;margin:2px 0 6px;padding:0}
+.drives-pane .tree-row{min-height:40px;border-radius:20px;padding-inline:20px 16px;font-size:14px}
+.drives-pane .tree-row[aria-selected=true]{background:var(--md-sys-color-surface-container-highest);color:var(--md-sys-color-on-surface);font-weight:600}
+.drives-pane .tree-drive-folders{display:flex}
+/* Remove is on the open drive and on the row under the pointer or the keyboard; touch screens always show it. */
+@media (hover:hover){.drives-pane .tree-drive:not([aria-current=true]):not(:hover):not(:focus-visible)+md-icon-button:not(:hover):not(:focus-within){opacity:0}}
+.drives-pane .drive-search{margin:4px 4px 10px}
+
+/* ---------- page header and the tabs of the Area ---------- */
+.page-intro,.page-intro[data-has-avatar=true]{min-height:0;padding:20px 20px 8px 24px;background:transparent}
+.page-intro .page-intro-avatar{display:none}
+.page-intro-title{font-size:calc(28px*var(--mfe-text-scale,1));line-height:36px;font-weight:500;letter-spacing:0}
+.page-intro-purpose{margin:0;font-size:calc(14px*var(--mfe-text-scale,1));line-height:20px}
+:root[data-max560] .page-intro{padding:12px 16px 4px}:root[data-max560] .page-intro-title{font-size:calc(22px*var(--mfe-text-scale,1));line-height:28px}
+.app-shell mfe-main-workspace[data-docked]{--dock-gap:0px;--dock-radius:0px;--dock-radius-inner:0px}
+.app-shell mfe-main-workspace[data-docked]>.dock-root{margin-top:0}
+#workspace-dock :is(.dockview-theme-light.dockview-theme-material,.dv-dockview){--dv-group-view-background-color:var(--gm-page);--dv-tabs-and-actions-container-background-color:var(--gm-page);--dv-material-surface:var(--gm-page);--dv-material-surface-container:var(--gm-page);--dv-tabs-and-actions-container-height:49px;--dv-tab-border-radius:0px;--dv-separator-border:transparent}
+#workspace-dock .dv-groupview{background:var(--gm-page);border:0;border-radius:0;box-shadow:none}
+#workspace-dock .dv-tabs-and-actions-container{height:49px;padding:0 12px;box-sizing:border-box;background:transparent;border-bottom:1px solid var(--md-sys-color-outline-variant)}
+#workspace-dock .dv-tab,#workspace-dock .dv-tab:hover{position:relative;height:48px;margin:0;padding:0 4px;border-radius:0;background:transparent;color:var(--md-sys-color-on-surface-variant);font-weight:500;box-shadow:none}
+#workspace-dock .dv-tab:hover::before{content:"";position:absolute;inset:4px 2px;border-radius:12px;background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)}
+#workspace-dock .dv-tab.dv-active-tab{background:transparent;color:var(--md-sys-color-primary);font-weight:500}
+#workspace-dock .dv-tab.dv-active-tab::after{content:"";position:absolute;inset:auto 14px 0;height:3px;border-radius:3px 3px 0 0;background:var(--md-sys-color-primary)}
+#workspace-dock .dv-inactive-group .dv-tab.dv-active-tab::after{background:var(--md-sys-color-outline)}
+#workspace-dock .dv-tab[data-tab-colour]{background:transparent;color:inherit}
+#workspace-dock .dock-tab{position:relative;background:transparent;box-shadow:none;border-radius:0;color:inherit;font-weight:500;padding-inline:12px}
+#workspace-dock .dock-tab-close{width:28px;min-width:28px;--md-text-button-leading-space:0px;--md-text-button-trailing-space:0px;--md-text-button-with-leading-icon-leading-space:5px;--md-text-button-with-leading-icon-trailing-space:5px;--md-text-button-icon-size:18px;--md-text-button-container-height:28px;color:var(--md-sys-color-on-surface-variant);--md-text-button-icon-color:var(--md-sys-color-on-surface-variant);margin-inline-start:2px}
+#workspace-dock .dock-tab-close-text{display:none}
+#workspace-dock .dv-tab:not(.dv-active-tab):not(:hover):not(:focus-within) .dock-tab-close{display:none}
+#workspace-dock :is(.dv-tab,.dv-tab-group-chip,.dock-chip)[data-other-area]{display:none!important}
+#workspace-dock .dv-groupview[data-single-tab]>.dv-tabs-and-actions-container{display:none}
+/* Details is a quiet card inside the workspace. */
+#workspace-dock .dv-groupview:has(.dv-tab[data-dock-tab=mfe-details]){background:var(--gm-card);--dv-group-view-background-color:var(--gm-card);--dv-tabs-and-actions-container-background-color:var(--gm-card);border-radius:20px;overflow:hidden}
+#workspace-dock .dv-groupview:has(.dv-tab[data-dock-tab=mfe-details]) .dv-tabs-and-actions-container{background:var(--gm-card);border-bottom-color:transparent}
+.dock-details{background:transparent}
+#workspace-dock .dv-tabs-overflow-dropdown-default[data-other-area]{display:none}
+.dock-tools{gap:4px}
+.page-intro .dock-tool{--md-text-button-container-color:transparent;background:transparent;color:var(--md-sys-color-on-surface-variant);--md-text-button-label-text-color:var(--md-sys-color-on-surface-variant);--md-text-button-icon-color:var(--md-sys-color-on-surface-variant)}
+.page-intro .dock-tool .dock-tool-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- files ---------- */
+#drive-content mfe-data-table.table-scroll{background:transparent;border-radius:0}
+:root:not([data-max839]) #drive-content .breadcrumb:not(:has(.crumb-sep)){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:root:not([data-max839]) #drive-content .drive-center>.path-bar{padding:12px 16px 4px 24px}
+#drive-content thead th{background:var(--gm-page);border-bottom-color:transparent}
+#drive-content #file-list>tr>td,#drive-content #file-list>tr:not(.selected)>td{height:56px}
+:root[data-density=compact] #drive-content #file-list>tr>td{height:44px}
+#drive-content #inspector{background:transparent;border:0;box-shadow:none}
+.transfers-strip,mfe-main-workspace>#transfers-strip{background:var(--md-sys-color-surface-container-high);border:0;border-radius:20px;margin:4px 12px 12px;box-shadow:none}
+.status-bar{background:var(--gm-window);border:0;box-shadow:none;padding-inline:20px;color:var(--md-sys-color-on-surface-variant)}
+#unlock-card:not(.unlock-bar){background:var(--gm-card);border:0;box-shadow:none;border-radius:28px}
+
+/* A drive card: its picture is an inset tile. */
+.home-drive-card{background:var(--gm-card)}
+.home-drive-card .home-drive-banner{height:124px;margin:8px 8px 0;border-radius:20px}
+.home-drive-card .home-drive-banner>*{border-radius:0}
+.m3-page{max-inline-size:1180px}
+
+/* ---------- controls ---------- */
+/* Personalization tabs: the explanation of the open tab sits beside the tabs instead of a row of loose icons. */
+.local-ux .local-ux-navigation-strip{flex-direction:row;align-items:center;gap:8px}
+.local-ux .local-ux-navigation-strip>.local-ux-navigation-guidance{order:2;flex:none;width:auto;margin:0}
+.local-ux .local-ux-tab-guidance:not([data-active]):not(:has([data-open=true])){display:none}
+md-filled-button,md-filled-tonal-button,md-outlined-button{transition:transform var(--motion-control-duration,180ms) var(--motion-spring)}
+md-outlined-button{--md-outlined-button-outline-color:var(--md-sys-color-outline-variant)}
+
+/* ---------- what floats: the only places with glass ---------- */
+dialog[open],mfe-dialog>dialog[open]{border:0;box-shadow:var(--gm-lift-3)}
+dialog::backdrop{background:var(--m3-scrim)}
+.disabled-explainer,.action-queue,.drumroll-card{-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);background:var(--glass-surface-high);color:var(--md-sys-color-on-surface);box-shadow:var(--gm-lift-3)}
+
+/* The important button shine: one main action per view, marked by important-button.js. */
+:root:not([data-motion=off]):not([data-motion=reduced]):not([data-low-stimulation=true]) [data-important-button]{position:relative;overflow:hidden;border-radius:999px;animation:gm-glow 2.6s ease-in-out infinite}
+:root:not([data-motion=off]):not([data-motion=reduced]):not([data-low-stimulation=true]) [data-important-button]::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:38%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.5),rgba(255,255,255,0));transform:skewX(-20deg);animation:gm-sheen 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes gm-glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--md-sys-color-primary) 30%,transparent)}50%{box-shadow:0 0 24px 5px color-mix(in srgb,var(--md-sys-color-primary) 48%,transparent)}}
+@keyframes gm-sheen{0%{left:-40%}55%,100%{left:120%}}
+@media (prefers-reduced-motion:reduce){[data-important-button],[data-important-button]::after{animation:none!important}}
+
+/* Greyed-out explainer card: a rich tooltip anchored to the greyed-out control. */
+.disabled-explainer{position:fixed;z-index:2147483000;inline-size:min(400px,calc(100vw - 16px));box-sizing:border-box;display:grid;gap:12px;padding:16px;border:0;border-radius:20px;font-size:14px;line-height:20px}
+.disabled-explainer[hidden]{display:none}
+.disabled-explainer-head{display:grid;gap:2px}.disabled-explainer-head strong{font-size:16px;line-height:24px;font-weight:500}.disabled-explainer-head span,.disabled-explainer-foot{font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant);margin:0}
+.disabled-explainer-reasons{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.disabled-explainer-reasons p{margin:0 0 4px;font-weight:500}
+.disabled-explainer-step{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--md-sys-color-surface-container-low)}
+.disabled-explainer-step>span:nth-child(2){flex:1}
+.disabled-explainer-step[data-done=true]>span:nth-child(2){text-decoration:line-through;color:var(--md-sys-color-on-surface-variant)}
+.disabled-explainer-mark{inline-size:24px;block-size:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font-size:13px;font-weight:600}
+.disabled-explainer-step[data-done=true] .disabled-explainer-mark{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+@media (forced-colors:active){.disabled-explainer{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
+
+/* GitHub Actions disabled drumroll: the window dims under the scrim, the drum rolls, one card reveals the account. */
+.drumroll-layer{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;gap:40px;flex-wrap:wrap;padding:32px;background:rgba(0,0,0,.72);color:#fff}
+.drumroll-close{--md-icon-button-icon-color:var(--md-sys-color-on-surface-variant);color:var(--md-sys-color-on-surface-variant);font-size:22px;position:absolute;top:16px;right:16px}
+.drumroll-stage{display:flex;flex-direction:column;align-items:center;gap:16px}
+.drumroll-drum{inline-size:220px}
+.drumroll-words{font-size:22px;line-height:28px;font-weight:500;color:#fff}
+.drumroll-layer[data-phase=roll] .drumroll-card{display:none}
+.drumroll-layer[data-phase=roll] .drumroll-drum{animation:drumroll-shake .25s linear infinite}
+.drumroll-layer[data-phase=roll] .drumroll-stick.left{transform-origin:40px 10px;animation:drumroll-hit .25s ease-in-out infinite}
+.drumroll-layer[data-phase=roll] .drumroll-stick.right{transform-origin:180px 10px;animation:drumroll-hit .25s ease-in-out infinite reverse}
+.drumroll-layer[data-phase=roll] .drumroll-words{animation:drumroll-pulse .25s ease-in-out infinite}
+.drumroll-layer[data-phase=reveal]{animation:drumroll-flash .35s ease-out}
+@keyframes drumroll-hit{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+@keyframes drumroll-shake{0%,100%{transform:translate(0)}25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+@keyframes drumroll-pulse{50%{opacity:.55}}
+@keyframes drumroll-flash{0%{background-color:rgba(255,255,255,.55)}}
+.drumroll-card{position:relative;inline-size:min(560px,100%);box-sizing:border-box;display:grid;gap:14px;padding:24px;border-radius:28px;animation:drumroll-spring .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drumroll-spring{from{transform:scale(.85);opacity:0}}
+.drumroll-chip{justify-self:start;padding:6px 12px;border-radius:8px;background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container);font-weight:500;font-size:13px}
+.drumroll-lead{color:var(--md-sys-color-on-surface-variant)}.drumroll-name{margin:0;font-size:32px;line-height:40px;font-weight:500;overflow-wrap:anywhere}
+.drumroll-quote{margin:0;padding:14px 16px;border-radius:12px;background:var(--md-sys-color-surface-container-low);white-space:pre-wrap;font:13px/1.6 ui-monospace,Consolas,monospace}
+.drumroll-doing{margin:0;font-size:13px;color:var(--md-sys-color-on-surface-variant)}
+.drumroll-actions{display:flex;gap:8px;flex-wrap:wrap}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .drumroll-layer *,:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .drumroll-layer{animation:none!important}
+@media (prefers-reduced-motion:reduce){.drumroll-layer,.drumroll-layer *{animation:none!important}}
+@media (forced-colors:active){.drumroll-card{border:1px solid CanvasText}}
+
+/* The version stamp under an open drawer uses the drawer's width. */
+:root[data-nav-expanded=true]:not([data-max839]) .sidebar mfe-build-provenance{width:auto;margin:8px 12px 4px;padding:10px 16px;border:0;border-radius:16px;text-align:start;font-size:12px;line-height:16px;background:var(--md-sys-color-surface-container-high)}
+
+/* Queue instead of wait: a control that would wait for another job shows a Queue badge, and queued actions float over
+   the page with their place, Cancel and a way to the queue view. */
+[data-queue-mode=true]{position:relative}
+[data-queue-mode=true]::after{content:attr(data-queue-text);position:absolute;top:-8px;right:-6px;padding:1px 8px;border-radius:999px;font:600 11px/16px var(--md-sys-typescale-label-small-font,system-ui);background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);pointer-events:none}
+[data-queue-mode=true][data-queued=true]::after{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+.action-queue{animation:queue-rise .35s cubic-bezier(.2,0,0,1);position:fixed;z-index:40;right:24px;bottom:44px;inline-size:min(560px,calc(100vw - 48px));display:grid;gap:4px;padding:8px;border:0;border-radius:24px}
+.action-queue[hidden]{display:none}
+.action-queue-item{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-radius:16px;background:var(--md-sys-color-surface-container-low)}
+.action-queue-item[data-state=paused]{background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container)}
+.action-queue-line{color:var(--md-sys-color-on-surface-variant);font-size:.875rem;font-variant-numeric:tabular-nums}
+.action-queue-actions{display:flex;flex-wrap:wrap;gap:4px;margin-inline-start:auto}
+@media (forced-colors:active){[data-queue-mode=true]::after,.action-queue{border:1px solid CanvasText}}
+@keyframes queue-rise{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.action-queue{animation:none}}
+:root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .action-queue{animation:none}

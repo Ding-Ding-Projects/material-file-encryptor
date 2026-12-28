@@ -4,19 +4,26 @@ The product is a Windows file manager for a real WinFsp drive. Files open throug
 
 ## Visual direction
 
-Use Material 3 with quiet sage color roles, consistent outlined icons, rounded controls, a navigation drawer and one continuous file table. This is a practical desktop utility. Avoid dashboard cards, statistic tiles, ornamental gradients, promotional hero layouts and invented file fixtures in the shipped interface.
+Use Google's Material Design 3 with a little glass. Someone who knows Google's own apps should recognise it at once with every glass effect turned off.
 
-The light surface is `#fafaf5`, navigation frame `#f0f1e9`, primary `#455c46`, on-primary white, primary container `#c6e8c3`, text `#1a1d18`, supporting text `#535b50`, outline `#747d6e` and divider `#d5dacd`. The dark surface is `#141813`, navigation frame `#10140f`, primary `#acd0a9`, on-primary `#19351e`, primary container `#304d33`, text `#e1e5da`, supporting text `#bcc5b5`, outline `#8e9887` and divider `#3d4739`. System, light and dark selections persist locally.
+- **Colour:** every surface, text and outline colour is a Material role from one green seed, `#146c2e`. The light and dark schemes are the token blocks at the top of `src/renderer/features/shell/google-material.css`. A chosen accent replaces the primary and secondary roles only. There is no gradient wallpaper, no coloured light and no neon.
+- **Depth:** tone first. The window and the navigation are `surface-container`; the workspace and the drive list are `surface` cards with 28px corners; cards inside them are container roles. Shadows are only for what floats.
+- **Glass:** a container role made slightly see-through over a soft blur, only on what floats for a while: context menus, the greyed-out explainer, the action queue and the drumroll card. Pages, navigation, cards, lists, tables, forms, fields, chips, buttons and dialogs that hold forms are solid. Glass off, reduced transparency, high contrast, forced colours and Low stimulation give the same solid role. `test/google-material.test.js` keeps this list.
+- **Plain mode** stays as a choice and replaces the whole look with the system's own.
 
-Use Segoe UI Variable, Segoe UI and system sans-serif in that order. Page titles are 32px at desktop size, supporting section headings 16px, controls 13px, file rows 12px and metadata 11px. Weight and spacing establish hierarchy without oversized titles. Icons share one 24-unit grid and a consistent outlined stroke.
+Page titles are 28px, section titles 16 to 22px, body text 14px and supporting text 12px. Icons are Material Symbols Rounded, filled when selected.
 
 ## Window and navigation
 
 The frameless titlebar has genuine minimize, maximize/restore and close controls connected to Electron. The clear titlebar is draggable; controls are explicitly non-draggable. Paths never appear in the window title.
 
-The left navigation contains My drive, Available offline, Settings and How it works. Offline is a working filter. The file pane contains actual drive state, the mounted root, a prominent Open in Explorer action, encrypted storage/cache paths, import/search controls, selected-file actions and the file table. Filenames and paths are inserted as text and never interpreted as HTML.
+The rail holds nine Areas: Home, Drives, Keep safe, Tools, Build, Machines, the chick, Learn and You. Every page belongs to one Area (`features/shell/areas.js`) and the tab strip shows only the pages of the open Area, so no strip lists every page at once. An Area reopens at the page last used in it. The menu button opens the full drawer with every page, Search tabs lists every open tab, and two settings bring back the old arrangement: every tab in the strip, and drives as title bar tabs.
 
-A continuous table, restrained dividers and compact metadata keep the file list central. Name, availability, size and modified time are shown. Native radio selection works with the keyboard; Enter opens a selected file. Double-click opens the file through the mounted drive. Name and selection are retained at narrower widths; Modified gives way first. Long paths truncate with a full tooltip rather than causing horizontal page overflow.
+Drives have one list. In a wide window it is a pane beside the files with each drive's name, state and folders; with the drawer open or in a narrow window the same list sits in the drawer. The title bar carries the app name, one centred search, help, notifications, accessibility, the open drive and the window controls.
+
+The page header is the only title of a page. Details sits beside the files as a quiet card. Filenames and paths are inserted as text and never interpreted as HTML.
+
+A continuous table, restrained dividers and compact metadata keep the file list central. Name, availability, size and modified time are shown in 56px rows (44px when compact). Selection works with the keyboard; Enter opens a selected file. Double-click opens the file through the mounted drive. Name and selection are retained at narrower widths; Modified gives way first. Long paths truncate with a full tooltip rather than causing horizontal page overflow.
 
 At 780px the drawer becomes an icon rail. At 480px controls wrap and the rail narrows. The interface remains operable at a short viewport and 200% scale. Modal content scrolls independently while actions stay visible.
 

@@ -55,6 +55,8 @@ import { icon, initializeIcons, withIcon } from './icons.js';
 import { cantonese } from './i18n.js';
 import { mountSurfaceFoundation } from './features/shell/index.js';
 import { mountDockWorkspace } from './features/shell/dock-workspace.js';
+import { areaOf } from './features/shell/areas.js';
+import { mountDrivesPane } from './features/shell/drives-pane.js';
 import { mountShellAssistance } from './features/shell/assistance.js';
 import { driverNotice, driverText, installBundledDriver } from './features/shell/driver-install.js';
 import { playInstallMoment } from './features/moments/install-moment.js';
@@ -174,7 +176,7 @@ function maybeInstallMoment(){if(installMomentDone||!startupReady||!state?.build
 let cleanMess=null,quickAdd=null;
 const getInstallTakeover=()=>installTakeover??=createInstallationTakeover({doc:document,translate:(source,options)=>t(source,options),preference:takeoverPreference,notify:input=>foundation?.notify(input),playCue:kind=>foundation?.playCue?.(kind)});
 const sinceMs=started=>started>0?Math.max(0,Date.now()-started):undefined;
-let chrome=null,unlockCard=null,driveList=null,boardWorkspace=null,boardPanels=null,shellPreferences=loadShellPreferences(localStorage),shellPersisted=true;
+let chrome=null,unlockCard=null,driveList=null,boardWorkspace=null,drivesPane=null,boardPanels=null,shellPreferences=loadShellPreferences(localStorage),shellPersisted=true;
 let settingsLayoutHandle=null;
 /** Opens Settings on its Updates category, the one place that checks for and installs updates. */
 function openUpdatesSettings(){if(!foundation)return false;foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});const shown=foundation.shell.activate('settings');settingsLayoutHandle?.select('updates');document.querySelector('.settings-category[data-category="updates"]')?.focus?.();return shown;}
@@ -309,12 +311,22 @@ function updateVocabularySummary() {
  if (wordingGateNow().state === 'waiting') text += yue ? ' 已載入，等緊解鎖。' : ' Loaded, waiting for unlock.';
  el.textContent = text;
 }
+/** How much glass shows, where the drives are listed and what a tab strip holds, as attributes the stylesheet and the dock read. */
+function applyShellLayout() {
+ const root=document.documentElement;
+ root.style.setProperty('--glass-solid',`${96-(preferences.glassAmount??2)*4}%`);
+ root.toggleAttribute('data-drive-tabs',preferences.driveTabs===true);
+ root.dataset.tabScope=preferences.tabScope==='all'?'all':'area';
+ const amount=$('glassAmount-setting');if(amount){amount.value=preferences.glassAmount??2;amount.disabled=preferences.glass===false;}
+ if($('driveTabs-setting'))$('driveTabs-setting').selected=preferences.driveTabs===true;
+ if($('tabScope-setting'))$('tabScope-setting').selected=preferences.tabScope==='all';
+}
 function applyPreferences() {
  narrationEvents.changed();
  document.documentElement.dataset.theme = preferences.theme === 'system' ? colorQuery.matches ? 'dark' : 'light' : preferences.theme;
  document.documentElement.lang = preferences.language === 'yue' ? 'yue-Hant' : 'en';setControlLanguage(document,preferences.language);
  // Plain mode forces glass off; the modern look restores the stored glass preference.
- applyLook(document.documentElement,lookOf(effectiveLocalSettings),{glass:preferences.glass!==false});
+ applyLook(document.documentElement,lookOf(effectiveLocalSettings),{glass:preferences.glass!==false});applyShellLayout();
  for (const [el, source] of dictionary) el.textContent = t(source);
  for (const el of document.querySelectorAll('[data-view]')) { const label = t(({drive:'My drive',offline:'Available offline',history:'History',recycle:'Recycle Bin',settings:'Settings',help:'How it works'})[el.dataset.view]); el.setAttribute('aria-label',label); el.title = label; }
  $('file-search').placeholder = t(view==='offline'?'Search offline files':'Search files');
@@ -651,7 +663,7 @@ document.addEventListener('mfe:dock-reveal',event=>{const id=event.detail?.id;if
 function changeView(next) {
  try{navigationTiming=rendererTiming.begin('navigation',next);}catch{navigationTiming=null;}
  foundation?.closeContextMenu('navigation',{restoreFocus:false});
- view = next; clearMainError();
+ view = next; clearMainError(); drivesPane?.update(next);
  const offline=next==='offline';
  document.querySelector('.offline-list-actions').hidden=!offline;
  const searchLabel=t(offline?'Search offline files':'Search files');
@@ -1190,6 +1202,9 @@ function applySoundSettings() {
 }
 listen('look-setting', 'change', event => setPlainMode(event.target.selected === true || event.target.checked === true));
 listen('glass-setting', 'change', event => { preferences.glass = event.target.selected === true || event.target.checked === true; savePreferences(); applyPreferences(); });
+listen('glassAmount-setting', 'input', event => { preferences.glassAmount = Math.max(1, Math.min(5, Math.round(Number(event.target.value) || 2))); savePreferences(); applyShellLayout(); });
+listen('driveTabs-setting', 'change', event => { preferences.driveTabs = event.target.selected === true || event.target.checked === true; savePreferences(); applyShellLayout(); });
+listen('tabScope-setting', 'change', event => { preferences.tabScope = event.target.selected === true || event.target.checked === true ? 'all' : 'area'; savePreferences(); applyShellLayout(); foundation?.dock?.sync?.(); foundation?.shell?.dock?.sync?.(); });
 listen('soundEffects-setting', 'change', event => { preferences.soundEffects = event.target.selected === true || event.target.checked === true; localSettings.update({ soundEffects: preferences.soundEffects }, 'preference changed'); savePreferences(); applySoundSettings(); if (preferences.soundEffects) playCue('toggle'); });
 listen('soundVolume-setting', 'input', event => { preferences.soundVolume = Math.max(0, Math.min(100, Math.round(Number(event.target.value) || 0))); applySoundSettings(); });
 listen('soundVolume-setting', 'change', () => { savePreferences(); playCue('toggle'); });
@@ -1523,7 +1538,7 @@ async function homeActivityRows() {
  return rows.filter(row=>!Number.isNaN(new Date(row.time).getTime())).sort((a,b)=>new Date(b.time)-new Date(a.time)).slice(0,6);
 }
 function setupEnhancedWorkspace() {
- const main=document.querySelector('mfe-main-workspace');foundation=mountSurfaceFoundation({host:main,dockWorkspace:mountDockWorkspace,before:main.firstChild,storage:localStorage,sounds,language:preferences.language,tabs:[{id:'drive',label:'My drive',labelYue:'我嘅磁碟'},{id:'offline',label:'Available offline',labelYue:'可離線使用'},{id:'history',label:'History',labelYue:'歷史記錄'},{id:'recycle',label:'Recycle Bin',labelYue:'資源回收筒'},{id:'settings',label:'Settings',labelYue:'設定'},{id:'help',label:'How it works',labelYue:'使用方法'}],onActivate:changeView,homeStatus:homeStatusRows,homeActivity:homeActivityRows,commands:workspaceCommands(),onExport:exportText,renderText:t,onNotification:(record,options)=>narrationEvents.notify(record,options),onQuit:()=>quitApplication(),onAddDrive:()=>changeVaultSession('add'),onNewDrive:(anchor,event)=>openNewDriveMenu(anchor,event),homeDashboard:{state:()=>state,mount:root=>mountHomeDashboard(root,{hooks:{quickAccess:quickAccess(),
+ const main=document.querySelector('mfe-main-workspace');foundation=mountSurfaceFoundation({host:main,areas:true,dockWorkspace:options=>mountDockWorkspace({...options,areaOf}),before:main.firstChild,storage:localStorage,sounds,language:preferences.language,tabs:[{id:'drive',label:'My drive',labelYue:'我嘅磁碟'},{id:'offline',label:'Available offline',labelYue:'可離線使用'},{id:'history',label:'History',labelYue:'歷史記錄'},{id:'recycle',label:'Recycle Bin',labelYue:'資源回收筒'},{id:'settings',label:'Settings',labelYue:'設定'},{id:'help',label:'How it works',labelYue:'使用方法'}],onActivate:changeView,homeStatus:homeStatusRows,homeActivity:homeActivityRows,commands:workspaceCommands(),onExport:exportText,renderText:t,onNotification:(record,options)=>narrationEvents.notify(record,options),onQuit:()=>quitApplication(),onAddDrive:()=>changeVaultSession('add'),onNewDrive:(anchor,event)=>openNewDriveMenu(anchor,event),homeDashboard:{state:()=>state,mount:root=>mountHomeDashboard(root,{hooks:{quickAccess:quickAccess(),
   // Opening a pinned file switches to its drive when needed, shows My drive and selects the file.
   openQuickAccess:entry=>{if(entry.sessionId&&entry.sessionId!==state?.sessionId){const picker=$('vault-session');if(picker){picker.value=entry.sessionId;picker.dispatchEvent(new Event('change'));}}foundation.model.openTab({id:'drive',label:canonicalViewLabels.drive||'My drive'});foundation.shell.activate('drive');const select=()=>{if(!currentFiles().some(file=>file.id===entry.fileId))return false;fileSelection.only(entry.fileId);syncSelection();return true;};if(!select())setTimeout(select,600);},
   driveAppearance:id=>driveAppearances[id]||null,driveSpace:id=>driveSpaces[id]||null,appearanceVersion:()=>appearanceVersion,removeDrive:api?.removeSession?id=>void removeDriveFromList(id):null,backupStatus:typeof api?.autoBackupStatus==='function'?()=>api.autoBackupStatus():null,openFolder:api?.openStorageFolder?(id,which)=>void openStorageFolder(id,which):null,newOnThisPc:()=>openVaultDialog('create'),newCheapLfsDrive:()=>openVaultDialog('create',{cheapLfs:true}),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),backupAll:()=>{foundation.model.openTab({id:'storage',label:'Docker Hub storage'});foundation.shell.activate('storage');},openView:id=>{foundation.model.openTab({id,label:canonicalViewLabels[id]||id});foundation.shell.activate(id);},openDrive:id=>{if(id&&id!==state?.sessionId){const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));}foundation.model.openTab({id:'drive',label:canonicalViewLabels.drive||'My drive'});foundation.shell.activate('drive');}}})},onNotificationAction:async action=>{if(cleanMess?.handleAction(action)||quickAdd?.handleAction(action))return;if(action==='retry-files'){filePageRevision=null;return loadFilePage();}if(action.startsWith('cancel-operation:'))return api.cancelOperation(action.slice('cancel-operation:'.length));if(action.startsWith('pause-operation:'))return api.pauseOperation(action.slice('pause-operation:'.length));if(action.startsWith('resume-operation:'))return api.resumeOperation(action.slice('resume-operation:'.length));if(action==='open-operations'){foundation.shell.activate('drive');$('active-operations').scrollIntoView({block:'center'});return;}throw Error('This recovery action is no longer available.');}});
@@ -1585,12 +1600,13 @@ function setupEnhancedWorkspace() {
  window.__disabledExplainer=installDisabledExplainer({doc:document,registry:disabledReasons,translate:text=>t(text)});
  unlockCard=mountUnlockCard({doc:document,translate:t,hooks:{isBusy:()=>busy,chooseKeyFile:()=>api.chooseKeyFile(),unlock:unlockInline}});
  driveList=mountDriveList({doc:document,translate:t,getLanguage:()=>preferences.language,hooks:{isOpening:()=>unlockOpenFor!==null&&state?.sessionId===unlockOpenFor,openDrive:()=>{unlockOpenFor=null;render();},lockDrive:()=>$('lock-button')?.click(),openSummary:()=>{const files=currentFiles();const items=new Set(files.map(file=>{const parts=String(file.path??'').split(/[\/]/).filter(Boolean);return parts.length>1?'folder:'+parts[0]:'file:'+file.id;})).size;return {used:formatBytes(files.reduce((sum,file)=>sum+(Number(file.size)||0),0))||'0 B',items,lastSync:state?.sync?.lastSync||null};},removeDrive:id=>void removeDriveFromList(id),openStorage:(id,which)=>void openStorageFolder(id,which),appearance:id=>driveAppearances[id]||null,appearanceVersion:()=>appearanceVersion,openAppearance:id=>void openDriveAppearance(id),selectSession:id=>{const picker=$('vault-session');picker.value=id;picker.dispatchEvent(new Event('change'));},newOnThisPc:()=>openVaultDialog('create'),newCheapLfsDrive:()=>openVaultDialog('create',{cheapLfs:true}),newHubDrive:()=>openHubDrive('create-direct'),openHubDrive:()=>openHubDrive('open'),openSettings:()=>{foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});foundation.shell.activate('settings');}}});driveList.update(state);
+ drivesPane=mountDrivesPane({doc:document,t,onAddDrive:()=>changeVaultSession('add')});drivesPane.update(view);
  boardWorkspace=mountBoardWorkspace({doc:document,getLanguage:()=>preferences.language});
  foundation.chrome=chrome;foundation.updateChrome=updateChrome;foundation.refreshChrome=()=>{unlockCard?.update(state);driveList?.update(state);chrome?.refreshOverflow();};
  workspaceDisposers.push(subscribeLanguage(()=>{updateChrome();syncShellControls();}));
  applyShellPreferences(document.documentElement,shellPreferences);syncShellControls();chrome.refreshViewport();
  workspaceDisposers.push(()=>{chrome?.destroy();unlockCard?.destroy();driveList?.destroy();boardWorkspace?.destroy();});
- workspaceDisposers.push(subscribeLanguage(()=>driveList?.setLanguage()));workspaceDisposers.push(subscribeLanguage(()=>boardWorkspace?.setLanguage()));workspaceDisposers.push(subscribeLanguage(()=>boardPanels?.setLanguage()));
+ workspaceDisposers.push(subscribeLanguage(()=>driveList?.setLanguage()));workspaceDisposers.push(subscribeLanguage(()=>boardWorkspace?.setLanguage()));workspaceDisposers.push(subscribeLanguage(()=>drivesPane?.setLanguage()));workspaceDisposers.push(()=>drivesPane?.destroy());workspaceDisposers.push(subscribeLanguage(()=>boardPanels?.setLanguage()));
  const forceLockButton=document.createElement('md-outlined-button');forceLockButton.id='force-lock-button';forceLockButton.textContent=t('Force lock');forceLockButton.onclick=async()=>{if(await superConfirm('desktop.force-lock'))return run('Locking drive…',()=>api.forceLock(forceLockOptions()));};withIcon(forceLockButton,'lock');$('lock-button').after(forceLockButton);
  const fileHost=document.createElement('mfe-search');fileHost.setAttribute('data-compact','');fileHost.setAttribute('data-pill','');fileHost.setAttribute('label',t(view==='offline'?'Search offline files':'Search files'));fileHost.setAttribute('scope','drive-files');fileHost.language=preferences.language;const old=$('file-search');old.closest('.search-box').hidden=true;old.closest('.search-box').after(fileHost);fileSearch=fileHost;fileHost.addEventListener('search-change',()=>{old.value=fileHost.query;renderFiles();});
  // The selection count sits in the heading row beside Filter and the Details toggle, as the app window design places it.

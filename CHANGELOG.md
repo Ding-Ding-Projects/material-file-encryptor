@@ -1,3 +1,11 @@
+# Google's Material look and a calmer layout, 2026-12-28
+
+- New: the app window is redrawn in Google's Material Design 3 from one green colour, with solid surfaces and a little glass only on menus and small floating cards.
+- New: the rail shows nine Areas and the tab strip shows only the pages of the open Area. The menu button still opens the full list of pages.
+- New: drives sit in one list beside the files, with each drive's state in words. **Drives as tabs in the title bar** and **Every open page in one tab strip** under Appearance bring back the earlier arrangement, and **Glass amount** sets how much shows through.
+- Changed: every search field is the same filled field with its pattern button, and every page has one title.
+- No page or action was removed. Checked on Linux with the app's own runtime and test data; not yet checked on a real Windows drive.
+
 # Pause and resume Docker Hub backup uploads, 2026-12-28
 
 - New: Docker Hub backups can be paused and resumed. While an upload runs, choose **Pause backup** in the backup status panel, the expanded drive row or its right-click menu. Parts Docker Hub already confirmed stay there, the pause survives a restart, and automatic schedules and close-time backups skip the paused drive until **Resume backup** continues with the remaining parts. **Cancel** clears the pause record.

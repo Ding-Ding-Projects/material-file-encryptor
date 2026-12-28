@@ -155,8 +155,8 @@ mfe-main-workspace[data-docked]>.dock-root{padding:0}
 /* The docked groups sit 8 px under the page header, as the app window design spaces them. */
 .app-shell mfe-main-workspace[data-docked]>.dock-root{margin-top:8px}
 /* Details is the raised card beside the workspace group. */
-#workspace-dock .dv-groupview:has(.dv-tab[data-dock-tab=details]){background:var(--lg-card);--dv-tabs-and-actions-container-background-color:var(--lg-card);--dv-group-view-background-color:var(--lg-card)}
-#workspace-dock .dv-groupview:has(.dv-tab[data-dock-tab=details]) .dv-tabs-and-actions-container{background:var(--lg-card)}
+#workspace-dock .dv-groupview:has(.dv-tab[data-dock-tab=mfe-details]){background:var(--lg-card);--dv-tabs-and-actions-container-background-color:var(--lg-card);--dv-group-view-background-color:var(--lg-card)}
+#workspace-dock .dv-groupview:has(.dv-tab[data-dock-tab=mfe-details]) .dv-tabs-and-actions-container{background:var(--lg-card)}
 #workspace-dock :is(.dockview-theme-light.dockview-theme-material,.dv-dockview){--dv-group-view-background-color:var(--lg-pane);--dv-tabs-and-actions-container-background-color:var(--lg-pane);--dv-material-surface:var(--lg-pane);--dv-material-surface-container:var(--lg-pane);--dv-tabs-and-actions-container-height:52px;--dv-tab-border-radius:18px}
 #workspace-dock .dv-groupview{border-radius:var(--lg-radius);background:var(--lg-pane)}
 #workspace-dock .dv-tab{height:36px;border-radius:18px}

@@ -4,7 +4,7 @@ import './search.js';
 import {placeMenu,menuCorner} from './menu-placement.js';
 import {icon as menuIcon} from '../../renderer/icons.js';
 import {renderQuickControl,QUICK_CONTROL_STYLE} from './menu-controls.js';
-import {BOARD_MENU_STYLE,boardSystemSheet} from './menu-board-style.js';
+import {BOARD_MENU_STYLE,boardSystemSheet,applyMenuGlass} from './menu-board-style.js';
 import {menuShortcut} from './menu-shortcuts.js';
 // The shortcut a row shows comes from the one shortcut registry, so the label cannot drift from the binding.
 export function rowShortcut(item,scope){return typeof menuShortcut==='function'?menuShortcut(item,{scope}):(item?.shortcut?{label:String(item.shortcut),aria:String(item.shortcut),source:'declared'}:null);}
@@ -68,7 +68,7 @@ export class ContextMenu extends SurfaceElement {
     this.point=element('span',{class:'point','aria-hidden':'true'});this.menu=element('md-menu',{positioning:'fixed',quick:true,'aria-label':this.t('Context actions','操作選單')});
     this.menu.noNavigationWrap=false;this.menu.defaultFocus='none';this.menu.typeaheadActive=false;this.menu.stayOpenOnOutsideClick=true;this.menu.stayOpenOnFocusout=true;
     this.search=element('mfe-search',{label:localized(this.searchLabel||{en:'Search actions',yue:'搜尋操作'},this.language)});this.search.language=this.language;this.search.setAttribute('data-menu-search','');this.search.setAttribute('data-pill','');
-    this.itemsHost=this.menu;this.count=element('div',{class:'count',role:'status','aria-live':'polite'});this.menu.append(this.search);this.shadowRoot.append(this.count);this.shadowRoot.append(this.point,this.menu);
+    this.itemsHost=this.menu;this.count=element('div',{class:'count',role:'status','aria-live':'polite'});this.menu.append(this.search);this.shadowRoot.append(this.count);this.shadowRoot.append(this.point,this.menu);applyMenuGlass(this.menu);
     this.search.addEventListener('search-change',()=>this.renderItems());this.search.addEventListener('keydown',event=>event.stopPropagation());
     const ownedMenu=this.menu;this.menu.addEventListener('closed',()=>{if(this.hidden||this.menu!==ownedMenu||this.menu.open)return;this.close('dismiss');});
   }

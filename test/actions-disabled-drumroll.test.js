@@ -43,7 +43,7 @@ test('recovery links go to GitHub settings for the revealed account, never a gue
 });
 
 test('the drumroll stops for reduced motion, motion off and Low stimulation, and the app listens for it', () => {
-  const css = readFileSync(new URL('../src/renderer/features/shell/expressive-glass.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/renderer/features/shell/google-material.css', import.meta.url), 'utf8');
   assert.match(css, /:root:is\(\[data-motion=off\],\[data-motion=reduced\],\[data-low-stimulation=true\]\) \.drumroll-layer \*/);
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.drumroll-layer,\.drumroll-layer \*\{animation:none!important\}\}/);
   const app = readFileSync(new URL('../src/renderer/app.js', import.meta.url), 'utf8');

@@ -71,9 +71,10 @@ const node = (tag, className, props = {}) => { const item = document.createEleme
  *   activate(id)  opens a page through the shell, as every other route does
  *   details       false for a surface without a drive Details pane (the documentation website workspace)
  *   firstGroup    false for a surface without the desktop's Keep safe group of storage pages
+ *   areaOf(id)    the Area of a page; when given, a tab strip shows only the pages of the Area that is open in it
  *   fallback      the page that opens when the last tab closes
  */
-export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, viewFor, storage, activate, openMenu, person, details = true, firstGroup = true, fallback = 'drive', createDock = createMaterialDockview, log = console}) {
+export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, viewFor, storage, activate, openMenu, person, details = true, firstGroup = true, areaOf = null, fallback = 'drive', createDock = createMaterialDockview, log = console}) {
   const doc = host.ownerDocument, win = doc.defaultView, root = doc.documentElement;
   if (!win.CSS?.supports?.('position-anchor: --a')) throw new Error('This browser cannot place pages over dock panels.');
   const t = (en, yue) => localized(text(en, yue), getLanguage());
@@ -214,7 +215,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     const paint = () => {
       const group = model.getState().groups.find(row => row.id === modelId());
       label.textContent = group?.label ?? tabGroup.label; count.textContent = String(tabGroup.panelIds.length);
-      chip.dataset.color = group?.color || GROUP_COLOR; chip.setAttribute('aria-expanded', String(!tabGroup.collapsed));
+      chip.dataset.modelId = modelId() ?? ''; chip.dataset.color = group?.color || GROUP_COLOR; chip.setAttribute('aria-expanded', String(!tabGroup.collapsed));
       chip.setAttribute('aria-label', t(`Tab group ${label.textContent}, ${tabGroup.panelIds.length} tabs`, `分頁群組「${label.textContent}」，${tabGroup.panelIds.length} 個分頁`));
     };
     const toggle = () => { const id = modelId(), group = model.getState().groups.find(row => row.id === id); if (group && model.collapseGroup(id, !tabGroup.collapsed)) sync(); };
@@ -249,7 +250,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
   const detailsWidth = () => root.hasAttribute('data-max1100') ? 272 : 334;
   function addDetails() {
     if (!details || compact || detailsClosed || api.getPanel(DETAILS_PANEL)) return;
-    api.addPanel({id: DETAILS_PANEL, component: VIEW_COMPONENT, title: nameOf(DETAILS_PANEL), inactive: true, position: {direction: 'right'}, initialWidth: detailsWidth(), minimumWidth: 220});
+    api.addPanel({id: DETAILS_PANEL, component: VIEW_COMPONENT, title: nameOf(DETAILS_PANEL), inactive: true, position: {direction: 'right'}, initialWidth: detailsWidth(), minimumWidth: areaOf ? 296 : 220});
   }
 
   /**
@@ -258,7 +259,8 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
    */
   function seed() {
     const state = model.getState(), freshStart = offeredRecord === null && !seeded && !state.stripTabIds.length;
-    if (firstGroup && freshStart && !state.groups.some(group => group.id === FIRST_GROUP_ID)) model.createGroup({id: FIRST_GROUP_ID, label: t('Keep safe', '保持安全'), collapsed: true, color: GROUP_COLOR});
+    // With Areas on, the rail already groups the pages, so no ready-made tab group is added; a person can still make one.
+    if (firstGroup && !areaOf && freshStart && !state.groups.some(group => group.id === FIRST_GROUP_ID)) model.createGroup({id: FIRST_GROUP_ID, label: t('Keep safe', '保持安全'), collapsed: true, color: GROUP_COLOR});
     const plan = planStripOffers({pageOrder: state.tabs.map(tab => tab.id), strip: state.stripTabIds, offered: offeredRecord, closed: [...state.closedTabIds, ...state.closedTabs.map(tab => tab.id)], migrating: offeredRecord === null && !freshStart});
     if (plan.add.length) {
       model.addToStrip(plan.add);
@@ -364,16 +366,46 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
       if (cut && cut.left > box.left) strip.style.maxWidth = `${Math.max(0, Math.floor(cut.left - box.left - gap))}px`;
     }
   }
+  let areaFrame = 0;
+  function repaintAreas() { if (!areaOf || areaFrame || typeof win?.requestAnimationFrame !== 'function') return; areaFrame = win.requestAnimationFrame(() => { areaFrame = win.requestAnimationFrame(() => { areaFrame = 0; if (!disposed && api) paintAreas(); }); }); }
   function refresh() {
     place();
     for (const entry of tabs) entry.render();
     for (const entry of actions) entry.render();
     for (const panel of api.panels) { const spot = panel.view?.content?.element; if (spot) paintPlace(panel.id, spot); }
+    paintAreas(); repaintAreas();
     dockRoot.setAttribute('aria-label', t('Workspace pages', '工作區頁面'));
     revealActiveTabs(api);
     settleActiveTabs();
     renderTools();
     dialogs.refresh();
+  }
+
+  /**
+   * With Areas, a strip shows the tabs of one Area: the Area of the page open in that group. The other tabs stay open
+   * and keep their place, order, pins and groups; they are only out of this strip, and Search tabs still lists them all.
+   * `data-tab-scope="all"` on the root (Settings) shows every open tab again.
+   */
+  const scoped = () => Boolean(areaOf) && root.dataset.tabScope !== 'all';
+  const inScope = panel => !scoped() || panel.id === DETAILS_PANEL || panel === panel.group.activePanel || areaOf(panel.id) === areaOf(panel.group.activePanel?.id);
+  const scopedPanels = group => group.panels.filter(inScope);
+  function paintAreas() {
+    for (const entry of tabs) {
+      const panel = api.getPanel(entry.id), wrapper = entry.element.closest('.dv-tab');
+      if (panel && wrapper) wrapper.toggleAttribute('data-other-area', !inScope(panel));
+    }
+    for (const group of api.groups) {
+      const shown = scopedPanels(group), strip = group.element;
+      // The overflow list opens for tabs of this Area that do not fit; tabs of other Areas are in Search tabs.
+      const more = strip?.querySelector('.dv-tabs-overflow-dropdown-default');
+      if (more) { const room = strip.querySelector('.dv-tabs-container')?.getBoundingClientRect(), cut = scoped() && room ? shown.filter(panel => { const box = [...tabs].find(entry => entry.id === panel.id && !entry.overflow)?.element.closest('.dv-tab')?.getBoundingClientRect(); return box && (box.right > room.right + 1 || box.left < room.left - 1); }).length : 0;
+        more.toggleAttribute('data-other-area', scoped() && cut === 0); if (scoped() && cut) { const count = more.querySelector('span'); if (count && count.textContent !== String(cut)) count.textContent = String(cut); } }
+      strip?.toggleAttribute('data-single-tab', scoped() && shown.length === 1 && shown[0].id === 'home');
+      for (const tabGroup of api.getTabGroups({groupId: group.id})) {
+        const chip = [...(strip?.querySelectorAll('.dock-chip') ?? [])].find(item => item.dataset.modelId === tabGroup.componentParams?.modelId);
+        (chip?.closest('.dv-tab-group-chip') ?? chip)?.toggleAttribute('data-other-area', !tabGroup.panelIds.some(id => shown.some(panel => panel.id === id)));
+      }
+    }
   }
 
   /* ---------- pages over their places ---------- */
@@ -570,7 +602,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
         if (compact) { narrowSay(); break; }
         quietly(() => { if (group.api.isMaximized()) api.exitMaximizedGroup(); else if (group.api.location.type === 'grid') group.api.maximize(); });
         refresh(); say(group.api.isMaximized() ? t('Group maximised', '已放大呢組') : t('Size restored', '已還原大小')); break;
-      case 'next-tab': case 'previous-tab': { const list = compact ? api.panels.filter(item => item.id !== DETAILS_PANEL) : group.panels, next = list[(list.indexOf(panel) + (id === 'next-tab' ? 1 : -1) + list.length) % list.length]; next.api.setActive(); focusTab(next.id); break; }
+      case 'next-tab': case 'previous-tab': { const list = compact ? api.panels.filter(item => item.id !== DETAILS_PANEL && inScope(item)) : scopedPanels(group), next = list[(list.indexOf(panel) + (id === 'next-tab' ? 1 : -1) + list.length) % list.length]; next.api.setActive(); focusTab(next.id); break; }
       case 'focus-next-group': case 'focus-previous-group': { const target = stepGroup(panel, id === 'focus-next-group' ? 1 : -1); if (!target) say(t('There is only one group', '得一組咋')); else { target.activePanel?.api.setActive(); focusTab(target.activePanel?.id); } break; }
       case 'wider': resizeGroup(group, 40, 0); break;
       case 'narrower': resizeGroup(group, -40, 0); break;

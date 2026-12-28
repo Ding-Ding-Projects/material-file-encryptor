@@ -10,7 +10,7 @@ const SHEET = PAGE_SHEET_BASE + `
 .confusion-head h2{margin:0;font-size:3rem;line-height:1}
 .confusion-chips{display:flex;flex-wrap:wrap;gap:8px}
 .confusion-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px 0 10px;border-radius:12px;font-weight:600;font-size:.8125rem;background:var(--md-sys-color-surface-container-high)}
-.confusion-chip::before{content:"";inline-size:8px;block-size:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.confusion-chip::before{content:"";inline-size:8px;block-size:8px;border-radius:50%;background:currentColor}
 .confusion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
 .confusion-section{display:grid;gap:10px;align-content:start;padding:20px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container-low)}
 .confusion-section h3{margin:0;font-size:1.125rem}

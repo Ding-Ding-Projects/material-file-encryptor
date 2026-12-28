@@ -31,7 +31,7 @@ test('without a provider the control\'s own recorded reason is used, never a gen
 test('the explainer is installed, styled as glass and its copy is in Cantonese too', () => {
   const app = readFileSync(new URL('../src/renderer/app.js', import.meta.url), 'utf8');
   assert.match(app, /installDisabledExplainer\(\{doc:document,registry:disabledReasons/);
-  const css = readFileSync(new URL('../src/renderer/features/shell/expressive-glass.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/renderer/features/shell/google-material.css', import.meta.url), 'utf8');
   assert.match(css, /\.disabled-explainer\{position:fixed/);
   assert.match(css, /forced-colors:active\)\{\.disabled-explainer/);
   for (const key of ['Why {name} is greyed out', '{count} things block it right now', 'Choose folder', 'No reason is recorded for this control yet.']) assert.ok(SHELL_COPY[key], key);

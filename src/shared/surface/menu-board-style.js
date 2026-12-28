@@ -7,7 +7,7 @@ const c = (board, md) => `var(--board-${board},var(--md-sys-color-${md}))`;
 
 export const BOARD_MENU_STYLE =
   // Surface: 16px corners, 8px padding, rows 2px apart, width from the opener (332 or 380 px on the boards).
-  `md-menu{--md-menu-container-color:color-mix(in srgb,Canvas 88%,CanvasText);--md-menu-container-shape:16px;--md-menu-top-space:8px;--md-menu-bottom-space:8px;max-width:min(440px,calc(100vw - 24px));border-radius:16px}`
+  `md-menu{--md-menu-container-color:var(--glass-surface,color-mix(in srgb,Canvas 88%,CanvasText));--md-menu-container-shape:16px;--md-menu-top-space:8px;--md-menu-bottom-space:8px;max-width:min(440px,calc(100vw - 24px));border-radius:16px}`
   + `md-menu>*{box-sizing:border-box;min-width:0;width:auto;margin-inline:8px}md-menu>*+*{margin-top:2px}`
   + `md-menu{--md-menu-item-one-line-container-height:44px;--md-menu-item-two-line-container-height:56px;--md-menu-item-top-space:0;--md-menu-item-bottom-space:0;`
   + `--md-menu-item-leading-space:12px;--md-menu-item-trailing-space:4px;--md-menu-item-label-text-size:14px;--md-menu-item-label-text-weight:400;--md-menu-item-label-text-line-height:20px;`
@@ -58,6 +58,18 @@ export const BOARD_MENU_STYLE =
   + `.swatch-group{display:flex;gap:8px}.swatch-group .swatch-option{box-sizing:border-box;width:28px;height:28px;border-radius:14px;border:2px solid transparent;display:grid;place-items:center;color:#fff;background:var(--swatch);cursor:pointer;transition:transform 200ms var(--board-ease-spring,cubic-bezier(.34,1.56,.64,1))}`
   + `.swatch-group .swatch-option[aria-checked=true]{border-color:${c('on', 'on-surface')};transform:scale(1.12)}.swatch-group .tick{display:none;width:16px;height:16px;fill:currentColor}.swatch-group [aria-checked=true] .tick{display:block}`
     + `@media (prefers-reduced-motion:reduce){.fold-toggle .caret,.swatch-group .swatch-option,.board-seg .seg-option{transition:none}}`;
+
+/**
+ * A menu floats, so its surface may carry the small glass of the default look. The theme decides: --glass-surface and
+ * --glass-blur are set by google-material.css and are a solid colour and `none` whenever glass is off or not wanted.
+ */
+export function applyMenuGlass(menu) {
+  const root = menu?.shadowRoot, View = menu?.ownerDocument?.defaultView;
+  if (!root || root.menuGlass || typeof View?.CSSStyleSheet !== 'function' || !root.adoptedStyleSheets) return;
+  const sheet = new View.CSSStyleSheet();
+  sheet.replaceSync('.items{-webkit-backdrop-filter:var(--glass-blur,none);backdrop-filter:var(--glass-blur,none)}');
+  root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]; root.menuGlass = true;
+}
 
 let boardSheet = null;
 /**

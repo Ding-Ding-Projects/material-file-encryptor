@@ -22,10 +22,9 @@ const COPY = Object.freeze({
 
 const SHEET = PAGE_SHEET_BASE + `
 .faq-page{max-inline-size:1040px}
-.faq-hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,color-mix(in srgb,var(--md-sys-color-primary-container) 70%,transparent),color-mix(in srgb,var(--md-sys-color-tertiary-container) 55%,transparent));border:1px solid color-mix(in srgb,var(--md-sys-color-outline-variant) 60%,transparent);backdrop-filter:blur(18px) saturate(1.3)}
-.faq-hero::after{content:"";position:absolute;inset:auto -60px -90px auto;inline-size:240px;block-size:240px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--md-sys-color-primary) 30%,transparent),transparent 70%);z-index:-1}
+.faq-hero{background:var(--md-sys-color-surface-container-low)}
 .faq-hero h2{font-size:32px;line-height:40px}
-.faq-tools{display:grid;gap:12px;padding:16px;border-radius:var(--shape-corner-extra-large,28px);background:color-mix(in srgb,var(--md-sys-color-surface-container) 82%,transparent);border:1px solid color-mix(in srgb,var(--md-sys-color-outline-variant) 50%,transparent);backdrop-filter:blur(14px)}
+.faq-tools{display:grid;gap:12px;padding:16px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container-low)}
 .faq-tools mfe-search{display:block;min-inline-size:0}
 .faq-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
 .faq-chips{display:flex;flex-wrap:wrap;gap:8px}

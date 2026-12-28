@@ -22,7 +22,7 @@ An icon never reads the live value of its control, never copies private text suc
 
 The inventories below cover the static markup of each page and the controls that the page code creates at start-up. A coverage check reads each page as text and fails when a capable control has neither an explanation nor a stated reason.
 
-- Desktop app (`src/renderer/index.html`): 105 explanations (1 for groups of related controls), 9 stated exemptions.
+- Desktop app (`src/renderer/index.html`): 108 explanations (1 for groups of related controls), 9 stated exemptions.
 - Split storage page (`src/renderer/features/split-storage/panel.js`): 2 explanations (0 for groups of related controls), 0 stated exemptions.
 - Docker Hub drive dialog (`src/renderer/features/docker-hub-drive/dialog.js`): 4 explanations (0 for groups of related controls), 0 stated exemptions.
 - Share via Docker Hub dialog (`src/renderer/features/share/dialog.js`): 7 explanations (0 for groups of related controls), 0 stated exemptions.
@@ -723,10 +723,40 @@ Source checks mount every icon on a document fixture and open it from the keyboa
 **Glass surfaces** — `#glass-setting`
 
 - Kind: toggle
-- Purpose: Show the drawer, panes, rows and menus as frosted glass over a soft wash of your accent colour.
+- Purpose: Show menus, tips and the cards that float over your files as lightly frosted glass. Everything else stays solid.
 - Effects: Only the surfaces change; layout, text and controls stay the same. Reduced transparency, high contrast and Low stimulation always use solid panels.
 - Default: Off
 - Example: Example for "Glass surfaces": only the surfaces change; layout, text and controls stay the same. Reduced transparency, high contrast and Low stimulation always use solid panels.
+
+### desktop-glass-amount
+
+**Glass amount** — `#glassAmount-setting`
+
+- Kind: number
+- Purpose: Set how much shows through the floating surfaces, from 1 (almost solid) to 5 (clearest).
+- Effects: Only the see-through amount changes, and text on the surface stays readable at every step.
+- Default: The control’s starting value
+- Example: Example for "Glass amount": only the see-through amount changes, and text on the surface stays readable at every step.
+
+### desktop-drivetabs-setting
+
+**Drives as tabs in the title bar** — `#driveTabs-setting`
+
+- Kind: toggle
+- Purpose: Show one tab for each drive in the title bar instead of the single drive menu.
+- Effects: Only the way you switch drives changes. Every drive stays in the drive list either way.
+- Default: Off
+- Example: Example for "Drives as tabs in the title bar": only the way you switch drives changes. Every drive stays in the drive list either way.
+
+### desktop-tabscope-setting
+
+**Every open page in one tab strip** — `#tabScope-setting`
+
+- Kind: toggle
+- Purpose: Show every open page in one tab strip instead of only the pages of the Area you are in.
+- Effects: No page opens or closes. Search tabs lists every open page either way.
+- Default: Off
+- Example: Example for "Every open page in one tab strip": no page opens or closes. Search tabs lists every open page either way.
 
 ### desktop-look-setting
 

@@ -14,7 +14,7 @@ export function displayPartSize(bytes) {
   }
   return { value: String(bytes / UNITS.KB), unit: 'KB' };
 }
-export const DEFAULT_SETTINGS = Object.freeze({ theme: 'system', language: 'en', emoji: false, glass: true, funnyEnglish: 5, funnyCantonese: 5, soundEffects: true, soundVolume: 60, vocabulary: { version: 1, replacements: [] } });
+export const DEFAULT_SETTINGS = Object.freeze({ theme: 'system', language: 'en', emoji: false, glass: true, glassAmount: 2, tabScope: 'area', driveTabs: false, funnyEnglish: 5, funnyCantonese: 5, soundEffects: true, soundVolume: 60, vocabulary: { version: 1, replacements: [] } });
 export function loadSettings(storage) {
   const result = { ...DEFAULT_SETTINGS };
   try {
@@ -25,6 +25,9 @@ export function loadSettings(storage) {
     if (['en', 'yue', 'bilingual'].includes(saved.language)) result.language = saved.language;
     if (typeof saved.emoji === 'boolean') result.emoji = saved.emoji;
     if (typeof saved.glass === 'boolean') result.glass = saved.glass;
+    if (Number.isInteger(saved.glassAmount) && saved.glassAmount >= 1 && saved.glassAmount <= 5) result.glassAmount = saved.glassAmount;
+    if (['area', 'all'].includes(saved.tabScope)) result.tabScope = saved.tabScope;
+    if (typeof saved.driveTabs === 'boolean') result.driveTabs = saved.driveTabs;
     if (typeof saved.soundEffects === 'boolean') result.soundEffects = saved.soundEffects;
     if (Number.isInteger(saved.soundVolume) && saved.soundVolume >= 0 && saved.soundVolume <= 100) result.soundVolume = saved.soundVolume;
     for (const key of ['funnyEnglish', 'funnyCantonese']) if (Number.isInteger(saved[key]) && saved[key] >= 1 && saved[key] <= 5) result[key] = saved[key];
