@@ -100,6 +100,8 @@ internal sealed class Journal
     public HashSet<string> HiddenBin { get; set; } = [];
     public Dictionary<string, Entry> Entries { get; set; } = [];
     public Dictionary<string, Entry> Baseline { get; set; } = [];
+    // When every path, version and record map is already identical, the journal omits the duplicate baseline.
+    public bool BaselineMatchesEntries { get; set; }
     public HashSet<string> Pending { get; set; } = [];
     public HashSet<string> Known { get; set; } = [];
     public HashSet<string> Heads { get; set; } = [];

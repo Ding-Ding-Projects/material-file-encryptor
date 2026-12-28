@@ -215,15 +215,28 @@ internal static class OpenPartTests
     // same metadata size without gigabytes of test data.
     internal static void LargeMetadata()
     {
-        using var fixture=new Fixture();const int count=40000;var name=new string((char)110,220);
+        using var fixture=new Fixture();const int count=80000;var name=new string((char)110,220);byte[] master;
         using(var engine=fixture.Create())
         {
             for(int index=0;index<count;index++)engine.CreateFile(name+index);
             engine.FlushAsync().GetAwaiter().GetResult();
             Assert(engine.Status.PendingCommits==0&&engine.Status.LastError==null,"Large metadata was not published");
+            master=engine.ExportMasterKey();
         }
-        Assert(new FileInfo(Path.Combine(fixture.Root,"cache","journal.mfe")).Length>32L*MiB,"Fixture did not pass the earlier bound");
-        using var reopened=fixture.Open();Assert(reopened.Enumerate("").Count==count,"Reopen lost entries");
+        try
+        {
+            Assert(new FileInfo(Path.Combine(fixture.Root,"cache","journal.mfe")).Length>32L*MiB,"Fixture did not pass the earlier bound");
+            var config=System.Text.Json.JsonSerializer.Deserialize<Config>(File.ReadAllBytes(Path.Combine(fixture.Root,"cache","vault.json")))!;
+            var plain=VaultCrypto.Unseal(File.ReadAllBytes(Path.Combine(fixture.Root,"cache","journal.mfe")),master,$"mfe-v1/{config.VaultId}/journal/",VaultCrypto.MaxMetadata);
+            Journal journal;
+            try { journal=VaultCrypto.Deserialize<Journal>(plain); } finally { System.Security.Cryptography.CryptographicOperations.ZeroMemory(plain); }
+            Assert(journal.BaselineMatchesEntries&&journal.Baseline.Count==0,"The matching published baseline was not omitted from the journal");
+            var constructor=typeof(VaultEngine).GetConstructor(System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic,null,new[]{typeof(VaultOptions),typeof(Config),typeof(byte[])},null)!;
+            using var replayed=(VaultEngine)constructor.Invoke(new object[]{fixture.Options(),config,master});
+            var matches=(bool)typeof(VaultEngine).GetMethod("BaselineMatchesCurrentEntries",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.Invoke(replayed,null)!;
+            Assert(matches&&replayed.Enumerate("").Count==count,"Reopen did not reconstruct the omitted baseline");
+        }
+        finally { System.Security.Cryptography.CryptographicOperations.ZeroMemory(master); }
     }
     internal static void LaterChangesWaitForTheirParents()
     {

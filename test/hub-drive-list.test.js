@@ -84,3 +84,11 @@ test('the page keeps every action, icon, aria state and Cantonese wording', asyn
   assert.ok(labels.length > 0);
   for (const value of Object.values(AUTO_BACKUP_COPY)) assert.ok(!value.includes(String.fromCharCode(0x2014)));
 });
+
+test('status refreshes patch the backup page in place instead of replacing its shell', async () => {
+  const source = await fs.readFile(new URL('../src/renderer/features/storage-maintenance/hub-overview.js', import.meta.url), 'utf8');
+  assert.equal((source.match(/root\.replaceChildren\(/g) || []).length, 1, 'the page shell must be built once so refresh keeps the stage and controls in place');
+  assert.doesNotMatch(source, /listShell\.replaceChildren/);
+  assert.match(source, /if \(json === lastJson && !failed\) return;/);
+  assert.match(source, /lastJson = '';\s*\n\s*await load\(\);/);
+});

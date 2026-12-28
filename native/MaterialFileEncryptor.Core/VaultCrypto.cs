@@ -7,8 +7,8 @@ internal static class VaultCrypto
 {
     internal const int Overhead = 36;
     // A journal holds each file's record map several times (current, baseline and kept versions), at roughly 140 bytes
-    // per 64 KiB of data. The earlier 32 MiB bound stopped a drive with a file of a few gigabytes from saving.
-    internal const int MaxMetadata = 512 * 1024 * 1024;
+    // per 64 KiB of data. Earlier 32 MiB and 512 MiB bounds stopped large drives from saving their pending changes.
+    internal const int MaxMetadata = 1024 * 1024 * 1024;
     internal static byte[] Derive(VaultCredentials credentials, Config config)
     {
         if (credentials.Kind != config.Kind) throw new VaultCredentialException("This vault requires a different credential type.");

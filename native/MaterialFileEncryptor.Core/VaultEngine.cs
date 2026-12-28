@@ -49,7 +49,7 @@ public sealed partial class VaultEngine : IDisposable
             var journal = ReadMetadata<Journal>(journalPath, "journal", "");
             checkpointSequence=journal.LogSequence;checkpointDigest=journal.LogDigest;
             ValidateEntries(journal.Entries); ValidateEntries(journal.Baseline); ValidateStoredPartSize(journal.PartSize);
-            AdoptEntries(new(journal.Entries, StringComparer.OrdinalIgnoreCase)); baseline = new(journal.Baseline,StringComparer.OrdinalIgnoreCase);
+            AdoptEntries(new(journal.Entries, StringComparer.OrdinalIgnoreCase)); baseline = journal.BaselineMatchesEntries ? CloneEntries(entries) : new(journal.Baseline,StringComparer.OrdinalIgnoreCase);
             pending = journal.Pending; known = journal.Known; heads = journal.Heads; pinned = journal.Pinned; partSize = journal.PartSize; packingQueue=journal.PackingQueue; packingPaused=journal.PackingPaused; fileHistoryOff=journal.FileHistoryOff; foreach(var cap in packingQueue.Values)ValidatePartSize(cap); versionDue=journal.VersionDue; pendingVersions=journal.PendingVersions; hiddenBin=journal.HiddenBin;
         }
         ReplayJournal(checkpointSequence,checkpointDigest);

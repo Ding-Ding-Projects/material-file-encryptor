@@ -138,11 +138,19 @@ public sealed partial class VaultEngine
         if(mutation.Due is DateTimeOffset due&&due!=default)versionDue[entry.Id]=due;
         if(mutation.PackingCap is long cap && cap!=0){ValidatePartSize(cap);packingQueue[entry.Id]=cap;}
     }
+    private bool BaselineMatchesCurrentEntries()
+    {
+        if(baseline.Count!=entries.Count)return false;
+        if(!new HashSet<string>(entries.Keys,StringComparer.Ordinal).SetEquals(baseline.Keys))return false;
+        foreach(var pair in entries)if(!baseline.TryGetValue(pair.Key,out var saved)||saved.Version!=pair.Value.Version)return false;
+        return true;
+    }
     private void SaveJournalCheckpoint()
     {
         revision++;
         var path=Path.Combine(cache,"journal.mfe");
-        WriteMetadata(path,new Journal { LogSequence=logSequence,LogDigest=Convert.ToHexString(logDigest),PartSize=partSize,PackingQueue=packingQueue,PackingPaused=packingPaused,FileHistoryOff=fileHistoryOff,Entries=entries,Baseline=baseline,Pending=pending,Known=known,Heads=heads,Pinned=pinned,VersionDue=versionDue,PendingVersions=pendingVersions,HiddenBin=hiddenBin },"journal","");
+        bool sameBaseline=BaselineMatchesCurrentEntries();
+        WriteMetadata(path,new Journal { LogSequence=logSequence,LogDigest=Convert.ToHexString(logDigest),PartSize=partSize,PackingQueue=packingQueue,PackingPaused=packingPaused,FileHistoryOff=fileHistoryOff,Entries=entries,Baseline=sameBaseline?[]:baseline,BaselineMatchesEntries=sameBaseline,Pending=pending,Known=known,Heads=heads,Pinned=pinned,VersionDue=versionDue,PendingVersions=pendingVersions,HiddenBin=hiddenBin },"journal","");
         // No fallible accounting operation may report a durable checkpoint as failed.
         try{checkpointBytes+=new FileInfo(path).Length;}catch(IOException){}catch(UnauthorizedAccessException){}
         checkpointCount++;checkpointHighWater=logSequence;

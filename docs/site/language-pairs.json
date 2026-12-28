@@ -211,8 +211,8 @@
     {
       "source": "docs/features/drive/README.md",
       "translation": "docs/features/drive/README.zh-HK.md",
-      "sourceSha256": "1a778c48b59fa0459d5b3a993854c4814741d75094abbf510658d72188787247",
-      "translationSha256": "6da3374a56b73447a3b1dae0ad16023ee2ca76868076cdc5195c0a62a1dd6f9c"
+      "sourceSha256": "85711a955a4b7d43281473def2e112c3d24ea0107ed5f0a120f67a2fc05a0899",
+      "translationSha256": "932ac7472ff9a3ac19d7a1ca71a7ee0bdf1f119d2155ad4bf1e3d05f60065217"
     },
     {
       "source": "docs/features/interface/README.md",
@@ -253,13 +253,13 @@
     {
       "source": "docs/features/interface/destructive-actions.md",
       "translation": "docs/features/interface/destructive-actions.zh-HK.md",
-      "sourceSha256": "65bccdf202f9adc9337d4129e0f1d59967eaf69aa95ef313a144161227c034dc",
+      "sourceSha256": "87c9f2790835175126350ef7ff993ffce26e301f12ad593a2233747450df8e9b",
       "translationSha256": "814e24d118b50eaf84e84de2f7e94ffb52dc3556841a865cc6fff5b01539b0fc"
     },
     {
       "source": "docs/features/interface/dramatic-moments.md",
       "translation": "docs/features/interface/dramatic-moments.zh-HK.md",
-      "sourceSha256": "376e2870ddc7905e80e8c125459b1542c5aac6c9f04172ec2a08b430bda4d511",
+      "sourceSha256": "c9126fede41cbf2063a8a1e9873fbd1cf6338eb962da337812825fde2dd41cee",
       "translationSha256": "7eeab66f642fd56f15877d24aa9d6cf4b930a08683f3c3e10ce9a96aed89ce6e"
     },
     {
@@ -283,8 +283,8 @@
     {
       "source": "docs/features/interface/info-icon-guidance.md",
       "translation": "docs/features/interface/info-icon-guidance.zh-HK.md",
-      "sourceSha256": "ca38f74a3400149aa4feaf11596fbc57c919fcf9cdb5d012c0c404221d21258a",
-      "translationSha256": "3da38d9dc959cfabb5d3830f2a074ed3f10f5bee9dac275f66c33eaa9d71ab6c"
+      "sourceSha256": "e688e66c1da62fc30c07a7fa39b4fe6fe3aa686bf0ac46213527ea9acf4dd595",
+      "translationSha256": "fd76155110b0c68f2c0b999aabb2b842c2d796c2c39b2e9b5da0be34b698d361"
     },
     {
       "source": "docs/features/interface/local-personalization.md",
@@ -433,8 +433,8 @@
     {
       "source": "docs/features/interface/workspace-panes.md",
       "translation": "docs/features/interface/workspace-panes.zh-HK.md",
-      "sourceSha256": "0dee419f8dc6d87a9a680e759f825c290b6c3abb7fa6360f6e5d89cf3df9a3a5",
-      "translationSha256": "8aed12f5451ace3aa4e44d2488c726df755131c73617037bd1ef0917907f2c53"
+      "sourceSha256": "12c26993697e0c5f8db9194f4ededa851492874d5471e65a8881407b536c5b02",
+      "translationSha256": "8bcc12bc14158056fd927151059baf9576386922ad21cbe15c9163a114d7bdc0"
     },
     {
       "source": "docs/features/local-personalization.md",
@@ -493,7 +493,7 @@
     {
       "source": "docs/features/performance/native-lifecycle-performance.md",
       "translation": "docs/features/performance/native-lifecycle-performance.zh-HK.md",
-      "sourceSha256": "4e7786a0d4cb9a7bf1890f3b233969b69bd6641c648cb48e2eb4842a80a0e453",
+      "sourceSha256": "6a5f9990854f6b7e9a0f9afbdaa231100024a7a579fc5727b777cc6268cba7f9",
       "translationSha256": "d659c4a979444caea8336eab274645465e3ae8f78e5f8bf712572a2d6f1fb03c"
     },
     {
@@ -655,14 +655,14 @@
     {
       "source": "docs/features/storage/automatic-backup.md",
       "translation": "docs/features/storage/automatic-backup.zh-HK.md",
-      "sourceSha256": "b99beeebfb13c7fd81c6d3bab98c34fa01e837abd17087b6d590882f3565c6ba",
-      "translationSha256": "887e5df6b93bb52704bdd4ea7704573333073d47e8f4fd7e4436123872000356"
+      "sourceSha256": "717dbd52bd1a0c49c5f6077546ef5bf8592336b12240e5b003f40ce59f2317c2",
+      "translationSha256": "12c4c5edfdb27d07d5dc63f6681a2909686f7778a3edc8cb1b2c303a9685c52c"
     },
     {
       "source": "docs/features/storage/docker-hub-drive.md",
       "translation": "docs/features/storage/docker-hub-drive.zh-HK.md",
-      "sourceSha256": "b66a04e76c7760fc024512fcf05d27a24fd3f111af0cbda7930e4f70a98b3701",
-      "translationSha256": "2605871fc51fd7fe44b10282b1fb06a60339c3c36c265b6b348e960ea83ceb4f"
+      "sourceSha256": "258b785af2821c3ffa9e6e49346fc8c4d4cbe532b85f14dbef6b5016e7d5c09a",
+      "translationSha256": "649ba424ddc05cca73d0e59ddeae1f5adc3c2e60044cbb9eac25912d3c82e70a"
     },
     {
       "source": "docs/features/storage/file-history-activity.md",
@@ -673,8 +673,8 @@
     {
       "source": "docs/features/storage/file-hosting.md",
       "translation": "docs/features/storage/file-hosting.zh-HK.md",
-      "sourceSha256": "d3deb76443f8ff9ba67ed8dd628d311e10fa2b49b25698832dfbbb92f86f3b2b",
-      "translationSha256": "b827a74d055590475f6a3fc3b4777527da1aac997551f1e2f079095d8c46d3ae"
+      "sourceSha256": "1b73f9406e5383dc9eac56f9d6a9c1068eadcf14a034b12296d656ee9fb2387d",
+      "translationSha256": "52fb1de5b119e77b49e0333023fa8edc27881b1d206b1126a3f47733af0e0414"
     },
     {
       "source": "docs/features/storage/git-transport.md",
@@ -685,14 +685,14 @@
     {
       "source": "docs/features/storage/history-and-recycle-bin.md",
       "translation": "docs/features/storage/history-and-recycle-bin.zh-HK.md",
-      "sourceSha256": "dcc389c6f758ad13a417ee520250f25318b8bbd97cdf70e93a285317a3a6db36",
+      "sourceSha256": "abf01d7dc767f1da6386807f8eff406a914a93601571802cdcd7336d1417e3c1",
       "translationSha256": "dd6ea7c838000857f973a20035df3029f39b8631a15030650f631f45dc10db0c"
     },
     {
       "source": "docs/features/storage/native-vault.md",
       "translation": "docs/features/storage/native-vault.zh-HK.md",
-      "sourceSha256": "e8e959b7e37036be253e7f8e7c80e5529dbfe63d975fb1a72f9a2eacb8d1add8",
-      "translationSha256": "5794efcdd93ecd1b9d71f32fcc0cc11a62490b9e6c95780c88a8cebea8d71b0c"
+      "sourceSha256": "b99dbdc2d21a7d54808f862719614deeefb7eeecc3b10640538d3a269c4c70b9",
+      "translationSha256": "9b346446086c6be39954793e9032111e0561b9616c58f3043e5d6aa7d4fc2fca"
     },
     {
       "source": "docs/features/storage/part-reclaim.md",
@@ -703,8 +703,8 @@
     {
       "source": "docs/features/storage/physical-packing.md",
       "translation": "docs/features/storage/physical-packing.zh-HK.md",
-      "sourceSha256": "2305c751bc5eca77ff2954164ba1a28e73801b95c8c45520066835ccadc5de90",
-      "translationSha256": "f0acf7fa0f2cb719563b243bd74b84814cf3119de6817e0f580923f2b0f2bfb1"
+      "sourceSha256": "757f148248ba5d369de45333ab58b878841c2b6a57f3da9cf9b2dcba60ddd9a8",
+      "translationSha256": "5fa5adca55af652fb6e60d6abc6f41ea40008a387d4fbdac5c29a87aec3b9828"
     },
     {
       "source": "docs/features/storage/profile-and-save-folders.md",
@@ -715,8 +715,8 @@
     {
       "source": "docs/features/storage/registry-sync.md",
       "translation": "docs/features/storage/registry-sync.zh-HK.md",
-      "sourceSha256": "b372f4e174868ecf85bb88a9fdd64e9595a4ad2bb38114e4c4af9aba46358b5e",
-      "translationSha256": "33a76959e57e81c87103c8168210081d3e76cb59dd098bd92754b724b1b0b96b"
+      "sourceSha256": "0e778aa03dbdd74a3d67e19d5bc498f508f472387dc66f33052324c35d19454d",
+      "translationSha256": "84af29ec02d3edd0e0a663c8e89ffc0aea5d254edcb8a501eaac625af349d5b9"
     },
     {
       "source": "docs/features/storage/share-via-docker-hub.md",
@@ -739,8 +739,8 @@
     {
       "source": "docs/features/storage/transfer-lifecycle.md",
       "translation": "docs/features/storage/transfer-lifecycle.zh-HK.md",
-      "sourceSha256": "9cb211ea77b0c6365bd655776d083924f5d1224cf5046449619fdda1ba9d7f6a",
-      "translationSha256": "089e13b74a9e121a291b4f8efa388e31a03bbcc64b0bf9217345c68670106a05"
+      "sourceSha256": "d562ae5e6a11d1fe677d59e2e3c5b64129014e29cfb6a220896ef2e15dead675",
+      "translationSha256": "d03c5a00176fc314e3527f177566eea0cb84837765674dbaf5182ed5e9a534e1"
     },
     {
       "source": "docs/features/surface-foundation/README.md",

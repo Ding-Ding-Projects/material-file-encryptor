@@ -14,7 +14,7 @@ A durable per-entry packing request is recorded with each write. The final writa
 
 ## Metadata size
 
-The local journal and each history object can hold up to 512 MiB of metadata. A file's record map takes about 140 bytes for every 64 KiB, and the journal keeps several copies of it (current, last published and kept versions). The earlier 32 MiB bound stopped a drive that held a file of a few gigabytes from saving a repack. An earlier application version cannot open a drive whose metadata has grown past 32 MiB.
+The local journal and each history object can hold up to 1 GiB of metadata. A file's record map takes about 140 bytes for every 64 KiB, and the journal keeps copies of current, last published and kept versions. When the current namespace and the last published baseline match exactly, the journal omits the duplicate baseline copy and reconstructs it on load. The earlier 32 MiB and 512 MiB bounds stopped large drives from saving pending changes or a repack. An earlier application version cannot open a drive whose metadata has grown past its own bound.
 
 Packing clones an immutable entry, pins its source parts and key lifetime, then hydrates, authenticates and rewrites its records outside the namespace and filesystem callback locks. Adoption checks the path, entry identity, version, writer-admission generation, absence of active writers and queued target cap. A concurrent edit, truncate, rename, deletion or recreation prevents adoption. The request remains retryable where the entry still exists.
 

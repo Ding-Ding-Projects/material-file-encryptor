@@ -237,3 +237,10 @@ test('create requests from an open drive allocate one separate session and keep 
   ]);
   assert.equal(sessions.rows.get('main').state, original);
 });
+
+test('an interrupted previous session does not mark the next start recovery required', async () => {
+  const source = await fs.readFile(new URL('../src/main/main.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /interruptedSession/);
+  assert.doesNotMatch(source, /Recovery starts locked/);
+  assert.match(source, /preferences\.autoUnlock && preferences\.storageDir/);
+});

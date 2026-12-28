@@ -1,3 +1,11 @@
+## Open large drives without recovery state and stop refresh redraw, 2026-12-28
+
+The failed unlock on the 62 GB drive was reproduced from its on-disk metadata sizes without exposing its credentials: its journal had a 396,712,514-byte plaintext payload and each failed unlock attempt wrote a 298,339,695-byte pending commit, so the old 512 MiB metadata bound could not fit the next checkpoint. The journal now stores `BaselineMatchesEntries` and omits the duplicate baseline when it exactly matches current entries, reconstructing it on load; the metadata bound is 1 GiB. `test/registry-sync-yield.test.js` and `test/registry-sync-prune.test.js` placeholder packs were also repaired in the previous commit. Native core checks pass 90/90 including large metadata reopen.
+
+The interrupted-session marker no longer sets `recoveryRequired` on startup or blocks automatic unlock, so a normally locked drive does not show **Recovery required**. The Pow Gook Storage backup overview now builds its shell once and patches toolbar, stage, summary, notices, filters and list in place on refresh and polling; action messages no longer trigger a redraw every four seconds. The focused renderer suites pass, including the new source guard in `test/hub-drive-list.test.js`.
+
+Still unverified: the rebuilt package has not been installed and opened against the 62 GB drive, and the live backup currently running in the installed `v1.1224.1` copy remains outside this source change until an update is installed. The screen redraw behavior needs confirmation in the rebuilt package. Live Docker Hub upload tests remain separate.
+
 ## Pause and resume Docker Hub backup uploads, 2026-12-28
 
 Backups now support a person-controlled pause. The sync service records a validated `paused` object with its progress in `registry-sync.json`, clears it only when a new synchronization starts or Cancel discards the pause, and reports `state: 'paused'` with retained progress while keeping uploaded content-addressed layers on Docker Hub. Resume starts a fresh synchronization that reuses existing local objects and confirmed registry layers instead of restarting from zero; automatic schedules, close-time flushing and the automatic-backup controller skip a person-paused drive until Resume is chosen.

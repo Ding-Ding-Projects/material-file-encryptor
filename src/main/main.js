@@ -179,7 +179,7 @@ function createDataFolderServiceForApp() {
 const selectedImports = new Set();
 const selectedExports = new Set();
 const selectedExportFolders = new Set();
-let sessionEnd, window, tray, helper, features, localAdapter, browserHandoff, updates, shuttingDown = false, operation = null, quitPending = false, updateInstallLease = false, updateLanguage = 'en', interruptedSession = false;
+let sessionEnd, window, tray, helper, features, localAdapter, browserHandoff, updates, shuttingDown = false, operation = null, quitPending = false, updateInstallLease = false, updateLanguage = 'en';
 let cachedStartupRegistration = { enabled: false, verificationOnly: false, restored: false };
 const buildMetadata = { version: app.getVersion(), builtAt: null };
 let preferences = { startup: true, autoUnlock: false, driveLetter: 'M:', driveName: DEFAULT_DRIVE_NAME, transport: 'folder', historyRetentionDays: null, performanceMode: 'responsive' };
@@ -982,7 +982,6 @@ if (squirrelHandled || !app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', (_event,args) => {if(args.includes('--registry-sync')){void runRegistryDue().catch(()=>{});return;}if(window){showWindow();if(handleIncomingShare(args))return;void vaultSessions.run(() => handleExplorerCopy(args)).catch(() => showWindow());}});
   app.whenReady().then(async () => {
-    interruptedSession=await fs.access(sessionMarkerPath()).then(()=>true,()=>false);
     await fs.mkdir(app.getPath('userData'),{recursive:true});
     await fs.writeFile(sessionMarkerPath(),JSON.stringify({schemaVersion:1,startedAt:new Date().toISOString()}),{mode:0o600});
     if (verificationMode && process.platform === 'win32') verificationStartup = createVerificationStartup();
@@ -1094,7 +1093,7 @@ else {
       nativeClient.on('exit', () => { vaultSessions.failAll(); state = vaultSessions.selected.state; publish(); });
       try { await vaultSessions.run(() => vaultSessions.restore(preferences)); }
       catch { sessionSettingsError = 'Some saved vault sessions could not be restored. Their encrypted storage and cache choices were retained; restart to retry. No secondary vault was automatically unlocked.'; }
-      try { await vaultSessions.run(async () => { await backend('statusSummary'); await backend('setPerformanceMode', { mode: preferences.performanceMode }); if(interruptedSession){state.recoveryRequired=true;state.sync.error='An interrupted session was detected. Recovery starts locked; unlock explicitly to review encrypted records.';publish();} if (!process.argv.includes('--registry-sync') && !interruptedSession && preferences.autoUnlock && preferences.storageDir) { const startup = startupUnlockRequests(preferences); await backend('autoUnlock', startup.unlock); await backend('setHistoryRetention', { days: preferences.historyRetentionDays }); await backend('mount', startup.mount); void ensureStandardPartSize(); } }); } catch (error) { state.driver.checking = false; state.sync.error = error.message; publish(); }
+      try { await vaultSessions.run(async () => { await backend('statusSummary'); await backend('setPerformanceMode', { mode: preferences.performanceMode }); if (!process.argv.includes('--registry-sync') && preferences.autoUnlock && preferences.storageDir) { const startup = startupUnlockRequests(preferences); await backend('autoUnlock', startup.unlock); await backend('setHistoryRetention', { days: preferences.historyRetentionDays }); await backend('mount', startup.mount); void ensureStandardPartSize(); } }); } catch (error) { state.driver.checking = false; state.sync.error = error.message; publish(); }
     } else { state.driver.checking = false; state.driver.error = 'Windows and WinFsp are required to mount a drive.'; publish(); }
     if (!verificationMode && !testMode) {
       try { await registrySync.initialize(); }

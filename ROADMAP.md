@@ -1,3 +1,10 @@
+## Open large drives without recovery state and stop refresh redraw, 2026-12-28
+
+- [x] Omit the duplicate journal baseline when it matches current entries, reconstruct it on load, and raise the metadata bound to 1 GiB so large pending commits can save and unlock. Core checks pass 90/90.
+- [x] Remove the interrupted-session recovery-required flag and allow normal unlock or automatic unlock after an interrupted previous session.
+- [x] Keep the Pow Gook Storage backup overview shell, stage, controls and list header in place while refreshing, and stop action messages from re-rendering on every poll. Focused renderer checks pass.
+- [ ] Verify the rebuilt package against a large drive unlock and confirm the real drive opens on the user's installed app.
+
 ## Pause and resume Docker Hub backup uploads, 2026-12-28
 
 - [x] Add Pause backup and Resume backup controls to the backup status panel, expanded drive rows and row menu, plus persisted pause state that automatic schedules and close-time backups skip until resumed. Focused registry, controller, stage, panel and validation tests pass.
