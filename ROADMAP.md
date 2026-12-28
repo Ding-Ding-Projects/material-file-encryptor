@@ -1,7 +1,14 @@
+## Faster unlock for restored large drives, 2026-12-27
+
+- [x] Share encrypted-part availability across a sync so each distinct part is checked once instead of once per 64 KiB record; cover 4,096 records sharing one part with a regression.
+- [x] Seed the replay guard from the journal, load cached commit bodies only for replay, skip unchanged journal rewrites and skip rebuilding an unchanged namespace diff. Core tests passed 90/90, controller tests 11/11 and lifecycle tests 30/30. `--unlock-scale` measured 3.0 seconds before and 1.3 seconds after on the existing cache, and 1.2 seconds on the fresh-cache restored path.
+- [ ] Measure unlock after updating on the real large restored drive with its own credential, and on the private Git transport.
+
 ## Pause and resume Docker Hub restores, 2026-12-27
 
 - [x] Add source controls and persistence so large Docker Hub restores can pause, keep verified downloaded files, resume in the same flow or a fresh request handler, and remove paused data on cancel. Focused source tests pass.
-- [ ] Verify Pause restore and Resume restore in the rebuilt desktop package, including a pause across app restart, and retain a genuine source-bound capture.
+- [x] Verify Pause restore and Resume restore in the rebuilt desktop package with a controlled restore fixture: sticky opaque action bar, pause at 20/96, resume from 21/96, second pause at 24/96 surviving a fresh packaged launch and resuming at 25/96, then reaching unlock. Evidence is in `out/evidence/task-restore-pause-ui-final/`.
+- [ ] Verify Pause restore and Resume restore against a live Docker Hub restore and production main-process persistence across an actual app restart.
 
 ## Batch deletion and Recycle Bin choice, 2026-12-27
 
@@ -28,8 +35,8 @@
 
 - [x] Replace the per-item namespace scans on the unlock path (stale packing work, journal replay of update frames, packing work selection) with one id lookup per pass.
 - [x] Add the `--unlock-scale` performance check and watch it fail on the previous code and pass on the fix.
-- [ ] Measure unlock time in the installed application on a real large drive, including the private Git transport.
-- [ ] Decide whether the controller's second synchronization after opening (about 1.3 seconds on the test drive) can be skipped for folder drives without losing the hydration and split-storage hooks it needs.
+- [ ] Measure unlock time in the installed application on a real large drive over the private Git transport; the local restored-drive credential check also remains pending.
+- [x] Keep the controller's second synchronization after opening. Unchanged syncs now skip replay, cached commit reads, journal rewrites and namespace diff rebuilds, so the extra pass is cheap and retains the hydration and split-storage hooks.
 ## Drive creation and Cheap LFS mirror provisioning, 2026-12-03
 
 - [x] Route creation beside a mounted vault to a separate native session.

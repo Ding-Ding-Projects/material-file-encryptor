@@ -34,6 +34,7 @@ var cases = new (string,Action)[] {
     ("append preparation allocations stay bounded as a copy grows",OpenPartTests.CopyPreparationAllocationsStayBounded),
     ("mounted file information skips encrypted part statistics",OpenPartTests.MountedFileInfoDoesNotCountParts),
     ("sync after one change does not scan the whole drive",OpenPartTests.SyncAfterOneChangeDoesNotScanTheWholeDrive),
+    ("repeated records share one encrypted part availability probe",OpenPartTests.RepeatedPartAvailabilityChecksAreCached),
     ("many small files publish together and read back intact",OpenPartTests.ManySmallFilesPublishTogether),
     ("repeated sync does not re-read the whole history",OpenPartTests.RepeatedSyncDoesNotRereadHistory),
     ("open parts seal at the physical cap",OpenPartTests.FullPartsSealAtTheCap),

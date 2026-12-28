@@ -31,8 +31,14 @@ internal static class UnlockScaleBenchmark
             using (var credential = VaultCredentials.Password("unlock scale fixture only"))
             using (VaultEngine.Open(options, credential)) { }
             watch.Stop();
-            bool passed = watch.Elapsed.TotalSeconds <= limitSeconds;
-            Console.WriteLine($"unlock-scale files={files} journalTail={journalTail} openSeconds={watch.Elapsed.TotalSeconds:F1} limitSeconds={limitSeconds} {(passed ? "PASS" : "FAIL")}");
+            // First unlock after restoring a snapshot has an empty cache: it must verify and copy every source commit.
+            var restoredOptions = new VaultOptions { StorageRoot = options.StorageRoot, CacheRoot = Path.Combine(root, "restored-cache"), PartSizeBytes = options.PartSizeBytes };
+            var restoredWatch = Stopwatch.StartNew();
+            using (var credential = VaultCredentials.Password("unlock scale fixture only"))
+            using (VaultEngine.Open(restoredOptions, credential)) { }
+            restoredWatch.Stop();
+            bool passed = watch.Elapsed.TotalSeconds <= limitSeconds && restoredWatch.Elapsed.TotalSeconds <= limitSeconds;
+            Console.WriteLine($"unlock-scale files={files} journalTail={journalTail} openSeconds={watch.Elapsed.TotalSeconds:F1} restoredOpenSeconds={restoredWatch.Elapsed.TotalSeconds:F1} limitSeconds={limitSeconds} {(passed ? "PASS" : "FAIL")}");
             return passed ? 0 : 1;
         }
         finally { try { Directory.Delete(root, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }

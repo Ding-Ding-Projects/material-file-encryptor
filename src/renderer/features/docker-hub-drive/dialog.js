@@ -67,6 +67,7 @@ md-list-item.snap{min-height:48px}
 .head md-icon-button{width:48px;height:48px;--md-icon-button-state-layer-width:48px;--md-icon-button-state-layer-height:48px;font-size:28px}
 .body>md-outlined-button,.body>md-filled-button{justify-self:start}
 .actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:6px}
+.body.restoring .actions{position:sticky;bottom:-4px;z-index:2;padding:10px 0 4px;background:var(--board-sch,#e6e9e0);box-shadow:0 -8px 12px -10px color-mix(in srgb,var(--text,#1a1d18) 28%,transparent)}
 .error{color:var(--md-sys-color-error)}
 details{border:0;border-radius:var(--shape-corner-large,16px);padding:10px 16px;background:var(--md-sys-color-surface-container);transition:border-radius var(--motion-medium,400ms) var(--motion-spring)}
 details[open]{border-radius:var(--shape-corner-extra-large,28px)}
@@ -238,7 +239,7 @@ export class HubDriveDialog extends SurfaceElement {
     const close = element('md-icon-button', { 'aria-label': this.t('close'), disabled: this.running }, closeIcon()); close.addEventListener('click', () => { if (!this.running) this.close(); });
     const head = element('div', { class: 'head' }, [element('h2', { id: 'hub-drive-title', text: title }), element('span', { class: 'pill', text: this.t('stepCount', { n: at + 1, total: items.length }) }), close]);
     const list = element('ol', { class: 'steps', hidden: this.direct === true, 'aria-label': title }, items.map(([key, label], index) => element('li', { 'aria-current': index === at ? 'step' : 'false', 'data-done': String(index < at), 'aria-label': `${index + 1}. ${this.t(label)}`, text: this.t(label) })));
-    const body = element('div', { class: 'body' }, this[`stage_${this.stage}`]?.() ?? []);
+    const body = element('div', { class: this.stage === 'restoring' ? 'body restoring' : 'body' }, this[`stage_${this.stage}`]?.() ?? []);
     const rail = element('div', { class: 'rail' }, [list, this.makingCard()]);
     this.dialog.replaceChildren(element('div', {}, [head, element('div', { class: this.direct ? 'frame direct' : 'frame' }, [rail, body])]));
     // A new step starts at its top, whatever the previous step was scrolled to.

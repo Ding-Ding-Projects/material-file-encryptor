@@ -1,3 +1,9 @@
+# Unlock large restored drives without replaying everything, 2026-12-27
+
+- Fixed: opening a drive after a large snapshot restore could spend minutes per history commit. Verifying an incoming commit walked every 64 KiB record and repeated the same part availability filesystem checks; each distinct encrypted part is now checked once per sync.
+- Fixed: every fresh unlock decrypted every cached commit and replayed the complete history even when the saved journal already matched. The journal now seeds the replay guard, cached commit bodies load only when replay is needed, an unchanged sync skips rewriting the journal, and unchanged local state skips rebuilding the namespace diff.
+- Checked: native core tests 90/90, including a 4,096-record single-part commit that now probes part availability once. `--unlock-scale` on 50,000 files: existing cache open 3.0 s before this change and 1.3 s after; fresh-cache restore path 1.2 s, limit 15 s. Controller tests 11/11 and lifecycle tests 30/30.
+
 # Faster unlock for drives with many files, 2026-12-06
 
 - Fixed: unlocking a drive with many small files could take minutes. Three steps on the unlock path looked up each queued or journalled file by scanning every file on the drive: removing stale packing work after the first sync, replaying unsynchronized local edits, and choosing packing work. Each now uses one lookup per pass. On a test drive of 50,000 small files with 20,000 unsynchronized edits, opening the drive went from 37 to 182 seconds (it varied between runs) to about 3.5 seconds.

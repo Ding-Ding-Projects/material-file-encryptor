@@ -66,6 +66,18 @@ internal static class OpenPartTests
         Assert(later<first/4,"A repeated sync cost more than a quarter of a cold one, so the history is being read again.");
     }
 
+    internal static void RepeatedPartAvailabilityChecksAreCached()
+    {
+        using var fixture=new Fixture();using var engine=fixture.Create();
+        string part=new string('a',32);int probes=0;
+        engine.IsEncryptedFileAvailable=name=>{if(name=="parts/"+part+".mfe"){probes++;return true;}return false;};
+        var entry=new Entry { Id=Guid.NewGuid().ToString("N"),Version=Guid.NewGuid().ToString("N"),ChunkSize=65536,PartSize=80L*1024*1024,Length=4096L*65536,Attributes=32 };
+        for(long index=0;index<4096;index++)entry.Records[index]=new RecordRef(part,index*65536,65536,65536+VaultCrypto.Overhead,0);
+        var commit=new Commit { Id=Guid.NewGuid().ToString("N"),Device="test",Changes=[new Change { Path="large.bin",Value=entry }] };
+        engine.VerifyComplete(commit,false,new Dictionary<string,bool>(StringComparer.Ordinal));
+        Assert(probes==1,"Repeated records for one encrypted part were probed "+probes+" times instead of once.");
+    }
+
     internal static void ManySmallFilesPublishTogether()
     {
         using var fixture=new Fixture();

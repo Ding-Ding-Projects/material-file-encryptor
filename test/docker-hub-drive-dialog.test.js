@@ -277,6 +277,7 @@ test('the restore screen shows the steps, figures and kinds, and updates in plac
   dialog.updateRestore();
   const text = textOf(dialog.dialog);
   for (const expected of ['Download and verify every file', '1,490 / 2,980', '/ 129 MiB', '≈ 0:', 'Files per second', 'Activity records', 'Most of these files are small', 'Restoring into', 'C:/Drives/new/storage']) assert.ok(text.includes(expected), expected);
+  assert.equal(all(dialog.dialog, node => node.className === 'body restoring').length, 1, 'restore actions stay in a sticky action bar');
   dialog.setLanguage('bilingual');
   assert.equal(textOf(dialog.dialog).split('1,490 / 2,980').length - 1, 2, 'a count is written once per place, not once per language');
   dialog.setLanguage('en');
