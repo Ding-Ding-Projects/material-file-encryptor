@@ -175,6 +175,7 @@ export function validateRequest(method, value = {}) {
     resplit: { path: 'relative', partSizeBytes: 'size?' }, sync: {}, listVersions: { entryId: 'path?', retentionDays: 'days?' }, saveVersion: { path: 'relative?' }, restoreVersion: { versionId: 'path' }, listDeleted: {}, restoreDeleted: { ids: 'ids' }, emptyRecycleBin: {}, setPreferences: { historyRetentionDays: 'days?', startup: 'boolean?', autoUnlock: 'boolean?', driveLetter: 'drive?', performanceMode: 'performance?' },
     windowControl: { action: 'window' }, openExternal: { url: 'url' }, installDriver: {}, importVocabulary: {},
   };
+  schemas.deleteFiles = { ids: 'ids', skipRecycleBin: 'boolean' };
   schemas.upgradeVault = schemas.createVault;
   if (typeof method !== 'string' || !Object.hasOwn(schemas, method)) throw new Error('Unsupported request.');
   const schema = schemas[method];

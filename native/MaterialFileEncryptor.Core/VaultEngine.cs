@@ -198,8 +198,19 @@ public sealed partial class VaultEngine : IDisposable
         return false;
     }
     private VaultEntryInfo Info(string path,Entry entry,bool includePartCount=true)
-        => new(path,Name(path),entry.Directory,entry.Length,entry.Created,entry.Modified,IsPinned(path,entry),entry.Version,entry.Id,entry.Attributes,entry.PartSize,
-            includePartCount?AllRecords(entry).Select(r=>r.Part).Distinct().Count():0);
+    {
+        int partCount=0;
+        if(includePartCount)
+        {
+            if(entry.CachedPartCountVersion!=entry.Version)
+            {
+                entry.CachedPartCount=AllRecords(entry).Select(r=>r.Part).Distinct().Count();
+                entry.CachedPartCountVersion=entry.Version;
+            }
+            partCount=entry.CachedPartCount;
+        }
+        return new(path,Name(path),entry.Directory,entry.Length,entry.Created,entry.Modified,IsPinned(path,entry),entry.Version,entry.Id,entry.Attributes,entry.PartSize,partCount);
+    }
     public VaultEntryInfo? GetInfo(string path)
     {
         lock(gate)
@@ -217,13 +228,53 @@ public sealed partial class VaultEngine : IDisposable
     {
         lock(gate)
         {
-            Check();var pair=entries.FirstOrDefault(p=>p.Value.Id==id);
-            return Info(pair.Key??"",FindId(id),includePartCount);
+            Check();foreach(var pair in entries)if(pair.Value.Id==id)return Info(pair.Key,pair.Value,includePartCount);
+            return Info("",FindId(id),includePartCount);
+        }
+    }
+    public IReadOnlyDictionary<string,VaultEntryInfo> GetInfoByIds(IEnumerable<string> ids,bool includePartCount=true)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        lock(gate)
+        {
+            Check();
+            var requested=ids.ToHashSet(StringComparer.Ordinal);
+            var found=new Dictionary<string,VaultEntryInfo>(StringComparer.Ordinal);
+            if(requested.Remove(config.VaultId))found[config.VaultId]=Info("",FindId(config.VaultId),includePartCount);
+            if(requested.Count>0)
+            {
+                foreach(var pair in entries)
+                    if(requested.Remove(pair.Value.Id))found[pair.Value.Id]=Info(pair.Key,pair.Value,includePartCount);
+                foreach(var id in requested)
+                    if(orphans.TryGetValue(id,out var entry))found[id]=Info("",entry,includePartCount);
+            }
+            return found;
         }
     }
     public IReadOnlyList<VaultEntryInfo> Enumerate(string path)
     {
         lock(gate) { Check(); path=VaultPath.Normalize(path); if(path!="" && !Find(path).Directory) throw new IOException("Entry is not a directory."); return entries.Where(p=>VaultPath.Parent(p.Key).Equals(path,StringComparison.OrdinalIgnoreCase)).Select(p=>Info(p.Key,p.Value)).OrderBy(p=>p.Name,StringComparer.OrdinalIgnoreCase).ToArray(); }
+    }
+    public IReadOnlyList<VaultEntryInfo> EnumerateFiles(bool includePartCount=true)
+    {
+        lock(gate)
+        {
+            Check();
+            var children=entries.GroupBy(p=>VaultPath.Parent(p.Key),StringComparer.OrdinalIgnoreCase).ToDictionary(
+                group=>group.Key,group=>group.OrderBy(p=>Name(p.Key),StringComparer.OrdinalIgnoreCase).ToArray(),StringComparer.OrdinalIgnoreCase);
+            var output=new List<VaultEntryInfo>(entries.Count);
+            void Visit(string parent)
+            {
+                if(!children.TryGetValue(parent,out var list))return;
+                foreach(var pair in list)
+                {
+                    if(pair.Value.Directory)Visit(pair.Key);
+                    else output.Add(Info(pair.Key,pair.Value,includePartCount));
+                }
+            }
+            Visit("");
+            return output;
+        }
     }
     private void EnsureParent(string path) { var parent=VaultPath.Parent(path); if(parent!="" && !Find(parent).Directory) throw new DirectoryNotFoundException("Parent is not a directory."); }
     private void CreateEntry(string path,bool directory)
@@ -420,14 +471,30 @@ public sealed partial class VaultEngine : IDisposable
     {
         lock(gate) { Check(); var e=FindId(id); if(attributes.HasValue)e.Attributes=attributes.Value; if(createdUtc.HasValue)e.Created=createdUtc.Value; if(modifiedUtc.HasValue)e.Modified=modifiedUtc.Value; e.Version=Guid.NewGuid().ToString("N"); revision++; TrackEntry(e); }
     }
-    public void DeleteById(string id,bool recursive=false)
+    public void DeleteById(string id,bool recursive=false,bool recycle=true)
     {
-        lock(gate) { Check(); if(id==config.VaultId)throw new IOException("Cannot delete root."); var path=entries.FirstOrDefault(p=>p.Value.Id==id).Key; if(path!=null)Delete(path,recursive);else FindId(id); }
+        lock(gate) { Check(); DeleteByIdLocked(id,recursive,recycle); }
     }
-    private void Remove(string path,string? deletionBatch=null) { var e=Find(path); CaptureVersion(path,e,true,deletionBatch); versionDue.Remove(e.Id); packingQueue.Remove(e.Id); if(open.ContainsKey(e.Id))orphans[e.Id]=e; entries.Remove(path); revision++; journalMutations.Add(new JournalMutation { Kind="delete",Path=path,Id=e.Id,Version=pendingVersions.LastOrDefault() }); }
+    private void DeleteByIdLocked(string id,bool recursive,bool recycle)
+    {
+        if(id==config.VaultId)throw new IOException("Cannot delete root.");
+        var path=entries.FirstOrDefault(p=>p.Value.Id==id).Key;
+        if(path!=null)DeleteLocked(path,recursive,recycle);else FindId(id);
+    }
+    private void Remove(string path,string? deletionBatch=null,bool recycle=true)
+    {
+        var e=Find(path);StoredVersion? deletionVersion=null;
+        if(recycle){CaptureVersion(path,e,true,deletionBatch);deletionVersion=pendingVersions[^1];}
+        versionDue.Remove(e.Id);packingQueue.Remove(e.Id);if(open.ContainsKey(e.Id))orphans[e.Id]=e;entries.Remove(path);revision++;
+        journalMutations.Add(new JournalMutation { Kind="delete",Path=path,Id=e.Id,Version=deletionVersion });
+    }
     public void Delete(string path,bool recursive=false)
     {
-        lock(gate) { Check(); path=VaultPath.Normalize(path); if(path=="")throw new IOException("Cannot delete root."); var e=Find(path); var children=entries.Keys.Where(p=>p.StartsWith(path+"/",StringComparison.OrdinalIgnoreCase)).ToArray(); if(e.Directory && children.Length>0 && !recursive)throw new IOException("Directory is not empty."); var deletionBatch=Guid.NewGuid().ToString("N"); foreach(var child in children)Remove(child,deletionBatch); Remove(path,deletionBatch); }
+        lock(gate) { Check();DeleteLocked(path,recursive,true); }
+    }
+    private void DeleteLocked(string path,bool recursive,bool recycle)
+    {
+        path=VaultPath.Normalize(path);if(path=="")throw new IOException("Cannot delete root.");var e=Find(path);var children=entries.Keys.Where(p=>p.StartsWith(path+"/",StringComparison.OrdinalIgnoreCase)).ToArray();if(e.Directory&&children.Length>0&&!recursive)throw new IOException("Directory is not empty.");var deletionBatch=recycle?Guid.NewGuid().ToString("N"):null;foreach(var child in children)Remove(child,deletionBatch,recycle);Remove(path,deletionBatch,recycle);
     }
     public void Rename(string oldPath,string newPath,bool replace=false)
     {

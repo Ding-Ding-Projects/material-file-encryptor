@@ -15,7 +15,7 @@ Dramatic moments are short animations that play when a real action finishes: unl
 | `split-done` | A new part size is saved. |
 | `restore` | A history version is restored. |
 | `undo` | Deleted entries are restored from the Recycle Bin. |
-| `delete` | Files are moved to the Recycle Bin. |
+| `delete` | Files are moved to the Recycle Bin, or removed without new Recycle Bin entries after the separately confirmed Skip Recycle Bin action. |
 | `alarm` | A caller passes a failure with its exact reason text. Routine failures keep their existing notices. |
 
 Each moment draws the drive's own picture (from its identifier) with parts that fly out, assemble, seal or crumple. Only transform, opacity, clip-path and stroke-dashoffset are animated, on at most 60 nodes, and everything is removed when the moment ends.

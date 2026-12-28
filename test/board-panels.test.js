@@ -103,7 +103,7 @@ test('the file actions stay in the command bar, and the details pane adds no ren
   const source = read('src/renderer/features/shell/workspace-chrome.js'), html = read('src/renderer/index.html'), app = read('src/renderer/app.js');
   // As the app window design draws Details, it shows the file and holds no copies of the commands.
   assert.doesNotMatch(source, /inspector-actions/);
-  for (const id of ['open-button', 'offline-button', 'export-button', 'share-button', 'delete-button']) assert.match(html, new RegExp(`<md-text-button id="${id}"`), id);
+  for (const id of ['open-button', 'offline-button', 'export-button', 'share-button', 'delete-button', 'delete-without-recycle-button']) assert.match(html, new RegExp(`<md-text-button id="${id}"`), id);
   assert.match(app, /detailsButton\.id='file-details-button'/);
   assert.doesNotMatch(source, /rename|move-to/i);
 });

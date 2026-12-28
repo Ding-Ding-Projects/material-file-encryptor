@@ -80,19 +80,23 @@ test('runForEach continues past a failure and then reports one summary', async (
 
 const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
-test('delete is destructive and requires the two-key super confirmation before any call', () => {
+test('both delete choices require their registered super confirmation before one batch call', () => {
   const app = read('../src/renderer/app.js');
-  const handler = /listen\('delete-button','click',async \(\) => \{([\s\S]*?)\n\}\);/.exec(app)[1];
-  assert.ok(handler.indexOf("superConfirm('desktop.delete-files'") >= 0);
-  assert.ok(handler.indexOf("superConfirm('desktop.delete-files'") < handler.indexOf('api.deleteFile'));
-  assert.match(handler, /if \(!await superConfirm\('desktop\.delete-files',affected\)\) return;/);
-  assert.equal((app.match(/api\.deleteFile\(/g) || []).length, 1);
+  const handler = /async function deleteSelectedFiles\(skipRecycleBin\) \{([\s\S]*?)\n\}/.exec(app)[1];
+  assert.match(handler, /superConfirm\('desktop\.delete-files-without-recycle-bin',affected\)/);
+  assert.match(handler, /superConfirm\('desktop\.delete-files',affected\)/);
+  assert.ok(handler.indexOf('superConfirm(\'desktop.delete-files\',affected)') < handler.indexOf('api.deleteFiles'));
+  assert.match(handler, /api\.deleteFiles\(files\.map\(file => file\.id\),skipRecycleBin\)/);
+  assert.match(app, /listen\('delete-button','click',\(\)=>deleteSelectedFiles\(false\)\)/);
+  assert.match(app, /listen\('delete-without-recycle-button','click',\(\)=>deleteSelectedFiles\(true\)\)/);
+  assert.equal((app.match(/api\.deleteFiles\(/g) || []).length, 1);
 });
 
-test('the file table uses Material checkboxes with a select-all header and a delete action', () => {
+test('the file table uses Material checkboxes with a select-all header and both delete choices', () => {
   const html = read('../src/renderer/index.html');
   assert.match(html, /<md-checkbox id="select-all-files"/);
   assert.match(html, /id="delete-button"/);
+  assert.match(html, /id="delete-without-recycle-button"/);
   const app = read('../src/renderer/app.js');
   assert.doesNotMatch(app, /select\.type = 'radio'/);
   assert.match(app, /fileSelection\.range\(/);
@@ -107,4 +111,6 @@ test('the main process deletes only through the mounted drive and exports into a
   const validation = read('../src/main/validation.js');
   assert.match(validation, /'releaseOffline', 'delete'\]/);
   assert.match(read('../src/main/preload.cjs'), /deleteFile: id => invoke\('fileAction', \{ id, action: 'delete' \}\)/);
+  assert.match(read('../src/main/preload.cjs'), /deleteFiles: \(ids, skipRecycleBin = false\) => invoke\('deleteFiles', \{ ids, skipRecycleBin \}\)/);
+  assert.match(main, /method === 'deleteFiles'/);
 });

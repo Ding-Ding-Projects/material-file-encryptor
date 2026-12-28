@@ -22,7 +22,7 @@ An icon never reads the live value of its control, never copies private text suc
 
 The inventories below cover the static markup of each page and the controls that the page code creates at start-up. A coverage check reads each page as text and fails when a capable control has neither an explanation nor a stated reason.
 
-- Desktop app (`src/renderer/index.html`): 103 explanations (1 for groups of related controls), 9 stated exemptions.
+- Desktop app (`src/renderer/index.html`): 105 explanations (1 for groups of related controls), 9 stated exemptions.
 - Split storage page (`src/renderer/features/split-storage/panel.js`): 2 explanations (0 for groups of related controls), 0 stated exemptions.
 - Docker Hub drive dialog (`src/renderer/features/docker-hub-drive/dialog.js`): 4 explanations (0 for groups of related controls), 0 stated exemptions.
 - Share via Docker Hub dialog (`src/renderer/features/share/dialog.js`): 7 explanations (0 for groups of related controls), 0 stated exemptions.
@@ -318,6 +318,16 @@ Source checks mount every icon on a document fixture and open it from the keyboa
 - Default: Not invoked
 - Example: Example for "Delete selected files": the files leave the drive view. They can be restored from the Recycle Bin until it is emptied.
 
+### desktop-delete-without-recycle-button
+
+**Skip Recycle Bin** — `#delete-without-recycle-button`
+
+- Kind: button
+- Purpose: Remove the selected live files without creating Recycle Bin entries after the two-key confirmation.
+- Effects: Earlier saved versions remain in History under the existing retention settings. This does not securely erase encrypted parts.
+- Default: Not invoked
+- Example: Example for "Skip Recycle Bin": earlier saved versions remain in History under the existing retention settings. This does not securely erase encrypted parts.
+
 ### desktop-select-all-files
 
 **Select all visible files** — `#select-all-files`
@@ -337,6 +347,16 @@ Source checks mount every icon on a document fixture and open it from the keyboa
 - Effects: Only the local cached copy is removed. The file stays in the drive.
 - Default: Not invoked
 - Example: Example for "Remove offline copy": only the local cached copy is removed. The file stays in the drive.
+
+### desktop-open-folder-button
+
+**Open drive folder** — `#open-folder-button`
+
+- Kind: button
+- Purpose: Open the encrypted storage, cache or parts folder for this drive.
+- Effects: File Explorer opens the chosen folder. No files are moved or changed.
+- Default: Not invoked
+- Example: Example for "Open drive folder": file Explorer opens the chosen folder. No files are moved or changed.
 
 ### desktop-empty-import-button
 

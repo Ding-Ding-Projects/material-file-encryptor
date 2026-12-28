@@ -67,7 +67,7 @@ test('the file table keeps every existing column and control reachable', () => {
   // Parts and Modified fold away in a narrow card (the value stays in the details pane), and in the narrow touch layout the
   // availability pill drops its "Availability:" label because the pill says it itself. Nothing else is hidden.
   assert.deepEqual(hidden.filter(selector => /#drive-content/.test(selector)).sort(), [':root[data-max560] #drive-content #file-list>tr>td.availability::before', '#drive-content th.parts,#drive-content td.parts', '#drive-content th:nth-child(5),#drive-content td:nth-child(5)'].sort());
-  for (const id of ['new-button', 'import-button', 'open-button', 'export-button', 'copy-path-button', 'share-button', 'offline-button', 'release-button', 'delete-button', 'resplit-button', 'sync-button', 'lock-button', 'backup-now-button', 'more-button', 'selection-label']) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ['new-button', 'import-button', 'open-button', 'export-button', 'copy-path-button', 'share-button', 'offline-button', 'release-button', 'delete-button', 'delete-without-recycle-button', 'resplit-button', 'sync-button', 'lock-button', 'backup-now-button', 'more-button', 'selection-label']) assert.ok(html.includes(`id="${id}"`), id);
   // Icon-only buttons keep their text for assistive technology: it is clipped, never hidden or removed.
   assert.match(css, /clip:rect\(0 0 0 0\)/);
   assert.doesNotMatch(css, /selection-toolbar[^{]*>span[^{]*\{[^}]*display:none/);

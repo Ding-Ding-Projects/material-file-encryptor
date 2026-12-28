@@ -60,6 +60,9 @@ var cases = new (string,Action)[] {
     ("history restore replaces same logical file and idle timer is inert",HistoryCurrentRestore),
     ("historical restore isolates deleted open-handle identity",()=>RestoreOpenIdentity(false)),
     ("recycle restore isolates deleted open-handle identity",()=>RestoreOpenIdentity(true)),
+    ("batched deletion skips recycle entries while retaining earlier history",PermanentDelete),
+    ("batch lookup and cached part counts track namespace and content edits",BatchLookupAndPartCounts),
+    ("journal mutation batches use one durable flush",JournalBatchFlush),
     ("surviving concurrent edit retains quiet-save scheduling beside an orphan",ConcurrentOrphanDue),
     ("history missing content is unavailable and restore fails closed",MissingHistory),
     ("recycled subtree conflict restores under one new root",SubtreeRestore),
@@ -245,6 +248,91 @@ static void RestoreOpenIdentity(bool recycled)
         using var reopened=Open(root,"replica");Equal("old"u8.ToArray(),Read(reopened,"held"));
     }
     finally {Directory.Delete(root,true);}
+}
+static void PermanentDelete()
+{
+    var root=Temp();
+    try
+    {
+        string entryId,earlierVersion;int historyCount;
+        using(var v=Create(root))
+        {
+            v.CreateFile("record.txt");entryId=v.GetInfo("record.txt")!.EntryId;
+            v.WriteRange("record.txt",0,"earlier contents"u8);v.SaveVersionAsync("record.txt").GetAwaiter().GetResult();
+            earlierVersion=v.ListVersions(entryId).Single().Id;
+            v.WriteRange("record.txt",0,"current contents"u8);v.SaveVersionAsync("record.txt").GetAwaiter().GetResult();
+            historyCount=v.ListVersions(entryId).Count;
+            v.DeleteById(entryId,false,false);
+            Assert(v.GetInfo("record.txt")==null,"The selected live file remains.");
+            Assert(v.ListDeleted().Count==0,"A skip-Recycle-Bin delete created a deleted entry.");
+            Assert(v.ListVersions(entryId).Count==historyCount,"Earlier saved versions were removed.");
+            v.FlushAsync().GetAwaiter().GetResult();
+        }
+        using(var reopened=Open(root))
+        {
+            Assert(reopened.ListDeleted().Count==0,"The Recycle Bin entry appeared after reopen.");
+            Assert(reopened.ListVersions(entryId).Count==historyCount,"Earlier saved versions did not survive reopen.");
+            reopened.RestoreVersionAsync(earlierVersion).GetAwaiter().GetResult();
+            Equal("earlier contents"u8.ToArray(),Read(reopened,"record.txt"));
+        }
+    }
+    finally{Directory.Delete(root,true);}
+}
+static void BatchLookupAndPartCounts()
+{
+    var root=Temp();
+    try
+    {
+        using var v=Create(root,cap:1024);
+        v.CreateDirectory("Folder");
+        v.CreateDirectory("Folder/Nested");
+        foreach(var path in new[]{"z.txt","a.txt","Folder/m.txt","Folder/Nested/n.txt"})
+        {
+            v.CreateFile(path);
+            v.WriteRange(path,0,RandomNumberGenerator.GetBytes(4200));
+        }
+        var recursive=new List<string>();
+        void Walk(string parent)
+        {
+            foreach(var entry in v.Enumerate(parent))
+            {
+                if(entry.IsDirectory)Walk(entry.Path);
+                else recursive.Add(entry.Path);
+            }
+        }
+        Walk("");
+        Assert(v.EnumerateFiles().Select(entry=>entry.Path).SequenceEqual(recursive),"Flat enumeration changed the per-folder file order.");
+        var a=v.GetInfo("a.txt")!;
+        var selected=v.GetInfoByIds(new[]{a.EntryId,"missing-entry"});
+        Assert(selected.Count==1&&selected.TryGetValue(a.EntryId,out var selectedInfo)&&selectedInfo.Path=="a.txt"&&selectedInfo.PartCount==a.PartCount,"Batch lookup did not resolve exactly the requested live entry.");
+        Assert(v.GetInfoById(a.EntryId).PartCount==a.PartCount,"Cached part count did not match the initial entry.");
+        var before=a.PartCount;
+        v.WriteRange("a.txt",a.Length,RandomNumberGenerator.GetBytes(6000));
+        var after=v.GetInfo("a.txt")!;
+        Assert(after.VersionId!=a.VersionId&&after.PartCount>before,"Part count cache did not refresh after a content edit replaced the entry version.");
+    }
+    finally{Directory.Delete(root,true);}
+}
+static void JournalBatchFlush()
+{
+    var root=Temp();
+    try
+    {
+        using(var v=Create(root))
+        {
+            string[] ids=["batch-a.txt","batch-b.txt","batch-c.txt"];
+            foreach(var path in ids)v.CreateFile(path);
+            v.FlushLocalOnly();
+            var before=v.DurableJournalFlushCount;
+            foreach(var path in ids)v.DeleteById(v.GetInfo(path)!.EntryId,false,false);
+            v.FlushLocalOnly();
+            Assert(v.DurableJournalFlushCount==before+1,"One local journal flush must durably append the complete mutation batch.");
+            foreach(var path in ids)Assert(v.GetInfo(path)==null,"A batched deletion remains in the live namespace.");
+        }
+        using(var reopened=Open(root))
+            foreach(var path in new[]{"batch-a.txt","batch-b.txt","batch-c.txt"})Assert(reopened.GetInfo(path)==null,"A batched deletion reappeared after reopen.");
+    }
+    finally{Directory.Delete(root,true);}
 }
 static void ConcurrentOrphanDue()
 {

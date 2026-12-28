@@ -8,8 +8,10 @@ public sealed partial class VaultEngine
     private const int LogHeaderSize=80;
     private readonly List<JournalMutation> journalMutations=[];
     private long logSequence,logLength,appendedBytes,appendedFrames,checkpointBytes,checkpointCount,checkpointHighWater;
+    private long durableJournalFlushes;
     private byte[] logDigest=new byte[32];
     private string LogPath => Path.Combine(cache,"journal.log.mfe");
+    internal long DurableJournalFlushCount { get { lock(gate)return durableJournalFlushes; } }
     public VaultJournalStatistics JournalStatistics { get { lock(gate)return new(appendedBytes,appendedFrames,checkpointBytes,checkpointCount,Math.Max(0,logSequence-checkpointHighWater)+journalMutations.Count); } }
     private static Entry MetadataOnly(Entry entry) => new() { Id=entry.Id,Version=entry.Version,Directory=entry.Directory,Length=entry.Length,ChunkSize=entry.ChunkSize,PartSize=entry.PartSize,Created=entry.Created,Modified=entry.Modified,Attributes=entry.Attributes,OverlaySize=entry.OverlaySize,BaseLength=entry.BaseLength };
     private void TrackEntry(Entry entry,Dictionary<long,RecordRef>? records=null,bool overlay=false,long? truncate=null)
@@ -31,22 +33,23 @@ public sealed partial class VaultEngine
         using var stream=new FileStream(LogPath,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.Read,65536,FileOptions.WriteThrough);
         if(stream.Length<logLength)throw new InvalidDataException("Local journal was unexpectedly truncated.");
         stream.SetLength(logLength);stream.Position=logLength;
-        var completed=0;
-        try
+        var nextSequence=logSequence;
+        var nextDigest=logDigest;
+        long bytesWritten=0;
+        foreach(var mutation in journalMutations)
         {
-            foreach(var mutation in journalMutations)
-            {
-                var next=checked(logSequence+1);var plain=VaultCrypto.Serialize(mutation);byte[] encrypted;
-                try { if(plain.Length>VaultCrypto.MaxMetadata)throw new IOException("Local mutation exceeds supported size.");encrypted=VaultCrypto.Seal(plain,key,Domain("local-journal",next+"/"+Convert.ToHexString(logDigest))); }
-                finally { CryptographicOperations.ZeroMemory(plain); }
-                var header=new byte[LogHeaderSize];"MFJL"u8.CopyTo(header);BinaryPrimitives.WriteInt64LittleEndian(header.AsSpan(4),next);BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(12),encrypted.Length);logDigest.CopyTo(header,16);HeaderMac(header.AsSpan(0,48)).CopyTo(header,48);
-                stream.Write(header);stream.Write(encrypted);stream.Flush(true);
-                logSequence=next;logLength=stream.Position;
-                using(var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256)) { hash.AppendData(header);hash.AppendData(encrypted);logDigest=hash.GetHashAndReset(); }
-                appendedBytes+=header.Length+encrypted.Length;appendedFrames++;completed++;
-            }
+            var next=checked(nextSequence+1);var plain=VaultCrypto.Serialize(mutation);byte[] encrypted;
+            try { if(plain.Length>VaultCrypto.MaxMetadata)throw new IOException("Local mutation exceeds supported size.");encrypted=VaultCrypto.Seal(plain,key,Domain("local-journal",next+"/"+Convert.ToHexString(nextDigest))); }
+            finally { CryptographicOperations.ZeroMemory(plain); }
+            var header=new byte[LogHeaderSize];"MFJL"u8.CopyTo(header);BinaryPrimitives.WriteInt64LittleEndian(header.AsSpan(4),next);BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(12),encrypted.Length);nextDigest.CopyTo(header,16);HeaderMac(header.AsSpan(0,48)).CopyTo(header,48);
+            stream.Write(header);stream.Write(encrypted);
+            using(var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256)) { hash.AppendData(header);hash.AppendData(encrypted);nextDigest=hash.GetHashAndReset(); }
+            nextSequence=next;bytesWritten+=header.Length+encrypted.Length;
         }
-        finally { if(completed>0)journalMutations.RemoveRange(0,completed); }
+        stream.Flush(true);
+        logSequence=nextSequence;logLength=stream.Position;logDigest=nextDigest;
+        appendedBytes+=bytesWritten;appendedFrames+=journalMutations.Count;durableJournalFlushes++;
+        journalMutations.Clear();
     }
     private void ReplayJournal(long checkpointSequence,string checkpointDigest)
     {

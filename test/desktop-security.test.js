@@ -28,4 +28,6 @@ test('drive letters selected by the renderer reach the native host in canonical 
   assert.equal(validateRequest('unlockVault', { storageDir: 'storage', cacheDir: 'cache', driveLetter: 'm', password: 'test' }).driveLetter, 'M:');
   assert.equal(validateRequest('mount', { driveLetter: 'z:' }).driveLetter, 'Z:');
   assert.equal(validateRequest('setPreferences', { driveLetter: 'D' }).driveLetter, 'D:');
+  assert.deepEqual(validateRequest('deleteFiles', { ids: ['entry-a', 'entry-b'], skipRecycleBin: true }), { ids: ['entry-a', 'entry-b'], skipRecycleBin: true });
+  for (const value of [{ ids: [], skipRecycleBin: false }, { ids: ['same', 'same'], skipRecycleBin: false }, { ids: ['entry'], skipRecycleBin: 1 }, { ids: ['entry'], skipRecycleBin: true, extra: true }]) assert.throws(() => validateRequest('deleteFiles', value));
 });

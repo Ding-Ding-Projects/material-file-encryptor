@@ -76,11 +76,24 @@ internal static class WindowsSelfTest
     private static JsonElement Status(VaultController controller) => Args(controller.Status());
     private static JsonElement FileStatus(VaultController controller, string path) => Status(controller).GetProperty("files").EnumerateArray().Single(x => x.GetProperty("path").GetString() == path);
     private static HashSet<string> PartFiles(params string[] roots) => roots.SelectMany(root => Directory.EnumerateFiles(System.IO.Path.Combine(root, "parts"), "*.mfe")).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    private static void WaitForPacking(VaultController controller)
+    {
+        var elapsed = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            var packing = Status(controller).GetProperty("packing");
+            if (!packing.GetProperty("running").GetBoolean() && packing.GetProperty("pendingFiles").GetInt32() == 0) return;
+            if (elapsed.Elapsed > TimeSpan.FromSeconds(30)) throw new InvalidOperationException("Filesystem self-test failed: background packing did not settle.");
+            Thread.Sleep(25);
+        }
+    }
     private static void RequireNewPartCap(HashSet<string> before, long cap, params string[] roots)
     {
-        var added = PartFiles(roots).Except(before).ToArray();
+        var beforeIds = before.Select(path => Path.GetFileNameWithoutExtension(path)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var added = PartFiles(roots).Where(path => !beforeIds.Contains(Path.GetFileNameWithoutExtension(path))).ToArray();
         Require(added.Length > 0, "operation produced encrypted parts");
-        Require(added.All(path => new FileInfo(path).Length <= cap), "physical encrypted part size includes record overhead");
+        var oversized = added.Where(path => new FileInfo(path).Length > cap).Select(path => Path.GetFileName(path) + "=" + new FileInfo(path).Length).ToArray();
+        Require(oversized.Length == 0, "physical encrypted part size includes record overhead: cap=" + cap + ", " + string.Join(", ", oversized));
     }
     private static void RequireCiphertextCache(string cache, ReadOnlySpan<byte> plaintextMarker)
     {
@@ -218,6 +231,7 @@ internal static class WindowsSelfTest
             var partsBefore = PartFiles(storage, cache);
             File.WriteAllBytes(future, futureContent);
             controller.Execute("sync", Args(new { }));
+            WaitForPacking(controller);
             RequireNewPartCap(partsBefore, 8192, storage, cache);
             Require(FileStatus(controller, "future-cap.bin").GetProperty("partSizeBytes").GetInt64() == 8192, "new file uses new part cap");
             partsBefore = PartFiles(storage, cache);
@@ -226,6 +240,7 @@ internal static class WindowsSelfTest
                 content[^1] ^= 0xFF; stream.Position = content.Length - 1; stream.WriteByte(content[^1]); stream.Flush(true);
             }
             controller.Execute("sync", Args(new { }));
+            WaitForPacking(controller);
             RequireNewPartCap(partsBefore, 8192, storage, cache);
             Require(FileStatus(controller, relativeTarget).GetProperty("partSizeBytes").GetInt64() == 8192, "edited file adopts new part cap");
             Require(File.ReadAllBytes(target).SequenceEqual(content), "cap transition preserves file bytes");
@@ -271,6 +286,37 @@ internal static class WindowsSelfTest
             controller.Execute("emptyRecycleBin", Args(new { }));
             Require(Args(controller.Execute("listDeleted", Args(new { }))).GetArrayLength() == 0, "empty recycle bin hides deleted records");
             Require(Args(controller.Execute("listVersions", Args(new { }))).GetArrayLength() == historyBeforeEmpty, "empty recycle bin retains recoverable versions");
+            check = "mounted-delete-batch-skips-recycle-bin";
+            string skipPath = "skip-recycle-fixture.txt", skipPath2 = "skip-recycle-fixture-2.txt";
+            string skipFile = System.IO.Path.Combine(mounted, skipPath), skipFile2 = System.IO.Path.Combine(mounted, skipPath2);
+            foreach (var pair in new[] { (skipPath, skipFile), (skipPath2, skipFile2) })
+            {
+                File.WriteAllText(pair.Item2, "first saved copy"); controller.Execute("saveVersion", Args(new { path = pair.Item1 }));
+                File.WriteAllText(pair.Item2, "second saved copy"); controller.Execute("saveVersion", Args(new { path = pair.Item1 }));
+            }
+            var skipInfos = Status(controller).GetProperty("files").EnumerateArray().Where(x => x.GetProperty("path").GetString() is string path && (path == skipPath || path == skipPath2)).ToDictionary(x => x.GetProperty("path").GetString()!);
+            string[] skipIds = [skipInfos[skipPath].GetProperty("id").GetString()!, skipInfos[skipPath2].GetProperty("id").GetString()!];
+            var skipHistoryBefore = skipIds.ToDictionary(id => id, id => Args(controller.Execute("listVersions", Args(new { entryId = id }))).GetArrayLength());
+            var batchDelete = Args(controller.Execute("deleteFiles", Args(new { ids = skipIds, skipRecycleBin = true })));
+            Require(batchDelete.GetProperty("deletedCount").GetInt32() == 2, "batch delete reports both completed items");
+            foreach (var pair in new[] { (skipPath, skipIds[0]), (skipPath2, skipIds[1]) })
+            {
+                Require(!Args(controller.Execute("listDeleted", Args(new { }))).EnumerateArray().Any(x => x.GetProperty("path").GetString() == pair.Item1), "skip-Recycle-Bin batch creates no deleted entry");
+                Require(Args(controller.Execute("listVersions", Args(new { entryId = pair.Item2 }))).GetArrayLength() == skipHistoryBefore[pair.Item2], "skip-Recycle-Bin batch retains earlier saved versions");
+            }
+            check = "mounted-delete-batch-partial-result";
+            string partialPath = "partial-delete-fixture.txt", readonlyPath = "partial-delete-readonly-fixture.txt";
+            string partialFile = System.IO.Path.Combine(mounted, partialPath), readonlyFile = System.IO.Path.Combine(mounted, readonlyPath);
+            File.WriteAllText(partialFile, "delete this item"); File.WriteAllText(readonlyFile, "retain this item");
+            File.SetAttributes(readonlyFile, FileAttributes.ReadOnly);
+            var partialInfos = Status(controller).GetProperty("files").EnumerateArray().Where(x => x.GetProperty("path").GetString() is string path && (path == partialPath || path == readonlyPath)).ToArray();
+            string partialId = partialInfos.Single(x => x.GetProperty("path").GetString() == partialPath).GetProperty("id").GetString()!;
+            string readonlyId = partialInfos.Single(x => x.GetProperty("path").GetString() == readonlyPath).GetProperty("id").GetString()!;
+            var partialDelete = Args(controller.Execute("deleteFiles", Args(new { ids = new[] { partialId, readonlyId }, skipRecycleBin = false })));
+            Require(partialDelete.GetProperty("deletedCount").GetInt32() == 1 && partialDelete.GetProperty("failedIds").EnumerateArray().Single().GetString() == readonlyId, "batch deletion reports one completed item and the read-only failure");
+            Require(!File.Exists(partialFile) && File.Exists(readonlyFile), "partial deletion removes only the permitted live file");
+            Require(Args(controller.Execute("listDeleted", Args(new { }))).EnumerateArray().Any(x => x.GetProperty("path").GetString() == partialPath), "ordinary batch deletion remains recoverable from the Recycle Bin");
+            File.SetAttributes(readonlyFile, FileAttributes.Normal); File.Delete(readonlyFile);
             check = "mounted-recycle-restore-held-deleted-handle";
             string heldRelative = "held-recycle-fixture.bin", heldPath = System.IO.Path.Combine(mounted, heldRelative);
             byte[] restoredContent = RandomNumberGenerator.GetBytes(127);
@@ -407,9 +453,9 @@ internal static class WindowsSelfTest
             catch (FileNotFoundException) { forgottenRejected = true; }
             Require(forgottenRejected && Status(controller).GetProperty("locked").GetBoolean(), "forgotten auto-unlock cannot reopen vault");
             passed = true;
-            Console.Out.WriteLine("{\"selfTest\":true,\"filesystem\":\"WinFsp\",\"checks\":[\"create\",\"cross-process-filesystem\",\"read\",\"range-write\",\"flush\",\"truncate\",\"share-modes\",\"busy-unmount\",\"mapped-view-unmount\",\"replace-open\",\"rename-directory\",\"enumerate\",\"reopen\",\"delete-open\",\"delete-directory\",\"dpapi-unlock\",\"saved-credential-data-root\",\"mounted-history-restore\",\"mounted-recursive-recycle-restore\",\"empty-bin-keeps-history\",\"physical-part-cap\",\"future-and-edited-cap\",\"explicit-resplit\",\"pinned-offline-mounted-read\",\"ciphertext-cache\",\"copy-outside-plaintext\",\"offline-unpin-dirty-reopen\",\"offline-reconnect-fresh-cache\",\"keyfile-create-reopen\",\"wrong-keyfile\",\"keyfile-optional-dpapi\",\"forget-auto-unlock\",\"legacy-local-baseline\",\"closed-target-replace\",\"legacy-busy-replace-denied\",\"posix-open-replace\",\"posix-directory-open-child\",\"recycle-held-deleted-handle\",\"orphan-close-sync-settled\"]}");
+            Console.Out.WriteLine("{\"selfTest\":true,\"filesystem\":\"WinFsp\",\"checks\":[\"create\",\"cross-process-filesystem\",\"read\",\"range-write\",\"flush\",\"truncate\",\"share-modes\",\"busy-unmount\",\"mapped-view-unmount\",\"replace-open\",\"rename-directory\",\"enumerate\",\"reopen\",\"delete-open\",\"delete-directory\",\"dpapi-unlock\",\"saved-credential-data-root\",\"mounted-history-restore\",\"mounted-recursive-recycle-restore\",\"empty-bin-keeps-history\",\"mounted-delete-batch-skips-recycle-bin\",\"physical-part-cap\",\"future-and-edited-cap\",\"explicit-resplit\",\"pinned-offline-mounted-read\",\"ciphertext-cache\",\"copy-outside-plaintext\",\"offline-unpin-dirty-reopen\",\"offline-reconnect-fresh-cache\",\"keyfile-create-reopen\",\"wrong-keyfile\",\"keyfile-optional-dpapi\",\"forget-auto-unlock\",\"legacy-local-baseline\",\"closed-target-replace\",\"legacy-busy-replace-denied\",\"posix-open-replace\",\"posix-directory-open-child\",\"recycle-held-deleted-handle\",\"orphan-close-sync-settled\"]}");
         }
-        catch (Exception error) { Console.Out.WriteLine(JsonSerializer.Serialize(new { selfTest = false, check, errorType = error.GetType().Name, driver = JsonSerializer.SerializeToElement(controller.Status()).GetProperty("driver"), mountDiagnostic = Status(controller).GetProperty("mountDiagnostic"), error = "A real Windows filesystem operation failed. See the driver and encrypted-storage test documentation." })); }
+        catch (Exception error) { Console.Out.WriteLine(JsonSerializer.Serialize(new { selfTest = false, check, errorType = error.GetType().Name, detail = error.Message, driver = JsonSerializer.SerializeToElement(controller.Status()).GetProperty("driver"), mountDiagnostic = Status(controller).GetProperty("mountDiagnostic"), error = "A real Windows filesystem operation failed. See the driver and encrypted-storage test documentation." })); }
         finally
         {
             try { controller.Execute("forgetSavedCredential", Args(new { })); } catch { }

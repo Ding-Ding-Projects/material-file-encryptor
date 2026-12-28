@@ -110,9 +110,16 @@ internal static class OpenPartTests
         var mounted=engine.GetInfoById(id,includePartCount:false);
         Assert(statistics.PartCount>=96,"Fixture must span many encrypted parts.");
         Assert((statistics with { PartCount=0 })==mounted,"Skipping the part count changed mounted file information.");
-        long full=AllocationsPerCall(()=>engine.GetInfoById(id));
-        long filesystem=AllocationsPerCall(()=>engine.GetInfoById(id,includePartCount:false));
-        Console.WriteLine($"File information allocated {full} bytes with part statistics and {filesystem} bytes for mounted I/O.");
+        engine.CreateFile("cold-copy");
+        string coldId=engine.GetInfo("cold-copy")!.EntryId;
+        using(var coldWriter=engine.AcquireWriterById(coldId))
+            for(int chunk=0;chunk<12;chunk++)engine.WriteRangeById(coldId,chunk*(long)bytes.Length,bytes);
+        long before=GC.GetAllocatedBytesForCurrentThread();
+        var cold=engine.GetInfoById(coldId);
+        long full=GC.GetAllocatedBytesForCurrentThread()-before;
+        Assert(cold.PartCount>=96,"Cold entry must still report all encrypted parts.");
+        long filesystem=AllocationsPerCall(()=>engine.GetInfoById(coldId,includePartCount:false));
+        Console.WriteLine($"Cold file information allocated {full} bytes with part statistics; mounted I/O allocated {filesystem} bytes.");
         Assert(filesystem+1024<full,"Mounted file information still allocates a full encrypted part inventory.");
     }
 

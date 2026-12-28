@@ -23,7 +23,7 @@ Run `node scripts/audit-destructive-actions.mjs`. It fails when a registered act
 
 ## Inventory
 
-Registered actions: 62 in total. 38 on the desktop application, 21 in the browser extension and 26 on the documentation site. Shared modules count on every surface that mounts them.
+Registered actions: 63 in total. 39 on the desktop application, 21 in the browser extension and 26 on the documentation site. Shared modules count on every surface that mounts them.
 
 ### Desktop application
 
@@ -31,6 +31,8 @@ Registered actions: 62 in total. 38 on the desktop application, 21 in the browse
 | --- | --- | --- |
 | `desktop.force-lock` | Force lock the drive | `src/renderer/app.js` |
 | `desktop.empty-recycle-bin` | Empty the Recycle Bin | `src/renderer/app.js` |
+| `desktop.delete-files` | Move selected files to the Recycle Bin | `src/renderer/app.js` |
+| `desktop.delete-files-without-recycle-bin` | Remove selected live files without new Recycle Bin entries | `src/renderer/app.js` |
 | `desktop.release-offline-copy` | Remove the offline copy | `src/renderer/app.js` |
 | `desktop.resplit-files` | Re-split every file | `src/renderer/app.js` |
 | `desktop.forget-saved-credential` | Turn off automatic unlock | `src/renderer/app.js` |

@@ -19,7 +19,7 @@ async function fixture(t, extra = {}) {
     nativeRequest: async (method, params, id) => { requests.push({ method, params, id }); return method === 'beginSnapshot' ? { leaseId: 'lease', storageDir: source } : method === 'releaseSnapshot' ? { released: true } : {}; },
     chooseRestore: async () => root, testDestination: { endpoint: 'http://127.0.0.1:15221', testOnly: true }, ...extra };
   // Fakes that do not model packing get a completed pack, so their tests keep testing what they were written for.
-  if (!extra.strictPacking) { const inner = options.nativeRequest; options.nativeRequest = async (method, params, id) => { const value = await inner(method, params, id); if (method === 'startPacking' && !value?.operationId) return { operationId: 'pack-fixture' }; if (method === 'operations' && !Array.isArray(value)) return []; return value; }; }
+  if (!extra.strictPacking) { const inner = options.nativeRequest; options.nativeRequest = async (method, params, id) => { const value = await inner(method, params, id); if (method === 'startPacking' && !value?.operationId) return { operationId: 'pack-fixture' }; if (method === 'operations' && !Array.isArray(value)) return [{ operationId: 'pack-fixture', state: 'completed' }]; return value; }; }
   return { root, source, work, options, requests, service: createRegistrySyncService(options) };
 }
 const configuration = (schedule = DEFAULT_REGISTRY_SCHEDULE) => ({ repository: 'test/vault', visibility: 'private', schedule });
@@ -125,7 +125,7 @@ test('a failed native release retains ownership and blocks new work until explic
   const f = await fixture(t, { storageFactory: () => ({ list: async () => [] }) });
   f.options.nativeRequest = async method => {
     if (method === 'startPacking') return { operationId: 'pack-owned' };
-    if (method === 'operations') return [];
+    if (method === 'operations') return [{ operationId: 'pack-owned', state: 'completed' }];
     if (method === 'beginSnapshot') return { leaseId: 'owned', storageDir: f.source };
     if (method === 'releaseSnapshot' && ++releases === 1) throw Error('synthetic release failure');
     return { released: true };
@@ -272,4 +272,22 @@ test('a failed packing operation stops the backup before anything is staged', as
   await assert.rejects(f.service.sync('main'));
   assert.ok(calls.includes('startPacking'));
   assert.ok(!calls.slice(calls.indexOf('startPacking')).includes('beginSnapshot'), 'no snapshot lease after a failed pack');
+});
+
+test('a missing packing operation status stops before snapshot staging or publication', async t => {
+  const calls = []; let publishes = 0;
+  const nativeRequest = async method => {
+    calls.push(method);
+    if (method === 'startPacking') return { operationId: 'pack-unknown' };
+    if (method === 'operations') return [];
+    if (method === 'beginSnapshot') return { leaseId: 'lease', storageDir: 'unused' };
+    return method === 'releaseSnapshot' ? { released: true } : {};
+  };
+  const f = await fixture(t, { nativeRequest, strictPacking: true,
+    storageFactory: () => ({ list: async () => [], publish: async () => { publishes++; return { verified: true }; } }) });
+  await f.service.configure('main', configuration());
+  await assert.rejects(f.service.sync('main'), /incomplete.*did not finish/);
+  assert.ok(!calls.includes('beginSnapshot'), 'unknown packing state cannot advance to staging');
+  assert.equal(publishes, 0, 'unknown packing state cannot publish a manifest');
+  assert.equal((await f.service.status('main')).state, 'incomplete');
 });

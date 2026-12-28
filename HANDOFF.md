@@ -1,3 +1,11 @@
+## Batch deletion and Recycle Bin choice, 2026-12-27
+
+The drive toolbar now offers the existing recoverable Delete action and a separately confirmed Skip Recycle Bin action. Selected IDs use one bounded native request and one journal flush rather than serial per-file renderer requests. Skip Recycle Bin omits new deleted-entry snapshots; earlier saved versions remain in History under existing retention settings, so this is not secure erasure. Native core and mounted-host regressions cover partial batches and retained history.
+
+The selected-file path now also resolves batch IDs in one collection pass, caches encrypted-part counts by entry version, and builds the status file list in one pass instead of recursively enumerating the vault. Core tests passed 89/89, including cache refresh after an edit and unchanged per-folder enumeration order. The isolated mounted self-test passed all checks; an earlier run during concurrent native tests failed before this rerun and was retained separately.
+
+The packaged predecessor was exercised headlessly through the built desktop. Ordinary Delete moved both selected files to the Recycle Bin; Skip Recycle Bin removed both without creating Recycle Bin entries and retained two earlier versions for `skip-a.txt` and one for `skip-b.txt`. Captures and hashes are retained in `out/evidence/task-delete-ui-pre-latency/`. The exact root build for the latency-revised source, built UI re-verification on that package, and the original storage failure cause and delete-operation terminal status remain pending or unverified.
+
 ## Restore retry and GitHub repository setup, 2026-12-09
 
 The verification isolation follow-up also blocks real-provider methods at the shared transport boundary and disables automatic backup, sharing and file hosting in test profiles. Loopback registry synchronization receives no live authorization, retention-date or tag-deletion callbacks. The verification, pruning, registry, sharing and automatic-backup checks passed 56 with one real-loopback-server skip. The earlier five pruning failures came from a stale fake packing fixture, which now supplies a completed test pack without changing production packing. The updated candidate still needs a packaged isolation check.

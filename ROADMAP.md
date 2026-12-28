@@ -1,3 +1,7 @@
+## Batch deletion and Recycle Bin choice, 2026-12-27
+
+- [ ] Complete desktop acceptance for both delete choices. The latest packaged predecessor verified both separate two-key confirmations and results in English at 1196 by 858: ordinary Delete created Recycle Bin entries, and Skip Recycle Bin created none while retaining earlier History versions. Source-bound captures are retained in `out/evidence/task-delete-ui-pre-latency/`. The final latency-revised build, keyboard-only interaction, accessibility, all language/theme/scale tuples, and built partial-failure reporting remain unverified.
+
 ## Home drive removal, 2026-12-09
 
 - [ ] Implement dedicated isolated account, drive-catalog, automatic-backup, sharing and file-hosting transports for verification profiles; their real-provider actions are blocked there until safe fixtures exist.

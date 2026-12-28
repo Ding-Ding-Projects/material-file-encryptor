@@ -238,7 +238,8 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         if (operation) Object.assign(row.progress, { phase: paused ? 'packing-paused' : operation.phase === 'publication' ? 'packing-publication' : 'packing',
           completedBytes: Number(operation.bytesCompleted) || 0, totalBytes: Number(operation.totalBytes) || null,
           completedFiles: Number(operation.completedFiles) || 0, totalFiles: Number(operation.totalFiles) || null });
-        if (!operation || operation.state === 'completed') return { packed: true, partSizeBytes: cap };
+         if (!operation) throw Error(PACK_UNFINISHED);
+         if (operation.state === 'completed') return { packed: true, partSizeBytes: cap };
         if (operation.state === 'failed') throw Error(PACK_FAILED);
         // Cancelling packing only stops the rewrite. The original parts are intact, so the backup
         // carries on with them as they are, exactly like a backup taken on lock.

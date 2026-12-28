@@ -27,10 +27,12 @@ internal sealed class VaultFileSystem : FileSystemBase
     private readonly object gate;
     private readonly byte[] security;
     private readonly Dictionary<string, Node> nodes = new(StringComparer.Ordinal);
-    private readonly HashSet<string> pendingDeletes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string,bool> pendingDeletes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string,bool> requestedDeleteModes = new(StringComparer.Ordinal);
+    private readonly HashSet<string> batchDeleteFailures = new(StringComparer.Ordinal);
     private int activeHandles, activeIo;
     private readonly string cacheVolumeRoot;
-    private bool stopping;
+    private bool stopping, batchDeleteRunning;
     public string? LastError { get; private set; }
     public int ActiveIo { get { lock (gate) return activeIo; } }
     public int ActiveIoSnapshot => Volatile.Read(ref activeIo);
@@ -84,7 +86,7 @@ internal sealed class VaultFileSystem : FileSystemBase
     {
         lock (gate)
         {
-            if (activeHandles != 0 || activeIo != 0) return false;
+            if (activeHandles != 0 || activeIo != 0 || batchDeleteRunning) return false;
             RecoverPending();
             stopping = true;
             LastError = null;
@@ -97,7 +99,7 @@ internal sealed class VaultFileSystem : FileSystemBase
         {
             // Cleanup can precede Close while a mapped view still owns the file
             // descriptor. A gap between callbacks is not permission to detach.
-            if (activeHandles != 0 || activeIo != 0) return false;
+            if (activeHandles != 0 || activeIo != 0 || batchDeleteRunning) return false;
             stopping = true;
             return true;
         }
@@ -111,7 +113,7 @@ internal sealed class VaultFileSystem : FileSystemBase
         lock (gate)
         {
             released = 0;
-            if (activeIo != 0) return false;
+            if (activeIo != 0 || batchDeleteRunning) return false;
             stopping = true;
             foreach (var handle in openHandles.ToArray())
             {
@@ -186,13 +188,97 @@ internal sealed class VaultFileSystem : FileSystemBase
     {
         lock (gate)
         {
-            foreach (string id in pendingDeletes)
+            foreach (var pending in pendingDeletes)
             {
-                try { vault.DeleteById(id); }
+                try { vault.DeleteById(pending.Key,false,pending.Value); }
                 catch (FileNotFoundException) { /* Deletion already reached the namespace. */ }
             }
             Durable();
             pendingDeletes.Clear();
+        }
+    }
+    public IReadOnlyList<string> DeleteManyById(IReadOnlyList<string> ids,bool skipRecycleBin,string driveRoot)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        if(ids.Count is <1 or >1000||ids.Any(string.IsNullOrWhiteSpace)||ids.Distinct(StringComparer.Ordinal).Count()!=ids.Count)
+            throw new ArgumentException("Choose between one and 1000 unique files.");
+        var candidates=new List<(string Id,string Path)>();var failed=new List<string>();
+        var ownsBatch=false;
+        try
+        {
+            lock(gate)
+            {
+                if(stopping)throw new IOException("The drive is unmounting.");
+                if(batchDeleteRunning)throw new IOException("Another batch deletion is already running.");
+                batchDeleteRunning=true;
+                ownsBatch=true;
+                batchDeleteFailures.Clear();
+                LastError=null;
+                var entries=vault.GetInfoByIds(ids,includePartCount:false);
+                foreach(string id in ids)
+                {
+                    try
+                    {
+                        if(!entries.TryGetValue(id,out var entry))throw new FileNotFoundException("Vault handle was not found.",id);
+                        if(entry.IsDirectory||entry.Path.Length==0)throw new IOException("Select a current file.");
+                        if((entry.Attributes&(uint)FileAttributes.ReadOnly)!=0)throw new UnauthorizedAccessException("The selected file is read-only.");
+                        requestedDeleteModes[id]=!skipRecycleBin;
+                        candidates.Add((id,entry.Path));
+                    }
+                    catch(Exception error) when(error is FileNotFoundException or IOException or ArgumentException or UnauthorizedAccessException)
+                    {
+                        failed.Add(id);
+                    }
+                }
+            }
+            System.Threading.Tasks.Parallel.ForEach(candidates,new ParallelOptions { MaxDegreeOfParallelism=4 },candidate=>
+            {
+                try
+                {
+                    string path=Path.Combine(driveRoot,candidate.Path.Replace('/',Path.DirectorySeparatorChar));
+                    File.Delete(path);
+                }
+                catch(Exception error) when(error is IOException or ArgumentException or UnauthorizedAccessException)
+                {
+                    lock(gate)
+                    {
+                        requestedDeleteModes.Remove(candidate.Id);
+                        batchDeleteFailures.Add(candidate.Id);
+                    }
+                }
+            });
+            lock(gate)
+            {
+                try { Durable(); }
+                catch(Exception)
+                {
+                    LastError="A file cleanup could not be saved. Keep the drive unlocked and retry sync.";
+                    batchDeleteFailures.UnionWith(ids);
+                }
+                var candidatesById=candidates.ToDictionary(item=>item.Id,StringComparer.Ordinal);
+                foreach(string id in ids)
+                {
+                    requestedDeleteModes.Remove(id);
+                    if(!candidatesById.TryGetValue(id,out var candidate))continue;
+                    if(vault.GetInfo(candidate.Path) is not null)
+                    {
+                        batchDeleteFailures.Add(id);
+                    }
+                    else if(LastError is null)pendingDeletes.Remove(id);
+                }
+                var reported=new HashSet<string>(failed,StringComparer.Ordinal);
+                failed.AddRange(batchDeleteFailures.Where(reported.Add));
+            }
+            return failed;
+        }
+        finally
+        {
+            if(ownsBatch)lock(gate)
+            {
+                foreach(string id in ids)requestedDeleteModes.Remove(id);
+                batchDeleteRunning=false;
+                batchDeleteFailures.Clear();
+            }
         }
     }
     private void Durable() { vault.FlushLocalOnly(); LastError = null; }
@@ -448,9 +534,27 @@ internal sealed class VaultFileSystem : FileSystemBase
         {
             try
             {
-                if (!stopping && (flags & CleanupDelete) != 0) { string id = ((Node)node).Id; pendingDeletes.Add(id); vault.DeleteById(id); Durable(); pendingDeletes.Remove(id); }
+                if (!stopping && (flags & CleanupDelete) != 0)
+                {
+                    string id=((Node)node).Id;
+                    bool batched=requestedDeleteModes.TryGetValue(id,out var recycle);
+                    if(!batched)recycle=true;
+                    pendingDeletes[id]=recycle;
+                    vault.DeleteById(id,false,recycle);
+                    if(!batched)
+                    {
+                        Durable();
+                        pendingDeletes.Remove(id);
+                        requestedDeleteModes.Remove(id);
+                    }
+                }
             }
-            catch { LastError = "A file cleanup could not be saved. Keep the drive unlocked and retry sync."; }
+            catch
+            {
+                string id=((Node)node).Id;
+                if(requestedDeleteModes.ContainsKey(id))batchDeleteFailures.Add(id);
+                else LastError = "A file cleanup could not be saved. Keep the drive unlocked and retry sync.";
+            }
             // Close retains the descriptor lease for outstanding mapped views.
         }
     }

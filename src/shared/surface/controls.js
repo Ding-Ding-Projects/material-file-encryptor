@@ -22,8 +22,8 @@ function alias(node, name, target) { if (!(name in node)) Object.defineProperty(
 export function prepareControl(node) {
   if (node.localName === 'md-switch') alias(node,'checked','selected');
   if (node.localName === 'md-outlined-select') {
-    if (!('options' in node)) Object.defineProperty(node,'options',{get(){return [...this.querySelectorAll('md-select-option')];}});
-    if (!('selectedIndex' in node)) Object.defineProperty(node,'selectedIndex',{get(){return this.options.findIndex(option=>option.value===this.value);},set(index){this.value=this.options[index]?.value??'';}});
+    if (!('options' in node)) Object.defineProperty(node,'options',{configurable:true,get(){return [...this.querySelectorAll('md-select-option')];}});
+    if (!('selectedIndex' in node)) Object.defineProperty(node,'selectedIndex',{configurable:true,get(){return this.options.findIndex(option=>option.value===this.value);},set(index){this.value=this.options[index]?.value??'';}});
   }
   if (node.localName === 'md-outlined-text-field') {
     for (const name of ['selectionStart','selectionEnd']) if (!(name in node)) Object.defineProperty(node,name,{get(){return this.shadowRoot?.querySelector('input,textarea')?.[name]??0;},set(value){const input=this.shadowRoot?.querySelector('input,textarea');if(input)input[name]=value;}});

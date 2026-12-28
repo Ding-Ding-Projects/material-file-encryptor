@@ -63,6 +63,7 @@ const api = {
   open: id => invoke('fileAction', { id, action: 'open' }), openExplorer: () => invoke('openExplorer'),
   exportFile: ({ id, destination }) => invoke('fileAction', { id, action: 'export', destination }),
   chooseExportFolder: () => invoke('chooseExportFolder'), deleteFile: id => invoke('fileAction', { id, action: 'delete' }),
+  deleteFiles: (ids, skipRecycleBin = false) => invoke('deleteFiles', { ids, skipRecycleBin }),
   keepOffline: id => invoke('fileAction', { id, action: 'keepOffline' }), releaseOffline: id => invoke('fileAction', { id, action: 'releaseOffline' }),
   history: (options = {}) => invoke('listVersions', options), saveVersion: path => invoke('saveVersion', path === undefined ? {} : { path }),
   listVersions: async entryId => {const [versions,labels]=await Promise.all([invoke('listVersions',{entryId}),invoke('listVersionLabels',{entryId})]);return versions.map(version=>({...version,label:labels[version.id]||''}));},

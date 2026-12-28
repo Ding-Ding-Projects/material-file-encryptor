@@ -215,6 +215,7 @@ const enhancedLabels={'Version activity':'版本活動','Choose a saved version 
 Object.assign(enhancedLabels,{'Pinned file selection':'釘選檔案選取','Search offline files':'搜尋離線檔案','Kept on this PC':'留喺呢部電腦','They open without the storage folder.':'冇儲存資料夾都開得到。','Pinned files':'釘選檔案','File size':'檔案大小','Loaded files':'已載入檔案','Still encrypted on disk':'喺磁碟仍然加密','Offline copies stay encrypted.':'離線副本會保持加密。'});
 Object.assign(enhancedLabels,{'Delete':'刪除','Delete selected files':'刪除所選檔案','Deleting files…':'正在刪除檔案…','Files moved to the Recycle Bin.':'檔案已移至資源回收筒。','file':'個檔案','files':'個檔案','{count} files selected':'已選取 {count} 個檔案','Select all visible files':'選取所有可見檔案','Export decrypted copies?':'要匯出已解密副本嗎？','The destination folder will contain ordinary readable files. Choose a location you trust.':'目的地資料夾會包含一般可讀取嘅檔案，請揀選你信任嘅位置。','Remove these offline copies?':'要移除呢啲離線副本嗎？','Release unneeded encrypted cache for the selected files. The encrypted storage copies remain. You may need your storage connection to open them again.':'會釋放所選檔案不需要嘅加密快取，加密儲存副本會保留。再開啟時可能需要儲存連線。','Remove copies':'移除副本','Offline pins removed. Protected data is retained.':'已移除離線釘選，受保護資料會保留。'});
 Object.assign(enhancedLabels,TAKEOVER_COPY);Object.assign(enhancedLabels,CLEAN_MESS_COPY);Object.assign(enhancedLabels,QUICK_ADD_COPY);
+Object.assign(enhancedLabels,{'Skip Recycle Bin':'略過資源回收筒','Files deleted without entering the Recycle Bin. Earlier saved versions remain in History.':'檔案已刪除，無需經資源回收筒。較早儲存嘅版本仍會保留喺歷史記錄。','Deleted {done} of {total} files; {failed} could not be deleted.':'已刪除 {total} 個檔案中嘅 {done} 個；另有 {failed} 個未能刪除。','The selected files will be removed from the drive without a Recycle Bin entry. Earlier saved versions stay in History under the existing retention settings. This does not securely erase encrypted parts.':'所選檔案會直接從磁碟移除，唔會新增資源回收筒項目。較早儲存嘅版本仍會按現有保留設定留喺歷史記錄。加密分段唔會因此安全抹除。'});
 Object.assign(enhancedLabels,{'The search could not finish':'搜尋未能完成','The file list is not filtered. Simplify the expression or switch off regular expressions, then search again.':'檔案清單未有篩選。請簡化表達式或關閉正則表達式，然後再搜尋。'});
 Object.assign(enhancedLabels,{'Transfer responsiveness':'傳輸回應速度','Background work priority':'背景工作優先順序','Responsive mode lowers background encryption and synchronization priority. Throughput mode uses normal priority. Both keep bounded transfer buffers.':'快速回應模式會降低背景加密及同步的優先順序。高吞吐量模式使用正常優先順序。兩種模式都保留傳輸緩衝上限。','Responsive (recommended)':'快速回應（建議）','Throughput':'高吞吐量'});
 Object.assign(enhancedLabels,{'The protected display name is unavailable. The existing local name is unchanged. Update the desktop host and retry.':'受保護顯示名稱暫時無法取得，原有本機名稱保持不變。請更新桌面主程式再試。','Selected version':'已選版本','Version ID':'版本識別碼','Entry ID':'項目識別碼','Selecting a version does not restore it.':'選取版本唔會還原檔案。','The selected version is outside the current filter.':'已選版本唔喺目前篩選結果內。','Private history unavailable':'私人歷史無法使用','Unlock the local profile before accessing private history.':'存取私人歷史前，請先解鎖本機設定檔。','Reset website or application preferences':'重設網站或程式偏好設定','All local appearance, language, attention and schedule preferences':'所有本機外觀、語言、注意力及排程偏好設定'});
@@ -472,8 +473,9 @@ function renderAvailability() {
  $('export-button').disabled = !can.export;
  $('offline-export').disabled = !can.export;
  $('offline-button').disabled = !can.keepOffline;
- $('release-button').disabled = !can.releaseOffline;
- $('delete-button').disabled = !can.delete;
+  $('release-button').disabled = !can.releaseOffline;
+  $('delete-button').disabled = !can.delete;
+  $('delete-without-recycle-button').disabled = !can.delete;
  applyQueueModes({lock:true,mount:Boolean(unlocked)&&state?.driver?.available!==false,sync:Boolean(unlocked),explorer:Boolean(mounted),import:Boolean(unlocked)});
  document.documentElement.dataset.appBusy = String(Boolean(busy || state?.sync?.running));
  $('copy-path-button').disabled = !file;$('share-button').disabled = busy || !mounted || selectedFiles().length !== 1 || !api?.shareCreate;$('backup-now-button').disabled = !unlocked; /* Back up now only opens the backup page, so a running drive job never greys it out; that page queues busy drives. */$('new-button').disabled = busy || !api || !state;
@@ -1108,13 +1110,23 @@ async function releaseOfflineCopies(chosen) {
   toast('Offline pin removed. No encrypted cache was released. Cache needed for safe or offline access stays encrypted.');
  }
 }
-listen('delete-button','click',async () => {
- const files = selectedFiles(); if (!files.length) return;
- const shown = files.slice(0,5).map(file => file.path).join(', ');
- const affected = `${files.length} ${t(files.length === 1 ? 'file' : 'files')}: ${shown}${files.length > 5 ? ', +' + (files.length - 5) : ''}`;
- if (!await superConfirm('desktop.delete-files',affected)) return;
- const removed=await run('Deleting files…',() => runForEach(files,file => api.deleteFile(file.id)),'Files moved to the Recycle Bin.'); if(removed?.ok)moments.remove();
-});
+async function deleteSelectedFiles(skipRecycleBin) {
+  const files = selectedFiles(); if (!files.length) return;
+  const shown = files.slice(0,5).map(file => file.path).join(', ');
+  const affected = `${files.length} ${t(files.length === 1 ? 'file' : 'files')}: ${shown}${files.length > 5 ? ', +' + (files.length - 5) : ''}`;
+  const confirmed = skipRecycleBin
+    ? await superConfirm('desktop.delete-files-without-recycle-bin',affected)
+    : await superConfirm('desktop.delete-files',affected);
+  if (!confirmed) return;
+  const removed=await run('Deleting files…',() => api.deleteFiles(files.map(file => file.id),skipRecycleBin));
+  if(!removed?.ok)return;
+  const result=removed.result||{},done=Number(result.deletedCount)||0,total=Number(result.requestedCount)||files.length,failed=Array.isArray(result.failedIds)?result.failedIds.length:Math.max(0,total-done);
+  if(failed)toast('Deleted {done} of {total} files; {failed} could not be deleted.',{done,total,failed});
+  else toast(skipRecycleBin?'Files deleted without entering the Recycle Bin. Earlier saved versions remain in History.':'Files moved to the Recycle Bin.');
+  if(done>0)moments.remove();
+}
+listen('delete-button','click',()=>deleteSelectedFiles(false));
+listen('delete-without-recycle-button','click',()=>deleteSelectedFiles(true));
 listen('offline-select-all','click',() => {fileSelection.selectAll(visibleFileIds());syncSelection();});
 listen('offline-invert','click',() => {for(const id of visibleFileIds())fileSelection.toggle(id,!fileSelection.has(id));syncSelection();});
 listen('offline-clear','click',() => {fileSelection.clear();syncSelection();});

@@ -136,14 +136,6 @@ internal sealed partial class VaultController : IDisposable
         }
         finally { Monitor.Exit(gate); }
     }
-    private void CollectFiles(string parent, List<object> output)
-    {
-        foreach (var entry in Engine.Enumerate(parent))
-        {
-            if (entry.IsDirectory) { CollectFiles(entry.Path, output); continue; }
-            output.Add(new { id = entry.EntryId, path = entry.Path, size = entry.Length, modified = entry.ModifiedUtc, partCount = entry.PartCount, partSizeBytes = entry.PartSizeBytes, offline = entry.IsPinned });
-        }
-    }
     private static string[] FreeDriveLetters()
     {
         if (!OperatingSystem.IsWindows()) return [];
@@ -167,6 +159,7 @@ internal sealed partial class VaultController : IDisposable
         if (method is "previewUnfinishedCopies" or "clearUnfinishedCopies") return UnfinishedCopies(method, args);
         if (method == "splitStorageInventory") return SplitStorageInventory(args);
         if (method == "splitStorageAffected") return SplitStorageAffected(args);
+        if (method == "deleteFiles") return DeleteFiles(args);
         if (method == "listFiles") return ListFiles(args);
         if (method == "statusSummary") return StatusSummary();
         if (method == "getFile")

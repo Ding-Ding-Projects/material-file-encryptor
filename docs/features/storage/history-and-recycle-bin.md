@@ -8,7 +8,11 @@ A file receives a recoverable version after 30 seconds without changes, or throu
 
 ## Deletion recovery
 
-Deleting through Explorer or the application removes the item from the active drive and records an encrypted recoverable deletion. Recycle Bin supports file and folder restore, selection, bulk restore and search. Restoring into an occupied location preserves both copies.
+Deleting through Explorer or the ordinary application Delete action removes the item from the active drive and records an encrypted recoverable deletion. Recycle Bin supports file and folder restore, selection, bulk restore and search. Restoring into an occupied location preserves both copies.
+
+The application also offers **Skip Recycle Bin** for selected files. It removes the live entries without creating Recycle Bin records. Earlier saved versions remain in History under the existing retention settings, so this is not a secure-erasure promise. The desktop submits selected IDs in one bounded request, and individual stale, unavailable, or read-only entries are reported in the result. Each delete still passes through the mounted filesystem's ordinary share-mode and durable-cleanup path.
+
+The selected-file path resolves batch IDs in one pass, caches encrypted-part counts by entry version, and enumerates file status in one pass. Unchanged entries reuse their part counts after a delete instead of recounting every encrypted part.
 
 **Empty Recycle Bin removes entries from the bin, but their versions remain recoverable through History.** It does not promise permanent erasure or complete storage reclamation. Permanent history purge is outside this preview.
 
@@ -26,6 +30,8 @@ Focused engine and interface tests exist. Integrated transport, real built-inter
 
 新格式用獨立加密分塊，預設每塊最多 10 MiB，實體上限連加密資料係 90,000,000 bytes。一般修改只重寫改咗嘅分塊。檔案停止修改 30 秒後會儲存版本，亦可以手動儲存；預設一直保留歷史。
 
-刪除嘅檔案同資料夾會入資源回收筒，可以搜尋同批量還原。還原位置有人用緊，就保留兩份。清空回收筒只移走筒內項目，歷史仍然可以救返，唔代表永久刪除或者即刻騰晒空間。
+一般刪除嘅檔案同資料夾會入資源回收筒，可以搜尋同批量還原。另有「略過資源回收筒」選項，會移除目前檔案而唔新增回收筒項目；較早版本仍按現有保留設定留喺歷史記錄，唔代表安全抹除。清空回收筒只移走筒內項目，歷史仍然可以救返，唔代表即刻騰晒空間。
+
+批次所選檔案會單次解析 ID，按檔案版本快取加密分段數量，並單次建立狀態檔案清單。刪除後未改動嘅檔案會重用分段數，唔會逐個重算。
 
 舊格式唔會偷偷轉換。明確選擇升級先會建立另一份、驗證內容，再使用新副本，原本資料保留。新版畫面同安裝流程仍然要用實際製成品驗證，唔可以靠舊圖片當收據。

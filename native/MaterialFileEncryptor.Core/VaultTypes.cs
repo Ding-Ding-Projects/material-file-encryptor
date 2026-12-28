@@ -41,6 +41,10 @@ internal sealed class Entry
     public Dictionary<long, RecordRef> Overlays { get; set; } = [];
     public int OverlaySize { get; set; }
     public long? BaseLength { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal int CachedPartCount { get; set; } = -1;
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal string? CachedPartCountVersion { get; set; }
 }
 internal sealed record RecordRef(string Part, long Offset, int PlainLength, int RecordLength, int Encoding = 0);
 internal sealed class Config
