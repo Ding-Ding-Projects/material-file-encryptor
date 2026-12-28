@@ -4,7 +4,8 @@
 - [x] Skip packing when native diagnostics already report 80 MiB with an empty queue, and count storage-resident plus cache-only parts in full snapshot progress.
 - [x] Show full snapshot totals, average speed, elapsed time and an hour/minute/second ETA beside the incremental upload count.
 - [x] Prove pending cache-only files publish to storage on reopen and read back intact, plus mixed snapshot progress and no second pack on Resume. Focused checks pass.
-- [ ] Rebuild and verify the packaged backup stage and resume behavior; verify the real 62 GB drive after the user supplies its password through the normal unlock flow.
+- [x] Rebuild and verify the packaged backup stage and resume behavior with full-detail HuiShots, zero renderer errors and no clipping.
+- [ ] Verify the real 62 GB drive after the user supplies its password through the normal unlock flow.
 
 ## Open large drives without recovery state and stop refresh redraw, 2026-12-28
 
