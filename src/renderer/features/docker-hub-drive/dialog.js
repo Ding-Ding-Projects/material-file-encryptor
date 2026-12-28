@@ -67,7 +67,7 @@ md-list-item.snap{min-height:48px}
 .head md-icon-button{width:48px;height:48px;--md-icon-button-state-layer-width:48px;--md-icon-button-state-layer-height:48px;font-size:28px}
 .body>md-outlined-button,.body>md-filled-button{justify-self:start}
 .actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding-top:6px}
-.body.restoring .actions{position:sticky;bottom:-4px;z-index:2;padding:10px 0 4px;background:var(--board-sch,#e6e9e0);box-shadow:0 -8px 12px -10px color-mix(in srgb,var(--text,#1a1d18) 28%,transparent)}
+.body.restoring .actions{position:sticky;bottom:-4px;z-index:2;padding:10px 0 4px;background:color-mix(in srgb,Canvas 88%,var(--text,#1a1d18));box-shadow:0 -8px 12px -10px color-mix(in srgb,var(--text,#1a1d18) 28%,transparent)}
 .error{color:var(--md-sys-color-error)}
 details{border:0;border-radius:var(--shape-corner-large,16px);padding:10px 16px;background:var(--md-sys-color-surface-container);transition:border-radius var(--motion-medium,400ms) var(--motion-spring)}
 details[open]{border-radius:var(--shape-corner-extra-large,28px)}
