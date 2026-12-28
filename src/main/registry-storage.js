@@ -426,13 +426,17 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
     },
     // only: a set of object paths; the rest of the revision is not fetched.
     // onRevision sees the file list before the first transfer; onBytes(file, length) follows each file as it arrives.
-    async download(digest, writeFile, signal, { only = null, onRevision = null, onBytes = null } = {}) {
+    async download(digest, writeFile, signal, { only = null, onRevision = null, onBytes = null, skip = null } = {}) {
       signal = signal ? AbortSignal.any([signal, AbortSignal.timeout(3600000)]) : AbortSignal.timeout(3600000);
       await authorization(signal, true);
       const revision = await readRevision(digest, signal);
       const files = only ? revision.snapshot.files.filter(file => only.has(file.path)) : revision.snapshot.files;
       onRevision?.(revision, files);
-      for (const file of files) await writeFile(file.path, await getBlob(file, LAYER, signal, onBytes && (length => onBytes(file, length))), signal);
+      for (const file of files) {
+        signal.throwIfAborted();
+        if (skip && await skip(file)) continue;
+        await writeFile(file.path, await getBlob(file, LAYER, signal, onBytes && (length => onBytes(file, length))), signal);
+      }
       return revision;
     },
   };

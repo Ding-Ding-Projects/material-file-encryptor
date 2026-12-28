@@ -1,3 +1,8 @@
+## Pause and resume Docker Hub restores, 2026-12-27
+
+- [x] Add source controls and persistence so large Docker Hub restores can pause, keep verified downloaded files, resume in the same flow or a fresh request handler, and remove paused data on cancel. Focused source tests pass.
+- [ ] Verify Pause restore and Resume restore in the rebuilt desktop package, including a pause across app restart, and retain a genuine source-bound capture.
+
 ## Batch deletion and Recycle Bin choice, 2026-12-27
 
 - [ ] Complete desktop acceptance for both delete choices. The latest packaged predecessor verified both separate two-key confirmations and results in English at 1196 by 858: ordinary Delete created Recycle Bin entries, and Skip Recycle Bin created none while retaining earlier History versions. Source-bound captures are retained in `out/evidence/task-delete-ui-pre-latency/`. The final latency-revised build, keyboard-only interaction, accessibility, all language/theme/scale tuples, and built partial-failure reporting remain unverified.

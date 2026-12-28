@@ -1,16 +1,21 @@
 import fs from 'node:fs/promises';
 import { constants } from 'node:fs';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { createRegistryStorage } from './registry-storage.js';
 import { restoreSnapshotToFolder, restoreFolderName } from './registry-restore.js';
 import { inspectVaultConfiguration } from './vault-image-snapshot.js';
 import { snapshotReaders } from './auto-backup/read-guard.js';
 
-export const HUB_DRIVE_METHODS = new Set(['hubDriveFolders', 'hubDriveFoldersDiscard', 'hubCatalogStart', 'hubCatalogStatus', 'hubCatalogCancel', 'hubEnsureRepository', 'hubRestoreSnapshot', 'hubRestoreStatus', 'hubRestoreCancel', 'hubShowFolder']);
+export const HUB_DRIVE_METHODS = new Set(['hubDriveFolders', 'hubDriveFoldersDiscard', 'hubCatalogStart', 'hubCatalogStatus', 'hubCatalogCancel', 'hubEnsureRepository', 'hubRestoreSnapshot', 'hubRestoreStatus', 'hubRestorePause', 'hubRestoreCancel', 'hubShowFolder']);
 const REPOSITORY = /^[a-z0-9][a-z0-9_-]{1,38}\/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*$/;
 const DIGEST = /^sha256:[a-f0-9]{64}$/;
+const DRIVE_ID = /^[a-f0-9]{16}$/;
+const PAUSED_FILE = 'paused-restore.json';
 const fail = (code, message) => { const error = Error(message); error.code = code; return error; };
 const SAFE = new Set(['SIGN_IN_REQUIRED', 'REPOSITORY_CREATE_DENIED', 'REPOSITORY_PRIVATE', 'REPOSITORY_NOT_WRITABLE', 'PROVIDER_UNAVAILABLE', 'AUTHENTICATION_REQUIRED']);
+const pauseAbort = () => { const error = Error('Restore paused.'); error.name = 'AbortError'; error.code = 'RESTORE_PAUSED'; return error; };
+const cancelAbort = () => { const error = Error('Restore cancelled.'); error.name = 'AbortError'; error.code = 'CANCELLED'; return error; };
 
 /**
  * Main-process requests for Docker Hub drives. No path or registry address is accepted from the
@@ -25,6 +30,76 @@ export function createHubDriveRequests({ locations, catalog, docker, workRoot, c
   const PROGRESS = ['phase', 'startedAt', 'phaseStartedAt', 'totalFiles', 'totalBytes', 'receivedBytes', 'writtenFiles', 'writtenBytes', 'groups', 'current', 'storageDir'];
   const restoreStatus = () => ({ state: restore?.state ?? 'idle', completedFiles: restore?.completedFiles ?? 0, completedBytes: restore?.completedBytes ?? 0, result: restore?.result ?? null, error: restore?.error ?? null,
     ...Object.fromEntries(PROGRESS.filter(key => restore?.[key] !== undefined).map(key => [key, restore[key]])) });
+  const pausedPath = () => path.join(workRoot, PAUSED_FILE);
+
+  async function clearPaused() {
+    await fs.rm(pausedPath(), { force: true }).catch(() => {});
+  }
+
+  async function writePaused(job) {
+    await fs.mkdir(workRoot, { recursive: true, mode: 0o700 });
+    const record = {
+      version: 1,
+      repository: job.repositoryName,
+      digest: job.digest,
+      location: job.location,
+      allocation: job.allocation,
+      storageDir: job.storageDir,
+      created: job.created,
+      staging: job.staging,
+      completedFiles: Number(job.completedFiles) || 0,
+      completedBytes: Number(job.completedBytes) || 0,
+    };
+    const temporary = path.join(workRoot, 'paused-' + randomUUID() + '.tmp');
+    const handle = await fs.open(temporary, 'wx', 0o600);
+    try {
+      try { await handle.writeFile(JSON.stringify(record)); await handle.sync(); }
+      finally { await handle.close(); }
+      await fs.rename(temporary, pausedPath());
+    } finally {
+      await fs.unlink(temporary).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    }
+  }
+
+  async function loadPaused() {
+    let raw;
+    try { raw = await fs.readFile(pausedPath(), 'utf8'); }
+    catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+    if (raw.length > 65536) return null;
+    let value;
+    try { value = JSON.parse(raw); } catch { return null; }
+    if (!value || typeof value !== 'object' || Array.isArray(value) || value.version !== 1 ||
+        !REPOSITORY.test(value.repository ?? '') || !DIGEST.test(value.digest ?? '') || !['automatic', 'choose'].includes(value.location)) return null;
+    const allocation = value.allocation;
+    if (!allocation || typeof allocation !== 'object' || Array.isArray(allocation) ||
+        !DRIVE_ID.test(allocation.driveId ?? '') || typeof allocation.directory !== 'string' || typeof allocation.storageDir !== 'string' ||
+        typeof allocation.cacheDir !== 'string' || typeof allocation.ownerOnly !== 'boolean' ||
+        path.resolve(allocation.directory) !== allocation.directory || path.basename(allocation.directory) !== allocation.driveId ||
+        allocation.storageDir !== path.join(allocation.directory, 'storage') || allocation.cacheDir !== path.join(allocation.directory, 'cache') ||
+        !locations.owns(allocation.directory)) return null;
+    if (typeof value.storageDir !== 'string' || !path.isAbsolute(value.storageDir)) return null;
+    if (value.location === 'automatic' && (value.created !== null || path.resolve(value.storageDir) !== path.resolve(allocation.storageDir))) return null;
+    if (value.location === 'choose' && (typeof value.created !== 'string' || path.resolve(value.created) !== path.resolve(value.storageDir))) return null;
+    if (typeof value.staging !== 'string' || path.dirname(path.resolve(value.staging)) !== path.resolve(workRoot) || !path.basename(value.staging).startsWith('incoming-')) return null;
+    if (!Number.isSafeInteger(value.completedFiles) || value.completedFiles < 0 || !Number.isFinite(value.completedBytes) || value.completedBytes < 0) return null;
+    return value;
+  }
+
+  function hydratePaused(value) {
+    return {
+      state: 'paused', repositoryName: value.repository, digest: value.digest, location: value.location,
+      controller: new AbortController(), completedFiles: value.completedFiles, completedBytes: value.completedBytes,
+      allocation: value.allocation, storageDir: value.storageDir, created: value.created, staging: value.staging,
+      result: null, error: null, finished: true, pauseRequested: false, cancelRequested: false, done: Promise.resolve(),
+    };
+  }
+
+  async function cleanupJobArtifacts(job) {
+    if (job.staging) await fs.rm(job.staging, { recursive: true, force: true }).catch(() => {});
+    if (job.created) await fs.rm(job.created, { recursive: true, force: true }).catch(() => {});
+    if (job.allocation) await fs.rm(job.allocation.directory, { recursive: true, force: true }).catch(() => {});
+    await clearPaused();
+  }
 
   function findRevision(repositoryName, digest) {
     const repository = catalog.snapshot().repositories.find(item => item.id === repositoryName);
@@ -46,43 +121,69 @@ export function createHubDriveRequests({ locations, catalog, docker, workRoot, c
 
   async function runRestore(job, { repository, drive }, location) {
     const client = createStorage({ destination: { repository: repository.id, visibility: repository.visibility }, authorize: (name, signal) => docker.registryPullAuthorization(name, signal) });
-    let allocation = null, storageDir = null, created = null, copyComplete = false, reusable = false;
+    let copyComplete = false, reusable = false;
+    job.controller = new AbortController();
+    job.pauseRequested = false;
+    job.cancelRequested = false;
+    job.finished = false;
+    job.error = null;
+    job.result = null;
     try {
-      if (location === 'choose') {
-        const parent = await chooseParent();
-        if (!parent) { job.state = 'cancelled'; job.finished = true; return; }
-        allocation = await locations.allocate({ withStorage: false });
-        storageDir = path.join(parent, restoreFolderName());
-        await fs.mkdir(storageDir, { mode: 0o700 }); created = storageDir;
-      } else { allocation = await locations.allocate(); storageDir = allocation.storageDir; }
-      job.state = 'downloading'; job.storageDir = storageDir;
+      if (!job.allocation) {
+        if (location === 'choose') {
+          const parent = await chooseParent();
+          if (!parent) { job.state = 'cancelled'; job.finished = true; return; }
+          job.allocation = await locations.allocate({ withStorage: false });
+          job.storageDir = path.join(parent, restoreFolderName());
+          await fs.mkdir(job.storageDir, { mode: 0o700 });
+          job.created = job.storageDir;
+        } else {
+          job.allocation = await locations.allocate();
+          job.storageDir = job.allocation.storageDir;
+          job.created = null;
+        }
+      }
+      if (!job.staging) {
+        await fs.mkdir(workRoot, { recursive: true, mode: 0o700 });
+        job.staging = await fs.mkdtemp(path.join(workRoot, 'incoming-'));
+      }
+      job.state = 'downloading';
       // Pruning on this computer leaves the snapshot alone while it is being read.
       const releaseRead = snapshotReaders.hold(repository.id, job.digest);
       let outcome;
       try {
-        outcome = await restoreSnapshotToFolder({ client, digest: job.digest, storageDir, workRoot, signal: job.controller.signal,
-          onProgress: progress => Object.assign(job, progress) });
+        outcome = await restoreSnapshotToFolder({ client, digest: job.digest, storageDir: job.storageDir, workRoot, staging: job.staging,
+          signal: job.controller.signal, onProgress: progress => Object.assign(job, progress) });
       } finally { releaseRead(); }
       if (outcome.vaultId !== drive.id) throw fail('MISMATCH', 'The restored snapshot does not belong to the drive you chose.');
       copyComplete = true;
+      await fs.rm(job.staging, { recursive: true, force: true }).catch(() => {});
+      job.staging = null;
+      await clearPaused();
       if (location === 'automatic') {
         try {
-          await locations.markRestored(allocation, { repository: repository.id, digest: job.digest, vaultId: outcome.vaultId,
+          await locations.markRestored(job.allocation, { repository: repository.id, digest: job.digest, vaultId: outcome.vaultId,
             driveName: outcome.driveName ?? drive.name ?? null, visibility: repository.visibility });
           reusable = true;
         } catch { /* The verified copy remains usable even if its small local reuse receipt cannot be saved. */ }
       }
-      job.state = 'done'; known.set(allocation.driveId, storageDir);
-      job.result ={ driveId: allocation.driveId, storageDir, cacheDir: allocation.cacheDir, vaultId: outcome.vaultId,
+      job.state = 'done'; known.set(job.allocation.driveId, job.storageDir);
+      job.result = { driveId: job.allocation.driveId, storageDir: job.storageDir, cacheDir: job.allocation.cacheDir, vaultId: outcome.vaultId,
         driveName: outcome.driveName ?? drive.name ?? null, repository: repository.id, visibility: repository.visibility,
-        ownerOnly: allocation.ownerOnly, reused: false, reusable: location === 'automatic' ? reusable : null };
+        ownerOnly: job.allocation.ownerOnly, reused: false, reusable: location === 'automatic' ? reusable : null };
     } catch (error) {
-      job.state = job.controller.signal.aborted ? 'cancelled' : 'failed';
-      job.error = { code: SAFE.has(error?.code) || error?.code === 'NOT_FOUND' || error?.code === 'MISMATCH' ? error.code : 'RESTORE_FAILED' };
+      if (job.pauseRequested && !job.cancelRequested) {
+        job.state = 'paused'; job.finished = true; job.current = null;
+        await writePaused(job);
+        return;
+      }
+      job.state = job.cancelRequested || job.controller.signal.aborted ? 'cancelled' : 'failed';
+      if (job.state === 'failed') job.error = { code: SAFE.has(error?.code) || error?.code === 'NOT_FOUND' || error?.code === 'MISMATCH' ? error.code : 'RESTORE_FAILED' };
+      job.current = null;
       // A complete local copy is retained if later receipt or response work fails.
       if (!copyComplete) {
-        if (created) await fs.rm(created, { recursive: true, force: true }).catch(() => {});
-        if (allocation) await fs.rm(allocation.directory, { recursive: true, force: true }).catch(() => {});
+        await cleanupJobArtifacts(job);
+        job.staging = null; job.created = null; job.storageDir = null; job.allocation = null;
       }
     }
     job.finished = true;
@@ -119,7 +220,7 @@ export function createHubDriveRequests({ locations, catalog, docker, workRoot, c
 
   const request = async function hubDriveRequest(method, params = {}) {
     if (method === 'hubShowFolder') {
-      if (!/^[a-f0-9]{16}$/.test(String(params.driveId))) throw fail('INVALID_NAME', 'Invalid drive folder.');
+      if (!DRIVE_ID.test(String(params.driveId))) throw fail('INVALID_NAME', 'Invalid drive folder.');
       const folder = known.get(params.driveId);
       if (!folder) throw fail('NOT_FOUND', 'That drive folder is not known to this session.');
       await openFolder(folder); return { shown: true };
@@ -134,13 +235,67 @@ export function createHubDriveRequests({ locations, catalog, docker, workRoot, c
       try { const created = await docker.ensurePublicRepository(params.repository); catalog.invalidate?.(); return created; }
       catch (error) { throw fail(SAFE.has(error?.code) ? error.code : 'PROVIDER_UNAVAILABLE', SAFE.has(error?.code) ? error.message : 'Docker Hub could not prepare the repository. Check the connection and try again.'); }
     }
-    if (method === 'hubRestoreStatus') return restoreStatus();
-    if (method === 'hubRestoreCancel') { restore?.controller.abort(); return restoreStatus(); }
+    if (method === 'hubRestoreStatus') {
+      if (!restore) {
+        const stored = await loadPaused();
+        if (stored) restore = hydratePaused(stored);
+      }
+      return restoreStatus();
+    }
+    if (method === 'hubRestorePause') {
+      const job = restore;
+      if (!job || job.state !== 'downloading' || job.phase === 'writing' || job.finished) return restoreStatus();
+      if (!job.pauseRequested && !job.cancelRequested) {
+        job.pauseRequested = true;
+        job.controller.abort(pauseAbort());
+      }
+      await job.done?.catch(() => {});
+      return restoreStatus();
+    }
+    if (method === 'hubRestoreCancel') {
+      if (!restore) {
+        const stored = await loadPaused();
+        if (stored) restore = hydratePaused(stored);
+      }
+      const job = restore;
+      if (!job) return restoreStatus();
+      if (job.state === 'paused') {
+        job.cancelRequested = true; job.pauseRequested = false;
+        job.state = 'cancelled'; job.finished = true; job.result = null; job.error = null;
+        await cleanupJobArtifacts(job);
+        job.allocation = null; job.staging = null; job.storageDir = null; job.created = null;
+        return restoreStatus();
+      }
+      if (!job.finished) {
+        job.cancelRequested = true; job.pauseRequested = false;
+        job.controller.abort(cancelAbort());
+      }
+      return restoreStatus();
+    }
     if (method === 'hubRestoreSnapshot') {
-      if (restore && ['downloading', 'starting', 'checking-local'].includes(restore.state)) throw fail('BUSY', 'A restore is already running.');
       if (!REPOSITORY.test(params.repository) || !DIGEST.test(params.digest) || !['automatic', 'choose'].includes(params.location)) throw fail('INVALID_NAME', 'Invalid restore request.');
+      if (restore && ['downloading', 'starting', 'checking-local'].includes(restore.state) && !restore.finished) throw fail('BUSY', 'A restore is already running.');
+      let job = restore?.state === 'paused' ? restore : null;
+      if (!job) {
+        const stored = await loadPaused();
+        if (stored) {
+          if (stored.repository !== params.repository || stored.digest !== params.digest || stored.location !== params.location)
+            throw fail('BUSY', 'A paused restore must be resumed or cancelled before starting another.');
+          job = restore = hydratePaused(stored);
+        }
+      }
+      if (job) {
+        if (job.repositoryName !== params.repository || job.digest !== params.digest || job.location !== params.location)
+          throw fail('BUSY', 'A paused restore must be resumed or cancelled before starting another.');
+        const found = await locate(params.repository, params.digest);
+        job.done = runRestore(job, found, params.location);
+        await job.done;
+        return restoreStatus();
+      }
       const previous = restore;
-      const job = restore = { state: 'starting', digest: params.digest, controller: new AbortController(), completedFiles: 0, completedBytes: 0, result: null, error: null };
+      job = restore = { state: 'starting', repositoryName: params.repository, digest: params.digest, location: params.location,
+        controller: new AbortController(), completedFiles: 0, completedBytes: 0, allocation: null, storageDir: null, created: null, staging: null,
+        result: null, error: null, finished: false, pauseRequested: false, cancelRequested: false, done: null };
       if (params.location === 'automatic') {
         job.state = 'checking-local';
         try {

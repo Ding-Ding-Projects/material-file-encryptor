@@ -182,3 +182,82 @@ test('the restore status carries what the restore screen shows', async t => {
   assert.equal(status.storageDir, status.result.storageDir);
   assert.equal(status.current, null);
 });
+
+test('a paused restore keeps verified downloads and resumes in a fresh request handler', async t => {
+  const { catalog, locations, registry, base } = await world(t);
+  const vaultId = 'c'.repeat(32), partPath = 'parts/' + '1'.repeat(32) + '.mfe', partBytes = record(64, 0x33), vault = vaultJson(vaultId);
+  const storage = createRegistryStorage({ destination: registry.destination, fetcher: registry.fetcher });
+  const published = await storage.publish({ vaultId, deviceId: '3'.repeat(32), driveName: 'Large restore', files: [
+    { path: 'vault.json', bytes: vault.length, sha256: sha(vault) },
+    { path: partPath, bytes: partBytes.length, sha256: sha(partBytes) },
+  ], readFile: async name => name === 'vault.json' ? vault : partBytes });
+  catalog.invalidate(); catalog.start({ force: true }); await catalog.settled();
+  let pauseNext = true, firstWrittenResolve, writes = [];
+  const firstWritten = new Promise(resolve => { firstWrittenResolve = resolve; });
+  const createStorage = options => {
+    const client = createRegistryStorage({ ...options, destination: registry.destination, fetcher: registry.fetcher });
+    return { ...client, async download(digest, writeFile, signal, opts = {}) {
+      return client.download(digest, async (name, bytes) => {
+        await writeFile(name, bytes);
+        writes.push(name);
+        if (pauseNext) {
+          pauseNext = false; firstWrittenResolve();
+          await new Promise((resolve, reject) => {
+            if (signal?.aborted) { reject(signal.reason ?? Object.assign(Error('aborted'), { name: 'AbortError' })); return; }
+            const abort = () => reject(signal.reason ?? Object.assign(Error('aborted'), { name: 'AbortError' }));
+            signal?.addEventListener('abort', abort, { once: true });
+          });
+        }
+      }, signal, opts);
+    } };
+  };
+  const docker = { registryPullAuthorization: async () => ({}) };
+  const work = path.join(base, 'pause-work');
+  const requests = createHubDriveRequests({ locations, catalog, docker, workRoot: work, chooseParent: async () => null, createStorage });
+  const pending = requests('hubRestoreSnapshot', { repository: 'pat/mfe-storage', digest: published.digest, location: 'automatic' });
+  await firstWritten;
+  assert.deepEqual(writes, ['vault.json']);
+  const pause = await requests('hubRestorePause', {});
+  const status = await pending;
+  assert.equal(status.state, 'paused'); assert.equal(pause.state, 'paused');
+  assert.equal(requests.pending, false);
+  assert.equal(status.completedFiles, 1);
+  assert.equal((await fs.stat(path.join(work, 'paused-restore.json'))).isFile(), true);
+  writes = [];
+  const restarted = createHubDriveRequests({ locations, catalog, docker, workRoot: work, chooseParent: async () => null, createStorage });
+  const resumed = await restarted('hubRestoreSnapshot', { repository: 'pat/mfe-storage', digest: published.digest, location: 'automatic' });
+  assert.equal(resumed.state, 'done');
+  assert.deepEqual(writes, [partPath], 'resume skipped the already downloaded object');
+  assert.equal(resumed.result.vaultId, vaultId);
+  assert.deepEqual(await fs.readdir(path.join(resumed.result.storageDir, 'parts')), [path.basename(partPath)]);
+  await assert.rejects(fs.stat(path.join(work, 'paused-restore.json')), { code: 'ENOENT' });
+  assert.equal(resumed.completedFiles, 2);
+});
+
+test('cancelling a paused restore removes its staging and allocated folders', async t => {
+  const { catalog, locations, base } = await world(t);
+  const drive = catalog.snapshot().repositories[0].drives[0];
+  let startedResolve;
+  const started = new Promise(resolve => { startedResolve = resolve; });
+  const createStorage = () => ({ async download(_digest, _writeFile, signal) {
+    startedResolve();
+    await new Promise((resolve, reject) => {
+      const abort = () => reject(signal?.reason ?? Object.assign(Error('aborted'), { name: 'AbortError' }));
+      if (signal?.aborted) abort(); else signal?.addEventListener('abort', abort, { once: true });
+    });
+  } });
+  const work = path.join(base, 'cancel-work');
+  const requests = createHubDriveRequests({ locations, catalog, docker: { registryPullAuthorization: async () => ({}) }, workRoot: work, chooseParent: async () => null, createStorage });
+  const pending = requests('hubRestoreSnapshot', { repository: 'pat/mfe-storage', digest: drive.latest.digest, location: 'automatic' });
+  await started;
+  const paused = await requests('hubRestorePause', {});
+  assert.equal(paused.state, 'paused');
+  const status = await pending;
+  assert.equal(status.state, 'paused');
+  assert.equal((await fs.stat(status.storageDir)).isDirectory(), true);
+  const cancelled = await requests('hubRestoreCancel', {});
+  assert.equal(cancelled.state, 'cancelled');
+  assert.deepEqual(await fs.readdir(locations.root), []);
+  await assert.rejects(fs.stat(path.join(work, 'paused-restore.json')), { code: 'ENOENT' });
+  assert.deepEqual((await fs.readdir(work)).filter(name => name.startsWith('incoming-')), []);
+});

@@ -50,7 +50,7 @@ function fixture({ overrides = {}, signedIn = true } = {}) {
     configureRegistryStorage: async configuration => { calls.push(['configure', configuration]); return {}; },
     syncRegistryStorage: async () => { calls.push(['sync']); return {}; },
     hubRestoreSnapshot: async selection => { calls.push(['restore', selection]); return { state: 'done', result: { driveId: 'ffffeeeeddddcccc', storageDir: path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'storage'), cacheDir: path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'cache'), vaultId: 'a'.repeat(64), driveName: 'Work files', visibility: 'public' } }; },
-    hubRestoreStatus: async () => ({ state: 'downloading', completedFiles: 1, completedBytes: 100 }), hubRestoreCancel: async () => ({}),
+    hubRestoreStatus: async () => ({ state: 'downloading', completedFiles: 1, completedBytes: 100 }), hubRestorePause: async () => ({ state: 'paused' }), hubRestoreCancel: async () => ({}),
     unlock: async options => { calls.push(['unlock', options]); return {}; }, hubShowFolder: async id => { calls.push(['show', id]); return {}; },
     ...overrides
   };
@@ -286,6 +286,37 @@ test('the restore screen shows the steps, figures and kinds, and updates in plac
   assert.equal(stop.disabled, true);
   assert.ok(textOf(dialog.dialog).includes('Cancelling the restore'));
   release(); await running;
+});
+
+test('a paused restore is kept on the progress screen and resumes to unlock', async () => {
+  let restores = 0, releaseFirst;
+  const { dialog } = fixture({ overrides: {
+    hubRestoreSnapshot: async () => {
+      restores++;
+      if (restores === 1) return new Promise(resolve => { releaseFirst = resolve; });
+      return { state: 'done', result: { driveId: 'ffffeeeeddddcccc', storageDir: path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'storage'), cacheDir: path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'cache'), vaultId: 'a'.repeat(64), driveName: 'Work files', visibility: 'public' } };
+    },
+    hubRestorePause: async () => {
+      releaseFirst?.({ state: 'paused', phase: 'downloading', startedAt: Date.now() - 1000, completedFiles: 1, totalFiles: 2, completedBytes: 10, totalBytes: 20, receivedBytes: 10, storageDir: 'C:/restore' });
+      return { state: 'paused' };
+    },
+  } });
+  dialog.open('open');
+  await settle(() => dialog.stage === 'repository');
+  dialog.draft.repository = 'pat/material-file-encryptor-storage'; dialog.draft.digest = 'sha256:' + 'a'.repeat(64);
+  dialog.stage = 'snapshot';
+  const running = dialog.restore();
+  await settle(() => dialog.stage === 'restoring' && Boolean(dialog.restoreNodes));
+  dialog.progress = { phase: 'downloading', startedAt: Date.now() - 1000, phaseStartedAt: Date.now() - 1000, totalFiles: 2, totalBytes: 20, completedFiles: 1, completedBytes: 10, receivedBytes: 10 };
+  dialog.updateRestore();
+  const pause = byText(dialog, 'Pause restore'); assert.ok(pause); assert.equal(pause.disabled, false);
+  pause.listeners.click();
+  await running; await settle(() => dialog.paused);
+  assert.equal(dialog.stage, 'restoring'); assert.ok(textOf(dialog.dialog).includes('Restore paused'));
+  const resume = byText(dialog, 'Resume restore'); assert.ok(resume);
+  resume.listeners.click();
+  await settle(() => dialog.stage === 'unlock');
+  assert.equal(restores, 2); assert.equal(dialog.paused, false);
 });
 
 test('unlock stays visible and ignores repeated requests until mounting finishes', async () => {

@@ -21,6 +21,8 @@ function fakeApi(overrides = {}) {
     syncRegistryStorage: async () => { calls.push(['sync']); return {}; },
     hubRestoreSnapshot: async selection => { calls.push(['restore', selection]); return { state: 'done', result: { driveId: 'ffffeeeeddddcccc', storageDir: path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'storage'), cacheDir: path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'cache'), vaultId: 'a'.repeat(32), driveName: 'Work files', visibility: 'public' } }; },
     hubRestoreStatus: async () => ({ state: 'downloading', completedFiles: 1, completedBytes: 10 }),
+    hubRestorePause: async () => ({ state: 'paused' }),
+    hubRestoreCancel: async () => ({}),
     unlock: async options => { calls.push(['unlock', options]); return {}; },
     ...overrides
   };
@@ -264,6 +266,22 @@ test('a link failure keeps the unlocked drive and retries only the link', async 
   assert.equal(second.ok, true); assert.equal(second.linked, true);
   assert.equal(api.calls.filter(call => call[0] === 'restore').length, 1, 'the snapshot is not downloaded twice');
   assert.equal(api.calls.filter(call => call[0] === 'unlock').length, 1, 'the drive is not unlocked twice');
+});
+
+test('a paused restore resumes later without repeating completed steps', async () => {
+  let restores = 0;
+  const api = fakeApi({ hubRestoreSnapshot: async selection => {
+    api.calls.push(['restore', selection]); restores++;
+    if (restores === 1) return { state: 'paused', phase: 'downloading', completedFiles: 1, totalFiles: 2, completedBytes: 10, totalBytes: 20, receivedBytes: 10 };
+    return { state: 'done', result: { driveId: 'ffffeeeeddddcccc', storageDir: path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'storage'), cacheDir: path.join(DATA_ROOT, 'ffffeeeeddddcccc', 'cache'), vaultId: 'a'.repeat(32), driveName: 'Work files', visibility: 'public' } };
+  } });
+  const input = { repository: 'pat/mfe-storage', digest: 'sha256:' + 'c'.repeat(64), driveLetter: 'N:', credentialMode: 'password', password: 'pw' };
+  const first = await runOpenFlow({ api, draft: input, until: 'restore' });
+  assert.equal(first.ok, false); assert.equal(first.paused, true); assert.equal(first.progress.phase, 'downloading');
+  assert.equal(first.resume.done.size, 0, 'the restore step is not marked complete while paused');
+  const second = await runOpenFlow({ api, draft: input, until: 'restore', resume: first.resume });
+  assert.equal(second.ok, true); assert.equal(second.restored.driveName, 'Work files');
+  assert.equal(api.calls.filter(call => call[0] === 'restore').length, 2);
 });
 
 test('a cancelled or failed restore is reported without touching unlock', async () => {

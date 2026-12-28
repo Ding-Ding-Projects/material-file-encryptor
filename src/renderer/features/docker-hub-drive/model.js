@@ -2,7 +2,7 @@ import { formatBytes, formatTime, fill } from '../split-storage/model.js';
 import { plainErrorMessage } from '../../../shared/ipc-error.js';
 
 export { formatBytes, formatTime, fill };
-export const HUB_DRIVE_METHODS = Object.freeze(['hubDriveFolders', 'hubDriveFoldersDiscard', 'hubCatalogStart', 'hubCatalogStatus', 'hubCatalogCancel', 'hubEnsureRepository', 'hubRestoreSnapshot', 'hubRestoreStatus', 'hubRestoreCancel',
+export const HUB_DRIVE_METHODS = Object.freeze(['hubDriveFolders', 'hubDriveFoldersDiscard', 'hubCatalogStart', 'hubCatalogStatus', 'hubCatalogCancel', 'hubEnsureRepository', 'hubRestoreSnapshot', 'hubRestoreStatus', 'hubRestorePause', 'hubRestoreCancel',
   'registryLoginStatus', 'recheckRegistryLogin', 'startRegistryLogin', 'cancelRegistryLogin', 'openRegistryLoginPage', 'configureRegistryStorage', 'syncRegistryStorage', 'create', 'unlock']);
 export const CHIPS = Object.freeze(['all', 'drives', 'empty', 'public', 'private']);
 export const REPOSITORY_SUFFIX = 'material-file-encryptor-storage';
@@ -159,6 +159,7 @@ export async function runCreateFlow({ api, draft, onStep = () => {}, resume = nu
  */
 export async function runOpenFlow({ api, draft, onStep = () => {}, onProgress = () => {}, resume = null, until = null, setTimer = setInterval, clearTimer = clearInterval, pollMs = 400 }) {
   const state = resume ?? { restored: null, done: new Set() };
+  let pausedStatus = null;
   const run = async (step, action) => {
     if (state.done.has(step)) return;
     onStep(step, 'working');
@@ -170,9 +171,11 @@ export async function runOpenFlow({ api, draft, onStep = () => {}, onProgress = 
       const timer = setTimer(() => { api.hubRestoreStatus().then(onProgress, () => {}); }, pollMs);
       try {
         const status = await api.hubRestoreSnapshot({ repository: draft.repository, digest: draft.digest, location: draft.location === 'choose' ? 'choose' : 'automatic' });
+        onProgress(status);
+        if (status.state === 'paused') { pausedStatus = status; throw Object.assign(Error('paused'), { code: 'PAUSED' }); }
         if (status.state === 'cancelled') throw Object.assign(Error('cancelled'), { code: 'CANCELLED' });
         if (status.state !== 'done') throw Object.assign(Error('restore failed'), { code: status.error?.code ?? 'RESTORE_FAILED' });
-        state.restored = status.result; onProgress(status);
+        state.restored = status.result;
       } finally { clearTimer(timer); }
     });
     if (until === 'restore') return { ok: true, partial: true, restored: state.restored, resume: state };
@@ -233,6 +236,7 @@ export async function runOpenFlow({ api, draft, onStep = () => {}, onProgress = 
     }
     return { ok: true, restored: state.restored, driveLetter: state.driveLetter, linked: true, resume: state };
   } catch (error) {
+    if (pausedStatus) return { ok: false, paused: true, progress: pausedStatus, resume: state };
     return { ok: false, failedStep: error.step, error, cancelled: error.code === 'CANCELLED', restored: state.restored, resume: state };
   }
 }

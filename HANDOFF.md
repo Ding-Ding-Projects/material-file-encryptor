@@ -1,3 +1,7 @@
+## Pause and resume Docker Hub restores, 2026-12-27
+
+Large Docker Hub drive restores now have **Pause restore** and **Resume restore** controls. Pausing stops the active transfer while keeping the staging folder and already verified downloaded files; resuming skips those verified files and continues with the remaining objects. A paused restore record survives closing the dialog and restarting the app, and choosing the same repository snapshot resumes it. Cancelling removes the staged data and any empty drive folder created by that restore. Source tests cover pause/resume through the real registry client and fresh request handler, pause/cancel cleanup, the renderer flow, and the dialog controls. The rebuilt desktop package and built-surface visual verification remain pending.
+
 ## Batch deletion and Recycle Bin choice, 2026-12-27
 
 The drive toolbar now offers the existing recoverable Delete action and a separately confirmed Skip Recycle Bin action. Selected IDs use one bounded native request and one journal flush rather than serial per-file renderer requests. Skip Recycle Bin omits new deleted-entry snapshots; earlier saved versions remain in History under existing retention settings, so this is not secure erasure. Native core and mounted-host regressions cover partial batches and retained history.

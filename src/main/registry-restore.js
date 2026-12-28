@@ -45,18 +45,47 @@ function createRestoreProgress(onProgress, now) {
  * checked structurally and by content address, and only then copied, with vault.json last so an
  * interrupted copy never looks like a complete drive. The folder is the caller's to clean up on failure.
  */
-export async function restoreSnapshotToFolder({ client, digest, storageDir, workRoot, signal, onProgress = () => {}, now = Date.now }) {
+export async function restoreSnapshotToFolder({ client, digest, storageDir, workRoot, signal, onProgress = () => {}, now = Date.now, staging: existingStaging = null }) {
   await physical(storageDir);
   if ((await fs.readdir(storageDir)).length) throw Error('The restore folder must be empty.');
-  await fs.mkdir(workRoot, { recursive: true, mode: 0o700 });
-  const staging = await fs.mkdtemp(path.join(workRoot, 'incoming-'));
+  let staging = existingStaging, ownsStaging = !staging;
+  if (staging) {
+    if (typeof staging !== 'string' || !path.isAbsolute(staging)) throw Error('Invalid restore staging folder.');
+    await physical(staging);
+    const stat = await fs.lstat(staging);
+    if (!stat.isDirectory() || stat.isSymbolicLink()) throw Error('Invalid restore staging folder.');
+  } else {
+    await fs.mkdir(workRoot, { recursive: true, mode: 0o700 });
+    staging = await fs.mkdtemp(path.join(workRoot, 'incoming-'));
+  }
+  async function stagedMatches(file) {
+    if (!/^(?:vault\.json|(?:parts|commits|activity)\/(?:[a-f0-9]{32}|[a-f0-9]{64})\.mfe)$/.test(file.path)) throw Error('Invalid encrypted object path.');
+    const filename = path.join(staging, file.path);
+    let stat;
+    try { stat = await fs.lstat(filename); }
+    catch (error) { if (error.code === 'ENOENT') return false; throw error; }
+    if (stat.isSymbolicLink() || !stat.isFile() || stat.size !== file.size) return false;
+    await physical(filename);
+    const content = await fs.readFile(filename, { signal });
+    if (`sha256:${hash(content)}` === file.digest) return true;
+    await fs.rm(filename, { force: true });
+    return false;
+  }
   try {
     const progress = createRestoreProgress(onProgress, now);
     progress.report();
     const revision = await client.download(digest, async (name, content) => {
       signal?.throwIfAborted(); await createFile(staging, name, content);
       progress.stored(name, content.length);
-    }, signal, { onRevision: (_revision, files) => progress.listed(files), onBytes: (file, length) => progress.received(file, length) });
+    }, signal, {
+      onRevision: (_revision, files) => progress.listed(files),
+      onBytes: (file, length) => progress.received(file, length),
+      skip: async file => {
+        if (!await stagedMatches(file)) return false;
+        progress.stored(file.path, file.size);
+        return true;
+      },
+    });
     progress.phase('checking');
     const verified = await createVaultImageSnapshot({ source: staging, workRoot: path.join(workRoot, 'validation'), signal });
     try { if (verified.manifest.vaultId !== revision.snapshot.vaultId) throw Error(FAILED); }
@@ -71,7 +100,9 @@ export async function restoreSnapshotToFolder({ client, digest, storageDir, work
       progress.written(content.length);
     }
     return { vaultId: revision.snapshot.vaultId, driveName: revision.driveName ?? null, files: progress.state.completedFiles, bytes: progress.state.completedBytes };
-  } finally { await fs.rm(staging, { recursive: true, force: true }); }
+  } finally {
+    if (ownsStaging) await fs.rm(staging, { recursive: true, force: true });
+  }
 }
 
 export const restoreFolderName = () => `restored-vault-${randomUUID().slice(0, 8)}`;

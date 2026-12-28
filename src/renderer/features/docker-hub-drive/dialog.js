@@ -44,6 +44,7 @@ md-list-item.choice{min-height:64px}
 .tasks li[data-state=working]::before{content:'';flex:none;inline-size:10px;block-size:10px;border-radius:var(--shape-corner-full,999px);background:currentColor;animation:pulse calc(var(--motion-medium,400ms) * 2) ease-in-out infinite alternate}
 .tasks li[data-state=done]{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container,inherit)}
 .tasks li[data-state=working]{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container,inherit)}
+.tasks li[data-state=paused]{background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container,inherit)}
 .tasks li[data-state=failed]{background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container,inherit)}
 .tasks b{flex:1}
 .task-mark{flex:none;display:grid;place-items:center;inline-size:20px;block-size:20px}.task-mark:empty{display:none}.state-mark{inline-size:20px;block-size:20px;fill:currentColor}
@@ -129,6 +130,7 @@ export class HubDriveDialog extends SurfaceElement {
     super();
     this.api = {}; this.mode = 'create'; this.stage = 'choose'; this.translateText = value => value; this.getVaultState = () => null; this.disposed = false;
     this.draft = {}; this.where = 'hub'; this.selected = null; this.account = null; this.stepStates = {}; this.outcome = null; this.progress = null; this.running = false; this.infoOpen = false;
+    this.paused = false; this.pausing = false;
     this.style(STYLE);
     this.dialog = element('dialog', { 'aria-labelledby': 'hub-drive-title' });
     this.dialog.addEventListener('cancel', event => { if (this.running) event.preventDefault(); });
@@ -173,7 +175,7 @@ export class HubDriveDialog extends SurfaceElement {
     const listed = [...new Set([...(state.availableDriveLetters || state.defaults?.availableDriveLetters || [])].map(value => String(value)[0]?.toUpperCase()).filter(letter => DRIVE_LETTERS.includes(letter)))].sort();
     return listed.length ? listed : ['M'];
   }
-  reset() { this.stage = this.mode === 'open' ? 'repository' : 'choose'; this.selected = null; this.stepStates = {}; this.outcome = null; this.progress = null; this.running = false; this.infoOpen = false; this.unlockError = ''; this.linkError = ''; this.lastLinkError = ''; this.restoreError = ''; this.restoredAlready = false; this.restoreReceiptUnavailable = false; }
+  reset() { this.stage = this.mode === 'open' ? 'repository' : 'choose'; this.selected = null; this.stepStates = {}; this.outcome = null; this.progress = null; this.running = false; this.infoOpen = false; this.paused = false; this.pausing = false; this.unlockError = ''; this.linkError = ''; this.lastLinkError = ''; this.restoreError = ''; this.restoredAlready = false; this.restoreReceiptUnavailable = false; }
   close() { if (this.running) return false; this.dialog.close?.(); this.picker.destroy?.(); return true; }
   get signedInAccount() { return this.loginPanel.signedIn ? this.loginPanel.value?.account ?? null : null; }
   signedIn() { this.account = this.signedInAccount; if (['signin', 'repository'].includes(this.stage)) this.enterRepositoryStep(); }
@@ -349,12 +351,17 @@ export class HubDriveDialog extends SurfaceElement {
       now: element('p', { class: 'meta', 'aria-live': 'polite' }), bar: element('md-linear-progress', { 'aria-label': this.t('restoreBar') }), percent: element('p', { class: 'meta' }),
       kindList: element('ul', { class: 'kinds', 'aria-label': this.t('breakdown') }), small: element('p', { class: 'note', hidden: true, text: this.t('smallFiles') }), folderLabel: element('p', { class: 'meta', hidden: true, text: this.t('restoringInto') }), folder: element('p', { class: 'path' }) };
     nodes.kindList.append(...Object.values(kinds).map(item => item.node));
+    nodes.pause = this.button(this.t('pauseRestore'), () => {
+      if (this.paused) { void this.resumeRestore(); return; }
+      if (typeof this.api.hubRestorePause !== 'function') return;
+      this.pausing = true; this.updateRestore(); void this.api.hubRestorePause?.();
+    });
     nodes.cancel = this.button(this.t('cancelRestore'), () => { this.cancelling = true; this.updateRestore(); void this.api.hubRestoreCancel?.(); });
     const origin = [this.t('restoreFrom', { repository: this.draft.repository }), revision?.updatedAt ? this.t('restoreTaken', { time: formatTime(revision.updatedAt) }) : ''].filter(Boolean).join(' · ');
     const out = [element('h3', { text: drive?.name ? this.t('restoringDrive', { name: drive.name }) : this.t('restoring') }), element('p', { class: 'meta', text: origin }),
       element('ol', { class: 'tasks' }, steps.map(step => step.node)), nodes.now, nodes.bar, nodes.percent,
       element('div', { class: 'stats' }, Object.values(stats).map(item => item.node)), nodes.kindList, nodes.small, nodes.folderLabel, nodes.folder,
-      element('p', { class: 'meta', text: this.t('restoreSafe') }), nodes.cancel];
+      element('p', { class: 'meta', text: this.t('restoreSafe') }), element('div', { class: 'actions' }, [nodes.pause, nodes.cancel])];
     this.updateRestore();
     return out;
   }
@@ -370,12 +377,12 @@ export class HubDriveDialog extends SurfaceElement {
       checking: view.phase === 'checking' ? this.t('checkingDetail') : '',
       writing: view.phase === 'writing' ? of(formatCount(progress.writtenFiles), formatCount(view.totalFiles)) : '' };
     for (const [index, step] of nodes.steps.entries()) {
-      const state = index < at ? 'done' : index === at ? 'working' : 'waiting';
-      step.node.setAttribute('data-state', state); const markName = state === 'done' ? 'check_circle' : state === 'working' ? 'pending' : 'unchecked'; if (step.mark.dataset.mark !== markName) { step.mark.dataset.mark = markName; step.mark.replaceChildren(...[stateMark(markName)].filter(Boolean)); } write(step.detail, details[step.phase]);
+      const state = index < at ? 'done' : index === at ? (this.paused ? 'paused' : 'working') : 'waiting';
+      step.node.setAttribute('data-state', state); const markName = state === 'done' ? 'check_circle' : state === 'paused' ? 'pause' : state === 'working' ? 'pending' : 'unchecked'; if (step.mark.dataset.mark !== markName) { step.mark.dataset.mark = markName; step.mark.replaceChildren(...[stateMark(markName)].filter(Boolean)); } write(step.detail, details[step.phase]);
     }
-    // The step list already shows the step; this line speaks it, and shows itself only while cancelling.
-    write(nodes.now, this.cancelling ? this.t('cancellingRestore') : this.t(PHASE_KEYS[view.phase]));
-    nodes.now.className = this.cancelling ? 'meta' : 'spoken';
+    // The step list already shows the step; this line speaks it, and shows itself while paused or cancelling.
+    write(nodes.now, this.paused ? this.t('restorePaused') : this.pausing ? this.t('pausingRestore') : this.cancelling ? this.t('cancellingRestore') : this.t(PHASE_KEYS[view.phase]));
+    nodes.now.className = this.paused || this.pausing || this.cancelling ? 'meta' : 'spoken';
     nodes.bar.indeterminate = view.fraction === null; nodes.bar.value = view.fraction ?? 0;
     write(nodes.percent, view.percent === null ? '' : this.t(view.phase === 'writing' ? 'percentWrite' : 'percentDownload', { percent: view.percent }));
     const stats = nodes.stats, current = progress.current;
@@ -392,16 +399,28 @@ export class HubDriveDialog extends SurfaceElement {
     }
     nodes.small.hidden = !view.manySmallFiles;
     write(nodes.folder, progress.storageDir ?? ''); nodes.folderLabel.hidden = !progress.storageDir;
-    nodes.cancel.disabled = this.cancelling === true;
+    write(nodes.pause, this.paused ? this.t('resumeRestore') : this.pausing ? this.t('pausingRestore') : this.t('pauseRestore'));
+    nodes.pause.disabled = this.cancelling || this.pausing || (!this.paused && (typeof this.api.hubRestorePause !== 'function' || view.phase !== 'downloading'));
+    nodes.cancel.disabled = this.cancelling || this.pausing;
   }
   async restore() {
     if (this.running || this.stage !== 'snapshot') return;
-    this.stage = 'restoring'; this.running = true; this.progress = null; this.cancelling = false; this.render();
-    this.restoreError = '';
-    const result = await runOpenFlow({ api: this.api, draft: this.draft, until: 'restore', onProgress: value => { this.progress = value; if (this.stage === 'restoring') this.updateRestore(); } });
+    await this.runRestoreFlow(null);
+  }
+  async resumeRestore() {
+    if (this.running || !this.paused || this.stage !== 'restoring') return;
+    await this.runRestoreFlow(this.openState);
+  }
+  async runRestoreFlow(resume) {
+    this.stage = 'restoring'; this.running = true; this.paused = false; this.pausing = false; this.cancelling = false;
+    if (!resume) this.progress = null;
+    this.restoreError = ''; this.render();
+    const result = await runOpenFlow({ api: this.api, draft: this.draft, until: 'restore', resume, onProgress: value => { this.progress = value; if (this.stage === 'restoring') this.updateRestore(); } });
     this.running = false;
-    if (result.cancelled) { this.stage = 'snapshot'; this.render(); return; }
-    if (!result.ok) { this.stage = 'snapshot'; this.restoreError = errorKey(result.error); this.render(); return; }
+    if (result.paused) { this.paused = true; this.pausing = false; this.progress = result.progress ?? this.progress; this.openState = result.resume; this.render(); return; }
+    if (result.cancelled) { this.paused = false; this.stage = 'snapshot'; this.render(); return; }
+    if (!result.ok) { this.paused = false; this.stage = 'snapshot'; this.restoreError = errorKey(result.error); this.render(); return; }
+    this.paused = false;
     this.openState = result.resume; this.restored = result.restored; this.restoredAlready = result.restored?.reused === true;
     this.restoreReceiptUnavailable = result.restored?.reusable === false;
     this.draft.driveName = this.draft.driveName || result.restored.driveName || ''; this.stage = 'unlock'; this.render();
