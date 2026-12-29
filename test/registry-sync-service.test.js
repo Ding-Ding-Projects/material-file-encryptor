@@ -146,6 +146,43 @@ test('real registry service publication, unchanged-skip and fresh-folder restora
   assert.ok(f.requests.some(r => r.method === 'releaseSnapshot'));
 });
 
+test('automatic and manual schedules share one registration and rollback failed readback', async t => {
+  const calls = [];
+  let fail = false;
+  const f = await fixture(t, { backgroundRegistration: async value => {
+    calls.push(value);
+    if (fail) { fail = false; throw Error('Background task readback did not match.'); }
+  } });
+  await f.service.initialize({ automatic: true });
+  await f.service.configure('main', configuration());
+  assert.deepEqual(calls, [true, true]);
+  await f.service.configure('main', configuration({ ...DEFAULT_REGISTRY_SCHEDULE, enabled: true, background: true }));
+  await f.service.setAutoBackground(false);
+  assert.deepEqual(calls, [true, true, true, true]);
+  assert.equal(f.service.background.active, false);
+  await f.service.configure('main', configuration());
+  fail = true;
+  await assert.rejects(f.service.setAutoBackground(true), /registration is incomplete/);
+  assert.deepEqual(calls.slice(-3), [false, true, false]);
+  assert.equal(f.service.background.active, false);
+});
+
+test('a closed task runs only explicitly background-enabled manual schedules', async t => {
+  let clock = 0, calls = 0;
+  const f = await fixture(t, { now: () => clock, storageFactory: () => ({ list: async () => { calls++; throw Error('offline'); } }) });
+  const schedule = { ...DEFAULT_REGISTRY_SCHEDULE, enabled: true, intervalMinutes: 5 };
+  await f.service.configure('main', configuration(schedule));
+  clock += 300000;
+  await f.service.tick({ background: true });
+  assert.equal(calls, 0);
+  await f.service.tick();
+  assert.equal(calls, 1);
+  await f.service.configure('main', configuration({ ...schedule, background: true }));
+  clock += 300000;
+  assert.equal(await f.service.tick({ background: true }), true);
+  assert.equal(calls, 2);
+});
+
 test('startup reconciles saved background registration and preserves explicit registration errors',async t=>{
   const enabled=[];const f=await fixture(t,{backgroundRegistration:async value=>enabled.push(value)});
   await f.service.configure('main',configuration({...DEFAULT_REGISTRY_SCHEDULE,enabled:true,background:true}));

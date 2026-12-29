@@ -1,5 +1,7 @@
 import { backupRepositoryName } from '../registry-backup-all.js';
 import { DEFAULT_REGISTRY_SCHEDULE } from '../registry-schedule.js';
+import { createHash } from 'node:crypto';
+import { validateAutoBackupPatch } from './settings.js';
 
 /** After a failure a drive waits 1, 5 and 15 minutes, then once an hour. */
 export const RETRY_MINUTES = Object.freeze([1, 5, 15, 60]);
@@ -8,6 +10,23 @@ const SIGN_IN_CACHE_MS = 5 * 60000;
 const NAMESPACE = /^[a-z0-9][a-z0-9_-]{1,38}$/;
 const PAUSED = /paused while you used the drive/i;
 const PAUSED_BY_USER = /Backup paused\. Resume it when you are ready\./;
+
+const wantsBackground = settings => settings.enabled && settings.noticeAcknowledged && settings.whileClosed;
+
+// Secondary session IDs change on restart. Keep their switches tied to the encrypted folder.
+function driveKey(item) {
+  if (!item?.storageDir || item.sessionId === 'main') return item?.sessionId;
+  return 'drive-' + createHash('sha256').update(item.storageDir.toLowerCase()).digest('hex').slice(0, 58);
+}
+
+function enabledFor(current, item) {
+  const key = driveKey(item);
+  const saved = current.drives[key] ?? current.drives[item.sessionId];
+  if (saved) return saved.enabled;
+  // An old opt-out with no matching live session cannot safely be attributed to one new session.
+  return item.sessionId === 'main' || !Object.entries(current.drives).some(([id, row]) =>
+    id !== 'main' && !/^drive-[a-f0-9]{58}$/.test(id) && !row.enabled);
+}
 
 /**
  * Automatic backup. It decides WHEN a drive backs up and leaves HOW to the registry sync service, which already
@@ -27,6 +46,7 @@ const PAUSED_BY_USER = /Backup paused\. Resume it when you are ready\./;
  */
 export function createAutoBackup({ sync, docker, drives, settings, online = () => true, busy = () => false, now = Date.now, onChanged = () => {} }) {
   const state = new Map();
+  let updating = Promise.resolve();
   let running = null, ticking = false, signIn = { at: 0, value: null }, wasOnline = true;
   const drive = id => { if (!state.has(id)) state.set(id, { revision: 0, attempt: null, dirty: false, dueAt: null, failures: 0, retryAt: null, phase: 'idle', lastError: null, lastAttempt: null }); return state.get(id); };
   const changed = () => { try { onChanged(); } catch { /* a listener never changes backup */ } };
@@ -99,7 +119,7 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
   function due(entry, saved, current) {
     const time = now();
     if (entry.retryAt) return entry.retryAt <= time;
-    if (entry.dirty && entry.dueAt !== null && entry.dueAt <= time) return true;
+    if (entry.dirty) return entry.dueAt !== null && entry.dueAt <= time;
     const last = Date.parse(saved?.lastResult?.verifiedAt ?? '');
     const attempted = entry.lastAttempt ?? 0;
     return !Number.isFinite(last) ? attempted + current.settings.intervalMinutes * 60000 <= time || !entry.lastAttempt
@@ -107,6 +127,10 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
   }
 
   const service = {
+    async initialize() {
+      const current = await settings.get();
+      await sync.initialize({ automatic: wantsBackground(current.settings) });
+    },
     /** The drive wrote something. A backup follows once it has been quiet for the idle delay. */
     async noteChange(sessionId) {
       const entry = drive(sessionId);
@@ -127,7 +151,7 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
     },
     /** Drives with changes not yet backed up, for the close flow. */
     pendingChanges() { return [...state].filter(([, entry]) => entry.dirty).map(([id]) => id); },
-    async tick() {
+    async tick({ background = false } = {}) {
       if (ticking || running) return;
       ticking = true;
       try {
@@ -136,16 +160,24 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
         wasOnline = isOnline;
         const current = await settings.get();
         if (!current.settings.enabled || !current.settings.noticeAcknowledged || !isOnline || busy() || sync.pending) return;
-        const name = await account(); if (!name) return;
+        if (background && (!current.settings.whileClosed || !sync.background?.active)) return;
+        const name = await account(background); if (!name) return;
         for (const item of drives()) {
-          if (!eligible(item) || current.drives[item.sessionId]?.enabled === false) continue;
+          if (!eligible(item) || !enabledFor(current, item)) continue;
           let saved = null; try { saved = await sync.status(item.sessionId); } catch { continue; }
           if (running || sync.pending) break;
-          if (saved?.paused) continue;
+          if (saved?.paused || saved?.state === 'paused') continue;
+          if (background && (saved?.state === 'incomplete' || saved?.state === 'native-release-unverified' ||
+            saved?.configuration?.schedule?.enabled || (saved?.configured && !saved.configuration.repository.toLowerCase().startsWith(`${name}/`)))) continue;
           // A drive backing up to a private repository keeps working only through its own schedule.
           if (saved?.configured && saved.configuration.visibility === 'private') continue;
           if (!due(drive(item.sessionId), saved, current)) continue;
-          await backUp(item, current, name);
+          const latest = await settings.get();
+          if (!latest.settings.enabled || !latest.settings.noticeAcknowledged || !enabledFor(latest, item) ||
+            running || sync.pending || busy() || !online()) return;
+          if (background && (!latest.settings.whileClosed || !sync.background.active)) return;
+          if (!due(drive(item.sessionId), saved, latest)) continue;
+          await backUp(item, latest, name);
           break;
         }
       } finally { ticking = false; }
@@ -162,7 +194,7 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
       for (const id of service.pendingChanges()) {
         if (now() >= deadline || running || sync.pending) break;
         const item = drives().find(value => value.sessionId === id);
-        if (!eligible(item) || current.drives[id]?.enabled === false) continue;
+        if (!eligible(item) || !enabledFor(current, item)) continue;
         try { if ((await sync.status(id))?.paused) continue; } catch { /* status is advisory; backUp reports real failures */ }
         if (running || sync.pending || now() >= deadline) break;
         if (!drive(id).dirty) continue;
@@ -229,7 +261,7 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
         const entry = drive(item.sessionId);
         const attempt = entry.attempt;
         let saved = null; try { saved = await sync.status(item.sessionId); } catch { saved = null; }
-        const enabled = current.drives[item.sessionId]?.enabled !== false;
+        const enabled = enabledFor(current, item);
         const pausedByUser = Boolean(saved?.paused);
         // A backup started by hand or from the storage tools shows too, whatever the drive's automatic switch says.
         // A person-paused operation may remain alive at its safe boundary, so the pause wins over that live operation.
@@ -248,10 +280,40 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
           progress: saved?.progress ?? null, syncState: saved?.state ?? null,
           snapshots: saved?.snapshotCount ?? null, tagCount: saved?.tagCount ?? null, lastPrune: saved?.lastPrune ?? null });
       }
-      return { settings: current.settings, signedIn: Boolean(name), account: name, online: online(), noticeRequired: !current.settings.noticeAcknowledged, running, drives: list };
+      const background = sync.background ?? { active: false, error: null };
+      return { settings: current.settings, background, signedIn: Boolean(name), account: name, online: online(), noticeRequired: !current.settings.noticeAcknowledged, running, drives: list };
     },
-    async update(patch) { await settings.update(patch); changed(); return service.status(); },
-    async setDrive(sessionId, enabled) { await settings.setDrive(sessionId, enabled); if (!enabled) { const entry = drive(sessionId); Object.assign(entry, { retryAt: null, phase: 'idle' }); } changed(); return service.status(); },
+    async update(patch) {
+      const change = validateAutoBackupPatch(patch);
+      const operation = updating.then(async () => {
+        const previous = (await settings.get()).settings;
+        const next = { ...previous, ...change };
+        const before = wantsBackground(previous);
+        const after = wantsBackground(next);
+        if (change.whileClosed && !after) throw Error('Enable automatic backup and acknowledge the public repository notice first.');
+        const register = before !== after || (change.whileClosed === true && !sync.background?.active);
+        if (register) {
+          if (after && !await account(true)) throw Error('Sign in to Docker Hub first.');
+          await sync.setAutoBackground(after);
+        }
+        try { await settings.update(change); }
+        catch (error) {
+          if (register) await sync.setAutoBackground(before);
+          throw error;
+        }
+        changed();
+      });
+      updating = operation.catch(() => {});
+      await operation;
+      return service.status();
+    },
+    async setDrive(sessionId, enabled) {
+      const item = drives().find(value => value.sessionId === sessionId);
+      await settings.setDrive(sessionId, enabled, driveKey(item) ?? sessionId);
+      if (!enabled) { const entry = drive(sessionId); Object.assign(entry, { retryAt: null, phase: 'idle' }); }
+      changed();
+      return service.status();
+    },
     get running() { return running; },
     get pending() { return Boolean(running) || ticking; },
   };

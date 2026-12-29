@@ -34,9 +34,13 @@ export function validateAutoBackupPatch(value) {
 
 /** A small owner-only JSON store: { version, settings, drives: { sessionId: { enabled } } }. */
 export function createAutoBackupSettings({ file }) {
-  let value = null, saving = Promise.resolve();
+  let value = null, loading = null, saving = Promise.resolve();
   async function load() {
     if (value) return value;
+    loading ??= read();
+    return loading;
+  }
+  async function read() {
     let stored = null;
     try { const stat = await fs.lstat(file); if (stat.isFile() && !stat.isSymbolicLink() && stat.size < 256 * 1024) stored = JSON.parse(await fs.readFile(file, 'utf8')); }
     catch (error) { if (error.code !== 'ENOENT') stored = null; }
@@ -49,12 +53,18 @@ export function createAutoBackupSettings({ file }) {
     value = { settings, drives };
     return value;
   }
-  function save() {
+  function save(apply) {
     saving = saving.catch(() => {}).then(async () => {
+      const next = structuredClone(await load());
+      apply(next);
       await fs.mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
       const temporary = `${file}.${randomUUID()}.tmp`;
-      await fs.writeFile(temporary, JSON.stringify({ version: 1, ...value }), { mode: 0o600, flag: 'wx' });
-      try { await fs.rename(temporary, file); } catch (error) { await fs.rm(temporary, { force: true }); throw error; }
+      try {
+        await fs.writeFile(temporary, JSON.stringify({ version: 1, ...next }), { mode: 0o600, flag: 'wx' });
+        await fs.rename(temporary, file);
+      } catch (error) { await fs.rm(temporary, { force: true }); throw error; }
+      value = next;
+      return structuredClone(next);
     });
     return saving;
   }
@@ -62,10 +72,14 @@ export function createAutoBackupSettings({ file }) {
     async get() { const current = await load(); return structuredClone(current); },
     /** The settings already in memory, or the defaults before the first read. For synchronous callers. */
     peek() { return structuredClone(value?.settings ?? DEFAULT_AUTO_BACKUP); },
-    async update(patch) { const change = validateAutoBackupPatch(patch); const current = await load(); Object.assign(current.settings, change); await save(); return structuredClone(current); },
-    async setDrive(sessionId, enabled) {
+    async update(patch) { const change = validateAutoBackupPatch(patch); return save(next => Object.assign(next.settings, change)); },
+    async setDrive(sessionId, enabled, stableKey = sessionId) {
       if (!SESSION.test(String(sessionId)) || typeof enabled !== 'boolean') throw Error('Invalid drive.');
-      const current = await load(); current.drives[sessionId] = { enabled }; await save(); return structuredClone(current);
+      if (!SESSION.test(stableKey)) throw Error('Invalid drive.');
+      return save(next => {
+        if (sessionId !== stableKey) delete next.drives[sessionId];
+        next.drives[stableKey] = { enabled };
+      });
     },
     /** A drive is backed up unless its row switch was turned off. */
     async driveEnabled(sessionId) { const current = await load(); return current.drives[sessionId]?.enabled !== false; },
