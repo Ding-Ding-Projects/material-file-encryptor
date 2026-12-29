@@ -124,4 +124,47 @@ test('the tab menu colours the tab, moves the tab strip edge and closes others o
   } finally { await close(); }
 });
 
+test('custom and rainbow colours persist independently and honour reduced motion', {skip}, async () => {
+  const {page, close} = await open();
+  try {
+    const tab = page.locator('.dock-tab[data-tab-id="drive"]').first();
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('mfe.tab-colours.v1')).tabs);
+    await openTabMenu(page, 'My drive');
+    await clickRow(page, 'Custom colour');
+    const editor = page.locator('dialog.tab-colour-editor');
+    await editor.waitFor({timeout: 10000});
+    const entry = editor.locator('md-outlined-text-field').first();
+    assert.equal(await entry.evaluate(field => field.label), 'Color entry');
+    const change = value => entry.evaluate((field, value) => {
+      field.value = value;
+      field.dispatchEvent(new Event('change', {bubbles:true}));
+    }, value);
+    const apply = () => editor.locator('md-text-button').filter({hasText:'Apply color'}).first().click({timeout:10000});
+    await change('#f2c14380');
+    await apply();
+    await page.waitForFunction(() => document.querySelector('.dock-tab[data-tab-id="drive"]')?.dataset.tabColour === '#f2c14380');
+    assert.equal(await tab.evaluate(el => el.style.getPropertyValue('--tab-ink')), '#f2c14380');
+    await change('bad-colour');
+    await apply();
+    assert.equal(await entry.evaluate(field => field.error), true);
+    assert.equal((await saved()).drive, '#f2c14380');
+    await page.keyboard.press('Escape');
+    await editor.waitFor({state:'detached'});
+    await openTabMenu(page, 'History');
+    await clickRow(page, 'Rainbow');
+    const rainbow = page.locator('.dock-tab[data-tab-id="history"][data-tab-colour="rainbow"]').first();
+    await rainbow.waitFor({state:'attached'});
+    assert.deepEqual(await saved(), {drive:'#f2c14380', history:'rainbow'});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.reload();
+    await rainbow.waitFor({state:'attached'});
+    assert.equal(await rainbow.evaluate(el => getComputedStyle(el).animationName), 'none');
+    assert.match(await rainbow.evaluate(el => getComputedStyle(el,'::before').backgroundImage), /linear-gradient/);
+    assert.equal(await tab.getAttribute('data-tab-colour'), '#f2c14380');
+    await openTabMenu(page, 'My drive');
+    await clickOption(page, 'Tab colour', 'Default');
+    assert.deepEqual(await saved(), {history:'rainbow'});
+  } finally { await close(); }
+});
+
 test.after(async () => { await hosting?.close(); await browser?.close(); });
