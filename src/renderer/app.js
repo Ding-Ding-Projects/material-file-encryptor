@@ -73,6 +73,7 @@ import { createPrivateWordingView } from '../shared/surface/private-wording-view
 import { operationNotification, operationLabel } from './operation-notifications.js';
 import { installWordingDrop, createCelebration } from './wording-drop.js';
 import { createActionSounds, ACTION_CUE_EVENT } from '../shared/surface/action-sounds.js';
+import {mountUnlockDrivePicker,startupDrives} from './features/settings-layout/unlock-drive.js';
 import {vaultSessionChoices,vaultSessionAvailability} from './vault-sessions.js';
 import { onPageDiscard } from './page-lifecycle.js';
 import { TOOLBOX_DESTINATIONS, TOOLBOX_VIEW_LABELS } from '../shared/surface/toolbox-destinations.js';
@@ -431,6 +432,7 @@ function acceptVaultState(next) {
  if(changed)for(const kind of ['history','recycle'])if(view===kind||foundation?.dock?.shows(kind))void loadArchive(kind);
 }
 function renderVaultSessions() {
+ updateUnlockPicker(state,preferences.language,busy||Boolean(state?.operation)||!api);
  const picker=$('vault-session'),choices=vaultSessionChoices(state,t),signature=JSON.stringify(choices);
  if(picker.dataset.choices!==signature){picker.replaceChildren(...choices.map(choice=>control('option',{value:choice.id},[choice.label])));picker.dataset.choices=signature;}
  picker.value=state?.sessionId||'';picker.setAttribute('aria-label',t('Selected vault'));
@@ -441,6 +443,7 @@ function renderVaultSessions() {
  $('remove-vault-session').disabled=!can.remove||!api?.removeSession;
  renderVaultBulkList();
 }
+const updateUnlockPicker = mountUnlockDrivePicker(document, t, id => void changeVaultSession('switch', id));
 async function changeVaultSession(action,id) {
  if(busy||fileDetails?.busy)return;
  const can=vaultSessionAvailability(state,busy,action==='remove'?id:state?.sessionId);
@@ -488,10 +491,8 @@ function renderAvailability() {
  applyQueueModes({lock:true,mount:Boolean(unlocked)&&state?.driver?.available!==false,sync:Boolean(unlocked),explorer:Boolean(mounted),import:Boolean(unlocked)});
  document.documentElement.dataset.appBusy = String(Boolean(busy || state?.sync?.running));
  $('copy-path-button').disabled = !file;$('share-button').disabled = busy || !mounted || selectedFiles().length !== 1 || !api?.shareCreate;$('backup-now-button').disabled = !unlocked; /* Back up now only opens the backup page, so a running drive job never greys it out; that page queues busy drives. */$('new-button').disabled = busy || !api || !state;
- const startupSetting=$('startup-setting'), autoUnlockSetting=$('auto-unlock-setting'), forgetCredential=$('forget-credential');
+ const startupSetting=$('startup-setting');
  if(startupSetting)startupSetting.disabled=busy||!state;
- if(autoUnlockSetting)autoUnlockSetting.disabled=busy||!unlocked||Boolean(state?.sessionId&&state.sessionId!=='main');
- if(forgetCredential)forgetCredential.disabled=busy||!state||Boolean(state?.sessionId&&state.sessionId!=='main');
  for(const el of document.querySelectorAll('[data-archive-restore]')) el.disabled=busy||!unlocked||el.dataset.available!=='true';
  for (const el of $('vault-form').querySelectorAll(CONTROL_SELECTOR)) el.disabled = busy;
  const letter = normalizedDriveLetter($('drive-letter').value);
@@ -533,9 +534,8 @@ function render() {
  const letter = state.driveLetter?.replace(/[:\\]+$/,'');
  $('mounted-path').textContent = state.mounted && letter ? t('Mounted as {letter}',{values:{letter:`${letter}:`}}) : t('Not mounted');
  foundation?.setOfflineCount(state.offlineCount??currentFiles().filter(file => file.offline).length);foundation?.refreshHome?.();
- const startupSetting=$('startup-setting'), autoUnlockSetting=$('auto-unlock-setting'), performanceSetting=$('performance-mode-setting');
+ const startupSetting=$('startup-setting'), performanceSetting=$('performance-mode-setting');
  if(startupSetting)startupSetting.checked=state.startup??state.preferences?.startup??true;
- if(autoUnlockSetting)autoUnlockSetting.checked=state.sessionId&&state.sessionId!=='main'?false:state.autoUnlock??state.preferences?.autoUnlock??false;
  if(performanceSetting)performanceSetting.value=state.preferences?.performanceMode||state.performanceMode||'responsive';
  if (!['split-value','split-unit'].includes(document.activeElement?.id)) {
   const size=displayPartSize(state.partSizeBytes||80*1024**2), value=$('split-value'), unit=$('split-unit');
@@ -936,8 +936,8 @@ async function unlockInline({mode,password,keyFilePath,autoUnlock}) {
 }
 function closeVaultDialog() { if (busy) return; closeDrivePicker(); $('vault-dialog').close(); $('password-input').value = ''; $('confirm-password').value = ''; $('key-path').value = ''; }
 let confirmationGeneration=0;
-async function confirmAction(title, description, action) {
- setText('confirm-title',title); setText('confirm-description',description); setText('confirm-action',action);
+async function confirmAction(title, description, action, values) {
+ $('confirm-title').textContent = t(title,{values}); setText('confirm-description',description); setText('confirm-action',action);
  const dialog = $('confirm-dialog'), generation=++confirmationGeneration; dialog.returnValue = '';
  return new Promise((resolve,reject)=>{
   let settled=false;
@@ -1167,8 +1167,19 @@ listen('split-form','submit',async event => { event.preventDefault(); let bytes;
 listen('resplit-button','click',async () => { if (await superConfirm('desktop.resplit-files')) await run('Re-splitting encrypted files…',() => api.resplit(),'Encrypted parts updated.'); });
 listen('startup-setting','change',event => run('Saving preference…',() => api.setStartup(event.target.checked),'Saved.'));
 listen('performance-mode-setting','change',event => run('Saving preference…',() => api.setPerformanceMode(event.target.value),'Saved.'));
-listen('auto-unlock-setting','change',async event => { const enabled = event.target.checked; if (enabled && !await confirmAction('Automatically unlock this drive?','This Windows user will be able to unlock this drive without its password or key file. A protected drive key will be saved on this device.','Enable automatic unlock')) return render(); if (!enabled && !await superConfirm('desktop.forget-saved-credential')) return render(); await run('Saving preference…',() => api.setAutoUnlock(enabled),'Saved.'); });
-listen('forget-credential','click',async () => { if (await superConfirm('desktop.forget-saved-credential')) await run('Saving preference…',() => api.forgetSavedCredential(),'Saved credential forgotten.'); });
+async function changeStartupUnlock(enabled, forget = false) {
+ const before = startupDrives(state,t);
+ const allowed = drive => drive.primary && !busy && !state.operation && (forget ? drive.saved : drive.canEnable && enabled !== drive.saved);
+ if (!allowed(before)) return render();
+ const confirmed = enabled
+   ? await confirmAction('Automatically unlock {drive}?','This Windows user will be able to unlock this drive without its password or key file. A protected drive key will be saved on this device.','Enable automatic unlock',{drive:before.name})
+   : await superConfirm('desktop.forget-saved-credential',before.name);
+ const after = startupDrives(state,t);
+ if (!confirmed || !allowed(after) || before.identity !== after.identity || before.name !== after.name) return render();
+ await run('Saving preference…',() => forget ? api.forgetSavedCredential() : api.setAutoUnlock(enabled),forget ? 'Saved credential forgotten.' : 'Saved.');
+}
+listen('auto-unlock-setting','change',event => changeStartupUnlock(event.target.checked));
+listen('forget-credential','click',() => changeStartupUnlock(false,true));
 for (const key of ['theme','language','emoji','funnyEnglish','funnyCantonese']) listen(`${key}-setting`, ['funnyEnglish','funnyCantonese'].includes(key) ? 'input' : 'change',event => {
  preferences[key] = key === 'emoji' ? event.target.checked : ['funnyEnglish','funnyCantonese'].includes(key) ? Number(event.target.value) : event.target.value;
  localSettings.update({[key]:preferences[key]},'preference changed');
