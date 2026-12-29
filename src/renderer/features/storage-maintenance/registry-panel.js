@@ -11,6 +11,7 @@ const entry = () => ({ draft: registryDraft(), edited: false, status: null, snap
 const REGISTRY_CARDS = `.tab-group[data-tab=signin]:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
 .registry-signin,.registry-destination{background:var(--md-sys-color-surface-container-high)}
 .registry-destination{display:grid;gap:12px;padding:20px 22px;border-radius:var(--shape-corner-extra-large,28px)}
+.report-actions>md-outlined-button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;--md-outlined-button-container-height:auto;min-height:48px}
 .registry-destination>h3{margin:0}
 .registry-destination>p{margin:0;color:var(--md-sys-color-on-surface-variant)}`;
 const transfer = kind => ['syncing', 'restoring'].includes(kind);
@@ -60,6 +61,16 @@ export class RegistryStoragePanel extends SurfaceElement {
     this.ownerButton.addEventListener('click', () => { if(!this.ownerButton.disabled) void this.selectOperationOwner(); });
     this.metrics = {}; const metrics = element('dl', { class: 'metrics' });
     for (const key of ['savedRepository', 'savedVisibility', 'nextDue', 'lastResult']) { const label = element('dt'), value = element('dd'); this.metrics[key] = { label, value }; metrics.append(label, value); }
+    this.reportResult = element('p', { role: 'status', 'aria-live': 'polite' });
+    this.reportButtons = ['dockerfile', 'compose'].map(format => {
+      const node = copy(format, 'md-outlined-button', { 'aria-describedby': 'report-note' });
+      node.addEventListener('click', () => { if (!node.disabled) void this.saveReport(format); });
+      return node;
+    });
+    const report = element('div', { role: 'group', 'aria-labelledby': 'report-title' }, [
+      copy('reportTitle', 'h3', { id: 'report-title' }), copy('reportNote', 'p', { id: 'report-note' }),
+      element('div', { class: 'actions report-actions' }, this.reportButtons), this.reportResult
+    ]);
     this.revision = element('select'); this.revision.addEventListener('change', () => { const current = this.current(); if (current && !current.pending) { current.selected = this.revision.value; this.render(); } });
     this.revisionMessage = element('p'); this.revisionDetails = element('dl', { class: 'metrics' }); this.rows = {};
     this.restoredLocation = element('p', { style: 'user-select:text;white-space:pre-wrap;overflow-wrap:anywhere' });
@@ -72,7 +83,7 @@ export class RegistryStoragePanel extends SurfaceElement {
         element('div', { class: 'fields' }, [field('missed', 'text', ['run-once', 'skip']), field('retryMinutes', 'number')]), field('background', 'checkbox'), copy('backgroundNote'),
         element('div', { class: 'actions' }, [button('save')])]),
       oneoff: group('oneoff', [this.backupPanel, copy('operation', 'h3'), this.statusText, this.error, this.ownerText, this.ownerButton, this.progress, this.progressText, this.slowText, this.recoveryText, this.deferredText, metrics,
-        element('div', { class: 'actions' }, ['sync', 'pause', 'refresh', 'cancel'].map(button)), copy('revisions', 'h3'), copy('restoreNote'), this.revisionMessage, this.revision, this.revisionDetails,
+        element('div', { class: 'actions' }, ['sync', 'pause', 'refresh', 'cancel'].map(button)), report, copy('revisions', 'h3'), copy('restoreNote'), this.revisionMessage, this.revision, this.revisionDetails,
         element('div', { class: 'actions' }, ['list', 'restore'].map(button)), this.restoreResult])
     };
     this.shadowRoot.append(element('section', { 'aria-labelledby': 'registry-title' }, [copy('title', 'h2', { id: 'registry-title' }), ...Object.values(this.groups)]));
@@ -93,6 +104,7 @@ export class RegistryStoragePanel extends SurfaceElement {
   setVaultState(state) {
     if (this.disposed) return;
     const key = state?.sessionId ? JSON.stringify([state.sessionId, registrySource(state)]) : null, changed = key !== this.key;
+    if (changed) { this.reportRequest = null; this.reportMessage = ''; }
     this.key = key; this.vaultState = state;
     if (key && !this.sessions.has(key)) this.sessions.set(key, entry());
     // The drive list depends on which drives exist and which are locked, so refresh it when either changes.
@@ -201,6 +213,34 @@ export class RegistryStoragePanel extends SurfaceElement {
       row.snapshots = null; row.selected = ''; await this.readStatus(row, id, source);
     });
   }
+  async saveReport(format) {
+    const selected = this.current();
+    if (this.disposed || !selected || this.reportRequest || typeof this.services.exportRegistryStorage !== 'function') return;
+    if (this.synchronize() !== selected) return;
+    // Polling and transfers have separate lifetimes from a save dialog.
+    const request = this.reportRequest = { sessionId: this.vaultState.sessionId, format };
+    this.reportMessage = 'reportChoosing';
+    this.renderReport();
+    let message = 'reportError';
+    try {
+      const result = await this.services.exportRegistryStorage(request);
+      if (result?.saved === true) message = 'reportSaved';
+      else if (result?.canceled === true) message = 'reportCanceled';
+    } catch {
+      // Keep paths and native diagnostics out of the panel.
+    }
+    if (this.disposed || this.reportRequest !== request) return;
+    this.reportRequest = null;
+    this.reportMessage = message;
+    this.renderReport();
+  }
+  renderReport() {
+    const reason = !this.current() ? 'reportNoDrive' : typeof this.services.exportRegistryStorage !== 'function' ? 'reportUnavailable' : '';
+    for (const button of this.reportButtons) button.disabled = Boolean(reason || this.reportRequest);
+    const key = reason || this.reportMessage;
+    const text = key ? this.t(key) : '';
+    if (this.reportResult.textContent !== text) this.reportResult.textContent = text;
+  }
   async list() {
     const current = this.synchronize(); if (!current || this.buttons.list.disabled) return;
     await this.perform('listing', async row => {
@@ -265,6 +305,7 @@ export class RegistryStoragePanel extends SurfaceElement {
     for (const values of Object.values(this.options)) for (const option of values) { option.node.replaceChildren(element('span', { slot: 'headline', text: this.t(option.value) })); }
     this.fields.enabled.disabled ||= !this.canSyncSource() && !draft.enabled;
     this.copyNodes.sourceRequired.hidden = this.canSyncSource();
+    this.renderReport();
     this.daysLegend.textContent = this.t('days');
     this.days.forEach((node, day) => { node.checked = draft.days.includes(day); node.disabled = !editable; node.setAttribute('aria-label', this.t(`day${day}`)); this.dayLabels[day].textContent = this.t(`day${day}`); });
     this.calendar.hidden = draft.mode !== 'calendar'; this.interval.hidden = draft.mode !== 'interval';

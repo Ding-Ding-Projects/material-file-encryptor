@@ -228,3 +228,63 @@ test('a cancelled or paused synchronization is described plainly instead of as a
   assert.match(panel.progressText.textContent, /Uploading encrypted objects · 50% · 5 of 10 files · 512 B of 1\.0 KB · \d+ B\/s · about 1:0\d left · Step time 1:0\d, total 2:0\d/);
   assert.equal(panel.progress.indeterminate, false); assert.equal(panel.progress.value, 0.5);
 });
+
+test('report buttons export only the selected session independently of transfer state', async () => {
+  const requests = [];
+  const { panel, calls } = await fixture({ exportRegistryStorage: async payload => {
+    requests.push(payload);
+    return payload.format === 'compose' ? { saved: false, canceled: true } : { saved: true };
+  } });
+  panel.setTab('oneoff');
+  for (const state of ['idle', 'uploading', 'paused']) {
+    const row = panel.current();
+    row.status.state = state;
+    row.pending = state === 'uploading' ? 'syncing' : null;
+    row.status.activeOperation = state === 'idle' ? null : { sessionId: 'another-drive' };
+    panel.render();
+    panel.copyNodes.dockerfile.listeners.click();
+    await tick();
+    assert.equal(panel.reportResult.textContent, REGISTRY_COPY.reportSaved[0]);
+    panel.copyNodes.compose.listeners.click();
+    await tick();
+    assert.equal(panel.reportResult.textContent, REGISTRY_COPY.reportCanceled[0]);
+    assert.deepEqual(requests.splice(0), [{ sessionId: 'main', format: 'dockerfile' }, { sessionId: 'main', format: 'compose' }]);
+  }
+  panel.setLanguage('zh-HK');
+  assert.equal(panel.reportResult.textContent, REGISTRY_COPY.reportCanceled[1]);
+  panel.setLanguage('bilingual');
+  assert.match(panel.copyNodes.compose.textContent, /Save Compose YAML · 儲存 Compose YAML/);
+  assert.deepEqual(calls, []);
+});
+
+test('a save dialog survives refresh, suppresses duplicates and ignores stale drive results', async () => {
+  const dialogs = [];
+  const { panel, setState } = await fixture({ exportRegistryStorage: () => new Promise(resolve => dialogs.push(resolve)) });
+  const first = panel.saveReport('dockerfile');
+  await panel.refresh();
+  await panel.saveReport('compose');
+  assert.equal(dialogs.length, 1);
+  assert.ok(panel.reportButtons.every(button => button.disabled));
+  assert.equal(panel.buttons.refresh.disabled, false);
+  setState(vault('other'));
+  setState(vault());
+  const second = panel.saveReport('compose');
+  dialogs[0]({ saved: true });
+  await first;
+  assert.equal(panel.reportResult.textContent, REGISTRY_COPY.reportChoosing[0]);
+  dialogs[1]({ saved: false, canceled: true });
+  await second;
+  assert.equal(panel.reportResult.textContent, REGISTRY_COPY.reportCanceled[0]);
+});
+
+test('report export explains missing capabilities and keeps native diagnostics private', async () => {
+  const { panel, setState } = await fixture();
+  assert.equal(panel.reportResult.textContent, REGISTRY_COPY.reportUnavailable[0]);
+  assert.ok(panel.reportButtons.every(button => button.disabled));
+  panel.services.exportRegistryStorage = async () => { throw Error('private path'); };
+  await panel.saveReport('dockerfile');
+  assert.equal(panel.reportResult.textContent, REGISTRY_COPY.reportError[0]);
+  setState(null);
+  assert.equal(panel.reportResult.textContent, REGISTRY_COPY.reportNoDrive[0]);
+  assert.ok(panel.reportButtons.every(button => button.disabled));
+});
