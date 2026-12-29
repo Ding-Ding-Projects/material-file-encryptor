@@ -47,9 +47,9 @@ import { deletedDescendantCandidates } from './recycle-selection.js';
 import { createScopedSearch } from './scoped-search.js';
 import { preferenceChangeScope } from './preference-scope.js';
 import { createFileSelection, bulkAvailability, runForEach } from './file-selection.js';
-import { createWholeLabelMapper } from './wording-labels.js';
+import { createLabelProjection } from './wording-labels.js';
 import { wordingGate } from './wording-gate.js';
-import { parsePartSize, displayPartSize, parseVocabulary, replaceVocabulary, loadSettings } from './preferences.js';
+import { parsePartSize, displayPartSize, parseVocabulary, loadSettings } from './preferences.js';
 import { serializeVocabulary } from '../shared/personal-vocabulary.js';
 import { icon, initializeIcons, withIcon } from './icons.js';
 import { cantonese } from './i18n.js';
@@ -134,12 +134,6 @@ renderOperations = (baseRender => function () {
 })(renderOperations);
 // Settings controls for the cues follow every preference refresh, including a language change.
 applyPreferences = (baseApply => function (...args) { const result = baseApply.apply(this, args); applySoundSettings(); return result; })(applyPreferences);
-// Native validation messages are not page text, so they take the personal wording here, under the same rule as the page.
-updateDialog = (baseUpdate => function (...args) {
- const result = baseUpdate.apply(this, args);
- for (const id of ['drive-letter', 'drive-name']) { const field = $(id); if (field?.validity?.customError && field.validationMessage) field.setCustomValidity(displayWording(field.validationMessage)); }
- return result;
-})(updateDialog);
 let vocabularyUploadVersion = 0;
 const fileSelection = createFileSelection();
 let state = null, selected = null, view = 'drive', busy = false, dialogMode = 'create', snackbarTimer, currentJobLabel = '', actionQueue = null, queueRestored = false;
@@ -236,9 +230,8 @@ document.addEventListener('scroll', event => {
 }, {capture:true,passive:true});
 $('view-drive').prepend($('operation'));
 const translateWorkspace=createTranslator(()=>({...effectiveLocalSettings,...preferences,school:effectiveLocalSettings.school}),{dictionary:{...SHELL_COPY,...SHARE_UI_COPY,...GUIDANCE_COPY,...INFO_ICON_COPY,...COLLAPSE_COPY,...BULK_COPY,...DIMSUM_COPY,...ONBOARDING_COPY,...LIVING_COPY,...cantonese,...enhancedLabels}});
-/** A label that the personal wording file maps exactly wins in every language (see wording-labels.js). */
-const mappedWholeLabel=createWholeLabelMapper({getVocabulary:()=>preferences.vocabulary,isActive:()=>wordingActive()});
-function t(source,options) { return mappedWholeLabel(source) ?? translateWorkspace(source,options); }
+const projectLabel = createLabelProjection({getVocabulary:()=>preferences.vocabulary,dictionary:translateWorkspace.dictionary});
+function t(source,options) { return translateWorkspace(source,options); }
 /** Quits the whole application (not just the window). Ctrl+Q, the Help and Settings menus, the New tab menu and the command palette all use this. */
 async function quitApplication() { if (shellAssistance && !await shellAssistance.beforeQuit()) return false; return api.quit ? api.quit() : api.windowControl('close'); }
 // Private wording shows after authentication, or at once when no local profile was ever set up (see wording-gate.js).
@@ -249,12 +242,13 @@ const wordingActive=()=>wordingGateNow().active;
 async function refreshProfileExists() {
  try { profileExists = Boolean(await featureRequest('access','credentialGet',{key:'local-profile:v1'})); } catch { profileExists = undefined; }
  privateWordingView.refresh(); updateVocabularySummary();
+ if (state) renderAvailability();
 }
 /** A loaded file waiting behind a locked profile is explained where it was loaded, without blocking anything. */
 function noticeWordingWaiting() { if (wordingGateNow().state === 'waiting') toast('Unlock your local profile to show your wording'); }
-const privateWordingView=createPrivateWordingView({root:document.body,replace:value=>replaceVocabulary(value,preferences.vocabulary),isActive:wordingActive});
+const privateWordingView=createPrivateWordingView({root:document.body,replace:projectLabel,isActive:wordingActive,ignore:".archive-name,.file-name,[data-symbol],.wording-celebration"});
 /** Personal wording for text that is not DOM text, such as native form validation messages. Same rule as the page projection. */
-function displayWording(value) { return wordingActive() ? replaceVocabulary(value, preferences.vocabulary) : value; }
+function displayWording(value) { return wordingActive() ? projectLabel(value) : value; }
 function setText(id, source) { $(id).textContent = t(source); }
 function savePreferences() { try { localStorage.setItem('material-drive.preferences.v1', JSON.stringify({...preferences, vocabulary: JSON.parse(serializeVocabulary(preferences.vocabulary))})); return true; } catch { showError('Your device could not save these preferences.'); return false; } }
 const clearFields = installClearFields(document.body, t);
@@ -351,6 +345,7 @@ function applyPreferences() {
  for(const module of featureMounts.values()){module.setLanguage?.(preferences.language);module.refresh?.();}
  if (state) { render(); changeView(view); }
  if ($('vault-dialog').open) updateDialog();
+ if (!wordingActive()) wordingDrop?.celebration.dismiss();
  privateWordingView.refresh();
  notifyLanguageListeners();
 }
@@ -503,9 +498,9 @@ function renderAvailability() {
  // Copy upgrade closes the owned original before mounting its verified replacement.
  const upgradingOwnedLetter = dialogMode === 'upgrade' && state?.storageFormat === 1 && state?.locked === false && state?.mounted === true && letter === normalizedDriveLetter(state.driveLetter);
  const validLetter = /^[D-Z]$/.test(letter) && !state?.driver?.checking && (!available.length || available.includes(letter) || upgradingOwnedLetter);
- $('drive-letter').setCustomValidity(validLetter ? '' : t('Choose an available drive letter'));
+ $('drive-letter').setCustomValidity(validLetter ? '' : displayWording(t('Choose an available drive letter')));
  const validName = normalizeDriveName($('drive-name').value) !== null;
- $('drive-name').setCustomValidity(validName ? '' : t(DRIVE_NAME_ERROR));
+ $('drive-name').setCustomValidity(validName ? '' : displayWording(t(DRIVE_NAME_ERROR)));
  // The name rule shows once the person has typed in or left the field, or tried to create; never on a fresh empty form.
  $('drive-name-error').hidden = validName || $('drive-name').dataset.touched !== 'true'; setText('drive-name-error',DRIVE_NAME_ERROR);
  $('drive-name-count').textContent = `${$('drive-name').value.trim().length} / ${DRIVE_NAME_MAX_LENGTH}`;
@@ -1176,7 +1171,7 @@ listen('high-contrast-setting','change',event => setShellPreference('highContras
 // Dropping a wording file anywhere on the window takes the same path as the Settings upload, then celebrates.
 const wordingDrop = installWordingDrop({
  doc: document, maxBytes: 256 * 1024,
- celebration: createCelebration({ doc: document, neutral: () => t('Personal wording applied', { message: true }), reducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches, calm: () => effectiveLocalSettings.attention?.lowStimulation === true }),
+ celebration: createCelebration({ doc: document, neutral: () => displayWording(t('Personal wording applied', { message: true })), reducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches, calm: () => effectiveLocalSettings.attention?.lowStimulation === true }),
  overlayText: () => t('Drop your wording file to apply it', { message: true }),
  cues: { applied: () => playCue('celebration'), refused: () => playCue('error') },
  apply: source => {
@@ -1187,11 +1182,11 @@ const wordingDrop = installWordingDrop({
   clearMainError();
   toast(vocabularyPersisted ? 'Saved.' : 'Active for this session only. Saving failed.');
   noticeWordingWaiting();
-  return version === vocabularyUploadVersion ? { name: next.displayName } : null;
+  return version === vocabularyUploadVersion ? { name: wordingActive() ? next.displayName : undefined } : null;
  },
  refuse: (code, error) => showTransientError(code === 'invalid' ? error : ({ count: 'Drop one wording file at a time. Nothing was changed.', type: 'Only a .json wording file can be dropped. Nothing was changed.', size: 'Vocabulary JSON must be no larger than 256 KiB.', unreadable: 'The wording file could not be read. Nothing was changed.' })[code]),
 });
-function celebrateWording(name) { wordingDrop.celebration.show(name); playCue('celebration'); }
+function celebrateWording(name) { wordingDrop.celebration.show(wordingActive() ? name : undefined); playCue('celebration'); }
 // Sound effects: a switch, a volume and a reset, saved with the other preferences.
 function applySoundSettings() {
  sounds.configure({ enabled: preferences.soundEffects, volume: preferences.soundVolume });

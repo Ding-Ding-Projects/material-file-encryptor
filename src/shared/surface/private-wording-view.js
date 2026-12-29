@@ -1,10 +1,18 @@
 /** Display-only, cooperatively scheduled wording projection. Canonical state stays outside the view. */
-export function createPrivateWordingView({root=globalThis.document?.body,replace=value=>value,isActive=()=>false,maxNodes=500,scheduleTask=callback=>setTimeout(callback,0),cancelTask=id=>clearTimeout(id)}={}){
+export function createPrivateWordingView({root=globalThis.document?.body,replace=value=>value,isActive=()=>false,ignore="",maxNodes=500,scheduleTask=callback=>setTimeout(callback,0),cancelTask=id=>clearTimeout(id)}={}){
  if(!root)throw new TypeError('A projection root is required.');
  const document=root.ownerDocument||root,Observer=document.defaultView?.MutationObserver||globalThis.MutationObserver;
  const originals=new WeakMap(),attributes=new WeakMap(),observers=new Map(),tracked=new Set();
  const limit=Math.max(1,Math.min(2000,Number(maxNodes)||500));
- const excluded='script,style,code,pre,input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-private-wording-ignore]';
+ const protectedSelector=['script','style','code','pre','[data-private-wording-ignore]','[contenteditable]:not([contenteditable="false"])',ignore].filter(Boolean).join(',');
+ const excluded=protectedSelector+',input,textarea,select';
+ const labels=['aria-label','aria-description','aria-valuetext','aria-roledescription','title','placeholder','alt','label','supporting-text','error-text','headline'];
+ const protectedNode=(node,selector)=>{
+  for(let element=node;element;element=element.getRootNode?.().host){
+   if(element.closest?.(selector))return true;
+  }
+  return false;
+ };
  let mutationQueued=false,pendingMutations=[],destroyed=false,task=null,work=null,queue=[],queued=new Set(),resolve=null,settled=Promise.resolve({projected:false,reason:'inactive'});
  const belongs=scope=>{let node=scope.host||scope.parentElement||scope;while(node){if(node===root)return true;node=node.parentNode||node.parentElement||node.host||node.getRootNode?.().host;}return false;};
  // A real DOM node answers isConnected cheaply; anything else falls back to walking its ancestry.
@@ -19,23 +27,24 @@ export function createPrivateWordingView({root=globalThis.document?.body,replace
  function restoreAll(){for(const node of tracked)restore(node);tracked.clear();}
  function finish(result){work=null;queue=[];queued.clear();if(resolve){resolve(result);resolve=null;}return result;}
  function stop(reason){if(task!==null)cancelTask(task);task=null;return finish({projected:false,reason});}
- function observe(scope){if(!Observer||observers.has(scope))return;const observer=new Observer(changed);observers.set(scope,observer);observer.observe(scope,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','aria-description','title','placeholder','alt','label','supporting-text','error-text','headline','data-private-wording-ignore','contenteditable']});}
+ function observe(scope){if(!Observer||observers.has(scope))return;const observer=new Observer(changed);observers.set(scope,observer);observer.observe(scope,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:[...labels,'data-private-wording-ignore','contenteditable']});}
  function* visit(node){
   yield node;
   // Iterating live child links avoids eagerly materializing a whole document.
   if(node.firstChild!==undefined){for(let child=node.firstChild;child;){const next=child.nextSibling;yield*visit(child);child=next;}}
   else for(const child of node.children||[])yield*visit(child);
-  if(node.shadowRoot&&!node.closest?.(excluded)){observe(node.shadowRoot);yield*visit(node.shadowRoot);}
+  if(node.shadowRoot){if(!protectedNode(node,excluded))observe(node.shadowRoot);yield*visit(node.shadowRoot);}
  }
  function project(node){
   const element=node.nodeType===1||node.tag;
-  if(!element&&typeof node.nodeValue==='string'){
-   if(node.parentElement?.closest(excluded)){restore(node);tracked.delete(node);return;}
+  if(!element&&(node.nodeType===undefined||node.nodeType===3)&&typeof node.nodeValue==='string'){
+   if(protectedNode(node.parentElement||node.getRootNode?.().host,excluded)){restore(node);tracked.delete(node);return;}
    const current=node.nodeValue,prior=originals.get(node),canonical=prior&&current===prior.rendered?prior.canonical:current;
    const rendered=String(replace(canonical));originals.set(node,{canonical,rendered});if(current!==rendered)tracked.add(node);if(current!==rendered)node.nodeValue=rendered;
   }else if(element){
-   if(node.closest('script,style,code,pre,[data-private-wording-ignore]')){restore(node);tracked.delete(node);return;}
-   for(const name of ['aria-label','aria-description','title','placeholder','alt','label','supporting-text','error-text','headline'])if(node.hasAttribute(name)){
+   if(protectedNode(node,protectedSelector)){restore(node);tracked.delete(node);return;}
+   for(const name of labels){
+    if(!node.hasAttribute(name)){attributes.get(node)?.delete(name);continue;}
     const current=node.getAttribute(name),prior=attributes.get(node)?.get(name),canonical=prior&&current===prior.rendered?prior.canonical:current;
     const rendered=String(replace(canonical));let records=attributes.get(node);if(!records){records=new Map();attributes.set(node,records);}records.set(name,{canonical,rendered});if(current!==rendered)tracked.add(node);if(current!==rendered)node.setAttribute(name,rendered);
    }
@@ -49,7 +58,6 @@ export function createPrivateWordingView({root=globalThis.document?.body,replace
    while(count++<limit){if(!work){const next=queue.shift();if(!next)return finish({projected:true,reason:'active'});queued.delete(next);work=visit(next);}const item=work.next();if(item.done){work=null;continue;}project(item.value);}
    if(!active()){restoreAll();return stop('inactive');}
   }catch{restoreAll();return stop('replacement-failed');}
-  finally{for(const observer of observers.values())observer.takeRecords?.();}
   task=scheduleTask(slice);return{projected:false,reason:'pending'};
  }
  function enqueue(nodes){
@@ -73,13 +81,15 @@ export function createPrivateWordingView({root=globalThis.document?.body,replace
   const nodes=[];
   // A changed text or attribute only needs that one node projected; only added nodes need their subtree walked.
   const direct=new Set();
-  for(const record of records||[]){if(record.type==='childList')nodes.push(...record.addedNodes);else if(record.target)direct.add(record.target);}
-  if(direct.size&&active()){try{for(const node of direct)if(!queued.has(node)&&belongs(node))project(node);}catch{restoreAll();stop('replacement-failed');return;}finally{for(const observer of observers.values())observer.takeRecords?.();}}
-  if(!nodes.length&&direct.size)return;
+  for(const record of records||[]){if(record.type==='childList')nodes.push(...record.addedNodes);
+   else if(record.attributeName==='data-private-wording-ignore'||record.attributeName==='contenteditable')nodes.push(record.target);
+   else if(record.target)direct.add(record.target);}
+  if(direct.size&&active()){try{for(const node of direct)if(!queued.has(node)&&belongs(node))project(node);}catch{restoreAll();stop('replacement-failed');return;}}
+  if(!nodes.length&&records?.length)return;
   // Some observer adapters provide only a notification, not mutation records.
   enqueue(nodes.length?nodes:[root]);
  }
- function refresh(){stop('superseded');for(const node of tracked)if(!belongs(node)){restore(node);tracked.delete(node);}for(const [scope,observer]of observers)if(!belongs(scope)){observer.disconnect();observers.delete(scope);}observe(root);return enqueue([root]);}
+ function refresh(){stop('superseded');restoreAll();for(const node of tracked)if(!belongs(node)){restore(node);tracked.delete(node);}for(const [scope,observer]of observers)if(!belongs(scope)){observer.disconnect();observers.delete(scope);}observe(root);return enqueue([root]);}
  function destroy(){if(destroyed)return;destroyed=true;stop('destroyed');for(const observer of observers.values())observer.disconnect();restoreAll();observers.clear();}
  refresh();return{refresh,destroy,whenSettled:()=>settled};
 }
