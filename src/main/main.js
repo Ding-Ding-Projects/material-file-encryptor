@@ -807,7 +807,7 @@ const updateProgress=createUpdateProgress();
 // Update coming soon: read-only progress of a build that is not published yet. It only reads the public build record
 // and never installs anything. When the tracked build finishes, the ordinary update check runs so the offer appears.
 async function comingUpdate() {
-  if(!updates||process.platform!=='win32'||!app.isPackaged)return {state:'none'};
+  if(verificationMode||testMode||!updates||process.platform!=='win32'||!app.isPackaged)return {state:'none'};
   const coming=await updateProgress.read({currentSourceCommit:buildMetadata.sourceCommit});
   if(coming.state==='published'){updateProgress.reset();void updates.check();}
   return coming;
@@ -827,6 +827,8 @@ function browserPairingRequest(action){
   return pairingCodes.issue();
 }
 async function featureRequest(feature,action,payload,context) {
+  if ((verificationMode || testMode) && (feature === 'dimsum' || (feature === 'surprise' && action === 'resolvePublishedDish')))
+    throw Error('Online pictures are unavailable in verification runs.');
   if(feature==='browser-pairing')return browserPairingRequest(action);
   if(feature==='workflow')validateWorkflowAdmission(action,{locked:state.locked,lockVerified:state.lockVerified,quitPending,shuttingDown,updateInstallLease});
   if(feature!=='updates')return features.request(feature,action,payload,context);
@@ -1022,7 +1024,7 @@ else {
     try { Object.assign(buildMetadata, JSON.parse(await fs.readFile(path.resolve(directory,'../shared/build-metadata.json'),'utf8'))); } catch { /* Development builds have no invented build date. */ }
     features=createFeatureServices({isPackaged:app.isPackaged,nativeProfilePrompt:context=>nativeProfileDialog.authenticate(context),cancelNativeProfilePrompt:()=>nativeProfileDialog.cancelAll(),nativeRequest:(method,params)=>{if(verificationMode||testMode||!helper)throw Error('Protected native server supervision is unavailable.');if(typeof method==='string'&&method.startsWith('managedOllama.')&&!['managedOllama.start','managedOllama.status','managedOllama.stop','managedOllama.close'].includes(method))throw new Error('The native runtime ownership service is unavailable.');return helper.request(method,params);},accessibilityState:()=>readRuntimeAccessibility(app),dataDirectory:app.getPath('userData'),applicationRoot:path.resolve(directory,'../..'),sandboxDirectory:app.isPackaged?path.join(process.resourcesPath,'converter'):path.resolve('out/converter'),safeStorage,dialog:uiDialog,getWindow:()=>window,getMainFrame:()=>window?.webContents.mainFrame,openPath,openExternal:url=>shell.openExternal(url),onConverterDiagnostic:record=>console.warn('Converter initialization:',JSON.stringify(record)),emit:(feature,data)=>{if(feature==='workflow')browserHandoff?.observeDownload(data);window?.webContents.send('feature:event',feature,data);}});
     app.on('accessibility-support-changed', () => { if(!shuttingDown)window?.webContents.send('feature:event','personalization',{type:'accessibilityState',state:readRuntimeAccessibility(app)}); });
-    updates=createUpdateService({app,autoUpdater,dialog:uiDialog,isActiveWork:hasActiveWork,acquireInstallLease:acquireUpdateLease,prepareRestart:prepareUpdateRestart,getLanguage:()=>updateLanguage});
+    updates=createUpdateService({app,autoUpdater,dialog:uiDialog,autoSchedule:!verificationMode&&!testMode,isActiveWork:hasActiveWork,acquireInstallLease:acquireUpdateLease,prepareRestart:prepareUpdateRestart,getLanguage:()=>updateLanguage});
     updates.on('status',()=>{void updateStatus().then(snapshot=>window?.webContents.send('feature:event','updates',{snapshot})).catch(()=>{});});
     localAdapter=createLocalAdapter({isAuthenticated:()=>!state.locked&&state.lockVerified!==false,authorizePair:async({origin})=>(await uiDialog.showMessageBox(window,{type:'question',buttons:['Reject','Pair browser'],defaultId:0,cancelId:0,title:'Pair browser tools',message:'Allow this browser to use local tools?',detail:origin+' will be able to operate approved workflows until the drive locks or the session expires.'})).response===1,dispatch:request});
     window = new DesktopBrowserWindow({ width: 1180, height: 850, minWidth: 360, minHeight: 480, frame: false, show: false, backgroundColor: '#f7f9f8', webPreferences: { preload: path.join(directory, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true } });

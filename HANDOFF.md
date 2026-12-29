@@ -1,3 +1,7 @@
+## Large backups and workspace controls
+
+The client previously rejected snapshots above 100 GiB after reporting upload start. The new aggregate limit includes retained history. Native checks passed 96/96. The 140 GiB test uses descriptors, not a live transfer. Verify a real large backup and restore with enough free space and a separate test drive. Preserve active writes and mounts during updates. See the [storage guide](docs/features/storage/registry-sync.md) and [workspace guide](docs/features/drive/README.md).
+
 ## Locked drive layout, 2026-12-29
 
 The locked drive now scrolls as one pane with inline details. A separate Details pane keeps its own scroll area. The unlock form and folder actions respond to the space available after docking.

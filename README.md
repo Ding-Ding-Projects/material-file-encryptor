@@ -1,5 +1,7 @@
 # Material File Encryptor
 
+[Copy files while backing up and inspect progress](docs/features/storage/registry-sync.md#copy-files-during-a-backup) · [Find recent files and organize the sidebar](docs/features/drive/README.md#organize-the-workspace) · [Search 121 frequently asked questions](https://ding-ding-projects.github.io/material-file-encryptor/faq.html)
+
 **An encrypted Windows Explorer drive with recoverable file history and an encrypted offline cache.** A native .NET engine and WinFsp adapter handle encryption and mounted filesystem operations. The desktop workspace brings storage, transfers, recovery, settings and documentation together.
 
 [Documentation website](https://ding-ding-projects.github.io/material-file-encryptor/) · [Feature library](docs/features/README.md) · [中文文件](docs/features/README.zh-HK.md) · [Roadmap](ROADMAP.md) · [Current handoff](HANDOFF.md) · [Releases](https://github.com/Ding-Ding-Projects/material-file-encryptor/releases)

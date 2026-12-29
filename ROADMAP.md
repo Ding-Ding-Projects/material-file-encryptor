@@ -1,3 +1,10 @@
+## Large backups and workspace controls
+
+- [x] Verify cache protection, snapshot leases and entry addition dates with native tests.
+- [x] Test large snapshot metadata, queued concurrent writes, in-place restore validation and inspection exports.
+- [ ] Verify a full 140 GB transfer against a live destination during concurrent Explorer writes.
+- [ ] Verify all updated controls in the installed build, including native file dialogs and physical display scaling.
+
 ## Locked drive layout, 2026-12-29
 
 - [x] Size the unlock form and drive rows to the available pane and keep inline actions reachable above the footer.

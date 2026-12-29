@@ -13,6 +13,14 @@ Open **My drive** and choose a storage folder if prompted. The password and key 
 
 With **Details** docked on the right, that panel scrolls independently. When the actions appear below the list, keep scrolling in the drive pane to reach them. The status bar stays outside the scrolling area.
 
+## Organize the workspace
+
+In **My drive**, sort by **Added to drive** to find recent copies. The date records when the entry joined the drive. Changes to the original modification time, renaming and repacking do not change it. Older entries without that record show **Unknown**. Times use Toronto time.
+
+Open **Edit sidebar** in the expanded navigation. Create a category, move tools by dragging or using the move controls, then save. Empty a category before deleting it. Cancel discards the draft and Reset restores the default layout. Use **Tab colour** on a tab for presets, a custom colour or Rainbow. Reduced motion keeps the gradient still.
+
+Open **Frequently asked questions** under Help to search all topics. Each topic keeps its own search while you browse. Editing the master search returns to all topics. Personal wording changes interface labels locally. Clear it to restore the original text. File names and paths retain their original spelling.
+
 ## Data handling
 
 - Plaintext exists in application and helper memory during user reads, edits, and imports. The helper does not create decrypted files in the storage folder, cache folder, or a separate workspace.

@@ -1,5 +1,10 @@
 # Locked drive layout, 2026-12-29
 
+## Large backups and workspace controls
+
+Backups support encrypted snapshots up to 1 TiB including history. Sealed parts can be read in place and writes during backup remain queued. Restore validation no longer makes a separate full copy. Drive entries record when they were added. The workspace adds sidebar editing, custom and rainbow tab colours, a compact appearance editor, reversible personal labels, two inspection exports and 121 bilingual answers in 18 topics.
+
+
 - The unlock form now fits the available panel. In short windows, scroll to reach the list and the last folder action above the status bar. Narrow rows put folder controls below the drive name and state.
 
 # Internet bandwidth limiter named My brother is mad, 2026-12-28
