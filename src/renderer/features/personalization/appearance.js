@@ -1,4 +1,4 @@
-import {withLabelIcon} from '../../icons.js';
+import {icon,withLabelIcon} from '../../icons.js';
 import {createLocalSnapshotRegistry} from './local-snapshots.js';
 import {control as materialControl} from '../../../shared/surface/controls.js';
 import {registerContextActions} from '../../../shared/surface/overlay.js';
@@ -93,16 +93,120 @@ export function mountAppearanceEditor(root,services={}) {
  function save(metadata={kind:"appearance-change"}){try{const serialized=JSON.stringify(state);if(persistenceFault)throw Error('Appearance storage requires recovery.');storage?.setItem(key,serialized);journal.append(state,metadata.kind||'appearance-change');lastSaved=serialized;}catch(error){const attempted=JSON.stringify(state);if(error.recoveryRequired)persistenceFault??={previous:lastSaved,attempted};state=JSON.parse(lastSaved);try{storage?.setItem(key,lastSaved);}catch{persistenceFault??={previous:lastSaved,attempted};}services.notify?.(message(persistenceFault?'Appearance storage rollback failed. Export the current style and reload before editing.':'Appearance could not be saved.'));apply();return false;}services.onChange?.(structuredClone(state),metadata);apply();return true;}
  function mutate(fn,refresh=true){const previousState=state;const oldUndo=[...undo],oldRedo=[...redo];uploadEpoch++;undo.push(JSON.stringify(state));redo=[];trimSnapshotHistory(undo,redo);fn();const saved=save({kind:'appearance-change',target:target?idFor(target):null,state:selectedState,groupPath:[...groupPath],layer:layerIndex});if(!saved){undo=oldUndo;redo=oldRedo;if(!persistenceFault)renewPropertyOwnership(previousState);}if(refresh)render();return saved;}
  function moveHistory(from,to){if(!from.length)return;const oldUndo=[...undo],oldRedo=[...redo];uploadEpoch++;to.push(JSON.stringify(state));state=JSON.parse(from.pop());trimSnapshotHistory(undo,redo);if(!save()){undo=oldUndo;redo=oldRedo;}render();}
- function button(label,action,guidanceKey){const b=doc.createElement(APPEARANCE_BUTTON_CONSTRUCTORS[guidanceKey==='select-state'?'stateTab':'action']);b.type='button';b.textContent=t(label);if(guidanceKey!=='select-state')withLabelIcon(b,label);const admitted=event=>!event?.defaultPrevented&&!disposed&&b.isConnected!==false&&!b.disabled&&!b.readOnly;if(guidanceKey){const binding=bindNestedConsumer(b,action,{available:()=>admitted()&&!panel.hidden,onError:error=>services.notify?.(message(error.message))});b.dataset.nestedGuidance=guidanceKey;b.nestedBinding=binding;workbenches.push(binding);}else b.onclick=event=>admitted(event)?action(event):false;return b;}
+ function button(label,action,guidanceKey){const b=doc.createElement(APPEARANCE_BUTTON_CONSTRUCTORS[guidanceKey==='select-state'?'stateTab':'action']);b.type='button';b.textContent=t(label);if(!guidanceKey)withLabelIcon(b,label);const admitted=event=>!event?.defaultPrevented&&!disposed&&b.isConnected!==false&&!b.disabled&&!b.readOnly;if(guidanceKey){const binding=bindNestedConsumer(b,action,{available:()=>admitted()&&!panel.hidden,onError:error=>services.notify?.(message(error.message))});b.dataset.nestedGuidance=guidanceKey;b.nestedBinding=binding;workbenches.push(binding);}else b.onclick=event=>admitted(event)?action(event):false;return b;}
  function mountNested(){let ordinal=0;for(const control of panel.querySelectorAll('[data-nested-guidance]'))workbenches.push(mountNestedGuidance(control,control.dataset.nestedGuidance,control.nestedBinding,{t,services,instance:idFor(target)+':'+selectedState+':'+ordinal++}));}
  function search(parent,scope){const input=materialControl('input',{type:'search'},[],doc);input.placeholder=t('Search appearance controls');input.setAttribute('aria-label',input.placeholder);parent.append(input);if(services.attachSearch){const cleanup=services.attachSearch(input,scope);if(typeof cleanup==='function')workbenches.push({destroy:cleanup});}else{input.disabled=true;input.title=t('The application search adapter is unavailable.');}return input;}
  function layers(){const id=idFor(target);state.elements[id]??={};state.elements[id][selectedState]??=[newLayer('Base')];let list=state.elements[id][selectedState];for(const index of groupPath){if(list[index]?.kind!=='group'){groupPath=[];return state.elements[id][selectedState];}list=list[index].children;}return list;}
  function close(){imageEditorGeneration++;for(const workbench of workbenches)workbench.destroy();workbenches=[];uploadEpoch++;for(const controller of pendingImages)controller.abort();previewMode='after';apply();panel.hidden=true;target?.focus?.({preventScroll:true});}
  function position(){if(imageOverlays.length)apply();if(panel.hidden||!target)return;const r=target.getBoundingClientRect(),w=Math.min(640,innerWidth-24),h=innerHeight-24;panel.style.width=`${w}px`;panel.style.maxHeight=`${h}px`;panel.style.left=`${Math.max(12,Math.min(innerWidth-w-12,r.right+8))}px`;panel.style.top=`${Math.max(12,Math.min(innerHeight-h-12,r.top))}px`;}
- function render(){if(!target)return;imageEditorGeneration++;for(const workbench of workbenches)workbench.destroy();workbenches=[];panel.replaceChildren();const heading=doc.createElement('h2');heading.textContent=`${t('Appearance')}: ${target.getAttribute('aria-label')||target.id||target.tagName.toLowerCase()}`;panel.append(heading,button('Close',close));const scheduleNotice=doc.createElement('p');scheduleNotice.dataset.scheduleNotice='';scheduleNotice.hidden=!transientState;scheduleNotice.textContent=t('A schedule is displaying a local snapshot. These controls edit the saved base appearance.');panel.append(scheduleNotice);let content=doc.createElement('div');content.className='appearance-workspace';search(panel,content);panel.append(content);const workspace=content;function section(label,initial=false){const details=doc.createElement('details'),summary=doc.createElement('summary'),body=doc.createElement('div');details.className='appearance-authoring-section';details.dataset.appearanceSection=label;summary.textContent=t(label);details.open=expandedSections.get(label)??initial;details.addEventListener('toggle',()=>expandedSections.set(label,details.open));body.className='appearance-section-body';details.append(summary,body);workspace.append(details);return body;}
- const states=doc.createElement('md-tabs');states.className='appearance-state-tabs';states.setAttribute('role','tablist');for(const s of STATES){const b=button(s,()=>{selectedState=s;layerIndex=0;groupPath=[];render();},'select-state');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(s===selectedState));b.active=s===selectedState;states.append(b);}content.append(states);
+ let showGuidance=false;
+ function renderToolbar(){
+  const toolbar=doc.createElement('header');
+  toolbar.className='appearance-toolbar';
+  const title=doc.createElement('div'),label=doc.createElement('span'),heading=doc.createElement('h2');
+  label.textContent=t('Appearance');
+  heading.textContent=target.getAttribute('aria-label')||target.id||target.tagName.toLowerCase();
+  title.append(label,heading);
+  function action(name,title,onClick){
+   const control=doc.createElement('md-icon-button');
+   control.setAttribute('aria-label',title);
+   control.title=title;
+   control.append(icon(name,{doc}));
+   control.onclick=event=>!event?.defaultPrevented&&!disposed&&!panel.hidden&&control.isConnected!==false&&!control.disabled?onClick():false;
+   return control;
+  }
+  const help=action('help',t('State and layer help'),()=>{
+   showGuidance=!showGuidance;
+   updateHelp();
+  });
+  function updateHelp(){
+   help.setAttribute('aria-pressed',String(showGuidance));
+   panel.dataset.navigationHelp=String(showGuidance);
+  }
+  updateHelp();
+  const dismiss=action('close',t('Close'),close);
+  toolbar.append(title,help,dismiss);
+  panel.append(toolbar);
+ }
+ function renderModes(){
+  const tabs=doc.createElement('md-tabs');
+  tabs.className='appearance-mode-tabs';
+  tabs.setAttribute('aria-label',t('Appearance authoring sections'));
+  for(const [name,label]of [['appearance','Appearance'],['motion','Animation and Transition']]){
+   const tab=doc.createElement('md-primary-tab');
+   tab.textContent=t(label);
+   tab.active=editorTab===name;
+   tab.dataset.mode=name;
+   tab.addEventListener('click',()=>{
+    if(disposed||panel.hidden||tab.isConnected===false)return;
+    editorTab=name;
+    render();
+    panel.querySelector('[data-mode="'+name+'"]')?.focus();
+   });
+   tabs.append(tab);
+  }
+  panel.append(tabs);
+ }
+ function renderStates(){
+  const states=doc.createElement('md-tabs');
+  states.className='appearance-state-tabs';
+  states.setAttribute('role','tablist');
+  states.setAttribute('aria-label',t('State'));
+  for(const s of STATES){
+   const tab=button(s,()=>{
+    selectedState=s;
+    layerIndex=0;
+    groupPath=[];
+    render();
+    panel.querySelector('[data-interaction-state="'+s+'"]')?.focus();
+   },'select-state');
+   tab.dataset.interactionState=s;
+   tab.setAttribute('role','tab');
+   tab.setAttribute('aria-selected',String(s===selectedState));
+   tab.active=s===selectedState;
+   tab.addEventListener('focus',()=>tab.scrollIntoView?.({block:'nearest',inline:'nearest'}));
+   states.append(tab);
+  }
+  panel.append(states);
+ }
+ function render(){
+  if(!target)return;
+  imageEditorGeneration++;
+  for(const workbench of workbenches)workbench.destroy();
+  workbenches=[];
+  panel.replaceChildren();
+  renderToolbar();
+  const scheduleNotice=doc.createElement('p');scheduleNotice.dataset.scheduleNotice='';scheduleNotice.hidden=!transientState;scheduleNotice.textContent=t('A schedule is displaying a local snapshot. These controls edit the saved base appearance.');panel.append(scheduleNotice);let content=doc.createElement('div');content.className='appearance-workspace';search(panel,content);
+  renderModes();
+  const caption=label=>{
+   const heading=doc.createElement('h3');
+   heading.className='appearance-caption';
+   heading.textContent=t(label);
+   panel.append(heading);
+  };
+  caption('State');
+  renderStates();
+  caption('Layers');
+  if(groupPath.length)panel.append(button('Back to parent group',()=>{layerIndex=groupPath.pop();render();},'parent-group'));
+  const workspace=content;
+  function section(label,initial=false){const details=doc.createElement('details'),summary=doc.createElement('summary'),body=doc.createElement('div');details.className='appearance-authoring-section';details.dataset.appearanceSection=label;summary.textContent=t(label);details.open=expandedSections.get(label)??initial;details.addEventListener('toggle',()=>expandedSections.set(label,details.open));body.className='appearance-section-body';details.append(summary,body);workspace.append(details);return body;}
  async function generateRaster(layer,{embedded=false,mesh=null}={}){const epoch=uploadEpoch;try{const sourceLayers=layer.embeddedSource?.layers||[{...layer,imageSource:layer.rasterized&&layer.children?undefined:layer.imageSource,embeddedSource:undefined,rasterized:false,imageTransform:defaultImageTransform()}];const imageSource=await processImage({operation:mesh?'warp':'composite',width:512,height:512,layers:sourceLayers,mesh});if(disposed||epoch!==uploadEpoch)return;validateImageSource(imageSource);mutate(()=>{if((embedded||mesh)&&!layer.embeddedSource)layer.embeddedSource=freezeTree({version:1,layers:structuredClone(sourceLayers)});layer.imageSource=imageSource;layer.rasterized=true;if(mesh)layer.mesh=mesh;else delete layer.mesh;});}catch(error){services.notify?.(message(error.message));}}
- const current=layers();layerIndex=Math.min(layerIndex,current.length-1);const selected=current[layerIndex];const list=doc.createElement('div');list.className='appearance-layers';for(const [i,l]of current.entries()){const row=doc.createElement('div');const lockLocation={id:idFor(target),state:selectedState,path:[...groupPath],index:i};const currentLockLayer=()=>{let list=state.elements[lockLocation.id]?.[lockLocation.state];for(const index of lockLocation.path)list=list?.[index]?.children;const layer=list?.[lockLocation.index];if(disposed||row.isConnected===false||!layer)throw Error('This motion control is unavailable.');return layer;};row.append(button(`${i+1}. ${t(l.name)}`,()=>{layerIndex=i;render();},'select-layer'),button(l.visible?'Hide':'Show',()=>mutate(()=>l.visible=!l.visible),'toggle-visible'),button(l.locked?'Unlock layer':'Lock layer',()=>{const layer=currentLockLayer();return mutate(()=>{const current=currentLockLayer();current.locked=!layer.locked;});},'toggle-locked'));if(l.kind==='group'){const enter=button('Open group',()=>{if(l.rasterized&&!mutate(()=>{delete l.rasterized;delete l.imageSource;},false))throw Error('Appearance could not be saved.');groupPath.push(i);layerIndex=0;render();},'open-group');enter.disabled=l.locked||!!l.embeddedSource;enter.title=l.embeddedSource?t('Detach the embedded copy before editing its source.'):l.locked?t('Unlock this group before editing its children.'):'';row.append(enter);}list.append(row);}content.append(list);const sectionTabs=doc.createElement('md-tabs');sectionTabs.setAttribute('aria-label',t('Appearance authoring sections'));for(const [name,label]of [['appearance','Appearance'],['motion','Animation and Transition']]){const tab=doc.createElement('md-primary-tab');tab.textContent=t(label);tab.active=editorTab===name;tab.addEventListener('click',()=>{editorTab=name;render();});sectionTabs.append(tab);}content.append(sectionTabs);if(editorTab==='motion'){const motionHost=doc.createElement('section');content.append(motionHost);const motionKey=()=>idFor(target)+':'+selectedState+':'+[...groupPath,layerIndex].join('.');const motionLocation={id:idFor(target),state:selectedState,path:[...groupPath],index:layerIndex};const currentMotionLayer=()=>{let list=state.elements[motionLocation.id]?.[motionLocation.state];for(const index of motionLocation.path)list=list?.[index]?.children;const layer=list?.[motionLocation.index];if(disposed||motionHost.isConnected===false||!layer)throw Error('This motion control is unavailable.');return layer;};workbenches.push(mountMotionEditor(motionHost,{target,stateName:selectedState,getMotion:()=>currentMotionLayer().motion||defaultMotion(),setMotion:value=>{const layer=currentMotionLayer();if(layer.locked)throw Error('This motion control is unavailable.');const admitted=validateMotion(value);return mutate(()=>currentMotionLayer().motion=admitted,false);},getRuntime:()=>motionRegistry.get(motionKey()),translate:t,attachSearch:services.attachSearch,registerHelp:services.registerHelp,registerCommands:services.registerCommands,openHelp:services.openGuidanceHelp,guidanceHelpBase:services.guidanceHelpBase?.replace('settings-guidance','animation-transition'),notify:services.notify,disabled:()=>{try{return currentMotionLayer().locked;}catch{return true;}},undo:()=>moveHistory(undo,redo),redo:()=>moveHistory(redo,undo)}));mountNested();position();return;}
+ const current=layers();layerIndex=Math.min(layerIndex,current.length-1);const selected=current[layerIndex];const list=doc.createElement('div');list.className='appearance-layers';for(const [i,l]of current.entries()){const row=doc.createElement('div');const lockLocation={id:idFor(target),state:selectedState,path:[...groupPath],index:i};const currentLockLayer=()=>{let list=state.elements[lockLocation.id]?.[lockLocation.state];for(const index of lockLocation.path)list=list?.[index]?.children;const layer=list?.[lockLocation.index];if(disposed||row.isConnected===false||!layer)throw Error('This motion control is unavailable.');return layer;};
+  const choose=button(`${i+1}. ${t(l.name)}`,()=>{
+   layerIndex=i;
+   render();
+   panel.querySelector('[data-layer-index="'+i+'"]')?.focus();
+  },'select-layer');
+  choose.dataset.layerIndex=String(i);
+  choose.setAttribute('aria-pressed',String(i===layerIndex));
+  if(i===layerIndex){
+   const check=icon('check',{doc});
+   check.setAttribute('slot','icon');
+   choose.append(check);
+  }
+  row.append(choose,button(l.visible?'Hide':'Show',()=>mutate(()=>l.visible=!l.visible),'toggle-visible'),button(l.locked?'Unlock layer':'Lock layer',()=>{const layer=currentLockLayer();return mutate(()=>{const current=currentLockLayer();current.locked=!layer.locked;});},'toggle-locked'));if(l.kind==='group'){const enter=button('Open group',()=>{if(l.rasterized&&!mutate(()=>{delete l.rasterized;delete l.imageSource;},false))throw Error('Appearance could not be saved.');groupPath.push(i);layerIndex=0;render();},'open-group');enter.disabled=l.locked||!!l.embeddedSource;enter.title=l.embeddedSource?t('Detach the embedded copy before editing its source.'):l.locked?t('Unlock this group before editing its children.'):'';row.append(enter);}list.append(row);}
+ panel.append(list,workspace);
+ if(editorTab==='motion'){const motionHost=doc.createElement('section');content.append(motionHost);const motionKey=()=>idFor(target)+':'+selectedState+':'+[...groupPath,layerIndex].join('.');const motionLocation={id:idFor(target),state:selectedState,path:[...groupPath],index:layerIndex};const currentMotionLayer=()=>{let list=state.elements[motionLocation.id]?.[motionLocation.state];for(const index of motionLocation.path)list=list?.[index]?.children;const layer=list?.[motionLocation.index];if(disposed||motionHost.isConnected===false||!layer)throw Error('This motion control is unavailable.');return layer;};workbenches.push(mountMotionEditor(motionHost,{target,stateName:selectedState,getMotion:()=>currentMotionLayer().motion||defaultMotion(),setMotion:value=>{const layer=currentMotionLayer();if(layer.locked)throw Error('This motion control is unavailable.');const admitted=validateMotion(value);return mutate(()=>currentMotionLayer().motion=admitted,false);},getRuntime:()=>motionRegistry.get(motionKey()),translate:t,attachSearch:services.attachSearch,registerHelp:services.registerHelp,registerCommands:services.registerCommands,openHelp:services.openGuidanceHelp,guidanceHelpBase:services.guidanceHelpBase?.replace('settings-guidance','animation-transition'),notify:services.notify,disabled:()=>{try{return currentMotionLayer().locked;}catch{return true;}},undo:()=>moveHistory(undo,redo),redo:()=>moveHistory(redo,undo)}));mountNested();position();return;}
  content=section('Images and groups');
  const imageUpload=materialControl('input',{type:'file'},[],doc);imageUpload.accept='image/png';imageUpload.setAttribute('aria-label',t('Add local image layer'));imageUpload.disabled=selected.locked;imageUpload.onchange=async()=>{const file=imageUpload.files?.[0];if(!file)return;const epoch=uploadEpoch;try{const source=await normalizeImageFile(file,doc,{processImage,normalizeImage});if(disposed||epoch!==uploadEpoch)return;if(current.length>=32)throw new Error('Too many image layers.');mutate(()=>{current.push({...newLayer('Image'),imageSource:source,imageTransform:defaultImageTransform()});layerIndex=current.length-1;});}catch(error){services.notify?.(message(error.message));}finally{imageUpload.value='';}};content.append(imageUpload);
  if(selected.kind==='group'){const raster=button('Rasterize group',()=>generateRaster(selected));raster.disabled=selected.locked;const embed=button('Embed immutable source',()=>generateRaster(selected,{embedded:true}));embed.disabled=selected.locked;content.append(raster,embed,button('Show editable group',()=>{if(!selected.locked)mutate(()=>{delete selected.imageSource;delete selected.rasterized;delete selected.mesh;});}));}
@@ -115,7 +219,7 @@ export function mountAppearanceEditor(root,services={}) {
   workbenches.push(mountImageTransformInspector(imageHost,{getCurrent:()=>currentImageLayer().imageTransform,disabled:()=>!imageAvailable(),getLanguage:services.getLanguage,translate:t,services,mutate:value=>{const layer=currentImageLayer();if(layer.locked)return false;const candidate=structuredClone(layer);candidate.imageTransform=validateImageTransform(value);validatedLayer(candidate);return mutate(()=>{const current=currentImageLayer();if(current.locked)throw Error('Image placement is unavailable.');current.imageTransform=structuredClone(candidate.imageTransform);},false);},reset:()=>{if(!imageAvailable())return false;return mutate(()=>{const current=currentImageLayer();if(current.locked)throw Error('Image placement is unavailable.');current.imageTransform=defaultImageTransform();},false);}}));
  }
  const drawing=button('Draw selection…',()=>{if(!selected.locked){drawing.disabled=true;workbenches.push(mountSelectionWorkbench(content,{translate:services.translate,getLanguage:()=>doc.documentElement.lang,registerHelp:services.registerHelp,registerCommands:services.registerCommands,openGuidanceHelp:services.openGuidanceHelp,guidanceHelpBase:services.guidanceHelpBase?.replace('settings-guidance','workbench-guidance'),isAvailable:()=>{try{return !disposed&&!panel.hidden&&!currentFontLayer().locked;}catch{return false;}},attachSearch:services.attachSearch,guides:selected.guides,onSelection:selection=>{if(currentFontLayer().locked)return false;return mutate(()=>currentFontLayer().selection=selection);},onGuides:guides=>{if(currentFontLayer().locked)return false;return mutate(()=>currentFontLayer().guides=guides,false);}}));}});drawing.disabled=selected.locked;content.append(drawing,button('Compare all states',()=>{const computed=doc.defaultView.getComputedStyle(target),base=Object.fromEntries(Object.keys(PROPERTIES).map(key=>[key,computed.getPropertyValue(kebab(key))]));workbenches.push(mountStatePreviews(content,{translate:services.translate,getLanguage:()=>doc.documentElement.lang,registerHelp:services.registerHelp,registerCommands:services.registerCommands,openGuidanceHelp:services.openGuidanceHelp,guidanceHelpBase:services.guidanceHelpBase?.replace('settings-guidance','workbench-guidance'),isAvailable:()=>{try{return !disposed&&!panel.hidden&&!currentFontLayer().locked;}catch{return false;}},attachSearch:services.attachSearch,target,states:STATES.map(name=>({name,properties:{...base,...resolveState(state,idFor(target),name)}}))}));}));
- if(groupPath.length)content.append(button('Back to parent group',()=>{layerIndex=groupPath.pop();render();},'parent-group'));
+
  content.append(button('Add group',()=>mutate(()=>{if(current.length<32&&groupPath.length<4)current.push(newGroup(`Group ${current.length+1}`));})),button('Add adjustment layer',()=>mutate(()=>{if(current.length<32)current.push({...newLayer('Adjustment'),kind:'adjustment',effects:[{type:'brightness',value:1}]});})));
  const preview=doc.createElement('p');preview.textContent=`${t('Preview')}: ${t(previewMode)}`;content.append(preview,button('Show before',()=>{previewMode='before';apply();render();}),button('Show after',()=>{previewMode='after';apply();render();}));
  const inheritance=doc.createElement('div');inheritance.append(doc.createTextNode(t('Inherit state')+': '));for(const source of ['none',...STATES.filter(s=>s!==selectedState)])inheritance.append(button(source,()=>{try{const candidate=structuredClone(state);candidate.inheritance??={};candidate.inheritance[idFor(target)]??={};candidate.inheritance[idFor(target)][selectedState]=source;validateAppearance(candidate);mutate(()=>state=candidate);}catch(e){services.notify?.(message(e.message));}}));content.append(inheritance);
@@ -146,7 +250,7 @@ export function mountAppearanceEditor(root,services={}) {
  content.append(button('Local appearance revisions',()=>{const box=doc.createElement('section'),note=doc.createElement('p'),list=doc.createElement('div');let offset=0,pageCount=0;const pageOffsets=[];note.textContent=t('Local revisions omit image pixels. Restoring creates a new revision.');const page=()=>{try{const records=journal.list({offset});pageCount=records.length;list.replaceChildren();for(const record of records)list.append(button(record.at,()=>{try{const next=validateAppearance(record.snapshot);mutate(()=>state=next);}catch(e){services.notify?.(message(e.message));}}));older.disabled=records.length===0;newer.disabled=offset===0;}catch(e){services.notify?.(message(e.message));}};const older=button('Older revisions',()=>{pageOffsets.push(offset);offset+=pageCount;page();}),newer=button('Newer revisions',()=>{offset=pageOffsets.pop()??0;page();});box.append(note,list,newer,older);content.append(box);page();}));
  const capability=doc.createElement('p');capability.className='appearance-capability-note';capability.textContent=t('Local raster groups support static fills, image layers, geometric masks, ordered effects and transforms. Embedded sources remain local and immutable until detached. Mesh warp uses a 2D triangle grid and may show sampling seams; it is not a 3D deformation. Rasterization rejects unsupported channel and color-range operations. Decoding runs in a dedicated Chromium worker with a time limit, not an operating-system process. Local revisions and exports omit image pixels. Editable CSS groups still cascade styles onto the target.');content.append(capability);mountNested();position();}
  function admittedTarget(el){return !!el&&el.isConnected!==false&&root.contains(el)&&!panel.contains(el)&&!el.closest?.('[data-context-overlay],md-menu,md-menu-item')&&services.isAllowed?.(el)!==false;}
- function open(el){if(!admittedTarget(el))return false;uploadEpoch++;target=el;selectedState='normal';layerIndex=0;groupPath=[];idFor(el);panel.hidden=false;render();panel.querySelector('md-outlined-button,md-text-button,md-filled-button')?.focus();return true;}
+ function open(el){if(!admittedTarget(el))return false;uploadEpoch++;target=el;selectedState='normal';layerIndex=0;groupPath=[];idFor(el);panel.hidden=false;render();panel.scrollTop=0;panel.querySelector('md-icon-button')?.focus();return true;}
  const removeContextActions=registerContextActions(root,({target:element,path,event})=>{
   // Resolve the owning element rather than an internal shadow control.
   const captured=(path||[]).find(candidate=>candidate?.nodeType===1&&root.contains(candidate)&&!candidate.getRootNode?.().host)||element;
