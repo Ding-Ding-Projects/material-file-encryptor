@@ -1,3 +1,4 @@
+import { saveBackupReport } from './backup-report.js';
 import { SurfaceElement, element, localized, register } from '../../../shared/surface/registry.js';
 import {BACKUP_ADVANCED_LOOK} from './backup-advanced-look.js';
 import { REGISTRY_COPY } from './registry-copy.js';
@@ -221,14 +222,7 @@ export class RegistryStoragePanel extends SurfaceElement {
     const request = this.reportRequest = { sessionId: this.vaultState.sessionId, format };
     this.reportMessage = 'reportChoosing';
     this.renderReport();
-    let message = 'reportError';
-    try {
-      const result = await this.services.exportRegistryStorage(request);
-      if (result?.saved === true) message = 'reportSaved';
-      else if (result?.canceled === true) message = 'reportCanceled';
-    } catch {
-      // Keep paths and native diagnostics out of the panel.
-    }
+    const message = await saveBackupReport(this.services, request);
     if (this.disposed || this.reportRequest !== request) return;
     this.reportRequest = null;
     this.reportMessage = message;

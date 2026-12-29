@@ -1,3 +1,4 @@
+import {createOverviewReport} from './backup-report.js';
 import {localized, text} from '../../../shared/surface/registry.js';
 import {openContextMenu} from '../../../shared/surface/overlay.js';
 import {icon} from '../../icons.js';
@@ -186,7 +187,8 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
   const stripHost = el('div', {class: 'hub-strip-host'});
   // The big status panel lives in the strip host for good, so a refresh only patches it and never restarts its motion.
   const stage = createBackupStage(doc);
-  stripHost.append(stage.element);
+  const report = createOverviewReport(el, services, getLanguage);
+  stripHost.append(stage.element, report.element);
   // The same progress again under the list, where the buttons that report a running backup are.
   const belowHost = el('div', {class: 'hub-strip-host below'});
   const summaryHost = el('div', {class: 'hub-summary-host'});
@@ -256,7 +258,9 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
   }
   function renderStrip() {
     const can = name => typeof services[name] === 'function';
-    stage.update(backupStage(status, now(), {readFailed: failed}), {
+    const card = backupStage(status, now(), {readFailed: failed});
+    report.update(card, status?.drives ?? [], failed);
+    stage.update(card, {
       language: getLanguage(), when: iso => when(iso), bytesText, formatDuration, formatDurationLong: ms => formatDurationLong(ms, getLanguage() === 'yue' ? 'zh-HK' : 'en'),
       actions: {
         cancel: can('cancelRegistryStorage') ? () => void act(() => services.cancelRegistryStorage(), null) : null,
