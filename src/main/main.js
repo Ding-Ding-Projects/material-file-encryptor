@@ -685,9 +685,9 @@ async function dispatchRequest(method, params, context) {
     if (quitPending || shuttingDown) throw new Error('The application is waiting to quit.');
     return helper.request(method, params);
   }
-  if (['storageDiagnostics', 'startPacking', 'previewUnfinishedCopies', 'clearUnfinishedCopies', 'setFileHistory', 'repairInheritedHistory'].includes(method)) {
+  if (['storageDiagnostics', 'startPacking', 'previewUnfinishedCopies', 'clearUnfinishedCopies', 'previewDuplicateCache', 'clearDuplicateCache', 'setFileHistory', 'repairInheritedHistory'].includes(method)) {
     if (!helper || state.locked) throw new Error('Unlock the drive before maintaining storage.');
-    if (['startPacking', 'clearUnfinishedCopies', 'repairInheritedHistory'].includes(method) && (quitPending || shuttingDown)) throw new Error('The application is waiting to quit.');
+    if (['startPacking', 'clearUnfinishedCopies', 'clearDuplicateCache', 'repairInheritedHistory'].includes(method) && (quitPending || shuttingDown)) throw new Error('The application is waiting to quit.');
     return helper.request(method, params);
   }
   if (method === 'forceLock') return forceLockDrive(params.language);
@@ -746,7 +746,7 @@ async function dispatchRequest(method, params, context) {
   if (method === 'setPreferences') {
     if (params.performanceMode !== undefined && helper) await backend('setPerformanceMode', { mode: params.performanceMode });
     if (params.autoUnlock !== undefined && params.autoUnlock !== preferences.autoUnlock) {
-      if (params.autoUnlock && vaultSessions.selectedId !== 'main') throw new Error('Automatic startup unlock is available only for the primary vault.');
+      if (vaultSessions.selectedId !== 'main') throw new Error('Automatic startup unlock is available only for the primary vault.');
       if (params.autoUnlock && state.locked) throw new Error('Unlock the drive before enabling automatic unlock.');
       await backend(params.autoUnlock ? 'setAutoUnlock' : 'forgetSavedCredential', params.autoUnlock ? { enabled: true } : { storageDir: preferences.storageDir, cacheDir: preferences.cacheDir });
     }

@@ -7,6 +7,43 @@ import { DEFAULT_REGISTRY_SCHEDULE, validateRegistrySchedule, nextRegistryRun, r
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const destination = { endpoint: 'http://127.0.0.1:15221', repository: 'test/roundtrip', testOnly: true };
 
+test('500 GiB of existing 80 MiB layers round-trip through a verified manifest without reading those layers', async () => {
+  const files = Array.from({ length: 6400 }, (_, i) => ({
+    path: 'parts/' + i.toString(16).padStart(32, '0') + '.mfe',
+    bytes: 80 * 1024 ** 2, sha256: hash(String(i)),
+  }));
+  const known = new Set(files.map(file => 'sha256:' + file.sha256));
+  const configuration = Buffer.from('synthetic configuration');
+  files.push({ path: 'vault.json', bytes: configuration.length, sha256: hash(configuration) });
+  let manifest, skipped = 0;
+  const blobs = new Map();
+  const storage = createRegistryStorage({ destination, fetcher: async (url, options) => {
+    if (options.method === 'POST') return new Response(null, { status: 202, headers: { location: url.pathname + 'new' } });
+    if (options.method === 'PUT' && url.searchParams.has('digest')) {
+      const digest = 'sha256:' + hash(options.body);
+      assert.equal(url.searchParams.get('digest'), digest);
+      blobs.set(digest, options.body);
+      return new Response(null, { status: 201, headers: { 'docker-content-digest': digest } });
+    }
+    if (url.pathname.includes('/manifests/')) {
+      if (options.method === 'PUT') manifest = options.body;
+      return new Response(options.method === 'HEAD' ? null : manifest, { headers: { 'docker-content-digest': 'sha256:' + hash(manifest) } });
+    }
+    const blob = blobs.get(url.pathname.split('/').at(-1));
+    assert.ok(blob);
+    return new Response(blob);
+  } });
+  const published = await storage.publish({ vaultId: 'b'.repeat(32), deviceId: 'a'.repeat(32), files, known,
+    readFile: async file => { assert.equal(file, 'vault.json'); return configuration; },
+    onSkipped: () => { skipped++; } });
+  assert.equal(published.verified, true);
+  assert.equal(skipped, 6400);
+  assert.equal(blobs.size, 2);
+  const { snapshot } = await storage.readRevision(published.digest);
+  assert.equal(snapshot.files.length, 6401);
+  assert.equal(snapshot.files.reduce((n, file) => n + file.size, 0), 500 * 1024 ** 3 + configuration.length);
+});
+
 test('snapshot validation and publication accept 140 GiB of descriptors and still bound aggregate size', async () => {
   const layer = { mediaType: 'application/vnd.material-file-encryptor.encrypted-object.v1', digest: 'sha256:' + 'c'.repeat(64) };
   const snapshot = { schemaVersion: 1, kind: 'encrypted-vault-registry-snapshot', vaultId: 'a'.repeat(32), deviceId: 'b'.repeat(32), parents: [],

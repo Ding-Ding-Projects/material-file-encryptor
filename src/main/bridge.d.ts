@@ -49,6 +49,8 @@ export interface DriveBridge {
   setFileHistory(enabled: boolean): Promise<unknown>;
   previewUnfinishedCopies(): Promise<{token: string; files: number; bytes: number}>;
   clearUnfinishedCopies(token: string): Promise<{files: number; bytes: number; kept: number}>;
+  previewDuplicateCache(): Promise<{token: string; files: number; bytes: number}>;
+  clearDuplicateCache(token: string): Promise<{files: number; bytes: number; kept: number}>;
   status(): Promise<DriveState>; create(options: VaultOptions & { partSizeBytes: number }): Promise<DriveState>;
   upgrade(options: VaultOptions & { partSizeBytes: number }): Promise<DriveState>;
   unlock(options: VaultOptions): Promise<DriveState>; lock(): Promise<DriveState>;

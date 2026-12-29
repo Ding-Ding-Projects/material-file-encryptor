@@ -94,17 +94,20 @@ internal sealed partial class VaultController
         }
     }
     // Runs outside the callback gate; the engine refuses while packing or synchronization is busy.
-    private object UnfinishedCopies(string method,JsonElement args)
+    private object ReviewCacheCopies(string method,JsonElement args)
     {
         MaterialFileEncryptor.Core.VaultEngine captured;lock(gate){captured=Engine;++activePreparedOperations;}
         try
         {
-            if(method=="previewUnfinishedCopies")
+            if(method is "previewUnfinishedCopies" or "previewDuplicateCache")
             {
-                var preview=captured.PreviewUnfinishedCopiesAsync().GetAwaiter().GetResult();
+                var preview = (method == "previewDuplicateCache" ? captured.PreviewDuplicateCacheAsync()
+                    : captured.PreviewUnfinishedCopiesAsync()).GetAwaiter().GetResult();
                 return new {token=preview.Token,files=preview.Files,bytes=preview.Bytes};
             }
-            var cleared=captured.ClearUnfinishedCopiesAsync(RequiredString(args,"token")).GetAwaiter().GetResult();
+            string token = RequiredString(args, "token");
+            var cleared = (method == "clearDuplicateCache" ? captured.ClearDuplicateCacheAsync(token)
+                : captured.ClearUnfinishedCopiesAsync(token)).GetAwaiter().GetResult();
             return new {files=cleared.Files,bytes=cleared.Bytes,kept=cleared.Kept};
         }
         finally{lock(gate)--activePreparedOperations;}

@@ -156,7 +156,8 @@ internal sealed partial class VaultController : IDisposable
         if (method == "startPacking") return StartPacking(args);
         if (method == "repairInheritedHistory") return RepairInheritedHistory();
         if (method == "storageDiagnostics") return StorageDiagnostics();
-        if (method is "previewUnfinishedCopies" or "clearUnfinishedCopies") return UnfinishedCopies(method, args);
+        if (method is "previewUnfinishedCopies" or "clearUnfinishedCopies" or "previewDuplicateCache" or "clearDuplicateCache")
+            return ReviewCacheCopies(method, args);
         if (method == "splitStorageInventory") return SplitStorageInventory(args);
         if (method == "splitStorageAffected") return SplitStorageAffected(args);
         if (method == "deleteFiles") return DeleteFiles(args);

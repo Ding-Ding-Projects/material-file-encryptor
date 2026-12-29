@@ -57,6 +57,7 @@ const api = {
   repairInheritedHistory: () => invoke('repairInheritedHistory'),
   setFileHistory: enabled => invoke('setFileHistory', { enabled }),
   previewUnfinishedCopies: () => invoke('previewUnfinishedCopies'), clearUnfinishedCopies: token => invoke('clearUnfinishedCopies', { token }),
+  previewDuplicateCache: () => invoke('previewDuplicateCache'), clearDuplicateCache: token => invoke('clearDuplicateCache', { token }),
   prepareVaultImage: reference => invoke('prepareVaultImage', { reference }), buildVaultImage: previewId => invoke('buildVaultImage', { previewId }),
   uploadVaultImage: previewId => invoke('uploadVaultImage', { previewId }), discardVaultImage: () => invoke('discardVaultImage'),
   cancelVaultImage: () => invoke('cancelVaultImage'), vaultImageStatus: () => invoke('vaultImageStatus'),
