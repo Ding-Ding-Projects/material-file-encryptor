@@ -1,10 +1,12 @@
 import {SurfaceElement,element,register,localized,text} from '../../../shared/surface/registry.js';
 import {openContextMenu,closeContextMenu} from '../../../shared/surface/overlay.js';
 import {createPageIntro} from './page-intro.js';
+import {editSidebar} from './sidebar-editor.js';
+import {loadSidebar} from './sidebar-model.js';
+import {drawerStyle,iconFor} from './sidebar-style.js';
 import {symbol} from '../../material-symbols.js';
 import {areaOf,availableAreas,areaTarget} from './areas.js';
-const ICON_PATHS=Object.freeze(Object.fromEntries(["newtab","home","storage","connection","drive","offline","history","recycle","shared","tools","settings","help","menu","search","notifications","add","child","close","split","tab_search","regex"].map(name=>[name,name])));
-function glyphIcon(name,{filled=false,className='glyph'}={}){return symbol(ICON_PATHS[name]?name:'tools',{className,filled});}
+function glyphIcon(name,{filled=false,className='glyph'}={}){return symbol(name,{className,filled});}
 const PRIMARY=[['drive','Drive','磁碟','drive'],['offline','Offline','離線','offline'],['history','History','歷史','history'],['recycle','Recycle Bin','資源回收筒','recycle'],['storage','Docker Hub storage','Docker Hub 儲存','storage'],['tools','Local tools','本機工具','tools']];
 // Local tools is a destination of its own; these destinations keep its tree entry highlighted while they are open.
 const TOOL_MEMBERS=new Set(['converter','workflow','ollama','server-manager','quicktype','virtual-disks','vm-manager','installer-builder','api-machine','site-builder','extensions','status','details','base64-tools','live-charts','split-storage','screen-recording','drawing','dimsum','browser-pairing']);
@@ -14,7 +16,7 @@ const AREAS=[['Tools','工具',['tools','converter','base64-tools','quicktype','
 export function navigationDestinations(labels){const rows=[...PRIMARY,['settings','Settings','設定','settings'],['help','Help','說明','help']];if(labels.has('connection'))rows.unshift(['connection','Connection','連線','connection']);return rows.filter(([id])=>GROUPS[id]?GROUPS[id].some(key=>labels.has(key)):labels.has(id));}
 // Tree labels for the destinations a person reads in the left tree.
 const TREE_LABELS={drive:['Drives','磁碟'],offline:['Available offline','可離線使用'],storage:['Docker Hub backup','Docker Hub 備份'],shared:['Shared files','已分享檔案']};
-const CHILD_LABELS={personalization:['Personalization','個人化'],access:['Local access','本機存取'],updates:['Updates','更新'],documentation:['Documentation','說明文件'],changelog:['What is new','新功能'],faq:['FAQ','常見問題']};
+const CHILD_LABELS={personalization:['Personalization','個人化'],access:['Local access','本機存取'],updates:['Updates','更新'],documentation:['Documentation','說明文件'],changelog:['What is new','新功能'],faq:['Frequently asked questions','常見問題']};
 
 // The collapsed navigation rail (Material 3 Expressive): 88 px wide, each destination an icon over its label, the
 // current one marked by a 56 x 32 filled pill that springs open. Above 839 px it is the default; the expand button
@@ -63,8 +65,8 @@ const RAIL_STYLE=[
 /**
  * The left navigation tree. Home first, then the drives (each drive with its folders, slotted in from the
  * workspace chrome), then the places every drive shares and the app's own pages. Every page is one click away here,
- * so the title bar keeps tabs only for what the person opened as a tab. Settings and Help list their sub-pages as
- * child rows. The element name and the data-destination hooks stay stable for automation and tests.
+ * so the title bar keeps tabs only for what the person opened as a tab. The expanded drawer groups all pages by the saved layout.
+ * The element name and the data-destination hooks stay stable for automation and tests.
  */
 export class NavigationRail extends SurfaceElement {
   configure(options){Object.assign(this,options);this.render();}
@@ -73,24 +75,59 @@ export class NavigationRail extends SurfaceElement {
   row(id,label,{depth=0,glyph=id,count=null}={}){const content=element('span',{class:'content'},[glyphIcon(glyph),glyphIcon(glyph,{filled:true,className:'glyph on'}),element('span',{class:'label',text:label})]);if(count!==null)content.append(element('span',{class:'count','aria-hidden':'true'}));const button=element('md-text-button',{class:`row depth-${depth}`,'aria-label':label,title:label,onclick:event=>this.navigate(id,event.currentTarget,event)},[content]);button.dataset.destination=id;this.nodes.set(id,button);return button;}
   render(){
     this.setAttribute('role','navigation');this.setAttribute('aria-label',this.t('Main navigation','主要導覽'));
-    this.style(':host{container-type:inline-size;display:flex;flex-direction:column;min-height:0;padding:6px 6px 8px;gap:1px;font-size:13px;color:var(--v2-text,var(--md-sys-color-on-surface))}.group{display:grid;gap:1px}.sep{height:1px;margin:6px 4px;background:var(--v2-line,var(--md-sys-color-outline-variant))}.row{display:flex;width:100%;padding-block:0;min-height:var(--v2-nav-row,30px);--md-text-button-container-height:var(--v2-nav-row,30px);--md-text-button-container-shape:999px;--md-text-button-label-text-size:14px;--md-text-button-label-text-weight:500;--md-text-button-label-text-color:var(--v2-text,currentColor);--md-text-button-hover-label-text-color:var(--v2-text,currentColor);--md-text-button-focus-label-text-color:var(--v2-text,currentColor);--md-text-button-pressed-label-text-color:var(--v2-text,currentColor);--md-text-button-leading-space:8px;--md-text-button-trailing-space:8px;position:relative;border-radius:999px;transition:transform var(--motion-control-duration,180ms) var(--motion-spring),background-color var(--motion-control-duration,180ms) var(--motion-emphasized)}.row:active{transform:scale(.97)}.row .glyph{transition:transform var(--motion-medium,320ms) var(--motion-spring)}.row:hover .glyph,.row.active .glyph{transform:scale(1.14) rotate(-4deg)}.content{display:flex;align-items:center;gap:10px;width:calc(100cqi - 28px);min-width:0;text-align:start;white-space:normal;padding-block:6px}.depth-1 .content{width:calc(100cqi - 54px)}.heading .content{width:calc(100cqi - 56px)}.heading .row.active{background:none}.heading .row.active::before{display:none}.row.active{background:var(--v2-selected,var(--md-sys-color-secondary-container));--md-text-button-label-text-weight:600}.row.active::before{display:none}.row.active{--md-text-button-label-text-color:var(--md-sys-color-on-secondary-container,currentColor)}.fab{display:flex;width:100%;margin:4px 0 6px;padding-block:0;--md-text-button-container-height:56px;--md-text-button-container-shape:16px;--md-text-button-label-text-color:var(--md-sys-color-on-primary-container,currentColor);--md-text-button-hover-label-text-color:var(--md-sys-color-on-primary-container,currentColor);--md-text-button-focus-label-text-color:var(--md-sys-color-on-primary-container,currentColor);--md-text-button-pressed-label-text-color:var(--md-sys-color-on-primary-container,currentColor);min-height:56px;border-radius:16px;background:var(--md-sys-color-primary-container,transparent);box-shadow:none}.fab .content{width:auto;justify-content:center}.fab .glyph{width:24px;height:24px;color:inherit}.row.depth-1{--md-text-button-leading-space:34px}.glyph{width:20px;height:20px;fill:currentColor;stroke:none;flex:none;color:var(--v2-text2,currentColor)}.glyph.on,.row.active .glyph:not(.on){display:none}.row.active .glyph.on{display:block;color:inherit}.depth-1 .glyph{width:16px;height:16px}.label{min-width:0;overflow-wrap:anywhere;line-height:1.3}.group-label{margin:0;padding:8px 16px 2px;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--v2-text3,var(--md-sys-color-on-surface-variant))}.count{margin-inline-start:auto;font-size:12px;color:var(--v2-text3,var(--md-sys-color-on-surface-variant))}.heading{display:flex;align-items:center;gap:4px;margin-top:4px}.heading .row{flex:1;--md-text-button-label-text-size:11px;--md-text-button-label-text-weight:700;--md-text-button-label-text-color:var(--v2-text3,var(--md-sys-color-on-surface-variant));--md-text-button-container-height:32px;min-height:32px;letter-spacing:.06em;text-transform:uppercase}.heading .row .glyph{display:none}.add{width:32px;height:32px;--md-icon-button-state-layer-width:32px;--md-icon-button-state-layer-height:32px;--md-icon-button-icon-size:18px;--md-icon-button-state-layer-shape:16px;flex:none}.add .glyph{width:18px;height:18px}::slotted([slot=drives]){display:block}@media(prefers-reduced-motion:reduce){.row,.row .glyph{transition:none;transform:none!important}}:host-context(html:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true])) :is(.row,.row .glyph){transition:none;transform:none!important}'+RAIL_STYLE);
+    this.style(':host{container-type:inline-size;display:flex;flex-direction:column;min-height:0;padding:6px 6px 8px;gap:1px;font-size:13px;color:var(--v2-text,var(--md-sys-color-on-surface))}.group{display:grid;gap:1px}.sep{height:1px;margin:6px 4px;background:var(--v2-line,var(--md-sys-color-outline-variant))}.row{display:flex;width:100%;padding-block:0;min-height:var(--v2-nav-row,30px);--md-text-button-container-height:var(--v2-nav-row,30px);--md-text-button-container-shape:999px;--md-text-button-label-text-size:14px;--md-text-button-label-text-weight:500;--md-text-button-label-text-color:var(--v2-text,currentColor);--md-text-button-hover-label-text-color:var(--v2-text,currentColor);--md-text-button-focus-label-text-color:var(--v2-text,currentColor);--md-text-button-pressed-label-text-color:var(--v2-text,currentColor);--md-text-button-leading-space:8px;--md-text-button-trailing-space:8px;position:relative;border-radius:999px;transition:transform var(--motion-control-duration,180ms) var(--motion-spring),background-color var(--motion-control-duration,180ms) var(--motion-emphasized)}.row:active{transform:scale(.97)}.row .glyph{transition:transform var(--motion-medium,320ms) var(--motion-spring)}.row:hover .glyph,.row.active .glyph{transform:scale(1.14) rotate(-4deg)}.content{display:flex;align-items:center;gap:10px;width:calc(100cqi - 28px);min-width:0;text-align:start;white-space:normal;padding-block:6px}.depth-1 .content{width:calc(100cqi - 54px)}.heading .content{width:calc(100cqi - 56px)}.heading .row.active{background:none}.heading .row.active::before{display:none}.row.active{background:var(--v2-selected,var(--md-sys-color-secondary-container));--md-text-button-label-text-weight:600}.row.active::before{display:none}.row.active{--md-text-button-label-text-color:var(--md-sys-color-on-secondary-container,currentColor)}.fab{display:flex;width:100%;margin:4px 0 6px;padding-block:0;--md-text-button-container-height:56px;--md-text-button-container-shape:16px;--md-text-button-label-text-color:var(--md-sys-color-on-primary-container,currentColor);--md-text-button-hover-label-text-color:var(--md-sys-color-on-primary-container,currentColor);--md-text-button-focus-label-text-color:var(--md-sys-color-on-primary-container,currentColor);--md-text-button-pressed-label-text-color:var(--md-sys-color-on-primary-container,currentColor);min-height:56px;border-radius:16px;background:var(--md-sys-color-primary-container,transparent);box-shadow:none}.fab .content{width:auto;justify-content:center}.fab .glyph{width:24px;height:24px;color:inherit}.row.depth-1{--md-text-button-leading-space:34px}.glyph{width:20px;height:20px;fill:currentColor;stroke:none;flex:none;color:var(--v2-text2,currentColor)}.glyph.on,.row.active .glyph:not(.on){display:none}.row.active .glyph.on{display:block;color:inherit}.depth-1 .glyph{width:16px;height:16px}.label{min-width:0;overflow-wrap:anywhere;line-height:1.3}.group-label{margin:0;padding:8px 16px 2px;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--v2-text3,var(--md-sys-color-on-surface-variant))}.count{margin-inline-start:auto;font-size:12px;color:var(--v2-text3,var(--md-sys-color-on-surface-variant))}.heading{display:flex;align-items:center;gap:4px;margin-top:4px}.heading .row{flex:1;--md-text-button-label-text-size:11px;--md-text-button-label-text-weight:700;--md-text-button-label-text-color:var(--v2-text3,var(--md-sys-color-on-surface-variant));--md-text-button-container-height:32px;min-height:32px;letter-spacing:.06em;text-transform:uppercase}.heading .row .glyph{display:none}.add{width:32px;height:32px;--md-icon-button-state-layer-width:32px;--md-icon-button-state-layer-height:32px;--md-icon-button-icon-size:18px;--md-icon-button-state-layer-shape:16px;flex:none}.add .glyph{width:18px;height:18px}::slotted([slot=drives]){display:block}@media(prefers-reduced-motion:reduce){.row,.row .glyph{transition:none;transform:none!important}}:host-context(html:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true])) :is(.row,.row .glyph){transition:none;transform:none!important}'+RAIL_STYLE+drawerStyle(R));
     this.nodes=new Map();this.offlineBadge=null;
     const destinations=navigationDestinations(this.labels||new Map());const has=id=>destinations.some(row=>row[0]===id);
     this.toggleAttribute('data-areas',Boolean(this.areas));this.areaNodes=new Map();const areaRail=element('div',{class:'areas-rail'});
     if(this.areas){const list=availableAreas(id=>this.labels?.has(id)||has(id),[...(this.labels?.keys()||[])]);const start=list.filter(area=>!area.end),end=list.filter(area=>area.end);const draw=area=>{const label=this.t(area.en,area.yue);const content=element('span',{class:'content'},area.icon?[symbol(area.icon,{className:'glyph'}),symbol(area.icon,{className:'glyph on',filled:true}),element('span',{class:'label',text:label})]:[element('span',{class:'area-mark','aria-hidden':'true',text:label})]);if(area.pages.includes('offline'))content.append(element('span',{class:'count area-count','aria-hidden':'true',hidden:true}));const button=element('md-text-button',{class:'row area','aria-label':label,title:label,onclick:event=>this.navigate(areaTarget(area,this.lastPages),event.currentTarget,event)},[content]);button.dataset.area=area.id;this.areaNodes.set(area.id,button);return button;};areaRail.append(...start.map(draw),element('span',{class:'areas-gap'}),...end.map(draw));}
-    const top=element('div',{class:'group'}),drives=element('div',{class:'group'}),places=element('div',{class:'group'}),protect=element('div',{class:'group'}),pages=element('div',{class:'group'});const groupLabel=(en,yue)=>element('p',{class:'group-label',text:this.t(en,yue)});
-    if(has('connection'))top.append(this.row('connection',this.t('Connection','連線')));
-    top.append(this.row('home',this.t('Home','首頁')));
-    if(has('drive')){const heading=this.row('drive',this.t(...TREE_LABELS.drive));const add=element('md-icon-button',{class:'add','aria-label':this.t('Add a drive','新增磁碟'),title:this.t('Add a drive','新增磁碟'),onclick:()=>this.onAddDrive?.()},[glyphIcon('add')]);add.dataset.action='add-drive';drives.append(element('div',{class:'heading'},[heading,add]),element('slot',{name:'drives'}));}
-    // Every page lives in one of the Areas, in this order, so nothing hides behind the tab strip overflow. The first
-    // pages of an Area keep their rail rows; the rest are child rows that the expanded drawer lists.
-    const areaRow=(group,id,depth)=>{if(!this.labels?.has(id)&&!has(id))return;const label=id==='offline'?this.t(...TREE_LABELS.offline):TREE_LABELS[id]?this.t(...TREE_LABELS[id]):localized(this.labels.get(id)||text(...(PRIMARY.find(row=>row[0]===id)||[id,id,id]).slice(1,3)),this.language);group.append(this.row(id,label,{depth,glyph:depth?'child':id,count:id==='offline'?0:null}));};
-    for(const [group,en,yue,rail,more]of [[places,'Drive','磁碟',['offline','history','recycle'],['details']],[protect,'Keep safe','保護',['storage','split-storage','shared'],['file-hosting','browser-pairing']]]){for(const id of rail)areaRow(group,id,0);for(const id of more)areaRow(group,id,1);if(group.childElementCount)group.prepend(groupLabel(en,yue));}
+    const sections=[
+      ['home','Home','首頁',['connection','home']],
+      ['drives','Drive','磁碟',['drive','offline','history','recycle','details']],
+      ['safe','Keep safe','保護',['storage','split-storage','shared','file-hosting','browser-pairing']],
+      ...AREAS.map(([en,yue,ids],index)=>[['tools','build','machines','now'][index],en,yue,ids]),
+      ['you','You','你',GROUPS.settings],
+      ['learn','Learn','學習',GROUPS.help]
+    ];
+    const names=new Map(sections.map(([id,en,yue])=>[id,this.t(en,yue)]));
+    const defaults=sections.map(([id,,,entries])=>({id,name:null,entries}));
+    const groups=loadSidebar(defaults);
+    const groupName=group=>group.name??names.get(group.id);
+    const visible=new Set(['home',...(this.labels?.keys()||[]),...destinations.map(([id])=>id)]);
+    for(const group of ['settings','help'])if(has(group)){
+      for(const child of GROUPS[group].slice(1))if(this.hasChild(child))visible.add(child);
+    }
+    const available=id=>visible.has(id);
+    const entryName=id=>{
+      if(id==='home')return this.t('Home','首頁');
+      if(TREE_LABELS[id])return this.t(...TREE_LABELS[id]);
+      if(id==='faq')return this.t(...CHILD_LABELS.faq);
+      const fallback=destinations.find(([key])=>key===id)?.slice(1,3)||CHILD_LABELS[id]||[id,id];
+      return localized(this.labels?.get(id)||text(...fallback),this.language);
+    };
+    const edit=element('md-text-button',{class:'edit-sidebar',onclick:()=>editSidebar({
+      rail:this,groups,defaults,groupName,entryName,iconFor,available
+    })},[element('span',{slot:'icon'},[glyphIcon('edit')]),element('span',{text:this.t('Edit sidebar','編輯側欄')})]);
+    edit.dataset.action='edit-sidebar';
+    const drawer=[];
+    for(const group of groups){
+      const name=groupName(group);
+      const section=element('div',{class:'group',role:'group','aria-label':name});
+      section.dataset.category=group.id;
+      const entries=group.entries.filter(available);
+      if(!entries.length&&group.entries.length)continue;
+      section.append(element('p',{class:'group-label',text:name}));
+      for(const id of entries){
+        const depth=['home','connection','drive','offline','history','recycle','storage','split-storage','shared','tools','settings','help'].includes(id)?0:1;
+        const row=this.row(id,entryName(id),{depth,glyph:iconFor(id),count:id==='offline'?0:null});
+        if(id!=='drive'){section.append(row);continue;}
+        const add=element('md-icon-button',{class:'add','aria-label':this.t('Add a drive','新增磁碟'),title:this.t('Add a drive','新增磁碟'),onclick:()=>this.onAddDrive?.()},[glyphIcon('add')]);
+        add.dataset.action='add-drive';
+        section.append(element('div',{class:'heading'},[row,add]),element('slot',{name:'drives'}));
+      }
+      drawer.push(section);
+    }
     this.offlineBadge=this.nodes.get('offline')?.querySelector('.count')||null;
-    const areas=element('div',{class:'group areas'});
-    for(const [en,yue,ids]of AREAS){const group=element('div',{class:'group'});for(const id of ids)areaRow(group,id,id==='tools'?0:1);if(group.childElementCount){group.prepend(groupLabel(en,yue));areas.append(group);}}
-    for(const group of['settings','help'])if(has(group)){pages.append(groupLabel(...(group==='settings'?['You','你']:['Learn','學習'])),this.row(group,group==='settings'?this.t('Settings','設定'):this.t('Help','說明')));for(const child of GROUPS[group].slice(1))if(this.hasChild(child))pages.append(this.row(child,localized(this.labels.get(child)||text(...CHILD_LABELS[child]),this.language),{depth:1,glyph:'child'}));}
-    const fab=element("md-text-button",{class:"fab","aria-label":this.t("Add a drive","新增磁碟"),title:this.t("Add a drive","新增磁碟"),onclick:event=>{if(this.onNewDrive)this.onNewDrive(event.currentTarget,event);else this.onAddDrive?.();}},[element("span",{class:"content"},[glyphIcon("add"),element("span",{class:"label",text:this.t("New drive","新增磁碟")})])]);fab.dataset.action="fab-add-drive";this.expandButton=element('md-icon-button',{class:'expand',onclick:()=>this.onToggleExpanded?.()},[symbol(this.areas?'navigation':'panelLeft',{className:'glyph'})]);this.expandButton.dataset.action='toggle-navigation-rail';this.setExpanded(Boolean(this.expanded));const parts=[this.expandButton,fab,...(this.areas?[areaRail]:[]),top];if(drives.childElementCount)parts.push(element('div',{class:'sep'}),drives);if(places.childElementCount)parts.push(places);if(protect.childElementCount)parts.push(protect);if(areas.childElementCount)parts.push(areas);parts.push(element('div',{class:'sep'}),pages);
+    const fab=element("md-text-button",{class:"fab","aria-label":this.t("Add a drive","新增磁碟"),title:this.t("Add a drive","新增磁碟"),onclick:event=>{if(this.onNewDrive)this.onNewDrive(event.currentTarget,event);else this.onAddDrive?.();}},[element("span",{class:"content"},[glyphIcon("add"),element("span",{class:"label",text:this.t("New drive","新增磁碟")})])]);fab.dataset.action="fab-add-drive";this.expandButton=element('md-icon-button',{class:'expand',onclick:()=>this.onToggleExpanded?.()},[symbol(this.areas?'navigation':'panelLeft',{className:'glyph'})]);this.expandButton.dataset.action='toggle-navigation-rail';this.setExpanded(Boolean(this.expanded));const parts=[this.expandButton,fab,...(this.areas?[areaRail]:[]),edit,...drawer];
     this.shadowRoot.append(...parts);
     this.setActive(this.active||'drive');this.setOfflineCount(this.offlineCount||0);
   }
