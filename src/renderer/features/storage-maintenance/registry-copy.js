@@ -1,5 +1,15 @@
 import { REGISTRY_LOGIN_COPY } from "./registry-login-copy.js";
 export const REGISTRY_COPY = {
+  reportTitle:['Backup progress report','備份進度報告'],
+  reportNote:['Choose a new filename to save the selected drive’s current progress and last verified snapshot reference, if available. The report is for inspection only. It cannot run a backup.','請用新檔名儲存所選磁碟嘅目前進度，同埋最近一次通過驗證嘅快照參照（如有）。報告只供查閱，唔可以用嚟執行備份。'],
+  dockerfile:['Save Dockerfile','儲存 Dockerfile'],
+  compose:['Save Compose YAML','儲存 Compose YAML'],
+  reportChoosing:['Choose a new filename…','請揀新檔名…'],
+  reportSaved:['Backup report saved.','已儲存備份報告。'],
+  reportCanceled:['Save cancelled.','已取消儲存。'],
+  reportError:['Could not save the report. Try a new filename in a writable folder.','儲存唔到報告。請喺可以寫入嘅資料夾試用新檔名。'],
+  reportNoDrive:['Select a drive to save a report.','請先揀磁碟再儲存報告。'],
+  reportUnavailable:['Report export is unavailable.','暫時未能匯出報告。'],
   loginTitle:['1. Sign in to Docker Hub','1. 登入 Docker Hub'],
   loginIntroduction:['Use the guided browser sign-in to connect your Docker account.','使用瀏覽器登入指引，連接你的 Docker 帳戶。'],
   loginStep1:['Start sign-in to check your saved account or obtain a temporary code.','按開始登入，檢查已儲存帳戶或取得臨時代碼。'],
