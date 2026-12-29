@@ -7,6 +7,27 @@ import { DEFAULT_REGISTRY_SCHEDULE, validateRegistrySchedule, nextRegistryRun, r
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const destination = { endpoint: 'http://127.0.0.1:15221', repository: 'test/roundtrip', testOnly: true };
 
+test('snapshot validation and publication accept 140 GiB of descriptors and still bound aggregate size', async () => {
+  const layer = { mediaType: 'application/vnd.material-file-encryptor.encrypted-object.v1', digest: 'sha256:' + 'c'.repeat(64) };
+  const snapshot = { schemaVersion: 1, kind: 'encrypted-vault-registry-snapshot', vaultId: 'a'.repeat(32), deviceId: 'b'.repeat(32), parents: [],
+    files: [{ ...layer, path: 'vault.json', size: 1 }] };
+  const addParts = count => {
+    while (snapshot.files.length <= count) snapshot.files.push({ ...layer, path: 'parts/' + snapshot.files.length.toString(16).padStart(32, '0') + '.mfe', size: 1024 ** 3 });
+  };
+  addParts(140);
+  assert.equal(validateRegistrySnapshot(snapshot), snapshot);
+  const storage = createRegistryStorage({ destination, fetcher: () => assert.fail('no network expected') });
+  const publish = () => storage.publish({ vaultId: snapshot.vaultId, deviceId: snapshot.deviceId,
+    files: snapshot.files.map(file => ({ path: file.path, bytes: file.size, sha256: file.digest.slice(7) })),
+    readFile: async () => { throw Error('reached content verification'); } });
+  await assert.rejects(publish(), /reached content verification/);
+  addParts(1024);
+  assert.throws(() => validateRegistrySnapshot(snapshot), /1 TiB/);
+  await assert.rejects(publish(), /1 TiB/);
+  snapshot.files.at(-1).size--;
+  assert.equal(validateRegistrySnapshot(snapshot), snapshot);
+});
+
 test('expected visibility is explicit, defaults to public and reaches each authorization', async () => {
   assert.equal(registryDestination({ repository: 'test/vault' }).visibility, 'public');
   assert.equal(registryDestination({ repository: 'test/vault', visibility: 'private' }).visibility, 'private', 'saved private destinations keep working');

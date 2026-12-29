@@ -5,7 +5,8 @@ import { constants } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { createRegistryStorage, registryDestination, createRevisionCache } from './registry-storage.js';
 import { createVaultImageSnapshot, inspectVaultConfiguration, describeStorageObject, openStorageObject, inspectStorageObject, checkContentAddress } from './vault-image-snapshot.js';
-import { planRegistrySnapshot } from './registry-snapshot-plan.js';
+import { CHANGED, planRegistrySnapshot } from './registry-snapshot-plan.js';
+import { SNAPSHOT_TOO_LARGE, SNAPSHOT_TOO_MANY, TRANSFER_STALLED } from './registry-limits.js';
 import { validateRegistrySchedule, nextRegistryRun, registryOccurrence } from './registry-schedule.js';
 import { pruneDriveSnapshots } from './auto-backup/prune.js';
 import { DEFAULT_RETENTION, validateRetention } from './auto-backup/retention.js';
@@ -28,7 +29,8 @@ const PACK_REFUSED = 'The drive could not pack its parts before the backup.';
 const PACK_FAILED = 'Packing the parts before the backup failed. The original parts were kept.';
 const PACK_UNFINISHED = 'Packing the parts before the backup did not finish.';
 const SAFE_REASONS = new Set(['The destination contains a different vault.', 'Snapshot catalogue exceeds this client limit. Narrow the repository before retrying.', 'Snapshot catalogue exceeds the metadata limit.', 'Native synchronization did not settle.', 'Native synchronization needs attention.', STALLED, RELEASE_TIMEOUT, BUSY, NOT_BACKED_UP, REMOVE_INVALID,
-  PACK_REFUSED, PACK_FAILED, PACK_UNFINISHED]);
+  PACK_REFUSED, PACK_FAILED, PACK_UNFINISHED, CHANGED, SNAPSHOT_TOO_LARGE, SNAPSHOT_TOO_MANY, TRANSFER_STALLED,
+  'Vault image size exceeds its limit.', 'Vault image file count exceeds its limit.']);
 const summary = value => value ? { state: value.state, at: value.at, pruned: value.pruned, failed: value.failed, kept: value.kept } : null;
 /** The part size every Docker Hub backup packs to before its snapshot is staged: 80 MiB. */
 export const BACKUP_PART_SIZE_BYTES = 80 * 1024 * 1024;
@@ -164,7 +166,13 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
     if (active || configuring) throw Error('Wait for the current registry operation.');
     const controller = new AbortController(); active = { id, kind, controller, key: current.key, leases: new Set(), late: new Set(), settled: false, failure: null, yielded: false, pauseRequested: false, pausePromise: null, resumePause: null, completion: null, timer: null, arm: null };
     const operation = active;
-    operation.arm = () => { clearTimeout(operation.timer); operation.timer = setTimeout(() => controller.abort(), 3600000); operation.timer.unref(); };
+    // A large transfer can run for hours. Expire inactivity, never a progressing or user-paused transfer.
+    operation.arm = () => {
+      if (operation.pauseRequested || controller.signal.aborted || active !== operation || operation.settled) return;
+      if (operation.timer) { operation.timer.refresh(); return; }
+      operation.timer = setTimeout(() => { operation.failure = TRANSFER_STALLED; controller.abort(); }, 3600000);
+      operation.timer.unref();
+    };
     operation.arm();
     const cancelNative = () => { void nativeRequest('cancelSnapshot', {}, id).catch(() => {}); };
     controller.signal.addEventListener('abort', cancelNative, { once: true });
@@ -183,7 +191,10 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
       row.state = cancelled ? 'cancelled' : 'incomplete';
       // Plain reasons written by this service are shown; anything else keeps the generic message.
       const status = Number.isInteger(error?.httpStatus) ? error.httpStatus : null;
-      const reason = cancelled ? '' : SAFE_REASONS.has(message) || error?.nativeReason === true ? ' ' + message : status ? ` Docker Hub answered HTTP ${status}.` : '';
+      const reason = cancelled ? '' : SAFE_REASONS.has(message) || error?.nativeReason === true ? ' ' + message
+        : status ? ` Docker Hub answered HTTP ${status}.`
+        : error?.code === 'ENOSPC' ? ' The local disk is full.'
+        : error?.name === 'TimeoutError' ? ' A registry request timed out.' : '';
       // The step name says where it stopped without exposing paths, account details or registry responses.
       const where = !cancelled && failedStep ? ` (stopped while ${failedStep})` : '';
       // A cancelled run is not a failure, so it leaves no error behind for the page to show in red.
@@ -216,6 +227,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
   }
   /** Describes the visible step. Counts stay null when the step has nothing to count. */
   function step(row, name, counts = {}) {
+    active?.arm();
     row.state = name;
     row.progress = { step: name, phase: counts.phase || name, startedAt: row.operationStartedAt ?? now(), stepStartedAt: now(), unit: 'files',
       completedFiles: 0, totalFiles: null, completedBytes: 0, totalBytes: null, ...counts };
@@ -256,13 +268,15 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
     catch (error) { if (signal.aborted) throw error; throw Error(PACK_REFUSED); }
     const operationId = started?.operationId;
     if (typeof operationId !== 'string' || !operationId) throw Error(PACK_REFUSED);
-    let deadline = now() + 6 * 3600000;
+    let deadline = now() + 6 * 3600000, lastPacked = '';
     try {
       for (;;) {
         signal.throwIfAborted();
         const list = await abortable(nativeRequest('operations', {}, id), signal);
         const operation = Array.isArray(list) ? list.find(item => item?.operationId === operationId) : null;
         const paused = operation?.state === 'paused' || operation?.state === 'pausing';
+        const packed = operation && [operation.phase, operation.completedFiles, operation.bytesCompleted].join(':');
+        if (packed && packed !== lastPacked) { active?.arm(); lastPacked = packed; }
         if (operation) Object.assign(row.progress, { phase: paused ? 'packing-paused' : operation.phase === 'publication' ? 'packing-publication' : 'packing',
           completedBytes: Number(operation.bytesCompleted) || 0, totalBytes: Number(operation.totalBytes) || null,
           completedFiles: Number(operation.completedFiles) || 0, totalFiles: Number(operation.totalFiles) || null });
@@ -297,7 +311,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
           row.progress.completedBytes = value.bytesDone; row.progress.totalBytes = value.bytesTotal;
         }
         const key = value ? `${value.partsDone}:${value.bytesDone}:${value.partsTotal}` : 'none';
-        if (key !== lastKey) { lastKey = key; changedAt = now(); }
+        if (key !== lastKey) { lastKey = key; changedAt = now(); operation.arm(); }
         // Only a host that reports counts can be judged stalled; staging that is merely slow keeps moving them.
         else if (value?.preparing && now() - changedAt >= nativeStallMs) { operation.failure = STALLED; operation.controller.abort(); break; }
       }
@@ -473,7 +487,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
           if (merged.has(item.digest)) continue;
           if (!Array.isArray(item.files)) { wanted.push({ item, missing: null }); continue; }
           const missing = [];
-          for (const file of item.files) { signal.throwIfAborted(); if (!await presentLocally(current.storageDir, file)) missing.push(file); }
+          for (const file of item.files) { signal.throwIfAborted(); if (!await presentLocally(current.storageDir, file)) missing.push(file); operation.arm(); }
           if (missing.length) wanted.push({ item, missing }); else merged.add(item.digest);
         }
         row.merged = [...merged].slice(-500);
@@ -512,22 +526,24 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         // Pack first, so the snapshot holds parts of the drive's chosen size rather than one per write.
         if (!replayDeferred) await packBeforeSnapshot(id, row, signal);
         await holdForPause(operation);
-        let lease, plan;
+        let lease, plan, pinnedLease;
         try {
           try {
-            // The drive copies only parts that exist solely in its local cache; parts already in its storage folder
-            // are listed instead, so temporary disk use stays at the data that is not yet in storage.
-            lease = await acquire(id, current.storageDir, 'snapshot', { leaveSourceParts: true });
+            // The native host pins sealed, cache-only parts for this upload. Older hosts stage them instead.
+            lease = await acquire(id, current.storageDir, 'snapshot', { leaveSourceParts: true, leaseCacheParts: true });
             signal.throwIfAborted();
             step(row, 'preparing', { phase: 'checking', unit: 'files' });
             plan = await planRegistrySnapshot({ stagedRoot: lease.storageDir, stagedIsTemporary: lease.storageOnly !== true,
               sourceRoot: typeof lease.sourceRoot === 'string' ? lease.sourceRoot : null, sourceParts: Array.isArray(lease.sourceParts) ? lease.sourceParts : [],
+              cacheRoot: typeof lease.cacheRoot === 'string' ? lease.cacheRoot : null, cacheParts: lease.cacheParts ?? [],
               known, workRoot: path.join(root, 'snapshots'), signal,
               onProgress: ({ phase, completedFiles, totalFiles, completedBytes, totalBytes }) => {
+                operation.arm();
                 if (row.state !== 'preparing') return;
                 Object.assign(row.progress, { phase, completedFiles, totalFiles, completedBytes, totalBytes });
               } });
-          } finally { if (lease) await release(id, lease); }
+            if (lease.cacheParts?.length) pinnedLease = lease;
+          } finally { if (lease && !pinnedLease) await release(id, lease); }
           if (plan.manifest.vaultId !== ownVaultId) throw Error('The destination contains a different vault.');
           const fingerprint = hash(Buffer.from(JSON.stringify(plan.manifest.files)));
           row.tagCount = Number.isSafeInteger(revisions.tagCount) ? revisions.tagCount : null; row.snapshotCount = revisions.length;
@@ -544,9 +560,10 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
             parents: [...new Set(revisions.map(item => item.digest))], files: plan.manifest.files,
             known: new Set(plan.manifest.files.filter(file => plan.reused.has(file.path)).map(file => `sha256:${file.sha256}`)),
             onVerifying: () => step(row, 'verifying', { totalFiles: null }),
-            onBytes: count => { row.progress.completedBytes += count; },
-            onUploaded: () => { row.progress.completedFiles++; },
+            onBytes: count => { row.progress.completedBytes += count; operation.arm(); },
+            onUploaded: () => { row.progress.completedFiles++; operation.arm(); },
             onSkipped: file => {
+              operation.arm();
               if (!plan.reused.has(file.path)) {
                 row.progress.totalFiles = --uploadedFiles;
                 uploadedBytes -= file.bytes;
@@ -561,7 +578,10 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
             await prune(row, [...revisions, { digest: result.digest, tag: result.tag, snapshot: { vaultId: ownVaultId }, createdAt: Date.parse(result.createdAt ?? '') }], ownVaultId, result.digest, signal);
           await shareAppearance(row, client, ownVaultId, signal);
           row.state = 'verified'; return row.lastResult = { ...published, prune: summary(row.lastPrune) };
-        } finally { if (plan) await plan.dispose(); }
+        } finally {
+          try { if (pinnedLease) await release(id, pinnedLease, operation); }
+          finally { if (plan) await plan.dispose(); }
+        }
       }, true, 'sync');
     },
     /** Called before the drive itself is locked, unlocked, mounted or changed. A running backup pauses rather than holding the drive. */

@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { MAX_SNAPSHOT_BYTES, SNAPSHOT_TOO_LARGE, SNAPSHOT_TOO_MANY } from './registry-limits.js';
 
 const OCI = 'application/vnd.oci.image.manifest.v1+json';
 const CONFIG = 'application/vnd.material-file-encryptor.snapshot.v1+json';
@@ -95,7 +96,8 @@ export function validateRegistrySnapshot(value) {
     if (!exact(file, ['path', 'mediaType', 'digest', 'size']) || !OBJECT.test(file.path) || names.has(file.path) || !validDescriptor(file, LAYER, 1024 ** 3)) throw fail();
     names.add(file.path); total += file.size;
   }
-  if (!names.has('vault.json') || total > 100 * 1024 ** 3) throw fail();
+  if (!names.has('vault.json')) throw fail();
+  if (total > MAX_SNAPSHOT_BYTES) throw Error(SNAPSHOT_TOO_LARGE);
   return value;
 }
 
@@ -285,7 +287,9 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
     // known: layer digests that snapshots in this repository already reference; they are linked, never uploaded again.
     // Any other layer the registry already has (an earlier run that stopped part way) is skipped after a HEAD check.
     async publish({ vaultId, deviceId, parents = [], files, readFile, driveName, onVerifying = null, known = new Set(), onSkipped = null, onBytes = null, onUploaded = null, createdAt = Date.now() }, signal) {
-      signal = signal ? AbortSignal.any([signal, AbortSignal.timeout(3600000)]) : AbortSignal.timeout(3600000);
+      // The sync service owns the inactivity deadline. Each HTTP request still has its own timeout.
+      signal ??= AbortSignal.timeout(3600000);
+      if (Array.isArray(files) && files.length > 100000) throw Error(SNAPSHOT_TOO_MANY);
       // Capture caller-owned metadata before asynchronous authorization or upload.
       const frozen = structuredClone({ vaultId, deviceId, parents, files });
       const config = { schemaVersion: 1, kind: 'encrypted-vault-registry-snapshot', vaultId: frozen.vaultId,
@@ -427,7 +431,7 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
     // only: a set of object paths; the rest of the revision is not fetched.
     // onRevision sees the file list before the first transfer; onBytes(file, length) follows each file as it arrives.
     async download(digest, writeFile, signal, { only = null, onRevision = null, onBytes = null, skip = null } = {}) {
-      signal = signal ? AbortSignal.any([signal, AbortSignal.timeout(3600000)]) : AbortSignal.timeout(3600000);
+      signal ??= AbortSignal.timeout(3600000);
       await authorization(signal, true);
       const revision = await readRevision(digest, signal);
       const files = only ? revision.snapshot.files.filter(file => only.has(file.path)) : revision.snapshot.files;

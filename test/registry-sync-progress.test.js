@@ -27,6 +27,42 @@ async function fixture(t, extra = {}) {
   await service.configure('main', { repository: 'test/vault', visibility: 'private', schedule: DEFAULT_REGISTRY_SCHEDULE });
   return { root, source, work, options, requests, service };
 }
+test('sealed cache parts stay pinned through upload, never copied into the plan, and release on success or failure', async t => {
+  const name = 'parts/' + 'a'.repeat(32) + '.mfe', bytes = record(512);
+  let released = 0, shouldFail = false;
+  const f = await fixture(t, {
+    nativeRequest: async (method, args) => {
+      if (method === 'beginSnapshot') {
+        assert.equal(args.leaseCacheParts, true);
+        return { leaseId: 'pinned', storageDir: f.source, storageOnly: false, cacheRoot: f.root, cacheParts: [name] };
+      }
+      if (method === 'releaseSnapshot') { released++; return { released: true }; }
+      return {};
+    },
+    storageFactory: () => ({ list: async () => [], publish: async ({ files, readFile }) => {
+      assert.equal(released, shouldFail ? 1 : 0);
+      const plans = path.join(f.work, 'snapshots');
+      const [plan] = await fs.readdir(plans);
+      assert.deepEqual(await fs.readdir(path.join(plans, plan)), ['vault.json']);
+      // A later file must not change the current manifest or invalidate an existing part.
+      await fs.writeFile(path.join(f.root, 'parts', 'b'.repeat(32) + '.mfe'), record());
+      assert.deepEqual(files.map(file => file.path), [name, 'vault.json']);
+      assert.deepEqual(await readFile(name), bytes);
+      if (shouldFail) throw Object.assign(Error('private path'), { code: 'ENOSPC' });
+      return { digest: 'sha256:' + 'b'.repeat(64), verified: true };
+    } }),
+  });
+  await fs.mkdir(path.join(f.root, 'parts'));
+  await fs.writeFile(path.join(f.root, name), bytes);
+  assert.equal((await f.service.sync('main')).verified, true);
+  assert.equal(released, 1);
+  shouldFail = true;
+  await assert.rejects(f.service.sync('main'), error => /local disk is full/.test(error.message) && !error.message.includes('private path'));
+  assert.equal(released, 2);
+  assert.deepEqual(await fs.readdir(path.join(f.work, 'snapshots')), []);
+  assert.deepEqual(await fs.readFile(path.join(f.root, name)), bytes);
+});
+
 // One revision from another device holding a commit object this drive does not have yet.
 function remoteRevision() {
   const bytes = record(48, 0x61), digest = 'sha256:' + createHash('sha256').update(bytes).digest('hex');

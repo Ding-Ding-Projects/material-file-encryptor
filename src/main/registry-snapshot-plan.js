@@ -2,9 +2,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { constants } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { MAX_SNAPSHOT_BYTES, SNAPSHOT_TOO_LARGE, SNAPSHOT_TOO_MANY } from './registry-limits.js';
 import { inventoryVaultStorage, describeStorageObject, openStorageObject, inspectStorageObject, hashStorageObject, checkContentAddress, storagePath } from './vault-image-snapshot.js';
 
-const CHANGED = 'Encrypted storage changed during snapshot. Retry after synchronization finishes.';
+export const CHANGED = 'Encrypted storage changed during snapshot. Retry after synchronization finishes.';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
 /**
@@ -19,23 +20,26 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
  * stagedRoot: folder holding vault.json and the objects the drive copied (or the locked storage folder itself).
  * stagedIsTemporary: true when stagedRoot is the drive's temporary copy that is removed on release.
  * sourceRoot / sourceParts: parts the drive left in its storage folder instead of copying them.
+ * cacheRoot / cacheParts: sealed parts the native host pins until this plan is finished.
  * known: Map of path to { size, digest } for objects already on the registry.
  */
-export async function planRegistrySnapshot({ stagedRoot, stagedIsTemporary, sourceRoot = null, sourceParts = [], known = new Map(), workRoot, signal, onProgress = null }) {
+export async function planRegistrySnapshot({ stagedRoot, stagedIsTemporary, sourceRoot = null, sourceParts = [], cacheRoot = null, cacheParts = [], known = new Map(), workRoot, signal, onProgress = null }) {
   signal?.throwIfAborted();
   // Activity records are a diary, not drive content. One small object each, they once made thousands of layers and
   // the registry never accepted the snapshot, so backups leave them out. They stay in the drive's own folders.
   const rows = (await inventoryVaultStorage(stagedRoot, signal)).filter(row => !row.path.startsWith('activity/')).map(row => ({ ...row, root: stagedRoot }));
   const names = new Set(rows.map(row => row.path.toLowerCase()));
-  if (sourceParts.length) {
-    if (!sourceRoot) throw Error(CHANGED);
-    for (const relative of sourceParts) {
+  if (rows.length + sourceParts.length + cacheParts.length > 100000) throw Error(SNAPSHOT_TOO_MANY);
+  for (const [root, parts] of [[sourceRoot, sourceParts], [cacheRoot, cacheParts]]) {
+    if (parts.length && !root) throw Error(CHANGED);
+    for (const relative of parts) {
       signal?.throwIfAborted();
       if (!/^parts\/(?:[a-f0-9]{32}|[a-f0-9]{64})\.mfe$/.test(relative) || names.has(relative.toLowerCase())) throw Error(CHANGED);
       names.add(relative.toLowerCase());
-      rows.push({ ...await describeStorageObject(sourceRoot, relative), root: sourceRoot });
+      rows.push({ ...await describeStorageObject(root, relative), root });
     }
   }
+  if (rows.reduce((sum, row) => sum + row.bytes, 0) > MAX_SNAPSHOT_BYTES) throw Error(SNAPSHOT_TOO_LARGE);
   rows.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   const reuse = row => row.path !== 'vault.json' && known.get(row.path)?.size === row.bytes && /^sha256:[a-f0-9]{64}$/.test(known.get(row.path).digest);
   const pending = rows.filter(row => !reuse(row));
@@ -72,7 +76,7 @@ export async function planRegistrySnapshot({ stagedRoot, stagedIsTemporary, sour
   return {
     manifest, directory, upload: Object.freeze(upload),
     totalBytes: files.reduce((sum, file) => sum + file.bytes, 0), uploadBytes: upload.reduce((sum, file) => sum + file.bytes, 0),
-    reused: new Set(files.filter(file => !upload.includes(file)).map(file => file.path)),
+    reused: new Set(files.filter(file => !locations.has(file.path)).map(file => file.path)),
     /** Reads one planned upload and checks it against the hash taken while planning. */
     async read(relative, readSignal) {
       readSignal?.throwIfAborted();

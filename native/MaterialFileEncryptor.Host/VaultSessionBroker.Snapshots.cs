@@ -24,7 +24,7 @@ internal sealed partial class VaultSessionBroker
             ++session.Pending;session.Transition=true;session.Preparing=true;session.SnapshotPreparing=true;
             session.SnapshotCancellation=new CancellationTokenSource();
             ResetStagingProgress(session);
-            return AcquireStagedSnapshotAsync(session,session.SnapshotCancellation.Token,leaveSourceParts);
+            return AcquireStagedSnapshotAsync(session,session.SnapshotCancellation.Token,leaveSourceParts,leaveSourceParts && Flag(args,"leaseCacheParts"));
         }
         if(!session.Controller.IsSessionReleased())throw new InvalidOperationException("The vault is still releasing native work.");
         string source = session.Controller.SnapshotSource(suppliedSource);
@@ -66,7 +66,7 @@ internal sealed partial class VaultSessionBroker
             --session.Pending;session.Transition=false;session.Preparing=false;session.SnapshotPreparing=false;Reconcile(session);
         }
     }
-    private async Task<object?> AcquireStagedSnapshotAsync(Session session,CancellationToken cancellationToken,bool leaveSourceParts=false)
+    private async Task<object?> AcquireStagedSnapshotAsync(Session session,CancellationToken cancellationToken,bool leaveSourceParts,bool leaseCacheParts)
     {
         MaterialFileEncryptor.Core.VaultEngine.EncryptedSnapshot? staged=null;
         try
@@ -76,7 +76,7 @@ internal sealed partial class VaultSessionBroker
             {
                 Interlocked.Exchange(ref session.StagingPartsTotal,partsTotal);Interlocked.Exchange(ref session.StagingBytesTotal,bytesTotal);
                 Interlocked.Exchange(ref session.StagingPartsDone,partsDone);Interlocked.Exchange(ref session.StagingBytesDone,bytesDone);
-            },leaveSourceParts)).ConfigureAwait(false);
+            },leaveSourceParts,leaseCacheParts)).ConfigureAwait(false);
             staged=result.Snapshot;
             lock(gate)
             {
@@ -84,7 +84,8 @@ internal sealed partial class VaultSessionBroker
                 cancellationToken.ThrowIfCancellationRequested();
                 session.StagedSnapshot=staged;session.SnapshotId=Guid.NewGuid().ToString("N");staged=null;
                 return new {leaseId=session.SnapshotId,storageDir=session.StagedSnapshot.StorageRoot,storageOnly=false,sourceMode=result.Mode,
-                    sourceRoot=session.StagedSnapshot.SourceRoot,sourceParts=session.StagedSnapshot.SourceParts};
+                    sourceRoot=session.StagedSnapshot.SourceRoot,sourceParts=session.StagedSnapshot.SourceParts,
+                    cacheRoot=session.StagedSnapshot.CacheRoot,cacheParts=session.StagedSnapshot.CacheParts};
             }
         }
         finally

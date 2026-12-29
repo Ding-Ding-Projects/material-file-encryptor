@@ -16,8 +16,9 @@ public sealed partial class VaultEngine
     /// <param name="leaveSourceParts">Parts already in the storage folder are listed in <see cref="EncryptedSnapshot.SourceParts"/> instead of
     /// being copied. The storage folder never deletes a part, so a caller can read them in place; only parts that exist
     /// solely in the local cache are staged. This keeps temporary disk use to the data that is not yet in storage.</param>
-    public async Task<EncryptedSnapshot> StageEncryptedSnapshotAsync(Action<int,int,long,long>? progress, bool leaveSourceParts, CancellationToken cancellationToken = default)
+    public async Task<EncryptedSnapshot> StageEncryptedSnapshotAsync(Action<int,int,long,long>? progress, bool leaveSourceParts, CancellationToken cancellationToken = default, bool leaseCacheParts = false)
     {
+        if (leaseCacheParts && !leaveSourceParts) throw new ArgumentException("In-place backup requires a source listing.");
         using var lifetime = AcquireStorageOperation();
         string identity = Guid.NewGuid().ToString("N");
         var metadata = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -43,11 +44,15 @@ public sealed partial class VaultEngine
             configuration = VaultCrypto.Serialize(config);
             // Validate both representations and freeze logical identities under the
             // namespace lock. Ciphertext is read one bounded object at a time below.
-            activities = ReadAllActivityObjects();
+            // Registry snapshots omit the activity diary. Other exports still include it.
+            activities = leaseCacheParts ? [] : ReadAllActivityObjects();
             parts = referenced.Order(StringComparer.Ordinal).ToArray();
             encryptedSnapshotParts.Add(identity, referenced);
         }
         string root = Path.Combine(Path.GetTempPath(), "mfe-encrypted-snapshot-" + identity);
+        var inCache = new List<string>();
+        bool transferred = false;
+        void Unpin() { lock (gate) encryptedSnapshotParts.Remove(identity); }
         try
         {
             long bytesTotal=0,bytesDone=0;int partsDone=0;
@@ -114,6 +119,15 @@ public sealed partial class VaultEngine
                 string inputPath = File.Exists(local) ? local : remote;
                 VaultCrypto.ValidatePhysicalPath(inputPath);
                 VerifyPart(inputPath, part, cancellationToken:cancellationToken);
+                if (leaseCacheParts)
+                {
+                    // Publication may have finished since the initial source inventory.
+                    (inputPath == local ? inCache : inSource).Add(part);
+                    bytesDone += new FileInfo(inputPath).Length;
+                    bytesTotal = Math.Max(bytesTotal, bytesDone);
+                    progress?.Invoke(++partsDone, allParts.Length, bytesDone, bytesTotal);
+                    continue;
+                }
                 using var input = File.OpenRead(inputPath);
                 string target = ObjectPath(root, "parts", part);
                 CopyAtomic(input, target, cancellationToken);
@@ -122,21 +136,39 @@ public sealed partial class VaultEngine
                 progress?.Invoke(++partsDone,allParts.Length,bytesDone,bytesTotal);
             }
             cancellationToken.ThrowIfCancellationRequested();
-            return new EncryptedSnapshot(root, leaveSourceParts ? source : null, inSource.Select(part => "parts/" + part + ".mfe").ToArray());
+            var result = new EncryptedSnapshot(root, leaveSourceParts ? source : null,
+                inSource.Select(part => "parts/" + part + ".mfe").ToArray(),
+                inCache.Count == 0 ? null : cache, inCache.Select(part => "parts/" + part + ".mfe").ToArray(),
+                inCache.Count == 0 ? null : Unpin);
+            if (inCache.Count != 0)
+            {
+                // Protect only the sealed cache objects the uploader will read, until lease release.
+                lock (gate) encryptedSnapshotParts[identity] = inCache.ToHashSet(StringComparer.Ordinal);
+                transferred = true;
+            }
+            return result;
         }
         catch
         {
             if (Directory.Exists(root)) Directory.Delete(root, true);
             throw;
         }
-        finally { lock (gate) encryptedSnapshotParts.Remove(identity); }
+        finally { if (!transferred) Unpin(); }
     }
 
     public sealed class EncryptedSnapshot : IDisposable
     {
         private readonly object cleanupGate = new();
         private bool closed;
-        internal EncryptedSnapshot(string storageRoot, string? sourceRoot = null, IReadOnlyList<string>? sourceParts = null) { StorageRoot=storageRoot; SourceRoot=sourceRoot; SourceParts=sourceParts ?? Array.Empty<string>(); }
+        private readonly Action? unpin;
+        internal EncryptedSnapshot(string storageRoot, string? sourceRoot = null, IReadOnlyList<string>? sourceParts = null,
+            string? cacheRoot = null, IReadOnlyList<string>? cacheParts = null, Action? unpin = null)
+        {
+            StorageRoot = storageRoot; SourceRoot = sourceRoot; SourceParts = sourceParts ?? [];
+            CacheRoot = cacheRoot; CacheParts = cacheParts ?? []; this.unpin = unpin;
+        }
+        public string? CacheRoot { get; }
+        public IReadOnlyList<string> CacheParts { get; }
         public string StorageRoot { get; }
         /// <summary>The storage folder holding <see cref="SourceParts"/>, or null when every part was staged.</summary>
         public string? SourceRoot { get; }
@@ -148,6 +180,7 @@ public sealed partial class VaultEngine
                 if (closed) return;
                 VaultCrypto.ValidatePhysicalPath(StorageRoot);
                 if (Directory.Exists(StorageRoot)) Directory.Delete(StorageRoot, true);
+                unpin?.Invoke();
                 closed = true;
             }
         }

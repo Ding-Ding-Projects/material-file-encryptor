@@ -60,6 +60,28 @@ internal static class EncryptedSnapshotTests
                 if(first.Total!=sparse.SourceParts.Count+stagedParts||first.Bytes>=first.BytesTotal)throw new Exception("Snapshot progress ignored source-resident parts in its whole-drive total");
                 if(last.Done!=last.Total||last.Bytes!=last.BytesTotal)throw new Exception("Snapshot progress did not finish at the whole-drive total");
             }
+            // A live backup can publish the cache concurrently without staging a second copy.
+            using (var pinned = engine.StageEncryptedSnapshotAsync(null, true, leaseCacheParts: true).GetAwaiter().GetResult())
+            {
+                if (pinned.CacheRoot == null || pinned.CacheParts.Count == 0 || Directory.Exists(Path.Combine(pinned.StorageRoot, "parts")))
+                    throw new Exception("Backup copied cache-only parts instead of leasing them");
+                var leased = pinned.CacheParts.Select(relative => Path.Combine(pinned.CacheRoot, relative)).ToArray();
+                var before = leased.Select(File.ReadAllBytes).ToArray();
+                using var another = engine.StageEncryptedSnapshotAsync(null, true, leaseCacheParts: true).GetAwaiter().GetResult();
+                engine.CreateFile("during-upload"); engine.WriteRange("during-upload", 0, new byte[]{13,14,15});
+                engine.FlushAsync().GetAwaiter().GetResult();
+                another.Dispose();
+                engine.EvictCache(long.MaxValue);
+                for (int i = 0; i < leased.Length; i++)
+                    if (!File.ReadAllBytes(leased[i]).SequenceEqual(before[i])) throw new Exception("Active upload lost its frozen data");
+                pinned.Dispose();
+                engine.EvictCache(long.MaxValue);
+                if (leased.Any(File.Exists)) throw new Exception("Released snapshot retained cache pins");
+                using var next = engine.StageEncryptedSnapshotAsync().GetAwaiter().GetResult();
+                using var reopened = VaultEngine.Open(new VaultOptions{StorageRoot=next.StorageRoot,CacheRoot=Path.Combine(root,"next")},credential);
+                var result = new byte[3]; reopened.ReadRange("during-upload", 0, result);
+                if (!result.SequenceEqual(new byte[]{13,14,15})) throw new Exception("Next snapshot missed the concurrent write");
+            }
             using var cancelled=new CancellationTokenSource();cancelled.Cancel();
             try{engine.StageEncryptedSnapshotAsync(cancelled.Token).GetAwaiter().GetResult();throw new Exception("Cancelled snapshot succeeded");}catch(OperationCanceledException){}
             string staged=snapshot.StorageRoot;snapshot.Dispose();if(Directory.Exists(staged))throw new Exception("Snapshot lease leaked its staging folder");
