@@ -394,6 +394,7 @@ internal sealed partial class VaultController : IDisposable
             else credential = VaultCredentials.Password(password!);
             using (credential) opened = create ? VaultEngine.Create(options, credential) : VaultEngine.Open(options, credential);
         }
+        opened.RetainHistoryCache = selectedHistory is not null;
         engineGeneration++;
         cachedFileRevision = -2; cachedHistoryRevision = -2;
         vault = opened; storageDir = options.StorageRoot; cacheDir = options.CacheRoot; identity = opened.VaultId; driveLetter = chosenDrive; driveName = chosenName;

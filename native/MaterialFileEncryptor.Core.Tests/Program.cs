@@ -8,6 +8,11 @@ if (args.Length == 2 && args[0] == "--native-trace-child") { await NativeChildTr
 
 var cases = new (string,Action)[] {
     ("entry addition time survives edits, imports, packing and history",EntryAdditionTime),
+    ("published cache direct reads and offline pins",PublishedCacheTests.DirectReadsAndPins),
+    ("published cache preserves history materialization",PublishedCacheTests.HistoryCopies),
+    ("published cache protects pinned, open and snapshot copies",PublishedCacheTests.ProtectedCopies),
+    ("published cache rejects tampering with an unchanged timestamp",PublishedCacheTests.ReauthenticateBeforeRelease),
+    ("published cache keeps interrupted and missing source copies",PublishedCacheTests.InterruptedPublication),
     ("conflict review choices preserve history and survive reopen",ConflictReviewTests.Choices),
     ("conflict review rejects stale versions and renamed review paths",ConflictReviewTests.Stale),
     ("conflict review opposite offline choices converge without content loss",ConflictReviewTests.Concurrent),

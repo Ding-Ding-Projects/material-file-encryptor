@@ -315,9 +315,9 @@ public sealed partial class VaultEngine : IDisposable
         return VaultCrypto.Unseal(encrypted,key,encoding>=2?encoding==3?Domain("block",record.Part+":"+record.Offset):Domain("chunk"):Domain("record",record.Part+":"+record.Offset),maximum);
     }
     public static LegacyBufferStatistics LegacyReadBuffers=>CngLegacyRecord.Statistics;
-    private void VerifyRecord(RecordRef record,int maximum,CancellationToken cancellationToken=default)
+    private void VerifyRecord(RecordRef record,int maximum,CancellationToken cancellationToken=default,bool retainCache=false)
     {
-        string path=EnsurePart(record.Part);
+        string path=EnsurePart(record.Part, retainCache);
         int encoding=record.Encoding==0?config.Format:record.Encoding;
         if(encoding is 1 or 2)
             CngLegacyRecord.Read(path,key,encoding==2?Domain("chunk"):Domain("record",record.Part+":"+record.Offset),encoding==2?record.Part:null,record.PlainLength,0,Span<byte>.Empty,cancellationToken,recordOffset:record.Offset);
@@ -367,11 +367,23 @@ public sealed partial class VaultEngine : IDisposable
             CryptographicOperations.ZeroMemory(plain);
         }
     }
-    private string EnsurePart(string id)
+    private string EnsurePart(string id, bool retainCache = false)
     {
         if(LocalPartPath(id) is {} resident) return resident;
         var local=ObjectPath(cache,"parts",id); var remote=ObjectPath(source,"parts",id); if(!File.Exists(remote)&&EnsurePlacedPart(id) is {} placed)return placed; if(!File.Exists(remote)&&HydrateEncryptedFileAsync!=null)throw new VaultHydrationRequiredException(new[]{"parts/"+id+".mfe"}); if(!sourceAvailable || !File.Exists(remote)) throw new IOException("Encrypted content is unavailable offline.");
         using var input=File.OpenRead(remote); if(input.Length>1073741824 || input.Length<VaultCrypto.Overhead) throw new InvalidDataException("Invalid part size.");
+        // Normal range reads authenticate the requested records in place. Explicit offline
+        // pins still need a complete local copy, including when the file was read before.
+        if (!retainCache && IsLocalFolderStorage)
+        {
+            // Keep small reads available to offline callers within the same allowance.
+            // A large part must never be copied just to satisfy a short range request.
+            if (!Monitor.IsEntered(gate) || input.Length > 1024 * 1024 ||
+                input.Length > PublishedCacheAllowance - retainedPublishedBytes) return remote;
+            CopyAtomic(input, local);
+            retainedPublishedBytes += input.Length;
+            return local;
+        }
         CopyAtomic(input,local); return local;
     }
     private static void CopyAtomic(Stream input,string destination,CancellationToken token=default)
@@ -512,7 +524,7 @@ public sealed partial class VaultEngine : IDisposable
     }
     private sealed class OpenLease(VaultEngine engine,string id) : IDisposable { private bool closed; public void Dispose() { lock(engine.gate) { if(closed)return; closed=true; if(engine.open.TryGetValue(id,out var count)) { if(count==1) {engine.open.Remove(id);if(engine.orphans.Remove(id)&&!engine.entries.Values.Any(entry=>entry.Id==id))engine.versionDue.Remove(id);}else engine.open[id]=count-1; } } } }
     public IDisposable AcquireOpen(string path) { lock(gate) { Check(); return AcquireOpenById(Find(VaultPath.Normalize(path)).Id); } }
-    public IDisposable AcquireOpenById(string id) { lock(gate) { Check(); FindId(id); open[id]=open.GetValueOrDefault(id)+1; return new OpenLease(this,id); } }
+    public IDisposable AcquireOpenById(string id) { lock(gate) { Check(); FindId(id); if(!open.ContainsKey(id))cacheProtectionRevision++; open[id]=open.GetValueOrDefault(id)+1; return new OpenLease(this,id); } }
     public void SetPartSize(long bytes) { lock(gate) { Check(); ValidatePartSize(bytes); partSize=bytes; SaveJournal(); } }
     private bool FlushLocal(IReadOnlyList<ConflictResolution>? resolutions=null,IReadOnlyList<DeletionResolution>? deletionResolutions=null,IReadOnlyList<ConflictRecovery>? recoveries=null)
     {
@@ -616,7 +628,7 @@ public sealed partial class VaultEngine : IDisposable
                             // ciphertext. Failure retains the durable pending commit.
                             var localPart=EnsurePart(part);VerifyPart(localPart,part,encodings[part],token);
                             using(var input=File.OpenRead(localPart))CopyAtomic(input,target,token);
-                            VerifyPart(target,part,encodings[part],token);
+                            VerifyPublishedPart(target,part,encodings[part],token);
                         }
                         verifiedSource.Add(part);
                     }
@@ -633,9 +645,11 @@ public sealed partial class VaultEngine : IDisposable
                 }
                 finally{lock(gate)publicationParts.ExceptWith(referenced);}
             }
+            TrimPublishedCache(token);
         }
         catch(Exception error)when(error is IOException or UnauthorizedAccessException or CryptographicException or InvalidDataException)
         {bool remainsAvailable=Directory.Exists(source);lock(gate){sourceAvailable=remainsAvailable;lastError="Encrypted source publication is incomplete; durable local changes remain queued.";}}
+        finally { publishedCopies.Clear(); }
     }
     // A folder of small files makes one encrypted part per file, and each durable copy waits for the disk.
     // Parts are immutable and named by their content, so the plain case (sealed in the cache, absent from
@@ -660,7 +674,7 @@ public sealed partial class VaultEngine : IDisposable
                     if(File.Exists(target)||!File.Exists(cached))return;
                     VerifyPart(cached,part,encodings[part],token);
                     using(var input=File.OpenRead(cached))CopyAtomic(input,target,token);
-                    VerifyPart(target,part,encodings[part],token);
+                    VerifyPublishedPart(target,part,encodings[part],token);
                     published.Add(part);
                 }
                 catch(Exception error)when(error is IOException or UnauthorizedAccessException or CryptographicException or InvalidDataException){ }
@@ -867,7 +881,7 @@ public sealed partial class VaultEngine : IDisposable
         lock(gate)
         {
             Check(); path=VaultPath.Normalize(path); var selected=path==""?entries.Values.ToArray():new[]{Find(path)}.Concat(entries.Where(p=>p.Key.StartsWith(path+"/",StringComparison.OrdinalIgnoreCase)).Select(p=>p.Value)).ToArray();
-            if(keepOffline) { foreach(var e in selected) foreach(var record in AllRecords(e)) { cancellationToken.ThrowIfCancellationRequested(); VerifyRecord(record,Math.Max(e.ChunkSize,e.OverlaySize),cancellationToken); } foreach(var e in selected)pinned.Add(e.Id); if(path=="")pinned.Add(config.VaultId); }
+            if(keepOffline) { cacheProtectionRevision++; foreach(var e in selected) foreach(var record in AllRecords(e)) { cancellationToken.ThrowIfCancellationRequested(); VerifyRecord(record,Math.Max(e.ChunkSize,e.OverlaySize),cancellationToken, retainCache:true); } foreach(var e in selected)pinned.Add(e.Id); if(path=="")pinned.Add(config.VaultId); }
             else { foreach(var e in selected)pinned.Remove(e.Id); if(path=="")pinned.Remove(config.VaultId); }
             SaveJournal(); return Task.CompletedTask;
         }
@@ -901,16 +915,7 @@ public sealed partial class VaultEngine : IDisposable
             var selected=entries.Where(p=>path=="" || p.Key.Equals(path,StringComparison.OrdinalIgnoreCase) || p.Key.StartsWith(path+"/",StringComparison.OrdinalIgnoreCase)).ToArray();
             var selectedPaths=selected.Select(p=>p.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var candidates=selected.SelectMany(p=>AllRecords(p.Value)).Select(r=>r.Part).ToHashSet(StringComparer.Ordinal);
-            var protectedParts=new HashSet<string>(StringComparer.Ordinal);
-            var cleanVersions=baseline.Values.Select(e=>e.Version).ToHashSet(StringComparer.Ordinal);
-            foreach(var pair in entries)
-                if(!selectedPaths.Contains(pair.Key) || IsPinned(pair.Key,pair.Value) || open.ContainsKey(pair.Value.Id) || !cleanVersions.Contains(pair.Value.Version))
-                    protectedParts.UnionWith(AllRecords(pair.Value).Select(r=>r.Part));
-            foreach(var orphan in orphans.Values)protectedParts.UnionWith(AllRecords(orphan).Select(r=>r.Part));
-            foreach(var snapshot in readSnapshots.Values)protectedParts.UnionWith(AllRecords(snapshot).Select(r=>r.Part));
-            protectedParts.UnionWith(publicationParts);
-            foreach(var snapshot in encryptedSnapshotParts.Values)protectedParts.UnionWith(snapshot);
-            foreach(var id in pending)protectedParts.UnionWith(Parts(ReadMetadata<Commit>(ObjectPath(cache,"commits",id),"commit",id)));
+            var protectedParts=ProtectedCacheParts(selectedPaths);
             candidates.ExceptWith(protectedParts);
 
             // A failure during source verification leaves the cache intact.
@@ -941,13 +946,8 @@ public sealed partial class VaultEngine : IDisposable
     {
         lock(gate)
         {
-            Check(); if(desiredBytes<0)throw new ArgumentOutOfRangeException(nameof(desiredBytes)); var protectedParts=new HashSet<string>();
-            foreach(var pair in entries)if(IsPinned(pair.Key,pair.Value)||open.ContainsKey(pair.Value.Id)||!baseline.Values.Any(b=>b.Version==pair.Value.Version))protectedParts.UnionWith(AllRecords(pair.Value).Select(r=>r.Part));
-            foreach(var e in orphans.Values)protectedParts.UnionWith(AllRecords(e).Select(r=>r.Part));
-            foreach(var snapshot in readSnapshots.Values)protectedParts.UnionWith(AllRecords(snapshot).Select(r=>r.Part));
-            protectedParts.UnionWith(publicationParts);
-            foreach(var snapshot in encryptedSnapshotParts.Values)protectedParts.UnionWith(snapshot);
-            foreach(var id in pending)protectedParts.UnionWith(Parts(ReadMetadata<Commit>(ObjectPath(cache,"commits",id),"commit",id)));
+            Check(); if(desiredBytes<0)throw new ArgumentOutOfRangeException(nameof(desiredBytes));
+            var protectedParts=ProtectedCacheParts();
             VaultCrypto.ValidatePhysicalPath(Path.Combine(cache,"parts")); long removed=0; foreach(var path in Directory.EnumerateFiles(Path.Combine(cache,"parts"),"*.mfe")) { if(removed>=desiredBytes)break; var id=Path.GetFileNameWithoutExtension(path); if(protectedParts.Contains(id)||!sourceAvailable)continue; if(File.Exists(ObjectPath(source,"parts",id)))VerifyPart(ObjectPath(source,"parts",id),id); else if(VerifiedFolderCopy(id) is null)continue; var size=new FileInfo(path).Length;File.Delete(path);removed+=size; } return removed;
         }
     }
