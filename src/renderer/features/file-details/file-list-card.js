@@ -1,3 +1,4 @@
+import {formatAdded} from '../shell/drive-added.js';
 import {icon} from '../../icons.js';
 import {control} from '../../../shared/surface/controls.js';
 
@@ -16,7 +17,7 @@ export function mountDetailsFileList({doc,translate,onPick,formatDate,formatByte
   const text=translate('Files');
   title.textContent=text;list.setAttribute('aria-label',text);
   for(const [i,label] of ['Name','Size','Availability'].entries())headers[i].textContent=translate(label);
-  const signature=JSON.stringify([text,locked,...entries.map(f=>[identity(f),f.path,f.name,f.size,f.modifiedUtc,f.modified,f.offline,f.isDirectory,f.availability])]);
+  const signature=JSON.stringify([text,locked,...entries.map(f=>[identity(f),f.path,f.name,f.size,f.modifiedUtc,f.modified,f.addedUtc,f.offline,f.isDirectory,f.availability])]);
   if(stamp!==signature){
    stamp=signature;const rows=doc.createDocumentFragment();
    for(const file of entries){
@@ -26,10 +27,11 @@ export function mountDetailsFileList({doc,translate,onPick,formatDate,formatByte
     const pick=control('md-text-button',{class:'details-file-select',type:'button'},[],doc);
     const emblem=make('span','details-file-symbol');emblem.setAttribute('aria-hidden','true');emblem.append(icon(file.isDirectory?'folder':'file'));
     const labels=make('span','details-file-labels');
-    const nameLabel=make('strong','',name);labels.append(nameLabel);
+    const nameLabel=make('strong','',name);nameLabel.setAttribute('data-private-wording-ignore','');labels.append(nameLabel);
     const modified=file.modifiedUtc||file.modified;
     if(modified)labels.append(make('small','',translate('Modified')+' · '+formatDate(modified)));
-    if(file.path&&file.path!==name)pick.title=String(file.path);
+    labels.append(make('small','',translate('Added to drive')+' · '+(formatAdded(file.addedUtc) ?? translate('Unknown'))));
+    if(file.path&&file.path!==name)nameLabel.title=String(file.path);
     pick.dataset.entryId=id;pick.append(emblem,labels);pick.addEventListener('click',()=>{if(!locked&&entries.some(f=>identity(f)===id))onPick(id);});
     nameCell.append(pick);
     const size=make('td','details-file-size',file.isDirectory?translate('Folder'):formatBytes(file.size));

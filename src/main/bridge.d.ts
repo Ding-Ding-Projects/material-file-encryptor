@@ -1,5 +1,5 @@
 export interface VaultVersionInfo { descendantIds?: string[]; id: string; entryId: string; path: string; timestampUtc: string; length: number; isDirectory: boolean; deleted: boolean; isAvailable: boolean }
-export interface DriveFile { id: string; path: string; size: number; modified: string; partCount: number; partSizeBytes: number; offline: boolean }
+export interface DriveFile { id: string; path: string; size: number; modified: string; addedUtc?: string | null; partCount: number; partSizeBytes: number; offline: boolean }
 export interface VaultSessionSummary { sessionId:string; locked:boolean; mounted:boolean; driveLetter?:string; driveName?:string; storageDir?:string; cacheDir?:string; recoveryRequired?:boolean; operation?:string|null }
 export interface DriveState {
   modelStartupReadiness?: {schemaVersion:1;state:'not-started'|'pending'|'settled'|'failed';initialization:'not-started'|'pending'|'settled'|'failed';inspection:'not-started'|'pending'|'settled'|'failed';pendingRequests:number|null;pendingOperations:number|null};

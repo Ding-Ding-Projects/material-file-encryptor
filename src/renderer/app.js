@@ -22,6 +22,7 @@ import {TAKEOVER_COPY} from './features/installation/takeover-copy.js';
 import {mountCleanMessReminder,CLEAN_MESS_COPY} from './features/clean-mess-reminder/index.js';
 import {mountQuickAdd,QUICK_ADD_COPY} from './features/settings-quick-add/index.js';
 import {mountHistoryTimeline} from './features/living-vault/timeline.js';
+import {formatAdded} from './features/shell/drive-added.js';
 import {splitFilePath,shortWhen,listWhen,fileKindIcon} from './features/shell/file-row-text.js';
 import {mountCreateWizard} from './features/shell/create-wizard.js';
 import {workspaceQuickToggles} from './features/shell/quick-toggles.js';
@@ -575,7 +576,7 @@ function fileTableEntries(files,{scope,grouped}){
 async function renderFiles() {
  const files = currentFiles(), query = $('file-search').value.toLocaleLowerCase();
  const shellScope=foundation?.chrome||null;
- const key=JSON.stringify([state?.sessionId,filePageRevision,view,query,shellScope?.scopeKey(),fileSearch?.regex,fileSearch?.flags,fileSearch?.query,preferences.language,files.map(f=>[f.id,f.path,f.size,f.offline,f.modified])]);
+ const key=JSON.stringify([state?.sessionId,filePageRevision,view,query,shellScope?.scopeKey(),fileSearch?.regex,fileSearch?.flags,fileSearch?.query,preferences.language,files.map(f=>[f.id,f.path,f.size,f.offline,f.modified,f.addedUtc])]);
  if(key===renderedFilesKey){updateSelectedFileRows();return;}
  renderedFilesKey=key;
  const candidates=(shellScope?shellScope.sortFiles(shellScope.scopeFiles(files)):files).filter(file=>fileView()!=='offline'||file.offline);const searched=fileSearch?await fileSearch.filter(candidates.map(file=>({id:file.id,text:String(file.path)})),{reportOutcome:true}):null;
@@ -586,17 +587,23 @@ async function renderFiles() {
  const selectedBefore = selected; fileSelection.prune(filtered.map(file => file.id)); selected = fileSelection.primary; if (selectedBefore && !selected) fileDetails?.selectEntry(null);
  const entries=fileTableEntries(filtered,{scope:shellScope,grouped:!query&&!fileSearch?.query&&fileView()!=='offline'&&(shellScope?.getScope?.().availability??'all')==='all'});
  const entryByKey=new Map(entries.map(entry=>[entry.key,entry]));
- const signature=entry=>entry.kind==='folder'?JSON.stringify(['folder',entry.path,entry.files.map(file=>[file.id,file.size,file.offline,file.modified]),preferences.language]):JSON.stringify([entry.file.path,entry.file.size,entry.file.offline,entry.file.modified,entry.file.partCount,entry.file.partSizeBytes,state?.partSizeBytes,shellScope?shellScope.nameFor(entry.file):entry.file.path,preferences.language,fileView()]);
+ const signature=entry=>entry.kind==='folder'?JSON.stringify(['folder',entry.path,entry.files.map(file=>[file.id,file.size,file.offline,file.modified]),preferences.language]):JSON.stringify([entry.file.path,entry.file.size,entry.file.offline,entry.file.modified,entry.file.addedUtc,entry.file.partCount,entry.file.partSizeBytes,state?.partSizeBytes,shellScope?shellScope.nameFor(entry.file):entry.file.path,preferences.language,fileView()]);
  const availabilityCell=(row,cell,offline)=>{ const availability = cell(); availability.className = 'availability'; const av = document.createElement('span'); av.className = 'availability-content'; const label = document.createElement('span'); label.textContent = t(offline ? 'Offline' : 'Online'); const availabilityHelp = t(offline ? 'An encrypted copy is kept on this PC, so it opens without a connection.' : 'Kept only in encrypted storage. Opening it reads the storage folder.'); av.title = availabilityHelp; av.setAttribute('data-help-text',availabilityHelp); av.setAttribute('aria-description',availabilityHelp); av.append(icon(offline ? 'offline' : 'cloud',{filled:offline}),label); availability.append(av); };
- const nameCell=(cell,glyph,text,folderText,title)=>{ const name = document.createElement('div'); name.className = 'file-name'; const nameText = document.createElement('span'); nameText.className = 'file-name-text'; const filename = document.createElement('span'); filename.className = 'file-name-main'; filename.textContent = text; nameText.append(filename); if (folderText) { const folder = document.createElement('span'); folder.className = 'file-name-folder'; folder.textContent = folderText; nameText.append(folder); } const mark = icon(glyph); mark.dataset.symbol = glyph; name.append(mark,nameText); const td = cell(); td.append(name); td.title = title; };
- const labelCells=row=>[...row.cells].forEach((td,index) => { td.dataset.label = ['','Name','Availability','Size','Modified','Parts'][index] ? t(['','Name','Availability','Size','Modified','Parts'][index]) : ''; });
+ const nameCell=(cell,glyph,text,folderText,title)=>{ const name = document.createElement('div'); name.className = 'file-name'; const nameText = document.createElement('span'); nameText.className = 'file-name-text'; const filename = document.createElement('span'); filename.className = 'file-name-main'; filename.textContent = text; nameText.append(filename); if (folderText) { const folder = document.createElement('span'); folder.className = 'file-name-folder'; folder.textContent = folderText; nameText.append(folder); } const mark = icon(glyph); mark.dataset.symbol = glyph; name.append(mark,nameText); const td = cell(); td.setAttribute('data-private-wording-ignore',''); td.append(name); td.title = title; };
+ const columns=['','Name','Availability','Size','Modified','Added to drive','Parts'];
+ const labelCells=row=>[...row.cells].forEach((td,index) => { td.dataset.label = columns[index] ? t(columns[index]) : ''; });
+ const addedCell=(cell,stamp)=>{
+  const td=cell();
+  td.className='added';
+  td.textContent=formatAdded(stamp) ?? t('Unknown');
+ };
  patchRows($('file-list'),entries.map(entry=>({key:entry.key,signature:signature(entry)})),({key})=>{const entry=entryByKey.get(key);
   const row = document.createElement('tr');
   const cell = () => { const td = document.createElement('td'); row.append(td); return td; };
   if(entry.kind==='folder'){
    // A folder row selects every file inside it with its box, and opens the folder with a click, double-click or Enter.
    const ids=entry.files.map(file=>file.id);row.dataset.folder=entry.path;row.fileIds=ids;row.classList.add('folder-row');
-   const select = control('input',{type:'checkbox'}); select.type = 'checkbox'; select.className = 'file-selection'; select.setAttribute('aria-label',`${t('Select')} ${entry.path}`);
+   const select = control('input',{type:'checkbox'}); select.type = 'checkbox'; select.className = 'file-selection'; select.setAttribute('data-private-wording-ignore',''); select.setAttribute('aria-label',`${t('Select')} ${entry.path}`);
    select.addEventListener('change',() => { for(const id of ids)fileSelection.toggle(id,select.checked); syncSelection(); });
    select.addEventListener('keydown',event => { if (event.key === 'Enter') { event.preventDefault(); shellScope?.openFolder?.(entry.path); } });
    cell().append(select);
@@ -605,6 +612,7 @@ async function renderFiles() {
    const sizeCell = cell(); sizeCell.className = 'numeric'; sizeCell.textContent = formatBytes(entry.files.reduce((sum,file)=>sum+(Number(file.size)||0),0));
    const latest=entry.files.map(file=>file.modified).filter(value=>!Number.isNaN(Date.parse(value))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
    const dateCell = cell(); dateCell.className = 'modified'; dateCell.textContent = latest?listWhen(latest,{language:preferences.language}):''; dateCell.title = latest?formatDate(latest):'';
+   addedCell(cell,null);
    const partsCell = cell(); partsCell.className = 'parts'; partsCell.textContent = ids.length===1?t('1 item'):t('{count} items',{values:{count:ids.length}});
    labelCells(row);
    row.addEventListener('click',event => { if (event.target === select || event.composedPath().includes(select)) return; shellScope?.openFolder?.(entry.path); });
@@ -612,7 +620,7 @@ async function renderFiles() {
   }
   const file=entry.file;
   row.dataset.fileId=file.id;row.classList.toggle('selected',fileSelection.has(file.id));row.setAttribute('aria-selected',String(fileSelection.has(file.id)));
-  const select = control('input',{type:'checkbox'}); select.type = 'checkbox'; select.className = 'file-selection'; select.checked = fileSelection.has(file.id); select.setAttribute('aria-label',`${t('Select')} ${file.path}`);
+  const select = control('input',{type:'checkbox'}); select.type = 'checkbox'; select.className = 'file-selection'; select.setAttribute('data-private-wording-ignore',''); select.checked = fileSelection.has(file.id); select.setAttribute('aria-label',`${t('Select')} ${file.path}`);
   select.addEventListener('click',event => { if (event.shiftKey) { event.preventDefault(); fileSelection.range(visibleFileIds(),file.id,{additive:event.ctrlKey||event.metaKey}); syncSelection(); } });
   select.addEventListener('change',() => { fileSelection.toggle(file.id,select.checked); syncSelection(); }); cell().append(select);
   const shown = splitFilePath(shellScope?shellScope.nameFor(file):file.path);
@@ -620,9 +628,10 @@ async function renderFiles() {
   availabilityCell(row,cell,file.offline);
   const sizeCell = cell(); sizeCell.className = 'numeric'; sizeCell.textContent = formatBytes(file.size); sizeCell.title = `${file.partCount ?? '?'} encrypted parts · ${formatPartSize(file.partSizeBytes || state.partSizeBytes)} maximum`;
   const dateCell = cell(); dateCell.className = 'modified'; dateCell.textContent = listWhen(file.modified,{language:preferences.language}); dateCell.title = formatDate(file.modified);
+  addedCell(cell,file.addedUtc);
   const partsCell = cell(); partsCell.className = 'parts'; partsCell.textContent = Number.isFinite(file.partCount) ? (file.partCount===1?t('1 part'):t('{count} parts',{values:{count:file.partCount}})) : '';
   // Available offline, as its board draws it: each kept file has its own Remove offline copy button, using the same confirmed route.
-  if (fileView() === 'offline' && file.offline) { const release = control('button'); release.type = 'button'; release.className = 'row-release'; release.textContent = t('Remove offline copy'); release.setAttribute('aria-label', `${t('Remove offline copy')}: ${file.path}`); release.disabled = busy; release.addEventListener('click', event => { event.stopPropagation(); fileSelection.only(file.id); syncSelection(); releaseOfflineCopies([file]).catch(error => showError(error)); }); partsCell.replaceChildren(release); partsCell.classList.add('has-release'); }
+  if (fileView() === 'offline' && file.offline) { const release = control('button'); release.type = 'button'; release.className = 'row-release'; release.setAttribute('data-private-wording-ignore',''); release.textContent = t('Remove offline copy'); release.setAttribute('aria-label', `${t('Remove offline copy')}: ${file.path}`); release.disabled = busy; release.addEventListener('click', event => { event.stopPropagation(); fileSelection.only(file.id); syncSelection(); releaseOfflineCopies([file]).catch(error => showError(error)); }); partsCell.replaceChildren(release); partsCell.classList.add('has-release'); }
   labelCells(row);
   row.addEventListener('click',event => { if (event.target === select || event.composedPath().includes(select)) return; if (event.shiftKey) fileSelection.range(visibleFileIds(),file.id,{additive:event.ctrlKey||event.metaKey}); else if (event.ctrlKey||event.metaKey) fileSelection.toggle(file.id); else fileSelection.only(file.id); syncSelection(); });
   row.addEventListener('dblclick',() => { if (!busy && state.mounted) openSelected(); });

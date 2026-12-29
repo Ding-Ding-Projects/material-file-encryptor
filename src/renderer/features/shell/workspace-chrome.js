@@ -14,7 +14,7 @@ import {buildFolderTree, flattenFolderTree, ancestorFolders, fileInFolder, relat
 
 const PART_CELL_LIMIT = 96;
 const VERSION_LIMIT = 5;
-const SORT_LABELS = {name: ['Name', '名稱'], availability: ['Availability', '可用狀態'], size: ['Size', '大小'], modified: ['Modified', '修改時間'], parts: ['Parts', '部份']};
+const SORT_LABELS = {name: ['Name', '名稱'], availability: ['Availability', '可用狀態'], size: ['Size', '大小'], modified: ['Modified', '修改時間'], added: ['Added to drive', '加入磁碟時間'], parts: ['Parts', '部份']};
 const AVAILABILITY_FILTERS = [['all', 'All files'], ['offline', 'Available offline'], ['storage', 'Encrypted storage only']];
 
 /** "M:" for a stored drive letter such as "M:\\" or "M". */
@@ -358,7 +358,7 @@ export function mountWorkspaceChrome({doc = document, translate, getLanguage, ho
   }
   function sortBy(key) {
     if (!SORT_KEYS.includes(key)) return;
-    scope.sort = scope.sort.key === key ? {key, direction: scope.sort.direction === 'asc' ? 'desc' : 'asc'} : {key, direction: key === 'modified' || key === 'size' ? 'desc' : 'asc'};
+    scope.sort = scope.sort.key === key ? {key, direction: scope.sort.direction === 'asc' ? 'desc' : 'asc'} : {key, direction: key === 'modified' || key === 'added' || key === 'size' ? 'desc' : 'asc'};
     scopeChanged();
   }
   // Narrow windows hide the column headers, so the same sort choices live in a menu.

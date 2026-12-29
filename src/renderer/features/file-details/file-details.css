@@ -25,7 +25,7 @@
 .details-file-card tbody tr:hover td{background:var(--m3-surface-high)}
 .details-file-card tbody td:first-child{border-start-start-radius:var(--shape-corner-large,16px);border-end-start-radius:var(--shape-corner-large,16px)}.details-file-card tbody td:last-child{border-start-end-radius:var(--shape-corner-large,16px);border-end-end-radius:var(--shape-corner-large,16px)}
 .details-file-card tbody tr[data-selected=true] td{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
-.details-file-card .details-file-select{min-width:0;max-width:100%;text-align:start;color:inherit;--md-text-button-leading-space:0px;--md-text-button-trailing-space:2px;--md-text-button-container-height:44px}
+.details-file-card .details-file-select{min-width:0;max-width:100%;text-align:start;color:inherit;--md-text-button-leading-space:0px;--md-text-button-trailing-space:2px;--md-text-button-container-height:auto;min-height:44px}
 .details-file-symbol,.file-details-type{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:var(--shape-corner-medium,12px);background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
 .details-file-select .details-file-symbol{vertical-align:middle;margin-inline-end:7px}
 .details-file-labels{display:inline-flex;vertical-align:middle;flex-direction:column;gap:3px;max-width:calc(100% - 44px);text-align:start;white-space:normal;overflow-wrap:anywhere}
