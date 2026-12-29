@@ -19,7 +19,11 @@ In **My drive**, sort by **Added to drive** to find recent copies. The date reco
 
 Open **Edit sidebar** in the expanded navigation. Create a category, move tools by dragging or using the move controls, then save. Empty a category before deleting it. Cancel discards the draft and Reset restores the default layout. Use **Tab colour** on a tab for presets, a custom colour or Rainbow. Reduced motion keeps the gradient still.
 
-Open **Frequently asked questions** under Help to search all topics. Each topic keeps its own search while you browse. Editing the master search returns to all topics. Personal wording changes interface labels locally. Clear it to restore the original text. File names and paths retain their original spelling.
+Open **Frequently asked questions** under Learn to search all topics. Each topic keeps its own search while you browse. Editing the master search returns to all topics. Personal wording changes interface labels locally. Clear it to restore the original text. File names and paths retain their original spelling.
+
+## Choose the startup drive
+
+Open **Settings** and find **Startup & unlocking**. Search the list by drive name or letter and select the intended drive. The primary drive is marked explicitly. Only that drive supports automatic startup unlock. Select it and unlock it normally before enabling the option. Choosing a row alone does not authorize saving or forgetting an unlock key.
 
 ## Data handling
 

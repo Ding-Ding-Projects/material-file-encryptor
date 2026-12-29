@@ -1,3 +1,10 @@
+## Transfer verification
+
+- [x] Verify backup metadata and readback for 500 GiB of existing layers against a simulated registry.
+- [x] Confirm duplicate review preserves protected or changed copies using disposable native fixtures.
+- [ ] Verify a real 500 GB transfer, recovery and peak storage use on a sufficiently large test volume.
+- [ ] Verify an opted-in scheduled backup in an installed session without changing unrelated scheduled tasks.
+
 ## Large backups and workspace controls
 
 - [x] Verify cache protection, snapshot leases and entry addition dates with native tests.

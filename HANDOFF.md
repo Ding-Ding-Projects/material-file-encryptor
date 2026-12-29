@@ -1,3 +1,9 @@
+## Large transfers and backup settings
+
+The second integration adds a separate preview and confirmation for duplicate cache release, retries deferred cache trimming after writes settle, places both inspection exports below backup progress and connects the background switch to the installed scheduler. It also adds an explicit startup drive picker, responsive retention controls, shorter search hints and a visible website reset label.
+
+The native engine passed 100/100 checks. A simulated registry round trip covered 6,400 existing 80 MiB layers (500 GiB) without allocating the payload. This is metadata verification only. Tests for scheduled task ownership and registration used a simulated scheduler. Actual installed scheduling, full 500 GB transfer and restore, physical display scaling and an installed update are outstanding. Keep mounted drives and active transfers intact. See [issue 55](https://github.com/Ding-Ding-Projects/material-file-encryptor/issues/55).
+
 ## Large backups and workspace controls
 
 The client previously rejected snapshots above 100 GiB after reporting upload start. The new aggregate limit includes retained history. Native checks passed 96/96. The 140 GiB test uses descriptors, not a live transfer. Verify a real large backup and restore with enough free space and a separate test drive. Preserve active writes and mounts during updates. See the [storage guide](docs/features/storage/registry-sync.md) and [workspace guide](docs/features/drive/README.md).

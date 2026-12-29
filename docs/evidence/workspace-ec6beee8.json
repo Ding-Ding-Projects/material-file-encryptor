@@ -1,0 +1,34 @@
+{
+  "sourceCommit": "ec6beee887fa1de29f942b76e4cbaa16087d958d",
+  "archiveSha256": "1d784de747b9c8c6e713b33fad227162423bbb82f3e4a1cc8e27630ea9e11209",
+  "captures": [
+    {
+      "source": "docs/images/captures/sidebar-editor-ec6beee8.png",
+      "route": "cheap-lowlevel-headless",
+      "sha256": "95751b1e9781c9953053fb29318eb33957ab2177aec7c22d3ccc62ef23940ffe",
+      "bytes": 40658,
+      "width": 360,
+      "height": 480,
+      "mode": "bilingual",
+      "theme": "dark",
+      "scale": 1,
+      "capturedAt": "2026-12-29T21:47:39.086Z",
+      "executableSha256": "b69236b0faf66daa30bcf34f64658ee71ce1bd5335d2f437a3a57dca2ae467df",
+      "privacy": "Reviewed synthetic profile. No personal paths or account details."
+    },
+    {
+      "source": "docs/images/captures/appearance-editor-ec6beee8.png",
+      "route": "cheap-lowlevel-headless",
+      "sha256": "af565bddcfa635f354a632969e593927cec4b07e75f650c4ec4f06a8c19cb7d9",
+      "bytes": 146153,
+      "width": 1280,
+      "height": 800,
+      "mode": "en",
+      "theme": "light",
+      "scale": 1,
+      "capturedAt": "2026-12-29T21:43:22.259Z",
+      "executableSha256": "b69236b0faf66daa30bcf34f64658ee71ce1bd5335d2f437a3a57dca2ae467df",
+      "privacy": "Reviewed synthetic profile. No personal paths or account details."
+    }
+  ]
+}

@@ -492,8 +492,8 @@ const ITEMS = [
   ...group('inspection', 'storage', 'storage/registry-sync', [
     ['report-save',
       ['How do I export a backup progress report?', '點樣匯出備份進度報告？'],
-      ['Select the drive in Docker Hub storage. Choose Save Dockerfile or Save Compose YAML and pick a new file outside storage and cache.',
-       '喺 Docker Hub 儲存揀磁碟，再揀「儲存 Dockerfile」或者「儲存 Compose YAML」。喺儲存同快取以外另揀新檔案。']],
+      ['Open For the curious below backup progress. Check the drive, choose Save Dockerfile or Save Compose YAML, and pick a new file outside storage and cache.',
+       '喺備份進度下方核對磁碟，揀「儲存 Dockerfile」或者「儲存 Compose YAML」，再喺儲存同快取以外另揀新檔案。']],
     ['report-run',
       ['Can I run the exported Dockerfile or compose.yaml to back up my drive?', '可唔可以執行匯出嘅 Dockerfile 或 compose.yaml 嚟備份？'],
       ['No. These are inspection reports. The Dockerfile uses FROM scratch with comments and the Compose file defines no services. Neither contains a runnable image or starts a backup.',
@@ -619,7 +619,7 @@ export const FAQ_README_HEADING = '## Frequently asked questions';
 
 /** The README FAQ section body: every question, its answer, the app page and the guide. */
 export function faqMarkdown(items = FAQ_ITEMS) {
-  const lines = ['Open **Frequently asked questions** under Help in the app, or [browse the questions online](https://ding-ding-projects.github.io/material-file-encryptor/faq.html).', ''];
+  const lines = ['Open **Frequently asked questions** under Learn in the app, or [browse the questions online](https://ding-ding-projects.github.io/material-file-encryptor/faq.html).', ''];
   for (const [topic, [label]] of Object.entries(FAQ_TOPICS)) {
     const list = items.filter(entry => entry.topic === topic);
     if (!list.length) continue;

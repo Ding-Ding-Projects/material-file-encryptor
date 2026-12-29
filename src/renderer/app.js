@@ -626,7 +626,11 @@ async function renderFiles() {
   addedCell(cell,file.addedUtc);
   const partsCell = cell(); partsCell.className = 'parts'; partsCell.textContent = Number.isFinite(file.partCount) ? (file.partCount===1?t('1 part'):t('{count} parts',{values:{count:file.partCount}})) : '';
   // Available offline, as its board draws it: each kept file has its own Remove offline copy button, using the same confirmed route.
-  if (fileView() === 'offline' && file.offline) { const release = control('button'); release.type = 'button'; release.className = 'row-release'; release.setAttribute('data-private-wording-ignore',''); release.textContent = t('Remove offline copy'); release.setAttribute('aria-label', `${t('Remove offline copy')}: ${file.path}`); release.disabled = busy; release.addEventListener('click', event => { event.stopPropagation(); fileSelection.only(file.id); syncSelection(); releaseOfflineCopies([file]).catch(error => showError(error)); }); partsCell.replaceChildren(release); partsCell.classList.add('has-release'); }
+  if (fileView() === 'offline' && file.offline) { const release = control('button'); release.type = 'button'; release.className = 'row-release'; release.textContent = t('Remove offline copy');
+   const fileLabel = document.createElement('span'); fileLabel.className = 'sr-only';
+   fileLabel.setAttribute('data-private-wording-ignore', ''); fileLabel.textContent = ': ' + file.path;
+   release.append(fileLabel);
+   release.disabled = busy; release.addEventListener('click', event => { event.stopPropagation(); fileSelection.only(file.id); syncSelection(); releaseOfflineCopies([file]).catch(error => showError(error)); }); partsCell.replaceChildren(release); partsCell.classList.add('has-release'); }
   labelCells(row);
   row.addEventListener('click',event => { if (event.target === select || event.composedPath().includes(select)) return; if (event.shiftKey) fileSelection.range(visibleFileIds(),file.id,{additive:event.ctrlKey||event.metaKey}); else if (event.ctrlKey||event.metaKey) fileSelection.toggle(file.id); else fileSelection.only(file.id); syncSelection(); });
   row.addEventListener('dblclick',() => { if (!busy && state.mounted) openSelected(); });

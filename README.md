@@ -61,6 +61,16 @@ Scroll inside **My drive** to reach the drive list and the folder actions. When 
 
 [Packaged layout checks and scope](docs/evidence/locked-drive-40eec7ab.json)
 
+### Customize the workspace
+
+Open **Edit sidebar** to organize tools by task. Drag a row or use the arrow controls. The appearance editor keeps layer controls together under a compact header.
+
+![Bilingual sidebar editor with category actions and Save at narrow width](docs/images/captures/sidebar-editor-ec6beee8.png)
+
+![Appearance editor showing state tabs and layer organization](docs/images/captures/appearance-editor-ec6beee8.png)
+
+[Source and capture details](docs/evidence/workspace-ec6beee8.json)
+
 ## Choose a workflow
 
 | Workflow | Behavior and guide |
@@ -460,7 +470,7 @@ Reproduce it with `node scripts/human-time-estimate.mjs` (prints the same table 
 
 ## Frequently asked questions
 
-Open **Frequently asked questions** under Help in the app, or [browse the questions online](https://ding-ding-projects.github.io/material-file-encryptor/faq.html).
+Open **Frequently asked questions** under Learn in the app, or [browse the questions online](https://ding-ding-projects.github.io/material-file-encryptor/faq.html).
 
 ### Getting started
 
@@ -1153,7 +1163,7 @@ Use Show folder to find the local encrypted copy. To open documents, use the mou
 <details>
 <summary>How do I export a backup progress report?</summary>
 
-Select the drive in Docker Hub storage. Choose Save Dockerfile or Save Compose YAML and pick a new file outside storage and cache. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+Open For the curious below backup progress. Check the drive, choose Save Dockerfile or Save Compose YAML, and pick a new file outside storage and cache. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
 
 </details>
 

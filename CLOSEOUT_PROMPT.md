@@ -1,3 +1,5 @@
-# Material File Encryptor continuation
+# Material File Encryptor handoff
 
-Start from main. Issue #55 tracks large backup handling, concurrent writes, cache retention, added dates, inspection reports, personal wording, workspace navigation, tab colours and bilingual help. See HANDOFF.md and ROADMAP.md for evidence. The 140 GiB check uses descriptors. A full large transfer, installed update and physical display scaling still need verification. Use synthetic test data and preserve active writes and mounts. Check the release and documentation workflows for the exact source before relying on a build.
+Continue on main with issue #55. The drive now supports larger backup inventories and retains concurrent changes for the next run. Review duplicate cache data before releasing verified copies. Preserve all pending writes, mounted volumes, originals and history. Inspection exports appear below backup progress. Startup selection identifies the primary drive. Closed backups are opt-in and require the installed scheduler.
+
+The native engine passed 100 checks. The 500 GiB exercise used 6,400 existing layer descriptors and a simulated registry. Verify actual large-copy throughput, peak storage, restore, scheduler registration, installed update and current release separately. See HANDOFF.md for detailed evidence and open checks.

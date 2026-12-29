@@ -58,9 +58,19 @@ On ordinary local folder drives, large reads use storage directly. Each open ses
 
 A restore verifies the download in place, releases consumed temporary objects after successful destination writes and publishes the configuration last. Leave enough room for the restored data. An incomplete restore is not a usable backup.
 
+## Release duplicate cache data
+
+When the drive is unlocked and quiet, open storage maintenance and choose **Review duplicate cache**. Wait for the comparison to finish. The preview checks encrypted parts against storage without making another full copy. Large reviews can take time. Inspect the count and bytes before confirming. The drive checks again before releasing a cache copy. Changing drives or writing new data may require a new review. A matching file name alone is insufficient. Protected, missing or changed copies stay in place. This action does not delete stored parts or shorten history.
+
+## Back up while the window is closed
+
+In the installed Windows application, sign in and review the backup notice first. Enable automatic backup, then turn on **Keep backing up when the app is closed**. The switch starts off. Check registration status before relying on it. The scheduled task runs as the signed-in user. It checks eligible drives at the saved interval without unlocking them or opening the workspace. Keep the computer awake and storage accessible. Paused drives, unresolved failures, opt-outs, private destinations and drives already handled by a manual schedule do not start a second automatic backup. Turning the switch off leaves independent manual schedules intact.
+
+The retention controls apply separately to each drive. Review the newest, daily and weekly values and the combined maximum before saving.
+
 ## Inspect backup progress
 
-In Docker Hub storage, open the selected drive's one-off backup controls. Under **Backup progress report**, choose **Save Dockerfile** or **Save Compose YAML** and select a new filename. Both files describe the transfer at save time and identify the last verified snapshot separately when available. A missing reference means this destination has no matching verification record. The reports contain no encrypted files or login details, but the repository name and digest can identify a backup. Review them before sharing. These files are for inspection only and cannot run or restore the drive.
+Open **For the curious** below the backup progress card in Docker Hub storage. Verify the drive shown or choose a drive if prompted. You can also open the selected drive's one-off backup controls. Under **Backup progress report**, choose **Save Dockerfile** or **Save Compose YAML** and select a new filename. Both files describe the transfer at save time and identify the last verified snapshot separately when available. A missing reference means this destination has no matching verification record. The reports contain no encrypted files or login details, but the repository name and digest can identify a backup. Review them before sharing. These files are for inspection only and cannot run or restore the drive.
 
 ## Verification boundaries
 
