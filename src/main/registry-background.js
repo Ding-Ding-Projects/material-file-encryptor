@@ -35,7 +35,8 @@ export function createRegistryBackground({ root, executable, packaged, platform 
         (xml.match(/<TimeTrigger>/g) || []).length === 1 &&
         /<Triggers>\s*<TimeTrigger>[\s\S]*?<\/TimeTrigger>\s*<\/Triggers>/.test(xml) &&
         xmlValue(xml, 'Interval') === 'PT5M' && xmlValue(xml, 'StartWhenAvailable') === 'true' &&
-        xmlValue(xml, 'MultipleInstancesPolicy') === 'IgnoreNew';
+        xmlValue(xml, 'MultipleInstancesPolicy') === 'IgnoreNew' &&
+        xmlValue(xml, 'ExecutionTimeLimit') === 'PT0S';
     };
     const principal = (await run(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'whoami.exe'), ['/user', '/fo', 'csv', '/nh'], options)).stdout.match(/S-1-[0-9-]+/)?.[0];
     if (!principal) throw Error('The current signed-in account could not be verified.');
@@ -48,8 +49,9 @@ export function createRegistryBackground({ root, executable, packaged, platform 
       if (recorded) await fs.unlink(marker);
       return;
     }
+    // Replace an owned legacy definition in place. The transfer watchdog measures inactivity, not elapsed time.
     if (existing && recorded.executable === executable && !recorded.pending && enabledSchedule(existing)) return;
-    const xml = `<?xml version="1.0" encoding="UTF-16"?><Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task"><Triggers><TimeTrigger><Repetition><Interval>PT5M</Interval><StopAtDurationEnd>false</StopAtDurationEnd></Repetition><StartBoundary>2026-01-01T00:00:00</StartBoundary><Enabled>true</Enabled></TimeTrigger></Triggers><Principals><Principal id="Author"><UserId>${escape(principal)}</UserId><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals><Settings><Enabled>true</Enabled><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable><ExecutionTimeLimit>PT1H</ExecutionTimeLimit><WakeToRun>false</WakeToRun></Settings><Actions Context="Author"><Exec><Command>${escape(executable)}</Command><Arguments>--registry-sync</Arguments></Exec></Actions></Task>`;
+    const xml = `<?xml version="1.0" encoding="UTF-16"?><Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task"><Triggers><TimeTrigger><Repetition><Interval>PT5M</Interval><StopAtDurationEnd>false</StopAtDurationEnd></Repetition><StartBoundary>2026-01-01T00:00:00</StartBoundary><Enabled>true</Enabled></TimeTrigger></Triggers><Principals><Principal id="Author"><UserId>${escape(principal)}</UserId><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals><Settings><Enabled>true</Enabled><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><WakeToRun>false</WakeToRun></Settings><Actions Context="Author"><Exec><Command>${escape(executable)}</Command><Arguments>--registry-sync</Arguments></Exec></Actions></Task>`;
     const filename = path.join(root, 'registry-task.xml');
     await fs.writeFile(filename, Buffer.from('\ufeff' + xml, 'utf16le'), { mode: 0o600 });
     await fs.writeFile(marker, JSON.stringify({ task: TASK, executable, principal, pending: true }), { mode: 0o600 });
