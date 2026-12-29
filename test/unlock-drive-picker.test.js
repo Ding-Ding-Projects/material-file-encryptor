@@ -87,11 +87,26 @@ test('changing drive or replacing the primary while confirming cancels the save 
         return true;
       };
       const invoke = vm.runInNewContext(action+'\nchangeStartupUnlock',{
-        state:data, startupDrives, t, busy:false, render(){}, superConfirm:confirm, confirmAction:confirm,
+        state:data, startupDrives, t, busy:false, $:id=>id, render(){}, superConfirm:confirm, confirmAction:confirm,
         run:(_,task)=>task(),api:{setAutoUnlock:value=>calls.push(value),forgetSavedCredential:()=>calls.push('forget')}
       });
       await invoke(!forget,forget);
       assert.deepEqual(calls,changed==='none'?[forget?'forget':true]:[]);
     }
+  }
+});
+
+test('both disable routes use the original control as the confirmation anchor and respect cancellation', async () => {
+  const source = await readFile(new URL('../src/renderer/app.js',import.meta.url),'utf8');
+  const action = source.slice(source.indexOf('async function changeStartupUnlock('),source.indexOf("listen('auto-unlock-setting'"));
+  for (const forget of [false,true]) {
+    const data = {...state(),autoUnlock:true}, calls=[];
+    const invoke = vm.runInNewContext(action+'\nchangeStartupUnlock',{
+      state:data, startupDrives, t, busy:false, $:id=>id, render(){},
+      superConfirm:async (id,drive,anchor)=>{ calls.push([id,drive,anchor]); return false; },
+      run:()=>assert.fail('cancelled changes must not reach the native host')
+    });
+    await invoke(false,forget);
+    assert.deepEqual(calls,[['desktop.forget-saved-credential','Work · M:',forget?'forget-credential':'auto-unlock-setting']]);
   }
 });

@@ -1177,7 +1177,9 @@ async function changeStartupUnlock(enabled, forget = false) {
  if (!allowed(before)) return render();
  const confirmed = enabled
    ? await confirmAction('Automatically unlock {drive}?','This Windows user will be able to unlock this drive without its password or key file. A protected drive key will be saved on this device.','Enable automatic unlock',{drive:before.name})
-   : await superConfirm('desktop.forget-saved-credential',before.name);
+   : forget
+     ? await superConfirm('desktop.forget-saved-credential',before.name,$('forget-credential'))
+     : await superConfirm('desktop.forget-saved-credential',before.name,$('auto-unlock-setting'));
  const after = startupDrives(state,t);
  if (!confirmed || !allowed(after) || before.identity !== after.identity || before.name !== after.name) return render();
  await run('Saving preference…',() => forget ? api.forgetSavedCredential() : api.setAutoUnlock(enabled),forget ? 'Saved credential forgotten.' : 'Saved.');

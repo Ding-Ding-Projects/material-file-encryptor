@@ -1,3 +1,7 @@
+## Background transfer lifetime and startup confirmation
+
+The scheduled task must allow an active transfer to run beyond an hour. The service still expires a stalled transfer. Registration and migration were tested with a simulated scheduler. On a real machine check registration only after the owner enables the switch. Both automatic unlock removal controls use their own confirmation anchor and recheck the selected drive. Do not remove local cache data without a fresh successful review and confirmation.
+
 ## Large transfers and backup settings
 
 The second integration adds a separate preview and confirmation for duplicate cache release, retries deferred cache trimming after writes settle, places both inspection exports below backup progress and connects the background switch to the installed scheduler. It also adds an explicit startup drive picker, responsive retention controls, shorter search hints and a visible website reset label.

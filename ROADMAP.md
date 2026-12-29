@@ -1,3 +1,8 @@
+## Background transfer lifetime
+
+- [x] Check task ownership, migration and unlimited active runtime with the simulated scheduler.
+- [ ] Observe a real scheduled upload continuing beyond one hour while the user stays signed in.
+
 ## Transfer verification
 
 - [x] Verify backup metadata and readback for 500 GiB of existing layers against a simulated registry.

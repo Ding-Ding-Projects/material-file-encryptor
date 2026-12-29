@@ -1,3 +1,7 @@
+## Scheduled transfers
+
+Long-running backups can continue while making progress. Startup confirmation returns focus to the control that opened it. The drive selector identifies which drive supports automatic unlock.
+
 # Locked drive layout, 2026-12-29
 
 ## Large backups and workspace controls
