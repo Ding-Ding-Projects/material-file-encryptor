@@ -1,5 +1,7 @@
 ## Restore and manage drives
 
+In **My drive**, select **Choose storage folder** if no folder is set. When the window is short, scroll inside the locked drive to reach the drive list and folder actions above the status bar. If **Details** is open beside the list, scroll that panel separately. In a narrow pane, the drive letter is part of the name and the folder actions move below it.
+
 To open a backup, choose **Open a drive from Docker Hub**, select its snapshot, and follow the restore and unlock steps. The application shows progress, avoids repeated unlock requests, and reuses a completed automatic local restore when the same snapshot is opened again. Closing the main window during a restore or mount keeps it open until the action finishes; once idle, closing the window normally hides it in the tray.
 
 On Home, **Remove from list** is available for locked, idle drives. It asks for confirmation and keeps the encrypted folders on the computer. A different drive may stay mounted while a locked drive is removed. For Cheap LFS, the application offers assisted GitHub CLI sign-in, searchable accounts and organizations, and repository selection or creation with a visibility choice.

@@ -1,3 +1,7 @@
+# Locked drive layout, 2026-12-29
+
+- The unlock form now fits the available panel. In short windows, scroll to reach the list and the last folder action above the status bar. Narrow rows put folder controls below the drive name and state.
+
 # Internet bandwidth limiter named My brother is mad, 2026-12-28
 
 - New: a global **KB/s** titlebar button opens **My brother is mad**, with independent upload and download limits, presets, validation and an active indicator. Zero means unlimited. Settings persist in `bandwidth.json`, and changing a limit resets and wakes the scheduler.

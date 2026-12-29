@@ -1,3 +1,13 @@
+## Locked drive layout, 2026-12-29
+
+The locked drive now scrolls as one pane with inline details. A separate Details pane keeps its own scroll area. The unlock form and folder actions respond to the space available after docking.
+
+The packaged build from `40eec7ab` passed 72 geometry checks across three window sizes, two themes, three languages and four emulated scale factors. The 862 × 768 docked layout now fits a 418 px form inside a 438 px panel. At 800 × 520 the last folder action scrolls above the status bar. See [the measurements](docs/evidence/locked-drive-40eec7ab.json). The renderer regression also exercises password and key file input, validation and folder selection with a fixture. Physical DPI changes, real vault access and installed updates were outside this check.
+
+The four related test files finished with 44 passes and two failures. Both also reproduce at the previous main revision `420fa55a` with the same assertions. The dock test expects a temporary Settings tab to disappear, and the folder test expects nine rows but gets six. The locked drive, validation, unlock and footer checks passed.
+
+The documentation build passed. Of 30 publication tests, 28 passed. The two remaining assertions also fail at `420fa55a`. One expects every historical image in the allowlist to appear in the current README and one expects an older wiki heading. The new image was present in the generated article and matched the reviewed SHA-256. [Release v1.1234.1](https://github.com/Ding-Ding-Projects/material-file-encryptor/releases/tag/v1.1234.1) points to the tested source.
+
 ## Internet bandwidth limiter named My brother is mad, 2026-12-28
 
 The titlebar now has a **KB/s** button on every workspace page. It opens a menu named exactly **My brother is mad**, with independent upload and download limits from 0 to 1048576 KB/s, presets, validation and a filled active state. Zero means unlimited. Settings persist atomically in `bandwidth.json`, and a damaged file reports a warning instead of blocking startup. Changing a limit resets and wakes the scheduler.

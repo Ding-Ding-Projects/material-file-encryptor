@@ -51,6 +51,14 @@ Protected browser mediation has focused source and compiled synthetic pipe verif
 
 </details>
 
+## Using a locked drive in a small window
+
+Scroll inside **My drive** to reach the drive list and the folder actions. When **Details** is docked, it scrolls separately. A narrow pane puts the folder actions below each drive name.
+
+![Locked drive with the complete folder chooser and safety note above the drive list](docs/images/captures/locked-drive-40eec7ab.png)
+
+[Packaged layout checks and scope](docs/evidence/locked-drive-40eec7ab.json)
+
 ## Choose a workflow
 
 | Workflow | Behavior and guide |

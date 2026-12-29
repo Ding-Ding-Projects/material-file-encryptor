@@ -7,6 +7,12 @@ Install the official signed WinFsp 2.1 driver before mounting. The application r
 WinFsp - Windows File System Proxy, Copyright (C) Bill Zissimopoulos.
 https://github.com/winfsp/winfsp
 
+## Unlock a drive in a small window
+
+Open **My drive** and choose a storage folder if prompted. The password and key file controls stack when the drive pane is narrow. Scroll inside the drive pane to read validation messages and reach the drive list. On a compact row, look for the drive letter beside the name and folder actions underneath.
+
+With **Details** docked on the right, that panel scrolls independently. When the actions appear below the list, keep scrolling in the drive pane to reach them. The status bar stays outside the scrolling area.
+
 ## Data handling
 
 - Plaintext exists in application and helper memory during user reads, edits, and imports. The helper does not create decrypted files in the storage folder, cache folder, or a separate workspace.

@@ -1,3 +1,8 @@
+## Locked drive layout, 2026-12-29
+
+- [x] Size the unlock form and drive rows to the available pane and keep inline actions reachable above the footer.
+- [x] Exercise the configured drive in the renderer fixture and verify the packaged empty drive at narrow, split and wide sizes. See [layout evidence](docs/evidence/locked-drive-40eec7ab.json).
+
 ## Internet bandwidth limiter named My brother is mad, 2026-12-28
 
 - [x] Add a global KB/s titlebar button and exact My brother is mad menu with independent upload/download limits, presets, validation, active state and persisted settings.

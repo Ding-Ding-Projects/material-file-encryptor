@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 
 // These reviewed originals are the entire allowlist. Never enumerate capture directories.
 export const publicImages=Object.freeze([
+ {source:'docs/images/captures/locked-drive-40eec7ab.png',route:'images/captures/locked-drive-40eec7ab.png',sha256:'7066efcb9c8b29a361f37d0d35c369377a99be85d3c92cb6aec2373c1dc23bff',bytes:93545,width:962,height:768},
  {source:'docs/images/captures/docker-hub-drive/create-where-light-en.png',route:'images/captures/docker-hub-drive/create-where-light-en.png',sha256:'428d89887d3684c240f40251ad45d72430ff1be08884d0e4b5f82a8344869b4d',bytes:67474,width:1440,height:900},
  {source:'docs/images/captures/docker-hub-drive/create-repository-picker-light-en.png',route:'images/captures/docker-hub-drive/create-repository-picker-light-en.png',sha256:'1a02bc5bd14afbeadfbb731b6fd7fd0874ec56a09a5fdfb93a1f8655b43aa83c',bytes:98228,width:1440,height:900},
  {source:'docs/images/captures/docker-hub-drive/create-details-light-en.png',route:'images/captures/docker-hub-drive/create-details-light-en.png',sha256:'fab7f700c2ddce6cd11bbada0b01f4743cbadfd9d829936a53e202c0ca3d6371',bytes:81580,width:1440,height:900},
