@@ -33,7 +33,7 @@
 #view-settings .setting-label{font-size:16px;line-height:24px;font-weight:500}
 #view-settings .setting-description{font-size:14px;line-height:20px}
 #view-settings .setting-control{justify-content:flex-end}
-#view-settings .coming-later,#view-settings .retention-fields .chip,#view-settings .setting-inline .chip{border-radius:var(--shape-corner-full,999px);padding:0 10px;min-block-size:24px}
+#view-settings .retention-fields .chip,#view-settings .setting-inline .chip{border-radius:var(--shape-corner-full,999px);padding:0 10px;min-block-size:24px}
 :root[data-max560] #view-settings .settings-content .setting-row{grid-template-columns:minmax(0,1fr)}
 :root[data-max560] #view-settings .settings-content .setting-row>.setting-control,:root[data-max560] #view-settings .settings-content .setting-row>:last-child:not(:first-child){justify-self:start}
 :root[data-max839] #view-settings .settings-layout{padding:8px 8px 16px}

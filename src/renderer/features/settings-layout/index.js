@@ -12,14 +12,12 @@ const CATEGORY_ICONS = {'section-0': 'lock', 'storage-settings': 'drive', 'secti
  * that own their own settings (Personalization, Local access). While the search has text every section is shown, so
  * the search still reaches every setting.
  *
- * Backup rows read and save the automatic backup settings. Backing up while the app is closed still needs a decision
- * about a Windows scheduled task, so that one row stays disabled with "Coming in a later update";
- * nothing here pretends to save a value it cannot keep.
+ * Backup rows use the automatic backup service for both preferences and registration status.
  */
 const IDLE = [30, 60, 120, 300, 600, 1800];
 const INTERVALS = [15, 30, 60, 120, 360, 720, 1440];
 export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = () => {}, getBackupStatus = async () => null, backupService = {}, embedUpdates = false, foldersService = null, quickAdd = null} = {}) {
-  let backupMessage = '';
+  let backupMessage = '', backgroundError = '', saving = false, revision = 0;
   const doc = view.ownerDocument;
   const L = key => localized(text(key, C[key] ?? key), getLanguage());
   const el = (tag, props = {}, children = []) => { const node = doc.createElement(tag); for (const [key, value] of Object.entries(props)) { if (key === 'text') node.textContent = value; else if (key === 'class') node.className = value; else if (key === 'disabled') node.disabled = value; else node.setAttribute(key, value); } node.append(...children); return node; };
@@ -61,53 +59,83 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
   ];
   // Personalization and Local access are pages of their own, reached from the tree under Settings, so they are not
   // repeated here as categories that leave the page.
-  function row(label, description, control, {comingLater = false} = {}) {
+  function row(label, description, control, extraClass = '') {
     const copy = el('div', {class: 'setting-copy'}, [el('span', {class: 'setting-label', text: label})]);
     if (description) copy.append(el('span', {class: 'setting-description', text: description}));
     const end = el('div', {class: 'setting-control'}, [control]);
-    if (comingLater) end.append(el('span', {class: 'coming-later', text: L('Coming in a later update')}));
-    return el('div', {class: 'setting-row v2-setting-row'}, [copy, end]);
+    const result = el('div', {class: 'setting-row v2-setting-row'}, [copy, end]);
+    if (extraClass) result.classList.add(extraClass);
+    return result;
   }
   function disabledSwitch(label) { const node = el('md-switch', {'aria-label': label}); node.disabled = true; return node; }
   const withHelp = (node, description) => { if (description) { node.setAttribute('data-help-text', description); node.setAttribute('aria-description', description); } return node; };
   async function change(patch) {
-    if (typeof backupService.update !== 'function') return;
+    if (saving || typeof backupService.update !== 'function') return;
+    backgroundError = '';
+    saving = true;
+    revision++;
+    const focused = backup.contains(doc.activeElement) ? doc.activeElement.id : '';
+    backup.setAttribute('aria-busy', 'true');
+    for (const control of backup.querySelectorAll('md-switch, md-outlined-select, md-outlined-text-field')) control.disabled = true;
     try { status = await backupService.update(patch); backupMessage = L('Saved.'); }
-    catch (error) { backupMessage = String(error?.message || L('The setting could not be saved.')); }
+    catch (error) {
+      backupMessage = String(error?.message || L('The setting could not be saved.'));
+      if (Object.hasOwn(patch, 'whileClosed')) backgroundError = backupMessage;
+    }
+    saving = false;
+    backup.removeAttribute('aria-busy');
+    const restore = focused && (doc.activeElement === doc.body || backup.contains(doc.activeElement));
     renderBackup(); apply();
+    if (restore) doc.getElementById(focused)?.focus({preventScroll: true});
   }
   function backupSwitch(label, description, key, value, disabled = false) {
     const node = withHelp(el('md-switch', {'aria-label': label, id: `settings-backup-${key}`}), description);
-    node.selected = Boolean(value); node.disabled = disabled;
+    node.selected = Boolean(value); node.disabled = disabled || saving;
     node.addEventListener('change', () => void change({[key]: node.selected}));
     return node;
   }
   function backupSelect(label, description, key, value, options, disabled = false) {
     const node = withHelp(el('md-outlined-select', {'aria-label': label, id: `settings-backup-${key}`}), description);
     for (const [optionValue, optionLabel] of options) { const option = el('md-select-option', {value: String(optionValue)}, [el('div', {slot: 'headline', text: optionLabel})]); option.selected = String(optionValue) === String(value); node.append(option); }
-    node.disabled = disabled;
+    node.disabled = disabled || saving;
     node.addEventListener('change', () => { const raw = node.value; void change({[key]: typeof value === 'number' ? Number(raw) : raw}); });
     return node;
   }
   const minutes = count => count < 60 ? L('{count} minutes').replaceAll('{count}', count) : count === 60 ? L('1 hour') : count % 1440 === 0 ? (count === 1440 ? L('1 day') : L('{count} days').replaceAll('{count}', count / 1440)) : L('{count} hours').replaceAll('{count}', count / 60);
   const seconds = count => count < 60 ? L('{count} seconds after the drive goes idle').replaceAll('{count}', count) : count === 60 ? L('1 minute after the drive goes idle') : L('{count} minutes after the drive goes idle').replaceAll('{count}', count / 60);
   function retentionFields(settings, disabled) {
-    const wrap = el('div', {class: 'setting-inline retention-fields'});
+    const wrap = el('div', {class: 'retention-fields', role: 'group', 'aria-label': L('Keep snapshots for each drive')});
     const field = (key, label, min, max) => {
       const input = withHelp(el('md-outlined-text-field', {type: 'number', min: String(min), max: String(max), 'aria-label': label, id: `settings-retention-${key}`, class: 'retention-field'}), L('Only that drive\'s own snapshots from this PC are removed.'));
-      input.value = String(settings.retention[key]); input.disabled = disabled;
+      input.value = String(settings.retention[key]); input.disabled = disabled || saving;
       input.addEventListener('change', () => {
         const next = Number(input.value);
-        if (!Number.isInteger(next) || next < min || next > max) { backupMessage = L('Enter a whole number from {min} to {max}.').replaceAll('{min}', min).replaceAll('{max}', max); renderBackup(); apply(); return; }
+        if (!input.value.trim() || !Number.isInteger(next) || next < min || next > max) { backgroundError = ''; backupMessage = L('Enter a whole number from {min} to {max}.').replaceAll('{min}', min).replaceAll('{max}', max); renderBackup(); apply(); return; }
         void change({retention: {...settings.retention, [key]: next}});
       });
-      return input;
+      return el('label', {class: 'retention-option', for: input.id}, [el('span', {text: label}), input]);
     };
     const total = settings.retention.keepLatest + settings.retention.keepDaily + settings.retention.keepWeekly;
-    wrap.append(el('span', {text: L('Latest')}), field('keepLatest', L('Latest snapshots to keep'), 1, 100), el('span', {text: L('· 1 per day for')}), field('keepDaily', L('Days to keep one snapshot per day'), 0, 60),
-      el('span', {text: L('days · 1 per week for')}), field('keepWeekly', L('Weeks to keep one snapshot per week'), 0, 104), el('span', {text: L('weeks')}),
-      el('span', {class: 'chip', text: L('{count} max per drive').replaceAll('{count}', total)}));
+    wrap.append(
+      field('keepLatest', L('Latest snapshots to keep'), 1, 100),
+      field('keepDaily', L('Days to keep one snapshot per day'), 0, 60),
+      field('keepWeekly', L('Weeks to keep one snapshot per week'), 0, 104),
+      el('output', {class: 'chip', text: L('{count} max per drive').replaceAll('{count}', total)}));
     return wrap;
+  }
+  function backgroundRow(settings, signedIn) {
+    const label = L('Keep backing up when the app is closed');
+    const ready = signedIn && settings.enabled && settings.noticeAcknowledged && !status.noticeRequired;
+    const notes = [L('Uses a Windows scheduled task under your account.')];
+    if (!ready) notes.push(L('Open the Docker Hub backup page to sign in and turn on automatic backup.'));
+    if (settings.whileClosed) notes.push(status.background?.active
+      ? L('The scheduled task is active.') : L('The scheduled task is inactive.'));
+    if (status.background?.error && !backgroundError) notes.push(status.background.error);
+    const description = notes.join(' ');
+    const disabled = typeof backupService.update !== 'function' || (!settings.whileClosed && !ready);
+    const result = row(label, description, backupSwitch(label, description, 'whileClosed', settings.whileClosed, disabled));
+    if (backgroundError) result.querySelector('.setting-copy').append(el('span', {class: 'setting-description', role: 'alert', text: backgroundError}));
+    return result;
   }
   // A row that points to another place: Open goes there, and the add control opens a small inline form here that uses the
   // same actions that place offers. Nothing is saved or changed until that form's own action is used.
@@ -201,14 +229,14 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
         row(L('Back up after changes'), L('Waits until the drive is quiet, then uploads only what changed.'), backupSelect(L('Back up after changes'), L('Waits until the drive is quiet, then uploads only what changed.'), 'idleDelaySeconds', settings.idleDelaySeconds, IDLE.map(value => [value, seconds(value)]), off)),
         row(L('Also check every'), L('Catches anything missed, like changes made while offline.'), backupSelect(L('Also check every'), L('Catches anything missed, like changes made while offline.'), 'intervalMinutes', settings.intervalMinutes, INTERVALS.map(value => [value, minutes(value)]), off)),
         row(L('Back up when a drive locks'), L('Also runs when the app closes with changes waiting.'), backupSwitch(L('Back up when a drive locks'), L('Also runs when the app closes with changes waiting.'), 'onLock', settings.onLock, off)),
-        row(L('Keep backing up when the app is closed'), L('Uses a Windows scheduled task under your account.'), disabledSwitch(L('Keep backing up when the app is closed')), {comingLater: true}),
+        backgroundRow(settings, signedIn),
         row(L('Repository layout'), L('Shared: up to 1,000 snapshots in total. One per drive: each drive gets its own repository.'), backupSelect(L('Repository layout'), L('Shared: up to 1,000 snapshots in total. One per drive: each drive gets its own repository.'), 'repositoryLayout', settings.repositoryLayout, [['shared', L('One shared repository')], ['per-drive', L('One repository per drive')]], off)),
         row(L('Default repository'), L('New drives back up here. It is created as public if it does not exist.'), el('div', {class: 'setting-inline'}, [el('code', {class: 'setting-value', text: account ? (settings.repositoryLayout === 'shared' ? `${account}/material-file-encryptor-storage` : `${account}/mfe-<drive>`) : '-'}), el('span', {class: 'chip', text: L('Public')})])),
-        row(L('Keep snapshots for each drive'), L('Older ones are removed after each successful backup. Only that drive\'s own snapshots are touched.'), retentionFields(settings, false)),
+        row(L('Keep snapshots for each drive'), L('Older ones are removed after each successful backup. Only that drive\'s own snapshots are touched.'), retentionFields(settings, false), 'retention-row'),
         row(L('When a backup fails'), '', el('span', {class: 'setting-value', text: L('Retries by itself: 1, 5, 15 minutes, then every hour. Resumes when the connection returns.')}))
       );
     }
-    rows.push(el('p', {class: 'setting-description', role: 'status', 'aria-live': 'polite', id: 'settings-backup-message', text: backupMessage}));
+    rows.push(el('p', {class: 'setting-description', role: 'status', 'aria-live': 'polite', id: 'settings-backup-message', text: backgroundError ? '' : backupMessage}));
     backup.replaceChildren(...rows);
   }
   function renderUpdates() {
@@ -255,7 +283,13 @@ export function mountSettingsLayout(view, {getLanguage = () => 'en', openView = 
     for (const button of list.querySelectorAll('.settings-category')) { const on = !searching && button.dataset.category === active; button.setAttribute('aria-selected', String(on)); button.classList.toggle('is-selected', on); }
   }
   // The backup status changes while the app runs (sign-in, the notice, every backup), so opening Backup reads it again.
-  function refreshBackup() { return Promise.resolve().then(getBackupStatus).then(value => { if (value) { status = value; renderBackup(); apply(); } }, () => {}); }
+  function refreshBackup() {
+    if (saving) return;
+    const request = ++revision;
+    return Promise.resolve().then(getBackupStatus).then(value => {
+      if (value && request === revision) { backgroundError = backupMessage = ''; status = value; renderBackup(); apply(); }
+    }, () => {});
+  }
   function select(id) { active = id; apply(); content.scrollTop = 0; if (id === 'backup') void refreshBackup(); if (id === 'folders') void foldersHandle?.refresh(); }
   search?.addEventListener('search-change', () => { searching = Boolean(search.query); apply(); });
   function render() {

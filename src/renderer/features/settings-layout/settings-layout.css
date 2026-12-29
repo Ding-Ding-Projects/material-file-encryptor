@@ -21,7 +21,6 @@
 .setting-inline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .setting-value{font-size:14px}
 .setting-value.muted{color:var(--v2-text2)}
-.coming-later{display:inline-flex;align-items:center;min-block-size:24px;font-size:12px;font-weight:500;padding:0 10px;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-tertiary-container,var(--v2-line2));color:var(--md-sys-color-on-tertiary-container,var(--v2-text2))}
 .settings-section-actions{display:flex;justify-content:flex-end;margin:-28px 0 8px}
 :root[data-max839] .settings-layout{grid-template-columns:minmax(0,1fr)}
 :root[data-max839] .settings-categories{border-inline-end:0;border-bottom:1px solid var(--v2-line)}
@@ -41,6 +40,11 @@
 :root[data-max839] .settings-category>span{width:auto}
 :root[data-max839] .settings-categories{min-height:0}
 /* Backup category: retention numbers and value chips. */
-.retention-fields .retention-field{width:132px;min-width:132px}
+#view-settings #backup-settings .retention-row{grid-template-columns:minmax(0,1fr);gap:12px}
+#view-settings #backup-settings .retention-row>.setting-control{display:block;justify-self:stretch;width:100%}
+.retention-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(168px,30%)),1fr));gap:12px;align-items:end}
+.retention-option{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:20px}
+.retention-fields .retention-field{width:100%;min-width:0}
+.retention-fields .chip{grid-column:1/-1;justify-self:start;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
 .retention-fields .chip,.setting-inline .chip{display:inline-flex;align-items:center;min-block-size:24px;font-size:12px;font-weight:500;padding:0 10px;border-radius:var(--shape-corner-full,999px);background:var(--md-sys-color-surface-container-highest,var(--v2-line2));color:var(--md-sys-color-on-surface-variant,var(--v2-text2))}
 #settings-backup-message:empty{display:none}
