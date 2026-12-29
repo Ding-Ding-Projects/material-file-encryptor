@@ -4,7 +4,7 @@ The titlebar now has a **KB/s** button on every workspace page. It opens a menu 
 
 The desktop main process wraps its own `fetch`, so Docker Hub backup/restore, registry sharing, updates, catalogues, local-model downloads and server preparation are throttled. Workflow and schedule-source response loops consume the same download budget. This does not change Windows QoS, other apps, Git or Docker CLI child processes, proxy, DNS, adapters, firewall or credentials. It is not an instantaneous throughput meter.
 
-Unit checks cover validation, independent scheduling, live configuration changes, byte-identical payloads, persistence, damaged settings, exact title/button identity and bridge wiring. Packaged verification and HuiShot inspection are pending.
+Unit checks cover validation, independent scheduling, live configuration changes, byte-identical payloads, persistence, damaged settings, exact title/button identity and bridge wiring. Packaged verification passes through `out/evidence/task-bandwidth-limiter-ui/receipt.json` at `79f30c09`: the menu opens with exact title **My brother is mad**, saves `64 KB/s` in both directions, works on Settings, reads back through the real preload bridge and `bandwidth.json`, and shows the same values after restart. Both HuiShots were inspected with no clipping and zero renderer errors. Artifact SHA-256 values are executable `abb15cc97a8ea052ba7bacd400d0b9c3e8a4f99ce0177addc901eb4c3bf3bdc0`, app archive `4dfeac77302073728ccefe90a36c62b701aa7e705d919d631a8af81d386281cd`, and native host `a2e62e37cb3b98311f781579118740bcd90ea0e0a8159085d48008b5d6fd64d2`.
 
 ## Resume without repacking and show the whole backup, 2026-12-28
 

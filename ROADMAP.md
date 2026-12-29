@@ -3,7 +3,7 @@
 - [x] Add a global KB/s titlebar button and exact My brother is mad menu with independent upload/download limits, presets, validation, active state and persisted settings.
 - [x] Throttle main-process fetch plus workflow and schedule-source response loops without changing host network settings or CLI child processes.
 - [x] Cover validation, scheduling, live changes, payloads, persistence, damaged settings and exact button/menu identity. Unit checks pass.
-- [ ] Build and verify the menu, save and read back a 64 KB/s limit, and inspect the rendered HuiShot.
+- [x] Build and verify the menu, save and read back a 64 KB/s limit, restart with the same values and inspect both HuiShots with zero runtime errors.
 
 ## Resume without repacking and show the whole backup, 2026-12-28
 
