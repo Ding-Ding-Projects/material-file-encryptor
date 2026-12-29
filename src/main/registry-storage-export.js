@@ -52,18 +52,34 @@ export function registryStorageReport(format, status) {
   throw Error('Unsupported format.');
 }
 
-export async function exportRegistryStorage({ sessionId, format }, { selectedId, language, choose, destination, status }) {
-  if (sessionId !== selectedId || !['dockerfile', 'compose'].includes(format)) throw Error('Invalid export request.');
+export async function exportRegistryStorage(request, { selectedId, language, choose, destination, status }) {
+  const { sessionId, format, overview, deviceId, repository } = request;
+  if ((!overview && sessionId !== selectedId) || !['dockerfile', 'compose'].includes(format)) throw Error('Invalid export request.');
+  // The overview can show a different drive. Its identifiers are comparison values only.
+  // Never use them as a destination or as the source of the report.
+  async function readDrive() {
+    const current = await status(sessionId);
+    if (current?.sessionId !== sessionId || !current.configured) throw Error('Backup unavailable.');
+    if (overview) {
+      if (!current.source || !deviceId || !repository || current.deviceId !== deviceId ||
+          current.configuration?.repository !== repository) throw Error('Backup changed.');
+      if (current.progress && current.state !== 'paused' && current.activeOperation?.sessionId !== sessionId)
+        throw Error('Another drive owns this operation.');
+    }
+    return current;
+  }
   const en = 'Save a new backup inspection file';
   const yue = '儲存新嘅備份檢視檔案';
   const title = language === 'yue' ? yue : language === 'bilingual' ? `${en} · ${yue}` : en;
   try {
+    const original = overview ? await readDrive() : null;
     const picked = await choose({ title, defaultPath: format === 'dockerfile' ? 'Dockerfile' : 'compose.yaml' });
     if (picked.canceled || !picked.filePath) return { saved: false, canceled: true };
     const filename = await destination(picked.filePath);
     // Read after the picker closes so a pause, resume or completed verification is reflected.
-    const current = await status(sessionId);
-    if (current?.sessionId !== sessionId || !current.configured) throw Error('Backup unavailable.');
+    const current = await readDrive();
+    if (original && (original.source !== current.source || original.configuration.visibility !== current.configuration.visibility))
+      throw Error('Backup changed.');
     const content = registryStorageReport(format, current);
     await fs.writeFile(filename, content, { flag: 'wx', mode: 0o600 });
     return { saved: true };
