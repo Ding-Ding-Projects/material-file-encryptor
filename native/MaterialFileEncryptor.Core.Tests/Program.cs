@@ -7,6 +7,10 @@ if (args.Length > 0 && args[0] == "--native-child-trace") { await NativeChildTra
 if (args.Length == 2 && args[0] == "--native-trace-child") { await NativeChildTraceTests.ChildAsync(args[1]); return 0; }
 
 var cases = new (string,Action)[] {
+    ("published cache direct reads and offline pins",PublishedCacheTests.DirectReadsAndPins),
+    ("published cache preserves history materialization",PublishedCacheTests.HistoryCopies),
+    ("published cache protects pinned, open and snapshot copies",PublishedCacheTests.ProtectedCopies),
+    ("published cache keeps interrupted and missing source copies",PublishedCacheTests.InterruptedPublication),
     ("conflict review choices preserve history and survive reopen",ConflictReviewTests.Choices),
     ("conflict review rejects stale versions and renamed review paths",ConflictReviewTests.Stale),
     ("conflict review opposite offline choices converge without content loss",ConflictReviewTests.Concurrent),
