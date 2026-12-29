@@ -71,6 +71,93 @@ const commands = fixture => fixture.events.filter(event => event.kind === 'comma
 const pushes = fixture => commands(fixture).filter(event => event.args.includes('push'));
 const fetches = fixture => fixture.events.filter(event => event.kind === 'fetch');
 
+const continuation = 'fixture-user/encrypted-vault-continue-2';
+const continuationPath = 'https://hub.docker.com/v2/namespaces/fixture-user/repositories';
+function continuationReply(visibility) {
+  return { namespace: 'fixture-user', name: 'encrypted-vault-continue-2',
+    is_private: visibility === 'private', permissions: { write: true } };
+}
+
+test('a new continuation uses one authenticated creation and exact visibility readback', async t => {
+  for (const visibility of ['private', 'public']) {
+    const metadata = continuationReply(visibility);
+    let created = false;
+    const f = await fixture(t, { fetcher: ({ url, settings }, state, fallback) => {
+      if (url === continuationPath && settings.method === 'POST') {
+        created = true;
+        return json(metadata, { status: 201 });
+      }
+      if (url === continuationPath + '/' + metadata.name) return created ? json(metadata) : json({}, { status: 404 });
+      return fallback();
+    } });
+    const result = await f.transport.ensureContinuationRepository(continuation, undefined, visibility);
+    assert.deepEqual(result, { repository: continuation, created: true, visibility });
+    const requests = fetches(f).slice(1);
+    assert.deepEqual(requests.map(r => [r.settings.method, r.url]), [
+      ['GET', continuationPath + '/' + metadata.name], ['POST', continuationPath],
+      ['GET', continuationPath + '/' + metadata.name],
+    ]);
+    assert.ok(requests.every(r => r.settings.headers.Authorization === 'Bearer ' + TOKEN && r.settings.redirect === 'error'));
+    const body = JSON.parse(requests[1].settings.body);
+    assert.equal(body.is_private, metadata.is_private);
+    assert.equal(body.namespace, metadata.namespace);
+    assert.equal(body.name, metadata.name);
+    assert.equal(requests[1].settings.body.includes(SECRET), false);
+  }
+});
+
+test('invalid names and missing visibility stop before authentication, and a foreign namespace cannot be created', async t => {
+  const f = await fixture(t);
+  for (const name of ['drive', 'drive-continue-1', 'drive-continue-02', 'drive-continue-2/extra', 'drive-continue-2:tag', 'a'.repeat(100) + '-continue-2'])
+    await assert.rejects(f.transport.ensureContinuationRepository('fixture-user/' + name, undefined, 'public'));
+  await assert.rejects(f.transport.ensureContinuationRepository(continuation));
+  assert.equal(f.events.length, 0);
+  await assert.rejects(f.transport.ensureContinuationRepository('example-team/drive-continue-2', undefined, 'public'));
+  assert.deepEqual(fetches(f).map(r => r.url), ['https://hub.docker.com/v2/auth/token']);
+});
+
+test('an existing continuation or an unverified absence never permits a write', async t => {
+  for (const status of [200, 401, 403, 429, 503, null]) {
+    const f = await fixture(t, { fetcher: ({ url }, state, fallback) => {
+      if (url.endsWith('/v2/auth/token')) return fallback();
+      if (status === null) throw Object.assign(Error(SECRET), { code: 'NOT_FOUND' });
+      return json(continuationReply('private'), { status });
+    } });
+    await assert.rejects(f.transport.ensureContinuationRepository(continuation, undefined, 'private'),
+      error => !error.message.includes(SECRET) && !error.message.includes(TOKEN));
+    assert.equal(fetches(f).length, 2);
+  }
+});
+
+test('a collision, ambiguous creation or mismatched readback is never adopted or retried', async t => {
+  for (const failure of [409, 200, 503, { is_private: false }, { namespace: 'other' }, { name: 'other' }, { permissions: {} }]) {
+    let created = false;
+    const metadata = continuationReply('private');
+    const f = await fixture(t, { fetcher: ({ url, settings }, state, fallback) => {
+      if (url.endsWith('/v2/auth/token')) return fallback();
+      if (settings.method === 'POST') {
+        created = true;
+        return json(metadata, { status: typeof failure === 'number' ? failure : 201 });
+      }
+      return created ? json({ ...metadata, ...failure }) : json({}, { status: 404 });
+    } });
+    await assert.rejects(f.transport.ensureContinuationRepository(continuation, undefined, 'private'));
+    assert.equal(fetches(f).filter(r => r.url === continuationPath).length, 1);
+  }
+});
+
+test('cancellation between the absence check and creation prevents the write', async t => {
+  const controller = new AbortController();
+  const f = await fixture(t, { fetcher: ({ url }, state, fallback) => {
+    if (url.endsWith('/v2/auth/token')) return fallback();
+    controller.abort(SECRET);
+    return json({}, { status: 404 });
+  } });
+  await assert.rejects(f.transport.ensureContinuationRepository(continuation, controller.signal, 'private'),
+    error => !error.message.includes(SECRET));
+  assert.equal(fetches(f).length, 2);
+});
+
 test('registry authorization requires exact explicit visibility and authenticated write permission', async t => {
   for (const visibility of ['private', 'public']) {
     const f = await fixture(t); f.state.metadata.is_private = visibility === 'private';
