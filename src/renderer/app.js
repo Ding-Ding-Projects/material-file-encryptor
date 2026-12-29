@@ -93,6 +93,7 @@ import {SHARE_UI_COPY} from './features/share/copy.js';
 import {registerContextActions, openContextMenu} from '../shared/surface/overlay.js';
 import {createActionQueue, QUEUE_COPY} from './features/shell/action-queue.js';
 import {loadShellPreferences,saveShellPreferences,applyShellPreferences,normalizeShellPreferences} from './features/shell/shell-preferences.js';
+import {installBandwidthLimiter} from './features/bandwidth/limiter-dialog.js';
 const rendererTiming=createRendererTiming(),timingLifetime=new AbortController();
 rendererTiming.finish(rendererTiming.begin('renderer-entry'),'settled');
 Object.defineProperty(window,'mfePerformance',{value:Object.freeze({snapshot:()=>rendererTiming.snapshot()}),writable:false,configurable:false});
@@ -181,7 +182,7 @@ let settingsLayoutHandle=null;
 /** Opens Settings on its Updates category, the one place that checks for and installs updates. */
 function openUpdatesSettings(){if(!foundation)return false;foundation.model.openTab({id:'settings',label:canonicalViewLabels.settings||'Settings'});const shown=foundation.shell.activate('settings');settingsLayoutHandle?.select('updates');document.querySelector('.settings-category[data-category="updates"]')?.focus?.();return shown;}
 let shellAssistance=null,installMomentDone=false;const pageLabels=new Map([['drive',{en:'My drive',yue:'我嘅磁碟'}],['offline',{en:'Available offline',yue:'可離線使用'}],['history',{en:'History',yue:'歷史記錄'}],['recycle',{en:'Recycle Bin',yue:'資源回收筒'}],['settings',{en:'Settings',yue:'設定'}],['help',{en:'How it works',yue:'使用方法'}]]);
-let foundation=null,fileDetails=null,fileSearch=null,renderedFilesKey='',pagedFiles=null,fileNextCursor=null,filePageRevision=null,filePageRequest=0;
+let foundation=null,bandwidthLimiter=null,fileDetails=null,fileSearch=null,renderedFilesKey='',pagedFiles=null,fileNextCursor=null,filePageRevision=null,filePageRequest=0;
 const featureMounts=new Map(),featureRoots=new Map(),workspaceDisposers=[];
 const operationNotifications=new Map();
 const canonicalViewLabels={shared:'Shared files','file-hosting':'File hosting',drive:'My drive',offline:'Available offline',history:'History',recycle:'Recycle Bin',settings:'Settings',help:'How it works',details:'File details',converter:'Converter',ollama:'Local models',access:'Local access',personalization:'Personalization',documentation:'Documentation',changelog:'Changelog',status:'Status',dimsum:'Dim sum',workflow:'Documents and downloads',updates:'Updates',storage:'Docker Hub storage','split-storage':'Split storage',tools:'Local tools',onboarding:'Setup guide',quicktype:'Type generator','virtual-disks':'Virtual disks',extensions:'Extensions','vm-manager':'Virtual machines','installer-builder':'Installer builder','api-machine':'API machine','site-builder':'Website builder','problem-log':'Private problem log',faq:'FAQ',...TOOLBOX_VIEW_LABELS};
@@ -1591,6 +1592,9 @@ function setupEnhancedWorkspace() {
  }});
  installPathDropHelpers(document.body,{doc:document,t,icon,pathForFile:file=>api?.pathForFile?.(file)||''});
  installImportantButtons(document.body);
+ bandwidthLimiter=installBandwidthLimiter({doc:document,button:$('bandwidth-limiter-button'),api,getLanguage:()=>preferences.language,notify:input=>foundation?.notify(input)});
+ workspaceDisposers.push(()=>bandwidthLimiter?.destroy(),subscribeLanguage(()=>bandwidthLimiter?.setLanguage()));
+ foundation.registerCommands([{id:'bandwidth:open',label:{en:'My brother is mad',yue:'My brother is mad'},description:{en:'Limit this app\'s internet upload and download speed',yue:'限制呢個程式嘅網絡上載同下載速度'},run:()=>bandwidthLimiter.open()}]);
  const disabledReasons=createReasonRegistry();
  disabledReasons.add('#unlock-submit',()=>{if(state&&!state.storageDir)return[{text:t('The encrypted storage folder is not chosen yet.'),steps:[{text:t('Choose where the encrypted storage lives'),action:{label:t('Choose folder'),run:()=>document.getElementById('unlock-choose-storage')?.click()}}]}];return[];});
  disabledReasons.add('.drive-remove-button,.drive-row-remove',el=>el.dataset.disabledReason?[{text:el.dataset.disabledReason,steps:[{text:t('Choose where the encrypted storage lives'),action:{label:t('Choose folder'),run:()=>document.getElementById('unlock-choose-storage')?.click()}}]}]:[]);

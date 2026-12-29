@@ -69,3 +69,4 @@ These renderer modules do not introduce a public HTTP API; a Postman collection 
 
 - [Clean-up reminder](clean-mess-reminder.md)
 - [Quick entry beside Settings pointers](settings-quick-add.md)
+- [Internet bandwidth limiter and My brother is mad](bandwidth-limiter.md)

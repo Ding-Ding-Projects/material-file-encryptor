@@ -6,6 +6,7 @@ import net from 'node:net';
 import {randomUUID,createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {createForgeWorkflow} from './forge-workflow.js';
+import {consumeBandwidth} from './bandwidth-limiter.js';
 
 const TEXT_LIMIT=256*1024,DOWNLOAD_LIMIT=256*1024*1024;
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -79,7 +80,7 @@ export function createWorkflowServices({dataDirectory,toolsDirectory,dialog,getW
    if(response.statusCode!==200){response.destroy();throw new Error('The download server did not return a file.');}
    const total=Number(response.headers['content-length']);if(Number.isFinite(total)&&total>DOWNLOAD_LIMIT){response.destroy();throw new Error('Download exceeds 256 MiB.');}item.total=Number.isFinite(total)&&total>0?total:null;
    file=await fs.open(temporary,'wx',0o600);const started=Date.now();let last=0;
-   for await(const chunk of response){if(signal.aborted)throw new Error('Download cancelled.');item.received+=chunk.length;if(item.received>DOWNLOAD_LIMIT){response.destroy();throw new Error('Download exceeds 256 MiB.');}let offset=0;while(offset<chunk.length){const {bytesWritten}=await file.write(chunk,offset,chunk.length-offset);if(!bytesWritten)throw new Error('Destination write made no progress.');offset+=bytesWritten;}const elapsed=Math.max(1,(Date.now()-started)/1000);item.rate=Math.round(item.received/elapsed);item.eta=item.total&&item.rate?Math.max(0,(item.total-item.received)/item.rate):null;if(Date.now()-last>200){publish(item);last=Date.now();}}
+   for await(const chunk of response){if(signal.aborted)throw new Error('Download cancelled.');await consumeBandwidth('download',chunk.length,signal);item.received+=chunk.length;if(item.received>DOWNLOAD_LIMIT){response.destroy();throw new Error('Download exceeds 256 MiB.');}let offset=0;while(offset<chunk.length){const {bytesWritten}=await file.write(chunk,offset,chunk.length-offset);if(!bytesWritten)throw new Error('Destination write made no progress.');offset+=bytesWritten;}const elapsed=Math.max(1,(Date.now()-started)/1000);item.rate=Math.round(item.received/elapsed);item.eta=item.total&&item.rate?Math.max(0,(item.total-item.received)/item.rate):null;if(Date.now()-last>200){publish(item);last=Date.now();}}
    await file.close();file=null;if(signal.aborted)throw new Error('Download cancelled.');if(item.total&&item.received!==item.total)throw new Error('The transfer ended before its declared size.');
    // A native destination grant does not authorize silently replacing a file.
    await fs.link(temporary,item.destination);await fs.unlink(temporary);item.state='completed';publish(item);

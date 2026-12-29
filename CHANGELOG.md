@@ -1,3 +1,9 @@
+# Internet bandwidth limiter named My brother is mad, 2026-12-28
+
+- New: a global **KB/s** titlebar button opens **My brother is mad**, with independent upload and download limits, presets, validation and an active indicator. Zero means unlimited. Settings persist in `bandwidth.json`, and changing a limit resets and wakes the scheduler.
+- New: main-process HTTP(S) traffic is throttled, including Docker Hub backup/restore, sharing, updates, catalogues, local-model and server downloads, plus workflow and schedule-source responses. Windows QoS, other apps and CLI child processes are unchanged.
+- Verification: validation, scheduling, live changes, byte-identical payloads, persistence and exact menu identity checks pass.
+
 # Resume backups without repacking and show the whole snapshot, 2026-12-28
 
 - Fixed: **Pause backup** now holds at a safe upload boundary and **Resume backup** continues the original publish operation instead of staging, packing and publishing the same work again. Restart resumes still reuse verified registry objects, and packing is skipped when native diagnostics already report an 80 MiB target with an empty queue.

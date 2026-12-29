@@ -74,6 +74,7 @@ const api = {
   sync: () => invoke('sync'), setPartSize: partSizeBytes => invoke('setPartSize', { partSizeBytes }), resplit: () => invoke('resplitAll'),
   setStartup: startup => invoke('setPreferences', { startup }), setAutoUnlock: autoUnlock => invoke('setPreferences', { autoUnlock }),
   setPerformanceMode: performanceMode => invoke('setPreferences', { performanceMode }),
+  bandwidthStatus: () => invoke('bandwidthStatus'), setBandwidth: settings => invoke('setBandwidth', settings),
   forgetSavedCredential: () => invoke('setPreferences', { autoUnlock: false }),
   windowControl: action => invoke('windowControl', { action }), openExternal: url => invoke('openExternal', { url }),
   pathForFile: file => { try { return webUtils?.getPathForFile?.(file) || ''; } catch { return ''; } },

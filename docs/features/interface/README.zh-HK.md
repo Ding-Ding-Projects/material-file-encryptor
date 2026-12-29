@@ -69,3 +69,4 @@
 
 - [執嘢提醒](clean-mess-reminder.zh-HK.md)
 - [設定指引旁邊嘅快速輸入](settings-quick-add.zh-HK.md)
+- [網絡速度上限同 My brother is mad](bandwidth-limiter.zh-HK.md)

@@ -172,7 +172,7 @@ export function validateRequest(method, value = {}) {
     lockVault: {}, selectFolder: { kind: 'kind' }, selectKeyFile: {}, createKeyFile: { storageDir: 'path?', cacheDir: 'path?' },
     importFiles: {}, openExplorer: {}, openFile: { path: 'relative' }, exportFile: { path: 'relative' },
     keepOffline: { path: 'relative' }, releaseOffline: { path: 'relative' }, setPartSize: { partSizeBytes: 'size' },
-    resplit: { path: 'relative', partSizeBytes: 'size?' }, sync: {}, listVersions: { entryId: 'path?', retentionDays: 'days?' }, saveVersion: { path: 'relative?' }, restoreVersion: { versionId: 'path' }, listDeleted: {}, restoreDeleted: { ids: 'ids' }, emptyRecycleBin: {}, setPreferences: { historyRetentionDays: 'days?', startup: 'boolean?', autoUnlock: 'boolean?', driveLetter: 'drive?', performanceMode: 'performance?' },
+    resplit: { path: 'relative', partSizeBytes: 'size?' }, sync: {}, listVersions: { entryId: 'path?', retentionDays: 'days?' }, saveVersion: { path: 'relative?' }, restoreVersion: { versionId: 'path' }, listDeleted: {}, restoreDeleted: { ids: 'ids' }, emptyRecycleBin: {}, bandwidthStatus: {}, setBandwidth: { uploadKbps: 'bandwidth', downloadKbps: 'bandwidth' }, setPreferences: { historyRetentionDays: 'days?', startup: 'boolean?', autoUnlock: 'boolean?', driveLetter: 'drive?', performanceMode: 'performance?' },
     windowControl: { action: 'window' }, openExternal: { url: 'url' }, installDriver: {}, importVocabulary: {},
   };
   schemas.deleteFiles = { ids: 'ids', skipRecycleBin: 'boolean' };
@@ -189,6 +189,7 @@ export function validateRequest(method, value = {}) {
     else if (type === 'hublocation') valid = ['automatic', 'choose'].includes(item);
     else if (type === 'language') valid = ['en','yue','bilingual'].includes(item);
     else if (type === 'days') valid = item === null || Number.isSafeInteger(item) && item >= 1 && item <= 36500;
+    else if (type === 'bandwidth') valid = Number.isInteger(item) && item >= 0 && item <= 1048576;
     else if (type === 'nonnegative') valid = Number.isSafeInteger(item) && item >= 0;
     else if (type === 'page') valid = Number.isSafeInteger(item) && item >= 1 && item <= 1000;
     else if (type === 'short') valid = typeof item === 'string' && [...item].length <= 256 && !item.includes('\0');

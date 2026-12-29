@@ -217,8 +217,8 @@
     {
       "source": "docs/features/interface/README.md",
       "translation": "docs/features/interface/README.zh-HK.md",
-      "sourceSha256": "d755f9820fbca1db0d9a2597695f7eebb7904b96b6b9f52f5e4e41a45c743539",
-      "translationSha256": "a5f6aba3198a9509402b97e8c4bb1e362013bb64608fb7104c3cd0603bda5d32"
+      "sourceSha256": "996c61d26ac0d1ea53edda80827c6962351240ee19c930bcb16e32556de0629a",
+      "translationSha256": "6c78c2fabf8c3128da4ad9db410151cfa9bcc2ce304d27b718b77b34db740e2e"
     },
     {
       "source": "docs/features/interface/animation-transition.md",
@@ -849,6 +849,12 @@
       "translation": "docs/features/release/setup-command.zh-HK.md",
       "sourceSha256": "ce1e25eac5ef072d507fa7ae74508d7a80c9a7706e05535302cfe9c3323a9013",
       "translationSha256": "fd5944354ab7da69ede0db4e695224e064180a136b0437f051b2131918ffcb59"
+    },
+    {
+      "source": "docs/features/interface/bandwidth-limiter.md",
+      "translation": "docs/features/interface/bandwidth-limiter.zh-HK.md",
+      "sourceSha256": "bc7614406a3abe7a753009f82577b664a02e1c9538f8a1548b761d0975e7f7dc",
+      "translationSha256": "875d682d7eb318c13852c4b15b583f59af7a1edbd4796c8856a0fc80a1d21e3f"
     }
   ]
 }

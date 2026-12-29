@@ -4,6 +4,7 @@ import https from 'node:https';
 import http from 'node:http';
 import {isIP} from 'node:net';
 import {createHash} from 'node:crypto';
+import {consumeBandwidth} from './bandwidth-limiter.js';
 
 export const SCHEDULE_SOURCE_LIMITS=Object.freeze({url:2048,body:32768,timeout:5000,concurrency:4,minInterval:30000,records:100});
 const identifier=id=>typeof id==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(id);
@@ -67,10 +68,10 @@ export function createScheduleSource({credentials,lookup=dnsLookup,request,allow
           if(res.statusCode!==200){res.resume();finish(new Error(res.statusCode>=300&&res.statusCode<400?'Schedule source redirects are not allowed.':'Schedule source returned an unsuccessful status.'));req?.destroy();return;}
           const type=String(res.headers['content-type']||'').split(';')[0].trim().toLowerCase(),encoding=res.headers['content-encoding'];
           if(!(type==='application/json'||/^application\/[a-z0-9.-]+\+json$/.test(type))||(encoding&&encoding!=='identity')||Number(res.headers['content-length']||0)>SCHEDULE_SOURCE_LIMITS.body){res.resume();finish(new Error('Schedule source returned an unsupported or oversized body.'));req?.destroy();return;}
-          const chunks=[];let bytes=0;
-          res.on('data',chunk=>{if(done)return;bytes+=chunk.length;if(bytes>SCHEDULE_SOURCE_LIMITS.body){finish(new Error('Schedule source response exceeded its size limit.'));req?.destroy();return;}chunks.push(Buffer.from(chunk));});
+          const chunks=[];let bytes=0,pending=Promise.resolve();
+          res.on('data',chunk=>{if(done)return;res.pause();pending=pending.then(async()=>{try{await consumeBandwidth('download',chunk.length,signal);if(done)return;bytes+=chunk.length;if(bytes>SCHEDULE_SOURCE_LIMITS.body){finish(new Error('Schedule source response exceeded its size limit.'));req?.destroy();return;}chunks.push(Buffer.from(chunk));}catch{finish(new Error('Schedule source network request failed.'));}finally{if(!done)res.resume();}});});
           res.on('error',()=>finish(new Error('Schedule source response was interrupted.')));
-          res.on('end',()=>{if(done)return;try{const text=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));finish(null,boundedJson(text));}catch{finish(new Error('Schedule source returned invalid JSON data.'));}});
+          res.on('end',()=>{void pending.then(()=>{if(done)return;try{const text=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));finish(null,boundedJson(text));}catch{finish(new Error('Schedule source returned invalid JSON data.'));}});});
         });
         req.on('error',()=>finish(new Error('Schedule source network request failed.')));
         timer=setTimeout(()=>{finish(new Error('Schedule source request timed out.'));req.destroy();},timeout);

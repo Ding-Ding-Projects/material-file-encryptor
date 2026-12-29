@@ -77,6 +77,9 @@ import { promisify } from 'node:util';
 import { networkInterfaces } from 'node:os';
 
 import { desktopIconPath, brandedBrowserWindow } from './desktop-icons.js';
+import { installBandwidthFetch, loadBandwidthSettings, bandwidthStatus, saveBandwidthSettings } from './bandwidth-limiter.js';
+
+installBandwidthFetch();
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const desktopIcon = desktopIconPath({packaged: app.isPackaged, resourcesPath: process.resourcesPath, applicationRoot: path.resolve(directory, '../..')});
@@ -695,6 +698,8 @@ async function dispatchRequest(method, params, context) {
     if (createHash('sha256').update(await fs.readFile(installer)).digest('hex') !== manifest.winfsp.sha256) throw new Error('Driver installer integrity check failed. Reinstall the application.');
     await openPath(installer); return;
   }
+  if (method === 'bandwidthStatus') return bandwidthStatus();
+  if (method === 'setBandwidth') return saveBandwidthSettings({ uploadKbps: params.uploadKbps, downloadKbps: params.downloadKbps });
   if (method === 'setPreferences') {
     if (params.performanceMode !== undefined && helper) await backend('setPerformanceMode', { mode: params.performanceMode });
     if (params.autoUnlock !== undefined && params.autoUnlock !== preferences.autoUnlock) {
@@ -983,6 +988,7 @@ else {
   app.on('second-instance', (_event,args) => {if(args.includes('--registry-sync')){void runRegistryDue().catch(()=>{});return;}if(window){showWindow();if(handleIncomingShare(args))return;void vaultSessions.run(() => handleExplorerCopy(args)).catch(() => showWindow());}});
   app.whenReady().then(async () => {
     await fs.mkdir(app.getPath('userData'),{recursive:true});
+    await loadBandwidthSettings(path.join(app.getPath('userData'), 'bandwidth.json'));
     await fs.writeFile(sessionMarkerPath(),JSON.stringify({schemaVersion:1,startedAt:new Date().toISOString()}),{mode:0o600});
     if (verificationMode && process.platform === 'win32') verificationStartup = createVerificationStartup();
     try {

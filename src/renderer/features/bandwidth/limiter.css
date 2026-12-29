@@ -1,0 +1,72 @@
+.bandwidth-limiter-button {
+  position: relative;
+  flex: none;
+  min-width: 48px;
+  --md-text-button-container-height: 40px;
+  --md-text-button-container-shape: 999px;
+  --md-text-button-label-text-size: 12px;
+  --md-text-button-leading-space: 10px;
+  --md-text-button-trailing-space: 10px;
+}
+.bandwidth-limiter-button[data-limited="true"] {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.bandwidth-limiter-button[data-limited="true"]::after {
+  content: '';
+  position: absolute;
+  inline-size: 7px;
+  block-size: 7px;
+  inset-inline-end: 4px;
+  inset-block-start: 4px;
+  border-radius: 50%;
+  background: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 2px var(--md-sys-color-surface);
+}
+.bandwidth-limiter-button .bandwidth-limiter-mark {
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+md-dialog[data-bandwidth-limiter] {
+  width: min(480px, calc(100vw - 24px));
+  --md-dialog-container-shape: 28px;
+}
+.bandwidth-limiter-content {
+  display: grid;
+  gap: 16px;
+}
+.bandwidth-limiter-intro,
+.bandwidth-limiter-presets-label,
+.bandwidth-limiter-status {
+  margin: 0;
+  line-height: 1.55;
+}
+.bandwidth-limiter-intro {
+  color: var(--md-sys-color-on-surface-variant);
+}
+.bandwidth-limiter-field {
+  display: grid;
+  gap: 6px;
+  font-weight: 500;
+}
+.bandwidth-limiter-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bandwidth-limiter-presets-label {
+  margin-block-end: -8px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 13px;
+  font-weight: 600;
+}
+.bandwidth-limiter-status {
+  min-height: 1.5em;
+  overflow-wrap: anywhere;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.bandwidth-limiter-status[data-tone="error"] { color: var(--md-sys-color-error); }
+.bandwidth-limiter-status[data-tone="ok"] { color: var(--md-sys-color-primary); }
+@media (max-width: 480px) {
+  .bandwidth-limiter-presets > * { flex: 1 1 100%; }
+}

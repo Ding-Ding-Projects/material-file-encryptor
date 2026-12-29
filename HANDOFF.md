@@ -1,3 +1,11 @@
+## Internet bandwidth limiter named My brother is mad, 2026-12-28
+
+The titlebar now has a **KB/s** button on every workspace page. It opens a menu named exactly **My brother is mad**, with independent upload and download limits from 0 to 1048576 KB/s, presets, validation and a filled active state. Zero means unlimited. Settings persist atomically in `bandwidth.json`, and a damaged file reports a warning instead of blocking startup. Changing a limit resets and wakes the scheduler.
+
+The desktop main process wraps its own `fetch`, so Docker Hub backup/restore, registry sharing, updates, catalogues, local-model downloads and server preparation are throttled. Workflow and schedule-source response loops consume the same download budget. This does not change Windows QoS, other apps, Git or Docker CLI child processes, proxy, DNS, adapters, firewall or credentials. It is not an instantaneous throughput meter.
+
+Unit checks cover validation, independent scheduling, live configuration changes, byte-identical payloads, persistence, damaged settings, exact title/button identity and bridge wiring. Packaged verification and HuiShot inspection are pending.
+
 ## Resume without repacking and show the whole backup, 2026-12-28
 
 Pause no longer aborts a person-controlled upload. It waits at the next safe upload boundary with the prepared plan and native snapshot retained, so Resume finishes the original publish call instead of staging, packing and publishing it again. After a restart, Resume starts a fresh synchronization that reuses verified registry objects. Cancel and the automatic drive-yield path retain their existing abort and cleanup behavior. Before packing, native diagnostics are checked; an 80 MiB target with an empty queue and no running pack is left alone. A person-paused operation no longer blocks the normal Quit or update path: locking still yields, aborts and releases that operation's lease, preserving its paused record for the next start.
