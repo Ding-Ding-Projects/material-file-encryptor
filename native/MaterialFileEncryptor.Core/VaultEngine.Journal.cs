@@ -13,7 +13,7 @@ public sealed partial class VaultEngine
     private string LogPath => Path.Combine(cache,"journal.log.mfe");
     internal long DurableJournalFlushCount { get { lock(gate)return durableJournalFlushes; } }
     public VaultJournalStatistics JournalStatistics { get { lock(gate)return new(appendedBytes,appendedFrames,checkpointBytes,checkpointCount,Math.Max(0,logSequence-checkpointHighWater)+journalMutations.Count); } }
-    private static Entry MetadataOnly(Entry entry) => new() { Id=entry.Id,Version=entry.Version,Directory=entry.Directory,Length=entry.Length,ChunkSize=entry.ChunkSize,PartSize=entry.PartSize,Created=entry.Created,Modified=entry.Modified,Attributes=entry.Attributes,OverlaySize=entry.OverlaySize,BaseLength=entry.BaseLength };
+    private static Entry MetadataOnly(Entry entry) => new() { Id=entry.Id,Version=entry.Version,Directory=entry.Directory,Length=entry.Length,ChunkSize=entry.ChunkSize,PartSize=entry.PartSize,Created=entry.Created,AddedUtc=entry.AddedUtc,Modified=entry.Modified,Attributes=entry.Attributes,OverlaySize=entry.OverlaySize,BaseLength=entry.BaseLength };
     private void TrackEntry(Entry entry,Dictionary<long,RecordRef>? records=null,bool overlay=false,long? truncate=null)
     {
         // Open deleted handles have process-local lifetimes and must never resurrect a path.

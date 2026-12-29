@@ -7,6 +7,7 @@ if (args.Length > 0 && args[0] == "--native-child-trace") { await NativeChildTra
 if (args.Length == 2 && args[0] == "--native-trace-child") { await NativeChildTraceTests.ChildAsync(args[1]); return 0; }
 
 var cases = new (string,Action)[] {
+    ("entry addition time survives edits, imports, packing and history",EntryAdditionTime),
     ("conflict review choices preserve history and survive reopen",ConflictReviewTests.Choices),
     ("conflict review rejects stale versions and renamed review paths",ConflictReviewTests.Stale),
     ("conflict review opposite offline choices converge without content loss",ConflictReviewTests.Concurrent),
@@ -109,6 +110,58 @@ if(args.Length==2 && args[0]=="filter-exclude") cases=cases.Where(c=>!c.Item1.Co
 foreach(var (name,test) in cases) {try {test();Console.WriteLine("PASS "+name);}catch(Exception e){failed++;Console.Error.WriteLine("FAIL "+name+": "+e);}}
 Console.WriteLine($"{cases.Length-failed}/{cases.Length} checks passed");
 return failed==0?0:1;
+
+static void EntryAdditionTime()
+{
+    var root = Temp();
+    try
+    {
+        DateTimeOffset? added;
+        DateTimeOffset? imported;
+        using (var vault = Create(root))
+        {
+            var before = DateTimeOffset.UtcNow;
+            vault.CreateFile("first");
+            added = vault.GetInfo("first")!.AddedUtc;
+            Assert(added is { } instant && instant >= before && instant <= DateTimeOffset.UtcNow && instant.Offset == TimeSpan.Zero);
+            vault.SetBasicInfo("first", createdUtc: DateTimeOffset.UnixEpoch, modifiedUtc: DateTimeOffset.UnixEpoch);
+            vault.Rename("first", "renamed");
+            vault.FlushLocalOnly();
+            // Reopen the journal before disposal or a full checkpoint can mask a replay omission.
+            var replayCache = Directory.CreateDirectory(Path.Combine(root, "replay")).FullName;
+            foreach (var file in Directory.GetFiles(Path.Combine(root, "cache"), "journal*.mfe"))
+                File.Copy(file, Path.Combine(replayCache, Path.GetFileName(file)));
+            using (var replayed = Open(root, "replay"))
+                Assert(replayed.GetInfo("renamed")!.AddedUtc == added);
+            vault.WriteRange("renamed", 0, "new data"u8);
+            vault.FlushLocalOnly();
+            Assert(vault.EnumerateFiles().Single().AddedUtc == added);
+            var id = vault.GetInfo("renamed")!.EntryId;
+            vault.SaveVersionAsync("renamed").GetAwaiter().GetResult();
+            var saved = vault.ListVersions(id).Single();
+            vault.PackAsync("renamed", 4096).GetAwaiter().GetResult();
+            Assert(vault.GetInfo("renamed")!.AddedUtc == added);
+            vault.RestoreVersionAsync(saved.Id).GetAwaiter().GetResult();
+            Assert(vault.GetInfo("renamed")!.AddedUtc == added);
+
+            using var staging = vault.BeginImport("imported");
+            staging.Write(0, "sample"u8);
+            Assert(vault.GetInfo("imported") is null);
+            before = DateTimeOffset.UtcNow;
+            staging.Commit();
+            imported = vault.GetInfo("imported")!.AddedUtc;
+            Assert(imported >= before && imported <= DateTimeOffset.UtcNow);
+            vault.FlushAsync().GetAwaiter().GetResult();
+        }
+        using var reopened = Open(root, "fresh-cache");
+        Assert(reopened.GetInfo("renamed")!.AddedUtc == added);
+        Assert(reopened.GetInfo("imported")!.AddedUtc == imported);
+        var legacy = VaultCrypto.Deserialize<Entry>("{}"u8.ToArray());
+        Assert(legacy.AddedUtc is null);
+        Assert(!Encoding.UTF8.GetString(VaultCrypto.Serialize(legacy)).Contains("AddedUtc"));
+    }
+    finally { Directory.Delete(root, true); }
+}
 
 static VaultOptions Options(string root,string cache="cache",long cap=1024) => new() { StorageRoot=Path.Combine(root,"source"),CacheRoot=Path.Combine(root,cache),PartSizeBytes=cap };
 static void Assert(bool result,string message="Assertion failed") {if(!result)throw new Exception(message);}
