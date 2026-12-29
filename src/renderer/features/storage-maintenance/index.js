@@ -13,6 +13,18 @@ const COPY = {
 Object.assign(COPY, {
  tab_signin:['Sign in','登入'], tab_schedule:['Schedule','排程'], tab_oneoff:['One-off backup','單次備份'], tab_maintenance:['Maintenance','維護'], tab_vault:['Vault image','保險庫映像'], tab_conflicts:['Conflicts','衝突'],
  clearCopies:['Clear unfinished copies','清除未完成副本'], clearHelp:['Shows the cache files that nothing uses, then deletes them only after you confirm. Saved versions are kept.','先列出冇任何嘢用緊嘅快取檔案，你確認之後先刪除。已儲存版本會保留。'],
+ reviewDuplicates:['Review duplicate cache','檢視重複快取'],
+ duplicateHelp:['Check older cached encrypted parts against the originals in storage. Only verified duplicates can be cleared. Originals, cache-only parts and protected copies stay in place.','將較舊嘅加密快取分段同儲存位置嘅原件核對。只可清除已核實嘅重複副本。原件、只喺快取入面嘅分段同受保護副本都會保留。'],
+ duplicatePreview:['Checking cached parts against storage…','核對緊快取分段同儲存位置嘅原件…'],
+ duplicateConfirm:['Waiting for confirmation…','等緊你確認…'],
+ duplicateClear:['Clearing verified duplicate parts…','清除緊已核實嘅重複分段…'],
+ duplicateNone:['No eligible duplicate parts found.','冇搵到可以清除嘅重複分段。'],
+ duplicateCancel:['Cancelled. No cached parts were removed.','已取消。冇移除快取分段。'],
+ duplicateRetry:['Could not verify the result. Refresh storage and review the duplicate cache again.','未能確認結果。請重新整理儲存狀態，再檢視重複快取。'],
+ duplicatePart:['part','個分段'],
+ duplicateRemoved:['Removed','已移除'],
+ duplicateKept:['Kept after rechecking','重新核對後保留'],
+ duplicateScope:['Permanently remove these cached encrypted parts from this device?','要永久移除呢部裝置上嘅加密快取分段嗎？'],
  noCopies:['No unfinished copies were found.','冇搵到未完成副本。'],
  historyOn:['Turn on file history','開啟檔案歷史'], historyOff:['Turn off file history','關閉檔案歷史'], historyHelp:['File history keeps automatic saved versions and activity records. The Recycle Bin works either way, and turning it off deletes nothing.','檔案歷史會保留自動儲存版本同活動紀錄。資源回收筒點都照用，關閉亦唔會刪除任何嘢。'], cleared:['Unfinished copies cleared:','已清除未完成副本：']
 });
@@ -22,18 +34,26 @@ const help = (node, value) => { node.setAttribute('data-help-text', value); node
 export class StorageMaintenance extends SurfaceElement {
  constructor() {
   super();this.services={};this.translateText=value=>value;this.generation=0;this.disposed=false;this.pending=false;this.diagnostics=null;this.operations=[];
-  this.style(STYLE+BACKUP_ADVANCED_LOOK);
+  this.style(STYLE+BACKUP_ADVANCED_LOOK+`
+   .maintenance,.maintenance .settings{min-width:0}
+   #review-duplicate-cache{max-width:100%;min-height:48px;--md-outlined-button-container-height:auto;white-space:normal;overflow-wrap:anywhere}
+   #duplicate-cache-status:empty{display:none}
+  `);
   this.heading=element('h3',{id:'storage-maintenance-title'});this.message=element('p',{role:'status','aria-live':'polite'});this.note=element('p',{class:'note'});this.metrics=element('dl',{class:'metrics'});this.rows={};
   for(const key of ['target','current','history','temporary','pending','writers']){const label=element('dt'),value=element('dd');this.rows[key]={label,value};this.metrics.append(label,value);}
   // A Material text field, so the value reads in megabytes with a suffix and no browser spinner track.
   this.size=element('md-outlined-text-field',{type:'number',value:'80',min:'0.0009765625',max:'85.8306884765625',step:'any','suffix-text':'MB','no-spinner':''});this.size.addEventListener('input',()=>{this.sizeEdited=true;});
   this.pack=element('md-filled-button');this.pack.addEventListener('click',()=>void this.start());this.reload=element('md-outlined-button');this.reload.addEventListener('click',()=>void this.refresh());
   this.clear=element('md-outlined-button');this.clear.addEventListener('click',()=>void this.clearCopies());
+  this.duplicates=element('md-outlined-button',{id:'review-duplicate-cache','aria-describedby':'duplicate-cache-help'});
+  this.duplicates.addEventListener('click',()=>void this.reviewDuplicates());
+  this.duplicateHelp=element('p',{class:'note',id:'duplicate-cache-help'});
+  this.duplicateStatus=element('p',{id:'duplicate-cache-status',role:'status','aria-live':'polite'});
   this.repair=element('md-outlined-button');this.repair.addEventListener('click',()=>void this.repairHistory());
   this.history=element('md-outlined-button');this.history.addEventListener('click',()=>{if(!this.history.disabled)void this.act(()=>this.services.setFileHistory(this.diagnostics.fileHistory===false));});
   this.conflictsPanel=element('mfe-registry-conflicts-panel');this.registryPanel=element('mfe-registry-storage-panel');this.imagePanel=element('mfe-vault-image-panel');this.operationList=element('div',{class:'operations'});this.splitLink=element('md-text-button');this.splitLink.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('mfe:open-split-storage')));this.sharesLink=element('md-text-button',{id:'storage-shared-files'});this.sharesLink.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('mfe:open-shared-files')));
   // Packing is a rare, technical task, so it lives at the end of the folded Advanced block instead of under the backup table.
-  this.maintenance=element('section',{class:'maintenance','aria-labelledby':'storage-maintenance-title'},[this.heading,this.message,this.metrics,element('div',{class:'settings'},[this.size,this.pack,this.reload,this.clear,this.history,this.repair]),this.note,this.operationList]);
+  this.maintenance=element('section',{class:'maintenance','aria-labelledby':'storage-maintenance-title'},[this.heading,this.message,this.metrics,element('div',{class:'settings'},[this.size,this.pack,this.reload,this.clear,this.duplicates,this.history,this.repair]),this.duplicateHelp,this.duplicateStatus,this.note,this.operationList]);
   this.advancedLabel=element('h2',{class:'advanced-title'});this.advancedNote=element('p',{class:'advanced-note'});
   this.tabNames=['signin','schedule','oneoff','maintenance','vault','conflicts'];this.tabButtons={};this.tabList=element('div',{class:'tabs',role:'tablist'});
   this.tabNames.forEach((name,index)=>{const tab=element('div',{role:'tab',id:'advanced-tab-'+name,class:'tab'});tab.addEventListener('click',()=>this.showTab(name));
@@ -52,7 +72,15 @@ export class StorageMaintenance extends SurfaceElement {
   if(focus)this.tabButtons[name].focus?.();}
  t(key){const pair=COPY[key]||[key,key],external=this.translateText(pair[0]);return external!==pair[0]?external:localized({en:pair[0],yue:pair[1]},this.language);}
  configure({services={},translate=value=>value,language='en',getVaultState=()=>null}={}){this.services=services;this.translateText=translate;this.language=language;this.imagePanel.configure({services,translate,language,getVaultState});this.registryPanel.configure({services,translate,language,getVaultState});this.conflictsPanel.configure({services,translate,language,getVaultState});this.setVaultState(getVaultState());this.render();void this.refresh();return this;}
- setVaultState(state){const changed=this.vaultSessionId!==state?.sessionId;this.vaultSessionId=state?.sessionId;this.imagePanel.setVaultState(state);this.registryPanel.setVaultState(state);this.conflictsPanel.setVaultState(state);if(changed){this.generation++;this.pending=false;this.diagnostics=null;this.operations=[];this.sizeEdited=false;this.render();void this.refresh();}}
+ setVaultState(state){
+  const unlocked=Boolean(state?.sessionId)&&state.locked===false&&state.lockVerified!==false;
+  const changed=this.vaultSessionId!==state?.sessionId||this.unlocked!==unlocked||
+   this.duplicateStore!==state?.storageDir||this.duplicateCache!==state?.cacheDir;
+  this.duplicateStore=state?.storageDir;
+  this.duplicateCache=state?.cacheDir;
+  this.unlocked=unlocked;
+  if(changed)this.duplicateOutcome=null;
+  this.vaultSessionId=state?.sessionId;this.imagePanel.setVaultState(state);this.registryPanel.setVaultState(state);this.conflictsPanel.setVaultState(state);if(changed){this.generation++;this.pending=false;this.diagnostics=null;this.operations=[];this.sizeEdited=false;this.render();void this.refresh();}}
  async refresh(){if(this.disposed||this.pending)return;const request=++this.generation;this.pending=true;this.message.textContent=this.t('loading');this.render();try{const [diagnostics,operations]=await Promise.all([this.services.storageDiagnostics(),this.services.operations()]);if(this.disposed||request!==this.generation)return;this.diagnostics=diagnostics;this.operations=Array.isArray(operations)?operations:[];if(!this.sizeEdited)this.size.value=String(diagnostics.targetPartSizeBytes/1048576);this.message.textContent=diagnostics.packingError|| (diagnostics.packingPaused?this.t('paused'):diagnostics.activeWriters>0&&diagnostics.pendingPackingFiles>0?this.t('busy'):'');}catch{if(!this.disposed&&request===this.generation){this.diagnostics=null;this.operations=[];this.message.textContent=this.t('error');}}finally{if(!this.disposed&&request===this.generation){this.pending=false;this.render();}}}
  async act(callback){if(this.pending||this.disposed)return;this.pending=true;const request=++this.generation;this.render();let success=false;try{await callback();success=true;}catch(error){if(!this.disposed&&request===this.generation)this.message.textContent=String(error?.message||this.t('error'));}finally{if(!this.disposed&&request===this.generation){this.pending=false;this.render();if(success)await this.refresh();}}}
  async repairHistory(){
@@ -63,12 +91,57 @@ export class StorageMaintenance extends SurfaceElement {
   if(result&&!this.disposed&&session===this.vaultSessionId)this.message.textContent=result.repaired?`${this.t('repaired')} ${result.archive}`:this.t('noRepair');
  }
  async start(){if(this.pack.disabled||!this.diagnostics)return;let size;try{size=partBytes(this.size.value);}catch{this.message.textContent=this.t('invalid');this.size.focus();return;}await this.act(()=>this.services.startPacking({partSizeBytes:size}));}
+ duplicateReady(){
+  return this.unlocked && !this.disposed && this.diagnostics && !this.diagnostics.packingRunning &&
+   !this.operations.some(activePacking) && ['previewDuplicateCache','confirmDuplicateCache','clearDuplicateCache'].every(key=>typeof this.services[key]==='function');
+ }
+ describeParts({files,bytes}){
+  const locale=['yue','zh-HK'].includes(this.language)?'zh-HK':'en';
+  return `${files} ${this.t(files===1?'duplicatePart':'parts')} · ${humanBytes(bytes,locale)}`;
+ }
+ renderDuplicates(){
+  this.duplicates.textContent=this.t('reviewDuplicates');
+  this.duplicates.disabled=this.pending||!this.duplicateReady();
+  this.duplicateHelp.textContent=this.t('duplicateHelp');
+  const outcome=this.duplicateOutcome;
+  this.duplicateStatus.textContent=!outcome?'':typeof outcome==='string'?this.t(outcome):
+   `${this.t('duplicateRemoved')} ${this.describeParts(outcome)}. ${this.t('duplicateKept')} ${outcome.kept} ${this.t(outcome.kept===1?'duplicatePart':'parts')}.`;
+ }
+ async reviewDuplicates(){
+  if(this.pending||!this.duplicateReady())return;
+  const valid=count=>Number.isSafeInteger(count)&&count>=0;
+  const counts=value=>valid(value?.files)&&valid(value?.bytes);
+  const show=outcome=>{this.duplicateOutcome=outcome;this.renderDuplicates();};
+  const session=this.vaultSessionId;
+  await this.act(async()=>{
+   const request=this.generation;
+   const current=()=>request===this.generation&&this.duplicateReady();
+   try{
+    show('duplicatePreview');
+    const preview=await this.services.previewDuplicateCache();
+    if(!current())return;
+    if(!counts(preview))return show('duplicateRetry');
+    if(!preview.files)return show('duplicateNone');
+    if(typeof preview.token!=='string'||!preview.token.trim())return show('duplicateRetry');
+    const affected=[this.describeParts(preview),this.t('duplicateScope'),this.t('duplicateHelp')].join(' ');
+    show('duplicateConfirm');
+    const accepted=await this.services.confirmDuplicateCache(affected,this.duplicates);
+    if(!current())return;
+    if(accepted!==true)return show('duplicateCancel');
+    show('duplicateClear');
+    const result=await this.services.clearDuplicateCache(preview.token);
+    if(current())show(counts(result)&&valid(result.kept)?result:'duplicateRetry');
+   }catch{if(current())show('duplicateRetry');}
+  });
+  if(!this.disposed&&this.vaultSessionId===session&&!this.duplicates.disabled)this.duplicates.focus?.();
+ }
  async clearCopies(){if(this.clear.disabled||!this.diagnostics)return;let outcome='';
   await this.act(async()=>{const preview=await this.services.previewUnfinishedCopies();const describe=value=>`${value.files} ${this.t('files')} · ${humanBytes(value.bytes,this.language==='yue'||this.language==='zh-HK'?'zh-HK':'en')}`;
    if(!preview.files){outcome=this.t('noCopies');return;}const result=await this.services.clearUnfinishedCopies({token:preview.token,affected:describe(preview)});if(result)outcome=`${this.t('cleared')} ${describe(result)}`;});
   if(outcome&&!this.disposed)this.message.textContent=outcome;}
  render(){const locale=this.language==='yue'||this.language==='zh-HK'?'zh-HK':'en',size=value=>humanBytes(value,locale);
   this.advancedLabel.textContent=this.t('advanced');for(const name of this.tabNames)this.tabButtons[name].textContent=this.t('tab_'+name);this.advancedNote.textContent=this.t('advancedNote');this.splitLink.textContent=this.t('splitOpen');this.sharesLink.textContent=this.t('sharesOpen');this.heading.textContent=this.t('title');this.note.textContent=this.t('note');this.size.label=this.t('size');this.size.setAttribute('aria-label',this.t('size'));help(this.size,this.t('sizeHelp'));this.pack.textContent=this.t(this.diagnostics?.packingPaused?'resume':'pack');help(this.pack,this.t('packHelp'));this.reload.textContent=this.t('refresh');this.reload.disabled=this.pending;this.clear.textContent=this.t('clearCopies');help(this.clear,this.t('clearHelp'));this.history.textContent=this.t(this.diagnostics?.fileHistory===false?'historyOn':'historyOff');help(this.history,this.t('historyHelp'));this.repair.textContent=this.t('repair');help(this.repair,this.t('repairHelp'));this.repair.disabled=this.pending||!this.diagnostics||!this.services.repairInheritedHistory;this.history.disabled=this.pending||typeof this.diagnostics?.fileHistory!=='boolean';this.clear.disabled=this.pending||!this.diagnostics||Boolean(this.diagnostics.packingRunning);this.pack.disabled=this.pending||!this.diagnostics||this.operations.some(activePacking);this.size.disabled=this.pending;const d=this.diagnostics;
+  this.renderDuplicates();
   const counts=(parts,bytes,unit)=>`${parts} ${this.t(unit)} · ${size(bytes)}`;
   const values=d?{target:size(d.targetPartSizeBytes),current:counts(d.currentReferencedParts,d.currentReferencedBytes,'parts'),history:counts(d.historicalOnlyParts,d.historicalOnlyBytes,'parts'),temporary:counts(d.temporaryFiles,d.temporaryBytes,'files'),pending:String(d.pendingPackingFiles),writers:String(d.activeWriters)}:{};
   for(const [key,row]of Object.entries(this.rows)){row.label.textContent=this.t(key);row.value.textContent=values[key]??this.t('unavailable');}

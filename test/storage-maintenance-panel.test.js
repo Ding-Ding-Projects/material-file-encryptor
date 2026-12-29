@@ -110,3 +110,84 @@ test('the advanced tabs show one panel at a time, remember the choice and move w
   assert.equal(new StorageMaintenance().tab,'conflicts','the remembered tab opens next time');
  }finally{delete globalThis.localStorage;}
 });
+
+async function duplicatePanel(overrides={}) {
+ const panel=new StorageMaintenance();
+ for(const child of [panel.imagePanel,panel.registryPanel,panel.conflictsPanel])child.setVaultState=()=>{};
+ const calls=[];
+ panel.services={
+  storageDiagnostics:async()=>diagnostics, operations:async()=>[],
+  previewDuplicateCache:async()=>{calls.push('review');return {token:'preview-1',files:4,bytes:4194304};},
+  confirmDuplicateCache:async(affected,anchor)=>{calls.push(affected);assert.equal(anchor,panel.duplicates);return true;},
+  clearDuplicateCache:async token=>{calls.push(token);return {files:3,bytes:3145728,kept:1};},
+  ...overrides
+ };
+ panel.setVaultState({sessionId:'drive-a',locked:false});
+ await new Promise(resolve=>setImmediate(resolve));
+ return {panel,calls};
+}
+
+test('duplicate review uses its own confirmation and reports only the rechecked outcome',async()=>{
+ const {panel,calls}=await duplicatePanel();
+ assert.equal(panel.duplicates.disabled,false);
+ assert.ok(panel.duplicates!==panel.clear);
+ await panel.reviewDuplicates();
+ assert.equal(calls[0],'review');
+ assert.match(calls[1],/4 parts · 4 MB.*Permanently.*Originals, cache-only parts and protected copies/);
+ assert.equal(calls[2],'preview-1');
+ assert.equal(panel.duplicateStatus.textContent,'Removed 3 parts · 3 MB. Kept after rechecking 1 part.');
+ assert.equal(panel.duplicates.focused,true);
+ panel.setLanguage('yue');
+ assert.equal(panel.duplicates.textContent,'檢視重複快取');
+ assert.match(panel.duplicateStatus.textContent,/已移除/);
+ panel.setLanguage('bilingual');
+ assert.match(panel.duplicates.textContent,/Review duplicate cache · 檢視重複快取/);
+});
+
+test('empty, invalid, cancelled or expired duplicate reviews never report a deletion',async()=>{
+ for(const [override,expected] of [
+  [{previewDuplicateCache:async()=>({files:0,bytes:0})},/No eligible/],
+  [{previewDuplicateCache:async()=>({files:3,bytes:1})},/review the duplicate cache again/],
+  [{confirmDuplicateCache:async()=>false},/Cancelled/],
+  [{clearDuplicateCache:async()=>{throw Error('stale preview');}},/review the duplicate cache again/]
+ ]){
+  const {panel,calls}=await duplicatePanel(override);
+  await panel.reviewDuplicates();
+  assert.match(panel.duplicateStatus.textContent,expected);
+  assert.ok(!calls.includes('preview-1'));
+ }
+});
+
+test('pending reviews cannot be repeated or used after a lock, session change or disposal',async()=>{
+ for(const change of [p=>p.setVaultState({sessionId:'drive-a',locked:true}),p=>p.setVaultState({sessionId:'drive-b',locked:false}),p=>p.setVaultState({sessionId:'drive-a',locked:false,cacheDir:'other'}),p=>p.destroy()]){
+  let answer;
+  const {panel,calls}=await duplicatePanel({confirmDuplicateCache:()=>new Promise(resolve=>{answer=resolve;})});
+  const reviewing=panel.reviewDuplicates();
+  assert.match(panel.duplicateStatus.textContent,/Checking cached/);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.match(panel.duplicateStatus.textContent,/Waiting for confirmation/);
+  assert.equal(panel.duplicates.disabled,true);
+  await panel.reviewDuplicates();
+  change(panel);
+  answer(true);
+  await reviewing;
+  assert.deepEqual(calls,['review']);
+  if(!panel.unlocked)assert.equal(panel.duplicates.disabled,true);
+ }
+});
+
+test('disabled during packing and while clearing, including a final all-retained result',async()=>{
+ const {panel,calls}=await duplicatePanel({storageDiagnostics:async()=>({...diagnostics,packingRunning:true})});
+ assert.equal(panel.duplicates.disabled,true);
+ await panel.reviewDuplicates();
+ assert.deepEqual(calls,[]);
+ let finish;
+ const {panel:active}=await duplicatePanel({clearDuplicateCache:()=>new Promise(resolve=>{finish=resolve;})});
+ const clearing=active.reviewDuplicates();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(active.duplicates.disabled,true);
+ assert.match(active.duplicateStatus.textContent,/Clearing verified/);
+ finish({files:0,bytes:0,kept:4});
+ await clearing;
+ assert.match(active.duplicateStatus.textContent,/Removed 0 parts · 0 B.*Kept after rechecking 4 parts/);
+});
