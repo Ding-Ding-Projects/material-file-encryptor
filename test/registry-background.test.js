@@ -24,6 +24,7 @@ async function fixture(t, { xml, marker, normalize } = {}) {
 test('registration is signed-in, least privilege, no wake and exact executable', async t => {
   const f = await fixture(t); await f.register(true);
   const xml = f.readXml();
+  assert.match(xml, /<ExecutionTimeLimit>PT0S<\/ExecutionTimeLimit>/);
   for (const expected of ['<LogonType>InteractiveToken</LogonType>', `<UserId>${principal}</UserId>`, '<RunLevel>LeastPrivilege</RunLevel>', '<WakeToRun>false</WakeToRun>', '<Arguments>--registry-sync</Arguments>']) assert.ok(xml.includes(expected));
   assert.equal(f.commands.some(command => command.args.includes('/RP')), false);
   assert.equal(f.commands.find(command=>command.args.includes('/Create')).args.includes('/F'),false);
@@ -39,6 +40,31 @@ test('owned missing or disabled schedule triggers are repaired while intact task
     const before=creates();f.replaceXml(altered);await f.register(true);assert.equal(creates(),before+1);assert.equal(f.readXml(),valid);
   }
 });
+test('an owned one-hour task is updated in place once, never stopped on a closed launch', async t => {
+  const f = await fixture(t);
+  await f.register(true);
+  const valid = f.readXml();
+  f.replaceXml(valid.replace('PT0S', 'PT1H'));
+  f.commands.length = 0;
+  await f.register(true);
+  await f.register(true);
+  assert.equal(f.readXml(), valid);
+  const mutations = f.commands.filter(({ args }) => !args.includes('/Query') && !args.includes('/user'));
+  assert.deepEqual(mutations.map(({ args }) => args[0]), ['/Create']);
+  assert.ok(mutations[0].args.includes('/F'));
+});
+
+test('a missing, finite or conflicting task time limit fails readback', async t => {
+  for (const replacement of ['', '<ExecutionTimeLimit>PT1H</ExecutionTimeLimit>',
+    '<ExecutionTimeLimit>PT0S</ExecutionTimeLimit><ExecutionTimeLimit>PT1H</ExecutionTimeLimit>']) {
+    const f = await fixture(t, { normalize: xml => xml.replace('<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>', replacement) });
+    await assert.rejects(f.register(true), /readback did not match/);
+    const marker = JSON.parse(await fs.readFile(path.join(f.root, 'registry-task-owned.json'), 'utf8'));
+    assert.equal(marker.pending, true);
+    assert.equal(f.commands.some(({ args }) => args.includes('/End') || args.includes('/Delete')), false);
+  }
+});
+
 test('an existing repointed task is preserved even when its arguments match', async t => {
   const executable = 'C:\\Program Files\\MaterialFileEncryptor\\MaterialFileEncryptor.exe';
   for (const enabled of [true, false]) {
