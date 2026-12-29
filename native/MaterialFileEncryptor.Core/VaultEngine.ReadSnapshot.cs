@@ -10,7 +10,7 @@ public sealed partial class VaultEngine
         {
             Check();var entry=Clone(Find(VaultPath.Normalize(path)));
             if(entry.Directory)throw new IOException("Choose a file to export.");
-            var identity=Guid.NewGuid().ToString("N");readSnapshots.Add(identity,entry);
+            var identity=Guid.NewGuid().ToString("N");cacheProtectionRevision++;readSnapshots.Add(identity,entry);
             return new ReadSnapshot(this,identity,entry,AcquireStorageOperation());
         }
     }

@@ -166,7 +166,7 @@ public sealed partial class VaultEngine
             if(pair.Key==null||orphans.ContainsKey(id)||writers.GetValueOrDefault(id)!=0||packingQueue.GetValueOrDefault(id)!=cap)return false;
             original=Clone(pair.Value);path=pair.Key;generation=writerGenerations.GetValueOrDefault(id);
             if(IsPacked(original,cap)){packingQueue.Remove(id);try{SaveJournal();}catch{packingQueue[id]=cap;throw;}return true;}
-            readSnapshots.Add(pin,original);
+            cacheProtectionRevision++;readSnapshots.Add(pin,original);
         }
         try
         {

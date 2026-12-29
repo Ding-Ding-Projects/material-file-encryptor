@@ -8,7 +8,8 @@ public sealed partial class VaultEngine
     // downloads and offline pins are outside the automatic release policy.
     internal long PublishedCacheAllowance { get; set; } = 512L * 1024 * 1024;
     private long retainedPublishedBytes;
-    private readonly ConcurrentDictionary<string, (long Length, DateTime Written)> publishedCopies = new();
+    private readonly ConcurrentDictionary<string, (long Length, int Encoding)> publishedCopies = new();
+    private long cacheProtectionRevision;
 
     /// <summary>Keep the materialized cache when a history consumer indexes the cache folder.</summary>
     public bool RetainHistoryCache { get; set; }
@@ -19,23 +20,17 @@ public sealed partial class VaultEngine
 
     private void VerifyPublishedPart(string target, string id, int encoding, CancellationToken token)
     {
-        if (!IsLocalFolderStorage)
-        {
-            VerifyPart(target, id, encoding, token);
-            return;
-        }
-
-        // Hold the replacement stable while authenticating its complete contents.
-        using var sourceCopy = File.OpenRead(target);
         VerifyPart(target, id, encoding, token);
-        publishedCopies[id] = (sourceCopy.Length, File.GetLastWriteTimeUtc(target));
+        if (IsLocalFolderStorage) publishedCopies[id] = (new FileInfo(target).Length, encoding);
     }
 
-    // Publication owns publicationWorker. Wait for the durable journal acknowledgement
-    // and all dependent commits before considering a copy for automatic release.
+    // Publication owns publicationWorker. Only this batch's acknowledged copies
+    // qualify. Deferred, protected and failed candidates are never queued indefinitely.
     private void TrimPublishedCache(CancellationToken token)
     {
         if (publishedCopies.IsEmpty || !IsLocalFolderStorage) return;
+        long initialRevision, initialProtection;
+        HashSet<string> protectedParts;
         lock (gate)
         {
             if (disposed || pending.Count != 0 || !sourceAvailable) return;
@@ -43,35 +38,43 @@ public sealed partial class VaultEngine
             if (batchBytes <= PublishedCacheAllowance - retainedPublishedBytes)
             {
                 retainedPublishedBytes += batchBytes;
-                publishedCopies.Clear();
                 return;
             }
 
-            var protectedParts = ProtectedCacheParts();
-            foreach (var (id, stamp) in publishedCopies)
-            {
-                if (token.IsCancellationRequested) return;
-                publishedCopies.TryRemove(id, out _);
-                if (protectedParts.Contains(id) || IsUnsealed(id)) continue;
-                if (stamp.Length <= PublishedCacheAllowance - retainedPublishedBytes)
-                {
-                    retainedPublishedBytes += stamp.Length;
-                    continue;
-                }
+            initialRevision = revision;
+            initialProtection = cacheProtectionRevision;
+            protectedParts = ProtectedCacheParts();
+        }
 
-                try
+        foreach (var (id, copy) in publishedCopies)
+        {
+            if (token.IsCancellationRequested) return;
+            if (protectedParts.Contains(id)) continue;
+            try
+            {
+                var target = ObjectPath(source, "parts", id);
+                var local = ObjectPath(cache, "parts", id);
+                // Windows FileShare.Read prevents writes and replacement until the
+                // deletion finishes. Authentication must not hold the namespace lock.
+                using var sourceCopy = File.OpenRead(target);
+                if (sourceCopy.Length != copy.Length || new FileInfo(local).Length != copy.Length) continue;
+                VerifyPart(target, id, copy.Encoding, token);
+                lock (gate)
                 {
-                    var target = ObjectPath(source, "parts", id);
-                    var local = ObjectPath(cache, "parts", id);
-                    using var sourceCopy = File.OpenRead(target);
-                    if (sourceCopy.Length != stamp.Length || File.GetLastWriteTimeUtc(target) != stamp.Written ||
-                        new FileInfo(local).Length != stamp.Length) continue;
-                    File.Delete(local);
+                    if (disposed || pending.Count != 0 || !sourceAvailable || !IsLocalFolderStorage ||
+                        revision != initialRevision || cacheProtectionRevision != initialProtection ||
+                        pendingVersions.Count != 0) return;
+                    if (encryptedSnapshotParts.Values.Any(parts => parts.Contains(id)) || IsUnsealed(id)) continue;
+                    if (copy.Length <= PublishedCacheAllowance - retainedPublishedBytes)
+                        retainedPublishedBytes += copy.Length;
+                    else
+                        File.Delete(local);
                 }
-                catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
-                {
-                    // A disappeared or busy copy must never turn a successful publication into a failure.
-                }
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or
+                ArgumentException or InvalidDataException or System.Security.Cryptography.CryptographicException)
+            {
+                // A damaged, disappeared or busy copy must retain its local counterpart.
             }
         }
     }

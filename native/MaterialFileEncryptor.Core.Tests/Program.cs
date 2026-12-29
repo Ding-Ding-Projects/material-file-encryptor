@@ -10,6 +10,7 @@ var cases = new (string,Action)[] {
     ("published cache direct reads and offline pins",PublishedCacheTests.DirectReadsAndPins),
     ("published cache preserves history materialization",PublishedCacheTests.HistoryCopies),
     ("published cache protects pinned, open and snapshot copies",PublishedCacheTests.ProtectedCopies),
+    ("published cache rejects tampering with an unchanged timestamp",PublishedCacheTests.ReauthenticateBeforeRelease),
     ("published cache keeps interrupted and missing source copies",PublishedCacheTests.InterruptedPublication),
     ("conflict review choices preserve history and survive reopen",ConflictReviewTests.Choices),
     ("conflict review rejects stale versions and renamed review paths",ConflictReviewTests.Stale),

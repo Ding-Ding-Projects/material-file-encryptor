@@ -74,6 +74,26 @@ internal static class PublishedCacheTests
         Check(Parts(options.CacheRoot).Length == 3, "A protected copy was released or an eligible copy remained.");
     });
 
+    internal static void ReauthenticateBeforeRelease() => WithVault((vault, options) =>
+    {
+        vault.CreateFile("file");
+        vault.WriteRange("file", 0, "authenticated"u8);
+        vault.PublicationTestPoint = phase =>
+        {
+            if (phase != "acknowledged") return;
+            var path = Parts(options.StorageRoot).Single();
+            var written = File.GetLastWriteTimeUtc(path);
+            var bytes = File.ReadAllBytes(path);
+            bytes[^1] ^= 1;
+            File.WriteAllBytes(path, bytes);
+            File.SetLastWriteTimeUtc(path, written);
+        };
+        vault.FlushAsync().GetAwaiter().GetResult();
+        Check(vault.Status.PendingCommits == 0 && Parts(options.CacheRoot).Length == 1, "Damaged storage displaced a valid copy.");
+        var result = new byte[13];
+        Check(vault.ReadRange("file", 0, result) == result.Length && result.SequenceEqual("authenticated"u8.ToArray()), "Cached bytes were lost.");
+    });
+
     internal static void InterruptedPublication() => WithVault((vault, options) =>
     {
         vault.CreateFile("file");

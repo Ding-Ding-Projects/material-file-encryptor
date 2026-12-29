@@ -524,7 +524,7 @@ public sealed partial class VaultEngine : IDisposable
     }
     private sealed class OpenLease(VaultEngine engine,string id) : IDisposable { private bool closed; public void Dispose() { lock(engine.gate) { if(closed)return; closed=true; if(engine.open.TryGetValue(id,out var count)) { if(count==1) {engine.open.Remove(id);if(engine.orphans.Remove(id)&&!engine.entries.Values.Any(entry=>entry.Id==id))engine.versionDue.Remove(id);}else engine.open[id]=count-1; } } } }
     public IDisposable AcquireOpen(string path) { lock(gate) { Check(); return AcquireOpenById(Find(VaultPath.Normalize(path)).Id); } }
-    public IDisposable AcquireOpenById(string id) { lock(gate) { Check(); FindId(id); open[id]=open.GetValueOrDefault(id)+1; return new OpenLease(this,id); } }
+    public IDisposable AcquireOpenById(string id) { lock(gate) { Check(); FindId(id); if(!open.ContainsKey(id))cacheProtectionRevision++; open[id]=open.GetValueOrDefault(id)+1; return new OpenLease(this,id); } }
     public void SetPartSize(long bytes) { lock(gate) { Check(); ValidatePartSize(bytes); partSize=bytes; SaveJournal(); } }
     private bool FlushLocal(IReadOnlyList<ConflictResolution>? resolutions=null,IReadOnlyList<DeletionResolution>? deletionResolutions=null,IReadOnlyList<ConflictRecovery>? recoveries=null)
     {
@@ -649,6 +649,7 @@ public sealed partial class VaultEngine : IDisposable
         }
         catch(Exception error)when(error is IOException or UnauthorizedAccessException or CryptographicException or InvalidDataException)
         {bool remainsAvailable=Directory.Exists(source);lock(gate){sourceAvailable=remainsAvailable;lastError="Encrypted source publication is incomplete; durable local changes remain queued.";}}
+        finally { publishedCopies.Clear(); }
     }
     // A folder of small files makes one encrypted part per file, and each durable copy waits for the disk.
     // Parts are immutable and named by their content, so the plain case (sealed in the cache, absent from
@@ -880,7 +881,7 @@ public sealed partial class VaultEngine : IDisposable
         lock(gate)
         {
             Check(); path=VaultPath.Normalize(path); var selected=path==""?entries.Values.ToArray():new[]{Find(path)}.Concat(entries.Where(p=>p.Key.StartsWith(path+"/",StringComparison.OrdinalIgnoreCase)).Select(p=>p.Value)).ToArray();
-            if(keepOffline) { foreach(var e in selected) foreach(var record in AllRecords(e)) { cancellationToken.ThrowIfCancellationRequested(); VerifyRecord(record,Math.Max(e.ChunkSize,e.OverlaySize),cancellationToken, retainCache:true); } foreach(var e in selected)pinned.Add(e.Id); if(path=="")pinned.Add(config.VaultId); }
+            if(keepOffline) { cacheProtectionRevision++; foreach(var e in selected) foreach(var record in AllRecords(e)) { cancellationToken.ThrowIfCancellationRequested(); VerifyRecord(record,Math.Max(e.ChunkSize,e.OverlaySize),cancellationToken, retainCache:true); } foreach(var e in selected)pinned.Add(e.Id); if(path=="")pinned.Add(config.VaultId); }
             else { foreach(var e in selected)pinned.Remove(e.Id); if(path=="")pinned.Remove(config.VaultId); }
             SaveJournal(); return Task.CompletedTask;
         }
