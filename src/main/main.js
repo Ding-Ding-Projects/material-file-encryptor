@@ -602,7 +602,9 @@ async function dispatchRequest(method, params, context) {
         }),
         destination: filename => safeDestination(filename, [app.getPath('userData')]),
         status: async sessionId => {
-          if (quitPending || shuttingDown || updateInstallLease || vaultSessions.selectedId !== sessionId)
+          const target = vaultSessions.rows.get(sessionId);
+          if (quitPending || shuttingDown || updateInstallLease || vaultSessions.selectedId !== id ||
+              !target || (target.preferences.transport || 'folder') !== 'folder')
             throw Error('The selected vault is no longer available.');
           return registrySync.status(sessionId);
         },

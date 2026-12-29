@@ -69,6 +69,65 @@ test('the request accepts only the selected session and supported format', () =>
     assert.throws(() => validateRequest('exportRegistryStorage', { ...request, ...extra }));
 });
 
+const overview = { sessionId: 'second', format: 'dockerfile', overview: true, deviceId: 'b'.repeat(32), repository };
+
+test('overview requests require a complete drive identity and cannot supply export data', () => {
+  assert.deepEqual(validateRequest('exportRegistryStorage', overview), overview);
+  for (const extra of [{ overview: false }, { deviceId: null }, { repository: undefined }, { source: 'private' },
+    { deviceId: 'other' }, { digest }, { path: 'output' }])
+    assert.throws(() => validateRequest('exportRegistryStorage', { ...overview, ...extra }));
+});
+
+test('the overview exports the preparing drive independently of the selected drive', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'registry-report-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const filePath = path.join(directory, 'Dockerfile');
+  const current = { ...status, source: 'private-folder', sessionId: 'second', deviceId: overview.deviceId,
+    state: 'preparing', activeOperation: { sessionId: 'second' },
+    progress: { step: 'preparing', phase: 'staging', unit: 'parts', completedFiles: 5, totalFiles: 30 } };
+  const services = {
+    selectedId: 'main',
+    status: async id => {
+      assert.equal(id, 'second');
+      return structuredClone(current);
+    },
+    choose: async () => {
+      current.progress.completedFiles++;
+      return { filePath };
+    },
+    destination: async filename => filename,
+  };
+  assert.deepEqual(await exportRegistryStorage(overview, services), { saved: true });
+  const saved = await fs.readFile(filePath, 'utf8');
+  assert.doesNotMatch(saved, /private-folder|bbbbbbbb|second/);
+  const report = readReport('dockerfile', saved);
+  assert.equal(report.state, 'preparing');
+  assert.equal(report.progress.completedFiles, 6);
+  assert.equal(report.lastVerifiedSnapshot.reference, repository + '@' + digest);
+});
+
+test('a changed overview drive or destination cannot be exported from a stale dialog', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'registry-report-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const current = { ...status, source: 'private-folder', sessionId: 'second', deviceId: overview.deviceId };
+  const services = { selectedId: 'main', status: async () => current, destination: async filename => filename,
+    choose: async () => assert.fail('A stale request must stop before the picker') };
+  await assert.rejects(exportRegistryStorage({ ...overview, deviceId: 'c'.repeat(32) }, services));
+  for (const changes of [{ source: 'changed' }, { deviceId: 'c'.repeat(32) }, { configured: false },
+    { configuration: { repository: 'other/repo' } }, { configuration: { repository, visibility: 'private' } },
+    { state: 'preparing', activeOperation: { sessionId: 'main' } }]) {
+    let picked = false;
+    services.status = async () => picked ? { ...current, ...changes } : current;
+    services.choose = async () => {
+      picked = true;
+      return { filePath: path.join(directory, 'Dockerfile') };
+    };
+    await assert.rejects(exportRegistryStorage(overview, services));
+    assert.equal(picked, true);
+  }
+  assert.deepEqual(await fs.readdir(directory), []);
+});
+
 test('the picker can cancel, the latest status wins, and existing files are preserved', async t => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'registry-report-'));
   t.after(() => fs.rm(directory, { recursive: true, force: true }));
