@@ -80,7 +80,15 @@ test('the website FAQ page holds every question and answer in both languages, wi
     for (const value of [entry.question.en, entry.question.yue, entry.answer.en, entry.answer.yue]) assert.ok(page.includes(value), entry.id);
     if (entry.article) assert.ok(page.includes(`href="${faqArticleRoute(entry.article)}"`), entry.id);
   }
-  assert.match(page, /data-site-search-faq/);
+  const scopes = [...page.matchAll(/data-site-search-faq="([^"]*)"/g)].map(match => match[1]);
+  assert.deepEqual(scopes, ['', ...Object.keys(FAQ_TOPICS).filter(id => FAQ_ITEMS.some(item => item.topic === id))]);
+  assert.equal((page.match(/data-faq-clear/g) || []).length, scopes.length);
+  assert.match(page, /Search all topics/);
+  for (const id of scopes.slice(1)) {
+    const [en, yue] = FAQ_TOPICS[id];
+    assert.ok(page.includes('Search in ' + en));
+    assert.ok(page.includes('搜尋「' + yue + '」'));
+  }
   assert.match(read('docs/site/extra-pages.mjs'), /FAQ_PAGE_FILE/);
   assert.match(read('scripts/build-site.mjs'), /injectHomeFaq\(/);
   assert.match(read('docs/site/modern/entry.js'), /mountFaqPage/);
@@ -93,7 +101,7 @@ test('the app FAQ page reads the shared source, has its own regex-capable search
   assert.match(source, /search\.filter\(/);
   assert.match(source, /openPage\(entry\.page\)/);
   assert.match(source, /openArticle\(faqArticleId\(entry\.article\)/);
-  assert.match(app, /mountFeature\('faq','FAQ','常見問題',\(\)=>import\('\.\/features\/faq\/index\.js'\)/);
+  assert.match(app, /mountFeature\('faq','Frequently asked questions','常見問題',\(\)=>import\('\.\/features\/faq\/index\.js'\)/);
   assert.match(app, /openPage:openFaqPage,openArticle:openFaqArticle/);
   assert.match(read('src/renderer/performance-timing.js'), /'faq'/);
   assert.match(read('src/renderer/features/shell/navigation.js'), /help:\['help','onboarding','faq',/);

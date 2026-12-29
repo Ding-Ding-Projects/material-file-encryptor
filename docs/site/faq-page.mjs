@@ -12,7 +12,7 @@ export function homeFaqMarkup(items = FAQ_ITEMS) {
     const guide = entry.article ? `<a class="faq-guide" href="${esc(faqArticleRoute(entry.article))}">${bi('Read the guide', '睇說明')}</a>` : '';
     return `<details data-faq-id="${esc(entry.id)}"><summary>${bi(entry.question.en, entry.question.yue)}<span aria-hidden="true">+</span></summary><p>${bi(entry.answer.en, entry.answer.yue)}${guide ? ' ' + guide : ''}</p></details>`;
   }).join('');
-  const more = `<p class="faq-all"><a class="button button-outline button-small" href="${FAQ_PAGE_FILE}">${bi(`All ${items.length} questions`, `全部 ${items.length} 條問題`)}</a></p>`;
+  const more = `<p class="faq-all"><a class="button button-outline button-small" href="${FAQ_PAGE_FILE}">${bi(`Frequently asked questions (${items.length})`, `常見問題（${items.length}）`)}</a></p>`;
   return `<div class="faq-list">${entries}${more}</div>`;
 }
 
@@ -30,7 +30,20 @@ export function faqPage(items = FAQ_ITEMS) {
     const [topicEn, topicYue] = FAQ_TOPICS[entry.topic];
     const where = entry.page ? `<span class="chip faq-where">${bi(`In the app: ${FAQ_PAGE_LABELS[entry.page][0]}`, `喺應用程式：${FAQ_PAGE_LABELS[entry.page][1]}`)}</span>` : '';
     const guide = entry.article ? `<a class="btn" href="${esc(faqArticleRoute(entry.article))}">${bi('Read the guide', '睇說明')}</a>` : '';
-    return `<li class="faq-card" id="faq-${esc(entry.id)}" data-faq-id="${esc(entry.id)}" data-topic="${esc(entry.topic)}" data-text="${esc(faqSearchText(entry).toLowerCase())}" style="--i:${Math.min(index, 12)}"><details><summary><span class="faq-topic">${bi(topicEn, topicYue)}</span><span class="faq-question">${bi(entry.question.en, entry.question.yue)}</span><span class="faq-chevron" aria-hidden="true">+</span></summary><div class="faq-answer"><p>${bi(entry.answer.en, entry.answer.yue)}</p>${where || guide ? `<p class="faq-links">${where}${guide}</p>` : ''}</div></details></li>`;
+    return `<li class="faq-card" id="faq-${esc(entry.id)}" data-faq-id="${esc(entry.id)}" data-topic="${esc(entry.topic)}" data-text="${esc([faqSearchText(entry), topicEn, topicYue].join(' '))}" style="--i:${Math.min(index, 12)}"><details><summary><span class="faq-topic">${bi(topicEn, topicYue)}</span><span class="faq-question">${bi(entry.question.en, entry.question.yue)}</span><span class="faq-chevron" aria-hidden="true">+</span></summary><div class="faq-answer"><p>${bi(entry.answer.en, entry.answer.yue)}</p>${where || guide ? `<p class="faq-links">${where}${guide}</p>` : ''}</div></details></li>`;
   }).join('');
-  return `<header class="hub-header"><h1 class="hub-title">${bi('Frequently asked questions', '常見問題')}</h1><p class="hub-lede">${bi('Short, true answers to what people ask most about the Windows app: unlocking, keys, folders, offline use, recovery and updates. The app has the same questions under Help, so the two always agree.', '大家最常問嘅 Windows 應用程式問題，簡短又真確嘅答案：解鎖、鎖匙、資料夾、離線使用、復原同更新。應用程式嘅說明入面有同樣嘅問題，兩邊永遠一致。')}</p></header><section class="site-search" data-site-search-faq aria-label="Search questions"><p class="site-search-title">${bi('Search questions', '搜尋問題')}</p><div data-search-host></div><p class="search-status" role="status" data-search-status></p></section><div class="filter-row" role="group" aria-label="Topics">${chips}</div><p class="small" id="faq-count" role="status" aria-live="polite"></p><ul class="faq-cards" id="faq-cards">${cards}</ul><p class="small faq-empty" id="faq-empty" hidden>${bi('No question matches. Clear the search or choose All topics.', '冇問題符合。清除搜尋或者揀「全部主題」。')}</p>`;
+  const panel = (id, en, yue) => `<section class="site-search faq-search" data-site-search-faq="${esc(id)}" aria-labelledby="faq-search-${esc(id)}" ${id ? 'hidden' : ''}>
+    <p class="site-search-title" id="faq-search-${esc(id)}">${bi(en, yue)}</p>
+    ${id ? '' : `<p id="faq-paused" hidden>${bi('All topics paused. Edit or clear this search to resume.', '已暫停搜尋全部主題。修改或清除呢項搜尋就會繼續。')}</p>`}
+    <div class="faq-search-row"><div data-search-host></div><button type="button" data-faq-clear>${bi('Clear', '清除')}</button></div>
+    <p class="search-status" role="status" data-search-status></p>
+  </section>`;
+  return `<header class="hub-header"><h1 class="hub-title">${bi('Frequently asked questions', '常見問題')}</h1>
+    <p class="hub-lede">${bi('Search every answer or choose a topic to search it separately. Each topic remembers your search while this page is open.', '你可以搜尋全部答案，或者揀一個主題單獨搜尋。只要呢頁仲開住，每個主題都會記住你嘅搜尋。')}</p></header>
+    ${panel('', 'Search all topics', '搜尋全部主題')}
+    <div class="filter-row" id="faq-topics" role="group" aria-label="Topics">${chips}</div>
+    ${topics.map(([id, [en, yue]]) => panel(id, 'Search in ' + en, '搜尋「' + yue + '」')).join('')}
+    <p class="small" id="faq-count" role="status" aria-live="polite"></p>
+    <ul class="faq-cards" id="faq-cards">${cards}</ul>
+    <p class="small faq-empty" id="faq-empty" hidden>${bi('No matches. Try another search or clear this field.', '搵唔到符合嘅問題。請試吓其他字眼，或者清除搜尋。')}</p>`;
 }
