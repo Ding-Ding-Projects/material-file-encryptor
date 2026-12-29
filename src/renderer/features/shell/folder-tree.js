@@ -1,3 +1,5 @@
+import {addedInstant} from './drive-added.js';
+
 /** Pure helpers that turn the flat list of encrypted entry paths into a folder tree, a scoped listing and a sorted table. */
 
 /** Splits a stored path into its non-empty segments, accepting both separators. */
@@ -81,7 +83,7 @@ export function breadcrumbs(folder) {
   return parts.map((name, index) => ({name, path: parts.slice(0, index + 1).join('/')}));
 }
 
-export const SORT_KEYS = Object.freeze(['name', 'availability', 'size', 'modified', 'parts']);
+export const SORT_KEYS = Object.freeze(['name', 'availability', 'size', 'modified', 'added', 'parts']);
 
 /** Returns a sorted copy. Unknown keys fall back to the name; equal keys keep a stable name order. */
 export function sortFiles(files, {key = 'name', direction = 'asc'} = {}, locale = 'en') {
@@ -92,10 +94,12 @@ export function sortFiles(files, {key = 'name', direction = 'asc'} = {}, locale 
     availability: file => (file.offline ? 1 : 0),
     size: file => Number(file.size) || 0,
     modified: file => Date.parse(file.modified) || 0,
+    added: file => addedInstant(file.addedUtc),
     parts: file => Number(file.partCount) || 0
   }[SORT_KEYS.includes(key) ? key : 'name'];
   return [...files].sort((a, b) => {
     const left = value(a), right = value(b);
+    if ((left === null) !== (right === null)) return left === null ? 1 : -1;
     const order = typeof left === 'string' ? collator.compare(left, right) : left - right;
     return order !== 0 ? sign * order : collator.compare(String(a.path ?? ''), String(b.path ?? ''));
   });

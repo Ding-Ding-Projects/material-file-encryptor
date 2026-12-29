@@ -1,0 +1,67 @@
+/* Scope the responsive rows to the file pane, which can shrink independently of the window. */
+#drive-content .drive-center { container-name: driveFiles; }
+#view-drive[data-offline-board] .added { display: none; }
+#view-drive:not([data-offline-board]) #drive-content .table-scroll table { min-width: 0; }
+#view-drive #drive-content th.added { width: 128px; }
+#view-drive #drive-content th.parts { width: 80px; }
+#view-drive #drive-content th[data-sort],
+#view-drive #drive-content #file-list td:is(.modified,.added,.parts) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  padding-inline-end: 8px;
+}
+#view-drive #drive-content #file-list .availability-content { white-space: normal; overflow-wrap: anywhere; }
+#view-drive #drive-content #file-list tr.selected td.added { color: var(--md-sys-color-on-secondary-container); }
+
+@container driveFiles (max-width: 760px) {
+  #view-drive:not([data-offline-board]) #drive-content {
+    & .drive-center > .path-bar { flex-wrap: wrap; gap: 4px; padding: 6px 8px; }
+    & .path-bar .toolbar-actions { flex: 1 1 360px; flex-wrap: wrap; gap: 4px; }
+    & .path-bar .toolbar-actions > mfe-search { flex: 1 1 144px; min-width: min(144px,100%); }
+    & .path-bar .toolbar-actions > md-text-button {
+      flex: none;
+      min-height: 48px;
+      --md-text-button-container-height: 48px;
+    }
+    & .path-bar #sort-button { display: inline-flex; order: 2; }
+    & .table-scroll table, & .table-scroll tbody { display: block; width: 100%; }
+    & .table-scroll thead { display: none; }
+    & #file-list > tr {
+      display: grid;
+      grid-template: auto / 48px minmax(0,1fr);
+      align-items: center;
+      gap: 4px 8px;
+      padding: 8px;
+      height: auto;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    & #file-list > tr > td:nth-child(n) {
+      display: block;
+      grid-area: auto / 2;
+      justify-self: stretch;
+      width: auto !important;
+      min-width: 0;
+      max-width: none;
+      height: auto;
+      padding: 0;
+      border: 0;
+      text-align: start;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    & #file-list > tr > td:first-child { grid-area: 1 / 1; min-height: 48px; display: grid; place-items: center; }
+    & #file-list > tr > td:nth-child(n+4) {
+      display: grid !important; /* Override the existing narrow Modified cell. */
+      grid-template-columns: minmax(0, 42%) minmax(0,1fr);
+      gap: 8px;
+      font-size: var(--fs-small);
+    }
+    & #file-list > tr > td:nth-child(n+4)::before {
+      content: attr(data-label);
+      display: block;
+      color: inherit;
+      font-weight: 500;
+    }
+  }
+}
