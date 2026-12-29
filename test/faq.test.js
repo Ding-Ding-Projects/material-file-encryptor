@@ -55,7 +55,7 @@ test('every app page an answer opens is a page the app mounts, and every guide i
 test('the README FAQ section is generated from the shared source and holds every question', () => {
   const readme = read('README.md');
   assert.equal(withReadmeFaq(readme), readme, 'README FAQ differs from src/shared/faq.js; run node scripts/refresh-faq.mjs');
-  assert.ok(readme.includes(`${FAQ_README_HEADING}\n\n${faqMarkdown()}\n\n## `));
+  assert.ok(readme.replaceAll('\r\n', '\n').includes(`${FAQ_README_HEADING}\n\n${faqMarkdown()}\n\n## `));
   for (const entry of FAQ_ITEMS) {
     assert.ok(readme.includes(`<summary>${entry.question.en}</summary>`), entry.id);
     assert.ok(readme.includes(entry.answer.en), entry.id);
@@ -113,4 +113,12 @@ test('language selection picks English, Cantonese or both', () => {
   assert.equal(faqText(pair, 'yue'), pair.yue);
   assert.equal(faqText(pair, 'bilingual'), `${pair.en} · ${pair.yue}`);
   assert.equal(faqText(['a', 'b'], 'yue'), 'b');
+});
+
+test('compact search prompts keep the full topic label for assistive technology', () => {
+  for (const file of ['src/renderer/features/faq/index.js', 'docs/site/modern/faq-page.js']) {
+    const source = read(file);
+    assert.match(source, /search\.setAttribute\('label', label\)/);
+    assert.match(source, /search\.input\.placeholder = .*'Search', '搜尋'/);
+  }
 });

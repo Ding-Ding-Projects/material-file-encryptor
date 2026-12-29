@@ -164,5 +164,7 @@ body.page-hub .publication-search,body.page-hub mfe-search[data-site-search="con
  .faq-card summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
  .faq-topic{grid-column:1/-1;justify-self:start;max-width:100%}
  .faq-search-row{grid-template-columns:minmax(0,1fr)}
+ /* Reserve room for the regex button touch target. */
+ .faq-search-row mfe-search{margin-inline-end:8px}
  .faq-search-row [data-faq-clear]{justify-self:end}
 }

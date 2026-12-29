@@ -34,6 +34,8 @@ const SHEET = PAGE_SHEET_BASE + `
  .faq-page .faq-card summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
  .faq-page .faq-topic{grid-column:1/-1;justify-self:start;max-inline-size:100%}
  .faq-page .faq-field{grid-template-columns:minmax(0,1fr)}
+ /* Reserve room for the regex button touch target. */
+ .faq-field mfe-search{margin-inline-end:8px}
  .faq-field md-text-button{justify-self:end}
 }
 .faq-hero{background:var(--md-sys-color-surface-container-low)}
@@ -107,6 +109,8 @@ export function mountFaq(host, {language = () => 'en', openPage = null, openArti
     setLabel(clear, t('clear'));
     clear.setAttribute('aria-label', t('clear') + ' · ' + label);
     if (search.language !== lang() || changed) search.setLanguage?.(lang());
+    // Keep the full scope in the visible caption and accessible name beside the short prompt.
+    if (search.input) search.input.placeholder = faqText(['Search', '搜尋'], lang());
   }
   const toolbar = el('div', 'faq-toolbar');
   const chips = el('div', 'faq-chips'); chips.setAttribute('role', 'group');
