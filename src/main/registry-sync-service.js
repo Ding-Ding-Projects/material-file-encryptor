@@ -6,7 +6,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { createRegistryStorage, registryDestination, createRevisionCache } from './registry-storage.js';
 import { verifyStagedVault, releaseStagedObject, inspectVaultConfiguration, describeStorageObject, openStorageObject, inspectStorageObject, checkContentAddress } from './vault-image-snapshot.js';
 import { CHANGED, planRegistrySnapshot } from './registry-snapshot-plan.js';
-import { SNAPSHOT_TOO_LARGE, SNAPSHOT_TOO_MANY, TRANSFER_STALLED } from './registry-limits.js';
+import { METADATA_TOO_LARGE, TRANSFER_STALLED } from './registry-limits.js';
+import { TAG_CAPACITY, CONTINUATION_ERROR, continueRepository, listChain, repositoryChain } from './registry-continuation.js';
 import { validateRegistrySchedule, nextRegistryRun, registryOccurrence } from './registry-schedule.js';
 import { pruneDriveSnapshots } from './auto-backup/prune.js';
 import { DEFAULT_RETENTION, validateRetention } from './auto-backup/retention.js';
@@ -29,7 +30,7 @@ const PACK_REFUSED = 'The drive could not pack its parts before the backup.';
 const PACK_FAILED = 'Packing the parts before the backup failed. The original parts were kept.';
 const PACK_UNFINISHED = 'Packing the parts before the backup did not finish.';
 const SAFE_REASONS = new Set(['The destination contains a different vault.', 'Snapshot catalogue exceeds this client limit. Narrow the repository before retrying.', 'Snapshot catalogue exceeds the metadata limit.', 'Native synchronization did not settle.', 'Native synchronization needs attention.', STALLED, RELEASE_TIMEOUT, BUSY, NOT_BACKED_UP, REMOVE_INVALID,
-  PACK_REFUSED, PACK_FAILED, PACK_UNFINISHED, CHANGED, SNAPSHOT_TOO_LARGE, SNAPSHOT_TOO_MANY, TRANSFER_STALLED,
+  PACK_REFUSED, PACK_FAILED, PACK_UNFINISHED, CHANGED, METADATA_TOO_LARGE, TRANSFER_STALLED, CONTINUATION_ERROR,
   'Vault image size exceeds its limit.', 'Vault image file count exceeds its limit.']);
 const summary = value => value ? { state: value.state, at: value.at, pruned: value.pruned, failed: value.failed, kept: value.kept } : null;
 /** The part size every Docker Hub backup packs to before its snapshot is staged: 80 MiB. */
@@ -75,7 +76,7 @@ export async function createFile(root, relative, bytes) {
 /** Main-process orchestration. No registry endpoint or filesystem path is accepted from a renderer. */
 export function createRegistrySyncService({ root, contexts, nativeRequest, authorize, chooseRestore, backgroundRegistration = async () => {}, storageFactory = createRegistryStorage, testDestination = null, now = Date.now, leaseRetryMs = 15 * 60000, nativeStallMs = 10 * 60000, releaseTimeoutMs = 30000, yieldWaitMs = 30000, resumeDelayMs = 60000, lateLeaseWaitMs = 20000, progressPollMs = 500, onChanged = () => {}, appearance = null,
   // Pruning: a delete-scoped authorization, an optional tag removal fallback, older snapshot dates and the rules.
-  authorizeDelete = null, deleteTag = null, tagDates = null, retention = () => DEFAULT_RETENTION, readers = snapshotReaders, timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' }) {
+  createContinuation = null, authorizeDelete = null, deleteTag = null, tagDates = null, retention = () => DEFAULT_RETENTION, readers = snapshotReaders, timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' }) {
   let rows = {}, loaded = false, loading = null, configuring = false, ticking = false, saving = Promise.resolve(), active = null;
   const file = path.join(root, 'registry-sync.json');
   async function readState() {
@@ -89,6 +90,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         if (!row || typeof row !== 'object' || !/^[a-f0-9]{64}$/.test(key) || !/^[a-f0-9]{32}$/.test(row.deviceId)) throw Error(ERROR);
         // Destinations saved before visibility existed were private; only new destinations default to public.
         row.visibility = registryDestination({ repository: row.repository, visibility: row.visibility ?? 'private' }).visibility; validateRegistrySchedule(row.schedule);
+        repositoryChain(row);
         if (row.nextDue !== null && !Number.isFinite(row.nextDue) || row.retryOccurrence !== undefined && !Number.isFinite(row.retryOccurrence)) throw Error(ERROR);
         if (row.paused !== undefined && (!row.paused || typeof row.paused !== 'object' || Array.isArray(row.paused) || !Number.isFinite(row.paused.at))) throw Error(ERROR);
         // An interrupted run must be reviewed or cancelled; only a clean pause survives a restart.
@@ -159,6 +161,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
     const pausedAt = runningHere && active.pauseRequested ? row.paused?.at : row?.paused && !row?.interrupted ? row.paused.at : null;
     return structuredClone({ activeOperation: active ? { sessionId: active.id, state: rows[active.key]?.state || 'incomplete' } : null, sessionId: id, source: current.storageDir, configured: Boolean(row), configuration: row ? { repository: row.repository, visibility: row.visibility, schedule: row.schedule } : null,
       state: paused ? 'paused' : row?.state || 'unconfigured', progress: runningHere ? row?.progress || null : row?.paused?.progress || row?.progress || null, paused: pausedAt ? { at: pausedAt } : null, nextDue: row?.nextDue || null, lastResult: row?.lastResult || null, restoreRecovery: row?.restoreRecovery || null, lastError: paused ? null : row?.lastError || null,
+      ...(row?.previousRepositories ? { previousRepositories: row.previousRepositories } : {}),
       lastPrune: row?.lastPrune || null, tagCount: Number.isSafeInteger(row?.tagCount) ? row.tagCount : null, snapshotCount: Number.isSafeInteger(row?.snapshotCount) ? row.snapshotCount : null, deviceId: row?.deviceId || null });
   }
   async function exclusive(id, action, requireSource = true, kind = 'other') {
@@ -237,6 +240,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
    * fails the backup; it is recorded so the page can say the images were not updated.
    */
   async function shareAppearance(row, client, vaultId, signal) {
+    if (row.tagCount >= TAG_CAPACITY) return;
     if (typeof appearance !== 'function') return;
     try { const result = await publishAppearance({ storage: client, vaultId, appearance: await appearance(vaultId), signal }); row.appearanceError = null; row.appearancePublished = result.published ? new Date(now()).toISOString() : row.appearancePublished ?? null; }
     catch (error) { if (signal.aborted) throw error; row.appearanceError = 'The drive icon and banner could not be published. The backup itself finished.'; }
@@ -495,6 +499,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         const sameDestination = previous?.repository === configuration.repository && previous?.visibility === destination.visibility;
         const keptPause = sameDestination && previous?.paused ? previous.paused : null;
         rows[current.key] = { deviceId: previous?.deviceId || randomUUID().replaceAll('-', ''), repository: configuration.repository, visibility: destination.visibility, schedule,
+          ...(sameDestination && previous.previousRepositories ? { previousRepositories: previous.previousRepositories } : {}),
           state: keptPause ? 'paused' : 'idle', ...(keptPause ? { paused: keptPause } : {}), nextDue: nextRegistryRun(schedule, now()), lastResult: sameDestination ? previous.lastResult : null, restoreRecovery: previous?.restoreRecovery || null, lastError: null };
         await save();
         // Registration failure leaves configuration saved but explicitly incomplete. It must never fail the saved
@@ -507,10 +512,11 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
     sync(id) {
       return exclusive(id, async (current, row, signal) => {
         const operation = active;
-        const client = storage(row); step(row, 'discovering', { totalFiles: null }); let downloaded = 0;
+        let client = storage(row); step(row, 'discovering', { totalFiles: null }); let downloaded = 0;
         const ownVaultId = JSON.parse(await fs.readFile(path.join(current.storageDir, 'vault.json'), 'utf8')).VaultId;
         // Other drives may share this repository; only this drive's snapshots take part in its synchronization.
-        const revisions = await client.list(signal, { vaultId: ownVaultId, includeFiles: true });
+        let revisions = await client.list(signal, { vaultId: ownVaultId, includeFiles: true });
+        const full = (revisions.tagCount ?? revisions.length) >= TAG_CAPACITY;
         // Every object any of this drive's snapshots holds is already on the registry and never uploaded again.
         const known = new Map();
         for (const item of revisions) for (const file of item.files || []) known.set(file.path, { size: file.size, digest: file.digest });
@@ -571,7 +577,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
             plan = await planRegistrySnapshot({ stagedRoot: lease.storageDir, stagedIsTemporary: lease.storageOnly !== true,
               sourceRoot: typeof lease.sourceRoot === 'string' ? lease.sourceRoot : null, sourceParts: Array.isArray(lease.sourceParts) ? lease.sourceParts : [],
               cacheRoot: typeof lease.cacheRoot === 'string' ? lease.cacheRoot : null, cacheParts: lease.cacheParts ?? [],
-              known, workRoot: path.join(root, 'snapshots'), signal,
+              known: full ? new Map() : known, preparationKey: current.key, workRoot: path.join(root, 'snapshots'), signal,
               onProgress: ({ phase, completedFiles, totalFiles, completedBytes, totalBytes }) => {
                 operation.arm();
                 if (row.state !== 'preparing') return;
@@ -582,11 +588,23 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
           if (plan.manifest.vaultId !== ownVaultId) throw Error('The destination contains a different vault.');
           const fingerprint = hash(Buffer.from(JSON.stringify(plan.manifest.files)));
           row.tagCount = Number.isSafeInteger(revisions.tagCount) ? revisions.tagCount : null; row.snapshotCount = revisions.length;
-          if (row.lastResult?.fingerprint === fingerprint && revisions.some(item => item.digest === row.lastResult.digest)) {
+          if (!plan.preparationReused && row.lastResult?.fingerprint === fingerprint && revisions.some(item => item.digest === row.lastResult.digest)) {
             const unchanged = { ...row.lastResult, downloaded, replayDeferred, published: false, verifiedAt: new Date(now()).toISOString() };
             await prune(row, revisions, ownVaultId, unchanged.digest, signal);
             await shareAppearance(row, client, ownVaultId, signal);
+            await plan.clearPreparation?.();
             row.state = 'verified'; return row.lastResult = { ...unchanged, prune: summary(row.lastPrune) };
+          }
+          // A changed snapshot in a full repository starts a self-contained continuation.
+          // Never carry old layer availability or parent manifests across repositories.
+          while ((revisions.tagCount ?? revisions.length) >= TAG_CAPACITY) {
+            await holdForPause(operation);
+            const { created } = await continueRepository({ row, rows, create: createContinuation, save, signal });
+            client = storage(row);
+            revisions = await client.list(signal, { vaultId: ownVaultId, includeFiles: true });
+            row.tagCount = revisions.tagCount ?? revisions.length;
+            row.snapshotCount = revisions.length;
+            if (created && row.tagCount >= TAG_CAPACITY) throw Error(CONTINUATION_ERROR);
           }
           let uploadedFiles = plan.upload.length, uploadedBytes = plan.uploadBytes;
           step(row, 'uploading', { phase: 'preparing-upload', totalFiles: uploadedFiles, totalBytes: uploadedBytes, snapshotFiles: plan.manifest.files.length, snapshotBytes: plan.totalBytes });
@@ -607,6 +625,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
             },
             readFile: async name => { await holdForPause(operation); return plan.read(name, signal); } }, signal);
           const published = { ...result, fingerprint, downloaded, replayDeferred, published: true, uploadedFiles, uploadedBytes, verifiedAt: new Date(now()).toISOString() };
+          if (result.verified === true) await plan.clearPreparation?.();
           // The verified snapshot is recorded before pruning, so an interrupted prune never loses it.
           row.lastResult = published; row.snapshotCount++; if (Number.isSafeInteger(row.tagCount)) row.tagCount++;
           if (typeof result?.tag === 'string' && typeof result?.digest === 'string')
@@ -686,7 +705,11 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         row.state = 'idle'; return { removed, failed };
       }, true, 'remove');
     },
-    list(id) { return exclusive(id, async (_current, row, signal) => { row.state = 'discovering'; const value = await storage(row).list(signal); row.state = 'idle'; return value; }, false); },
+    list(id) { return exclusive(id, async (_current, row, signal) => {
+      row.state = 'discovering';
+      const value = row.previousRepositories?.length ? await listChain(row, storage, signal) : await storage(row).list(signal);
+      row.state = 'idle'; return value;
+    }, false); },
     restore(id, digest) {
       return exclusive(id, async (_current, row, signal) => {
         if (!/^sha256:[a-f0-9]{64}$/.test(digest)) throw Error('Invalid snapshot digest.');
@@ -694,8 +717,11 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         signal.throwIfAborted(); await physical(selected); row.state = 'restoring';
         step(row, 'restoring', { phase: 'downloading-restore' });
         // Pruning anywhere in this process leaves a snapshot alone while it is being restored.
-        const releaseRead = readers.hold(row.repository, digest);
-        let staged; try { staged = await stageRevision(storage(row), digest, signal, row); } finally { releaseRead(); }
+        const repository = row.previousRepositories?.length
+          ? (await listChain(row, storage, signal)).find(item => item.digest === digest)?.repository : row.repository;
+        if (!repository) throw Error('Invalid snapshot digest.');
+        const releaseRead = readers.hold(repository, digest);
+        let staged; try { staged = await stageRevision(storage({ ...row, repository }), digest, signal, row); } finally { releaseRead(); }
         const restoredVaultId = staged.revision.snapshot.vaultId;
         const destination = path.join(selected, `restored-vault-${randomUUID().slice(0, 8)}`);
         try {

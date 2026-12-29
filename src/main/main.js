@@ -205,6 +205,7 @@ const registrySync = createRegistrySyncService({ root: registryRoot, onChanged: 
   contexts: id => id === undefined ? [...vaultSessions.rows] : (() => { const row = vaultSessions.rows.get(id); return row && { storageDir: row.state.storageDir || row.preferences.storageDir, transport: row.preferences.transport || 'folder', driveName: row.state.driveName || row.preferences.driveName }; })(),
   nativeRequest: (method, params, id) => vaultSessions.request(method, params, id),
   authorize: registryTestDestination ? null : (repository, signal, visibility) => registryDocker.registryAuthorization(repository, signal, visibility),
+  createContinuation: registryTestDestination ? null : (repository, signal, visibility) => registryDocker.ensureContinuationRepository(repository, signal, visibility),
   // Old snapshots of a drive are removed after each verified backup, by digest, with a delete-scoped token.
   authorizeDelete: registryTestDestination ? null : (repository, signal, visibility) => registryDocker.registryBackupDeleteAuthorization(repository, signal, visibility),
   deleteTag: registryTestDestination ? null : (repository, tag, signal) => registryDocker.deleteSnapshotTag(repository, tag, signal),

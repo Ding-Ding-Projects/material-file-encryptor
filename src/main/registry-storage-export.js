@@ -11,9 +11,11 @@ const count = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
 
 // Retain only the recorded verification for this destination. A running upload can
 // still have an older verified result, and an unchanged backup can be reverified.
-function verifiedSnapshot({ lastResult, configuration }) {
+function verifiedSnapshot({ lastResult, configuration, previousRepositories }) {
   const { repository, verified, digest, verifiedAt } = lastResult ?? {};
-  if (verified !== true || repository !== configuration?.repository ||
+  const previous = typeof repository === 'string' && Array.isArray(previousRepositories) && previousRepositories.includes(repository) &&
+    repository.split('/')[0] === configuration?.repository?.split('/')[0];
+  if (verified !== true || (repository !== configuration?.repository && !previous) ||
       typeof digest !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(digest) ||
       snapshotCreatedAt(verifiedAt) === null) return null;
   try {

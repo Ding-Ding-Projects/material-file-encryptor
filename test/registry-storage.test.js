@@ -7,6 +7,21 @@ import { DEFAULT_REGISTRY_SCHEDULE, validateRegistrySchedule, nextRegistryRun, r
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const destination = { endpoint: 'http://127.0.0.1:15221', repository: 'test/roundtrip', testOnly: true };
 
+test('capacity counts distinct tags across eleven pages without opening unrelated manifests', async () => {
+  let calls = 0;
+  const client = createRegistryStorage({ destination, fetcher: async url => {
+    assert.equal(url.pathname, '/v2/test/roundtrip/tags/list');
+    const start = 100 * calls++;
+    const tags = Array.from({length: calls <= 10 ? 100 : 1}, (_, i) => 'other-' + (start + i));
+    return Response.json({ name: destination.repository, tags: [...tags, 'other-0'] },
+      { headers: calls <= 10 ? { link: '</v2/test/roundtrip/tags/list?n=100&last=' + start + '>; rel="next"' } : {} });
+  } });
+  const revisions = await client.list();
+  assert.equal(revisions.length, 0);
+  assert.equal(revisions.tagCount, 1001);
+  assert.equal(calls, 11);
+});
+
 test('500 GiB of existing 80 MiB layers round-trip through a verified manifest without reading those layers', async () => {
   const files = Array.from({ length: 6400 }, (_, i) => ({
     path: 'parts/' + i.toString(16).padStart(32, '0') + '.mfe',
@@ -44,7 +59,7 @@ test('500 GiB of existing 80 MiB layers round-trip through a verified manifest w
   assert.equal(snapshot.files.reduce((n, file) => n + file.size, 0), 500 * 1024 ** 3 + configuration.length);
 });
 
-test('snapshot validation and publication accept 140 GiB of descriptors and still bound aggregate size', async () => {
+test('registry snapshots have no aggregate byte or object-count quota and still validate each part', async () => {
   const layer = { mediaType: 'application/vnd.material-file-encryptor.encrypted-object.v1', digest: 'sha256:' + 'c'.repeat(64) };
   const snapshot = { schemaVersion: 1, kind: 'encrypted-vault-registry-snapshot', vaultId: 'a'.repeat(32), deviceId: 'b'.repeat(32), parents: [],
     files: [{ ...layer, path: 'vault.json', size: 1 }] };
@@ -58,11 +73,17 @@ test('snapshot validation and publication accept 140 GiB of descriptors and stil
     files: snapshot.files.map(file => ({ path: file.path, bytes: file.size, sha256: file.digest.slice(7) })),
     readFile: async () => { throw Error('reached content verification'); } });
   await assert.rejects(publish(), /reached content verification/);
-  addParts(1024);
-  assert.throws(() => validateRegistrySnapshot(snapshot), /1 TiB/);
-  await assert.rejects(publish(), /1 TiB/);
-  snapshot.files.at(-1).size--;
+  addParts(2048);
   assert.equal(validateRegistrySnapshot(snapshot), snapshot);
+  await assert.rejects(publish(), /reached content verification/);
+  addParts(100001);
+  assert.equal(validateRegistrySnapshot(snapshot), snapshot);
+  await assert.rejects(publish(), /reached content verification/);
+  snapshot.files.at(-1).size++;
+  assert.throws(() => validateRegistrySnapshot(snapshot));
+  snapshot.files.at(-1).size--;
+  addParts(165000);
+  await assert.rejects(publish(), /metadata cannot be read back safely/);
 });
 
 test('expected visibility is explicit, defaults to public and reaches each authorization', async () => {

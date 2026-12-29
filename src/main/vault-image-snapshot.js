@@ -3,7 +3,6 @@ import path from 'node:path';
 import { constants } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { parseStrictJson } from '../shared/personal-vocabulary.js';
-import { MAX_SNAPSHOT_BYTES } from './registry-limits.js';
 
 const CONFIG_FIELDS = ['Format', 'VaultId', 'Kind', 'Iterations', 'Salt', 'WrappedKey', 'KeyCheck'];
 const MANIFEST_FIELDS = ['schemaVersion', 'kind', 'createdAt', 'files', 'vaultId', 'format'];
@@ -13,7 +12,10 @@ const CONFIG_BYTES = 16384;
 const METADATA_BYTES = 512 * 1024 ** 2;
 const PART_BYTES = 1024 ** 3;
 const RECORD_BYTES = 89999964;
-const DEFAULT_LIMITS = Object.freeze({ files: 100000, bytes: MAX_SNAPSHOT_BYTES, objectBytes: PART_BYTES });
+// Standalone image export is a separate workflow. Registry backup and restore
+// work one encrypted object at a time regardless of total drive size.
+const DEFAULT_LIMITS = Object.freeze({ files: 100000, bytes: 1024 ** 4, objectBytes: PART_BYTES });
+const REGISTRY_INVENTORY = Object.freeze({ objectBytes: PART_BYTES });
 const DOCKERFILE = 'FROM scratch\nCOPY vault/ /vault/\nCOPY manifest.json /manifest.json\n';
 const MAGIC = Buffer.from('MFE1');
 const CHANGED = 'Encrypted storage changed during snapshot. Retry after synchronization finishes.';
@@ -105,7 +107,7 @@ async function inventory(root, limits, signal) {
   const add = relative => {
     if (names.has(relative.toLowerCase())) throw Error('Vault object path aliases are not supported.');
     names.add(relative.toLowerCase()); files.push(relative);
-    if (files.length > limits.files) throw Error('Vault image file count exceeds its limit.');
+    if (limits.files != null && files.length > limits.files) throw Error('Vault image file count exceeds its limit.');
   };
   for await (const entry of await fs.opendir(root)) {
     signal?.throwIfAborted();
@@ -128,7 +130,7 @@ async function inventory(root, limits, signal) {
     const filename = path.join(root, relative); await physical(filename);
     const stat = await fs.lstat(filename, { bigint: true });
     if (!stat.isFile() || stat.nlink !== 1n || stat.size > BigInt(objectLimit(relative, limits))) throw Error('Unsupported encrypted vault object.');
-    bytes += Number(stat.size); if (bytes > limits.bytes) throw Error('Vault image size exceeds its limit.');
+    bytes += Number(stat.size); if (limits.bytes != null && bytes > limits.bytes) throw Error('Vault image size exceeds its limit.');
     rows.push({ path: relative, bytes: Number(stat.size), identity: stable(stat) });
   }
   return rows;
@@ -215,7 +217,7 @@ async function verifyRows(root, rows, expected, signal, inspect = false, progres
 }
 /** Check a downloaded vault against its exact registry inventory without creating a second image. */
 export async function verifyStagedVault(root, snapshot, signal, progress = null) {
-  const rows = await inventory(root, DEFAULT_LIMITS, signal);
+  const rows = await inventory(root, REGISTRY_INVENTORY, signal);
   if (rows.length !== snapshot.files.length) throw Error(PREPARED_CHANGED);
   const expected = snapshot.files.map(file => {
     if (!/^sha256:[a-f0-9]{64}$/.test(file.digest)) throw Error(PREPARED_CHANGED);
@@ -223,7 +225,7 @@ export async function verifyStagedVault(root, snapshot, signal, progress = null)
   }).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   const configuration = await verifyRows(root, rows, expected, signal, true, progress);
   if (configuration?.vaultId !== snapshot.vaultId ||
-      JSON.stringify(await inventory(root, DEFAULT_LIMITS, signal)) !== JSON.stringify(rows)) throw Error(PREPARED_CHANGED);
+      JSON.stringify(await inventory(root, REGISTRY_INVENTORY, signal)) !== JSON.stringify(rows)) throw Error(PREPARED_CHANGED);
   return new Map(rows.map(row => [row.path, row]));
 }
 
@@ -362,7 +364,7 @@ export async function* readVaultImageSnapshotFile(directory, file, { signal } = 
 }
 
 // Building blocks for an incremental registry snapshot that references objects in place instead of copying them.
-export const inventoryVaultStorage = (root, signal) => inventory(root, DEFAULT_LIMITS, signal);
+export const inventoryVaultStorage = (root, signal) => inventory(root, REGISTRY_INVENTORY, signal);
 export async function describeStorageObject(root, relative) {
   if (!validPath(relative) || relative === 'vault.json') throw Error('Unsupported encrypted vault object.');
   const filename = path.join(root, relative); await physical(filename);

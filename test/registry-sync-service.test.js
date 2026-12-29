@@ -24,6 +24,82 @@ async function fixture(t, extra = {}) {
 }
 const configuration = (schedule = DEFAULT_REGISTRY_SCHEDULE) => ({ repository: 'test/vault', visibility: 'private', schedule });
 
+for (const count of [999, 1000, 1001]) test('only a new backup past the destination capacity continues at ' + count + ' tags', async t => {
+  const created = [], published = [];
+  const f = await fixture(t, {
+    createContinuation: async (repository, signal, visibility) => {
+      signal.throwIfAborted(); created.push([repository, visibility]); return { repository, visibility, created: true };
+    },
+    storageFactory: ({ destination }) => ({
+      list: async () => Object.assign([], { tagCount: destination.repository === 'test/vault' ? count : 0 }),
+      publish: async ({ files, parents, known, readFile }) => {
+        assert.deepEqual(parents, []); assert.equal(known.size, 0);
+        for (const file of files) assert.equal((await readFile(file.path)).length, file.bytes);
+        published.push(destination.repository);
+        return { verified: true, repository: destination.repository, digest: 'sha256:' + 'c'.repeat(64) };
+      },
+    }),
+  });
+  await f.service.configure('main', configuration());
+  await f.service.sync('main');
+  const next = count < 1000 ? 'test/vault' : 'test/vault-continue-2';
+  assert.deepEqual(created, count < 1000 ? [] : [[next, 'private']]);
+  assert.deepEqual(published, [next]);
+  assert.equal(f.requests.filter(r => r.method === 'beginSnapshot').length, 1);
+  const saved = await createRegistrySyncService(f.options).status('main');
+  assert.equal(saved.configuration.repository, next);
+  assert.equal(saved.tagCount, count < 1000 ? 1000 : 1);
+});
+
+test('a failed continuation is retried after restart and archived snapshots restore from the original destination', async t => {
+  let creates = 0, attempts = 0, restoredFrom;
+  const old = 'sha256:' + 'd'.repeat(64);
+  const f = await fixture(t, {
+    createContinuation: async (repository, _signal, visibility) => {
+      creates++; return { repository, created: true, visibility };
+    },
+    storageFactory: ({ destination }) => ({
+      list: async (_signal, options) => {
+        if (destination.repository !== 'test/vault') return [];
+        if (options?.includeFiles) return Object.assign([], { tagCount: 1000 });
+        return [{ digest: old, snapshot: { vaultId: 'a'.repeat(32) } }];
+      },
+      publish: async () => {
+        assert.equal(destination.repository, 'test/vault-continue-2');
+        if (!attempts++) throw Error('interrupted');
+        return { verified: true, repository: destination.repository, digest: 'sha256:' + 'c'.repeat(64) };
+      },
+      download: async (digest, write) => {
+        restoredFrom = destination.repository;
+        const bytes = await fs.readFile(path.join(f.source, 'vault.json'));
+        await write('vault.json', bytes);
+        return { digest, snapshot: { vaultId: 'a'.repeat(32), files: [{ path: 'vault.json', size: bytes.length,
+          digest: 'sha256:' + (await import('node:crypto')).createHash('sha256').update(bytes).digest('hex') }] } };
+      },
+    }),
+  });
+  await f.service.configure('main', configuration());
+  await assert.rejects(f.service.sync('main'), /incomplete/);
+  const reopened = createRegistrySyncService(f.options);
+  await reopened.sync('main');
+  assert.equal(creates, 1);
+  assert.equal((await reopened.list('main'))[0].repository, 'test/vault');
+  assert.equal((await reopened.restore('main', old)).restored, true);
+  assert.equal(restoredFrom, 'test/vault');
+});
+
+test('an occupied or wrong-visibility continuation cannot receive any data or change the drive destination', async t => {
+  let published = 0;
+  const f = await fixture(t, {
+    createContinuation: async repository => ({ repository, created: true, visibility: 'public' }),
+    storageFactory: () => ({ list: async () => Object.assign([], { tagCount: 1000 }), publish: async () => { published++; } }),
+  });
+  await f.service.configure('main', configuration());
+  await assert.rejects(f.service.sync('main'), /next backup repository/);
+  assert.equal((await f.service.status('main')).configuration.repository, 'test/vault');
+  assert.equal(published, 0);
+});
+
 test('a finished synchronization, even a failed one, tells listeners that a repository may have changed', async t => {
   let changes = 0;
   const f = await fixture(t, { onChanged: () => { changes++; } });

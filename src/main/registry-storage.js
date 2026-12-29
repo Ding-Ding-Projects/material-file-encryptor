@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { MAX_SNAPSHOT_BYTES, SNAPSHOT_TOO_LARGE, SNAPSHOT_TOO_MANY } from './registry-limits.js';
+import { REVISION_METADATA_BYTES, METADATA_TOO_LARGE } from './registry-limits.js';
 
 const OCI = 'application/vnd.oci.image.manifest.v1+json';
 const CONFIG = 'application/vnd.material-file-encryptor.snapshot.v1+json';
@@ -90,14 +90,13 @@ export function validateRegistrySnapshot(value) {
   if (!exact(value, ['schemaVersion', 'kind', 'vaultId', 'deviceId', 'parents', 'files']) || value.schemaVersion !== 1 || value.kind !== 'encrypted-vault-registry-snapshot' ||
       !/^(?:[a-f0-9]{32}|[a-f0-9]{64})$/.test(value.vaultId) || !/^[a-f0-9]{32}$/.test(value.deviceId) ||
       !Array.isArray(value.parents) || value.parents.length > 4096 || new Set(value.parents).size !== value.parents.length || value.parents.some(x => !DIGEST.test(x)) ||
-      !Array.isArray(value.files) || value.files.length < 1 || value.files.length > 100000) throw fail();
-  const names = new Set(); let total = 0;
+      !Array.isArray(value.files) || value.files.length < 1) throw fail();
+  const names = new Set();
   for (const file of value.files) {
     if (!exact(file, ['path', 'mediaType', 'digest', 'size']) || !OBJECT.test(file.path) || names.has(file.path) || !validDescriptor(file, LAYER, 1024 ** 3)) throw fail();
-    names.add(file.path); total += file.size;
+    names.add(file.path);
   }
   if (!names.has('vault.json')) throw fail();
-  if (total > MAX_SNAPSHOT_BYTES) throw Error(SNAPSHOT_TOO_LARGE);
   return value;
 }
 
@@ -230,13 +229,13 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
     if (!DIGEST.test(digest)) throw fail();
     const cached = cachedRevision(target.endpoint, digest); if (cached) return cached;
     const response = await request(`${base}/manifests/${digest}`, { headers: { Accept: OCI } }, signal);
-    return parseRevision(digest, await bounded(response, 32 * 1024 ** 2, signal), signal);
+    return parseRevision(digest, await bounded(response, REVISION_METADATA_BYTES, signal), signal);
   }
   /** Verifies manifest bytes already read against their digest, reads the config and remembers the result. */
   async function parseRevision(digest, raw, signal) {
     if (sha(raw) !== digest) throw fail();
     let manifest; try { manifest = JSON.parse(raw); } catch { throw fail(); }
-    if (manifest.schemaVersion !== 2 || manifest.mediaType !== OCI || !validDescriptor(manifest.config, CONFIG, 32 * 1024 ** 2) || !Array.isArray(manifest.layers)) throw fail();
+    if (manifest.schemaVersion !== 2 || manifest.mediaType !== OCI || !validDescriptor(manifest.config, CONFIG, REVISION_METADATA_BYTES) || !Array.isArray(manifest.layers)) throw fail();
     let config; try { config = validateRegistrySnapshot(JSON.parse(await getBlob(manifest.config, CONFIG, signal))); } catch { throw fail(); }
     if (manifest.layers.length !== config.files.length || manifest.layers.some((item, i) =>
       !validDescriptor(item, LAYER, maxObjectBytes) || item.digest !== config.files[i].digest || item.size !== config.files[i].size)) throw fail();
@@ -297,7 +296,6 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
     async publish({ vaultId, deviceId, parents = [], files, readFile, driveName, onVerifying = null, known = new Set(), onSkipped = null, onBytes = null, onUploaded = null, createdAt = Date.now() }, signal) {
       // The sync service owns the inactivity deadline. Each HTTP request still has its own timeout.
       signal ??= AbortSignal.timeout(3600000);
-      if (Array.isArray(files) && files.length > 100000) throw Error(SNAPSHOT_TOO_MANY);
       // Capture caller-owned metadata before asynchronous authorization or upload.
       const frozen = structuredClone({ vaultId, deviceId, parents, files });
       const config = { schemaVersion: 1, kind: 'encrypted-vault-registry-snapshot', vaultId: frozen.vaultId,
@@ -305,6 +303,8 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
       if (!/^[a-f0-9]{32}$/.test(frozen.deviceId) || !Array.isArray(frozen.files)) throw fail();
       const expected = { ...config, files: frozen.files.map(file => ({ path: file.path, mediaType: LAYER, digest: `sha256:${file.sha256}`, size: file.bytes })) };
       validateRegistrySnapshot(expected);
+      // Never upload data for a configuration that the bounded revision reader cannot decode.
+      if (Buffer.byteLength(JSON.stringify(expected)) > REVISION_METADATA_BYTES) throw Error(METADATA_TOO_LARGE);
       if (expected.files.some(file => file.size > maxObjectBytes)) throw fail();
       await authorization(signal, true);
       for (const file of frozen.files)
@@ -338,7 +338,7 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
       };
       await Promise.all(Array.from({ length: Math.max(1, Math.min(uploadConcurrency, frozen.files.length)) }, worker));
       if (failure) throw failure;
-      config.files.push(...layers);
+      config.files = layers;
       validateRegistrySnapshot(config);
       // Every layer is uploaded; what remains is writing and reading back the manifest.
       try { onVerifying?.(); } catch { /* A progress listener never changes publication. */ }
@@ -359,7 +359,7 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
       if (advertised && advertised !== digest) throw fail();
       if (!advertised) {
         const check = await request(`${base}/manifests/${tag}`, { headers: { Accept: OCI } }, signal);
-        if (sha(await bounded(check, 32 * 1024 ** 2, signal)) !== digest) throw fail();
+        if (sha(await bounded(check, REVISION_METADATA_BYTES, signal)) !== digest) throw fail();
       }
       return { digest, tag, repository: target.repository, verified: true, createdAt: new Date(createdAt).toISOString() };
     },
@@ -384,20 +384,23 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
       const prefix = 'mfe-';
       signal = signal ? AbortSignal.any([signal, AbortSignal.timeout(3600000)]) : AbortSignal.timeout(3600000);
       await authorization(signal, true);
-      const tags = new Set(); let url = `${base}/tags/list?n=100`; const pages = new Set();
+      const tags = new Set(), allTags = new Set(); let url = `${base}/tags/list?n=100`; const pages = new Set();
       for (let page = 0; url; page++) {
-        if (page >= 10 || pages.has(url)) throw fail(); pages.add(url);
+        if (page >= 1000 || pages.has(url)) throw fail(); pages.add(url);
         const response = await request(url, { allowNotFound: page === 0 }, signal);
         if (response.status === 404) { await response.body?.cancel(); return []; }
         const link = response.headers.get('link');
         let body; try { body = JSON.parse(await bounded(response, 1024 ** 2, signal)); } catch { throw fail(); }
         if (body.name !== target.repository || (body.tags !== null && !Array.isArray(body.tags))) throw fail();
-        for (const tag of body.tags || []) { if (TAG.test(tag) && tag.startsWith(prefix)) tags.add(tag); }
-        if (tags.size > 1000) throw Error('Snapshot catalogue exceeds this client limit. Narrow the repository before retrying.');
+        for (const tag of body.tags || []) {
+          if (typeof tag !== 'string' || !/^[\w][\w.-]{0,127}$/.test(tag)) throw fail();
+          allTags.add(tag);
+          if (TAG.test(tag) && tag.startsWith(prefix)) tags.add(tag);
+        }
         if (link && !/^<[^>]+>;\s*rel="next"$/.test(link)) throw fail();
         url = link ? new URL(link.match(/^<([^>]+)>/)[1], target.endpoint).href : null;
       }
-      const revisions = [], foreignDevices = new Set(); let metadataBytes = 0;
+      const revisions = [], foreignDevices = new Set(), descriptors = new Map(); let metadataBytes = 0;
       for (const tag of [...tags].sort()) {
         // Tags are mfe-<device id>-<revision>, and one device belongs to one drive, so a foreign device is read once.
         if (foreignDevices.has(tag.slice(4, 36))) continue;
@@ -412,18 +415,29 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
         if (!revision) {
           const response = await request(`${base}/manifests/${tag}`, { headers: { Accept: OCI }, allowNotFound: true }, signal);
           if (response.status === 404) { await response.body?.cancel(); continue; }
-          const raw = await bounded(response, 32 * 1024 ** 2, signal);
+          const raw = await bounded(response, REVISION_METADATA_BYTES, signal);
           if (advertised && DIGEST.test(advertised) && sha(raw) !== advertised) throw fail();
           revision = await parseRevision(sha(raw), raw, signal);
         }
-        metadataBytes += Buffer.byteLength(JSON.stringify(revision.snapshot)) + revision.manifestBytes;
-        if (metadataBytes > 64 * 1024 ** 2) throw Error('Snapshot catalogue exceeds the metadata limit.');
         if (vaultId && revision.snapshot.vaultId !== vaultId) { foreignDevices.add(tag.slice(4, 36)); continue; }
         const { files, ...summary } = revision.snapshot;
-        revisions.push({ digest: revision.digest, snapshot: { ...summary, fileCount: files.length }, tag, createdAt: revision.createdAt, ...(includeFiles ? { files: files.map(({ path, digest, size }) => ({ path, digest, size })) } : {}) });
+        // Charge the retained catalogue, not all previously downloaded bytes.
+        // Hundreds of revisions normally share nearly all their encrypted parts.
+        metadataBytes += Buffer.byteLength(JSON.stringify(summary)) + (includeFiles ? files.length * 8 : 0);
+        const retained = includeFiles ? files.map(({ path, digest, size }) => {
+          const key = path + ':' + digest + ':' + size;
+          if (!descriptors.has(key)) {
+            const item = Object.freeze({ path, digest, size });
+            descriptors.set(key, item);
+            metadataBytes += Buffer.byteLength(JSON.stringify(item)) + key.length;
+          }
+          return descriptors.get(key);
+        }) : null;
+        if (metadataBytes > 64 * 1024 ** 2) throw Error('Snapshot catalogue exceeds the metadata limit.');
+        revisions.push({ digest: revision.digest, snapshot: { ...summary, fileCount: files.length }, tag, createdAt: revision.createdAt, ...(includeFiles ? { files: retained } : {}) });
       }
       // Every drive in a repository shares this client's tag limit, so the total travels beside the drive's own list.
-      Object.defineProperty(revisions, 'tagCount', { value: tags.size, enumerable: false });
+      Object.defineProperty(revisions, 'tagCount', { value: allTags.size, enumerable: false });
       return revisions;
     },
     readRevision,

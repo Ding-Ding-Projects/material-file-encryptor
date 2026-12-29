@@ -2,7 +2,6 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { constants } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { MAX_SNAPSHOT_BYTES, SNAPSHOT_TOO_LARGE, SNAPSHOT_TOO_MANY } from './registry-limits.js';
 import { inventoryVaultStorage, describeStorageObject, openStorageObject, inspectStorageObject, hashStorageObject, checkContentAddress, storagePath } from './vault-image-snapshot.js';
 
 export const CHANGED = 'Encrypted storage changed during snapshot. Retry after synchronization finishes.';
@@ -29,7 +28,6 @@ export async function planRegistrySnapshot({ stagedRoot, stagedIsTemporary, sour
   // the registry never accepted the snapshot, so backups leave them out. They stay in the drive's own folders.
   const rows = (await inventoryVaultStorage(stagedRoot, signal)).filter(row => !row.path.startsWith('activity/')).map(row => ({ ...row, root: stagedRoot }));
   const names = new Set(rows.map(row => row.path.toLowerCase()));
-  if (rows.length + sourceParts.length + cacheParts.length > 100000) throw Error(SNAPSHOT_TOO_MANY);
   for (const [root, parts] of [[sourceRoot, sourceParts], [cacheRoot, cacheParts]]) {
     if (parts.length && !root) throw Error(CHANGED);
     for (const relative of parts) {
@@ -39,7 +37,6 @@ export async function planRegistrySnapshot({ stagedRoot, stagedIsTemporary, sour
       rows.push({ ...await describeStorageObject(root, relative), root });
     }
   }
-  if (rows.reduce((sum, row) => sum + row.bytes, 0) > MAX_SNAPSHOT_BYTES) throw Error(SNAPSHOT_TOO_LARGE);
   rows.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   const reuse = row => row.path !== 'vault.json' && known.get(row.path)?.size === row.bytes && /^sha256:[a-f0-9]{64}$/.test(known.get(row.path).digest);
   const pending = rows.filter(row => !reuse(row));
@@ -67,7 +64,7 @@ export async function planRegistrySnapshot({ stagedRoot, stagedIsTemporary, sour
       checkContentAddress(row.path, digest);
       const file = { path: row.path, bytes: row.bytes, sha256: digest };
       files.push(file); upload.push(file);
-      locations.set(row.path, copy ? { filename: copy } : { root: row.root, row });
+      locations.set(row.path, copy ? { file, filename: copy } : { file, root: row.root, row });
       checkedFiles++; checkedBytes += row.bytes; report(checkedFiles, checkedBytes);
     }
     if (!configuration?.vaultId) throw Error('Select an encrypted storage folder, not a mounted drive or cache.');
@@ -80,7 +77,7 @@ export async function planRegistrySnapshot({ stagedRoot, stagedIsTemporary, sour
     /** Reads one planned upload and checks it against the hash taken while planning. */
     async read(relative, readSignal) {
       readSignal?.throwIfAborted();
-      const file = upload.find(item => item.path === relative), where = locations.get(relative);
+      const where = locations.get(relative), file = where?.file;
       if (!file || !where) throw Error(CHANGED);
       let bytes;
       if (where.filename) bytes = await fs.readFile(await storagePath(where.filename));
