@@ -22,7 +22,10 @@ public sealed class VaultCredentials : IDisposable
     public static byte[] GenerateKeyFile() => RandomNumberGenerator.GetBytes(32);
     public void Dispose() => CryptographicOperations.ZeroMemory(Bytes);
 }
-public sealed record VaultEntryInfo(string Path, string Name, bool IsDirectory, long Length, DateTimeOffset CreatedUtc, DateTimeOffset ModifiedUtc, bool IsPinned, string VersionId, string EntryId, uint Attributes, long PartSizeBytes = 0, int PartCount = 0);
+public sealed record VaultEntryInfo(string Path, string Name, bool IsDirectory, long Length, DateTimeOffset CreatedUtc, DateTimeOffset ModifiedUtc, bool IsPinned, string VersionId, string EntryId, uint Attributes, long PartSizeBytes = 0, int PartCount = 0)
+{
+    public DateTimeOffset? AddedUtc { get; init; }
+}
 public sealed record VaultSyncStatus(int PendingCommits, int PendingIncomingCommits, bool IsSourceAvailable, string? LastError);
 internal sealed class Entry
 {
@@ -35,6 +38,9 @@ internal sealed class Entry
     public int ChunkSize { get; set; }
     public long PartSize { get; set; }
     public DateTimeOffset Created { get; set; } = DateTimeOffset.UtcNow;
+    // Older entries have no reliable addition time. Keep their serialized form intact.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? AddedUtc { get; set; }
     public DateTimeOffset Modified { get; set; } = DateTimeOffset.UtcNow;
     public uint Attributes { get; set; }
     public Dictionary<long, RecordRef> Records { get; set; } = [];

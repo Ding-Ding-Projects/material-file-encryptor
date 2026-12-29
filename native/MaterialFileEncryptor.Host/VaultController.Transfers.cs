@@ -439,7 +439,7 @@ internal sealed partial class VaultController
     {
         long revision = vault?.Revision ?? -1;
         if (revision == cachedFileRevision) return;
-        cachedFiles = vault is null ? new() : vault.EnumerateFiles().Select(entry => (object)new { id = entry.EntryId, path = entry.Path, size = entry.Length, modified = entry.ModifiedUtc, partCount = entry.PartCount, partSizeBytes = entry.PartSizeBytes, offline = entry.IsPinned }).ToList();
+        cachedFiles = vault is null ? new() : vault.EnumerateFiles().Select(entry => (object)new { id = entry.EntryId, path = entry.Path, size = entry.Length, modified = entry.ModifiedUtc, addedUtc = entry.AddedUtc, partCount = entry.PartCount, partSizeBytes = entry.PartSizeBytes, offline = entry.IsPinned }).ToList();
         cachedFileRevision = revision;
     }
 }

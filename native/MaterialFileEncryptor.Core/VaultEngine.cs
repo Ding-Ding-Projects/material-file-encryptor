@@ -152,7 +152,7 @@ public sealed partial class VaultEngine : IDisposable
     private static IEnumerable<RecordRef> AllRecords(Entry e) => e.Records.Values.Concat(e.Overlays.Values);
     private long revision;
     public long Revision { get { lock(gate) return revision; } }
-    private static Entry Clone(Entry entry) => new() { Id=entry.Id,Version=entry.Version,Directory=entry.Directory,Length=entry.Length,ChunkSize=entry.ChunkSize,PartSize=entry.PartSize,Created=entry.Created,Modified=entry.Modified,Attributes=entry.Attributes,Records=new(entry.Records),Overlays=new(entry.Overlays),OverlaySize=entry.OverlaySize,BaseLength=entry.BaseLength };
+    private static Entry Clone(Entry entry) => new() { Id=entry.Id,Version=entry.Version,Directory=entry.Directory,Length=entry.Length,ChunkSize=entry.ChunkSize,PartSize=entry.PartSize,Created=entry.Created,AddedUtc=entry.AddedUtc,Modified=entry.Modified,Attributes=entry.Attributes,Records=new(entry.Records),Overlays=new(entry.Overlays),OverlaySize=entry.OverlaySize,BaseLength=entry.BaseLength };
     private static Dictionary<string,Entry> CloneEntries(Dictionary<string,Entry> source) => source.ToDictionary(p=>p.Key,p=>Clone(p.Value),StringComparer.OrdinalIgnoreCase);
     private void SaveJournal() => SaveJournalCheckpoint();
     public void FlushLocalOnly() { lock(gate) { Check(); AppendJournal(); } }
@@ -212,7 +212,7 @@ public sealed partial class VaultEngine : IDisposable
             }
             partCount=entry.CachedPartCount;
         }
-        return new(path,Name(path),entry.Directory,entry.Length,entry.Created,entry.Modified,IsPinned(path,entry),entry.Version,entry.Id,entry.Attributes,entry.PartSize,partCount);
+        return new(path,Name(path),entry.Directory,entry.Length,entry.Created,entry.Modified,IsPinned(path,entry),entry.Version,entry.Id,entry.Attributes,entry.PartSize,partCount) { AddedUtc = entry.AddedUtc };
     }
     public VaultEntryInfo? GetInfo(string path)
     {
@@ -282,7 +282,7 @@ public sealed partial class VaultEngine : IDisposable
     private void EnsureParent(string path) { var parent=VaultPath.Parent(path); if(parent!="" && !Find(parent).Directory) throw new DirectoryNotFoundException("Parent is not a directory."); }
     private void CreateEntry(string path,bool directory)
     {
-        lock(gate) { Check(); path=VaultPath.Normalize(path); if(path=="" || entries.ContainsKey(path)) throw new IOException("Entry already exists."); EnsureParent(path); AddEntry(path,new Entry { Directory=directory,ChunkSize=ChunkBytes(partSize),PartSize=partSize,Attributes=directory?16u:32u }); revision++; journalMutations.Add(new JournalMutation { Kind="create",Path=path,Metadata=MetadataOnly(entries[path]) }); }
+        lock(gate) { Check(); path=VaultPath.Normalize(path); if(path=="" || entries.ContainsKey(path)) throw new IOException("Entry already exists."); EnsureParent(path); AddEntry(path,new Entry { AddedUtc=DateTimeOffset.UtcNow,Directory=directory,ChunkSize=ChunkBytes(partSize),PartSize=partSize,Attributes=directory?16u:32u }); revision++; journalMutations.Add(new JournalMutation { Kind="create",Path=path,Metadata=MetadataOnly(entries[path]) }); }
     }
     public void CreateFile(string path) => CreateEntry(path,false);
     public void CreateDirectory(string path) => CreateEntry(path,true);

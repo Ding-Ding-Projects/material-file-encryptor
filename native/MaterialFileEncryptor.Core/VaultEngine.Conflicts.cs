@@ -190,7 +190,7 @@ public sealed partial class VaultEngine
                 if (choice == "use-preserved")
                 {
                     var named = Find(current.Path); var alternate = Find(preserved.Path);
-                    var replacement = Clone(alternate); replacement.Id = named.Id; replacement.Created = named.Created;
+                    var replacement = Clone(alternate); replacement.Id = named.Id; replacement.Created = named.Created; replacement.AddedUtc = named.AddedUtc;
                     Touch(replacement);
                     if (selected.Origin.Kind == "rename")
                     {
