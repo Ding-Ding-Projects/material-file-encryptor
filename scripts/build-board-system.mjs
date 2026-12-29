@@ -135,7 +135,8 @@ export function buildBoardSystem({boardsDir = path.join(root, 'design/material-p
   const files = fs.readdirSync(boardsDir).filter(name => name.endsWith('.dc.html')).sort();
   if (!files.length) throw new Error(`No boards found in ${boardsDir}`);
   const boards = files.map(name => {
-    const source = fs.readFileSync(path.join(boardsDir, name), 'utf8');
+    // Match the stored text even on hosts that check out CRLF files.
+    const source = fs.readFileSync(path.join(boardsDir, name), 'utf8').replaceAll('\r\n', '\n');
     return {name: name.replace(/\.dc\.html$/, ''), hash: crypto.createHash('sha256').update(source).digest('hex'), ...readBoard(source)};
   });
 
@@ -291,7 +292,7 @@ if (isMain) {
       }
     }
     if (args.includes('--check')) {
-      const current = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
+      const current = fs.existsSync(out) ? fs.readFileSync(out, 'utf8').replaceAll('\r\n', '\n') : '';
       if (current !== result.css) {
         console.error(`${path.relative(root, out)} is stale against the boards in ${path.relative(root, boardsDir)}. Run: node scripts/build-board-system.mjs`);
         process.exit(1);
