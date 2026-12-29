@@ -42,7 +42,7 @@ test('sealed cache parts stay pinned through upload, never copied into the plan,
     storageFactory: () => ({ list: async () => [], publish: async ({ files, readFile }) => {
       assert.equal(released, shouldFail ? 1 : 0);
       const plans = path.join(f.work, 'snapshots');
-      const [plan] = await fs.readdir(plans);
+      const plan = (await fs.readdir(plans)).find(name => name.startsWith('plan-'));
       assert.deepEqual(await fs.readdir(path.join(plans, plan)), ['vault.json']);
       // A later file must not change the current manifest or invalidate an existing part.
       await fs.writeFile(path.join(f.root, 'parts', 'b'.repeat(32) + '.mfe'), record());
@@ -59,7 +59,12 @@ test('sealed cache parts stay pinned through upload, never copied into the plan,
   shouldFail = true;
   await assert.rejects(f.service.sync('main'), error => /local disk is full/.test(error.message) && !error.message.includes('private path'));
   assert.equal(released, 2);
-  assert.deepEqual(await fs.readdir(path.join(f.work, 'snapshots')), []);
+  const temporary = path.join(f.work, 'snapshots');
+  const remaining = await fs.readdir(temporary);
+  assert.equal(remaining.length, 1);
+  assert.match(remaining[0], /^preparation-[0-9a-f]{64}\.json$/);
+  const hint = await fs.readFile(path.join(temporary, remaining[0]));
+  assert.ok(hint.length < 2048 && !hint.includes(bytes));
   assert.deepEqual(await fs.readFile(path.join(f.root, name)), bytes);
 });
 
