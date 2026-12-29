@@ -24,7 +24,7 @@ test('the bilingual catalogue covers distinct tasks and keeps the home selection
 
 test('backup limits, dates and inspection reports retain their distinctions', () => {
   const answers = new Map(FAQ_ITEMS.map(entry => [entry.id, entry.answer.en]));
-  assert.match(answers.get('upload-large'), /including history.*1 TiB.*100,000 objects/);
+  assert.match(answers.get('upload-large'), /no fixed total upload quota.*including history.*provider limits/);
   assert.match(answers.get('upload-edits'), /pending for another sync/);
   assert.match(answers.get('date-unknown'), /unknown instead of using the modified date/);
   assert.match(answers.get('report-run'), /no services.*runnable image/);

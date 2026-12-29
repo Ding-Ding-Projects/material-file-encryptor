@@ -1045,7 +1045,7 @@ Pruning considers only snapshots this PC published for that drive. It protects t
 <details>
 <summary>Why is the repository tag counter amber?</summary>
 
-At 800 tags the app warns that the shared list is approaching its 1,000-tag reading limit. Review the option to move drives to their own repositories. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/automatic-backup.md)
+At 1,000 tags, the next changed backup creates a numbered continuation such as vault-continue-2 with the same visibility. The original remains available for restore. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/automatic-backup.md)
 
 </details>
 
@@ -1054,7 +1054,7 @@ At 800 tags the app warns that the shared list is approaching its 1,000-tag read
 <details>
 <summary>Can I back up a 140 GB drive?</summary>
 
-A 140 GB drive can fit within the app’s limits. Count the complete encrypted snapshot, including history. The limits are 1 TiB and 100,000 objects. Check available space and repository access too. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+Yes. Registry backups have no fixed total upload quota, including history. Check free space, repository access and provider limits. Parts and metadata still have to pass validation. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
 
 </details>
 

@@ -1,3 +1,7 @@
+## Registry continuity and title bar
+
+The latest changes remove the total registry upload quota, add continuation after 1,000 tags, preserve retry hints for unchanged parts and reclaim unused title bar space for window dragging. Simulated tests cover the transition, visibility, restart and restoring an earlier repository. An actual large transfer and production registry continuation remain unverified.
+
 ## Background transfer lifetime and startup confirmation
 
 The scheduled task must allow an active transfer to run beyond an hour. The service still expires a stalled transfer. Registration and migration were tested with a simulated scheduler. On a real machine check registration only after the owner enables the switch. Both automatic unlock removal controls use their own confirmation anchor and recheck the selected drive. Do not remove local cache data without a fresh successful review and confirmation.

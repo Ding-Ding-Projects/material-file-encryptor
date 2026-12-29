@@ -1,3 +1,8 @@
+## Registry continuity
+
+- [x] Exercise large metadata and automatic continuation around 1,000 tags with a simulated registry.
+- [ ] Verify continuation and restart recovery against an authorized live test account.
+
 ## Background transfer lifetime
 
 - [x] Check task ownership, migration and unlimited active runtime with the simulated scheduler.

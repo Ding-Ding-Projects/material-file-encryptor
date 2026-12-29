@@ -48,7 +48,13 @@ A person can also choose **Pause backup** while a synchronization is uploading. 
 
 Cancel ends the operation within seconds; it no longer waits for a native request to finish. A snapshot lease that the drive grants after Cancel is released as soon as it arrives. Snapshot staging that stops making progress for ten minutes is stopped with a plain reason, and a release the drive never confirms times out after thirty seconds. A failed lease release retains ownership and blocks new synchronization or safe shutdown until explicit cancellation/release recovery succeeds. Interrupted uploads may leave unreferenced blobs; they never become a complete snapshot without a verified manifest. Retries discover existing publications before sending another revision. Local data and the previous complete publication remain retained.
 
-The client allows up to 1 TiB of encrypted data per snapshot including retained history, 100,000 objects and 1 GiB per object. A catalogue read is limited to 1,000 references and 64 MiB of metadata. Other limits at the destination still apply.
+There is no fixed total byte or object-count quota for registry uploads. A single bounded encrypted object, the metadata reader and the destination have their own constraints. The client reads a maximum of 32 MiB per manifest or configuration and bounds retained catalogue metadata to 64 MiB. It refuses a configuration it could not read back. These are data validation boundaries, not an upload allowance.
+
+## Continue after 1,000 tags
+
+The next changed backup uses a numbered repository such as `vault-continue-2` under the same account. It keeps the original visibility, checks ownership and write access, and saves the verified destination before uploading. If the name is occupied by an unrelated repository or creation cannot be confirmed, the backup stops. An unchanged snapshot needs no new tag. The original remains accessible from the snapshot list. Retention on the new destination does not delete old repositories.
+
+The transition reuses the prepared inventory. The new repository needs a complete snapshot, so encrypted parts may need to be sent again. After an interruption, preparation can reuse local checks for unchanged parts. Changed parts are checked again, and bytes are verified before upload. Reopening the drive, checking history and any required packing can still take time. A backup made before this feature cannot supply a saved retry record.
 
 ## Copy files during a backup
 

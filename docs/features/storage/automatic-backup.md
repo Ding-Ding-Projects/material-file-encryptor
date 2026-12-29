@@ -24,7 +24,7 @@ One drive backs up at a time. Using the drive always comes first: a running back
 
 The progress panel shows the files and bytes in the current upload, its average speed, elapsed time and an estimated time left with hour, minute and second units. When the upload is smaller than the whole snapshot, it also shows the full snapshot's file count and bytes so the incremental transfer is not mistaken for a partial backup. Native staging counts every referenced part, including parts already in storage and cache-only parts. Before packing, the app checks native diagnostics and skips the operation when the target is already 80 MiB with an empty packing queue.
 
-**Back up while the app is closed** needs a Windows scheduled task and is off. It is shown in Settings but cannot be turned on yet.
+**Keep backing up when the app is closed** is off by default. Turn it on in the installed app after signing in and acknowledging the backup notice. Check the registration result before relying on the scheduled task.
 
 ## Where backups go
 
@@ -54,9 +54,9 @@ Pruning is deliberately narrow:
 
 Snapshots made before this update carry no creation time. The app dates them from the Docker Hub tag list; if that is unavailable they count as the oldest and are kept only by the "latest" rule.
 
-## The 1,000 tag limit
+## Continue after 1,000 tags
 
-The app reads at most 1,000 snapshot tags per repository, shared by every drive in it. Each repository row shows **N of 1,000 tags**. From 800 it turns amber and offers **Move drives to their own repositories**.
+The meter counts the tags shared by all drives in a repository. At 1,000 tags, a new snapshot continues in a verified numbered repository. Earlier repositories remain available for restore. [Read about continuation and retries](registry-sync.md#continue-after-1000-tags).
 
 ## Docker Hub pull limits
 

@@ -1,3 +1,7 @@
+## Large registry backups and window dragging
+
+Registry backups no longer impose a total byte or object-count quota. Changed backups continue in a verified numbered repository after 1,000 tags. Unchanged parts can reuse preparation work after an interruption. Drag the title or the space around search to move the window.
+
 ## Scheduled transfers
 
 Long-running backups can continue while making progress. Startup confirmation returns focus to the control that opened it. The drive selector identifies which drive supports automatic unlock.
@@ -6,7 +10,7 @@ Long-running backups can continue while making progress. Startup confirmation re
 
 ## Large backups and workspace controls
 
-Backups support encrypted snapshots up to 1 TiB including history. Sealed parts can be read in place and writes during backup remain queued. Restore validation no longer makes a separate full copy. Drive entries record when they were added. The workspace adds sidebar editing, custom and rainbow tab colours, a compact appearance editor, reversible personal labels, two inspection exports and 121 bilingual answers in 18 topics.
+The previous release raised the encrypted snapshot limit to 1 TiB including history. Sealed parts can be read in place and writes during backup remain queued. Restore validation no longer makes a separate full copy. Drive entries record when they were added. The workspace adds sidebar editing, custom and rainbow tab colours, a compact appearance editor, reversible personal labels, two inspection exports and 121 bilingual answers in 18 topics.
 
 
 - The unlock form now fits the available panel. In short windows, scroll to reach the list and the last folder action above the status bar. Narrow rows put folder controls below the drive name and state.
