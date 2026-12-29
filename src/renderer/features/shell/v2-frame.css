@@ -72,7 +72,29 @@ mfe-titlebar .window-brand .brand-name{position:absolute;width:1px;height:1px;ov
 /* One + in the title bar: the New tab catalog. Adding a drive lives in the tree (+), the drive switcher and New. */
 .drive-tabs-host>.drive-tab-add{display:none}
 .titlebar mfe-workspace-shell{flex:1 1 auto;min-width:0;align-self:stretch;-webkit-app-region:no-drag}
-.titlebar-tools{display:flex;align-items:center;gap:4px;flex:none;margin-inline-start:auto;margin-inline-end:4px;-webkit-app-region:no-drag}
+.titlebar-tools{display:flex;align-items:center;gap:4px;flex:none;margin-inline-start:auto;margin-inline-end:4px}
+/* Leave blank space on both sides of the search field in the native caption.
+   The search field and its neighbouring buttons opt out inside their shadow root. */
+mfe-titlebar.titlebar,mfe-titlebar .window-brand,mfe-titlebar .titlebar-tools,mfe-titlebar mfe-top-bar{
+  -webkit-app-region:drag;app-region:drag;user-select:none
+}
+mfe-titlebar :is(.window-controls,.drive-switcher,.vault-session-bar,md-icon-button,md-text-button,md-outlined-button,md-outlined-select,mfe-control-guidance){
+  -webkit-app-region:no-drag;app-region:no-drag
+}
+/* At minimum width the tools cannot share one row with the window buttons.
+   Keep a free caption beside the drive switcher and put all tools below it. */
+@media(min-width:501px) and (max-width:560px){
+  :root[data-max560] mfe-titlebar.titlebar .drive-switcher{margin-inline-end:40px}
+}
+@media(max-width:500px){
+  :root[data-max560] mfe-titlebar.titlebar{height:96px;flex-basis:96px}
+  :root[data-max560] mfe-titlebar.titlebar::part(chrome){
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:48px 48px
+  }
+  :root[data-max560] mfe-titlebar.titlebar .window-controls{grid-area:1 / 2}
+  :root[data-max560] mfe-titlebar.titlebar .drive-switcher{grid-area:1 / 1;justify-self:start;max-width:calc(100% - 48px)}
+  :root[data-max560] mfe-titlebar.titlebar .titlebar-tools{grid-area:2 / 1 / 3 / -1;justify-self:center;margin:0;gap:8px}
+}
 mfe-titlebar .window-brand{margin-inline-start:8px}
 .drive-switcher{margin-inline-start:6px}
 .titlebar-tools mfe-top-bar{border:0;min-height:0;padding:0}
