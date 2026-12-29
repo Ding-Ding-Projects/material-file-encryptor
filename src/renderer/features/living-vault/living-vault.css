@@ -248,10 +248,10 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 /* ---------- the locked drive, as the app window design draws it ----------
    A tonal section holds the unlock card centred over four slow shapes. The card leads with a lock badge, the title and
    one line, then Password or Key file beside the password field, then automatic unlock beside Unlock and mount. */
-.drive-lock-hero{position:relative;display:grid;place-items:center;margin:0;padding:20px;overflow:hidden;isolation:isolate;border-radius:20px;background:var(--md-sys-color-surface-container,var(--m3-surface-container))}
+.drive-lock-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;flex:none;margin:0;padding:20px;overflow:clip;isolation:isolate;border-radius:20px;background:var(--md-sys-color-surface-container,var(--m3-surface-container))}
 :root[data-density=compact] .drive-lock-hero{padding:14px}
 .drive-lock-hero[hidden]{display:none}
-.drive-lock-shapes{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.drive-lock-shapes{position:absolute;inset:0;overflow:clip;z-index:-1;pointer-events:none}
 .drive-lock-shape{position:absolute;display:block}
 .drive-lock-shape-0{left:-60px;top:-90px;width:300px;height:300px;border-radius:50%;background:var(--md-sys-color-surface-container-low)}
 .drive-lock-shape-1{right:-40px;top:20px;width:260px;height:180px;border-radius:90px;background:var(--md-sys-color-surface-container-high)}
@@ -286,15 +286,15 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 .drive-open-tile-text{flex:1;min-width:0;font-size:14px;line-height:17px}
 .drive-open-tile-title{display:block;font-weight:500;color:var(--md-sys-color-on-surface)}
 .drive-open-tile-detail{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
-.drive-open-actions{display:flex;justify-content:flex-end;gap:8px}
+.drive-open-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .drive-open-actions>#drive-open-lock{height:48px;min-height:48px;gap:8px;--md-outlined-button-container-height:48px;--md-outlined-button-container-shape:24px;--md-outlined-button-leading-space:20px;--md-outlined-button-trailing-space:20px;--md-outlined-button-with-leading-icon-leading-space:20px;--md-outlined-button-with-leading-icon-trailing-space:20px;--md-outlined-button-label-text-size:14px;--md-outlined-button-label-text-weight:500;--md-outlined-button-outline-color:var(--md-sys-color-outline);--md-outlined-button-label-text-color:var(--md-sys-color-primary);--md-outlined-button-icon-color:var(--md-sys-color-primary);--md-outlined-button-icon-size:20px}
 .drive-open-actions>#drive-open-files{height:48px;min-height:48px;gap:8px;--md-filled-button-container-height:48px;--md-filled-button-container-shape:24px;--md-filled-button-leading-space:24px;--md-filled-button-trailing-space:24px;--md-filled-button-with-leading-icon-leading-space:20px;--md-filled-button-with-leading-icon-trailing-space:24px;--md-filled-button-label-text-size:14px;--md-filled-button-label-text-weight:600;--md-filled-button-icon-size:20px;--md-filled-button-container-elevation:0;--md-filled-button-hover-container-elevation:0}
 .drive-open-actions .icon{width:20px;height:20px}
-:root[data-max839] .drive-open-tiles{grid-template-columns:minmax(0,1fr)}
+
 .drive-lock-form>#unlock-card .unlock-actions md-filled-button [data-icon].is-turning{animation:spin 1s linear infinite}
 @media (prefers-reduced-motion:reduce){.drive-lock-form>#unlock-card .unlock-actions md-filled-button [data-icon].is-turning{animation:none}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) .drive-lock-form>#unlock-card .unlock-actions md-filled-button [data-icon].is-turning{animation:none}
-.drive-lock-heading{min-width:0}
+.drive-lock-heading{min-width:0;overflow-wrap:anywhere}
 .drive-lock-form .drive-lock-heading>h2{margin:0;font-size:calc(24px*var(--mfe-text-scale,1));line-height:30px;font-weight:500;color:var(--md-sys-color-on-surface,var(--m3-on-surface))}
 .drive-lock-text{margin:4px 0 0;font-size:14px;line-height:20px;color:var(--md-sys-color-on-surface-variant,var(--m3-on-surface-variant))}
 .drive-lock-form>.unlock-card{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
@@ -321,14 +321,34 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 .drive-lock-form>#unlock-card .unlock-note{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin:0;font-size:12px;line-height:16px;color:var(--md-sys-color-on-surface-variant)}
 .drive-lock-form>#unlock-card .unlock-note-icon,.drive-lock-form>#unlock-card .unlock-note-icon .icon{width:16px;height:16px}
 .drive-lock-form>#unlock-card .unlock-missing{grid-column:1/-1}
-:root[data-max839] .drive-lock-form{padding:16px}
-:root[data-max839] .drive-lock-form>#unlock-card.unlock-card{grid-template-columns:minmax(0,1fr)}
-:root[data-max839] .drive-lock-form>#unlock-card :is(.unlock-modes,#unlock-password-fields,#unlock-key-fields,.unlock-auto,.unlock-actions){grid-column:1;grid-row:auto}
+/* Details can take half of a wide window. Size the form against its own pane. */
+@container locked-drive (max-width:740px){
+.drive-lock-form{padding:16px}
+.drive-open-tiles{grid-template-columns:minmax(0,1fr)}
+.drive-lock-form>#unlock-card.unlock-card{grid-template-columns:minmax(0,1fr)}
+.drive-lock-form>#unlock-card :is(.unlock-modes,#unlock-password-fields,#unlock-key-fields,.unlock-auto,.unlock-actions){grid-column:1;grid-row:auto}
+.drive-lock-form>#unlock-card .unlock-modes{flex-wrap:wrap}
+.drive-lock-form>#unlock-card .unlock-actions{margin:0}
+}
+.drive-lock-form>#unlock-card #unlock-key-fields .folder-input{min-width:0;width:100%;flex-wrap:wrap}
+.drive-lock-form>#unlock-card #unlock-key-path{flex:1 1 150px;min-width:0}
+.drive-lock-form>#unlock-card .unlock-actions:has(#unlock-submit[hidden]){display:none}
+@container locked-drive (max-width:480px){
+.drive-lock-hero{padding:10px}
+.drive-lock-head{gap:10px}
+.drive-lock-badge{width:56px;height:56px}
+.drive-lock-badge::before{inset:0;border-radius:18px}
+.drive-lock-form .drive-lock-heading>h2{font-size:calc(20px*var(--mfe-text-scale,1));line-height:1.25}
+}
 @media (prefers-reduced-motion:reduce){.drive-lock-shape,.drive-lock-badge::before{animation:none!important;transition:none!important}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.drive-lock-shape,.drive-lock-badge::before){animation:none!important;transition:none!important}
 @media (forced-colors:active){.drive-lock-hero,.drive-lock-form{border:1px solid CanvasText}.drive-lock-shapes{display:none}}
-/* Above the hero: New as a tonal pill with its menu arrow, and Drive settings as a primary text command. */
-#locked-state.drive-list-view{display:flex;flex-direction:column;gap:12px;padding:12px}
+
+/* Keep the form and inline details at their natural heights. Only the drive pane scrolls. */
+#locked-state.drive-list-view{display:flex;flex-direction:column;gap:12px;padding:12px;container:locked-drive / inline-size;overflow:auto;min-width:0}
+#locked-state.drive-list-view>.drive-list-layout{flex:none}
+#locked-state .drive-list-details{overflow:visible}
+#locked-state .drive-list-details .drive-list-actions{flex-flow:row wrap}
 #locked-state.drive-list-view>.v2-toolbar{display:flex;align-items:center;gap:8px;min-height:0;padding:0;border:0;border-radius:0;background:transparent}
 #locked-state.drive-list-view>.v2-toolbar #drive-new-menu{height:40px;min-height:40px;gap:6px;--md-filled-tonal-button-container-height:40px;--md-filled-tonal-button-container-shape:20px;--md-filled-tonal-button-leading-space:12px;--md-filled-tonal-button-trailing-space:10px;--md-filled-tonal-button-with-leading-icon-leading-space:12px;--md-filled-tonal-button-with-leading-icon-trailing-space:10px;--md-filled-tonal-button-label-text-size:13px;--md-filled-tonal-button-label-text-weight:500;--md-filled-tonal-button-icon-size:20px}
 #locked-state.drive-list-view>.v2-toolbar #drive-new-menu .icon{width:20px;height:20px}
@@ -355,8 +375,21 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 #locked-state .drive-list-table td.drive-state>.icon{display:inline-block;width:18px;height:18px;margin-inline-end:6px;vertical-align:-4px}
 #locked-state .drive-list-table td.drive-state:not([data-state=locked]){color:var(--md-sys-color-primary)}
 #locked-state .drive-list-table tr:not(.selected) td.drive-folder{color:var(--md-sys-color-on-surface-variant)}
-#locked-state .drive-list-table .drive-row-folders{width:32px;height:32px;margin-inline-start:6px;vertical-align:middle;--md-icon-button-state-layer-width:32px;--md-icon-button-state-layer-height:32px;--md-icon-button-icon-size:18px}
+#locked-state .drive-list-table .drive-row-folders{width:40px;height:40px;margin-inline-start:6px;vertical-align:middle;--md-icon-button-state-layer-width:32px;--md-icon-button-state-layer-height:32px;--md-icon-button-icon-size:18px}
 #locked-state .drive-list-table .drive-row-folders .icon{width:18px;height:18px}
+/* The drive letter already prefixes the name. Keep the folder actions on a second line in narrow panes. */
+#locked-state .drive-folder-content{display:flex;align-items:center;min-width:0;padding-inline-end:4px}
+#locked-state .drive-folder-content>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#locked-state .drive-folder-content>md-icon-button{flex:none}
+@container locked-drive (max-width:680px){
+  #locked-state .drive-list-table, #locked-state .drive-list-table :is(thead,tbody){display:block}
+  #locked-state .drive-list-table tr{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center}
+  #view-drive #locked-state .drive-list-table th{width:auto;align-content:center}
+  #locked-state .drive-list-table th:nth-child(n+3),#locked-state .drive-list-table td:nth-child(3){display:none}
+  #locked-state .drive-list-table tr[data-session-id]>td{display:block;width:auto;min-width:0;height:auto;padding-block:8px}
+  #locked-state .drive-list-table tr[data-session-id]>td.drive-folder{grid-column:1/-1;padding:0 6px 4px 12px}
+  #locked-state .drive-list-table tr.selected{border-radius:12px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
+}
 /* Details while the drive is locked: the drive's picture, name and state, its actions as outlined pills, the note and
    the folders card. The file Details stand aside until the drive is open. */
 body:has(#locked-state:not([hidden])) .dock-details #inspector{display:none}
@@ -421,7 +454,7 @@ md-tabs.bt-group-tabs md-primary-tab{padding-inline:16px;margin-inline-end:8px}
 .home-folder-split>.home-drive-folders{margin-inline-start:2px;inline-size:48px;min-inline-size:48px;--md-outlined-button-container-width:48px;--md-outlined-button-leading-space:12px;--md-outlined-button-trailing-space:12px;--md-outlined-button-container-shape-start-start:4px;--md-outlined-button-container-shape-end-start:4px;--md-outlined-button-container-shape-start-end:20px;--md-outlined-button-container-shape-end-end:20px}
 /* With no storage folder chosen yet, the choose button keeps its words on one line and the note wraps under it. */
 .drive-lock-form .unlock-missing:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.drive-lock-form .unlock-missing>md-outlined-button{flex:none;white-space:nowrap}
+.drive-lock-form .unlock-missing>md-outlined-button{flex:none;white-space:normal;overflow-wrap:anywhere}
 /* When the dock holds the drive details, the drive list takes the whole width instead of keeping an empty column. */
 #locked-state .drive-list-layout:not(:has(>.drive-list-details)){grid-template-columns:minmax(0,1fr)}
 

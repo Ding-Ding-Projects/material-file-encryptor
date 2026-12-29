@@ -110,11 +110,13 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
       const unlockingHere = active && session.locked && card.dataset.state === 'working';
       stateCell.append(icon(session.locked ? 'lock' : 'lock_open'), doc.createTextNode(unlockingHere ? t('Unlocking…') : stateLabel(session)));
       const folder = active ? (state?.storageDir || '') : '';
-      row.append(nameCell, stateCell, node('td', {text: letter || '-'}), node('td', {class: 'drive-folder', text: folder || (active ? t('Not chosen yet') : t('Shown when selected')), title: folder}));
+      const folderLabel = node('span', {text: folder || (active ? t('Not chosen yet') : t('Shown when selected'))});
+      const folderContent = node('div', {class: 'drive-folder-content'}, [folderLabel]);
+      row.append(nameCell, stateCell, node('td', {text: letter || '-'}), node('td', {class: 'drive-folder', title: folder}, [folderContent]));
       if (hooks.openStorage) {
         const folders = node('md-icon-button', {class: 'drive-row-folders', type: 'button', 'aria-haspopup': 'menu', 'aria-label': `${t('Open a drive folder')}: ${letter} ${name}`, title: t('Open a drive folder')}, [icon('folder')]);
         folders.addEventListener('click', event => { event.stopPropagation(); openDriveFolderMenu({anchor: folders, event, language: getLanguage(), sessionId: session.sessionId, open: hooks.openStorage}); });
-        row.lastElementChild.append(folders);
+        folderContent.append(folders);
       }
       if (hooks.removeDrive) {
         // Removing never deletes files, so it is always offered; an unlocked drive is locked first.
@@ -122,7 +124,7 @@ export function mountDriveList({doc = document, translate, getLanguage, hooks}) 
         const remove = node('md-icon-button', {class: 'drive-row-remove', type: 'button', 'aria-label': `${t('Remove from list')}: ${letter} ${name}`, title: t(removable ? 'Remove from list' : 'Lock the drive to remove it from the list.')}, [icon('delete')]);
         remove.disabled = !removable; if (!removable) remove.dataset.disabledReason = t('This is the main drive and its storage folder is not chosen yet. Choose a storage folder first, then it can be removed from the list.');
         remove.addEventListener('click', event => { event.stopPropagation(); if (!remove.disabled) hooks.removeDrive(session.sessionId); });
-        row.lastElementChild.append(remove);
+        folderContent.append(remove);
       }
       body.append(row);
     });

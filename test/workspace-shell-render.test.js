@@ -80,6 +80,54 @@ test('Back up now announces itself with an event the storage lane can consume', 
   await close();
 });
 
+test('locked drives keep the full form and last action reachable inside the pane', {skip}, async () => {
+  const locked = shellState({sessionId: 's3', driveName: 'Tax records', driveLetter: 'T:', locked: true, mounted: false, files: []});
+  const {page, errors, close} = await open({width: 862, height: 768, state: locked, areas: true});
+  try {
+    const check = async label => {
+      const problems = await page.evaluate(() => {
+        const get = selector => document.querySelector(selector);
+        const pane = get('#locked-state');
+        const form = get('.drive-lock-form').getBoundingClientRect();
+        const hero = get('.drive-lock-hero').getBoundingClientRect();
+        const list = get('.drive-list-layout').getBoundingClientRect();
+        const findings = [];
+        if (!form.width || form.top < hero.top - 1 || form.left < hero.left - 1 || form.right > hero.right + 1 || form.bottom > hero.bottom + 1 || hero.bottom > list.top + 1) findings.push({form: form.toJSON(), hero: hero.toJSON(), list: list.toJSON()});
+        if (pane.scrollHeight > pane.clientHeight && !['auto', 'scroll'].includes(getComputedStyle(pane).overflowY)) findings.push('no vertical scrolling');
+        for (const selector of ['#locked-state', '.drive-lock-form', '#unlock-card', '.unlock-modes', '.drive-list-main', '.drive-list-details', '.drive-folder-content', '#unlock-key-fields']) {
+          const node = get(selector);
+          if (node.clientWidth && node.scrollWidth > node.clientWidth + 1) findings.push([selector, node.clientWidth, node.scrollWidth]);
+        }
+        return findings;
+      });
+      assert.deepEqual(problems, [], label);
+    };
+    for (const [width, height] of [[360, 480], [862, 768], [840, 580], [839, 580], [1280, 800]]) {
+      await page.setViewportSize({width, height});
+      await page.waitForTimeout(350);
+      await check(width + ' password');
+      await page.locator('.unlock-modes label:has([value="keyFile"])').click();
+      await page.locator('#unlock-choose-key').waitFor({state: 'visible'});
+      await check(width + ' key file');
+      await page.locator('.unlock-modes label:has([value="password"])').click();
+      await page.locator('#unlock-submit').click();
+      await page.locator('#unlock-error').waitFor({state: 'visible'});
+      await check(width + ' validation');
+      const last = page.locator('.drive-list-actions [data-open-folder]').last();
+      await last.scrollIntoViewIfNeeded();
+      await last.click({trial: true, timeout: 3000});
+      assert.ok(await last.evaluate(el => el.getBoundingClientRect().bottom <= document.getElementById('status-bar').getBoundingClientRect().top + 1), 'last folder action above footer');
+    }
+    await page.evaluate(() => window.pushState({storageDir: ''}));
+    await page.locator('#unlock-choose-storage').waitFor({state: 'visible'});
+    await page.setViewportSize({width: 800, height: 520});
+    await page.waitForTimeout(350);
+    await check('no storage and inline details');
+    await page.locator('#unlock-choose-storage').click({trial: true, timeout: 3000});
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
 test('the unlock card reports a wrong password in place and unlocks with the right one', {skip}, async () => {
   const locked = shellState({sessionId: 's3', driveName: 'Tax records', driveLetter: 'T:', locked: true, mounted: false, files: []});
   const {page, close} = await open({state: locked});

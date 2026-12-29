@@ -3,7 +3,7 @@
 - [x] Add a global KB/s titlebar button and exact My brother is mad menu with independent upload/download limits, presets, validation, active state and persisted settings.
 - [x] Throttle main-process fetch plus workflow and schedule-source response loops without changing host network settings or CLI child processes.
 - [x] Cover validation, scheduling, live changes, payloads, persistence, damaged settings and exact button/menu identity. Unit checks pass.
-- [x] Build and verify the menu, save and read back a 64 KB/s limit, restart with the same values and inspect both HuiShots with zero runtime errors.
+- [x] Build and verify the menu, save and read back a 64 KB/s limit, restart with the same values and inspect both screenshots with zero runtime errors.
 
 ## Resume without repacking and show the whole backup, 2026-12-28
 
@@ -11,14 +11,14 @@
 - [x] Skip packing when native diagnostics already report 80 MiB with an empty queue, and count storage-resident plus cache-only parts in full snapshot progress.
 - [x] Show full snapshot totals, average speed, elapsed time and an hour/minute/second ETA beside the incremental upload count.
 - [x] Prove pending cache-only files publish to storage on reopen and read back intact, plus mixed snapshot progress and no second pack on Resume. Focused checks pass.
-- [x] Rebuild and verify the packaged backup stage and resume behavior with full-detail HuiShots, zero renderer errors and no clipping.
+- [x] Rebuild and verify the packaged backup stage and resume behavior with full-detail screenshots, zero renderer errors and no clipping.
 - [ ] Verify the real 62 GB drive after the user supplies its password through the normal unlock flow.
 
 ## Open large drives without recovery state and stop refresh redraw, 2026-12-28
 
 - [x] Omit the duplicate journal baseline when it matches current entries, reconstruct it on load, and raise the metadata bound to 1 GiB so large pending commits can save and unlock. Core checks pass 90/90.
 - [x] Remove the interrupted-session recovery-required flag and allow normal unlock or automatic unlock after an interrupted previous session.
-- [x] Keep the Pow Gook Storage backup overview shell, stage, controls and list header in place while refreshing, and stop action messages from re-rendering on every poll. Focused renderer checks pass.
+- [x] Keep the Docker Hub backup overview shell, stage, controls and list header in place while refreshing, and stop action messages from re-rendering on every poll. Focused renderer checks pass.
 - [ ] Verify the rebuilt package against a large drive unlock and confirm the real drive opens on the user's installed app.
 
 ## Pause and resume Docker Hub backup uploads, 2026-12-28

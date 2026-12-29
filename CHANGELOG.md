@@ -14,7 +14,7 @@
 
 - Fixed: unlocking a large drive could write a multi-hundred-megabyte pending commit and then fail while saving the journal because the old 512 MiB metadata bound was too small. The journal now omits the duplicate baseline when it matches the current namespace, reconstructs it on load, and allows up to 1 GiB of metadata. This addresses the failed unlock on the 62 GB drive whose cache journal was already 396 MB.
 - Fixed: an interrupted previous session no longer marks the next start as **Recovery required** or skips automatic unlock. The drive still reopens safely from the encrypted journal during a normal unlock, without a separate recovery state.
-- Fixed: the Pow Gook Storage backup overview now builds its toolbar, status stage, filters and list once and patches them in place on refresh or polling instead of replacing the whole view and replaying animations. Action messages no longer force a redraw every four seconds. Native core checks pass 90/90 and the focused renderer checks pass.
+- Fixed: the Docker Hub backup overview now builds its toolbar, status stage, filters and list once and patches them in place on refresh or polling instead of replacing the whole view and replaying animations. Action messages no longer force a redraw every four seconds. Native core checks pass 90/90 and the focused renderer checks pass.
 
 # Google's Material look and a calmer layout, 2026-12-28
 
