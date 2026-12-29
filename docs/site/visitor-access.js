@@ -41,7 +41,7 @@ export function mountVisitorAccess(container,{storage=globalThis.localStorage,fo
   function rebuild(){
     if(destroyed||rebuilding)return;rebuilding=true;
     access?.controller.records.clear();access?.destroy();access=null;sessionData.clear();ownBindings.clear();root.replaceChildren();
-    const heading=bind(doc.createElement('h2'),'Visitor local access');root.append(heading);
+    const heading=bind(doc.createElement('h3'),'Visitor local access');root.append(heading);
     for(const copy of Object.keys(COPY).slice(1,5)){const note=bind(doc.createElement('p'),copy);root.append(note);}
     const host=doc.createElement('div');root.append(host);
     access=mountAccess(host,{storage:sessionStorage,credentialStore:records.authenticationStore,deferAuthenticatorLoad:true,waitBudget:createWaitBudget({storage:waitStorage,withLock,now:Date.now}),schoolMode,translate:source=>translate(source),notify,

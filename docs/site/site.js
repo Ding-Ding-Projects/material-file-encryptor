@@ -154,6 +154,9 @@ function renderCopy() {
   for (const record of attributes) record.element.setAttribute(record.name, localized(record.original, schoolEnabled?'en':preferences.language));
   for(const record of controlLabels)record.node.label=localized(record.original,schoolEnabled?'en':preferences.language);
   document.documentElement.setAttribute('data-control-language',schoolEnabled?'en':preferences.language);
+  // The full instruction is outside the picker. Keep its read-only filename field short.
+  vocabularyFile.setAttribute('label', localized('File', activeLanguage()));
+  if (vocabularyFile.button) vocabularyFile.button.ariaLabelledByElements = [document.getElementById('vocabulary-instruction')];
   menuToggle.setAttribute('aria-label', localized(menu.classList.contains('is-open') ? 'Close navigation' : 'Open navigation', preferences.language));
   if(siteDisplayName!=='Material File Encryptor'){for(const node of document.querySelectorAll('.brand span,.footer-brand'))node.textContent=siteDisplayName;document.title=siteDisplayName+' · '+localized('Documentation library',activeLanguage());}
   updateMessages();
@@ -262,12 +265,18 @@ document.addEventListener('click', event => { const link = event.target.closest(
 let uploadVersion = 0;
 vocabularyFile.addEventListener('change', async () => {
   const version = ++uploadVersion; const file = vocabularyFile.files[0]; if (!file) return;
+  vocabularyFile.sync?.(); // Dropped files arrive directly on the host.
   try {
     if (file.size > 256 * 1024) throw new Error('Vocabulary JSON must be no larger than 256 KiB.');
     const source = await file.text(); const next = parseVocabulary(source); if (version !== uploadVersion) return;
     if (!privateWordingAvailable) { pendingVocabularySource = source; vocabularyState = { kind: 'pending' }; updateMessages(); return; }
     await replacePrivateVocabulary(source);if(version===uploadVersion)renderCopy();
-  } catch (error) { if (version !== uploadVersion) return; vocabularyState = { kind: 'error', message: error.message }; updateMessages(); }
+  } catch (error) {
+    if (version !== uploadVersion) return;
+    vocabularyFile.value = ''; // Allow a corrected file with the same name to be chosen again.
+    vocabularyState = { kind: 'error', message: error.message };
+    updateMessages();
+  }
 });
 document.querySelector('#vocabulary-reset').addEventListener('click', async () => { if (!await confirmSiteDestructive('site.clear-vocabulary', { language: activeLanguage })) return; uploadVersion++; vocabularyFile.value = ''; clearPrivateVocabulary(); });
 const foundation = mountSiteFoundation({document, storage:siteStorage, getPreferences:()=>preferences, onPreferences:()=>dialog.showModal(), onSearch:control=>{enhancedSearch=control;}, onSchool:enabled=>{schoolEnabled=enabled;if(enabled){wordingGeneration++;privateWordingAvailable=false;vocabulary=emptyVocabulary();}renderCopy();},onAuthentication:setAuthenticatedLocalSession,onCanonicalSettings:value=>{siteDisplayName=value.displayName;preferences={...preferences,language:value.language,funnyEnglish:value.funnyEnglish,funnyCantonese:value.funnyCantonese,emoji:value.emoji};schoolEnabled=value.school.enabled;languageSelect.value=value.language;emojiToggle.checked=value.emoji;successTone.value=value.funnyEnglish;searchTone.value=value.funnyCantonese;renderCopy();if(!schoolEnabled&&privateCacheAccess?.authenticated&&!privateWordingAvailable)setAuthenticatedLocalSession(true,privateCacheAccess);}});

@@ -1,5 +1,6 @@
 .visitor-access{min-inline-size:0;display:grid;gap:1rem;overflow-wrap:anywhere}
-.visitor-access>h2,.visitor-access>p{margin:0}
+.visitor-access>h3,.visitor-access>p{margin:0}
+[data-visitor-access]>.visitor-access{margin-block-start:24px}
 .visitor-access fieldset{min-inline-size:0;max-inline-size:100%;border:1px solid var(--md-sys-color-outline-variant,var(--line));border-radius:1rem;padding:1rem}
 .visitor-access label{display:grid;gap:.4rem;margin-block:.5rem}
 .visitor-access input,.visitor-access select,.visitor-access button{box-sizing:border-box;max-inline-size:100%;min-block-size:44px;font:inherit}

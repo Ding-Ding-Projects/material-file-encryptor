@@ -36,7 +36,7 @@ test('actual shared profile controls register, lock, reject wrong password and r
     await click(root,'Log out');await Promise.resolve();assert.equal(api.authenticated,false);assert.equal(events.at(-1),false);assert.equal(root.querySelectorAll('input')[0].value,'');
     root.querySelectorAll('input')[0].value='wrong synthetic credential';await click(root,'Unlock local profile');assert.equal(api.authenticated,false);
     root.querySelectorAll('input')[0].value='synthetic profile fixture';await click(root,'Unlock local profile');assert.equal(api.authenticated,true);
-    api.setLanguage('yue');assert.equal(root.querySelector('h2').textContent,'訪客本機存取');
+    api.setLanguage('yue');assert.equal(root.querySelector('h3').textContent,'訪客本機存取');
     api.lock();assert.equal(api.authenticated,false);await assert.rejects(api.credentialStore.get('authenticator:fixture'),/Unlock/);
   }finally{api.destroy();}
 });
