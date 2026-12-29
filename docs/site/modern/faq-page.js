@@ -50,6 +50,8 @@ export async function mountFaqPage() {
     const label = pick(en, yue);
     search.setAttribute('label', label);
     search.setLanguage(currentLanguage());
+    // Keep the full scope in the visible caption and accessible name beside the short prompt.
+    search.input.placeholder = pick('Search', '搜尋');
     panel.querySelector('[data-faq-clear]').setAttribute('aria-label', pick('Clear', '清除') + ' · ' + label);
    };
    localize();
