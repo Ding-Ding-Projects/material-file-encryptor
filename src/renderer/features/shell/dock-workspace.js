@@ -8,6 +8,9 @@ import {dockIcon} from './dock-icons.js';
 import {elementContextActions} from '../../../shared/surface/menu-targets.js';
 import {symbol} from '../../material-symbols.js';
 
+import {TAB_COLOURS, createTabColours, drawTabColour, colourLabel, openTabColour} from './tab-colours.js';
+export {TAB_COLOURS};
+
 /**
  * The docked workspace. The tab model keeps deciding which pages are tabs, pinned, locked, grouped and active; the
  * dock decides where they stand. Pages are never moved in the document: each panel holds an empty place, and the one
@@ -19,14 +22,6 @@ const SAVE_DELAY = 300;
 const UNDO_LIMIT = 10;
 const GROUP_COLOR = 'tertiary';
 const FIRST_GROUP_ID = 'group-keep-safe';
-/** Tab colours a person can give one tab; stored per tab on this computer and drawn on the tab. */
-export const TAB_COLOURS = Object.freeze([
-  {id: 'default', en: 'Default', yue: '預設', swatch: 'var(--board-secc,var(--md-sys-color-secondary-container))'},
-  {id: 'green', en: 'Green', yue: '綠色', swatch: '#4f7a52'},
-  {id: 'blue', en: 'Blue', yue: '藍色', swatch: '#3a5ba0'},
-  {id: 'amber', en: 'Amber', yue: '琥珀色', swatch: '#9a6a1d'},
-  {id: 'plum', en: 'Plum', yue: '梅子色', swatch: '#6b5778'}
-]);
 /** The edges a group's tab strip can sit on (dockview header positions). */
 export const DOCK_EDGES = Object.freeze([
   {id: 'left', en: 'Left', yue: '左'}, {id: 'top', en: 'Top', yue: '上'}, {id: 'right', en: 'Right', yue: '右'}, {id: 'bottom', en: 'Bottom', yue: '下'}
@@ -74,7 +69,7 @@ const node = (tag, className, props = {}) => { const item = document.createEleme
  *   areaOf(id)    the Area of a page; when given, a tab strip shows only the pages of the Area that is open in it
  *   fallback      the page that opens when the last tab closes
  */
-export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, viewFor, storage, activate, openMenu, person, details = true, firstGroup = true, areaOf = null, fallback = 'drive', createDock = createMaterialDockview, log = console}) {
+export function mountDockWorkspace({host, model, shell, getLanguage, getAppearance = () => null, labelFor, viewFor, storage, activate, openMenu, person, details = true, firstGroup = true, areaOf = null, fallback = 'drive', createDock = createMaterialDockview, log = console}) {
   const doc = host.ownerDocument, win = doc.defaultView, root = doc.documentElement;
   if (!win.CSS?.supports?.('position-anchor: --a')) throw new Error('This browser cannot place pages over dock panels.');
   const t = (en, yue) => localized(text(en, yue), getLanguage());
@@ -154,8 +149,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
       if (selected) title.prepend(symbol('check', {filled: true, className: 'dock-tab-check', doc: item.ownerDocument}));
       item.dataset.tabId = entry.id; item.title = label;
       const colour = entry.id === DETAILS_PANEL ? 'default' : tabColour(entry.id);
-      if (colour === 'default') delete item.dataset.tabColour; else item.dataset.tabColour = colour;
-      item.closest('.dv-tab')?.toggleAttribute('data-tab-colour', colour !== 'default');
+      drawTabColour(item, colour);
       item.toggleAttribute('data-pinned', pinned); item.toggleAttribute('data-locked', locked); item.toggleAttribute('data-selected', selected); item.toggleAttribute('data-passing', passing);
       if (group) bar.dataset.color = group.color || GROUP_COLOR; else delete bar.dataset.color;
       bar.hidden = !group;
@@ -165,7 +159,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
       closeText.textContent = t('Close', '關閉');
       close.setAttribute('aria-label', t(`Close ${nameIn(entry.id, 'en')}`, `關閉${nameIn(entry.id, 'yue')}`));
       const wrapper = item.closest('.dv-tab');
-      wrapper?.setAttribute('aria-label', [label, pinned && t('pinned', '已固定'), locked && t('locked', '已鎖定'), selected && t('selected', '已選取'), group?.label].filter(Boolean).join(', '));
+      wrapper?.setAttribute('aria-label', [label, colour !== 'default' && colourLabel(colour, t), pinned && t('pinned', '已固定'), locked && t('locked', '已鎖定'), selected && t('selected', '已選取'), group?.label].filter(Boolean).join(', '));
       wrapper?.setAttribute('data-dock-tab', entry.id);
     }};
     close.addEventListener('pointerdown', event => event.stopPropagation());
@@ -665,7 +659,9 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
         {id: 'dock-group-none', section: 0, fold: intoGroup, label: text('No group', '冇群組'), checked: !tab?.group, run: groupTo('')},
         ...state.groups.map(group => ({id: 'dock-into-' + group.id, section: 0, fold: intoGroup, label: text(group.label, group.label), checked: tab?.group === group.id, run: groupTo(group.id)})),
         {id: 'dock-groups', section: 0, fold: intoGroup, icon: 'add', label: text('New group…', '新群組…'), run: () => shell.manager.open()},
-        {id: 'dock-colour', section: 0, icon: 'colour_fill', label: text('Tab colour', '分頁顏色'), control: {type: 'swatches', options: TAB_COLOURS.map(row => ({value: row.id, label: text(row.en, row.yue), color: row.swatch})), get: () => tabColour(id), set: value => setTabColour(id, value)}}
+        {id: 'dock-colour', section: 0, icon: 'colour_fill', label: text('Tab colour', '分頁顏色'), control: {type: 'swatches', options: TAB_COLOURS.map(row => ({value: row.id, label: text(row.en, row.yue), color: row.swatch})), get: () => tabColour(id), set: value => setTabColour(id, value)}},
+        {id: 'dock-colour-custom', section: 0, icon: 'colour_fill', label: text('Custom colour…', '自訂顏色…'), checked: tabColour(id).startsWith('#'), run: () => editTabColour(panel)},
+        {id: 'dock-colour-rainbow', section: 0, icon: 'colour_fill', label: text('Rainbow', '彩虹'), checked: tabColour(id) === 'rainbow', run: () => setTabColour(id, 'rainbow')}
       ]),
       {id: 'dock-edge', section: 0, icon: 'dock_bottom', label: text('Tab dock edge', '分頁停靠邊'), info: text('Moves the tab strip of this group to another edge. The choice is saved with the layout.', '將呢組嘅分頁列移去另一邊，選擇會跟版面一齊儲存。'), ...(narrow ?? {}), control: {type: 'choice', wide: true, options: DOCK_EDGES.map(row => ({value: row.id, label: text(row.en, row.yue)})), get: () => headerEdge(panel.group), set: value => setHeaderEdge(panel.group, value)}},
       {...item('close', tab?.pinned ? why(true, 'This tab is pinned', '呢個分頁固定咗') : lockedWhy), section: 1, icon: 'close', label: text('Close', '關閉')},
@@ -688,17 +684,24 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     ];
   }
   /* ---------- tab colour and the tab strip edge ---------- */
-  const COLOUR_KEY = 'mfe.tab-colours.v1';
-  const readColours = () => { try { const value = JSON.parse(storage?.getItem?.(COLOUR_KEY) || 'null'); return value && value.version === 1 && value.tabs && typeof value.tabs === 'object' ? value.tabs : {}; } catch { return {}; } };
-  let colours = readColours();
-  function tabColour(id) { const value = colours[id]; return TAB_COLOURS.some(row => row.id === value) ? value : 'default'; }
+  const {get: tabColour, set: saveColour} = createTabColours(storage);
+  let colourDialog;
   function setTabColour(id, value) {
-    if (!TAB_COLOURS.some(row => row.id === value)) throw new Error('Unknown tab colour.');
-    const next = {...colours}; if (value === 'default') delete next[id]; else next[id] = value;
-    colours = next;
-    try { storage?.setItem?.(COLOUR_KEY, JSON.stringify({version: 1, tabs: colours})); } catch (error) { log.warn?.('The tab colour was not saved.', error); }
+    if (disposed || !api.getPanel(id)) throw new Error(t('This tab is closed.', '呢個分頁已關閉。'));
+    try { saveColour(id, value); }
+    catch { throw new Error(t('The tab colour could not be saved.', '未能儲存分頁顏色。')); }
     for (const entry of tabs) entry.render();
-    say(t(`${nameIn(id, 'en')}: ${TAB_COLOURS.find(row => row.id === value).en}`, `${nameIn(id, 'yue')}：${TAB_COLOURS.find(row => row.id === value).yue}`));
+    say(nameOf(id) + ' · ' + colourLabel(value, t));
+  }
+  function editTabColour(panel) {
+    const id = panel.id;
+    colourDialog = openTabColour({
+      doc, t, id, title: nameOf(id), read: tabColour, write: setTabColour, appearance: getAppearance(),
+      available: () => !disposed && api.getPanel(id) === panel,
+      restoreFocus: () => {
+        if (!disposed) [...tabs].find(entry => entry.id === id && !entry.overflow)?.element.closest('.dv-tab')?.focus();
+      }
+    });
   }
   function headerEdge(group) { try { const value = group?.api?.getHeaderPosition?.(); return DOCK_EDGES.some(row => row.id === value) ? value : 'top'; } catch { return 'top'; } }
   function setHeaderEdge(group, value) {
@@ -926,6 +929,7 @@ export function mountDockWorkspace({host, model, shell, getLanguage, labelFor, v
     if (api && md) saveNow();
     disposed = true; win.clearTimeout(saveTimer); win.clearTimeout(snackTimer);
     for (const stop of disposers.splice(0)) stop();
+    colourDialog?.close();
     dialogs.destroy();
     const pane = inspector();
     if (pane?.parentElement === detailsHost && inspectorHome) { if (inspectorHome.next?.parentNode === inspectorHome.parent) inspectorHome.parent.insertBefore(pane, inspectorHome.next); else inspectorHome.parent.append(pane); }
