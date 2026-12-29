@@ -640,6 +640,7 @@ public sealed partial class VaultEngine : IDisposable
                         Check();if(pending.Remove(id))
                         {try{SaveJournal();}catch{pending.Add(id);throw;}}
                     }
+                    RememberPublishedCopies(referenced);
                     commitOutlines.Remove(id);
                     PublicationTestPoint?.Invoke("acknowledged");
                 }
