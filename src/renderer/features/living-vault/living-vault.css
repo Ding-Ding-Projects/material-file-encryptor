@@ -348,7 +348,6 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
 #locked-state.drive-list-view{display:flex;flex-direction:column;gap:12px;padding:12px;container:locked-drive / inline-size;overflow:auto;min-width:0}
 #locked-state.drive-list-view>.drive-list-layout{flex:none}
 #locked-state .drive-list-details{overflow:visible}
-#locked-state .drive-list-details .drive-list-actions{flex-flow:row wrap}
 #locked-state.drive-list-view>.v2-toolbar{display:flex;align-items:center;gap:8px;min-height:0;padding:0;border:0;border-radius:0;background:transparent}
 #locked-state.drive-list-view>.v2-toolbar #drive-new-menu{height:40px;min-height:40px;gap:6px;--md-filled-tonal-button-container-height:40px;--md-filled-tonal-button-container-shape:20px;--md-filled-tonal-button-leading-space:12px;--md-filled-tonal-button-trailing-space:10px;--md-filled-tonal-button-with-leading-icon-leading-space:12px;--md-filled-tonal-button-with-leading-icon-trailing-space:10px;--md-filled-tonal-button-label-text-size:13px;--md-filled-tonal-button-label-text-weight:500;--md-filled-tonal-button-icon-size:20px}
 #locked-state.drive-list-view>.v2-toolbar #drive-new-menu .icon{width:20px;height:20px}
@@ -385,8 +384,8 @@ md-linear-progress{--md-linear-progress-track-height:8px;--md-linear-progress-ac
   #locked-state .drive-list-table, #locked-state .drive-list-table :is(thead,tbody){display:block}
   #locked-state .drive-list-table tr{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center}
   #view-drive #locked-state .drive-list-table th{width:auto;align-content:center}
-  #locked-state .drive-list-table th:nth-child(n+3),#locked-state .drive-list-table td:nth-child(3){display:none}
   #locked-state .drive-list-table tr[data-session-id]>td{display:block;width:auto;min-width:0;height:auto;padding-block:8px}
+  #locked-state .drive-list-table th:nth-child(n+3),#locked-state .drive-list-table tr[data-session-id]>td:nth-child(3){display:none}
   #locked-state .drive-list-table tr[data-session-id]>td.drive-folder{grid-column:1/-1;padding:0 6px 4px 12px}
   #locked-state .drive-list-table tr.selected{border-radius:12px;overflow:hidden;background:var(--md-sys-color-secondary-container)}
 }
@@ -400,7 +399,8 @@ body:has(#locked-state:not([hidden])) .dock-details #inspector{display:none}
 :is(.dock-details,#locked-state) .drive-list-details .drive-list-state{display:flex;align-items:center;gap:4px;margin:2px 0 0;font-size:13px;line-height:18px;color:var(--md-sys-color-on-surface-variant)}
 :is(.dock-details,#locked-state) .drive-list-details .drive-list-state:not([data-state=locked]){color:var(--md-sys-color-primary)}
 :is(.dock-details,#locked-state) .drive-list-details .drive-list-state .icon{width:16px;height:16px}
-:is(.dock-details,#locked-state) .drive-list-details .drive-list-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.dock-details .drive-list-details .drive-list-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+#locked-state .drive-list-details .drive-list-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 :is(.dock-details,#locked-state) .drive-list-details .drive-appearance-button{height:40px;min-height:40px;gap:8px;margin:0;--md-outlined-button-container-height:40px;--md-outlined-button-container-shape:20px;--md-outlined-button-leading-space:16px;--md-outlined-button-trailing-space:16px;--md-outlined-button-with-leading-icon-leading-space:12px;--md-outlined-button-with-leading-icon-trailing-space:16px;--md-outlined-button-label-text-size:13px;--md-outlined-button-label-text-weight:500;--md-outlined-button-outline-color:var(--md-sys-color-outline);--md-outlined-button-label-text-color:var(--md-sys-color-primary);--md-outlined-button-icon-color:var(--md-sys-color-primary)}
 :is(.dock-details,#locked-state) .drive-list-details .drive-remove-button{--md-outlined-button-label-text-color:var(--md-sys-color-error);--md-outlined-button-icon-color:var(--md-sys-color-error)}
 :is(.dock-details,#locked-state) .drive-list-details .drive-appearance-button .icon{width:18px;height:18px}

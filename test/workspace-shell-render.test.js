@@ -98,6 +98,13 @@ test('locked drives keep the full form and last action reachable inside the pane
           const node = get(selector);
           if (node.clientWidth && node.scrollWidth > node.clientWidth + 1) findings.push([selector, node.clientWidth, node.scrollWidth]);
         }
+        const row = get('.drive-list-table tr.selected');
+        const folder = row.querySelector('.drive-folder');
+        if (!folder.offsetWidth || !folder.querySelector('.drive-row-folders').offsetWidth) findings.push('folder actions missing');
+        if (getComputedStyle(row).display === 'grid') {
+          if (row.cells[2].offsetWidth) findings.push('duplicate letter');
+          if (folder.offsetTop < row.cells[0].offsetTop + row.cells[0].offsetHeight - 1) findings.push('folder overlaps name');
+        }
         return findings;
       });
       assert.deepEqual(problems, [], label);
@@ -123,6 +130,7 @@ test('locked drives keep the full form and last action reachable inside the pane
     await page.setViewportSize({width: 800, height: 520});
     await page.waitForTimeout(350);
     await check('no storage and inline details');
+    assert.equal(await page.locator('#locked-state .drive-list-actions').evaluate(el => getComputedStyle(el).flexDirection), 'row');
     await page.locator('#unlock-choose-storage').click({trial: true, timeout: 3000});
     assert.deepEqual(errors, []);
   } finally { await close(); }
