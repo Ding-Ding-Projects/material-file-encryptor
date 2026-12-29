@@ -13,7 +13,7 @@ export function withReadmeFaq(readme) {
   const start = readme.indexOf(FAQ_README_HEADING + '\n');
   if (start !== -1) {
     const next = readme.indexOf('\n## ', start + FAQ_README_HEADING.length);
-    if (next === -1) throw new Error('README FAQ section must be followed by another section');
+    if (next === -1) throw new Error('The Frequently asked questions section must be followed by another section');
     return readme.slice(0, start) + section + readme.slice(next + 1);
   }
   const anchor = readme.indexOf('## Documentation and contributing');
@@ -38,5 +38,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   const check = process.argv.includes('--check');
   const stale = await refreshFaq(root, {check});
   if (check && stale.length) { console.error(`Out of date: ${stale.join(', ')}. Run node scripts/refresh-faq.mjs.`); process.exit(1); }
-  console.log(stale.length ? `${check ? 'Out of date' : 'Updated'}: ${stale.join(', ')}` : 'FAQ is up to date.');
+  console.log(stale.length ? `${check ? 'Out of date' : 'Updated'}: ${stale.join(', ')}` : 'Frequently asked questions are up to date.');
 }
