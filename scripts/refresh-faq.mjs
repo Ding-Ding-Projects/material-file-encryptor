@@ -9,6 +9,7 @@ import {injectHomeFaq} from '../docs/site/faq-page.mjs';
 
 /** README text with its FAQ section (heading to the next level-two heading) replaced, or added before "Documentation and contributing". */
 export function withReadmeFaq(readme) {
+  if (readme.includes('\r\n')) return withReadmeFaq(readme.replaceAll('\r\n', '\n')).replaceAll('\n', '\r\n');
   const section = `${FAQ_README_HEADING}\n\n${faqMarkdown()}\n\n`;
   const start = readme.indexOf(FAQ_README_HEADING + '\n');
   if (start !== -1) {

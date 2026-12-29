@@ -39,7 +39,7 @@ test('every status bar state has Cantonese wording and the old sync wording no l
 
 test('Back up all now backs up through automatic backup and the one-off tools only open before it is ready', () => {
   const page = readFileSync(new URL('../src/renderer/features/storage-maintenance/hub-overview.js', import.meta.url), 'utf8');
-  assert.match(page, /backupAll\.addEventListener\('click', \(\) => void backUpAll\(\)\)/);
+  assert.match(page, /backupAllButton\.addEventListener\('click', \(\) => void backUpAll\(\)\)/);
   const body = page.slice(page.indexOf('async function backUpAll()'), page.indexOf('function render()'));
   assert.match(body, /services\.autoBackupNow\(drive\.sessionId\)/);
   assert.match(body, /noticeRequired[^\n]*onBackupAll\(\)/);

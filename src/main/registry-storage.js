@@ -182,18 +182,26 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
   }
   async function getBlob(item, type, signal, onBytes = null) {
     if (!validDescriptor(item, type, maxObjectBytes)) throw fail();
-    const response = await blobResponse(item.digest, signal);
-    const bytes = await bounded(response, Math.min(item.size, maxObjectBytes), signal, onBytes);
-    if (bytes.length !== item.size || sha(bytes) !== item.digest) throw fail();
-    return bytes;
+    const stalled = new AbortController();
+    const timer = setTimeout(() => stalled.abort(new DOMException('Registry request timed out.', 'TimeoutError')), 120000);
+    timer.unref();
+    try {
+      const requestSignal = signal ? AbortSignal.any([signal, stalled.signal]) : stalled.signal;
+      const response = await blobResponse(item.digest, requestSignal);
+      const bytes = await bounded(response, Math.min(item.size, maxObjectBytes), requestSignal, count => {
+        if (count > 0) timer.refresh();
+        onBytes?.(count);
+      });
+      if (bytes.length !== item.size || sha(bytes) !== item.digest) throw fail();
+      return bytes;
+    } finally { clearTimeout(timer); }
   }
-  async function blobResponse(digest, signal) {
+  async function blobResponse(digest, requestSignal) {
     // Docker documents this delivery host. Only blob GETs may leave the registry;
     // manifest and upload requests retain their original redirect rejection.
     const registryUrl = new URL(`${base}/blobs/${digest}`);
     const hex = digest.slice(7);
     const deliveryPath = `/registry-v2/docker/registry/v2/blobs/sha256/${hex.slice(0, 2)}/${hex}/data`;
-    const requestSignal = signal ? AbortSignal.any([signal, AbortSignal.timeout(120000)]) : AbortSignal.timeout(120000);
     const headers = await authorization(requestSignal);
     let url = registryUrl, crossedOrigin = false;
     const seen = new Set();

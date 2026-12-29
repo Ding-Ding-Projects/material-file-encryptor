@@ -230,7 +230,7 @@ test('documentation, the capture proxy and container runs', async () => {
     let seen = null;
     const events = [];
     const svc = createApiMachineService({dataDir: data, randomUUID, emit: e => events.push(e), protect: t => 'P' + t, unprotect: t => t.slice(1), container: {tmpDir: data, logDir: path.join(data, 'logs'), engineDir: '/e', scriptPath: '/s', prepare: async () => {},
-      runDocker: async (a, {onLine}) => { const job = a[a.indexOf('-v') + 1].split(':')[0]; seen = {args: a, files: await fs.readdir(job), env: await fs.readFile(path.join(job, 'environment.json'), 'utf8').catch(() => null)}; onLine('GET http://h/?k=container-secret'); return 0; }}});
+      runDocker: async (a, {onLine}) => { const job = a[a.indexOf('-v') + 1].replace(/:\/job:ro$/, ''); seen = {args: a, files: await fs.readdir(job), env: await fs.readFile(path.join(job, 'environment.json'), 'utf8').catch(() => null)}; onLine('GET http://h/?k=container-secret'); return 0; }}});
     const env = await svc.dispatch('saveEnvironment', {environment: {name: 'E', values: [{key: 'k', value: 'container-secret', type: 'secret'}]}});
     const {jobId} = await svc.dispatch('containerRun', {collectionId: 'example-api-machine', environmentId: env.id, data: 'a\n1\n', dataName: '../evil.csv'});
     await new Promise(r => setTimeout(r, 100));

@@ -458,7 +458,7 @@ Reproduce it with `node scripts/human-time-estimate.mjs` (prints the same table 
 
 ## Frequently asked questions
 
-The same questions appear in the app (Help, FAQ) and on the [website FAQ page](https://ding-ding-projects.github.io/material-file-encryptor/faq.html).
+Open **Frequently asked questions** under Help in the app, or [browse the questions online](https://ding-ding-projects.github.io/material-file-encryptor/faq.html).
 
 ### Getting started
 
@@ -479,7 +479,49 @@ No. The website is the project’s public documentation. The application is a se
 <details>
 <summary>Does it cost anything?</summary>
 
-No. Material File Encryptor is free. There are no purchases, subscriptions or paid features, and nothing in it asks for payment details. In the app: **How it works**
+No. Material File Encryptor is free. There are no purchases, subscriptions or paid features, and nothing in it asks for payment details. In the app: **How it works** · [Read the guide](docs/features/README.md)
+
+</details>
+
+<details>
+<summary>How do I reopen the setup guide?</summary>
+
+In Help, choose Open the setup guide. You can also search for that action in the command palette. In the app: **Setup guide** · [Read the guide](docs/features/interface/setup-guide.md)
+
+</details>
+
+<details>
+<summary>Can I set up a drive later?</summary>
+
+Choose Skip this step on Your drive, then finish the guide. Open My drive when you are ready to create or unlock one. In the app: **Setup guide** · [Read the guide](docs/features/interface/setup-guide.md)
+
+</details>
+
+<details>
+<summary>Can I finish setup tomorrow?</summary>
+
+Choose Save and close. Reopen the guide on this computer to resume. Choose your folders again because the guide does not save paths. In the app: **Setup guide** · [Read the guide](docs/features/interface/setup-guide.md)
+
+</details>
+
+<details>
+<summary>Will Start over erase my drive?</summary>
+
+Start over clears only the guide’s progress. Your drive, preferences and browser pairing stay in place. In the app: **Setup guide** · [Read the guide](docs/features/interface/setup-guide.md)
+
+</details>
+
+<details>
+<summary>Can I see English and Cantonese together?</summary>
+
+Choose both languages in Look and language. The guide applies the preference immediately, just like Settings. In the app: **Setup guide** · [Read the guide](docs/features/interface/setup-guide.md)
+
+</details>
+
+<details>
+<summary>How do I move through setup with the keyboard?</summary>
+
+Use Tab to reach controls. Alt+Right moves forward and Alt+Left goes back. The next step’s title receives focus. In the app: **Setup guide** · [Read the guide](docs/features/interface/setup-guide.md)
 
 </details>
 
@@ -513,7 +555,167 @@ It is optional, under Settings, Startup and unlocking. It saves the drive key pr
 
 </details>
 
-### Folders, sync and offline
+<details>
+<summary>Why does Lock say the drive is busy?</summary>
+
+Close open documents, Explorer windows and preview panes showing the drive. Wait for any scan to finish, then retry Lock. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>What happens to unsaved edits if I force lock?</summary>
+
+Force lock cancels transfers and closes open handles. Save in each editor first. Changes still held only by an editor may be lost. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Did Force lock work if it reported busy?</summary>
+
+The drive stays mounted if work cannot stop in time. Check its status and retry after the operation finishes. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Does sleep lock my drive?</summary>
+
+Sleep and hibernation commit the journal but leave the drive mounted. Choose Lock before suspending if you want to close access. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Can I use saved unlock on another PC?</summary>
+
+Saved unlock belongs to this Windows account on this computer. On another PC, use the original password or key file. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Can I rename my key file?</summary>
+
+Yes. Select the renamed file at unlock. The exact bytes matter, so leave its contents untouched. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+### Drive setup
+
+<details>
+<summary>What name appears in Explorer?</summary>
+
+Enter a drive name in the drive dialog. Explorer shows it beside the letter. The default is Material Files. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Why is my drive name rejected?</summary>
+
+Use 1 to 32 characters after trimming spaces. Remove control characters and punctuation such as slashes, colons and question marks. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Why does Explorer still show the old name?</summary>
+
+Save your work, close files and lock the drive. Unlock with the new name. The label applies when the drive mounts. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Where are the folder actions in a small window?</summary>
+
+Scroll inside My drive past the unlock fields. In compact rows the actions wrap underneath the name and letter. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Why does scrolling Details leave the drive list still?</summary>
+
+The docked panels scroll separately. Move the pointer over My drive to reach the bottom of the drive list. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Does creating a new drive delete the old one?</summary>
+
+Confirming the switch changes which drive the app opens. To return, select the old storage folder and unlock it with its own credential. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+### Import and export
+
+<details>
+<summary>Does importing move my original document?</summary>
+
+Import creates an encrypted copy in the drive. Check the original location separately because the original stays there. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>What if I import two files with the same name?</summary>
+
+Look for a numbered name in the drive. Import keeps the existing file and gives the incoming copy a new name. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>How do I select a range of files?</summary>
+
+Select the first file, then Shift+click the last. With the keyboard, extend the selection with Shift and an arrow key. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>How do I remove one file from a selection?</summary>
+
+Ctrl+click the selected row to toggle it off. Check the remaining checkboxes before running a bulk action. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Can I export several files together?</summary>
+
+Select the files and choose Export copy. Pick one destination folder. Existing files are protected from replacement and the exported copies are plaintext. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Which file opens when several are selected?</summary>
+
+Open and file details follow the most recently selected file. Choose that row last before opening it. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+### File dates
+
+<details>
+<summary>What does the Added to drive column mean?</summary>
+
+It records when the file entered this drive. A document written last year and imported today can show today’s date. Times use Eastern time. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Why is the date added unknown for older files?</summary>
+
+Earlier entries may lack this timestamp. The app leaves it unknown instead of using the modified date or the time of an update. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Does renaming a file reset its added date?</summary>
+
+Renaming the same entry preserves its added time. A separate imported copy gets its own date. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+<details>
+<summary>Which date tells me when I last edited a file?</summary>
+
+Use Modified for changes to the file. Use Added to drive to find when it joined the drive. For an earlier saved version, open History. In the app: **My drive** · [Read the guide](docs/features/drive/README.md)
+
+</details>
+
+### Folders and sync
 
 <details>
 <summary>Does encrypted mean uploaded?</summary>
@@ -564,7 +766,116 @@ No. Programs read plaintext through the unlocked drive, so copying a file somewh
 
 </details>
 
-### History and recovery
+<details>
+<summary>Can the cache sit inside the storage folder?</summary>
+
+Choose separate folders with neither inside the other. For example, use two sibling folders and sync only the storage folder. In the app: **My drive** · [Read the guide](docs/features/storage/native-vault.md)
+
+</details>
+
+<details>
+<summary>Can I point the cache at a junction?</summary>
+
+Choose the actual local folder. The app rejects junctions and symbolic links so the cache cannot accidentally point back into storage. In the app: **My drive** · [Read the guide](docs/features/storage/native-vault.md)
+
+</details>
+
+<details>
+<summary>Should I copy vault.json alone to a new PC?</summary>
+
+Copy the complete synchronized storage folder, including encrypted parts and commits. Choose a separate local cache and use the original credential to unlock. In the app: **My drive** · [Read the guide](docs/features/storage/native-vault.md)
+
+</details>
+
+<details>
+<summary>What happens when two PCs edit the same file?</summary>
+
+After synchronization, look for a conflict copy. Compare both versions before deciding what to keep. The app cannot merge document text for you. In the app: **My drive** · [Read the guide](docs/features/storage/native-vault.md)
+
+</details>
+
+<details>
+<summary>What happens if a cached object is damaged?</summary>
+
+Reconnect to storage. The app can replace a damaged clean copy after verifying the source. Without a valid source, the read fails. In the app: **My drive** · [Read the guide](docs/features/storage/native-vault.md)
+
+</details>
+
+### Offline files
+
+<details>
+<summary>How do I prepare a file for a flight?</summary>
+
+While connected, select the file and choose Keep offline. Wait for it to finish and test opening it before leaving. In the app: **Available offline** · [Read the guide](docs/features/storage/transfer-lifecycle.md)
+
+</details>
+
+<details>
+<summary>Does Remove offline copy delete my document?</summary>
+
+It releases eligible local encrypted data. The file stays in the drive and may need a connection the next time you open it. In the app: **Available offline** · [Read the guide](docs/features/storage/transfer-lifecycle.md)
+
+</details>
+
+<details>
+<summary>Why did removing an offline copy free zero bytes?</summary>
+
+Open files, pending edits, pins and shared parts can keep data in cache. Close the file, let changes sync and check the result again. In the app: **Available offline** · [Read the guide](docs/features/storage/transfer-lifecycle.md)
+
+</details>
+
+<details>
+<summary>Can I edit a cached file without a connection?</summary>
+
+Open it through the unlocked drive and save normally. Keep this computer’s cache until storage reconnects and the queued edits publish. In the app: **Available offline** · [Read the guide](docs/features/storage/transfer-lifecycle.md)
+
+</details>
+
+<details>
+<summary>Why can I open the current file but not an older version?</summary>
+
+An older version may need different encrypted parts. Reconnect to the source and retry the restore in History. In the app: **Available offline** · [Read the guide](docs/features/storage/transfer-lifecycle.md)
+
+</details>
+
+### Encrypted parts
+
+<details>
+<summary>What is an .mfe.open file?</summary>
+
+It is a part still being written locally. Leave it in place. The app seals it before publishing or including it in a snapshot. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/physical-packing.md)
+
+</details>
+
+<details>
+<summary>Why are parts waiting after a large copy?</summary>
+
+Close programs still writing the file. Packing can combine partially filled parts after the last writer closes. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/physical-packing.md)
+
+</details>
+
+<details>
+<summary>Why did packing use more disk space?</summary>
+
+New parts can coexist with older parts retained by history. Check free space before starting and allow room for both. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/physical-packing.md)
+
+</details>
+
+<details>
+<summary>What survives cancelling a packing job?</summary>
+
+Completed replacements stay in place. Pending work pauses until you explicitly start packing again. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/physical-packing.md)
+
+</details>
+
+<details>
+<summary>Can I edit a file while it is being packed?</summary>
+
+An edit can invalidate the prepared replacement. Close the editor after saving so packing can retry against the latest contents. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/physical-packing.md)
+
+</details>
+
+### Recovery
 
 <details>
 <summary>How do I get back an older version of a file?</summary>
@@ -591,6 +902,379 @@ A write is acknowledged only after its encrypted data and journal entry are on d
 <summary>What can other people see in a Docker Hub backup?</summary>
 
 Backups go to a public repository. Only encrypted data is uploaded, but anyone can see that the repository exists, how many drives and snapshots it holds, their sizes, backup times and drive labels. File names and contents are never visible. Nothing is uploaded automatically until you turn on automatic backup. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/automatic-backup.md)
+
+</details>
+
+### File history
+
+<details>
+<summary>How do I save a version before a risky edit?</summary>
+
+Save the document in your editor, then choose Save version now in History before making the next change. In the app: **History** · [Read the guide](docs/features/storage/history-and-recycle-bin.md)
+
+</details>
+
+<details>
+<summary>Why is there no version for each keystroke?</summary>
+
+Automatic versioning waits for 30 seconds without changes. Save a version manually if you need a specific point during continuous editing. In the app: **History** · [Read the guide](docs/features/storage/history-and-recycle-bin.md)
+
+</details>
+
+<details>
+<summary>Does a shorter history period erase older versions?</summary>
+
+The period filters what you can see in the restore list. Widen it to look for older entries. In the app: **History** · [Read the guide](docs/features/storage/history-and-recycle-bin.md)
+
+</details>
+
+<details>
+<summary>Can I reverse a version restore?</summary>
+
+The restore saves the replaced content too. Return to History, select that version and restore it again. In the app: **History** · [Read the guide](docs/features/storage/history-and-recycle-bin.md)
+
+</details>
+
+<details>
+<summary>Will opening an older drive upgrade it automatically?</summary>
+
+Opening a format 1 drive leaves it in place. The explicit copy upgrade creates and verifies a separate copy. Keep the original until you have checked the new drive. In the app: **History** · [Read the guide](docs/features/storage/history-and-recycle-bin.md)
+
+</details>
+
+### Recycle Bin
+
+<details>
+<summary>Where does a file deleted in Explorer go?</summary>
+
+Open the app’s Recycle Bin for this drive. Search there for the deleted file and choose Restore. In the app: **Recycle Bin** · [Read the guide](docs/features/storage/history-and-recycle-bin.md)
+
+</details>
+
+<details>
+<summary>Can I restore a whole folder?</summary>
+
+Find the folder in Recycle Bin and select it for restore. Check the restored folder in My drive afterwards. In the app: **Recycle Bin** · [Read the guide](docs/features/storage/history-and-recycle-bin.md)
+
+</details>
+
+<details>
+<summary>How do I recover several deleted items?</summary>
+
+Search Recycle Bin, select the entries you need and use bulk restore. Review the restored names for collisions. In the app: **Recycle Bin** · [Read the guide](docs/features/storage/history-and-recycle-bin.md)
+
+</details>
+
+<details>
+<summary>What if the original name is already in use?</summary>
+
+Restore keeps both copies. Check the names and contents in My drive before choosing which copy to keep. In the app: **Recycle Bin** · [Read the guide](docs/features/storage/history-and-recycle-bin.md)
+
+</details>
+
+<details>
+<summary>What does Skip Recycle Bin do?</summary>
+
+It removes the selected live files without making bin entries. Earlier saved versions may still be available in History. In the app: **Recycle Bin** · [Read the guide](docs/features/storage/history-and-recycle-bin.md)
+
+</details>
+
+<details>
+<summary>Why did a batch delete leave some files behind?</summary>
+
+Check the result for read-only, unavailable or changed entries. Refresh the file list and review the remaining selection before retrying. In the app: **Recycle Bin** · [Read the guide](docs/features/storage/history-and-recycle-bin.md)
+
+</details>
+
+### Automatic backup
+
+<details>
+<summary>How do I turn on automatic backup?</summary>
+
+Sign in under Docker Hub backup, read the public repository notice and choose Turn on automatic backup. Review the switches for individual drives. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/automatic-backup.md)
+
+</details>
+
+<details>
+<summary>How do I exclude just one drive?</summary>
+
+Turn off its switch in the drive table or choose Stop backing up in its row menu. Existing snapshots remain in the repository. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/automatic-backup.md)
+
+</details>
+
+<details>
+<summary>Why does backup wait after I save?</summary>
+
+The drive waits for edits and history to settle. Each new change restarts the wait. Check the drive row a few minutes after your last save. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/automatic-backup.md)
+
+</details>
+
+<details>
+<summary>Can I change the repository for an existing drive?</summary>
+
+Expand its row, choose Change repository and save the new namespace and repository. Old snapshots stay where they were. Use Back up now to start a transfer. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/automatic-backup.md)
+
+</details>
+
+<details>
+<summary>How many automatic snapshots are kept?</summary>
+
+The defaults keep the latest 10, one per day for 7 days with snapshots and one per week for 8 weeks with snapshots. These groups can overlap. Review Settings, Backup to adjust them. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/automatic-backup.md)
+
+</details>
+
+<details>
+<summary>Will pruning remove another computer’s snapshots?</summary>
+
+Pruning considers only snapshots this PC published for that drive. It protects the latest verified snapshot and snapshots this computer is restoring. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/automatic-backup.md)
+
+</details>
+
+<details>
+<summary>Why is the repository tag counter amber?</summary>
+
+At 800 tags the app warns that the shared list is approaching its 1,000-tag reading limit. Review the option to move drives to their own repositories. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/automatic-backup.md)
+
+</details>
+
+### Upload and space
+
+<details>
+<summary>Can I back up a 140 GB drive?</summary>
+
+A 140 GB drive can fit within the app’s limits. Count the complete encrypted snapshot, including history. The limits are 1 TiB and 100,000 objects. Check available space and repository access too. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+
+</details>
+
+<details>
+<summary>Do 100,000 objects mean 100,000 files?</summary>
+
+A single file can span many encrypted parts. History and metadata also use objects. Check the snapshot inventory rather than counting Explorer rows. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+
+</details>
+
+<details>
+<summary>Do I need another 140 GB of free disk space to upload?</summary>
+
+The app reads storage parts in place and can stage parts held only in cache. Check the staging volume for free space. The full snapshot size alone cannot tell you how much temporary space is needed. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+
+</details>
+
+<details>
+<summary>What if I save a new file during an upload?</summary>
+
+The prepared snapshot covers an earlier point in time. Later writes stay pending for another sync. Check the drive’s backup status after the upload and run another backup if needed. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+
+</details>
+
+<details>
+<summary>Why is the upload much smaller than my drive?</summary>
+
+Compare the current upload with the full snapshot total. The app reuses encrypted objects already present in the repository and transfers missing ones. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+
+</details>
+
+<details>
+<summary>Can I pause and resume tomorrow?</summary>
+
+Choose Pause backup. After restarting, select Resume backup to start a fresh sync that reuses confirmed parts. Automatic runs skip a paused drive. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+
+</details>
+
+<details>
+<summary>What does cancelling a paused upload do?</summary>
+
+Cancel clears the pause and ends the operation. Confirmed layers can remain on Docker Hub. Check the last verified snapshot before relying on a backup. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+
+</details>
+
+<details>
+<summary>Does a full progress bar mean the backup is verified?</summary>
+
+Check the current step and wait for verification. A completed preparation or upload count alone cannot confirm a verified snapshot. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+
+</details>
+
+### Snapshot restore
+
+<details>
+<summary>How do I open a backup on a new PC?</summary>
+
+Choose Open a drive from Docker Hub and sign in. Select the drive and snapshot, choose Restore, then use the original credential to unlock and mount. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/docker-hub-drive.md)
+
+</details>
+
+<details>
+<summary>How much free disk space does a restore need?</summary>
+
+Check the encrypted snapshot total and the destination volume. Allow space for the downloaded objects and local work. The size of the live files alone leaves out history. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/docker-hub-drive.md)
+
+</details>
+
+<details>
+<summary>Can I choose a snapshot from last week?</summary>
+
+The picker starts with the latest snapshot. Review the list and select the older snapshot before choosing Restore. Only retained snapshots are available. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/docker-hub-drive.md)
+
+</details>
+
+<details>
+<summary>How do I resume a paused restore?</summary>
+
+Reopen the same repository and snapshot and choose Restore. Verified downloads are reused. Finish or cancel the paused restore before selecting a different snapshot. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/docker-hub-drive.md)
+
+</details>
+
+<details>
+<summary>Must I download everything again after a wrong password?</summary>
+
+The restored folder stays available. Retry unlock with the correct password or key file. Check whether another drive is still open too. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/docker-hub-drive.md)
+
+</details>
+
+<details>
+<summary>Why is the drive mounted but the repository link missing?</summary>
+
+Unlock succeeded but saving the link failed. Choose Try linking again on the mounted screen to retry just that step. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/docker-hub-drive.md)
+
+</details>
+
+<details>
+<summary>Where did the restored files go?</summary>
+
+Use Show folder to find the local encrypted copy. To open documents, use the mounted drive letter in Explorer after unlocking. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/docker-hub-drive.md)
+
+</details>
+
+### Backup reports
+
+<details>
+<summary>How do I export a backup progress report?</summary>
+
+Select the drive in Docker Hub storage. Choose Save Dockerfile or Save Compose YAML and pick a new file outside storage and cache. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+
+</details>
+
+<details>
+<summary>Can I run the exported Dockerfile or compose.yaml to back up my drive?</summary>
+
+No. These are inspection reports. The Dockerfile uses FROM scratch with comments and the Compose file defines no services. Neither contains a runnable image or starts a backup. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+
+</details>
+
+<details>
+<summary>Does a snapshot reference in the report prove it is still online?</summary>
+
+The report records the last locally verified reference when available. It does not check Docker Hub again. Refresh the snapshot list to inspect current availability. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+
+</details>
+
+<details>
+<summary>Can I share a progress report?</summary>
+
+Review the repository reference, counts and timestamps first. The report omits file contents, paths and credentials, but the repository and activity may still identify your work. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+
+</details>
+
+<details>
+<summary>Can I restore a drive from the report alone?</summary>
+
+The report contains progress metadata only. To recover files, select the actual snapshot in Docker Hub and unlock the restored drive with its original credential. In the app: **Docker Hub storage** · [Read the guide](docs/features/storage/registry-sync.md)
+
+</details>
+
+### Personal wording
+
+<details>
+<summary>How do I change the wording of a label?</summary>
+
+Upload one personal wording JSON file in Settings or drop it on the desktop window outside a text field. Check the confirmation before closing. In the app: **Settings** · [Read the guide](docs/features/interface/personal-vocabulary.md)
+
+</details>
+
+<details>
+<summary>What does a simple wording file look like?</summary>
+
+Save UTF-8 JSON such as {"schemaVersion":1,"entries":{"Settings":"Preferences"}}. Choose a single file no larger than 256 KiB. In the app: **Settings** · [Read the guide](docs/features/interface/personal-vocabulary.md)
+
+</details>
+
+<details>
+<summary>How do I get the original labels back?</summary>
+
+Use Reset in personal wording settings. Check for a storage warning before restarting because the reset may apply only to this session. In the app: **Settings** · [Read the guide](docs/features/interface/personal-vocabulary.md)
+
+</details>
+
+<details>
+<summary>What happens if a replacement file is invalid?</summary>
+
+The previous wording stays active. Check the JSON version, duplicate keys and file size, then try the corrected file. In the app: **Settings** · [Read the guide](docs/features/interface/personal-vocabulary.md)
+
+</details>
+
+<details>
+<summary>Why did a replacement skip a path or number?</summary>
+
+The app protects technical text such as file paths, URLs and numbers. Test your replacement on an ordinary interface label. In the app: **Settings** · [Read the guide](docs/features/interface/personal-vocabulary.md)
+
+</details>
+
+<details>
+<summary>Will my wording follow me to another PC?</summary>
+
+The mapping stays in local preferences and is excluded from exports. Keep your own original JSON file if you want to reuse it elsewhere. In the app: **Settings** · [Read the guide](docs/features/interface/personal-vocabulary.md)
+
+</details>
+
+<details>
+<summary>Why did my wording file leave the public website unchanged?</summary>
+
+The picker checks the file locally. Public wording stays in place until an authenticated local session is active. Choosing a file does not sign you in. In the app: **Settings** · [Read the guide](docs/features/interface/personal-vocabulary.md)
+
+</details>
+
+### Tabs and layouts
+
+<details>
+<summary>How do I see My drive and History side by side?</summary>
+
+Open both tabs. Drag History to the outer edge of the drive group, or choose Split right from the tab menu. In the app: **My drive** · [Read the guide](docs/features/interface/workspace-panes.md)
+
+</details>
+
+<details>
+<summary>How do I hide or show Details?</summary>
+
+Press Alt+Shift+D to toggle the Details panel. Select a file to inspect it while the drive is unlocked. In the app: **My drive** · [Read the guide](docs/features/interface/workspace-panes.md)
+
+</details>
+
+<details>
+<summary>Why did my second pane disappear?</summary>
+
+A narrow window shows one tab group. Widen the window to see the saved arrangement again. In the app: **My drive** · [Read the guide](docs/features/interface/workspace-panes.md)
+
+</details>
+
+<details>
+<summary>How do I save a layout for later?</summary>
+
+Open Layouts with Alt+Shift+Y and save under a distinct name. Reusing a name replaces that layout on this computer. In the app: **My drive** · [Read the guide](docs/features/interface/workspace-panes.md)
+
+</details>
+
+<details>
+<summary>Can I undo a tab move?</summary>
+
+Use Undo layout change or Alt+Shift+Z to step back one change. Reset layout restores the standard arrangement. In the app: **My drive** · [Read the guide](docs/features/interface/workspace-panes.md)
+
+</details>
+
+<details>
+<summary>Can a saved layout reopen locked files?</summary>
+
+Layouts remember pages and their positions. Lock clears file lists, History and Recycle Bin in every pane. Unlock the drive to see its contents again. In the app: **My drive** · [Read the guide](docs/features/interface/workspace-panes.md)
 
 </details>
 
@@ -621,6 +1305,41 @@ In the installed app, check from Settings, Updates or the command palette. An up
 <summary>Why does Windows warn about an unknown publisher?</summary>
 
 The installer and its updates are not code-signed, so Windows may show an unknown-publisher warning. The update check proves a package matches the published release hashes, not who made it. Download only from the project’s releases page. In the app: **Updates** · [Read the guide](docs/features/release/preview-delivery.md)
+
+</details>
+
+<details>
+<summary>What happens when I choose Later?</summary>
+
+The verified package stays ready. Finish your work and return to Updates when you can restart the app. In the app: **Updates** · [Read the guide](docs/features/release/native-update-controller.md)
+
+</details>
+
+<details>
+<summary>Why is the update waiting for an operation?</summary>
+
+The app defers installation while work is active. Finish the transfer or other operation and check Updates again. In the app: **Updates** · [Read the guide](docs/features/release/native-update-controller.md)
+
+</details>
+
+<details>
+<summary>How do I confirm the update took effect?</summary>
+
+After reopening the app, compare the running version with the intended release. A restart request alone cannot confirm installation. In the app: **Updates** · [Read the guide](docs/features/release/native-update-controller.md)
+
+</details>
+
+<details>
+<summary>Why does the updater skip a newer preview?</summary>
+
+The updater checks the release source against main. A build from an unmerged branch can appear on the releases page without qualifying for automatic updates. In the app: **Updates** · [Read the guide](docs/features/release/native-update-controller.md)
+
+</details>
+
+<details>
+<summary>What if the package fails verification?</summary>
+
+The updater rejects a package with a mismatched size or hash. Check the release details and retry through Updates. In the app: **Updates** · [Read the guide](docs/features/release/native-update-controller.md)
 
 </details>
 

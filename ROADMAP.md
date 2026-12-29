@@ -45,7 +45,7 @@
 
 - [x] Use an opaque themed menu surface and fitted row widths so narrow menus stay inside the viewport without horizontal scrollbars. Focused source checks pass.
 - [x] Give the Docker Hub drive dialog its own opaque native-dialog surface, backdrop scrim, single-row narrow header, wrapped step grid and contained scroll area. Focused source checks pass.
-- [x] Verify the rebuilt package on a hidden desktop at 360 by 480 and 1180 by 850 with zero runtime errors and inspect the captures in `out/evidence/task-cheap-jor-ui-final/`.
+- [x] Verify the rebuilt package on a hidden desktop at 360 by 480 and 1180 by 850 with zero runtime errors and inspect the captures in the local layout evidence folder.
 - [ ] Verify other languages, dark/glass tuples, physical display scales, and the real Docker Hub flow in the installed app.
 
 ## Faster unlock for restored large drives, 2026-12-27

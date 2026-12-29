@@ -276,7 +276,10 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         const operation = Array.isArray(list) ? list.find(item => item?.operationId === operationId) : null;
         const paused = operation?.state === 'paused' || operation?.state === 'pausing';
         const packed = operation && [operation.phase, operation.completedFiles, operation.bytesCompleted].join(':');
-        if (packed && packed !== lastPacked) { active?.arm(); lastPacked = packed; }
+        if (paused || (packed && packed !== lastPacked)) {
+          active?.arm(); lastPacked = packed;
+          deadline = now() + 6 * 3600000;
+        }
         if (operation) Object.assign(row.progress, { phase: paused ? 'packing-paused' : operation.phase === 'publication' ? 'packing-publication' : 'packing',
           completedBytes: Number(operation.bytesCompleted) || 0, totalBytes: Number(operation.totalBytes) || null,
           completedFiles: Number(operation.completedFiles) || 0, totalFiles: Number(operation.totalFiles) || null });
@@ -287,8 +290,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         // carries on with them as they are, exactly like a backup taken on lock.
         if (operation.state === 'cancelled') return { packed: false, reason: 'cancelled' };
         // A paused pack waits for Resume or Cancel; time spent paused never counts against the deadline.
-        if (paused) deadline = now() + 6 * 3600000;
-        else if (now() >= deadline) throw Error(PACK_UNFINISHED);
+        if (now() >= deadline) throw Error(PACK_UNFINISHED);
         await abortable(sleep(500), signal);
       }
     } catch (error) {
