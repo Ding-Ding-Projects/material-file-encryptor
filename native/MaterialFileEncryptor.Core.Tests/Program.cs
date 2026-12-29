@@ -7,6 +7,9 @@ if (args.Length > 0 && args[0] == "--native-child-trace") { await NativeChildTra
 if (args.Length == 2 && args[0] == "--native-trace-child") { await NativeChildTraceTests.ChildAsync(args[1]); return 0; }
 
 var cases = new (string,Action)[] {
+    ("duplicate cache reviews exact current and historical copies",DuplicateCacheTests.ReviewAndRelease),
+    ("duplicate cache rejects corrupt and longer copies",DuplicateCacheTests.RecheckContents),
+    ("duplicate cache protects pins, snapshots, pending and remote copies",DuplicateCacheTests.Protection),
     ("published cache direct reads and offline pins",PublishedCacheTests.DirectReadsAndPins),
     ("published cache preserves history materialization",PublishedCacheTests.HistoryCopies),
     ("published cache protects pinned, open and snapshot copies",PublishedCacheTests.ProtectedCopies),
