@@ -389,3 +389,31 @@ input[type=range]:focus-visible{outline:3px solid var(--primary);outline-offset:
 .design-grid{margin-top:24px}
 .design-grid .design-card p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 :root[data-look=plain] .design-board-nav a,:root[data-look=plain] .design-board-nav span,:root[data-look=plain] .design-frame-wrap{border-radius:2px}
+
+/* Stack the picker controls when translated labels need more space. */
+#preferences-dialog #vocabulary-file:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  inline-size: min(100%, 28rem);
+  min-inline-size: 0;
+  gap: 8px;
+  --md-outlined-button-container-height: 48px;
+}
+#preferences-dialog #vocabulary-reset {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 48px;
+  --md-filled-tonal-button-container-height: auto;
+  --md-filled-tonal-button-container-color: var(--primary-container);
+  --md-filled-tonal-button-label-text-color: var(--on-primary-container);
+}
+#vocabulary-reset > span {
+  display: block;
+  padding-block: 14px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-primary-container);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#vocabulary-status, #vocabulary-instruction { overflow-wrap: anywhere }

@@ -236,6 +236,7 @@ export const cantonese = Object.freeze({
 'View the file format':'查看檔案格式',
 '256 KiB per file. No separate entry-count limit. Source: 1–160 Unicode code points. Replacement: up to 1,000 Unicode code points. Maximum JSON depth: 8. Legacy version 1 replacement arrays are also accepted.':'每個檔案最多 256 KiB，冇另外限制項目數量。原文為 1–160 個 Unicode 碼點，替換文字最多 1,000 個 Unicode 碼點。JSON 深度最多 8 層。亦接受舊版 version 1 替換陣列。',
 'Choose a vocabulary JSON file':'選擇用語 JSON 檔案',
+'File':'檔案',
 'Reset vocabulary':'重設用語',
 'Default wording is active.':'目前使用預設用語。',
 'Inside the application':'應用程式入面',
