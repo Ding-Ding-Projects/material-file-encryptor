@@ -88,14 +88,15 @@ async function readJson(filename, limit = 65536) {
   } catch { throw Error('Docker configuration is unavailable.'); }
   finally { await handle?.close(); }
 }
-async function hubJson(fetcher, pathname, options, signal, message = HUB_ERROR) {
+async function hubJson(fetcher, pathname, options, signal, message = HUB_ERROR, expectedStatus) {
   checkCancellation(signal);
   const requestSignal = signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000);
-  let reader;
+  let reader, status;
   try {
     const response = await fetcher(HUB + pathname, { ...options, redirect: 'error', cache: 'no-store', signal: requestSignal, headers: { Accept: 'application/json', ...options.headers } });
     checkCancellation(signal);
-    if (!response.ok) { const error = Error(message); error.code = [401, 403].includes(response.status) ? 'AUTHENTICATION_REQUIRED' : response.status === 404 ? 'NOT_FOUND' : 'PROVIDER_UNAVAILABLE'; error.status = response.status; throw error; }
+    status = response.status;
+    if (!response.ok || (expectedStatus !== undefined && status !== expectedStatus)) throw Error();
     if (Number(response.headers.get('content-length') || 0) > 262144) throw Error();
     reader = response.body.getReader(); const chunks = []; let length = 0;
     for (;;) {
@@ -108,7 +109,13 @@ async function hubJson(fetcher, pathname, options, signal, message = HUB_ERROR) 
     const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error();
     return value;
-  } catch (error) { checkCancellation(signal); if (error?.code === 'AUTHENTICATION_REQUIRED' || error?.code === 'NOT_FOUND') throw error; const unavailable = Error(message); unavailable.code = 'PROVIDER_UNAVAILABLE'; throw unavailable; }
+  } catch {
+    checkCancellation(signal);
+    const failure = Error(message);
+    failure.code = [401, 403].includes(status) ? 'AUTHENTICATION_REQUIRED' : status === 404 ? 'NOT_FOUND' : 'PROVIDER_UNAVAILABLE';
+    failure.status = status;
+    throw failure;
+  }
   finally { if (reader) await reader.cancel().catch(() => {}); }
 }
 const HUB_READ_PATH = /^\/v2\/(?:repositories\/namespaces|namespaces\/[a-z0-9][a-z0-9_-]{1,38}\/repositories(?:\/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*\/tags)?(?:\?page_size=\d{1,3}&page=\d{1,3})?)$/;
@@ -224,6 +231,10 @@ export function createDockerImageTransport({ platform = process.platform, progra
     return { token, credentials };
   }
   function repositoryMetadataPath(target) { return `/v2/namespaces/${target.namespace}/repositories/${target.name}`; }
+  function writableRepository(metadata, target, visibility) {
+    return metadata.namespace === target.namespace && metadata.name === target.name &&
+      metadata.is_private === (visibility === 'private') && metadata.permissions?.write === true;
+  }
   async function repositoryAccess(target, signal, visibility = 'public') {
     if (!['private', 'public'].includes(visibility)) throw Error('Invalid repository visibility.');
     const { token, credentials } = await hubToken(signal); credentials.secret = '';
@@ -236,9 +247,39 @@ export function createDockerImageTransport({ platform = process.platform, progra
         if (error?.code === 'NOT_FOUND') { const missing = Error(visibility === 'private' ? `Upload requires an existing private repository, and ${target.repository} was not found on Docker Hub.` : `The Docker Hub repository ${target.repository} does not exist. Create it first, or let the backup flow create it as a public repository.`); missing.code = 'REPOSITORY_NOT_FOUND'; throw missing; }
         throw error;
       }
-      if (metadata.is_private !== (visibility === 'private') || metadata.namespace !== target.namespace || metadata.name !== target.name || metadata.permissions?.write !== true)
+      if (!writableRepository(metadata, target, visibility))
         throw Error(visibility === 'private' ? 'Upload requires an existing private Docker Hub repository with write permission. Public or unverified repositories are refused.' : 'Upload requires an existing public Docker Hub repository with write permission. Private or unverified repositories are refused.');
     } finally { /* The short-lived token was a local value only. */ }
+  }
+  // A continuation may only be created once. An existing name, including one with
+  // matching visibility, is never proof that it belongs to this backup.
+  async function ensureContinuationRepository(repository, signal, visibility) {
+    if (typeof repository !== 'string' || !['public', 'private'].includes(visibility))
+      throw Error('Invalid backup continuation.');
+    const target = imageTarget(`${repository}:authorization`);
+    const suffix = target.name.match(/-continue-([1-9][0-9]*)$/);
+    const index = Number(suffix?.[1]);
+    if (target.name.length > 100 || !Number.isSafeInteger(index) || index < 2)
+      throw Error('Invalid backup continuation.');
+    const { token, credentials } = await hubToken(signal);
+    credentials.secret = '';
+    if (credentials.identifier !== target.namespace) throw Error('The backup continuation requires the signed-in account’s own namespace.');
+    const headers = { Authorization: `Bearer ${token}` };
+    const read = () => hubJson(fetcher, repositoryMetadataPath(target), { method: 'GET', headers }, signal, HUB_ERROR, 200);
+    try {
+      await read();
+      throw Error('The backup continuation already exists. No existing repository was reused.');
+    } catch (error) {
+      if (error.code !== 'NOT_FOUND') throw error;
+    }
+    const creation = await hubJson(fetcher, `/v2/namespaces/${target.namespace}/repositories`, {
+      method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ namespace: target.namespace, name: target.name, is_private: visibility === 'private',
+        description: 'Encrypted vault backup continuation (ciphertext only).' }),
+    }, signal, HUB_ERROR, 201);
+    if (!writableRepository(creation, target, visibility) || !writableRepository(await read(), target, visibility))
+      throw Error('Docker Hub could not verify the new backup continuation. Check its visibility and write permission.');
+    return { repository: target.repository, created: true, visibility };
   }
   /** Create a missing PUBLIC repository with the signed-in credentials, then verify it. */
   async function ensurePublicRepository(repository, signal) {
@@ -337,6 +378,7 @@ export function createDockerImageTransport({ platform = process.platform, progra
   return {
     inspectRegistrySignIn: signInState,
     ensurePublicRepository,
+    ensureContinuationRepository,
     async registryLoginCommand(signal) {
       const context = await loginContext(signal);
       return { executable: context.executable, configDirectory: context.configDirectory, env: { ...context.env } };
