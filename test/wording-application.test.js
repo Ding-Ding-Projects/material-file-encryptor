@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createWholeLabelMapper } from '../src/renderer/wording-labels.js';
+import { createLabelProjection } from '../src/renderer/wording-labels.js';
 import { wordingGate } from '../src/renderer/wording-gate.js';
 import { createCelebration } from '../src/renderer/wording-drop.js';
 import { parseVocabulary, replaceVocabulary, serializeVocabulary, emptyVocabulary } from '../src/shared/personal-vocabulary.js';
@@ -37,32 +37,45 @@ test('the app wires the gate to the profile check, the waiting notice and the Se
   assert.match(readFileSync(new URL('../src/renderer/i18n.js', import.meta.url), 'utf8'), /"Unlock your local profile to show your wording":/);
 });
 
-test('a label mapped exactly wins in every display language', () => {
-  let vocabulary = parseVocabulary(words({ 'Docker Hub': 'Example Registry', 'Personal wording applied': 'Wording is live' })), active = true;
-  const mapper = createWholeLabelMapper({ getVocabulary: () => vocabulary, isActive: () => active });
-  assert.equal(mapper('Docker Hub'), 'Example Registry');
-  assert.equal(mapper('Personal wording applied'), 'Wording is live');
-  assert.equal(mapper('Docker Hub drive'), undefined, 'only an exact label; substrings go through the page projection');
-  assert.equal(mapper(42), undefined);
-  active = false; assert.equal(mapper('Docker Hub'), undefined);
-  active = true; vocabulary = emptyVocabulary(); assert.equal(mapper('Docker Hub'), undefined);
-  vocabulary = null; assert.equal(mapper('Docker Hub'), undefined, 'a missing vocabulary never throws');
+test('the projection maps source and translated labels once without changing the translation service', () => {
+  let vocabulary = parseVocabulary(words({ folder: 'Cabinet', Cabinet: 'Shelf' }));
+  const project = createLabelProjection({ getVocabulary: () => vocabulary, dictionary: { Folder: '資料夾' } });
+  assert.equal(project('Folder'), 'Cabinet');
+  assert.equal(project('Open folder'), 'Open Cabinet');
+  assert.equal(project('資料夾'), 'Cabinet');
+  assert.equal(project('Folder · 資料夾'), 'Cabinet');
+  assert.equal(project('Cabinet'), 'Shelf');
+  assert.equal(project('folder.txt'), 'folder.txt');
+  vocabulary = parseVocabulary(words({ Folder: 'Box', folder: 'Crate' }));
+  assert.equal(project('Folder'), 'Box');
+  assert.equal(project('folder'), 'Crate');
+  vocabulary = emptyVocabulary();
+  assert.equal(project('資料夾'), '資料夾');
+  assert.match(app, /function t\(source,options\) \{ return translateWorkspace\(source,options\); \}/);
+  assert.match(app, /replace:projectLabel,isActive:wordingActive/);
 });
 
-test('the translation function is routed through the whole-label mapper', () => {
-  assert.match(app, /function t\(source,options\) \{ return mappedWholeLabel\(source\) \?\? translateWorkspace\(source,options\); \}/);
+test('FAQ headings use the loaded singular and plural in all language modes', () => {
+  let vocabulary = parseVocabulary(words({ question: 'Query', questions: 'Queries' }));
+  const project = createLabelProjection({ getVocabulary: () => vocabulary });
+  assert.equal(project('Frequently asked questions'), 'Frequently asked Queries');
+  assert.equal(project('常見問題'), '常見Query');
+  assert.equal(project('Frequently asked questions · 常見問題'), 'Frequently asked Queries · 常見Query');
+  assert.equal(project('問題'), '問題');
+  vocabulary = emptyVocabulary();
+  assert.equal(project('常見問題'), '常見問題');
 });
 
 test('the celebration headline shows the mapped phrase, and a displayName still wins', () => {
-  const mapper = createWholeLabelMapper({ getVocabulary: () => parseVocabulary(words({ 'Personal wording applied': 'Wording is live' })), isActive: () => true });
+  const mapper = createLabelProjection({ getVocabulary: () => parseVocabulary(words({ 'Personal wording applied': 'Wording is live' })) });
   const made = [];
   const doc = { body: { append: node => made.push(node) }, createElement: () => ({ dataset: {}, setAttribute() {}, append(child) { this.child = child; }, remove() {} }) };
-  const celebration = createCelebration({ doc, neutral: () => mapper('Personal wording applied') ?? 'fallback', reducedMotion: () => true, setTimer: () => 0, clearTimer: () => {} });
+  const celebration = createCelebration({ doc, neutral: () => mapper('Personal wording applied'), reducedMotion: () => true, setTimer: () => 0, clearTimer: () => {} });
   celebration.show(undefined);
   assert.equal(made[0].child.textContent, 'Wording is live');
   celebration.show('Named file');
   assert.equal(made[1].child.textContent, 'Named file');
-  assert.match(app, /neutral: \(\) => t\('Personal wording applied', \{ message: true \}\)/);
+  assert.match(app, /neutral: \(\) => displayWording\(t\('Personal wording applied', \{ message: true \}\)\)/);
 });
 
 test('substring replacement reaches labels inside longer sentences, and clear restores the original', () => {

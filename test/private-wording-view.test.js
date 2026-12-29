@@ -111,3 +111,27 @@ test('component label attributes, shadow content and late-rendered dialogs are a
  assert.equal(field.getAttribute('label'),'Canonical field');assert.equal(dialog.getAttribute('headline'),'Canonical headline');assert.equal(lateLabel.children[0].nodeValue,'Canonical picker row');
  projection.destroy();
 });
+
+test('late attribute updates, protected regions and clear restore the latest original',async()=>{
+ const f=fixture();
+ const projection=createPrivateWordingView({root:f.root,isActive:()=>true,replace:value=>value.replaceAll('Canonical','Synthetic')});
+ const observer=f.observers[0];
+ f.label.setAttribute('title','Canonical title');
+ f.label.setAttribute('aria-description','Canonical hint');
+ observer.callback([{type:'attributes',target:f.label,attributeName:'title'}]);
+ await Promise.resolve();
+ assert.equal(f.label.getAttribute('title'),'Synthetic title');
+ assert.equal(f.label.getAttribute('aria-description'),'Synthetic hint');
+ f.label.setAttribute('data-private-wording-ignore','');
+ observer.callback([{type:'attributes',target:f.label,attributeName:'data-private-wording-ignore'}]);
+ await Promise.resolve();
+ assert.equal(f.label.getAttribute('title'),'Canonical title');
+ assert.equal(f.label.children[0].nodeValue,'Canonical label');
+ f.label.attrs.delete('data-private-wording-ignore');
+ f.label.setAttribute('title','Canonical current');
+ observer.callback([{type:'attributes',target:f.label,attributeName:'data-private-wording-ignore'}]);
+ await Promise.resolve();
+ assert.equal(f.label.getAttribute('title'),'Synthetic current');
+ projection.destroy();
+ assert.equal(f.label.getAttribute('title'),'Canonical current');
+});

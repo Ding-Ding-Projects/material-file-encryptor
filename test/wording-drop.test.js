@@ -237,7 +237,7 @@ test('both app surfaces wire the drop and the upload to the celebration', async 
   const [app, options, popup, build] = await Promise.all([read('../src/renderer/app.js'), read('../browser-extension/options.js'), read('../browser-extension/popup-wording.js'), read('../scripts/build-browser-extension.mjs')]);
   for (const source of [app, options, popup]) assert.match(source, /installWordingDrop\(/);
   assert.match(app, /celebrateWording\(next\.displayName\)/, 'the Settings upload celebrates');
-  assert.match(app, /\{ name: next\.displayName \}/, 'a dropped file celebrates with its own name');
+  assert.match(app, /\{ name: wordingActive\(\) \? next\.displayName : undefined \}/, 'a dropped file celebrates with its own name');
   assert.match(options, /wordingDrop\.celebration\.show\(result\.name\)/);
   assert.match(options, /result\.applied\?\{name:result\.name\}:null/, 'the options page celebrates only when the wording applies');
   assert.match(popup, /if\(await paired\(\)\)return \{name:result\.displayName\}/);
