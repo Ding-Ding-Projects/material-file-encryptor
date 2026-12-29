@@ -59,5 +59,5 @@ export function backupStage(status, now = Date.now(), { readFailed = false } = {
   const stamped = active.map(drive => ({ drive, time: Date.parse(drive.lastBackup ?? '') })).filter(item => Number.isFinite(item.time)).sort((a, b) => b.time - a.time);
   if (!stamped.length) return { kind: 'empty', reason: 'nothing' };
   const latest = stamped[0];
-  return { kind: 'done', name: nameOf(latest.drive), lastBackup: latest.drive.lastBackup, repository: text(latest.drive.repository), upToDate: active.filter(drive => bucketOf(drive) === 'ok').length, drives: active.length };
+  return { kind: 'done', sessionId: latest.drive.sessionId, name: nameOf(latest.drive), lastBackup: latest.drive.lastBackup, repository: text(latest.drive.repository), upToDate: active.filter(drive => bucketOf(drive) === 'ok').length, drives: active.length };
 }

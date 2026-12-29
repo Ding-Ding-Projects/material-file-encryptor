@@ -1,5 +1,9 @@
 import { REGISTRY_LOGIN_COPY } from "./registry-login-copy.js";
 export const REGISTRY_COPY = {
+  curious:['For the curious','想知多啲？'],
+  reportDrive:['Choose a drive','選擇磁碟'],
+  reportIdentity:['Backup details are unavailable for this drive.','暫時未能取得呢個磁碟嘅備份資料。'],
+  overviewReportNote:['Inspect current progress and the last verified snapshot reference, if available. Save under a new name. Reports cannot run a backup.','查閱目前進度同最近一次通過驗證嘅快照參照（如有）。請用新檔名儲存。報告唔可以用嚟執行備份。'],
   reportTitle:['Backup progress report','備份進度報告'],
   reportNote:['Choose a new filename to save the selected drive’s current progress and last verified snapshot reference, if available. The report is for inspection only. It cannot run a backup.','請用新檔名儲存所選磁碟嘅目前進度，同埋最近一次通過驗證嘅快照參照（如有）。報告只供查閱，唔可以用嚟執行備份。'],
   dockerfile:['Save Dockerfile','儲存 Dockerfile'],

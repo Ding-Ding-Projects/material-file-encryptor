@@ -141,3 +141,11 @@
 @media (prefers-reduced-motion:reduce){.hub-overview,.hub-overview *,.hub-overview *::before,.hub-overview *::after,.hub-btn,.hub-chip,.hub-menu-item,.hub-search,.drive-head,.drive-head .chevron,.avatar{animation:none!important;transition:none!important}}
 :root:is([data-motion=off],[data-motion=reduced],[data-low-stimulation=true]) :is(.hub-overview,.hub-overview *,.hub-overview *::before,.hub-overview *::after,.hub-btn,.hub-chip,.hub-menu-item,.hub-search,.drive-head,.drive-head .chevron,.avatar){animation:none!important;transition:none!important}
 @media (forced-colors:active){.hub-overview,.hub-list-shell,.hub-notice,.hub-strip{border:1px solid CanvasText}.hub-chip,.hub-btn.outlined{border:1px solid ButtonText}}
+
+.hub-report:not([hidden]){display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 16px;margin-top:8px;border-radius:var(--shape-corner-large,16px);background:var(--md-sys-color-surface-container,var(--v2-surface));font-size:14px;line-height:20px;overflow-wrap:anywhere}
+.hub-report-copy{flex:1 1 260px;min-width:0}
+.hub-report-copy small{display:block;font-size:13px;color:var(--md-sys-color-on-surface-variant,inherit)}
+.hub-report .hub-btn,.hub-report select{min-width:0;max-width:100%;min-height:48px;height:auto;white-space:normal;padding:8px 16px;box-sizing:border-box}
+.hub-report select{color:inherit;background:var(--md-sys-color-surface,var(--v2-surface));border:1px solid var(--md-sys-color-outline,var(--v2-line));border-radius:12px;font:inherit}
+.hub-report-result:not(:empty){flex-basis:100%}
+.hub-report-result:empty{position:absolute}
