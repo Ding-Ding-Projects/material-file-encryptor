@@ -15,7 +15,7 @@ async function harness(t, { signedIn = true, failures = 0, acknowledged = true, 
     pending: false,
     async status(id) { const row = rows[id]; const isPaused = paused.has(id); return { configured: Boolean(row), configuration: row ? { repository: row.repository, visibility: row.visibility, schedule: row.schedule } : null, lastResult: row?.lastResult ?? null, state: isPaused ? 'paused' : 'idle', paused: isPaused ? { at: clock } : null, progress: isPaused ? { step: 'uploading' } : null, snapshotCount: row?.count ?? null, tagCount: null, lastPrune: null, deviceId: null }; },
     async configure(id, value) { calls.configure.push([id, value.repository, value.schedule.enabled]); rows[id] = { ...rows[id], ...value }; },
-    async sync(id) { calls.sync.push(id); hooks.duringSync?.(); if (failLeft > 0) { failLeft--; throw Error('Registry synchronization is incomplete.'); } rows[id].lastResult = { verifiedAt: new Date(clock).toISOString() }; rows[id].count = (rows[id].count ?? 0) + 1; return { verified: true }; },
+    async sync(id) { calls.sync.push(id); await hooks.duringSync?.(); if (failLeft > 0) { failLeft--; throw Error('Registry synchronization is incomplete.'); } rows[id].lastResult = { verifiedAt: new Date(clock).toISOString() }; rows[id].count = (rows[id].count ?? 0) + 1; return { verified: true }; },
     async pause(id) { if (!paused.has(id)) { paused.add(id); return { pausing: true }; } return { pausing: false }; },
     async resume(id) { if (!paused.has(id)) return { resumed: false }; paused.delete(id); return { resumed: true, result: await sync.sync(id) }; },
   };
@@ -75,6 +75,112 @@ test('a change backs up after the idle delay, and a lock with pending changes ba
   assert.deepEqual(h.auto.pendingChanges(), []);
   await h.auto.noteChange('b'); assert.deepEqual(h.auto.pendingChanges(), ['b']);
   await h.auto.noteLock('b'); await h.auto.tick(); assert.deepEqual(h.calls.sync, ['a', 'b']);
+});
+
+for (const trigger of ['tick', 'backUpNow', 'resume', 'flush']) {
+  test(`${trigger} keeps writes during upload due at the last write's idle deadline`, async t => {
+    const h = await harness(t);
+    await h.auto.tick();
+    await h.auto.setDrive('b', false);
+    await h.auto.noteChange('a');
+    h.advance(60000);
+    if (trigger === 'resume') await h.auto.pause('a');
+    h.hooks.duringSync = async () => {
+      h.hooks.duringSync = null;
+      await h.auto.noteChange('a');
+      h.advance(10000);
+      await h.auto.noteChange('a');
+      h.advance(40000);
+      await h.auto.tick();
+      await assert.rejects(h.auto.backUpNow('a'), /current backup/);
+    };
+    await h.auto[trigger](trigger === 'flush' ? Infinity : 'a');
+    assert.deepEqual(h.auto.pendingChanges(), ['a']);
+    const row = (await h.auto.status()).drives[0];
+    assert.equal(row.phase, 'waiting-idle');
+    assert.equal(row.dueAt, Date.parse(h.rows.a.lastResult.verifiedAt) + 20000);
+    h.advance(19999);
+    await h.auto.tick();
+    assert.equal(h.calls.sync.length, 2);
+    h.advance(1);
+    await h.auto.tick();
+    assert.equal(h.calls.sync.length, 3);
+    assert.deepEqual(h.auto.pendingChanges(), []);
+  });
+}
+
+test('a write during preparation survives completion even while settings are loading', async t => {
+  const h = await harness(t);
+  const configure = h.sync.configure;
+  const get = h.settings.get;
+  const delayed = Promise.withResolvers();
+  let notification;
+  h.sync.configure = async (...args) => {
+    await configure(...args);
+    h.settings.get = () => delayed.promise;
+    notification = h.auto.noteChange('a');
+    h.advance(20000);
+  };
+  await h.auto.tick();
+  assert.deepEqual(h.auto.pendingChanges(), ['a']);
+  h.settings.get = get;
+  delayed.resolve(await get());
+  await notification;
+  assert.equal((await h.auto.status()).drives[0].dueAt, Date.parse(h.rows.a.lastResult.verifiedAt) + 40000);
+});
+
+test('resuming a live snapshot keeps changes from its pause and upload', async t => {
+  const h = await harness(t);
+  const original = h.sync.status;
+  const released = Promise.withResolvers();
+  const paused = Promise.withResolvers();
+  h.sync.status = async id => ({ ...await original(id), activeOperation: h.paused.has(id) ? { sessionId: id } : null });
+  h.sync.resume = async id => {
+    h.paused.delete(id);
+    released.resolve();
+    return { resumed: true, result: await running };
+  };
+  h.hooks.duringSync = async () => {
+    await h.auto.pause('a');
+    paused.resolve();
+    await released.promise;
+    await h.auto.noteChange('a');
+  };
+  const running = h.auto.tick();
+  await paused.promise;
+  await h.auto.noteChange('a');
+  await h.auto.resume('a');
+  assert.deepEqual(h.auto.pendingChanges(), ['a']);
+  assert.equal((await h.auto.status()).drives[0].phase, 'waiting-idle');
+});
+
+test('status reconciliation after a drive pause keeps the newer write deadline', async t => {
+  const h = await harness(t);
+  h.hooks.duringSync = async () => {
+    await h.auto.noteChange('a');
+    h.advance(15000);
+    throw Error('Backup paused while you used the drive; it will resume.');
+  };
+  await h.auto.tick();
+  h.hooks.duringSync = null;
+  await h.sync.sync('a');
+  const row = (await h.auto.status()).drives[0];
+  assert.equal(row.phase, 'waiting-idle');
+  assert.equal(row.dirty, true);
+  assert.equal(row.dueAt, Date.parse(row.lastBackup) + 45000);
+});
+
+test('a lock during upload makes the queued write immediately due', async t => {
+  const h = await harness(t);
+  h.hooks.duringSync = async () => {
+    h.hooks.duringSync = null;
+    await h.auto.noteChange('a');
+    await h.auto.noteLock('a');
+  };
+  await h.auto.tick();
+  await h.auto.tick();
+  assert.deepEqual(h.calls.sync, ['a', 'a']);
+  assert.deepEqual(h.auto.pendingChanges(), []);
 });
 
 test('a drive switched off is never backed up automatically', async t => {
