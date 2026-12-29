@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createHash } from 'node:crypto';
-import { createVaultImageSnapshot } from './vault-image-snapshot.js';
+import { verifyStagedVault, releaseStagedObject } from './vault-image-snapshot.js';
 import { physical, createFile } from './registry-sync-service.js';
 
 const FAILED = 'The snapshot could not be restored. Nothing was kept.';
@@ -87,9 +87,10 @@ export async function restoreSnapshotToFolder({ client, digest, storageDir, work
       },
     });
     progress.phase('checking');
-    const verified = await createVaultImageSnapshot({ source: staging, workRoot: path.join(workRoot, 'validation'), signal });
-    try { if (verified.manifest.vaultId !== revision.snapshot.vaultId) throw Error(FAILED); }
-    finally { await fs.rm(verified.directory, { recursive: true }); }
+    const verified = await verifyStagedVault(staging, revision.snapshot, signal);
+    // The restore handler owns its incoming folder and allows pausing only before writing.
+    const disposable = ownsStaging || (path.isAbsolute(workRoot) && path.dirname(staging) === path.resolve(workRoot) &&
+      /^incoming-[a-zA-Z0-9]{6}$/.test(path.basename(staging)));
     const ordered = [...revision.snapshot.files].sort((a, b) => Number(a.path === 'vault.json') - Number(b.path === 'vault.json'));
     progress.phase('writing');
     for (const entry of ordered) {
@@ -97,6 +98,7 @@ export async function restoreSnapshotToFolder({ client, digest, storageDir, work
       const content = await fs.readFile(path.join(staging, entry.path));
       if (`sha256:${hash(content)}` !== entry.digest) throw Error(FAILED);
       await createFile(storageDir, entry.path, content);
+      if (disposable) await releaseStagedObject(staging, verified.get(entry.path));
       progress.written(content.length);
     }
     return { vaultId: revision.snapshot.vaultId, driveName: revision.driveName ?? null, files: progress.state.completedFiles, bytes: progress.state.completedBytes };

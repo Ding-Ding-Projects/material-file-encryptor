@@ -4,7 +4,7 @@ import path from 'node:path';
 import { constants } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { createRegistryStorage, registryDestination, createRevisionCache } from './registry-storage.js';
-import { createVaultImageSnapshot, inspectVaultConfiguration, describeStorageObject, openStorageObject, inspectStorageObject, checkContentAddress } from './vault-image-snapshot.js';
+import { verifyStagedVault, releaseStagedObject, inspectVaultConfiguration, describeStorageObject, openStorageObject, inspectStorageObject, checkContentAddress } from './vault-image-snapshot.js';
 import { CHANGED, planRegistrySnapshot } from './registry-snapshot-plan.js';
 import { SNAPSHOT_TOO_LARGE, SNAPSHOT_TOO_MANY, TRANSFER_STALLED } from './registry-limits.js';
 import { validateRegistrySchedule, nextRegistryRun, registryOccurrence } from './registry-schedule.js';
@@ -386,19 +386,20 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
   }
   /** Downloads one revision (or only the listed objects of it) into this service's staging and checks every object. */
   async function stageRevision(client, digest, signal, row, only = null) {
+    const progress = active.arm;
     const staging = await fs.mkdtemp(path.join(root, 'incoming-'));
     try {
       const revision = await client.download(digest, async (name, bytes) => {
-        signal.throwIfAborted(); await createFile(staging, name, bytes);
+        signal.throwIfAborted(); await createFile(staging, name, bytes); progress();
         if (row?.progress) { row.progress.completedFiles++; row.progress.completedBytes += bytes.length; }
-      }, signal, only ? { only } : undefined);
+      }, signal, { only, onBytes: progress });
       const files = only ? revision.snapshot.files.filter(file => only.has(file.path)) : revision.snapshot.files;
+      let verified;
       if (!only) {
         // Structural and content-address verification precedes activation. Normal unlock authenticates the vault key.
-        const verified = await createVaultImageSnapshot({ source: staging, workRoot: path.join(root, 'validation'), signal });
-        try { if (verified.manifest.vaultId !== revision.snapshot.vaultId) throw Error(ERROR); }
-        finally { await fs.rm(verified.directory, { recursive: true }); }
+        verified = await verifyStagedVault(staging, revision.snapshot, signal, progress);
       } else {
+        verified = new Map();
         // A partial download is checked object by object: structure, content address and, for vault.json, the vault identity.
         for (const file of files) {
           signal.throwIfAborted();
@@ -407,14 +408,16 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
             continue;
           }
           const described = await describeStorageObject(staging, file.path), handle = await openStorageObject(staging, described);
+          verified.set(file.path, described);
+          progress();
           try { await inspectStorageObject(handle, file.path, described.bytes, signal); } finally { await handle.close(); }
           checkContentAddress(file.path, file.digest.slice(7));
         }
       }
-      return { staging, revision, files };
+      return { staging, revision, files, verified };
     } catch (error) { await fs.rm(staging, { recursive: true, force: true }); throw error; }
   }
-  async function mergeObjects(staging, source, files, signal, row = null) {
+  async function mergeObjects({ staging, files, verified }, source, signal, row = null) {
     await physical(source);
     // Objects are append-only. A differing object is a collision, never an overwrite.
     // Transaction metadata is copied last so incomplete transfers remain undiscoverable by replay.
@@ -428,6 +431,8 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         const existing = path.join(source, entry.path); await physical(existing);
         const stat = await fs.lstat(existing); if (!stat.isFile() || stat.nlink !== 1 || stat.size !== incoming.length || hash(await fs.readFile(existing)) !== hash(incoming)) throw Error('Immutable encrypted object collision.');
       }
+      if (verified.has(entry.path)) await releaseStagedObject(staging, verified.get(entry.path));
+      active.arm();
       if (row?.progress) { row.progress.completedFiles++; row.progress.completedBytes += incoming.length; }
     }
   }
@@ -502,7 +507,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
             try {
               signal.throwIfAborted();
               step(row, 'downloading', { phase: 'merging', totalFiles: staged.reduce((n, entry) => n + entry.files.length, 0) });
-              for (const entry of staged) { await mergeObjects(entry.staging, current.storageDir, entry.files, signal, row); downloaded++; merged.add(entry.revision.digest); }
+              for (const entry of staged) { await mergeObjects(entry, current.storageDir, signal, row); downloaded++; merged.add(entry.revision.digest); }
             } finally { await release(id, admission); }
           } finally { for (const entry of staged) await fs.rm(entry.staging, { recursive: true, force: true }); }
           row.merged = [...merged].slice(-500);
@@ -669,7 +674,15 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
           row.restoreRecovery = { destination, complete: false }; await save();
           const owned = identity(await fs.lstat(destination));
           const files = [...staged.revision.snapshot.files].sort((a, b) => Number(a.path === 'vault.json') - Number(b.path === 'vault.json'));
-          for (const entry of files) { signal.throwIfAborted(); if (identity(await fs.lstat(destination)) !== owned) throw Error(ERROR); await createFile(destination, entry.path, await fs.readFile(path.join(staged.staging, entry.path))); }
+          for (const entry of files) {
+            signal.throwIfAborted();
+            if (identity(await fs.lstat(destination)) !== owned) throw Error(ERROR);
+            const content = await fs.readFile(path.join(staged.staging, entry.path), { signal });
+            if (`sha256:${hash(content)}` !== entry.digest) throw Error(ERROR);
+            await createFile(destination, entry.path, content);
+            await releaseStagedObject(staged.staging, staged.verified.get(entry.path));
+            active.arm();
+          }
           signal.throwIfAborted(); row.restoreRecovery.complete = true;
           row.state = 'idle'; return { restored: true, requiresUnlock: true, destination, vaultId: restoredVaultId };
         } finally { await fs.rm(staged.staging, { recursive: true }); }

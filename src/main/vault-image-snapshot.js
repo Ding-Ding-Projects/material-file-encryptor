@@ -3,6 +3,7 @@ import path from 'node:path';
 import { constants } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { parseStrictJson } from '../shared/personal-vocabulary.js';
+import { MAX_SNAPSHOT_BYTES } from './registry-limits.js';
 
 const CONFIG_FIELDS = ['Format', 'VaultId', 'Kind', 'Iterations', 'Salt', 'WrappedKey', 'KeyCheck'];
 const MANIFEST_FIELDS = ['schemaVersion', 'kind', 'createdAt', 'files', 'vaultId', 'format'];
@@ -12,7 +13,7 @@ const CONFIG_BYTES = 16384;
 const METADATA_BYTES = 512 * 1024 ** 2;
 const PART_BYTES = 1024 ** 3;
 const RECORD_BYTES = 89999964;
-const DEFAULT_LIMITS = Object.freeze({ files: 100000, bytes: 100 * 1024 ** 3, objectBytes: PART_BYTES });
+const DEFAULT_LIMITS = Object.freeze({ files: 100000, bytes: MAX_SNAPSHOT_BYTES, objectBytes: PART_BYTES });
 const DOCKERFILE = 'FROM scratch\nCOPY vault/ /vault/\nCOPY manifest.json /manifest.json\n';
 const MAGIC = Buffer.from('MFE1');
 const CHANGED = 'Encrypted storage changed during snapshot. Retry after synchronization finishes.';
@@ -212,6 +213,28 @@ async function verifyRows(root, rows, expected, signal, inspect = false, progres
   }
   return configuration;
 }
+/** Check a downloaded vault against its exact registry inventory without creating a second image. */
+export async function verifyStagedVault(root, snapshot, signal, progress = null) {
+  const rows = await inventory(root, DEFAULT_LIMITS, signal);
+  if (rows.length !== snapshot.files.length) throw Error(PREPARED_CHANGED);
+  const expected = snapshot.files.map(file => {
+    if (!/^sha256:[a-f0-9]{64}$/.test(file.digest)) throw Error(PREPARED_CHANGED);
+    return { path: file.path, bytes: file.size, sha256: file.digest.slice(7) };
+  }).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+  const configuration = await verifyRows(root, rows, expected, signal, true, progress);
+  if (configuration?.vaultId !== snapshot.vaultId ||
+      JSON.stringify(await inventory(root, DEFAULT_LIMITS, signal)) !== JSON.stringify(rows)) throw Error(PREPARED_CHANGED);
+  return new Map(rows.map(row => [row.path, row]));
+}
+
+/** Only release the exact staged file that was verified, after its destination is durable. */
+export async function releaseStagedObject(root, row) {
+  const filename = path.join(root, row.path);
+  await physical(filename);
+  if (stable(await fs.lstat(filename, { bigint: true })) !== row.identity) throw Error(CHANGED);
+  await fs.unlink(filename);
+}
+
 async function cleanOwned(directory, ownedIdentity) {
   try {
     await physical(directory);
