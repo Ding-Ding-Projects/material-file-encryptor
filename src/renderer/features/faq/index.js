@@ -2,16 +2,18 @@ import {adoptPageSheet, PAGE_SHEET_BASE, iconTile} from '../status/page-sheet.js
 import {withIcon} from '../../icons.js';
 import {FAQ_ITEMS, FAQ_TOPICS, FAQ_PAGE_LABELS, faqText, faqSearchText, faqArticleId} from '../../../shared/faq.js';
 
-export const FAQ_LABEL = Object.freeze({en: 'FAQ', yue: '常見問題'});
+export const FAQ_LABEL = Object.freeze({en: 'Frequently asked questions', yue: '常見問題'});
 
 const COPY = Object.freeze({
   title: ['Frequently asked questions', '常見問題'],
-  lede: ['Short, true answers to what people ask most about unlocking, keys, folders, offline use, recovery and updates. Each answer opens the page it talks about. Everything here works offline.', '大家最常問嘅解鎖、鎖匙、資料夾、離線使用、復原同更新問題，簡短又真確嘅答案。每個答案都可以打開佢講緊嗰頁。呢度全部離線都用得。'],
-  search: ['Search questions', '搜尋問題'],
+  lede: ['Search every answer or choose a topic to search it separately. Each topic remembers your search while this page is open.', '你可以搜尋全部答案，或者揀一個主題單獨搜尋。只要呢頁仲開住，每個主題都會記住你嘅搜尋。'],
+  search: ['Search all topics', '搜尋全部主題'],
+  paused: ['All topics paused. Edit or clear this search to resume.', '已暫停搜尋全部主題。修改或清除呢項搜尋就會繼續。'],
+  clear: ['Clear', '清除'],
   all: ['All topics', '全部主題'],
   topics: ['Topics', '主題'],
   shown: ['{shown} of {total} questions', '{total} 條問題之中顯示 {shown} 條'],
-  none: ['No question matches. Clear the search or choose All topics.', '冇問題符合。清除搜尋或者揀「全部主題」。'],
+  none: ['No matches. Try another search or clear this field.', '搵唔到符合嘅問題。請試吓其他字眼，或者清除搜尋。'],
   invalid: ['The expression could not be used.', '表達式用唔到。'],
   expand: ['Expand all', '全部展開'],
   collapse: ['Collapse all', '全部收埋'],
@@ -21,7 +23,19 @@ const COPY = Object.freeze({
 });
 
 const SHEET = PAGE_SHEET_BASE + `
-.faq-page{max-inline-size:1040px}
+.faq-page{max-inline-size:1040px;container-type:inline-size}
+.faq-page :is(.faq-tools,.faq-list,.faq-card,.faq-body,.faq-field){min-inline-size:0;overflow-wrap:anywhere}
+.faq-field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}
+.faq-field>strong{grid-column:1/-1;font-size:14px}
+.faq-field[hidden]{display:none}
+.faq-chips md-filter-chip{max-inline-size:100%;--md-filter-chip-container-height:48px}
+.faq-field md-text-button{--md-text-button-container-height:48px}
+@container(max-width:540px){
+ .faq-page .faq-card summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .faq-page .faq-topic{grid-column:1/-1;justify-self:start;max-inline-size:100%}
+ .faq-page .faq-field{grid-template-columns:minmax(0,1fr)}
+ .faq-field md-text-button{justify-self:end}
+}
 .faq-hero{background:var(--md-sys-color-surface-container-low)}
 .faq-hero h2{font-size:32px;line-height:40px}
 .faq-tools{display:grid;gap:12px;padding:16px;border-radius:var(--shape-corner-extra-large,28px);background:var(--md-sys-color-surface-container-low)}
@@ -61,7 +75,7 @@ export function mountFaq(host, {language = () => 'en', openPage = null, openArti
   const lang = typeof language === 'function' ? language : () => language;
   const t = (key, values = {}) => { let out = faqText(COPY[key], lang()); for (const [k, v] of Object.entries(values)) out = out.replaceAll(`{${k}}`, String(v)); return out; };
   const el = (tag, cls, content) => { const node = document.createElement(tag); if (cls) node.className = cls; if (content !== undefined) node.textContent = content; return node; };
-  let topic = null, matching = null, generation = 0, disposed = false;
+  let topic = '', generation = 0, disposed = false;
 
   const page = el('div', 'm3-page faq-page');
   const hero = el('section', 'm3-page-hero faq-hero');
@@ -69,15 +83,39 @@ export function mountFaq(host, {language = () => 'en', openPage = null, openArti
   copy.append(heading, lede); hero.append(iconTile('help'), copy);
 
   const tools = el('section', 'faq-tools');
-  const search = document.createElement('mfe-search'); search.setAttribute('scope', 'faq'); search.language = lang();
+  const fields = new Map();
+  function field(id) {
+    if (fields.has(id)) return fields.get(id);
+    const panel = el('div', 'faq-field'), caption = el('strong');
+    const search = document.createElement('mfe-search');
+    search.setAttribute('scope', id ? 'faq-' + id : 'faq');
+    const clear = el('md-text-button');
+    clear.addEventListener('click', () => { search.clear(); search.input?.focus(); });
+    search.addEventListener('search-change', () => { void select(id); });
+    panel.append(caption, search, clear);
+    const state = {panel, caption, search, clear};
+    fields.set(id, state);
+    if (id) chips.after(panel);
+    return state;
+  }
+  function labelField(id, {caption, search, clear}) {
+    const [en, yue] = FAQ_TOPICS[id] || [];
+    const label = id ? faqText(['Search in ' + en, '搜尋「' + yue + '」'], lang()) : t('search');
+    caption.textContent = !id && topic ? t('paused') : label;
+    const changed = search.getAttribute('label') !== label;
+    search.setAttribute('label', label);
+    setLabel(clear, t('clear'));
+    clear.setAttribute('aria-label', t('clear') + ' · ' + label);
+    if (search.language !== lang() || changed) search.setLanguage?.(lang());
+  }
   const toolbar = el('div', 'faq-toolbar');
   const chips = el('div', 'faq-chips'); chips.setAttribute('role', 'group');
   const actions = el('div', 'actions');
   const expand = withIcon(el('md-text-button'), 'expand'); expand.dataset.action = 'faq-expand-all';
   const collapse = withIcon(el('md-text-button'), 'collapse'); collapse.dataset.action = 'faq-collapse-all';
-  actions.append(expand, collapse); toolbar.append(chips, actions);
+  actions.append(expand, collapse); toolbar.append(actions);
   const count = el('p', 'faq-count'); count.setAttribute('role', 'status'); count.setAttribute('aria-live', 'polite');
-  tools.append(search, toolbar, count);
+  tools.append(field('').panel, chips, toolbar); toolbar.prepend(count);
 
   const list = el('div', 'faq-list');
   const empty = el('p', 'faq-empty'); empty.hidden = true;
@@ -103,35 +141,43 @@ export function mountFaq(host, {language = () => 'en', openPage = null, openArti
   });
 
   const topicChips = [['', COPY.all], ...Object.entries(FAQ_TOPICS).filter(([id]) => items.some(entry => entry.topic === id))].map(([id, label]) => {
-    const chip = el('md-filter-chip'); chip.dataset.topic = id; chip.addEventListener('click', () => { topic = id || null; apply(); });
+    const chip = el('md-filter-chip'); chip.dataset.topic = id; chip.addEventListener('click', () => { void select(id); });
     chips.append(chip); return {id, label, chip};
   });
 
-  function apply() {
+  const rows = cards.map(({entry}) => ({id: entry.id, topic: entry.topic, text: faqSearchText(entry) + ' ' + FAQ_TOPICS[entry.topic].join(' ')}));
+
+  function apply(matches, total, invalid = false) {
     let shown = 0;
-    for (const {entry, card} of cards) { const ok = (!topic || entry.topic === topic) && (!matching || matching.has(entry.id)); card.hidden = !ok; if (ok) shown++; }
-    for (const {id, chip} of topicChips) chip.selected = (id || null) === topic;
-    count.textContent = t('shown', {shown, total: cards.length});
-    empty.hidden = shown !== 0;
-    return shown;
+    for (const {entry, card} of cards) {
+      card.hidden = Boolean((topic && entry.topic !== topic) || (matches && !matches.has(entry.id)));
+      if (!card.hidden) { shown++; if (matches) card.open = true; }
+    }
+    count.textContent = invalid ? t('invalid') : t('shown', {shown, total});
+    empty.hidden = invalid || shown !== 0;
   }
 
-  async function runSearch() {
+  async function select(id) {
+    topic = id;
     const mine = ++generation;
-    if (!search.query) { matching = null; apply(); return; }
-    const rows = await search.filter(cards.map(({entry}) => ({id: entry.id, text: faqSearchText(entry)})));
-    if (disposed || mine !== generation || rows === null) return;
-    matching = new Set(rows.map(row => row.id));
-    if (apply() > 0) for (const {card} of cards) if (!card.hidden && matching.has(card.dataset.faqId)) card.open = true;
+    const {search} = field(id);
+    for (const [key, state] of fields) {
+      state.panel.hidden = Boolean(key && key !== id);
+      if (!state.panel.hidden) labelField(key, state);
+    }
+    for (const {id, chip} of topicChips) chip.selected = id === topic;
+    const scoped = id ? rows.filter(row => row.topic === id) : rows;
+    if (!search.query) { apply(null, scoped.length); return; }
+    const result = await search.filter(scoped, {reportOutcome: true});
+    if (disposed || mine !== generation || !result.rows) return;
+    apply(new Set(result.rows.map(row => row.id)), scoped.length, result.outcome !== 'ready');
   }
-  search.addEventListener('search-change', () => { void runSearch(); });
   expand.addEventListener('click', () => { for (const {card} of cards) if (!card.hidden) card.open = true; });
   collapse.addEventListener('click', () => { for (const {card} of cards) card.open = false; });
 
   function render() {
     const language = lang();
     heading.textContent = t('title'); lede.textContent = t('lede');
-    search.setAttribute('label', t('search')); if (typeof search.setLanguage === 'function') search.setLanguage(language); else search.language = language;
     chips.setAttribute('aria-label', t('topics'));
     setLabel(expand, t('expand')); setLabel(collapse, t('collapse'));
     for (const {id, label, chip} of topicChips) { chip.label = faqText(label, language); chip.setAttribute('aria-label', chip.label); void id; }
@@ -143,7 +189,7 @@ export function mountFaq(host, {language = () => 'en', openPage = null, openArti
       if (guideButton) setLabel(guideButton, t('guide'));
     }
     empty.textContent = t('none');
-    apply();
+    void select(topic);
   }
   function setLabel(button, label) {
     let span = button.querySelector(':scope > .faq-label');
@@ -155,7 +201,7 @@ export function mountFaq(host, {language = () => 'en', openPage = null, openArti
   return {
     render, setLanguage: render,
     /** Opens one question by id, scrolls it into view and focuses it; false when it is not listed. */
-    open(id) { const hit = cards.find(({entry}) => entry.id === id); if (!hit) return false; topic = null; matching = null; search.clear?.(); apply(); hit.card.open = true; hit.card.scrollIntoView?.({block: 'center'}); hit.card.querySelector('summary')?.focus?.(); return true; },
+    open(id) { const hit = cards.find(({entry}) => entry.id === id); if (!hit) return false; field('').search.clear(); hit.card.open = true; hit.card.scrollIntoView?.({block: 'center'}); hit.card.querySelector('summary')?.focus?.(); return true; },
     destroy() { disposed = true; generation++; host.replaceChildren(); },
   };
 }

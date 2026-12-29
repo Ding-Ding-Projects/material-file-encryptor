@@ -154,3 +154,15 @@ body.page-hub .publication-search,body.page-hub mfe-search[data-site-search="con
 /* Home "Before you begin" list: the generated question text keeps the summary's own type; only the + mark is accented. */
 .faq-list summary>[data-en]{color:inherit;font-size:inherit;font-weight:inherit}
 .faq-list .faq-guide{white-space:nowrap}
+.faq-search[hidden],#faq-paused[hidden],.faq-empty[hidden]{display:none}
+.faq-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.faq-search-row [data-faq-clear]{min-height:48px}
+.faq-search-row mfe-search{display:block;min-width:0}
+.faq-card,.faq-links .faq-where,#faq-topics .chip{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#faq-topics .chip{min-height:48px}
+@media(max-width:640px){
+ .faq-card summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .faq-topic{grid-column:1/-1;justify-self:start;max-width:100%}
+ .faq-search-row{grid-template-columns:minmax(0,1fr)}
+ .faq-search-row [data-faq-clear]{justify-self:end}
+}
