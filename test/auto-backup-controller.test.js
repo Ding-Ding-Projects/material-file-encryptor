@@ -23,8 +23,92 @@ async function harness(t, { signedIn = true, failures = 0, acknowledged = true, 
   const settings = createAutoBackupSettings({ file: path.join(dir, 'auto-backup.json') });
   if (acknowledged) await settings.update({ noticeAcknowledged: true });
   const auto = createAutoBackup({ sync, docker, drives: () => drives, settings, online: () => online, now: () => clock });
-  return { auto, sync, calls, rows, paused, settings, hooks, advance: ms => { clock += ms; }, setOnline: value => { online = value; }, dir };
+  return { auto, sync, calls, rows, paused, settings, hooks, docker, drives, now: () => clock, advance: ms => { clock += ms; }, setOnline: value => { online = value; }, dir };
 }
+
+test('closed backup requires consent, sign-in and verified registration before saving', async t => {
+  const h = await harness(t, { acknowledged: false });
+  const registered = [];
+  h.sync.setAutoBackground = async enabled => {
+    registered.push(enabled);
+    if (enabled) throw Error('Background task registration is incomplete.');
+  };
+  await assert.rejects(h.auto.update({ whileClosed: true }), /notice/);
+  await h.auto.update({ noticeAcknowledged: true });
+  const inspect = h.docker.inspectRegistrySignIn;
+  h.docker.inspectRegistrySignIn = async () => ({ state: 'missing' });
+  await assert.rejects(h.auto.update({ whileClosed: true }), /Sign in/);
+  h.docker.inspectRegistrySignIn = inspect;
+  await assert.rejects(h.auto.update({ whileClosed: true }), /registration is incomplete/);
+  assert.deepEqual(registered, [true]);
+  assert.equal((await h.settings.get()).settings.whileClosed, false);
+  const reread = createAutoBackupSettings({ file: path.join(h.dir, 'auto-backup.json') });
+  assert.equal((await reread.get()).settings.whileClosed, false);
+});
+
+test('a failed settings write restores task demand and keeps the switch off', async t => {
+  const h = await harness(t);
+  const calls = [];
+  h.sync.setAutoBackground = async value => calls.push(value);
+  h.settings.update = async () => { throw Error('Saved settings unavailable.'); };
+  await assert.rejects(h.auto.update({ whileClosed: true }), /Saved settings unavailable/);
+  assert.deepEqual(calls, [true, false]);
+  assert.equal((await h.settings.get()).settings.whileClosed, false);
+});
+
+test('a task tick waits for the drive to go quiet even when an interval is overdue', async t => {
+  const h = await harness(t);
+  h.sync.setAutoBackground = async active => { h.sync.background = { active, error: null }; };
+  await h.auto.update({ whileClosed: true });
+  await h.auto.setDrive('b', false);
+  await h.auto.noteChange('a');
+  await h.auto.tick({ background: true });
+  assert.deepEqual(h.calls.sync, []);
+  h.advance(60000);
+  await h.auto.tick({ background: true });
+  assert.deepEqual(h.calls.sync, ['a']);
+});
+
+test('closed task checks the persisted interval, account, pause and stable drive switch', async t => {
+  const h = await harness(t);
+  h.sync.setAutoBackground = async active => { h.sync.background = { active, error: null }; };
+  h.sync.initialize = async ({ automatic }) => h.sync.setAutoBackground(automatic);
+  const restart = async () => {
+    const settings = createAutoBackupSettings({ file: path.join(h.dir, 'auto-backup.json') });
+    const auto = createAutoBackup({ sync: h.sync, docker: h.docker, settings, drives: () => h.drives, now: h.now });
+    await auto.initialize();
+    return auto;
+  };
+  const background = { background: true };
+  await h.auto.tick(background);
+  assert.deepEqual(h.calls.sync, []);
+  await h.auto.setDrive('b', false);
+  await h.auto.update({ whileClosed: true });
+  h.drives[1].sessionId = 'restored';
+  await (await restart()).tick(background);
+  assert.deepEqual(h.calls.sync, ['a']);
+  h.advance(5 * 60000);
+  await (await restart()).tick(background);
+  assert.deepEqual(h.calls.sync, ['a']);
+  h.advance(55 * 60000);
+  const auto = await restart();
+  await auto.pause('a');
+  await auto.tick(background);
+  h.paused.delete('a');
+  const inspect = h.docker.inspectRegistrySignIn;
+  h.docker.inspectRegistrySignIn = async () => ({ state: 'signed-in', account: 'Other' });
+  await auto.tick(background);
+  h.docker.inspectRegistrySignIn = inspect;
+  assert.deepEqual(h.calls.sync, ['a']);
+  await auto.tick(background);
+  assert.deepEqual(h.calls.sync, ['a', 'a']);
+  await auto.update({ enabled: false });
+  assert.equal((await auto.status()).background.active, false);
+  await auto.update({ enabled: true });
+  assert.equal((await auto.status()).background.active, true);
+  await auto.update({ whileClosed: false });
+  assert.equal((await auto.status()).background.active, false);
+});
 
 test('settings default to automatic backup on, 1 minute idle, hourly check, back up on lock, and closed-app backup off', async t => {
   assert.equal(DEFAULT_AUTO_BACKUP.enabled, true); assert.equal(DEFAULT_AUTO_BACKUP.idleDelaySeconds, 60); assert.equal(DEFAULT_AUTO_BACKUP.intervalMinutes, 60);

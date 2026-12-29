@@ -356,7 +356,33 @@ const conflictRequest = createRegistryConflictRequests({
   busy: () => registrySync.pending, selectedSession: () => vaultSessions.selectedId, language: () => preferences.language,
 });
 let registryTimer;
-async function runRegistryDue() { if (helper && (!verificationMode || registryTestDestination) && !testMode && !shuttingDown && !quitPending && !updateInstallLease) await registrySync.tick(); }
+async function runRegistryDue(background = false) {
+  if (!helper || (verificationMode && !registryTestDestination) || testMode || shuttingDown || quitPending || updateInstallLease) return;
+  if (background && (operation || registryBackupAll.pending || vaultSessions.switching || vaultSessions.foreground)) return;
+  const handled = await registrySync.tick({ background });
+  if (background && !handled && !quitPending && !shuttingDown && !updateInstallLease) await autoBackup.tick({ background: true });
+}
+
+// The installed task needs locked vault sessions only. Do not start a renderer, tray, login or unlock flow.
+async function runClosedRegistryTask() {
+  if (process.platform !== 'win32' || !app.isPackaged || sessionSettingsError) throw Error('Background backup requires the installed application and readable session settings.');
+  const executable = path.join(process.resourcesPath, 'native/MaterialFileEncryptor.Host.exe');
+  const client = new NativeClient(executable, { managedDataRoot: app.getPath('userData') });
+  vaultSessions.client = client;
+  helper = { request: (method, params) => vaultSessions.request(method, params), dispose: () => client.dispose() };
+  client.on('exit', () => vaultSessions.failAll());
+  try {
+    await vaultSessions.run(() => vaultSessions.restore(preferences));
+    for (const [id] of vaultSessions.rows) vaultSessions.accept(id, await vaultSessions.request('statusSummary', {}, id));
+    if (!vaultSessions.safelyLocked) throw Error('The drive lock could not be verified.');
+    await autoBackup.initialize();
+    if (registrySync.background.error) throw Error(registrySync.background.error);
+    await runRegistryDue(true);
+    registrySync.close();
+  } finally {
+    helper.dispose();
+  }
+}
 async function runAutoBackupDue() {
   if (!helper || verificationMode || testMode || shuttingDown || quitPending || updateInstallLease) return;
   // Status events are not pushed for every write, so each open drive's cached summary is read here. It is skipped
@@ -1004,11 +1030,12 @@ async function quit(ownRequest = false) {
 // Squirrel lifecycle arguments were already handled, with a bounded exit, by the first import.
 if (squirrelHandled || !app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', (_event,args) => {if(args.includes('--registry-sync')){void runRegistryDue().catch(()=>{});return;}if(window){showWindow();if(handleIncomingShare(args))return;void vaultSessions.run(() => handleExplorerCopy(args)).catch(() => showWindow());}});
+  app.on('second-instance', (_event,args) => {if(args.includes('--registry-sync')){void runRegistryDue(true).catch(()=>{});return;}if(window){showWindow();if(handleIncomingShare(args))return;void vaultSessions.run(() => handleExplorerCopy(args)).catch(() => showWindow());}});
   app.whenReady().then(async () => {
     await fs.mkdir(app.getPath('userData'),{recursive:true});
     await loadBandwidthSettings(path.join(app.getPath('userData'), 'bandwidth.json'));
-    await fs.writeFile(sessionMarkerPath(),JSON.stringify({schemaVersion:1,startedAt:new Date().toISOString()}),{mode:0o600});
+    const background = process.argv.includes('--registry-sync') && !verificationMode && !testMode;
+    if (!background) await fs.writeFile(sessionMarkerPath(),JSON.stringify({schemaVersion:1,startedAt:new Date().toISOString()}),{mode:0o600});
     if (verificationMode && process.platform === 'win32') verificationStartup = createVerificationStartup();
     try {
       const saved = JSON.parse(await fs.readFile(configPath(), 'utf8'));
@@ -1021,6 +1048,12 @@ else {
     } catch { /* First launch or invalid settings uses defaults. */ }
     try { vaultSessions.setSavedSessions(await sessionSettings.load()); }
     catch { sessionSettingsError = 'Saved vault session settings could not be read safely. The original file was preserved. Keep the original encrypted cache folders and repair the settings before saving session changes.'; }
+    if (background) {
+      await runClosedRegistryTask();
+      shuttingDown = true;
+      app.quit();
+      return;
+    }
     applyStartup(vaultSessions.rows.get('main').preferences.startup);
     cachedStartupRegistration=startupRegistration();
     try { Object.assign(buildMetadata, JSON.parse(await fs.readFile(path.resolve(directory,'../shared/build-metadata.json'),'utf8'))); } catch { /* Development builds have no invented build date. */ }
@@ -1121,15 +1154,11 @@ else {
       try { await vaultSessions.run(async () => { await backend('statusSummary'); await backend('setPerformanceMode', { mode: preferences.performanceMode }); if (!process.argv.includes('--registry-sync') && preferences.autoUnlock && preferences.storageDir) { const startup = startupUnlockRequests(preferences); await backend('autoUnlock', startup.unlock); await backend('setHistoryRetention', { days: preferences.historyRetentionDays }); await backend('mount', startup.mount); void ensureStandardPartSize(); } }); } catch (error) { state.driver.checking = false; state.sync.error = error.message; publish(); }
     } else { state.driver.checking = false; state.driver.error = 'Windows and WinFsp are required to mount a drive.'; publish(); }
     if (!verificationMode && !testMode) {
-      try { await registrySync.initialize(); }
+      try { await autoBackup.initialize(); }
       catch { sessionSettingsError = 'Registry schedule settings could not be read safely. The original configuration was retained for recovery.'; publish(); }
-      if (!process.argv.includes('--registry-sync')) void runRegistryDue().catch(() => {});
+      void runRegistryDue().catch(() => {});
       registryTimer = setInterval(() => { void runRegistryDue().catch(() => {}); }, 30000); registryTimer.unref();
-      void autoBackupSettings.get().catch(() => {});
       const autoBackupTimer = setInterval(() => { void runAutoBackupDue().catch(() => {}); }, 10000); autoBackupTimer.unref();
-      if (process.argv.includes('--registry-sync')) {
-        try { await runRegistryDue(); } finally { if (!registrySync.pending && vaultSessions.safelyLocked) await quit(); }
-      }
     }
     if (!handleIncomingShare(process.argv)) await handleExplorerCopy(process.argv);
   }).catch(handleStartupFailure);

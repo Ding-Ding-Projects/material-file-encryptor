@@ -438,15 +438,43 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
       if (row?.progress) { row.progress.completedFiles++; row.progress.completedBytes += incoming.length; }
     }
   }
+  // The installed task is shared by per-drive schedules and the automatic backup switch.
+  let automaticBackground = false;
+  let registrationError = null;
+  async function registerBackground(automatic) {
+    const needed = automatic || Object.values(rows).some(row => row.schedule.enabled && row.schedule.background);
+    try {
+      await backgroundRegistration(needed);
+      registrationError = null;
+    } catch {
+      registrationError = 'Background task registration is incomplete. Manual synchronization remains available.';
+      throw Error(registrationError);
+    }
+  }
   const service = {
     status,
-    async initialize() {
+    get background() { return { active: automaticBackground && !registrationError, error: registrationError }; },
+    async setAutoBackground(enabled) {
+      await load();
+      if (active || configuring || ticking) throw Error('Wait for registry synchronization.');
+      configuring = true;
+      try {
+        await registerBackground(enabled);
+        automaticBackground = enabled;
+      } catch (error) {
+        // A failed readback may still have created a task. Restore the previous shared demand.
+        try { await registerBackground(automaticBackground); }
+        catch { throw Error('Background task registration and rollback are incomplete. Check the installed task.'); }
+        throw error;
+      } finally { configuring = false; }
+    },
+    async initialize({ automatic = false } = {}) {
       await load();
       if (active || configuring) throw Error('Wait for registry synchronization.');
       configuring = true;
       try {
-        const enabled = Object.values(rows).some(row => row.schedule.enabled && row.schedule.background);
-        try { await backgroundRegistration(enabled); }
+        automaticBackground = automatic;
+        try { await registerBackground(automaticBackground); }
         catch {
           for (const row of Object.values(rows)) if (row.schedule.enabled && row.schedule.background) row.lastError = 'Background task registration is incomplete. Manual synchronization remains available.';
           await save();
@@ -471,7 +499,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         await save();
         // Registration failure leaves configuration saved but explicitly incomplete. It must never fail the saved
         // destination itself: a restored drive would then look as if its correct password had been rejected.
-        try { await backgroundRegistration(Object.values(rows).some(row => row.schedule.enabled && row.schedule.background)); }
+        try { await registerBackground(automaticBackground); }
         catch { rows[current.key].lastError = 'Background task registration is incomplete. Manual synchronization remains available.'; await save(); }
         return await status(id);
       } finally { configuring = false; }
@@ -750,18 +778,19 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
       }
       return { cancelling: Boolean(active) };
     },
-    async tick() {
-      await load(); if (active || configuring || ticking) return;
+    async tick({ background = false } = {}) {
+      await load(); if (active || configuring || ticking || (background && registrationError)) return;
       ticking = true;
       try {
         for (const [id] of contexts()) {
           const raw = contexts(id); if (!raw?.storageDir || raw.transport !== 'folder') continue;
           const current = context(id), row = rows[current.key];
+          if (background && (!row?.schedule.enabled || !row.schedule.background || row.interrupted)) continue;
           if (row?.state === 'paused' && Number.isFinite(row.resumeAt) && row.resumeAt <= now()) {
             // A paused backup resumes once, whatever its schedule; a new pause sets a new resume time.
             delete row.resumeAt; await save();
             try { await service.sync(id); } catch { /* The row records the outcome. */ }
-            await save(); break;
+            await save(); return true;
           }
           // A backup paused by the person stays paused through every schedule until they resume it.
           if (row?.paused) continue;
@@ -770,7 +799,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
           if (row.retryOccurrence === undefined && row.schedule.missed === 'skip' && now() - due > 5 * 60000) { row.nextDue = nextRegistryRun(row.schedule, now()); await save(); continue; }
           try { await service.sync(id); row.nextDue = nextRegistryRun(row.schedule, now(), registryOccurrence(row.schedule, due)); delete row.retryOccurrence; }
           catch { if (row.state !== 'paused') { row.retryOccurrence = due; row.nextDue = now() + row.schedule.retryMinutes * 60000; } }
-          await save(); break;
+          await save(); return true;
         }
       } finally { ticking = false; }
     },
