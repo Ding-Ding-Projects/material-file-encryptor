@@ -20,6 +20,7 @@ import { VaultSessions } from './vault-sessions.js';
 import { createVaultSessionSettings } from './vault-session-settings.js';
 import { createVaultImageService } from './vault-image-service.js';
 import { createRegistrySyncService, BACKUP_PART_SIZE_BYTES } from './registry-sync-service.js';
+import { exportRegistryStorage } from './registry-storage-export.js';
 import { createRegistryLogin } from './registry-login.js';
 import { createRegistryBackupAll } from './registry-backup-all.js';
 import { createTagDates } from './auto-backup/tag-dates.js';
@@ -346,7 +347,7 @@ function handleIncomingShare(argv) {
   if (window && !window.isDestroyed()) { showWindow(); window.webContents.send('feature:event', 'share', incomingId ? { type: 'receive', incomingId } : { type: 'receive-invalid' }); }
   return true;
 }
-const REGISTRY_METHODS = new Set(['registryStorageStatus', 'configureRegistryStorage', 'syncRegistryStorage', 'pauseRegistryStorage', 'resumeRegistryStorage', 'listRegistrySnapshots', 'restoreRegistrySnapshot', 'cancelRegistryStorage']);
+const REGISTRY_METHODS = new Set(['registryStorageStatus', 'exportRegistryStorage', 'configureRegistryStorage', 'syncRegistryStorage', 'pauseRegistryStorage', 'resumeRegistryStorage', 'listRegistrySnapshots', 'restoreRegistrySnapshot', 'cancelRegistryStorage']);
 const conflictRequest = createRegistryConflictRequests({
   nativeRequest: (method, params, id) => vaultSessions.request(method, params, id),
   confirm: options => uiDialog.showMessageBox(window, options),
@@ -593,6 +594,20 @@ async function dispatchRequest(method, params, context) {
     if (method === 'pauseRegistryStorage') return autoBackup.pause(id);
     if (method === 'cancelRegistryStorage') return registrySync.cancel(id);
     if (quitPending || shuttingDown || updateInstallLease) throw Error('The application is preparing to close.');
+    if (method === 'exportRegistryStorage') {
+      return exportRegistryStorage(params, {
+        selectedId: id, language: preferences.language,
+        choose: async options => dialog.showSaveDialog(window, {
+          ...options, defaultPath: path.join(await dataFolders.saveFolder(), options.defaultPath),
+        }),
+        destination: filename => safeDestination(filename, [app.getPath('userData')]),
+        status: async sessionId => {
+          if (quitPending || shuttingDown || updateInstallLease || vaultSessions.selectedId !== sessionId)
+            throw Error('The selected vault is no longer available.');
+          return registrySync.status(sessionId);
+        },
+      });
+    }
     if (method === 'configureRegistryStorage') return registrySync.configure(id, params);
     if (method === 'syncRegistryStorage') return registrySync.sync(id);
     if (method === 'resumeRegistryStorage') return autoBackup.resume(id);

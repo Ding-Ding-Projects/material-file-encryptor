@@ -16,6 +16,7 @@ const api = {
   hubEnsureRepository: repository => invoke('hubEnsureRepository', { repository }), hubRestoreSnapshot: selection => invoke('hubRestoreSnapshot', selection),
   hubRestoreStatus: () => invoke('hubRestoreStatus'), hubRestorePause: () => invoke('hubRestorePause'), hubRestoreCancel: () => invoke('hubRestoreCancel'), hubShowFolder: driveId => invoke('hubShowFolder', { driveId }),
   registryStorageStatus: () => invoke('registryStorageStatus'), configureRegistryStorage: configuration => invoke('configureRegistryStorage', configuration),
+  exportRegistryStorage: selection => invoke('exportRegistryStorage', selection),
   syncRegistryStorage: () => invoke('syncRegistryStorage'), pauseRegistryStorage: () => invoke('pauseRegistryStorage'), resumeRegistryStorage: () => invoke('resumeRegistryStorage'),
   listRegistrySnapshots: () => invoke('listRegistrySnapshots'), restoreRegistrySnapshot: selection => invoke('restoreRegistrySnapshot', selection), cancelRegistryStorage: () => invoke('cancelRegistryStorage'),
   splitStorageStatus: () => invoke('splitStorageStatus'), chooseSplitFolder: () => invoke('chooseSplitFolder'),
