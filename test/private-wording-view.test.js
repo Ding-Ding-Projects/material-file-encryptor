@@ -9,7 +9,7 @@ function fixture(){
   const node={tag,children:[],attrs:new Map(),parentElement:null,ownerDocument:null,shadowRoot:null,
    append(child){child.parentElement=this;child.ownerDocument=document;this.children.push(child);},
    contains(target){return this===target||this.children.some(child=>child.contains?.(target));},
-   closest(selector){if(selector.includes(this.tag)||this.attrs.has('data-private-wording-ignore'))return this;return this.parentElement?.closest(selector)||null;},
+   closest(selector){if(selector.split(',').includes(this.tag)||this.attrs.has('data-private-wording-ignore'))return this;return this.parentElement?.closest(selector)||null;},
    getRootNode(){return this.parentElement?.getRootNode()||this;},
    querySelectorAll(){return this.children.flatMap(child=>child.tag?[child,...child.querySelectorAll()]:[]);},
    hasAttribute(name){return this.attrs.has(name);},getAttribute(name){return this.attrs.get(name);},setAttribute(name,value){this.attrs.set(name,value);}};
@@ -66,6 +66,41 @@ test('documents above the former total ceiling finish in bounded scheduled slice
  assert.ok(slices>200);assert.deepEqual(await projection.whenSettled(),{projected:true,reason:'active'});
  assert.equal(f.root.children.at(-1).children[0].nodeValue,'Synthetic row');
  projection.destroy();assert.equal(f.root.children.at(-1).children[0].nodeValue,'Canonical row');
+});
+
+test('visible navigation updates while the document walk is pending, including replaced text and shadow rows',async()=>{
+ const f=fixture(),tasks=[];
+ for(let i=0;i<100;i++)f.root.append(f.make('div','Background row'));
+ const title=f.make('h1','Canonical backup'),description=f.make('p','Keep copies on Canonical.'),tab=f.make('span','Canonical storage');
+ tab.setAttribute('aria-label','Canonical storage');
+ f.root.append(title);f.root.append(description);f.root.append(tab);
+ const rail=f.make('div'),scope=f.make('shadow'),item=f.make('button','Canonical backup');
+ scope.host=rail;rail.shadowRoot=scope;scope.append(item);f.root.append(rail);
+ item.setAttribute('title','Canonical backup');
+ let active=true;
+ const view=createPrivateWordingView({root:f.root,maxNodes:10,priorityLabels:()=>[title,description,tab,item],
+  isActive:()=>active,replace:v=>v.replaceAll('Mapped','Wrong').replaceAll('Canonical','Mapped'),
+  scheduleTask:fn=>{tasks.push(fn);return fn;},cancelTask:fn=>tasks.splice(tasks.indexOf(fn),1)});
+ assert.equal(tasks.length,1);
+ assert.deepEqual([title,description,tab,item].map(n=>n.children[0].nodeValue),['Mapped backup','Keep copies on Mapped.','Mapped storage','Mapped backup']);
+ assert.equal(tab.getAttribute('aria-label'),'Mapped storage');
+ assert.equal(item.getAttribute('title'),'Mapped backup');
+ view.refreshLabels();
+ assert.equal(item.children[0].nodeValue,'Mapped backup');
+ for(const [element,observer] of [[title,f.observers[0]],[item,f.observers[1]]]){
+  const text={nodeType:3,nodeValue:'Canonical update',parentElement:element};
+  element.children=[text];
+  observer.callback([{type:'childList',target:element,addedNodes:[text]}]);
+  await Promise.resolve();
+  assert.equal(text.nodeValue,'Mapped update');
+ }
+ assert.equal(tasks.length,1);
+ active=false;view.refresh();
+ assert.equal(title.children[0].nodeValue,'Canonical update');
+ assert.equal(item.getAttribute('title'),'Canonical backup');
+ assert.equal(tab.getAttribute('aria-label'),'Canonical storage');
+ assert.equal(tasks.length,0);
+ view.destroy();
 });
 
 test('revocation and destruction cancel pending slices and restore prior writes',async()=>{

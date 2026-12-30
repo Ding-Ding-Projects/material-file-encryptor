@@ -48,7 +48,7 @@ import { deletedDescendantCandidates } from './recycle-selection.js';
 import { createScopedSearch } from './scoped-search.js';
 import { preferenceChangeScope } from './preference-scope.js';
 import { createFileSelection, bulkAvailability, runForEach } from './file-selection.js';
-import { createLabelProjection } from './wording-labels.js';
+import { createLabelProjection, workspaceLabels } from './wording-labels.js';
 import { wordingGate } from './wording-gate.js';
 import { parsePartSize, displayPartSize, parseVocabulary, loadSettings } from './preferences.js';
 import { serializeVocabulary } from '../shared/personal-vocabulary.js';
@@ -248,7 +248,7 @@ async function refreshProfileExists() {
 }
 /** A loaded file waiting behind a locked profile is explained where it was loaded, without blocking anything. */
 function noticeWordingWaiting() { if (wordingGateNow().state === 'waiting') toast('Unlock your local profile to show your wording'); }
-const privateWordingView=createPrivateWordingView({root:document.body,replace:projectLabel,isActive:wordingActive,ignore:".archive-name,.file-name,[data-symbol],.wording-celebration"});
+const privateWordingView=createPrivateWordingView({root:document.body,replace:projectLabel,isActive:wordingActive,priorityLabels:()=>workspaceLabels(document),ignore:".archive-name,.file-name,[data-symbol],.wording-celebration"});
 /** Personal wording for text that is not DOM text, such as native form validation messages. Same rule as the page projection. */
 function displayWording(value) { return wordingActive() ? projectLabel(value) : value; }
 function setText(id, source) { $(id).textContent = t(source); }
@@ -305,7 +305,14 @@ function updateVocabularySummary() {
  const el = $('vocabulary-summary'); if (!el) return;
  const yue = preferences.language === 'yue';
  let text = preferences.language === 'yue' ? `${preferences.vocabulary.replacements.length} 個替換詞已啟用（${vocabularyPersisted ? '已儲存喺呢部裝置' : '只限今次使用，儲存失敗'}）。` : `${preferences.vocabulary.replacements.length} label replacements active (${vocabularyPersisted ? 'saved on this device' : 'this session only; saving failed'}).`;
- if (wordingGateNow().state === 'waiting') text += yue ? ' 已載入，等緊解鎖。' : ' Loaded, waiting for unlock.';
+ const gate = wordingGateNow();
+ if (preferences.vocabulary.replacements.length && !gate.active) {
+  const saved = vocabularyPersisted ? (yue ? '已儲存喺呢部裝置。' : 'Saved on this device.') : (yue ? '只限今次使用。' : 'This session only.');
+  const reason = gate.state === 'waiting' ? (yue ? '已載入，等緊解鎖。' : 'Loaded, waiting for unlock.')
+    : effectiveLocalSettings.school.enabled ? (yue ? '學校模式暫停咗個人用詞。' : 'School mode pauses personal wording.')
+    : (yue ? '未能確認本機個人檔案狀態，暫時顯示原文。' : 'Original labels are shown until the local profile check completes.');
+  text = saved + ' ' + reason;
+ }
  el.textContent = text;
 }
 /** How much glass shows, where the drives are listed and what a tab strip holds, as attributes the stylesheet and the dock read. */
@@ -670,6 +677,7 @@ async function loadFilePage(append=false){if(!api?.listFiles||state?.locked)retu
 function fileView(){return foundation?.dock?.fileView(view)??view;}
 document.addEventListener('mfe:dock-reveal',event=>{const id=event.detail?.id;if(['history','recycle'].includes(id))void loadArchive(id);else if(state&&['drive','offline'].includes(id))renderFiles();});
 function changeView(next) {
+ queueMicrotask(privateWordingView.refreshLabels);
  try{navigationTiming=rendererTiming.begin('navigation',next);}catch{navigationTiming=null;}
  foundation?.closeContextMenu('navigation',{restoreFocus:false});
  view = next; clearMainError(); drivesPane?.update(next);

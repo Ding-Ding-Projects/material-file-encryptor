@@ -1,5 +1,5 @@
 /** Display-only, cooperatively scheduled wording projection. Canonical state stays outside the view. */
-export function createPrivateWordingView({root=globalThis.document?.body,replace=value=>value,isActive=()=>false,ignore="",maxNodes=500,scheduleTask=callback=>setTimeout(callback,0),cancelTask=id=>clearTimeout(id)}={}){
+export function createPrivateWordingView({root=globalThis.document?.body,replace=value=>value,isActive=()=>false,ignore="",priorityLabels=null,maxNodes=500,scheduleTask=callback=>setTimeout(callback,0),cancelTask=id=>clearTimeout(id)}={}){
  if(!root)throw new TypeError('A projection root is required.');
  const document=root.ownerDocument||root,Observer=document.defaultView?.MutationObserver||globalThis.MutationObserver;
  const originals=new WeakMap(),attributes=new WeakMap(),observers=new Map(),tracked=new Set();
@@ -50,6 +50,27 @@ export function createPrivateWordingView({root=globalThis.document?.body,replace
    }
   }
  }
+ // The current page and its navigation can be replaced while the rest of the
+ // document is still being walked. Project their own text and accessible names
+ // together, using the same protected-node and restoration records as the walk.
+ function refreshLabels(){
+  if(!priorityLabels || !active())return;
+  try{
+   let count=0;
+   for(const label of priorityLabels()){
+    if(!label || !belongs(label))continue;
+    if(++count>limit)break;
+    const scope=label.getRootNode?.();
+    if(scope?.host)observe(scope);
+    project(label);
+    for(const child of label.childNodes||label.children||[]){
+     if(child.nodeType!==3 && typeof child.nodeValue!=='string')continue;
+     if(++count>limit)return;
+     project(child);
+    }
+   }
+  }catch{restoreAll();stop('replacement-failed');}
+ }
  function slice(){
   task=null;if(!active()){restoreAll();return stop(destroyed?'destroyed':'inactive');}
   try{
@@ -81,7 +102,14 @@ export function createPrivateWordingView({root=globalThis.document?.body,replace
   const nodes=[];
   // A changed text or attribute only needs that one node projected; only added nodes need their subtree walked.
   const direct=new Set();
-  for(const record of records||[]){if(record.type==='childList')nodes.push(...record.addedNodes);
+  for(const record of records||[]){if(record.type==='childList'){
+    // Assigning textContent replaces a text node. Do not leave it behind
+    // thousands of unrelated controls while attribute mutations run at once.
+    for(const added of record.addedNodes){
+     if(added.nodeType===3 && direct.size<limit)direct.add(added);
+     else nodes.push(added);
+    }
+   }
    else if(record.attributeName==='data-private-wording-ignore'||record.attributeName==='contenteditable')nodes.push(record.target);
    else if(record.target)direct.add(record.target);}
   if(direct.size&&active()){try{for(const node of direct)if(!queued.has(node)&&belongs(node))project(node);}catch{restoreAll();stop('replacement-failed');return;}}
@@ -89,7 +117,7 @@ export function createPrivateWordingView({root=globalThis.document?.body,replace
   // Some observer adapters provide only a notification, not mutation records.
   enqueue(nodes.length?nodes:[root]);
  }
- function refresh(){stop('superseded');restoreAll();for(const node of tracked)if(!belongs(node)){restore(node);tracked.delete(node);}for(const [scope,observer]of observers)if(!belongs(scope)){observer.disconnect();observers.delete(scope);}observe(root);return enqueue([root]);}
+ function refresh(){stop('superseded');restoreAll();for(const [scope,observer]of observers)if(!belongs(scope)){observer.disconnect();observers.delete(scope);}observe(root);refreshLabels();return enqueue([root]);}
  function destroy(){if(destroyed)return;destroyed=true;stop('destroyed');for(const observer of observers.values())observer.disconnect();restoreAll();observers.clear();}
- refresh();return{refresh,destroy,whenSettled:()=>settled};
+ refresh();return{refresh,refreshLabels,destroy,whenSettled:()=>settled};
 }

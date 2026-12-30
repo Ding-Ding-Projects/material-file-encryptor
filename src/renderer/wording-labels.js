@@ -1,5 +1,14 @@
 import { replaceVocabulary } from '../shared/personal-vocabulary.js';
 
+// Only view labels belong here. Never change route names, saved tab data,
+// editable values or the original dictionary used by search and exports.
+export function* workspaceLabels(doc) {
+  yield* doc.querySelectorAll('.page-intro-title,.page-intro-purpose,.dock-tab-title');
+  const rail = doc.querySelector('mfe-navigation-rail')?.shadowRoot;
+  if (rail) yield* rail.querySelectorAll('[data-destination],.label,.section-title');
+  yield* doc.querySelectorAll('[data-dock-tab],.dock-tab');
+}
+
 // Project only at the display boundary. Localized strings, notifications and
 // settings can then be reused without feeding a replacement into another pass.
 export function createLabelProjection({ getVocabulary, dictionary = {} }) {
