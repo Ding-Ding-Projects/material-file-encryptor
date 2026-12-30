@@ -1,5 +1,9 @@
 # Personal wording
 
+Import a wording file in Settings or drop it on the window. Open Docker Hub storage and check the page title, description, tab and navigation drawer. An entry for a phrase also applies inside a longer description. Visible navigation and accessible names update together while the rest of the window is processed in the background. Switching pages or reopening the app uses the saved file.
+
+If Settings reports that wording is waiting for unlock, unlock your local profile. School mode suspends personal wording. If the profile check cannot complete, the original text stays visible. Reset personal wording to return to the original labels. Changing a label does not rename a repository or alter a backup.
+
 The desktop settings accept a UTF-8 JSON file with either canonical `{ "schemaVersion": 1, "entries": { "Original": "Replacement" } }` or legacy `{ "version": 1, "replacements": [{ "from": "Original", "to": "Replacement" }] }`. Files are limited to 256 KiB. There is no entry-count limit. Keys are limited to 160 Unicode code points and values to 1,000. Duplicate JSON keys, duplicate source strings, control characters, unsafe object names, extra fields (other than the optional `displayName` described below), unsupported versions and nesting beyond eight levels are rejected before any change is applied.
 
 Validation is atomic. Invalid replacement files preserve the active mapping. Replacements match original labels once, longest first, without cascading; technical spans such as URLs, paths, numbers and command examples remain unchanged. Mappings affect label text only and are rendered as plain text.

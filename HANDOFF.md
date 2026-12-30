@@ -1,3 +1,7 @@
+## Personal wording on workspace navigation
+
+On c0bfafc5 a saved mapping could reach the tab's accessible name while its visible text, heading and description still showed the original wording. The drawer could stay unchanged across repeated visits. The repair prioritizes the current workspace labels, observes the drawer's shadow root and treats replacement text nodes as direct updates. Profile and School mode restrictions still apply. Check first navigation, returning from Settings and reload against the packaged build.
+
 ## Continue a cancelled backup
 
 Issue #55 covers the outstanding live transfer checks. The backup card now retains stopped counts and targets the displayed drive. The service checks completed objects of every size on retry. Protected upload locations stay outside the renderer and the settings file. A simulated restart after an 8 MiB acknowledgement sent only the remaining 85 bytes when the service confirmed the position. Expired sessions, foreign locations and short ranges restarted just the affected object. Verify a real service restart, schedule and restore with dedicated test data before treating those paths as proven.

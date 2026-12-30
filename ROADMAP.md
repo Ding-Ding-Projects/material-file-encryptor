@@ -1,3 +1,8 @@
+## Workspace wording
+
+- [x] Verify priority text updates and restoration during a pending document scan with synthetic mappings.
+- [ ] Confirm immediate visible and accessible names on the installed build, including profile transitions.
+
 ## Cancel and continue
 
 - [x] Verify completed small objects, partial ranges, expired sessions and cancellation across a simulated restart.

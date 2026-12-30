@@ -6,9 +6,13 @@ A backup records a fixed set of encrypted parts. Later changes stay queued for t
 
 **Cancel** stops the current backup. **Continue backup** checks for completed parts and resumes unfinished parts when the service still recognizes the saved position. An expired upload may need to send that part again. Only a verified snapshot is ready to restore.
 
+**Personal wording** applies to the current title, description, tabs and navigation drawer. If a saved file seems inactive, check Settings for School mode or a locked local profile. [Wording guide](https://github.com/Ding-Ding-Projects/material-file-encryptor/blob/main/docs/features/interface/personal-vocabulary.md)
+
 Use **Edit sidebar** to move tools and make your own categories. Open **Tab colour** for a custom colour or rainbow. Search [Frequently asked questions](https://ding-ding-projects.github.io/material-file-encryptor/faq.html) across all 18 topics or within one topic.
 
 ### 廣東話
+
+個人用詞會套用到當前標題、說明、分頁同側欄。如果已儲存嘅用詞未顯示，請喺設定睇吓學校模式係咪開咗，或者本機個人檔案係咪未解鎖。
 
 按「取消」會停止今次備份。「繼續備份」會先核對已上載嘅分段。如果服務仍然認得上次嘅位置，就可以由嗰度繼續。上載過期可能要重傳嗰個分段。快照通過驗證先可以還原。
 
