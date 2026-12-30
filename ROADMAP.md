@@ -1,6 +1,7 @@
 ## Workspace wording
 
 - [x] Verify priority text updates and restoration during a pending document scan with synthetic mappings.
+- [x] Verify the backup title, description, tab and visible drawer label in the packaged desktop build after import, navigation and reload.
 - [ ] Confirm immediate visible and accessible names on the installed build, including profile transitions.
 
 ## Cancel and continue

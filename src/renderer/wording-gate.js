@@ -5,7 +5,7 @@
 //   inactive  nothing to show: school mode, no file loaded, or the profile check has not answered yet.
 // profileExists is true, false, or undefined while unknown; unknown fails closed.
 export function wordingGate({ school = false, authenticated = false, profileExists, hasWording = false } = {}) {
-  if (school === true) return { state: 'inactive', active: false };
+  if (school === true || !hasWording) return { state: 'inactive', active: false };
   if (authenticated === true || profileExists === false) return { state: 'applied', active: true };
   return profileExists === true && hasWording ? { state: 'waiting', active: false } : { state: 'inactive', active: false };
 }

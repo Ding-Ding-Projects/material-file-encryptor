@@ -1,0 +1,20 @@
+{
+  "sourceCommit": "39e89fd98d1702d4bf48ff4abee75f9ed7366adc",
+  "archiveSha256": "732323f13cff936d1f068d4f90e4be3c288b2c05d4e81de01b8cbe9cedf0a59c",
+  "captures": [
+    {
+      "source": "docs/images/captures/backup-wording-39e89fd9.png",
+      "route": "cheap-lowlevel-headless",
+      "capturedAt": "2026-12-30T03:07:49.4680000Z",
+      "sha256": "775f76853ba21c24546a1046befa3b073de452203905edf2b9902506f4aa2cf0",
+      "bytes": 133858,
+      "width": 1440,
+      "height": 800,
+      "mode": "en",
+      "theme": "dark",
+      "scale": 1,
+      "state": "Storage after importing synthetic labels. Disconnected verification profile.",
+      "privacy": "Reviewed. Synthetic wording only. No personal files or accounts."
+    }
+  ]
+}

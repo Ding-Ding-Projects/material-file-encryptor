@@ -13,6 +13,7 @@ const app = readFileSync(new URL('../src/renderer/app.js', import.meta.url), 'ut
 
 test('gate state 1: no local profile was ever set up, so the loaded wording applies at once', () => {
   assert.deepEqual(wordingGate({ profileExists: false, hasWording: true }), { state: 'applied', active: true });
+  assert.deepEqual(wordingGate({ profileExists: false, hasWording: false }), { state: 'inactive', active: false });
 });
 
 test('gate state 2: a locked profile keeps the wording waiting, and unlock applies it immediately', () => {

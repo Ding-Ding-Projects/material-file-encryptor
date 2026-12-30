@@ -237,12 +237,16 @@ function t(source,options) { return translateWorkspace(source,options); }
 /** Quits the whole application (not just the window). Ctrl+Q, the Help and Settings menus, the New tab menu and the command palette all use this. */
 async function quitApplication() { if (shellAssistance && !await shellAssistance.beforeQuit()) return false; return api.quit ? api.quit() : api.windowControl('close'); }
 // Private wording shows after authentication, or at once when no local profile was ever set up (see wording-gate.js).
-let profileExists;
+let profileExists, profileCheck = 0;
 const wordingGateNow=()=>wordingGate({school:effectiveLocalSettings.school.enabled,authenticated:featureMounts.get('access')?.authenticated===true,profileExists,hasWording:preferences.vocabulary.replacements.length>0});
 const wordingActive=()=>wordingGateNow().active;
 /** Asks whether a local profile exists; unknown (a failed read) keeps the wording hidden. */
 async function refreshProfileExists() {
- try { profileExists = Boolean(await featureRequest('access','credentialGet',{key:'local-profile:v1'})); } catch { profileExists = undefined; }
+ const check = ++profileCheck;
+ let exists;
+ try { exists = Boolean(await featureRequest('access','credentialGet',{key:'local-profile:v1'})); } catch { exists = undefined; }
+ if (check !== profileCheck) return;
+ profileExists = exists;
  privateWordingView.refresh(); updateVocabularySummary();
  if (state) renderAvailability();
 }
@@ -1568,6 +1572,9 @@ async function homeActivityRows() {
  return rows.filter(row=>!Number.isNaN(new Date(row.time).getTime())).sort((a,b)=>new Date(b.time)-new Date(a.time)).slice(0,6);
 }
 function setupEnhancedWorkspace() {
+ // A saved file should not wait for the entire access panel to mount. Failed
+ // checks still keep the original wording, and the panel rechecks on startup.
+ if (preferences.vocabulary.replacements.length) void refreshProfileExists();
  const main=document.querySelector('mfe-main-workspace');foundation=mountSurfaceFoundation({host:main,areas:true,dockWorkspace:options=>mountDockWorkspace({...options,areaOf,getAppearance:()=>featureMounts.get('personalization')?.appearance}),before:main.firstChild,storage:localStorage,sounds,language:preferences.language,tabs:[{id:'drive',label:'My drive',labelYue:'我嘅磁碟'},{id:'offline',label:'Available offline',labelYue:'可離線使用'},{id:'history',label:'History',labelYue:'歷史記錄'},{id:'recycle',label:'Recycle Bin',labelYue:'資源回收筒'},{id:'settings',label:'Settings',labelYue:'設定'},{id:'help',label:'How it works',labelYue:'使用方法'}],onActivate:changeView,homeStatus:homeStatusRows,homeActivity:homeActivityRows,commands:workspaceCommands(),onExport:exportText,renderText:t,onNotification:(record,options)=>narrationEvents.notify(record,options),onQuit:()=>quitApplication(),onAddDrive:()=>changeVaultSession('add'),onNewDrive:(anchor,event)=>openNewDriveMenu(anchor,event),homeDashboard:{state:()=>state,mount:root=>mountHomeDashboard(root,{hooks:{quickAccess:quickAccess(),
   // Opening a pinned file switches to its drive when needed, shows My drive and selects the file.
   openQuickAccess:entry=>{if(entry.sessionId&&entry.sessionId!==state?.sessionId){const picker=$('vault-session');if(picker){picker.value=entry.sessionId;picker.dispatchEvent(new Event('change'));}}foundation.model.openTab({id:'drive',label:canonicalViewLabels.drive||'My drive'});foundation.shell.activate('drive');const select=()=>{if(!currentFiles().some(file=>file.id===entry.fileId))return false;fileSelection.only(entry.fileId);syncSelection();return true;};if(!select())setTimeout(select,600);},

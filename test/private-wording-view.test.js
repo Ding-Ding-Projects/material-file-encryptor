@@ -170,3 +170,27 @@ test('late attribute updates, protected regions and clear restore the latest ori
  projection.destroy();
  assert.equal(f.label.getAttribute('title'),'Canonical current');
 });
+
+test('a delegated button name follows its label without cascading into the internal button', async()=>{
+ const f=fixture(),button=f.make('button','Canonical backup'),scope=f.make('shadow'),inner=f.make('button');
+ f.root.append(button);button.shadowRoot=scope;scope.host=button;scope.append(inner);
+ const key=name=>name==='aria-label'?'data-aria-label':name;
+ button.getAttribute=name=>button.attrs.get(key(name))??null;
+ button.setAttribute=(name,value)=>{
+  button.attrs.set(key(name),value);
+  if(name==='aria-label')inner.setAttribute(name,value);
+ };
+ button.setAttribute('aria-label','Canonical backup');
+ assert.equal(button.hasAttribute('aria-label'),false);
+ const projection=createPrivateWordingView({root:f.root,isActive:()=>true,
+  replace:v=>v.replaceAll('Mapped','Wrong').replaceAll('Canonical','Mapped')});
+ assert.equal(button.getAttribute('aria-label'),'Mapped backup');
+ assert.equal(inner.getAttribute('aria-label'),'Mapped backup');
+ button.setAttribute('aria-label','Canonical storage');
+ f.observers[0].callback([{type:'attributes',target:button,attributeName:'data-aria-label'}]);
+ await Promise.resolve();
+ assert.equal(button.getAttribute('aria-label'),'Mapped storage');
+ projection.destroy();
+ assert.equal(button.getAttribute('aria-label'),'Canonical storage');
+ assert.equal(inner.getAttribute('aria-label'),'Canonical storage');
+});

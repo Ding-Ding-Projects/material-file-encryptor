@@ -7,6 +7,7 @@ export function createPrivateWordingView({root=globalThis.document?.body,replace
  const protectedSelector=['script','style','code','pre','[data-private-wording-ignore]','[contenteditable]:not([contenteditable="false"])',ignore].filter(Boolean).join(',');
  const excluded=protectedSelector+',input,textarea,select';
  const labels=['aria-label','aria-description','aria-valuetext','aria-roledescription','title','placeholder','alt','label','supporting-text','error-text','headline'];
+ const watched=[...labels,...labels.filter(name=>name.startsWith('aria-')).map(name=>'data-'+name),'data-private-wording-ignore','contenteditable'];
  const protectedNode=(node,selector)=>{
   for(let element=node;element;element=element.getRootNode?.().host){
    if(element.closest?.(selector))return true;
@@ -27,7 +28,7 @@ export function createPrivateWordingView({root=globalThis.document?.body,replace
  function restoreAll(){for(const node of tracked)restore(node);tracked.clear();}
  function finish(result){work=null;queue=[];queued.clear();if(resolve){resolve(result);resolve=null;}return result;}
  function stop(reason){if(task!==null)cancelTask(task);task=null;return finish({projected:false,reason});}
- function observe(scope){if(!Observer||observers.has(scope))return;const observer=new Observer(changed);observers.set(scope,observer);observer.observe(scope,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:[...labels,'data-private-wording-ignore','contenteditable']});}
+ function observe(scope){if(!Observer||observers.has(scope))return;const observer=new Observer(changed);observers.set(scope,observer);observer.observe(scope,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:watched});}
  function* visit(node){
   yield node;
   // Iterating live child links avoids eagerly materializing a whole document.
@@ -44,8 +45,16 @@ export function createPrivateWordingView({root=globalThis.document?.body,replace
   }else if(element){
    if(protectedNode(node,protectedSelector)){restore(node);tracked.delete(node);return;}
    for(const name of labels){
-    if(!node.hasAttribute(name)){attributes.get(node)?.delete(name);continue;}
-    const current=node.getAttribute(name),prior=attributes.get(node)?.get(name),canonical=prior&&current===prior.rendered?prior.canonical:current;
+    // Material delegates ARIA through data attributes and overrides getAttribute,
+    // but hasAttribute('aria-label') is false even for a labelled button.
+    const current=node.getAttribute(name);
+    if(current==null){attributes.get(node)?.delete(name);continue;}
+    const host=node.getRootNode?.().host;
+    const delegated=host && attributes.get(host)?.get(name);
+    if(delegated && delegated.rendered===current && host.hasAttribute('data-'+name)){
+     attributes.get(node)?.delete(name);continue;
+    }
+    const prior=attributes.get(node)?.get(name),canonical=prior&&current===prior.rendered?prior.canonical:current;
     const rendered=String(replace(canonical));let records=attributes.get(node);if(!records){records=new Map();attributes.set(node,records);}records.set(name,{canonical,rendered});if(current!==rendered)tracked.add(node);if(current!==rendered)node.setAttribute(name,rendered);
    }
   }

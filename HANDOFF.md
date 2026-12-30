@@ -1,6 +1,6 @@
 ## Personal wording on workspace navigation
 
-On c0bfafc5 a saved mapping could reach the tab's accessible name while its visible text, heading and description still showed the original wording. The drawer could stay unchanged across repeated visits. The repair prioritizes the current workspace labels, observes the drawer's shadow root and treats replacement text nodes as direct updates. Profile and School mode restrictions still apply. Check first navigation, returning from Settings and reload against the packaged build.
+On c0bfafc5 a saved mapping could reach the tab's accessible name while its visible text, heading and description still showed the original wording. The repair prioritizes the current workspace labels, observes the drawer's shadow root and treats replacement text nodes as direct updates. At 39e89fd9 nine packaged observations confirmed the visible heading, description, tab and drawer. The follow-up reads delegated accessibility names through the component API and starts a saved file's profile check earlier. Profile and School mode restrictions still apply. Verify the host and inner button names as well as the visible labels.
 
 ## Continue a cancelled backup
 

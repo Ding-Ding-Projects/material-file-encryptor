@@ -73,6 +73,10 @@ Open **Edit sidebar** to organize tools by task. Drag a row or use the arrow con
 
 ![Appearance editor showing state tabs and layer organization](docs/images/captures/appearance-editor-ec6beee8.png)
 
+**Personal wording example.** This isolated desktop build uses two sample replacements. The heading, description, tab and drawer show the new labels. Backup services are disconnected in this example.
+
+![Sample wording applied to the backup heading, its description, the active tab and the navigation drawer](docs/images/captures/backup-wording-39e89fd9.png)
+
 [Source and capture details](docs/evidence/workspace-ec6beee8.json)
 
 ## Choose a workflow
