@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 export const publicImages=Object.freeze([
  {"source":"docs/images/captures/appearance-editor-ec6beee8.png","route":"images/captures/appearance-editor-ec6beee8.png","sha256":"af565bddcfa635f354a632969e593927cec4b07e75f650c4ec4f06a8c19cb7d9","bytes":146153,"width":1280,"height":800},
  {"source":"docs/images/captures/sidebar-editor-ec6beee8.png","route":"images/captures/sidebar-editor-ec6beee8.png","sha256":"95751b1e9781c9953053fb29318eb33957ab2177aec7c22d3ccc62ef23940ffe","bytes":40658,"width":360,"height":480},
+ {"source":"docs/images/captures/backup-wording-39e89fd9.png","route":"images/captures/backup-wording-39e89fd9.png","sha256":"775f76853ba21c24546a1046befa3b073de452203905edf2b9902506f4aa2cf0","bytes":133858,"width":1440,"height":800},
  {source:'docs/images/captures/locked-drive-40eec7ab.png',route:'images/captures/locked-drive-40eec7ab.png',sha256:'7066efcb9c8b29a361f37d0d35c369377a99be85d3c92cb6aec2373c1dc23bff',bytes:93545,width:962,height:768},
  {source:'docs/images/captures/docker-hub-drive/create-where-light-en.png',route:'images/captures/docker-hub-drive/create-where-light-en.png',sha256:'428d89887d3684c240f40251ad45d72430ff1be08884d0e4b5f82a8344869b4d',bytes:67474,width:1440,height:900},
  {source:'docs/images/captures/docker-hub-drive/create-repository-picker-light-en.png',route:'images/captures/docker-hub-drive/create-repository-picker-light-en.png',sha256:'1a02bc5bd14afbeadfbb731b6fd7fd0874ec56a09a5fdfb93a1f8655b43aa83c',bytes:98228,width:1440,height:900},
