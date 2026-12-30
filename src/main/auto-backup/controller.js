@@ -87,6 +87,14 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
     Object.assign(entry, { failures: 0, retryAt: null, phase: entry.dirty ? 'waiting-idle' : 'idle', lastError: null });
   }
 
+  function cancelled(entry) {
+    // Do not turn Cancel into an immediate retry. A later edit or the next
+    // scheduled run still picks up writes that have not been backed up.
+    entry.cancelledRevision = entry.revision;
+    entry.dueAt = null;
+    Object.assign(entry, { attempt: null, phase: 'idle', lastError: null, retryAt: null, failures: 0 });
+  }
+
   async function backUp(item, current, name) {
     const entry = drive(item.sessionId);
     begin(item.sessionId, entry.revision);
@@ -101,6 +109,7 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
       await sync.sync(item.sessionId);
       finish(entry);
     } catch (error) {
+      if (error?.code === 'BACKUP_CANCELLED') { cancelled(entry); return { cancelled: true }; }
       const message = String(error?.message || 'The backup did not finish.').slice(0, 300);
       if (PAUSED_BY_USER.test(message)) { entry.phase = 'paused'; entry.lastError = null; return; }
       // Using the drive pauses a backup; the sync service resumes it, and the change stays pending meanwhile.
@@ -119,10 +128,11 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
   function due(entry, saved, current) {
     const time = now();
     if (entry.retryAt) return entry.retryAt <= time;
-    if (entry.dirty) return entry.dueAt !== null && entry.dueAt <= time;
+    if (entry.dirty && entry.dueAt !== null) return entry.dueAt <= time;
+    if (entry.dirty && !saved?.cancelledBackup) return false;
     const last = Date.parse(saved?.lastResult?.verifiedAt ?? '');
-    const attempted = entry.lastAttempt ?? 0;
-    return !Number.isFinite(last) ? attempted + current.settings.intervalMinutes * 60000 <= time || !entry.lastAttempt
+    const attempted = Math.max(entry.lastAttempt ?? 0, saved?.cancelledAt ?? 0);
+    return !Number.isFinite(last) ? attempted + current.settings.intervalMinutes * 60000 <= time || !attempted
       : Math.max(last, attempted) + current.settings.intervalMinutes * 60000 <= time;
   }
 
@@ -140,14 +150,14 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
       entry.dueAt = null;
       if (entry.phase === 'idle') entry.phase = 'waiting-idle';
       const current = await settings.get();
-      if (entry.revision !== revision || !entry.dirty || entry.dueAt !== null) return;
+      if (entry.revision !== revision || entry.cancelledRevision === revision || !entry.dirty || entry.dueAt !== null) return;
       entry.dueAt = writtenAt + current.settings.idleDelaySeconds * 1000;
       changed();
     },
     /** The drive locked. With changes pending and back-up-on-lock on, it backs up at the next check. */
     async noteLock(sessionId) {
       const current = await settings.get(); const entry = drive(sessionId);
-      if (current.settings.onLock && entry.dirty) { entry.dueAt = now(); changed(); }
+      if (current.settings.onLock && entry.dirty && entry.cancelledRevision !== entry.revision) { entry.dueAt = now(); changed(); }
     },
     /** Drives with changes not yet backed up, for the close flow. */
     pendingChanges() { return [...state].filter(([, entry]) => entry.dirty).map(([id]) => id); },
@@ -197,7 +207,7 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
         if (!eligible(item) || !enabledFor(current, item)) continue;
         try { if ((await sync.status(id))?.paused) continue; } catch { /* status is advisory; backUp reports real failures */ }
         if (running || sync.pending || now() >= deadline) break;
-        if (!drive(id).dirty) continue;
+        if (!drive(id).dirty || drive(id).cancelledRevision === drive(id).revision) continue;
         started++; await backUp(item, current, name);
       }
       return { started };
@@ -210,9 +220,10 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
       const item = drives().find(value => value.sessionId === sessionId);
       if (!eligible(item)) throw Error('This drive has no encrypted storage folder to back up.');
       if (running || sync.pending) throw Error('Wait for the current backup to finish.');
-      await backUp(item, current, name);
+      const outcome = await backUp(item, current, name);
       const entry = drive(sessionId); if (entry.lastError) throw Error(entry.lastError);
-      return service.status();
+      const status = await service.status();
+      return outcome?.cancelled ? { ...status, cancelled: true } : status;
     },
     /** Pauses a running upload at its next safe boundary; already uploaded parts stay on the registry. */
     pause(sessionId) { return sync.pause(sessionId); },
@@ -234,7 +245,7 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
       } catch (error) {
         let after = null; try { after = await sync.status(sessionId); } catch { /* The failure below is already recorded. */ }
         if (after?.paused) { entry.phase = 'paused'; entry.lastError = null; }
-        else if (after?.state === 'cancelled') { entry.phase = 'idle'; entry.lastError = null; entry.retryAt = null; }
+        else if (after?.state === 'cancelled') cancelled(entry);
         else { entry.phase = 'needs-attention'; entry.lastError = String(error?.message || error).slice(0, 300); entry.retryAt = now() + RETRY_MINUTES[0] * 60000; entry.failures++; }
         throw error;
       } finally { running = null; changed(); }
@@ -277,7 +288,7 @@ export function createAutoBackup({ sync, docker, drives, settings, online = () =
         list.push({ sessionId: item.sessionId, name: item.name || '', enabled, phase, pausedByUser, queuedBehind, dirty: entry.dirty, dueAt: entry.dueAt, retryAt: entry.retryAt, failures: entry.failures,
           lastError: entry.lastError ?? saved?.lastError ?? null, lastBackup: saved?.lastResult?.verifiedAt ?? null,
           repository: saved?.configuration?.repository ?? null, visibility: saved?.configuration?.visibility ?? null, deviceId: saved?.deviceId ?? null,
-          progress: saved?.progress ?? null, syncState: saved?.state ?? null,
+          progress: saved?.progress ?? null, syncState: saved?.state ?? null, cancelledBackup: saved?.cancelledBackup === true, cancelledAt: saved?.cancelledAt ?? null,
           snapshots: saved?.snapshotCount ?? null, tagCount: saved?.tagCount ?? null, lastPrune: saved?.lastPrune ?? null });
       }
       const background = sync.background ?? { active: false, error: null };

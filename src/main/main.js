@@ -199,7 +199,7 @@ const registryLogin = createRegistryLogin({ transport: registryDocker, openPage:
 const autoBackupSettings = createAutoBackupSettings({ file: path.join(registryRoot, 'auto-backup.json') });
 // A drive's icon and banner: local copies here, published unencrypted beside its backups (the person confirms that).
 const driveAppearance = createDriveAppearanceStore({ root: path.join(app.getPath('userData'), 'drive-appearance') });
-const registrySync = createRegistrySyncService({ root: registryRoot, onChanged: () => hubCatalog.invalidate(), appearance: vaultId => driveAppearance.get(vaultId),
+const registrySync = createRegistrySyncService({ root: registryRoot, uploadProtection: registryTestDestination ? null : safeStorageProtection(safeStorage), onChanged: () => hubCatalog.invalidate(), appearance: vaultId => driveAppearance.get(vaultId),
   retention: () => autoBackupSettings.peek().retention,
   testDestination: registryTestDestination,
   contexts: id => id === undefined ? [...vaultSessions.rows] : (() => { const row = vaultSessions.rows.get(id); return row && { storageDir: row.state.storageDir || row.preferences.storageDir, transport: row.preferences.transport || 'folder', driveName: row.state.driveName || row.preferences.driveName }; })(),

@@ -1,5 +1,7 @@
 # Material File Encryptor
 
+**Cancelled a backup?** Open **Docker Hub storage** and choose **Continue backup**. The app checks previously uploaded parts before sending more data. [How resuming works](docs/features/storage/registry-sync.md#cancellation-and-failure-recovery)
+
 [Copy files while backing up and inspect progress](docs/features/storage/registry-sync.md#copy-files-during-a-backup) · [Find recent files and organize the sidebar](docs/features/drive/README.md#organize-the-workspace) · [Search 121 frequently asked questions](https://ding-ding-projects.github.io/material-file-encryptor/faq.html)
 
 **An encrypted Windows Explorer drive with recoverable file history and an encrypted offline cache.** A native .NET engine and WinFsp adapter handle encryption and mounted filesystem operations. The desktop workspace brings storage, transfers, recovery, settings and documentation together.

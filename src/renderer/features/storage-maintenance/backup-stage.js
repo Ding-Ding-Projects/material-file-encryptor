@@ -110,7 +110,9 @@ export function createBackupStage(doc) {
       if (typeof a.pause === 'function') out.push(button('filled', 'pause', T('actionPause'), () => a.pause(stage.sessionId)));
       if (stage.cancelable && typeof a.cancel === 'function') out.push(button('outlined', 'close', T('actionCancel'), () => a.cancel(stage.sessionId)));
     }
-    if (stage.kind === 'paused') {
+    if (stage.reason === 'cancelled') {
+      if (typeof a.retry === 'function') out.push(button('filled', 'play', T('actionContinue'), () => a.retry(stage.sessionId)));
+    } else if (stage.kind === 'paused') {
       if (typeof a.resume === 'function') out.push(button('filled', 'play', T('actionResume'), () => a.resume(stage.sessionId)));
       if (typeof a.cancel === 'function') out.push(button('outlined', 'close', T('actionCancel'), () => a.cancel(stage.sessionId)));
     }
@@ -152,13 +154,15 @@ export function createBackupStage(doc) {
       return;
     }
     if (stage.kind === 'paused') {
-      parts.title.textContent = T('pausedTitle');
-      parts.body.textContent = stage.repository ? T('pausedText', { name: stage.name, repository: stage.repository }) : T('pausedTextNoRepository', { name: stage.name });
+      const cancelled = stage.reason === 'cancelled';
+      parts.title.textContent = T(cancelled ? 'cancelledTitle' : 'pausedTitle');
+      parts.body.textContent = T(cancelled ? 'cancelledText' : stage.repository ? 'pausedText' : 'pausedTextNoRepository', { name: stage.name, repository: stage.repository });
       const percent = stage.percent;
+      parts.track.hidden = cancelled && percent === null;
       parts.track.setAttribute('aria-label', T('progressLabel', { name: stage.name }));
       if (percent === null) { parts.track.removeAttribute('aria-valuenow'); parts.track.dataset.indeterminate = 'true'; setStyle(parts.fill, 'width', '100%'); }
       else { parts.track.setAttribute('aria-valuenow', String(percent)); delete parts.track.dataset.indeterminate; setStyle(parts.fill, 'width', `${percent}%`); }
-      const pieces = [];
+      const pieces = cancelled && STEP_TITLES[stage.step] ? [T('stoppedAt', { step: T(STEP_TITLES[stage.step]) })] : [];
       if (stage.done !== null && stage.total !== null) pieces.push(T('numCount', { done: stage.done, total: stage.total, unit: unit(stage.unit) }));
       if (percent !== null) pieces.push(T('numPercent', { percent }));
       if (stage.bytesDone !== null && stage.bytesTotal !== null && context.bytesText) pieces.push(`${context.bytesText(stage.bytesDone)} / ${context.bytesText(stage.bytesTotal)}`);

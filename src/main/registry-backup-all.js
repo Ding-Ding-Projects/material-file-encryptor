@@ -79,7 +79,10 @@ export function createRegistryBackupAll({ drives, docker, sync, now = Date.now }
     set('syncing');
     let result;
     try { result = await sync.sync(drive.sessionId); }
-    catch (error) { throw fail(run.cancelled ? 'CANCELLED' : 'SYNC_FAILED', run.cancelled ? 'Cancelled while this drive was uploading.' : String(error?.message || 'Synchronization is incomplete.').slice(0, 300)); }
+    catch (error) {
+      if (error?.code === 'BACKUP_CANCELLED') run.cancelled = true;
+      throw fail(run.cancelled ? 'CANCELLED' : 'SYNC_FAILED', run.cancelled ? 'Cancelled while this drive was uploading.' : String(error?.message || 'Synchronization is incomplete.').slice(0, 300));
+    }
     const after = await sync.status(drive.sessionId);
     set('done', { digest: typeof result?.digest === 'string' ? result.digest : null, published: result?.published !== false,
       lastSync: after.lastResult?.verifiedAt ?? new Date(now()).toISOString(), nextSync: Number.isFinite(after.nextDue) ? new Date(after.nextDue).toISOString() : null, error: null });

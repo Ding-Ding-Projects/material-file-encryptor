@@ -56,6 +56,14 @@ export function backupStage(status, now = Date.now(), { readFailed = false } = {
     return { kind: 'failed', sessionId: first.sessionId, name: nameOf(first), count: failing.length, error: text(first.lastError), sentBeforeStop: view && view.done !== null && view.total !== null ? { done: view.done, total: view.total, unit: view.unit } : null };
   }
   if (!status.online || active.some(drive => drive.phase === 'waiting-connection')) return { kind: 'waiting' };
+  const stopped = active.filter(drive => drive.cancelledBackup).sort((a, b) => (b.cancelledAt ?? 0) - (a.cancelledAt ?? 0))[0];
+  if (stopped) {
+    const view = progressView(stopped.progress, now);
+    return { kind: 'paused', reason: 'cancelled', sessionId: stopped.sessionId, name: nameOf(stopped),
+      repository: text(stopped.repository), cancelable: false, step: view?.step ?? null,
+      unit: view?.unit ?? null, done: view?.done ?? null, total: view?.total ?? null, percent: view?.percent ?? null,
+      bytesDone: view?.bytesDone ?? null, bytesTotal: view?.bytesTotal ?? null, remainingMs: null };
+  }
   const stamped = active.map(drive => ({ drive, time: Date.parse(drive.lastBackup ?? '') })).filter(item => Number.isFinite(item.time)).sort((a, b) => b.time - a.time);
   if (!stamped.length) return { kind: 'empty', reason: 'nothing' };
   const latest = stamped[0];

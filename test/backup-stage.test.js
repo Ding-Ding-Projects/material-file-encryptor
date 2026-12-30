@@ -104,6 +104,19 @@ test('the running view shows the real figures, an estimate only when one exists,
   stage.update(backupStage(status([drive({ phase: 'backing up', progress: null })]), NOW), ctx());
 });
 
+test('a cancelled backup shows the stopped counts and continues on the displayed drive', () => {
+  const stage = createBackupStage(doc);
+  let selected = null;
+  const card = backupStage(status([drive({ phase: 'idle', cancelledBackup: true, progress: uploading })]), NOW);
+  stage.update(card, ctx({ actions: { retry: id => { selected = id; }, cancel: () => assert.fail() } }));
+  assert.equal(find(stage, n => n.className === 'stage-title')[0].textContent, 'Backup cancelled');
+  assert.match(find(stage, n => n.className === 'stage-num')[0].textContent, /38 of 60.*63%/);
+  const controls = find(stage, n => n.localName === 'button');
+  assert.deepEqual(controls.map(n => n.children[1].textContent), ['Continue backup']);
+  controls[0].listeners.click();
+  assert.equal(selected, 's');
+});
+
 test('a paused backup keeps its real progress and offers Resume and Cancel', () => {
   const paused = backupStage(status([drive({ phase: 'paused', pausedByUser: true, progress: uploading })]), NOW);
   assert.equal(paused.kind, 'paused');

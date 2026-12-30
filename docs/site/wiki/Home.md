@@ -4,9 +4,13 @@ In **My drive**, sort by **Added to drive** to find recent copies. An older entr
 
 A backup records a fixed set of encrypted parts. Later changes stay queued for the next automatic run. Registry backup has no fixed total upload quota. At 1,000 tags the next changed backup uses a numbered continuation with the same visibility. Existing snapshots stay in the previous repository. Keep the local cache intact while a move is in progress. After writing finishes, use the drive's cache controls to release verified duplicates. See [storage and progress reports](https://github.com/Ding-Ding-Projects/material-file-encryptor/blob/main/docs/features/storage/registry-sync.md).
 
+**Cancel** stops the current backup. **Continue backup** checks for completed parts and resumes unfinished parts when the service still recognizes the saved position. An expired upload may need to send that part again. Only a verified snapshot is ready to restore.
+
 Use **Edit sidebar** to move tools and make your own categories. Open **Tab colour** for a custom colour or rainbow. Search [Frequently asked questions](https://ding-ding-projects.github.io/material-file-encryptor/faq.html) across all 18 topics or within one topic.
 
 ### 廣東話
+
+按「取消」會停止今次備份。「繼續備份」會先核對已上載嘅分段。如果服務仍然認得上次嘅位置，就可以由嗰度繼續。上載過期可能要重傳嗰個分段。快照通過驗證先可以還原。
 
 喺「我嘅磁碟」按加入日期排序，就可以搵返最近複製嘅檔案。舊檔案冇加入紀錄會顯示未知。備份期間新增嘅改動會排隊等下一次自動備份。儲存庫備份冇固定上載總量限制。去到 1,000 個標籤，下次有改動就會用相同公開設定嘅續接儲存庫，舊備份會保留喺原本位置。搬檔期間唔好刪快取，寫完先用磁碟嘅快取功能釋放已驗證副本。用「編輯側欄」自訂分類，亦可以揀分頁顏色同彩虹。「常見問題」可以一次過搜尋 18 個主題，或者只搵其中一個。
 

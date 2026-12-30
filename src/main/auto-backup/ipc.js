@@ -2,7 +2,7 @@ import { validateAutoBackupPatch } from './settings.js';
 
 /** Renderer-facing automatic backup methods. No repository, endpoint or path is accepted from the renderer. */
 export const AUTO_BACKUP_METHODS = new Set([
-  'autoBackupStatus', 'autoBackupUpdate', 'autoBackupSetDrive', 'autoBackupNow', 'autoBackupPause', 'autoBackupResume', 'autoBackupPrune', 'autoBackupMove', 'autoBackupListOwn', 'autoBackupRemove',
+  'autoBackupStatus', 'autoBackupUpdate', 'autoBackupSetDrive', 'autoBackupNow', 'autoBackupPause', 'autoBackupResume', 'autoBackupCancel', 'autoBackupPrune', 'autoBackupMove', 'autoBackupListOwn', 'autoBackupRemove',
 ]);
 const SESSION = /^[A-Za-z0-9-]{1,64}$/;
 const TAG = /^mfe-[a-f0-9]{32}-[a-f0-9]{32}$/;
@@ -33,6 +33,7 @@ export function dispatchAutoBackup({ auto, sync }, method, params) {
     case 'autoBackupNow': return auto.backUpNow(params.sessionId);
     case 'autoBackupPause': return auto.pause(params.sessionId);
     case 'autoBackupResume': return auto.resume(params.sessionId);
+    case 'autoBackupCancel': return sync.cancel(params.sessionId, { backupOnly: true });
     case 'autoBackupPrune': return sync.pruneNow(params.sessionId);
     case 'autoBackupMove': return auto.moveToOwnRepository(params.sessionId);
     case 'autoBackupListOwn': return sync.listOwnSnapshots(params.sessionId);

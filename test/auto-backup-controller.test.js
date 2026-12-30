@@ -26,6 +26,26 @@ async function harness(t, { signedIn = true, failures = 0, acknowledged = true, 
   return { auto, sync, calls, rows, paused, settings, hooks, docker, drives, now: () => clock, advance: ms => { clock += ms; }, setOnline: value => { online = value; }, dir };
 }
 
+test('cancelling preserves pending edits without an error or an immediate automatic retry', async t => {
+  const h = await harness(t), id = h.drives[0].sessionId;
+  await h.auto.noteChange(id);
+  h.advance(600000);
+  h.hooks.duringSync = async () => {
+    await h.auto.noteChange(id);
+    h.advance(130000);
+    throw Object.assign(Error('Cancelled'), { code: 'BACKUP_CANCELLED' });
+  };
+  const status = await h.auto.backUpNow(id);
+  assert.equal(status.cancelled, true);
+  assert.equal(status.drives[0].lastError, null);
+  assert.equal(status.drives[0].dirty, true);
+  assert.equal(status.drives[0].retryAt, null);
+  await h.auto.noteLock(id);
+  await h.auto.flush(h.now() + 5000);
+  await h.auto.tick();
+  assert.equal(h.calls.sync.filter(value => value === id).length, 1);
+});
+
 test('closed backup requires consent, sign-in and verified registration before saving', async t => {
   const h = await harness(t, { acknowledged: false });
   const registered = [];

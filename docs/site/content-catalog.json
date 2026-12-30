@@ -362,7 +362,7 @@
   "wiki": {
     "status": "available",
     "source": "https://github.com/Ding-Ding-Projects/material-file-encryptor/wiki",
-    "sourceCommit": "015c7914346347c08947bdde6e2ddf86f05cfc42",
+    "sourceCommit": "9f6591ed5c47a69aa903c840e4f56e199238d89e",
     "files": [
       "Browser-extension.md",
       "CLOSEOUT_PROMPT.md",
@@ -372,7 +372,7 @@
     "fileSha256": {
       "Browser-extension.md": "bf6102fbffc486f5fbf9b4d3d927ce1297fbce0083c8c9f62c01b334a8c3410a",
       "CLOSEOUT_PROMPT.md": "2738cf314f12ae056222c4a6a495c5eb4772a4df432fb80d2df9a2bc95a091c4",
-      "Home.md": "29b1a3c608da621f34f21037c50061641cfa2e0204db6890dc8b1213aafbb42e"
+      "Home.md": "5469d4180cd773746e6ae4dee70c708100be0d53e63d9947abed4e4859376fba"
     }
   },
   "excluded": [

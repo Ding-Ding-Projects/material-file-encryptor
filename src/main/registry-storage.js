@@ -134,30 +134,56 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
     try { return JSON.parse((await bounded(result, 32 * 1024 ** 2, signal)).toString('utf8')); }
     catch { throw fail(); }
   }
-  async function putBlob(bytes, mediaType, signal, onBytes) {
-    const item = descriptor(mediaType, bytes);
-    const begin = await request(`${base}/blobs/uploads/`, { method: 'POST', body: '' }, signal);
-    function uploadLocation(response, baseUrl) {
-      const location = response.headers.get('location');
-      if (!location) throw fail();
-      const url = new URL(location, baseUrl);
-      if (url.origin !== target.endpoint || !url.pathname.startsWith(`/v2/${target.repository}/blobs/uploads/`)) throw fail();
-      return url;
+  function uploadLocation(location, baseUrl) {
+    if (!location) throw fail();
+    const url = new URL(location, baseUrl);
+    if (url.origin !== target.endpoint || url.username || url.password || url.hash ||
+        !url.pathname.startsWith(`/v2/${target.repository}/blobs/uploads/`)) throw fail();
+    return url;
+  }
+  async function checkUpload(saved, size, signal) {
+    if (!saved || saved.offset >= size) return null;
+    let url;
+    try { url = uploadLocation(saved.url, target.endpoint); } catch { return null; }
+    let response;
+    try { response = await request(url.href, { method: 'GET', allowNotFound: true }, signal); }
+    catch (error) {
+      if ([405, 410, 416].includes(error.httpStatus)) return null;
+      throw error;
     }
-    await begin.body?.cancel();
-    let upload = uploadLocation(begin, target.endpoint);
+    await response.body?.cancel();
+    const range = /^0-(\d+)$/.exec(response.headers.get('range') || '');
+    const offset = range ? Number(range[1]) + 1 : 0;
+    if (response.status !== 204 || !Number.isSafeInteger(offset) || offset < saved.offset || offset >= size) return null;
+    try { return { url: uploadLocation(response.headers.get('location'), url), offset, chunkSize: saved.chunkSize }; }
+    catch { return null; }
+  }
+  async function putBlob(bytes, mediaType, signal, onBytes, sessions) {
+    const item = descriptor(mediaType, bytes);
     const reportBytes = count => {
       try { onBytes?.(count); } catch { /* Progress listeners never change publication. */ }
     };
-    let offset = 0;
-    const chunkSize = Math.max(8 * 1024 ** 2, Number(begin.headers.get('oci-chunk-min-length')) || 0);
-    while (onBytes && bytes.length - offset > chunkSize) {
+    const resume = await checkUpload(sessions?.get(item.digest), bytes.length, signal);
+    let upload, offset = 0, chunkSize = 8 * 1024 ** 2;
+    if (resume) {
+      ({ url: upload, offset, chunkSize } = resume);
+      sessions.record(item.digest, upload.href, offset, chunkSize);
+      reportBytes(offset);
+    } else {
+      const begin = await request(`${base}/blobs/uploads/`, { method: 'POST', body: '' }, signal);
+      await begin.body?.cancel();
+      upload = uploadLocation(begin.headers.get('location'), target.endpoint);
+      const minimum = Number(begin.headers.get('oci-chunk-min-length'));
+      if (Number.isSafeInteger(minimum)) chunkSize = Math.max(chunkSize, minimum);
+    }
+    while ((onBytes || sessions) && bytes.length - offset > chunkSize) {
       const end = offset + chunkSize;
       const part = await request(upload.href, { method: 'PATCH', body: bytes.subarray(offset, end),
         headers: { 'Content-Type': 'application/octet-stream', 'Content-Range': `${offset}-${end - 1}` } }, signal);
       await part.body?.cancel();
       if (part.status !== 202 || part.headers.get('range') !== `0-${end - 1}`) throw fail();
-      upload = uploadLocation(part, upload);
+      upload = uploadLocation(part.headers.get('location'), upload);
+      sessions?.record(item.digest, upload.href, end, chunkSize);
       reportBytes(chunkSize);
       offset = end;
     }
@@ -167,17 +193,18 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
     const done = await request(upload.href, { method: 'PUT', body: bytes.subarray(offset), headers }, signal);
     const reported = done.headers.get('docker-content-digest'); await done.body?.cancel();
     if ((offset && done.status !== 201) || (reported && reported !== item.digest)) throw fail();
+    sessions?.forget(item.digest);
     reportBytes(bytes.length - offset);
     return item;
   }
   /** True only when the registry confirms a blob with exactly this digest and size. Any doubt means upload it. */
-  async function hasBlob(digest, size, signal) {
+  async function hasBlob(digest, size, signal, retry = false) {
     if (!DIGEST.test(digest)) throw fail();
     try {
       const response = await request(`${base}/blobs/${digest}`, { method: 'HEAD', allowNotFound: true }, signal);
       await response.body?.cancel();
-      return response.status === 200 && Number(response.headers.get('content-length')) === size && (response.headers.get('docker-content-digest') || digest) === digest;
-    } catch (error) { if (signal?.aborted) throw error; return false; }
+      return response.status === 200 && response.headers.has('content-length') && Number(response.headers.get('content-length')) === size && (response.headers.get('docker-content-digest') || digest) === digest;
+    } catch (error) { if (signal?.aborted || retry) throw error; return false; }
   }
   async function getBlob(item, type, signal, onBytes = null) {
     if (!validDescriptor(item, type, maxObjectBytes)) throw fail();
@@ -293,7 +320,7 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
     artifacts,
     // known: layer digests that snapshots in this repository already reference; they are linked, never uploaded again.
     // Any other layer the registry already has (an earlier run that stopped part way) is skipped after a HEAD check.
-    async publish({ vaultId, deviceId, parents = [], files, readFile, driveName, onVerifying = null, known = new Set(), onSkipped = null, onBytes = null, onUploaded = null, createdAt = Date.now() }, signal) {
+    async publish({ vaultId, deviceId, parents = [], files, readFile, driveName, onVerifying = null, known = new Set(), onSkipped = null, onBytes = null, onUploaded = null, createdAt = Date.now(), sessions = null, retry = false }, signal) {
       // The sync service owns the inactivity deadline. Each HTTP request still has its own timeout.
       signal ??= AbortSignal.timeout(3600000);
       // Capture caller-owned metadata before asynchronous authorization or upload.
@@ -318,12 +345,13 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
         // Every new object is read and checked before any network request about it.
         const bytes = await readFile(file.path, signal);
         if (!(bytes instanceof Uint8Array) || bytes.length !== file.bytes || sha(bytes) !== digest) throw fail();
-        // Large layers left by a run that stopped part way are not sent twice; small ones are cheaper to send.
-        if (file.bytes >= 1024 * 1024 && await hasBlob(digest, file.bytes, signal)) {
+        // On retry even tiny objects may have completed before cancellation.
+        if ((retry || file.bytes >= 1024 * 1024) && await hasBlob(digest, file.bytes, signal, retry)) {
+          sessions?.forget(digest);
           try { onSkipped?.(file); } catch { /* Progress never changes publication. */ }
           return { path: file.path, mediaType: LAYER, digest, size: file.bytes };
         }
-        const uploaded = await putBlob(bytes, LAYER, signal, onBytes);
+        const uploaded = await putBlob(bytes, LAYER, signal, onBytes, sessions);
         try { onUploaded?.(file); } catch { /* Progress never changes publication. */ }
         return { path: file.path, ...uploaded };
       };
@@ -343,8 +371,10 @@ export function createRegistryStorage({ destination, authorize, fetcher = fetch,
       // Every layer is uploaded; what remains is writing and reading back the manifest.
       try { onVerifying?.(); } catch { /* A progress listener never changes publication. */ }
       const configuration = Buffer.from(JSON.stringify(config));
+      const configBlob = descriptor(CONFIG, configuration);
+      const reuseConfig = retry && await hasBlob(configBlob.digest, configBlob.size, signal, true);
       const manifest = Buffer.from(JSON.stringify({ schemaVersion: 2, mediaType: OCI,
-        config: await putBlob(configuration, CONFIG, signal), layers: config.files.map(({ path, ...item }) => item),
+        config: reuseConfig ? configBlob : await putBlob(configuration, CONFIG, signal, null, sessions), layers: config.files.map(({ path, ...item }) => item),
         annotations: { [CREATED_ANNOTATION]: new Date(createdAt).toISOString(), ...(cleanDriveNameLabel(driveName) ? { [DRIVE_NAME_ANNOTATION]: cleanDriveNameLabel(driveName) } : {}) } }));
       const digest = sha(manifest), tag = `mfe-${frozen.deviceId}-${randomUUID().replaceAll('-', '')}`;
       await authorization(signal, true);

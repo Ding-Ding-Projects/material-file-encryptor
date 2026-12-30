@@ -4,6 +4,7 @@ import path from 'node:path';
 import { constants } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { createRegistryStorage, registryDestination, createRevisionCache } from './registry-storage.js';
+import { uploadResumeStore } from './registry-upload-resume.js';
 import { verifyStagedVault, releaseStagedObject, inspectVaultConfiguration, describeStorageObject, openStorageObject, inspectStorageObject, checkContentAddress } from './vault-image-snapshot.js';
 import { CHANGED, planRegistrySnapshot } from './registry-snapshot-plan.js';
 import { METADATA_TOO_LARGE, TRANSFER_STALLED } from './registry-limits.js';
@@ -19,6 +20,16 @@ const ERROR = 'Registry synchronization is incomplete. Local encrypted data was 
 // Each step a person can see while synchronization runs. Row state and progress.step use these names.
 const PHASES = { discovering: 'checking the destination', packing: 'packing the drive into full-size parts', 'waiting-drive': 'waiting for the drive to be ready', downloading: 'downloading snapshots from other devices',
   applying: 'applying downloaded history to the drive', preparing: 'preparing the encrypted snapshot', uploading: 'uploading', verifying: 'verifying the upload', pruning: 'removing old snapshots', restoring: 'restoring' };
+// Only these display values survive cancellation. Never forward arbitrary
+// persisted fields, server URLs or a previous operation's transfer speed.
+function stoppedBackup(at, value) {
+  if (!Number.isSafeInteger(at) || at < 0) return undefined;
+  if (!value || typeof value.step !== 'string' || !Object.hasOwn(PHASES, value.step)) return { at, progress: null };
+  const progress = { step: value.step, unit: ['parts', 'commits', 'files'].includes(value.unit) ? value.unit : 'files' };
+  for (const key of ['completedFiles', 'totalFiles', 'completedBytes', 'totalBytes', 'snapshotFiles', 'snapshotBytes'])
+    progress[key] = Number.isSafeInteger(value[key]) && value[key] >= 0 ? value[key] : null;
+  return { at, progress };
+}
 const STALLED = 'The drive stopped making progress while preparing the snapshot. Nothing was uploaded.';
 const RELEASE_TIMEOUT = 'The drive did not confirm that it was released in time.';
 const BUSY = 'The drive stayed busy with other work. Retry when it has finished.';
@@ -76,9 +87,11 @@ export async function createFile(root, relative, bytes) {
 /** Main-process orchestration. No registry endpoint or filesystem path is accepted from a renderer. */
 export function createRegistrySyncService({ root, contexts, nativeRequest, authorize, chooseRestore, backgroundRegistration = async () => {}, storageFactory = createRegistryStorage, testDestination = null, now = Date.now, leaseRetryMs = 15 * 60000, nativeStallMs = 10 * 60000, releaseTimeoutMs = 30000, yieldWaitMs = 30000, resumeDelayMs = 60000, lateLeaseWaitMs = 20000, progressPollMs = 500, onChanged = () => {}, appearance = null,
   // Pruning: a delete-scoped authorization, an optional tag removal fallback, older snapshot dates and the rules.
-  createContinuation = null, authorizeDelete = null, deleteTag = null, tagDates = null, retention = () => DEFAULT_RETENTION, readers = snapshotReaders, timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' }) {
+  createContinuation = null, uploadProtection = null, authorizeDelete = null, deleteTag = null, tagDates = null, retention = () => DEFAULT_RETENTION, readers = snapshotReaders, timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' }) {
   let rows = {}, loaded = false, loading = null, configuring = false, ticking = false, saving = Promise.resolve(), active = null;
   const file = path.join(root, 'registry-sync.json');
+  const sessionsFor = (key, vaultId, row) => uploadResumeStore({ root, key, vaultId, deviceId: row.deviceId,
+    target: registryDestination({ ...testDestination, repository: row.repository, visibility: row.visibility }), protection: uploadProtection });
   async function readState() {
     if (loaded) return;
     await fs.mkdir(root, { recursive: true, mode: 0o700 }); await physical(root);
@@ -91,6 +104,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         // Destinations saved before visibility existed were private; only new destinations default to public.
         row.visibility = registryDestination({ repository: row.repository, visibility: row.visibility ?? 'private' }).visibility; validateRegistrySchedule(row.schedule);
         repositoryChain(row);
+        if (row.cancelledBackup) row.cancelledBackup = stoppedBackup(row.cancelledBackup.at, row.cancelledBackup.progress);
         if (row.nextDue !== null && !Number.isFinite(row.nextDue) || row.retryOccurrence !== undefined && !Number.isFinite(row.retryOccurrence)) throw Error(ERROR);
         if (row.paused !== undefined && (!row.paused || typeof row.paused !== 'object' || Array.isArray(row.paused) || !Number.isFinite(row.paused.at))) throw Error(ERROR);
         // An interrupted run must be reviewed or cancelled; only a clean pause survives a restart.
@@ -160,7 +174,11 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
     const paused = runningHere ? active.pauseRequested === true : Boolean(row?.paused) && !row?.interrupted;
     const pausedAt = runningHere && active.pauseRequested ? row.paused?.at : row?.paused && !row?.interrupted ? row.paused.at : null;
     return structuredClone({ activeOperation: active ? { sessionId: active.id, state: rows[active.key]?.state || 'incomplete' } : null, sessionId: id, source: current.storageDir, configured: Boolean(row), configuration: row ? { repository: row.repository, visibility: row.visibility, schedule: row.schedule } : null,
-      state: paused ? 'paused' : row?.state || 'unconfigured', progress: runningHere ? row?.progress || null : row?.paused?.progress || row?.progress || null, paused: pausedAt ? { at: pausedAt } : null, nextDue: row?.nextDue || null, lastResult: row?.lastResult || null, restoreRecovery: row?.restoreRecovery || null, lastError: paused ? null : row?.lastError || null,
+      state: paused ? 'paused' : !runningHere && row?.cancelledBackup && row.state === 'idle' ? 'cancelled' : row?.state || 'unconfigured',
+      progress: runningHere ? row?.progress || null : row?.paused?.progress || row?.progress || row?.cancelledBackup?.progress || null,
+      cancelledBackup: !runningHere && Boolean(row?.cancelledBackup) && !row.interrupted && !row.paused && !row.lastError,
+      cancelledAt: Number.isFinite(row?.cancelledBackup?.at) ? row.cancelledBackup.at : null,
+      paused: pausedAt ? { at: pausedAt } : null, nextDue: row?.nextDue || null, lastResult: row?.lastResult || null, restoreRecovery: row?.restoreRecovery || null, lastError: paused ? null : row?.lastError || null,
       ...(row?.previousRepositories ? { previousRepositories: row.previousRepositories } : {}),
       lastPrune: row?.lastPrune || null, tagCount: Number.isSafeInteger(row?.tagCount) ? row.tagCount : null, snapshotCount: Number.isSafeInteger(row?.snapshotCount) ? row.snapshotCount : null, deviceId: row?.deviceId || null });
   }
@@ -181,7 +199,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
     controller.signal.addEventListener('abort', cancelNative, { once: true });
     row.lastError = null; row.interrupted = true; row.progress = null; row.operationStartedAt = now();
     // A new synchronization explicitly resumes; listing snapshots or restoring never discards a pause.
-    if (kind === 'sync') { delete row.resumeAt; delete row.paused; }
+    if (kind === 'sync') { delete row.resumeAt; delete row.paused; delete row.cancelledBackup; }
     try { await save(); const completion = action(current, row, controller.signal); operation.completion = completion; return await completion; }
     catch (error) {
       if (operation.pauseRequested) { row.state = 'paused'; row.paused = { at: now(), progress: row.progress ? structuredClone(row.progress) : null }; row.lastError = null; throw Error(PAUSED_BY_USER); }
@@ -190,6 +208,7 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
       const failedStep = PHASES[row.state];
       // A stall or a timeout aborts the work like Cancel does, but it is reported as a failure with its plain reason.
       const cancelled = controller.signal.aborted && !operation.failure;
+      if (cancelled && kind === 'sync') row.cancelledBackup = stoppedBackup(now(), row.progress);
       const message = operation.failure || error?.message;
       row.state = cancelled ? 'cancelled' : 'incomplete';
       // Plain reasons written by this service are shown; anything else keeps the generic message.
@@ -201,7 +220,9 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
       // The step name says where it stopped without exposing paths, account details or registry responses.
       const where = !cancelled && failedStep ? ` (stopped while ${failedStep})` : '';
       // A cancelled run is not a failure, so it leaves no error behind for the page to show in red.
-      row.lastError = cancelled ? null : ERROR + reason + where; throw Error(ERROR + reason + where);
+      row.lastError = cancelled ? null : ERROR + reason + where;
+      if (cancelled && kind === 'sync') throw Object.assign(Error(ERROR), { code: 'BACKUP_CANCELLED' });
+      throw Error(ERROR + reason + where);
     }
     finally {
       clearTimeout(operation.timer); controller.signal.removeEventListener('abort', cancelNative);
@@ -500,6 +521,8 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
         const keptPause = sameDestination && previous?.paused ? previous.paused : null;
         rows[current.key] = { deviceId: previous?.deviceId || randomUUID().replaceAll('-', ''), repository: configuration.repository, visibility: destination.visibility, schedule,
           ...(sameDestination && previous.previousRepositories ? { previousRepositories: previous.previousRepositories } : {}),
+          ...(sameDestination && previous.uploadPending ? { uploadPending: true } : {}),
+          ...(sameDestination && previous.cancelledBackup ? { cancelledBackup: previous.cancelledBackup } : {}),
           state: keptPause ? 'paused' : 'idle', ...(keptPause ? { paused: keptPause } : {}), nextDue: nextRegistryRun(schedule, now()), lastResult: sameDestination ? previous.lastResult : null, restoreRecovery: previous?.restoreRecovery || null, lastError: null };
         await save();
         // Registration failure leaves configuration saved but explicitly incomplete. It must never fail the saved
@@ -592,6 +615,8 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
             const unchanged = { ...row.lastResult, downloaded, replayDeferred, published: false, verifiedAt: new Date(now()).toISOString() };
             await prune(row, revisions, ownVaultId, unchanged.digest, signal);
             await shareAppearance(row, client, ownVaultId, signal);
+            delete row.uploadPending;
+            await (await sessionsFor(current.key, ownVaultId, row)).clear();
             await plan.clearPreparation?.();
             row.state = 'verified'; return row.lastResult = { ...unchanged, prune: summary(row.lastPrune) };
           }
@@ -609,7 +634,11 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
           let uploadedFiles = plan.upload.length, uploadedBytes = plan.uploadBytes;
           step(row, 'uploading', { phase: 'preparing-upload', totalFiles: uploadedFiles, totalBytes: uploadedBytes, snapshotFiles: plan.manifest.files.length, snapshotBytes: plan.totalBytes });
           await holdForPause(operation);
-          const result = await client.publish({ vaultId: plan.manifest.vaultId, deviceId: row.deviceId, driveName: current.driveName,
+          const retry = row.uploadPending === true;
+          const sessions = await sessionsFor(current.key, ownVaultId, row);
+          row.uploadPending = true;
+          signal.throwIfAborted();
+          const result = await client.publish({ vaultId: plan.manifest.vaultId, deviceId: row.deviceId, driveName: current.driveName, retry, sessions,
             parents: [...new Set(revisions.map(item => item.digest))], files: plan.manifest.files,
             known: new Set(plan.manifest.files.filter(file => plan.reused.has(file.path)).map(file => `sha256:${file.sha256}`)),
             onVerifying: () => step(row, 'verifying', { totalFiles: null }),
@@ -618,14 +647,25 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
             onSkipped: file => {
               operation.arm();
               if (!plan.reused.has(file.path)) {
-                row.progress.totalFiles = --uploadedFiles;
+                uploadedFiles--;
                 uploadedBytes -= file.bytes;
-                row.progress.totalBytes = uploadedBytes;
+                if (retry) {
+                  row.progress.completedFiles++;
+                  row.progress.completedBytes += file.bytes;
+                } else {
+                  row.progress.totalFiles = uploadedFiles;
+                  row.progress.totalBytes = uploadedBytes;
+                }
               }
             },
-            readFile: async name => { await holdForPause(operation); return plan.read(name, signal); } }, signal);
+            readFile: async name => { await holdForPause(operation); return plan.read(name, signal); } }, signal)
+            .catch(async error => { await sessions.save(); throw error; });
           const published = { ...result, fingerprint, downloaded, replayDeferred, published: true, uploadedFiles, uploadedBytes, verifiedAt: new Date(now()).toISOString() };
-          if (result.verified === true) await plan.clearPreparation?.();
+          if (result.verified === true) {
+            delete row.uploadPending;
+            await sessions.clear();
+            await plan.clearPreparation?.();
+          }
           // The verified snapshot is recorded before pruning, so an interrupted prune never loses it.
           row.lastResult = published; row.snapshotCount++; if (Number.isSafeInteger(row.tagCount)) row.tagCount++;
           if (typeof result?.tag === 'string' && typeof result?.digest === 'string')
@@ -776,11 +816,16 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
       const result = await service.sync(id);
       return { resumed: true, result };
     },
-    async cancel(id) {
+    async cancel(id, { backupOnly = false } = {}) {
+      if (backupOnly && active && active.kind !== 'sync') throw Error('No backup is running for this drive.');
       if (active && active.id !== id) throw Error('This operation belongs to another vault.');
       if (!active) {
         await load(); const current = context(id, true), row = rows[current.key];
-        if (row?.paused) { delete row.paused; row.state = 'cancelled'; row.interrupted = false; row.lastError = null; await save(); return { cancelling: false, state: 'cancelled' }; }
+        if (row?.paused) {
+          row.cancelledBackup = stoppedBackup(now(), row.paused.progress);
+          delete row.paused; row.state = 'cancelled'; row.interrupted = false; row.lastError = null;
+          await save(); return { cancelling: false, state: 'cancelled' };
+        }
         return { cancelling: false };
       }
       active.pauseRequested = false;
@@ -824,7 +869,12 @@ export function createRegistrySyncService({ root, contexts, nativeRequest, autho
           const due = row.retryOccurrence ?? row.nextDue;
           if (row.retryOccurrence === undefined && row.schedule.missed === 'skip' && now() - due > 5 * 60000) { row.nextDue = nextRegistryRun(row.schedule, now()); await save(); continue; }
           try { await service.sync(id); row.nextDue = nextRegistryRun(row.schedule, now(), registryOccurrence(row.schedule, due)); delete row.retryOccurrence; }
-          catch { if (row.state !== 'paused') { row.retryOccurrence = due; row.nextDue = now() + row.schedule.retryMinutes * 60000; } }
+          catch {
+            if (row.state === 'cancelled') {
+              row.nextDue = nextRegistryRun(row.schedule, now(), registryOccurrence(row.schedule, due));
+              delete row.retryOccurrence;
+            } else if (row.state !== 'paused') { row.retryOccurrence = due; row.nextDue = now() + row.schedule.retryMinutes * 60000; }
+          }
           await save(); return true;
         }
       } finally { ticking = false; }

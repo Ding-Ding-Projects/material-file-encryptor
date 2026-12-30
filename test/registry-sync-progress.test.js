@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRegistrySyncService } from '../src/main/registry-sync-service.js';
+import { createRegistryStorage } from '../src/main/registry-storage.js';
 import { DEFAULT_REGISTRY_SCHEDULE } from '../src/main/registry-schedule.js';
 import { progressView, formatBytes, formatDuration, formatDurationLong, formatTimestamp, SLOW_AFTER_MS } from '../src/renderer/features/storage-maintenance/registry-progress.js';
 
@@ -27,6 +28,98 @@ async function fixture(t, extra = {}) {
   await service.configure('main', { repository: 'test/vault', visibility: 'private', schedule: DEFAULT_REGISTRY_SCHEDULE });
   return { root, source, work, options, requests, service };
 }
+for (const mode of ['live', 'expired', 'foreign location', 'short range']) test('cancel and restart a partial upload: ' + mode, async t => {
+  const expired = mode !== 'live';
+  const chunk = 8 * 1024 ** 2, large = record(chunk + 49), small = record(21);
+  const digest = data => 'sha256:' + createHash('sha256').update(data).digest('hex');
+  const prefix = '/v2/test/vault/blobs/uploads/';
+  const blobs = new Map(), lengths = [], starts = [], protectedData = new Map();
+  let cancelled = false, manifest, queries = 0, part, counter = 0;
+  const uploadProtection = {
+    available: () => true,
+    encrypt(text) { const id = String(++counter); protectedData.set(id, text); return Buffer.from(id); },
+    decrypt(bytes) { return protectedData.get(bytes.toString()); },
+  };
+  async function fetcher(url, { method = 'GET', body, headers, signal }) {
+    if (url.pathname.includes('/manifests/')) {
+      if (method === 'PUT') { manifest = Buffer.from(body); return new Response(null, { status: 201 }); }
+      return new Response(method === 'HEAD' ? null : manifest, { headers: { 'docker-content-digest': digest(manifest) } });
+    }
+    if (url.pathname.startsWith(prefix)) {
+      if (method === 'POST') {
+        starts.push(url.pathname);
+        return new Response(null, { status: 202, headers: { Location: prefix + 'first' } });
+      }
+      if (method === 'GET') {
+        queries++;
+        assert.equal(url.searchParams.get('state'), 'synthetic-position');
+        if (mode === 'expired') { part = null; return new Response(null, { status: 404 }); }
+        return new Response(null, { status: 204, headers: {
+          Location: mode === 'foreign location' ? 'https://example.invalid/upload' : prefix + 'refreshed',
+          Range: mode === 'short range' ? '0-12' : '0-' + (chunk - 1) } });
+      }
+      if (method === 'PATCH') {
+        lengths.push(body.length);
+        part = Buffer.from(body);
+        return new Response(null, { status: 202, headers: { Location: prefix + 'saved?state=synthetic-position', Range: '0-' + (chunk - 1) } });
+      }
+      assert.equal(method, 'PUT');
+      const key = url.searchParams.get('digest');
+      if (key === digest(large)) {
+        if (!cancelled) {
+          cancelled = true;
+          await f.service.cancel('main', { backupOnly: true });
+          signal.throwIfAborted();
+        }
+        assert.equal(url.pathname, prefix + (expired ? 'saved' : 'refreshed'));
+        assert.equal(headers['Content-Range'], chunk + '-' + (large.length - 1));
+        lengths.push(body.length);
+        body = Buffer.concat([part, body]);
+      }
+      assert.equal(key, digest(body));
+      assert.equal(blobs.has(key), false, 'no completed blob is sent twice');
+      blobs.set(key, Buffer.from(body));
+      return new Response(null, { status: 201 });
+    }
+    const key = url.pathname.split('/blobs/')[1];
+    const bytes = blobs.get(key);
+    if (!bytes) return new Response(null, { status: 404 });
+    return new Response(method === 'HEAD' ? null : bytes, { headers: { 'content-length': String(bytes.length), 'docker-content-digest': key } });
+  }
+  const f = await fixture(t, { uploadProtection, storageFactory: options => {
+    const client = createRegistryStorage({ ...options, uploadConcurrency: 1, fetcher });
+    return { ...client, list: async () => [] };
+  } });
+  await fs.mkdir(path.join(f.source, 'parts'));
+  for (const [id, bytes] of [['1', small], ['2', large]]) await fs.writeFile(path.join(f.source, 'parts', id.repeat(32) + '.mfe'), bytes);
+  await assert.rejects(f.service.sync('main'), { code: 'BACKUP_CANCELLED' });
+  assert.ok(blobs.has(digest(small)));
+  assert.equal(manifest, undefined);
+  const stopped = await f.service.status('main');
+  assert.equal(stopped.cancelledBackup, true);
+  assert.ok(stopped.progress.completedBytes >= chunk);
+  assert.equal(stopped.lastResult, null);
+  assert.doesNotMatch(JSON.stringify(stopped), /synthetic-position|blobs\/uploads/);
+  for (const file of await fs.readdir(f.work)) {
+    if (file.endsWith('.bin') || file.endsWith('.json')) assert.doesNotMatch(await fs.readFile(path.join(f.work, file), 'utf8'), /synthetic-position/);
+  }
+  f.service.close();
+  const filename = path.join(f.work, 'registry-sync.json');
+  const state = JSON.parse(await fs.readFile(filename, 'utf8'));
+  Object.values(state.rows)[0].cancelledBackup.progress.extra = 'untrusted';
+  await fs.writeFile(filename, JSON.stringify(state));
+  const restarted = createRegistrySyncService(f.options);
+  const saved = await restarted.status('main');
+  assert.equal(saved.state, 'cancelled');
+  assert.deepEqual(saved.progress, stopped.progress);
+  assert.equal((await restarted.sync('main')).verified, true);
+  assert.equal(queries, 1);
+  assert.deepEqual(lengths, expired ? [chunk, chunk, 85] : [chunk, 85]);
+  assert.equal(starts.length, blobs.size + Number(expired));
+  assert.equal((await restarted.status('main')).cancelledBackup, false);
+  assert.equal((await fs.readdir(f.work)).some(file => file.endsWith('.bin')), false);
+});
+
 test('sealed cache parts stay pinned through upload, never copied into the plan, and release on success or failure', async t => {
   const name = 'parts/' + 'a'.repeat(32) + '.mfe', bytes = record(512);
   let released = 0, shouldFail = false;

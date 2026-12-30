@@ -1,5 +1,5 @@
-# Material File Encryptor handoff
+# Material File Encryptor continuation
 
-Continue from the default branch with issue #55. Registry upload no longer has an aggregate byte or object-count quota. Individual object integrity, safe metadata reads and provider restrictions remain. A changed backup at 1,000 tags continues into a verified numbered destination with matching ownership and visibility. The same prepared inventory is reused. Interrupted retries can reuse bounded file-identity and digest records for unchanged parts, with verification before sending. Earlier versions cannot provide these records. Never delete the only cache copy or interrupt active drives.
+The cancellation update preserves stopped progress and checks completed and partially uploaded objects on retry. A simulated service confirmed that after an 8 MiB acknowledgement only 85 remaining bytes needed transfer. Verify the release, the installed update, the real service session lifetime, concurrent changes and restore after a cancelled backup. Keep active drives mounted and preserve the only copy of any encrypted object.
 
-Check the final release and documentation workflows. The title bar changed after the prior packaged layout checks, so verify actual window movement and input separately. Native engine checks passed 100/100 and the simulated 500 GiB metadata round trip passed. A full production transfer, real repository creation, installed scheduling and installed update remain separate checks. Preserve existing drives and settings.
+Issue #55 and HANDOFF.md cover the remaining checks. The earlier 500 GiB run used simulated layers. The real transfer, physical title-bar drag, scheduled backups, live continuation and installed update still need separate verification.

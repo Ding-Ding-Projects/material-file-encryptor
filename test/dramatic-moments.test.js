@@ -211,6 +211,9 @@ test('wiring never throws, passes drive details, and a backup celebrates only wh
   assert.equal(await wiring.backup(async () => 'ok'), 'ok');
   assert.deepEqual(calls.map(call => call[0]), ['backup-start', 'backup-done']);
   calls.length = 0;
+  assert.equal((await wiring.backup(async () => ({ cancelled: true }))).cancelled, true);
+  assert.deepEqual(calls.map(call => call[0]), ['backup-start'], 'a cancelled backup never celebrates');
+  calls.length = 0;
   await assert.rejects(wiring.backup(async () => { throw new Error('upload failed'); }), /upload failed/);
   assert.deepEqual(calls.map(call => call[0]), ['backup-start'], 'a failed backup never celebrates');
   const hostile = createMomentWiring({stage: {play() { throw new Error('boom'); }}, getDrive() { throw new Error('no drive'); }});
@@ -225,7 +228,7 @@ test('the app fires moments only after the real result is known, and keeps the p
   assert.match(app, /if \(unlocking\) playUnlockOutcome\(result, true\)/);
   assert.match(app, /async function unlockInline[\s\S]*?await run\('Mounting drive…',\(\) => api\.unlock\(options\)[\s\S]*?playUnlockOutcome\(result\)/);
   assert.match(app, /const result=await run\('Locking drive…',\(\) => api\.lock\(\),'Drive locked\.'\); if\(result\?\.ok\)moments\.lock\(\)/);
-  assert.match(app, /if\(removed\?\.ok\)moments\.remove\(\)/);
+  assert.match(app, /if\(!removed\?\.ok\)return;[\s\S]*?done=Number\(result\.deletedCount\)\|\|0[\s\S]*?if\(done>0\)moments\.remove\(\)/);
   assert.match(app, /if\(result\?\.ok\)\{if\(moment\)moments\[moment\]\(\);recycledSelection\.clear\(\)/);
   assert.match(app, /api\.restoreVersion\(id\),'restore'/);
   assert.equal((app.match(/api\.restoreDeleted\((?:original|ids)\),'undo'/g) || []).length, 2);

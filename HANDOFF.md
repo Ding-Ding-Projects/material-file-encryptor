@@ -1,3 +1,7 @@
+## Continue a cancelled backup
+
+Issue #55 covers the outstanding live transfer checks. The backup card now retains stopped counts and targets the displayed drive. The service checks completed objects of every size on retry. Protected upload locations stay outside the renderer and the settings file. A simulated restart after an 8 MiB acknowledgement sent only the remaining 85 bytes when the service confirmed the position. Expired sessions, foreign locations and short ranges restarted just the affected object. Verify a real service restart, schedule and restore with dedicated test data before treating those paths as proven.
+
 ## Registry continuity and title bar
 
 The latest changes remove the total registry upload quota, add continuation after 1,000 tags, preserve retry hints for unchanged parts and reclaim unused title bar space for window dragging. Simulated tests cover the transition, visibility, restart and restoring an earlier repository. An actual large transfer and production registry continuation remain unverified.

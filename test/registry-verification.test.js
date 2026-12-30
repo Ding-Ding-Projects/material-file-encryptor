@@ -83,15 +83,18 @@ test('loopback registry synchronization receives no live-provider callbacks', as
   function options(registryTestDestination) {
     return vm.runInNewContext(`${source.slice(start, end)}\nregistrySync`, {
       createRegistrySyncService: value => value, registryRoot: 'fixture', hubCatalog: {}, driveAppearance: {}, autoBackupSettings: {},
+      safeStorage: {}, safeStorageProtection: () => ({ available: () => true }),
       registryTestDestination, vaultSessions: { rows: new Map(), request() {} }, registryDocker: {},
       createTagDates: () => { dateFactoryCalls++; return () => {}; }, chooseRestoreParent() {}, createRegistryBackground: () => () => {},
       process: { execPath: 'fixture' }, app: { isPackaged: false }, verificationMode: Boolean(registryTestDestination), fixedManifestDirectory: () => null,
     });
   }
   const isolated = options({ endpoint: 'http://127.0.0.1:15221', testOnly: true });
+  assert.equal(isolated.uploadProtection, null);
   for (const key of ['authorize', 'authorizeDelete', 'deleteTag', 'tagDates']) assert.equal(isolated[key], null, key);
   assert.equal(dateFactoryCalls, 0);
   const normal = options(null);
+  assert.equal(normal.uploadProtection.available(), true);
   for (const key of ['authorize', 'authorizeDelete', 'deleteTag', 'tagDates']) assert.equal(typeof normal[key], 'function', key);
   assert.equal(dateFactoryCalls, 1);
 });

@@ -46,6 +46,12 @@ A person can also choose **Pause backup** while a synchronization is uploading. 
 
 ## Cancellation and failure recovery
 
+Choose **Cancel** to stop this run. The overview keeps the last reported counts and offers **Continue backup** for the affected drive. You can also start a new backup for that drive. The app checks the current files again because you may have changed them since cancelling. Preparation and upload are separate steps, so the percentage may change. A cancelled run does not count as a verified backup.
+
+On retry the app checks for completed encrypted objects of every size, even before a snapshot has been published. For unfinished objects it asks the registry to confirm the last acknowledged byte range before continuing. Upload locations can contain private authorization data. They are stored separately under operating system protection, never in the progress report. If protection is unavailable, the session expires or the saved range is invalid, that object may need to start again. An in-flight request without an acknowledgement may also need to repeat. Keep the drive and destination unchanged for the best chance of reuse.
+
+Cancel does not switch off future schedules. Use **Pause backup** to hold the current prepared plan while the app remains open.
+
 Cancel ends the operation within seconds; it no longer waits for a native request to finish. A snapshot lease that the drive grants after Cancel is released as soon as it arrives. Snapshot staging that stops making progress for ten minutes is stopped with a plain reason, and a release the drive never confirms times out after thirty seconds. A failed lease release retains ownership and blocks new synchronization or safe shutdown until explicit cancellation/release recovery succeeds. Interrupted uploads may leave unreferenced blobs; they never become a complete snapshot without a verified manifest. Retries discover existing publications before sending another revision. Local data and the previous complete publication remain retained.
 
 There is no fixed total byte or object-count quota for registry uploads. A single bounded encrypted object, the metadata reader and the destination have their own constraints. The client reads a maximum of 32 MiB per manifest or configuration and bounds retained catalogue metadata to 64 MiB. It refuses a configuration it could not read back. These are data validation boundaries, not an upload allowance.

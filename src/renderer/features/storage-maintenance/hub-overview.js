@@ -54,7 +54,7 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
     const run = (method, ...args) => () => void act(() => services[method](...args), method === 'autoBackupPrune' ? result => L('Removed {count} old snapshots.', {count: result?.pruned ?? 0}) : method === 'autoBackupMove' ? () => L('This drive now backs up to its own repository.') : null);
     const usable = drive.phase !== 'unavailable';
     return {
-      backup: {label: 'Back up now', disabled: !usable || !status?.signedIn || typeof services.autoBackupNow !== 'function', run: run('autoBackupNow', drive.sessionId)},
+      backup: {label: drive.cancelledBackup ? 'Continue backup' : 'Back up now', disabled: !usable || !status?.signedIn || typeof services.autoBackupNow !== 'function', run: run('autoBackupNow', drive.sessionId)},
       pause: {label: 'Pause backup', disabled: !usable || drive.phase !== 'backing-up' || typeof services.autoBackupPause !== 'function', run: run('autoBackupPause', drive.sessionId)},
       resume: {label: 'Resume backup', disabled: !usable || drive.phase !== 'paused' || !drive.pausedByUser || typeof services.autoBackupResume !== 'function', run: run('autoBackupResume', drive.sessionId)},
       restore: {label: 'Restore…', disabled: false, run: () => onRestore()},
@@ -164,9 +164,17 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
     try {
       await act(async () => {
         let done = 0, failed = 0;
-        for (const drive of drives) { if (disposed) break; try { await services.autoBackupNow(drive.sessionId); done++; } catch { failed++; } }
+        for (const drive of drives) {
+          if (disposed) break;
+          try {
+            const result = await services.autoBackupNow(drive.sessionId);
+            if (result?.cancelled) return { cancelled: true, done, failed };
+            done++;
+          } catch { failed++; }
+        }
         return {done, failed};
-      }, result => result.failed ? L('Backed up {done} drives; {failed} need attention.', result) : L('Backed up {done} drives.', result));
+      }, result => result.cancelled ? L('Backup cancelled. Completed drives: {done}.', result)
+        : result.failed ? L('Backed up {done} drives; {failed} need attention.', result) : L('Backed up {done} drives.', result));
     } finally { backingUpAll = false; lastJson = ''; if (!disposed) render(); }
   }
 
@@ -263,7 +271,7 @@ export function mountHubOverview(host, {services = {}, getLanguage = () => 'en',
     stage.update(card, {
       language: getLanguage(), when: iso => when(iso), bytesText, formatDuration, formatDurationLong: ms => formatDurationLong(ms, getLanguage() === 'yue' ? 'zh-HK' : 'en'),
       actions: {
-        cancel: can('cancelRegistryStorage') ? () => void act(() => services.cancelRegistryStorage(), null) : null,
+        cancel: can('autoBackupCancel') ? sessionId => void act(() => services.autoBackupCancel(sessionId), null) : null,
         pause: can('autoBackupPause') ? sessionId => void act(() => services.autoBackupPause(sessionId)) : null,
         resume: can('autoBackupResume') ? sessionId => void act(() => services.autoBackupResume(sessionId)) : null,
         retry: can('autoBackupNow') && status?.signedIn ? sessionId => void act(() => services.autoBackupNow(sessionId)) : null,

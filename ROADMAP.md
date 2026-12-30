@@ -1,3 +1,8 @@
+## Cancel and continue
+
+- [x] Verify completed small objects, partial ranges, expired sessions and cancellation across a simulated restart.
+- [ ] Check a live cancelled upload, resume after restart and restore the verified result on a separate test drive.
+
 ## Registry continuity
 
 - [x] Exercise large metadata and automatic continuation around 1,000 tags with a simulated registry.

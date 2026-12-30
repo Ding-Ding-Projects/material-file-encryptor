@@ -25,7 +25,7 @@ export function createMomentWiring({stage, getDrive = () => ({})} = {}) {
     async backup(task) {
       fire('backup-start');
       const result = await task();
-      fire('backup-done');
+      if (!result?.cancelled) fire('backup-done');
       return result;
     }
   };

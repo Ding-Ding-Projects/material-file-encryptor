@@ -1,5 +1,6 @@
 /** Cantonese wording for automatic backup. English source strings are the keys. */
 export const AUTO_BACKUP_COPY = Object.freeze({
+  'Continue backup': '繼續備份', 'Backup cancelled. Completed drives: {done}.': '備份已取消。已完成 {done} 個磁碟。',
   'Docker Hub backup commands': 'Docker Hub 備份指令', 'Back up all now': '立即全部備份', 'Restore…': '還原…', 'Refresh': '重新整理', 'Backup settings': '備份設定',
   'Drive': '磁碟', 'From': '來源', 'Last backup': '上次備份', 'Snapshots': '快照', 'Status': '狀態', 'Backup': '備份', 'This PC': '呢部電腦',
   'Not backed up': '未備份', 'Never': '從未', 'just now': '啱啱', '{count} min ago': '{count} 分鐘前', '{count} h ago': '{count} 小時前',
